@@ -41,10 +41,16 @@ export interface TroopProgress {
 }
 
 export const DEFAULT_TROOP_ID = 'warden';
+export const STARTER_HERO_IDS = ['warden', 'wizard', 'priest', 'rogue'] as const;
+export type StarterHeroId = (typeof STARTER_HERO_IDS)[number];
 
 export interface Progression {
   monsterAlbum: MonsterAlbumSave;
   version: 1;
+  /** True once the player has completed first-time guest onboarding (character + name). */
+  onboarded: boolean;
+  /** First starter hero chosen during onboarding. */
+  starterHeroId: StarterHeroId | null;
   /** The player's name, shown in the top HUD instead of a single hero. */
   playerName: string;
   /** Stable 6-digit player UID shown alongside playerName in the HUD. */
@@ -418,6 +424,8 @@ export function getTroopProgress(p: Progression, troopId: string = DEFAULT_TROOP
 export function createProgression(): Progression {
   return {
     version: 1,
+    onboarded: false,
+    starterHeroId: null,
     playerName: DEFAULT_PLAYER_NAME,
     playerUid: String(Math.floor(100000 + Math.random() * 900000)),
     marks: 0,
@@ -1211,6 +1219,29 @@ export function setPlayerName(p: Progression, rawName: string): Applied | Reject
   return { ok: true, state: { ...p, playerName: name } };
 }
 
+export function completeGuestOnboarding(
+  p: Progression,
+  heroId: StarterHeroId,
+  rawName: string,
+): Applied | Rejection {
+  if (!STARTER_HERO_IDS.includes(heroId)) {
+    return { ok: false, reason: 'invalid-starter' };
+  }
+  const name = rawName.trim().slice(0, 24);
+  if (!name) return { ok: false, reason: 'empty-name' };
+  return {
+    ok: true,
+    state: {
+      ...p,
+      onboarded: true,
+      starterHeroId: heroId,
+      playerName: name,
+      activeParty: [heroId],
+      formationPattern: fitFormationPattern(undefined, 0),
+    },
+  };
+}
+
 function normalizeTroopProgress(
   raw: unknown,
   legacySeed: TroopProgress,
@@ -1317,17 +1348,30 @@ export function normalizeProgression(raw: unknown): Progression {
       troopProgress[id] = { ...troopProgress[id], activeSkillSlots: cleaned };
     }
   }
+  const marks = nonNegInt(r.marks, 0);
+  const claimedRuns = strings(r.claimedRuns);
+  const cryptHighestCleared = Math.min(CRYPT_LEVELS, nonNegInt(r.cryptHighestCleared, 0));
+  const legacyPlayed = marks > 0 || claimedRuns.length > 0 || cryptHighestCleared > 0
+    || (name.length > 0 && name !== DEFAULT_PLAYER_NAME);
+  const onboarded = typeof r.onboarded === 'boolean' ? r.onboarded : legacyPlayed;
+  const starterHeroId = typeof r.starterHeroId === 'string'
+    && (STARTER_HERO_IDS as readonly string[]).includes(r.starterHeroId)
+    ? (r.starterHeroId as StarterHeroId)
+    : null;
+
   return {
     version: 1,
+    onboarded,
+    starterHeroId,
     playerName: name || DEFAULT_PLAYER_NAME,
     playerUid: uid,
-    marks: nonNegInt(r.marks, 0),
+    marks,
     level: wardenProgress.level,
     xp: wardenProgress.xp,
     unspentPoints: wardenProgress.unspentPoints,
     attributes: { ...wardenProgress.attributes },
     troopProgress,
-    claimedRuns: strings(r.claimedRuns),
+    claimedRuns,
     // Older saves have no materials or mining claims yet.
     materials,
     claimedMiningRuns: strings(r.claimedMiningRuns),
@@ -1337,7 +1381,7 @@ export function normalizeProgression(raw: unknown): Progression {
       .filter((id) => DISTRICTS.some((d) => d.id === id && d.price > 0)),
     home: normalizeHome(r.home),
     // Older saves start with no Crypt clears; everything else above is preserved.
-    cryptHighestCleared: Math.min(CRYPT_LEVELS, nonNegInt(r.cryptHighestCleared, 0)),
+    cryptHighestCleared,
     skillLevels,
     adminSkillRanks: Object.fromEntries(Object.entries(normalizeSkillLevels(r.adminSkillRanks))
       .filter(([id]) => skillLevels[id] > 0)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ProgressionStore } from './save';
-import { setPlayerName } from '../sim/progression';
+import { completeGuestOnboarding, normalizeProgression, setPlayerName } from '../sim/progression';
 
 describe('ProgressionStore save export/import', () => {
   it('round-trips a save through exportJson and importJson', async () => {
@@ -40,5 +40,30 @@ describe('ProgressionStore save export/import', () => {
     await store.reset();
     expect(store.state.marks).toBe(0);
     expect(store.state.worldSeed).not.toBeNull();
+    expect(store.state.onboarded).toBe(false);
+  });
+
+  it('completes guest onboarding with chosen starter hero and name', async () => {
+    const store = new ProgressionStore();
+    await store.load();
+    expect(store.state.onboarded).toBe(false);
+
+    const badName = await store.commit((p) => completeGuestOnboarding(p, 'wizard', '   '));
+    expect(badName.ok).toBe(false);
+
+    const res = await store.commit((p) => completeGuestOnboarding(p, 'wizard', 'Merlin'));
+    expect(res.ok).toBe(true);
+    expect(store.state.onboarded).toBe(true);
+    expect(store.state.starterHeroId).toBe('wizard');
+    expect(store.state.playerName).toBe('Merlin');
+    expect(store.state.activeParty).toEqual(['wizard']);
+  });
+
+  it('treats legacy saves with progress as already onboarded', () => {
+    const legacy = normalizeProgression({ marks: 50, playerName: 'OldHero' });
+    expect(legacy.onboarded).toBe(true);
+
+    const fresh = normalizeProgression({ worldSeed: 12345, onboarded: false });
+    expect(fresh.onboarded).toBe(false);
   });
 });

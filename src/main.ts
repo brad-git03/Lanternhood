@@ -29,6 +29,7 @@ import { mountGuildWarUi, type GuildWarUiHandle } from './ui/guildWarUi';
 import { mountCardReveal } from './ui/monsterCards';
 import { installUiSounds, musicFor } from './ui/uiSounds';
 import { mountPwaUpdateBanner } from './ui/pwaUpdate';
+import { showLoginScreen } from './ui/loginScreen';
 import { sound } from './game/audio';
 
 mountPwaUpdateBanner();
@@ -52,7 +53,6 @@ const LOCATION_NAMES: Record<Location, string> = {
 const mapLoading = mountMapLoading();
 let markHomeReady: () => void;
 const firstMapReady = new Promise<void>((resolve) => { markHomeReady = resolve; });
-const homeLoading = mapLoading.show('home', LOCATION_NAMES.home, () => firstMapReady);
 (window as Window & { __APP_BOOTED__?: boolean }).__APP_BOOTED__ = true;
 document.getElementById('boot-splash')?.remove();
 
@@ -176,6 +176,8 @@ game.events.once(Phaser.Core.Events.READY, () => {
   scene.events.once(Phaser.Scenes.Events.CREATE, async () => {
     game.scene.sleep('crypt');
     await store.load();
+    await showLoginScreen(store);
+    const homeLoading = mapLoading.show('home', LOCATION_NAMES.home, () => firstMapReady);
     setEquippedSkins(store.state.skins.equipped);
     store.onChange((p) => setEquippedSkins(p.skins.equipped));
     installUiSounds(store);
