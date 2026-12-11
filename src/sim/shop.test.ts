@@ -60,25 +60,22 @@ describe('troop shop', () => {
     expect(norm.hiredTroops).toEqual({ vanguard: 1 });
   });
 
-  it('adds and removes troops between activeParty and reserve, keeping at least 1 active', () => {
+  it('adds and removes troops between activeParty and reserve, keeping at least 1 active and at most 5', () => {
     const p = createProgression();
-    expect(p.activeParty).toEqual([
-      'warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue',
-      'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist',
+    expect(p.activeParty).toEqual(['warden', 'wizard', 'priest', 'bard', 'merchant']);
+    expect(reserveTroopRoster(p).map((e) => e.info.id)).toEqual([
+      'rogue', 'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist',
     ]);
-    expect(reserveTroopRoster(p)).toEqual([]);
+    expect(addTroopToParty(p, 'rogue')).toEqual({ ok: false, reason: 'party-full' });
 
     const r1 = removeTroopFromParty(p, 'wizard');
     expect(r1.ok).toBe(true);
     if (!r1.ok) return;
-    expect(r1.state.activeParty).toEqual([
-      'warden', 'priest', 'bard', 'merchant', 'rogue',
-      'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist',
-    ]);
-    expect(reserveTroopRoster(r1.state).map((e) => [e.info.id, e.available])).toEqual([['wizard', 1]]);
+    expect(r1.state.activeParty).toEqual(['warden', 'priest', 'bard', 'merchant']);
+    expect(reserveTroopRoster(r1.state).some((e) => e.info.id === 'wizard' && e.available === 1)).toBe(true);
 
     let cur = r1.state;
-    for (const id of ['priest', 'bard', 'merchant', 'rogue', 'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist']) {
+    for (const id of ['priest', 'bard', 'merchant']) {
       const r = removeTroopFromParty(cur, id);
       expect(r.ok).toBe(true);
       if (r.ok) cur = r.state;
@@ -91,5 +88,30 @@ describe('troop shop', () => {
     if (!a1.ok) return;
     expect(a1.state.activeParty).toEqual(['warden', 'wizard']);
     expect(addTroopToParty(a1.state, 'wizard')).toEqual({ ok: false, reason: 'none-in-reserve' });
+  });
+
+  it('sends newly bought troops to reserve when party is full or autoAddToParty is false', () => {
+    const full = { ...createProgression(), marks: 100 };
+    const resFull = buyShopTroop(full, 'vanguard');
+    expect(resFull.ok).toBe(true);
+    if (resFull.ok) {
+      expect(resFull.state.activeParty).toHaveLength(5);
+      expect(resFull.state.activeParty).not.toContain('vanguard');
+      expect(reserveTroopRoster(resFull.state).some((e) => e.info.id === 'vanguard')).toBe(true);
+    }
+
+    const small = { ...createProgression(), marks: 100, activeParty: ['warden'] };
+    const resLocked = buyShopTroop(small, 'vanguard', false);
+    expect(resLocked.ok).toBe(true);
+    if (resLocked.ok) {
+      expect(resLocked.state.activeParty).toEqual(['warden']);
+      expect(reserveTroopRoster(resLocked.state).some((e) => e.info.id === 'vanguard')).toBe(true);
+    }
+
+    const resUnlocked = buyShopTroop(small, 'vanguard', true);
+    expect(resUnlocked.ok).toBe(true);
+    if (resUnlocked.ok) {
+      expect(resUnlocked.state.activeParty).toEqual(['warden', 'vanguard']);
+    }
   });
 });

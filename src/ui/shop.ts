@@ -60,7 +60,11 @@ const manualPills = () => MANUAL_KINDS.map((kind) => `
     <time></time>
   </span>`).join('');
 
-export function mountShop(store: ProgressionStore, clock: ReturnType<typeof createManualClock>): void {
+export function mountShop(
+  store: ProgressionStore,
+  clock: ReturnType<typeof createManualClock>,
+  isPartyLocked: () => boolean = () => false,
+): void {
   const host = document.createElement('div');
   host.innerHTML = `
     <dialog id="shop-modal" class="ll-shop" aria-labelledby="shop-title">
@@ -332,7 +336,9 @@ export function mountShop(store: ProgressionStore, clock: ReturnType<typeof crea
       // The shop pauses the clock. Commit older field time before applying the purchase.
       await clock.flush();
       const before = new Set(Object.keys(store.state.town.workers));
-      const result = await store.commit((p) => buyShopOffer(p, offer.id, qty, replaceTier));
+      const result = await store.commit((p) => buyShopOffer(p, offer.id, qty, replaceTier, {
+        autoAddToParty: !isPartyLocked(),
+      }));
       confirm.close();
       if (result.ok && offer.category === 'Workers') {
         const worker = Object.values(store.state.town.workers).find((w) => !before.has(w.id));

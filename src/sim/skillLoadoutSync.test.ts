@@ -68,14 +68,14 @@ describe('live skill loadout sync', () => {
 });
 
 describe('active party persistence', () => {
-  it('keeps every hired troop in a party larger than 15 after a reload', async () => {
+  it('trims legacy active parties larger than MAX_ACTIVE_PARTY to the first 5 troops on reload', async () => {
     const { normalizeProgression } = await import('./progression');
-    const { BASE_TROOP_LIMIT } = await import('./shop');
+    const { MAX_ACTIVE_PARTY } = await import('./shop');
     const p = createProgression();
-    const party = [...p.activeParty, 'aegis-sage', 'archer'];
+    const party = ['warden', 'wizard', 'priest', 'bard', 'merchant', 'aegis-sage', 'archer'];
     const saved = JSON.parse(JSON.stringify({ ...p, hiredTroops: { 'aegis-sage': 1, archer: 1 }, activeParty: party }));
     const reloaded = normalizeProgression(saved);
-    expect(party.length).toBeLessThanOrEqual(BASE_TROOP_LIMIT);
-    expect(reloaded.activeParty).toEqual(party);
+    expect(reloaded.activeParty).toHaveLength(MAX_ACTIVE_PARTY);
+    expect(reloaded.activeParty).toEqual(party.slice(0, MAX_ACTIVE_PARTY));
   });
 });

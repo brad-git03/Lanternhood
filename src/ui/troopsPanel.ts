@@ -15,7 +15,7 @@ import {
   getTroopProgress, MAX_ACTIVE_SKILL_SLOTS, respecSkills, setActiveSkillSlot, SKILL_RESPEC_COST,
   skillLevel, skillPrereqMet, unlockAllTroopSkills, upgradeSkill, xpToNext,
 } from '../sim/progression';
-import { addTroopToParty, ALL_TROOP_INFO, reserveTroopRoster, troopLimit } from '../sim/shop';
+import { activePartyLimit, addTroopToParty, ALL_TROOP_INFO, reserveTroopRoster } from '../sim/shop';
 import {
   buildTroopSkillTree, computeSkillPreviewStats, getChildSkillIds, getParentSkillId,
   type SkillTreeNode,
@@ -73,6 +73,9 @@ export const troopsPanelMarkup = `
         </nav>
         <div class="troops-main">
           <section id="troops-panel-party" class="troops-panel troops-content" role="tabpanel" aria-labelledby="troops-tab-party" data-panel="party">
+            <div id="troops-party-lock-banner" class="troops-lock-banner" role="status" hidden>
+              Party and formation are locked here. Return to Home or a Town to change your party.
+            </div>
             <div class="troops-party-layout">
               <div class="troops-party-left">
                 <div class="troops-formation">
@@ -188,6 +191,9 @@ export const troopsPanelMarkup = `
           </section>
 
           <section id="troops-panel-presets" class="troops-panel troops-content" role="tabpanel" aria-labelledby="troops-tab-presets" data-panel="presets" hidden>
+            <div id="troops-presets-lock-banner" class="troops-lock-banner" role="status" hidden>
+              Loading presets is locked here. Return to Home or a Town to change your party.
+            </div>
             <section class="troops-presets" aria-labelledby="troops-presets-heading">
               <h3 id="troops-presets-heading">Formation presets</h3>
               <div class="troops-controls">
@@ -222,7 +228,11 @@ export const troopsPanelMarkup = `
   </dialog>`;
 
 export function mountTroopsPanel(
-  dialog: HTMLDialogElement, opener: HTMLButtonElement, store: ProgressionStore, textures: Phaser.Textures.TextureManager,
+  dialog: HTMLDialogElement,
+  opener: HTMLButtonElement,
+  store: ProgressionStore,
+  textures: Phaser.Textures.TextureManager,
+  isPartyLocked: () => boolean = () => false,
 ): () => void {
   const renderAttributes = mountAttributeEditor(dialog.querySelector('.attribute-editor')!, store, () => render());
   const get = <T extends HTMLElement>(id: string) => dialog.querySelector<T>(`#${id}`)!;
@@ -343,14 +353,17 @@ export function mountTroopsPanel(
     selected = Math.min(selected, party.length - 1);
     const partyId = party[selected];
     const partyInfo = ALL_TROOP_INFO[partyId];
-    const limit = troopLimit(p);
+    const limit = activePartyLimit(p);
+    const locked = isPartyLocked();
     get('troops-cap-pill').textContent = `${party.length} / ${limit} active`;
-    const signature = party.join(',');
+    get('troops-party-lock-banner').hidden = !locked;
+    get('troops-presets-lock-banner').hidden = !locked;
+    const signature = `${locked ? '1' : '0'}:${party.join(',')}`;
     if (signature !== partySignature) {
       const slots = party.map((troopId, i) => {
         const name = ALL_TROOP_INFO[troopId].name;
         return `<button class="inventory-slot troop-slot" type="button" data-position="${i}"
-          aria-label="${i === 0 ? 'Leader' : `Follower ${i}`}, ${name}" draggable="${i > 0}">
+          aria-label="${i === 0 ? 'Leader' : `Follower ${i}`}, ${name}" draggable="${!locked && i > 0}">
           ${walkPreview(troopId)}<strong>${name}</strong>${i > 0 ? `<span class="troop-rank">${i}</span>` : ''}
         </button>`;
       });
@@ -361,10 +374,10 @@ export function mountTroopsPanel(
     dialog.querySelectorAll<HTMLButtonElement>('[data-position]').forEach((button) => {
       button.setAttribute('aria-pressed', String(Number(button.dataset.position) === selected));
     });
-    dialog.querySelector<HTMLButtonElement>('[data-move="earlier"]')!.disabled = selected <= 1;
-    dialog.querySelector<HTMLButtonElement>('[data-move="later"]')!.disabled = selected === 0 || selected === party.length - 1;
-    dialog.querySelector<HTMLButtonElement>('[data-move="leader"]')!.disabled = selected === 0;
-    dialog.querySelector<HTMLButtonElement>('[data-move="reserve"]')!.disabled = party.length === 1;
+    dialog.querySelector<HTMLButtonElement>('[data-move="earlier"]')!.disabled = locked || selected <= 1;
+    dialog.querySelector<HTMLButtonElement>('[data-move="later"]')!.disabled = locked || selected === 0 || selected === party.length - 1;
+    dialog.querySelector<HTMLButtonElement>('[data-move="leader"]')!.disabled = locked || selected === 0;
+    dialog.querySelector<HTMLButtonElement>('[data-move="reserve"]')!.disabled = locked || party.length === 1;
 
     const pattern = fitFormationPattern(p.formationPattern, party.length - 1);
     const occupants = new Map(pattern.map((cell, index) => [`${cell.side},${cell.row}`, index + 1]));
@@ -375,17 +388,20 @@ export function mountTroopsPanel(
       const column = side === 0 ? 'center' : `${Math.abs(side)} ${side < 0 ? 'left' : 'right'}`;
       box.dataset.occupied = String(rank !== undefined);
       box.textContent = rank === undefined ? '' : String(rank);
+      box.disabled = locked;
       box.setAttribute('aria-label', `Row ${row}, ${column}, ${rank === undefined ? 'empty' : ALL_TROOP_INFO[party[rank]].name}`);
       box.setAttribute('aria-pressed', String(rank !== undefined && selected === rank));
     });
-    get('troops-pattern-hint').textContent = selected === 0
-      ? 'Select a follower, then choose a box. Occupied boxes swap.'
-      : `Placing ${partyInfo.name}. Choose a box to move or swap.`;
+    get('troops-pattern-hint').textContent = locked
+      ? 'Formation is locked while in a field or combat instance.'
+      : selected === 0
+        ? 'Select a follower, then choose a box. Occupied boxes swap.'
+        : `Placing ${partyInfo.name}. Choose a box to move or swap.`;
     dialog.querySelectorAll<HTMLButtonElement>('[data-template]').forEach((button) => {
       const template = formationTemplate(button.dataset.template as FormationTemplate, pattern.length);
       button.setAttribute('aria-pressed', String(pattern.length > 0 &&
         template.every((cell, i) => cell.side === pattern[i].side && cell.row === pattern[i].row)));
-      button.disabled = pattern.length === 0;
+      button.disabled = locked || pattern.length === 0;
     });
 
     const previousPreset = nextPreset ?? presetSelect.value;
@@ -397,10 +413,10 @@ export function mountTroopsPanel(
     const reserve = reserveTroopRoster(p);
     get('troops-reserve-count').textContent = `${reserve.reduce((sum, entry) => sum + entry.available, 0)} available`;
     get('troops-reserve-list').innerHTML = reserve.map(({ info: troop, available }) => `
-      <button class="inventory-slot troop-slot" type="button" data-reserve="${troop.id}"
-        aria-label="${party.length < limit ? 'Add' : 'Swap selected troop for'} ${troop.name}">
+      <button class="inventory-slot troop-slot" type="button" data-reserve="${troop.id}"${locked ? ' disabled' : ''}
+        aria-label="${locked ? `${troop.name} (locked in field)` : `${party.length < limit ? 'Add' : 'Swap selected troop for'} ${troop.name}`}">
         ${walkPreview(troop.id)}<strong>${troop.name}</strong>
-        <span>${party.length < limit ? 'Add' : 'Swap'} · ×${available}</span>
+        <span>${locked ? 'Locked' : party.length < limit ? 'Add' : 'Swap'} · ×${available}</span>
       </button>`).join('') || '<p>No troops in reserve.</p>';
 
     const id = selectedTroopId();
@@ -729,8 +745,10 @@ export function mountTroopsPanel(
   }
 
   function syncPresetButtons(): void {
+    const locked = isPartyLocked();
     dialog.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((button) => {
-      button.disabled = button.dataset.preset !== 'save' && !presetSelect.value;
+      const action = button.dataset.preset;
+      button.disabled = (action !== 'save' && !presetSelect.value) || (action === 'load' && locked);
     });
   }
 
@@ -755,6 +773,7 @@ export function mountTroopsPanel(
   }
 
   function editParty(from: number, to: number | null): void {
+    if (isPartyLocked()) return;
     const shown = [...store.state.activeParty];
     if (from === to || !shown[from]) return;
     const order = shown.map((_, index) => index);
@@ -1007,6 +1026,7 @@ export function mountTroopsPanel(
       patternStatus.textContent = '';
       render();
     } else if (box !== undefined) {
+      if (isPartyLocked()) return;
       const index = Number(box);
       focusBox(index);
       const target = { side: index % width - FORMATION_HALF_WIDTH, row: Math.floor(index / width) + 1 };
@@ -1023,20 +1043,24 @@ export function mountTroopsPanel(
         ? placeFormationFollower(current, rank, target) : { ok: false, reason: 'The party changed. Try again.' },
       () => {}, 'Box saved to the active formation.', patternStatus);
     } else if (template) {
+      if (isPartyLocked()) return;
       void change((p) => setFormation(p, p.activeParty, formationTemplate(template as FormationTemplate, p.activeParty.length - 1)),
         () => {}, `${template} applied to the active formation.`, patternStatus);
     } else if (move) {
+      if (isPartyLocked()) return;
       const to = move === 'leader' ? 0 : move === 'earlier' ? selected - 1 : move === 'later' ? selected + 1 : null;
       editParty(selected, to);
     } else if (reserve) {
+      if (isPartyLocked()) return;
       const index = selected;
       const shown = store.state.activeParty.join(',');
       void change((p) => {
         if (p.activeParty.join(',') !== shown) return { ok: false, reason: 'The party changed. Try again.' };
-        if (p.activeParty.length < troopLimit(p)) return addTroopToParty(p, reserve);
+        if (p.activeParty.length < activePartyLimit(p)) return addTroopToParty(p, reserve);
         return setFormation(p, p.activeParty.map((id, i) => i === index ? reserve : id));
       }, () => {}, 'Formation saved.');
     } else if (preset === 'save' || preset === 'load' || preset === 'update' || preset === 'rename' || preset === 'delete') {
+      if (preset === 'load' && isPartyLocked()) return;
       const chosen = presetSelect.value;
       const name = presetName.value;
       void change((p) => editFormationPreset(p, preset, chosen, name), () => {
@@ -1050,17 +1074,17 @@ export function mountTroopsPanel(
   });
   dialog.addEventListener('dragstart', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-position][draggable="true"]');
-    if (!button || busy) { event.preventDefault(); return; }
+    if (!button || busy || isPartyLocked()) { event.preventDefault(); return; }
     dragged = Number(button.dataset.position);
     event.dataTransfer?.setData('text/plain', button.dataset.position!);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
   });
   dialog.addEventListener('dragover', (event) => {
-    if (dragged !== null && (event.target as HTMLElement).closest('[data-position]:not([data-position="0"])')) event.preventDefault();
+    if (!isPartyLocked() && dragged !== null && (event.target as HTMLElement).closest('[data-position]:not([data-position="0"])')) event.preventDefault();
   });
   dialog.addEventListener('drop', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-position]:not([data-position="0"])');
-    if (dragged === null || !target) return;
+    if (isPartyLocked() || dragged === null || !target) return;
     event.preventDefault();
     editParty(dragged, Number(target.dataset.position));
     dragged = null;

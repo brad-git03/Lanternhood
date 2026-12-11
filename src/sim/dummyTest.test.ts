@@ -13,7 +13,7 @@ describe('Dummy Test', () => {
     expect(createDummyTest(save, arena, ['archer:1', 'archer:1'], null)).toBeUndefined();
     expect(createDummyTest(save, arena, ['archer:3'], null)).toBeUndefined();
     expect(createDummyTest(save, arena, [], null)).toBeUndefined();
-    expect(defaultDummyLineup(createProgression())).toHaveLength(6);
+    expect(defaultDummyLineup(createProgression())).toHaveLength(5);
   });
 
   it('measures full overkill and critical damage and freezes at the requested simulation time', () => {

@@ -11,7 +11,7 @@ import { syncFieldCardLoadout, type FieldDropEvent } from './sim/fieldsEncounter
 import { CRYPT_ROOM } from './sim/room';
 import { DUNGEON_NAME } from './sim/dungeon';
 import { HOME_NAME } from './sim/home';
-import { isWildMap, MAP_NAMES } from './sim/overworld';
+import { isPartyEditLocked, isWildMap, MAP_NAMES } from './sim/overworld';
 import { mountHud } from './ui/hud';
 import { mountFloatingHud } from './ui/floatingHud';
 import { mountBagAndLogs } from './ui/bagShop';
@@ -233,6 +233,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
         prepare();
         showLocation(where);
         floatingHud.refresh();
+        refreshBagAndLogs();
         raidController?.setLocation(where);
         return afterRender();
       });
@@ -383,7 +384,8 @@ game.events.once(Phaser.Core.Events.READY, () => {
       world, enterBattleArena, () => void travel('home'),
     );
     const showLocation = mountOverworld(document.getElementById('world-hud')!, world, store, travel, () => mapLoading.active);
-    mountBagAndLogs(store, game.textures);
+    const isPartyLocked = () => isPartyEditLocked(location);
+    const refreshBagAndLogs = mountBagAndLogs(store, game.textures, isPartyLocked);
     const manualClock = createManualClock(store, () => isWildMap(location)
       || (location === 'crypt' && expedition.phase === 'fighting' && !scene.paused)
       || (location === 'bossraid' && world.getBossRaid()?.phase === 'fighting')
@@ -392,8 +394,8 @@ game.events.once(Phaser.Core.Events.READY, () => {
     world.getActiveManuals = manualClock.activeForCombat;
     expedition.getActiveManuals = manualClock.activeForCombat;
     game.events.on(Phaser.Core.Events.PRE_STEP, (time: number) => manualClock.step(time));
-    mountShop(store, manualClock);
-    const summon = mountSummon(store);
+    mountShop(store, manualClock, isPartyLocked);
+    const summon = mountSummon(store, isPartyLocked);
     raidController = mountRaidUi(world, store, () => location, () => travel('home'));
     bossRaidUi = mountBossRaidUi(document.getElementById('app')!, world, store, travel, enterBossArena);
     guildWarUi = mountGuildWarUi(document.getElementById('app')!, world, store, travel, enterGuildWar);

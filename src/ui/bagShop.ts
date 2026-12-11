@@ -7,7 +7,7 @@ import { getEquipmentDef, type EquipKind } from '../sim/equipment';
 import { getItemMeta } from '../sim/monsters';
 import { setRaidsDisabled, toggleFavoriteItem } from '../sim/progression';
 import { raidSafeRemainingMs } from '../sim/raids';
-import { troopLimit } from '../sim/shop';
+import { activePartyLimit } from '../sim/shop';
 import { mountTroopsPanel, troopsPanelMarkup } from './troopsPanel';
 import './inventory.css';
 import './troopsPanel.css';
@@ -50,7 +50,11 @@ const EQUIPMENT_KIND_ART: Record<EquipKind, string> = {
 
 const RAIDS_SVG = `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5L4 5v4.8c0 4 2.6 6.8 6 7.7 3.4-.9 6-3.7 6-7.7V5l-6-2.5z"/><path d="M7.5 10l1.8 1.8L12.8 8.2"/></svg>`;
 
-export function mountBagAndLogs(store: ProgressionStore, textures: Phaser.Textures.TextureManager): void {
+export function mountBagAndLogs(
+  store: ProgressionStore,
+  textures: Phaser.Textures.TextureManager,
+  isPartyLocked: () => boolean = () => false,
+): () => void {
   const modals = document.createElement('div');
   modals.innerHTML = `
     <dialog id="raid-logs-modal" class="dungeon-dialog bag-shop-dialog" aria-labelledby="raid-logs-title">
@@ -144,7 +148,7 @@ export function mountBagAndLogs(store: ProgressionStore, textures: Phaser.Textur
   const raidFilterBtns = [...modals.querySelectorAll<HTMLButtonElement>('[data-raid-filter]')];
 
   const troopsModal = $<HTMLDialogElement>('troops-modal');
-  const renderTroops = mountTroopsPanel(troopsModal, troopsBtn, store, textures);
+  const renderTroops = mountTroopsPanel(troopsModal, troopsBtn, store, textures, isPartyLocked);
 
   const bagModal = $<HTMLDialogElement>('bag-modal');
   const bagGrid = $<HTMLUListElement>('bag-grid');
@@ -363,7 +367,7 @@ export function mountBagAndLogs(store: ProgressionStore, textures: Phaser.Textur
 
   function render(): void {
     const p = store.state;
-    const limit = troopLimit(p);
+    const limit = activePartyLimit(p);
     raidsBadge.textContent = String(p.raidLogs.length);
     raidsBadge.hidden = p.raidLogs.length < 1;
 
@@ -431,4 +435,5 @@ export function mountBagAndLogs(store: ProgressionStore, textures: Phaser.Textur
 
   store.onChange(render);
   render();
+  return render;
 }

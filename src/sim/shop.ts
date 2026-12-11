@@ -7,6 +7,7 @@ import type { Applied, Progression, Rejection } from './progression';
 import { PARTY } from './troops';
 
 export const BASE_TROOP_LIMIT = 23;
+export const MAX_ACTIVE_PARTY = 5;
 
 export interface ShopTroopOffer {
   id: string;
@@ -225,9 +226,14 @@ export function totalHiredTroops(p: Progression): number {
   return sum;
 }
 
-/** Maximum number of troops the player can hold. */
+/** Maximum number of troops the player can hold in their total roster. */
 export function troopLimit(_p: Progression): number {
   return BASE_TROOP_LIMIT;
+}
+
+/** Maximum number of troops allowed in the active party at once. */
+export function activePartyLimit(_p?: Progression): number {
+  return MAX_ACTIVE_PARTY;
 }
 
 /** Total current troops across base party, Emberstead building recruits, and Shop hires. */
@@ -281,6 +287,7 @@ export function currentTroopRoster(p: Progression): CurrentTroopEntry[] {
 export function buyShopTroop(
   p: Progression,
   offerId: string,
+  autoAddToParty = true,
 ): Applied<{ offerId: string; stockLeft: number; troopCount: number }> | Rejection {
   const offer = SHOP_OFFER_BY_ID[offerId];
   if (!offer) return { ok: false, reason: 'unknown-offer' };
@@ -296,7 +303,9 @@ export function buyShopTroop(
 
   const nextStock = stock - 1;
   const nextCount = count + 1;
-  const nextActive = p.activeParty.length < limit ? [...p.activeParty, offerId] : p.activeParty;
+  const nextActive = autoAddToParty && p.activeParty.length < activePartyLimit(p)
+    ? [...p.activeParty, offerId]
+    : p.activeParty;
   return {
     ok: true,
     offerId,
@@ -429,7 +438,7 @@ export function addTroopToParty(
   const owned = ownedTroopCounts(p)[troopId] ?? 0;
   const active = activePartyCounts(p)[troopId] ?? 0;
   if (active >= owned) return { ok: false, reason: 'none-in-reserve' };
-  if (p.activeParty.length >= troopLimit(p)) return { ok: false, reason: 'party-full' };
+  if (p.activeParty.length >= activePartyLimit(p)) return { ok: false, reason: 'party-full' };
   const nextParty = [...p.activeParty, troopId];
   return {
     ok: true,

@@ -46,7 +46,10 @@ export interface SummonHandle {
   rite: SummonRite;
 }
 
-export function mountSummon(store: ProgressionStore): SummonHandle {
+export function mountSummon(
+  store: ProgressionStore,
+  isPartyLocked: () => boolean = () => false,
+): SummonHandle {
   const dialog = document.createElement('dialog');
   dialog.id = 'summon-modal';
   dialog.className = 'dungeon-dialog summon-dialog';
@@ -297,7 +300,7 @@ export function mountSummon(store: ProgressionStore): SummonHandle {
     $('[data-error]').hidden = true;
     sync();
     const seed = seedFromString(`${Date.now()}:${store.state.gacha.summons}:${Math.random()}`);
-    const r = await store.commit((p) => summonClasses(p, b.id, count, seed));
+    const r = await store.commit((p) => summonClasses(p, b.id, count, seed, !isPartyLocked()));
     pending = false;
     if (!r.ok) {
       $('[data-error]').textContent = REASONS[r.reason] ?? 'The lantern would not light. Try again.';

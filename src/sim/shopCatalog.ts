@@ -105,7 +105,7 @@ export function isStackable(offer: ShopOffer): boolean {
 
 export function buyShopOffer(
   p: Progression, id: string, quantity: number, replaceTier?: ManualTier,
-  { nowMs = Date.now(), rolls = [Math.random(), Math.random()] as [number, number] } = {},
+  { nowMs = Date.now(), rolls = [Math.random(), Math.random()] as [number, number], autoAddToParty = true } = {},
 ): Applied | Rejection {
   const offer = OFFERS.get(id);
   if (!offer) return { ok: false, reason: 'unknown-offer' };
@@ -113,7 +113,7 @@ export function buyShopOffer(
   if (!Number.isSafeInteger(cost) || !Number.isSafeInteger(quantity) || quantity < 1 || (!isStackable(offer) && quantity !== 1)) {
     return { ok: false, reason: 'invalid-quantity' };
   }
-  if (offer.category === 'Class') return buyShopTroop(p, id);
+  if (offer.category === 'Class') return buyShopTroop(p, id, autoAddToParty);
   if (offer.category === 'Workers') {
     const rented = rentWorker(p, offer.kind, nowMs, rolls);
     return rented.ok ? { ok: true, state: rented.state } : { ok: false, reason: rented.reason };

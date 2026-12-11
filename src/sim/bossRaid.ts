@@ -13,6 +13,7 @@ import {
   type VharokSkillId,
 } from './abyssalReaper';
 import type { CombatStats } from './characters';
+import { MAX_ACTIVE_PARTY } from './shop';
 import {
   createEncounter,
   STEP_MS,
@@ -357,7 +358,7 @@ export function toggleRaidPartyMember(raid: BossRaidState, troopId: string): boo
     if (raid.partyOrder.length <= 1) return false;
     raid.partyOrder = raid.partyOrder.filter((id) => id !== troopId);
   } else {
-    if (raid.partyOrder.length >= raid.arena.troopSlots.length) return false;
+    if (raid.partyOrder.length >= Math.min(MAX_ACTIVE_PARTY, raid.arena.troopSlots.length)) return false;
     raid.partyOrder = [...raid.partyOrder, troopId];
   }
   raid.encounter = buildRaidEncounter(

@@ -11,7 +11,7 @@ import { fitFormationPattern } from './formationPattern';
 import monstersConfig from './monsters.config.json';
 import type { Applied, Progression, Rejection } from './progression';
 import { nextRandom } from './rng';
-import { currentTroopCount, SHOP_OFFER_BY_ID, troopLimit } from './shop';
+import { activePartyLimit, currentTroopCount, SHOP_OFFER_BY_ID, troopLimit } from './shop';
 
 export * from './gacha.config';
 
@@ -133,10 +133,11 @@ function shardGrant(p: Progression, tier: GachaTierId): Grant {
   return { outcome: 'shards', shards, state: { ...p, gacha: { ...p.gacha, shards: p.gacha.shards + shards } } };
 }
 
-function grantClass(p: Progression, classId: string, tier: GachaTierId): Grant {
+function grantClass(p: Progression, classId: string, tier: GachaTierId, autoAddToParty = true): Grant {
   if (!canRecruit(p, classId)) return shardGrant(p, tier);
-  const limit = troopLimit(p);
-  const nextActive = p.activeParty.length < limit ? [...p.activeParty, classId] : p.activeParty;
+  const nextActive = autoAddToParty && p.activeParty.length < activePartyLimit(p)
+    ? [...p.activeParty, classId]
+    : p.activeParty;
   return {
     outcome: 'recruited',
     shards: 0,
@@ -193,6 +194,7 @@ export function summonClasses(
   bannerId: string,
   count: number,
   seed: number,
+  autoAddToParty = true,
 ): Applied<{ results: SummonResult[] }> | Rejection {
   const banner = GACHA_BANNER_BY_ID[bannerId];
   if (!banner) return { ok: false, reason: 'unknown-banner' };
@@ -220,7 +222,7 @@ export function summonClasses(
       : pickTier(rand(), flooredRates(banner.kind, floor), floor);
 
     const roll = banner.kind === 'skin' ? rollSkinBanner(banner, tier, rand) : rollClass(banner, tier, rand);
-    const g = roll.kind === 'class' ? grantClass(state, roll.id, tier)
+    const g = roll.kind === 'class' ? grantClass(state, roll.id, tier, autoAddToParty)
       : roll.kind === 'skin' ? grantSkin(state, roll.id, tier)
         : grantItem(state, roll.id, roll.qty);
     state = g.state;

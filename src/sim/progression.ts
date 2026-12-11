@@ -10,7 +10,7 @@ import { WORK_LOTS } from './town';
 import { normalizeTownOverride, type TownLayoutOverride } from './townBuilder';
 import { WORK_RULES, type GoodsId, type WorkerRest } from './townWork';
 import { assignWorker, normalizeWorker, starterCrew, WORK_MATERIALS, type RentedWorker, type WorkMaterial } from './workers';
-import { BASE_TROOP_LIMIT, ownedTroopCounts, SHOP_OFFER_BY_ID } from './shop';
+import { MAX_ACTIVE_PARTY, ownedTroopCounts, SHOP_OFFER_BY_ID } from './shop';
 import { normalizeManuals, type ActiveManuals } from './manuals';
 import { isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, SKILLS, skillUpgradeCost } from './skills';
 import { RECRUIT_KIT } from './troops';
@@ -459,8 +459,8 @@ export function createProgression(): Progression {
     hiredTroops: {},
     gacha: { pity: 0, skinPity: 0, shards: 0, summons: 0 },
     skins: { owned: [], equipped: {} },
-    activeParty: ['warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue', 'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist'],
-    formationPattern: fitFormationPattern(undefined, BASE_PARTY_IDS.length - 1),
+    activeParty: [...DEFAULT_ACTIVE_PARTY],
+    formationPattern: fitFormationPattern(undefined, DEFAULT_ACTIVE_PARTY.length - 1),
     formationPresets: [],
     raidLogs: [],
     town: createTownSave(),
@@ -1478,6 +1478,7 @@ function normalizeHiredTroops(raw: unknown): Record<string, number> {
 }
 
 const BASE_PARTY_IDS = ['warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue', 'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist'] as const;
+const DEFAULT_ACTIVE_PARTY = BASE_PARTY_IDS.slice(0, MAX_ACTIVE_PARTY);
 
 function normalizeFormationPresets(raw: unknown): Progression['formationPresets'] {
   if (!Array.isArray(raw)) return [];
@@ -1486,19 +1487,21 @@ function normalizeFormationPresets(raw: unknown): Progression['formationPresets'
     if (!entry || typeof entry.name !== 'string' || !Array.isArray(entry.party)) continue;
     const name = entry.name.trim().slice(0, 32);
     if (!name || presets.some((preset) => preset.name === name)) continue;
-    if (entry.party.length < 1 || entry.party.length > 15 ||
-        !entry.party.every((id: unknown) => typeof id === 'string')) continue;
+    if (entry.party.length < 1 || !entry.party.every((id: unknown) => typeof id === 'string')) continue;
+    const party = entry.party
+      .slice(0, MAX_ACTIVE_PARTY)
+      .map((id: string) => (id === 'ranger' ? 'archer' : id));
     presets.push({
       name,
-      party: entry.party.map((id: string) => (id === 'ranger' ? 'archer' : id)),
-      pattern: fitFormationPattern(entry.pattern, entry.party.length - 1),
+      party,
+      pattern: fitFormationPattern(entry.pattern, party.length - 1),
     });
   }
   return presets;
 }
 
 function normalizeActiveParty(raw: unknown, hired: Record<string, number>): string[] {
-  if (!Array.isArray(raw)) return [...BASE_PARTY_IDS];
+  if (!Array.isArray(raw)) return [...DEFAULT_ACTIVE_PARTY];
   const available: Record<string, number> = {
     warden: 1, wizard: 1, priest: 1, bard: 1, merchant: 1, rogue: 1,
     ninja: 1, brawler: 1, crusader: 1, gunner: 1, reaper: 1, dragoon: 1, samurai: 1, alchemist: 1,
@@ -1509,13 +1512,13 @@ function normalizeActiveParty(raw: unknown, hired: Record<string, number>): stri
     if (typeof rawId !== 'string') continue;
     const id = rawId === 'ranger' ? 'archer' : rawId;
     const rem = available[id] ?? 0;
-    // Keep the same cap the party UI enforces (troopLimit), so a full party survives a reload.
-    if (rem > 0 && out.length < BASE_TROOP_LIMIT) {
+    // Cap active party at MAX_ACTIVE_PARTY; any extra owned troops remain in Reserve.
+    if (rem > 0 && out.length < MAX_ACTIVE_PARTY) {
       out.push(id);
       available[id] = rem - 1;
     }
   }
-  return out.length > 0 ? out : [...BASE_PARTY_IDS];
+  return out.length > 0 ? out : [...DEFAULT_ACTIVE_PARTY];
 }
 
 function computeSkillCrystalRefund(raw: unknown): { cyan: number; purple: number } {

@@ -5,8 +5,8 @@ import { generateFields } from './fields';
 import { createFieldsEncounter, stepFieldsEncounter } from './fieldsEncounter';
 import { FORMATION_SPACING, FormationTrail, editFormationPreset, placeFormationFollower, setFormation } from './formation';
 import { FormationFollower, marchGoals } from './formationMarch';
-import { formationTemplate } from './formationPattern';
-import { advanceWalker, createWalker } from './overworld';
+import { FORMATION_DEPTH, formationTemplate } from './formationPattern';
+import { advanceWalker, createWalker, isPartyEditLocked } from './overworld';
 import { createProgression, normalizeProgression } from './progression';
 import { cellKey, cellOf, isFloor } from './room';
 
@@ -166,5 +166,38 @@ describe('party formations', () => {
       pos = next;
     }
     expect(Math.hypot(pos.gx - 5.5, pos.gy - 5.5)).toBeLessThan(1.6);
+  });
+
+  it('enforces a maximum of 5 active troops, trims legacy presets, and uses a 4-row formation grid', () => {
+    const p = createProgression();
+    expect(FORMATION_DEPTH).toBe(4);
+    expect(setFormation(p, ['warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue']).ok).toBe(false);
+    expect(setFormation(p, ['warden', 'wizard', 'priest', 'bard', 'merchant']).ok).toBe(true);
+    expect(placeFormationFollower(p, 1, { side: 0, row: 5 }).ok).toBe(false);
+
+    const legacy = normalizeProgression({
+      ...p,
+      activeParty: ['warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue', 'ninja'],
+      formationPattern: [{ side: 0, row: 1 }, { side: 0, row: 10 }, { side: 1, row: 2 }, { side: -1, row: 12 }],
+      formationPresets: [{
+        name: 'Big Squad',
+        party: ['warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue'],
+        pattern: [{ side: 0, row: 1 }, { side: 0, row: 9 }],
+      }],
+    });
+    expect(legacy.activeParty).toEqual(['warden', 'wizard', 'priest', 'bard', 'merchant']);
+    expect(legacy.formationPattern.every((cell) => cell.row >= 1 && cell.row <= FORMATION_DEPTH)).toBe(true);
+    expect(legacy.formationPresets[0].party).toEqual(['warden', 'wizard', 'priest', 'bard', 'merchant']);
+    expect(legacy.formationPresets[0].pattern).toHaveLength(4);
+    expect(legacy.formationPresets[0].pattern.every((cell) => cell.row >= 1 && cell.row <= FORMATION_DEPTH)).toBe(true);
+  });
+
+  it('locks party edits in wild fields and combat instances, and unlocks in safe hubs', () => {
+    for (const loc of ['fields', 'steppe', 'mirewood', 'frostveil', 'crypt', 'bossraid', 'guildwar']) {
+      expect(isPartyEditLocked(loc)).toBe(true);
+    }
+    for (const loc of ['home', 'town', 'steppetown', 'frostveiltown', 'forest', 'dummytest', 'battlearena']) {
+      expect(isPartyEditLocked(loc)).toBe(false);
+    }
   });
 });

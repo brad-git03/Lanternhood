@@ -3,14 +3,14 @@ import { formationPoint, fitFormationPattern, isFormationCell, sameFormationCell
 import type { GridPoint } from './iso';
 import type { Progression, Rejection } from './progression';
 import { cellOf, type Cell } from './room';
-import { ownedTroopCounts, troopLimit } from './shop';
+import { activePartyLimit, ownedTroopCounts } from './shop';
 
 type FormationChange = { ok: true; state: Progression } | Rejection;
 
 export function setFormation(
   p: Progression, party: readonly string[], pattern: readonly FormationCell[] = p.formationPattern,
 ): FormationChange {
-  if (!party.length || party.length > troopLimit(p)) return { ok: false, reason: 'Invalid party size.' };
+  if (!party.length || party.length > activePartyLimit(p)) return { ok: false, reason: 'Invalid party size.' };
   const available = ownedTroopCounts(p);
   for (const id of party) {
     if (!Object.hasOwn(available, id) || available[id] <= 0) {

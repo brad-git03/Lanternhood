@@ -21,6 +21,11 @@ export type MapId = keyof typeof MAP_NAMES;
 export const WILD_MAPS = ['fields', 'steppe', 'mirewood', 'frostveil'] as const;
 export type WildMapId = (typeof WILD_MAPS)[number];
 export const isWildMap = (id: string): id is WildMapId => (WILD_MAPS as readonly string[]).includes(id);
+/** Locations where changing the active party or formation is locked. */
+export const PARTY_LOCKED_LOCATIONS: ReadonlySet<string> = new Set([
+  ...WILD_MAPS, 'crypt', 'bossraid', 'guildwar',
+]);
+export const isPartyEditLocked = (location: string): boolean => PARTY_LOCKED_LOCATIONS.has(location);
 export const DISTRICT_SIZE = 8;
 /** Lanternhold is hand-authored (see town.ts); every part of it is open. */
 export const TOWN_SIZE = LANTERNHOLD_SIZE;

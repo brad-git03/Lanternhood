@@ -3,7 +3,7 @@ import type { GridPoint } from './iso';
 
 export interface FormationCell { side: number; row: number }
 export const FORMATION_HALF_WIDTH = 2;
-export const FORMATION_DEPTH = 13;
+export const FORMATION_DEPTH = 4;
 export const FORMATION_TEMPLATES = ['Single File', 'Two Columns', 'Wedge'] as const;
 export type FormationTemplate = typeof FORMATION_TEMPLATES[number];
 

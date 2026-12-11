@@ -5,7 +5,7 @@ import { createEncounter, createTrainingTarget, STEP_MS, stepEncounter } from '.
 import { facingFromGridDelta } from './iso';
 import { equippedActiveSkillsMap, getTroopProgress, type Progression } from './progression';
 import { cellCenter, CRYPT_ROOM } from './room';
-import { currentTroopRoster } from './shop';
+import { currentTroopRoster, MAX_ACTIVE_PARTY } from './shop';
 import { deriveStats, ROSTER, WARDEN_TROOP } from './troops';
 
 const idle = animation.clips.idle as ActorAnimDef['clips']['idle'];
@@ -15,7 +15,7 @@ export const TRAINING_DUMMY_ANIM: ActorAnimDef = {
   clips: { idle, walk: idle, attack: idle, death: idle },
 };
 
-export const DUMMY_TEST_LIMIT = 6;
+export const DUMMY_TEST_LIMIT = MAX_ACTIVE_PARTY;
 export const DUMMY_DURATIONS = [null, 30_000, 60_000, 120_000] as const;
 export type DummyDuration = typeof DUMMY_DURATIONS[number];
 
