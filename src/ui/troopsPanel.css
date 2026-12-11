@@ -1057,3 +1057,84 @@
   .skill-tree-grid { gap: 10px 6px; }
   .skill-node-btn strong { font-size: 12px; }
 }
+
+/* Mobile landscape: slim sidebar + true 2-pane split layouts for Troops */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .troops-dialog .troops-header-pill {
+    padding: 2px 6px;
+    margin-right: 6px;
+    font-size: 11px;
+  }
+  .troops-shell {
+    grid-template-columns: 114px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .troops-sidebar {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 5px;
+    gap: 4px;
+    border-right: 2px solid #55372d;
+    border-bottom: 0;
+  }
+  .troops-tab {
+    width: 100%;
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .troops-content {
+    padding: 8px 10px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .troops-lock-banner {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  .troops-party-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 8px;
+  }
+  .troops-stats-layout {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 8px;
+  }
+  #troops-panel-skills:not([hidden]) {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .troops-skills-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  #troops-panel-skills .troops-skills-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(210px, 0.85fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .skill-tree-canvas {
+    padding: 8px 6px;
+    overflow: auto;
+  }
+  .skill-preview-card {
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .troops-attr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .troops-dialog .inventory-wallet {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: 11px;
+  }
+  .troops-dialog .inventory-wallet::-webkit-scrollbar { display: none; }
+}

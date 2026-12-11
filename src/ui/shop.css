@@ -365,23 +365,56 @@
   .ll-shop-dock:has([data-stackable]:not([hidden])) [data-action="info"] { grid-column: 3; grid-row: 1; justify-self: end; }
   .ll-shop-dock:has([data-stackable]:not([hidden])) [data-action="buy"] { grid-column: 2 / 4; }
 }
-@media (min-width: 640px) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .ll-shop[open] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
   .ll-shop-frame {
-    grid-template: auto minmax(0, 1fr) / 132px minmax(0, 1fr) clamp(190px, 28vw, 260px);
+    height: 100%;
+    grid-template: auto minmax(0, 1fr) / 124px minmax(0, 1fr) clamp(195px, 30%, 260px);
     grid-template-areas: "head head head" "nav stock inspector";
   }
-  .ll-shop-header { padding: 2px 6px; }
+  .ll-shop-header { padding: 3px 8px; min-height: 36px; }
   .ll-shop-header > .ll-shop-balance { display: flex; }
   .ll-shop-nav { padding: 4px; }
   .ll-shop-categories, .ll-shop-filters { display: grid; overflow: visible; }
-  .ll-shop-categories > button { justify-content: flex-start; }
+  .ll-shop-categories > button { justify-content: flex-start; min-height: 32px; }
   .ll-shop-categories img { width: 18px; height: 18px; }
   .ll-shop-filters { margin-inline-start: 6px; padding-inline-start: 5px; border-left: 2px solid var(--edge); }
   .ll-shop-status, .ll-shop-dock { display: none; }
-  .ll-shop-inspector { display: grid; padding: 5px; gap: 5px; }
-  .ll-shop .ll-shop-detail { grid-template-rows: minmax(70px, 1fr) auto auto auto; gap: 5px; }
-  .ll-shop .ll-shop-preview { min-height: 70px; }
+  .ll-shop-inspector { display: grid; padding: 5px; gap: 5px; min-height: 0; overflow-y: auto; }
+  .ll-shop .ll-shop-detail { grid-template-rows: minmax(64px, 1fr) auto auto auto; gap: 4px; }
+  .ll-shop .ll-shop-preview { min-height: 64px; }
   .ll-shop-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 5px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .ll-shop[open] {
+    position: fixed;
+    inset: 0;
+    width: 100dvw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .ll-shop[open] {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    width: 100dvh;
+    height: 100dvw;
+    max-width: 100dvh;
+    max-height: 100dvw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
 }
 @media (max-width: 540px) {
   .ll-manual-widget .ll-manual-label { display: none; }

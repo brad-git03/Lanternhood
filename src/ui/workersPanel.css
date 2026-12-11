@@ -331,3 +331,40 @@
   .wk-card-controls { grid-template-columns: 1fr; }
   .wk-nav-btn { width: 40px; height: 40px; font-size: 22px; }
 }
+
+/* Mobile landscape: compact side-by-side Workers layout */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .wk-stored-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 3px;
+  }
+  .wk-stored-strip::-webkit-scrollbar { display: none; }
+  .worker-good-chip {
+    padding: 1px 5px 1px 2px;
+    font-size: 11px;
+    flex: none;
+  }
+  .workers-dialog .wk-rent-btn {
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .troops-card.wk-gather-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    text-align: left;
+    gap: 10px;
+  }
+  .wk-gather-stage { width: 116px; height: 116px; }
+  .wk-gather-stage canvas { width: 110px; height: 110px; }
+  .wk-card-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 6px;
+  }
+  .wk-nav-btn { width: 34px; height: 34px; font-size: 18px; }
+}

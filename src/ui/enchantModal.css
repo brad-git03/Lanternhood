@@ -268,3 +268,103 @@
   .enchant-header [data-exit] { margin-left: auto; }
   .enchant-dialog .ts-frame { padding: 5px; }
 }
+
+/* Mobile landscape: full-screen 2-pane split (Altar stage left, Affixes/Stones/Action right) */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .enchant-dialog .ts-frame {
+    height: 100%;
+    padding: 0;
+    border: 0;
+    display: grid;
+    grid-template-columns: minmax(215px, 0.42fr) minmax(0, 0.58fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 5px 8px;
+    overflow: hidden;
+  }
+  .enchant-header {
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    padding: 4px 8px;
+    gap: 6px;
+    min-height: 36px;
+    border: 0;
+    border-bottom: 2px solid #23171a;
+  }
+  .enchant-header h2 {
+    flex: 1 1 auto;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .enchant-balances {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .enchant-balances .ts-wallet-pill {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+  .enchant-weapons {
+    grid-column: 1 / -1;
+    padding: 0 6px 2px;
+    gap: 5px;
+    scrollbar-width: none;
+  }
+  .enchant-weapons::-webkit-scrollbar { display: none; }
+  .enchant-weapon {
+    flex: 0 0 138px;
+    padding: 4px 6px;
+    gap: 2px 5px;
+  }
+  .enchant-weapon strong { font-size: 11px; }
+  .enchant-weapon small { font-size: 10px; }
+  .enchant-stage {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: 0;
+    height: calc(100% - 6px);
+    margin: 0 0 6px 6px;
+  }
+  .enchant-rune,
+  .enchant-pedestal {
+    width: 96px;
+  }
+  .enchant-rune i {
+    transform: rotate(var(--angle, 0deg)) translateX(41px) rotate(45deg);
+  }
+  .enchant-weapon-art {
+    width: 60px;
+    height: 60px;
+  }
+  .enchant-ready,
+  .enchant-comparison {
+    grid-column: 2;
+    grid-row: 3;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    padding: 0 6px 6px 0;
+    gap: 5px;
+  }
+  .enchant-slot {
+    min-height: 52px;
+    padding: 5px 6px;
+  }
+  .enchant-materials,
+  .enchant-odds {
+    padding: 5px 6px;
+  }
+  .enchant-stones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 4px 0;
+  }
+  .enchant-stone {
+    padding: 4px 5px;
+  }
+  .enchant-action {
+    min-height: 36px;
+  }
+}

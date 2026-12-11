@@ -164,3 +164,34 @@
   font-size: 12px;
   color: #ceb895;
 }
+
+/* Mobile landscape: compact Blacksmith & Alchemy grids and timing bar */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .craft-grid {
+    flex: 1 1 auto;
+    max-height: none;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 6px;
+  }
+  .craft-card {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .craft-ing-chip {
+    padding: 1px 5px;
+    font-size: 10px;
+  }
+  .alch-buff-strip {
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .alch-brew-stage {
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  .alch-gauge-track {
+    height: 26px;
+  }
+}

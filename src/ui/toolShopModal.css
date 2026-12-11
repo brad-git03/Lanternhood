@@ -461,3 +461,102 @@
   text-align: center;
   font-size: 14px;
 }
+
+/* Mobile landscape: full-screen Tool Shop, Blacksmith & Alchemy base shell */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .ts-frame {
+    height: 100%;
+    padding: 0;
+    border: 0;
+    gap: 4px;
+    overflow: hidden;
+  }
+  .ts-header {
+    flex: none;
+    padding: 4px 10px;
+    gap: 8px;
+    min-height: 36px;
+    border: 0;
+    border-bottom: 2px solid var(--ts-dark);
+  }
+  .ts-badge-icon,
+  .ts-subtitle {
+    display: none;
+  }
+  .ts-header h2 {
+    font-size: 16px;
+  }
+  .ts-wallet-pill {
+    padding: 2px 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .ts-wallet-pill strong {
+    font-size: 14px;
+  }
+  .ts-menu-bar {
+    flex: none;
+    padding: 0 6px;
+    gap: 5px;
+  }
+  .ts-menu-btn {
+    padding: 6px 8px;
+    min-height: 32px;
+    font-size: 13px;
+  }
+  .ts-notice {
+    flex: none;
+    min-height: 0;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .ts-notice:empty {
+    display: none;
+  }
+  .ts-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 6px 8px;
+    gap: 6px;
+    border-inline: 0;
+    border-bottom: 0;
+    overflow: hidden;
+  }
+  .ts-buy-grid {
+    flex: 1 1 auto;
+    max-height: none;
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    gap: 6px;
+  }
+  .ts-offer-card {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .ts-icon-box {
+    width: 34px;
+    height: 34px;
+  }
+  .ts-icon-box img {
+    width: 24px;
+    height: 24px;
+  }
+  .ts-offer-name {
+    font-size: 13px;
+  }
+  .ts-offer-summary {
+    font-size: 11px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ts-offer-foot {
+    padding-top: 4px;
+  }
+  .ts-confirm-bar {
+    flex: none;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+}

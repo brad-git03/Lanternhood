@@ -292,3 +292,106 @@
   .inventory-wallet { column-gap: 8px; padding-inline: 6px; font-size: 12px; }
   .inventory-wallet img { width: 15px; height: 15px; }
 }
+
+/* Mobile landscape: edge-to-edge full-screen 2-pane Bag layout */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .inventory-frame {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+  }
+  .inventory-frame::before,
+  .inventory-frame::after {
+    display: none;
+  }
+  .inventory-header {
+    min-height: 36px;
+    padding: 3px 10px;
+    gap: 8px;
+    border: 0;
+    border-bottom: 2px solid #23171a;
+    flex: none;
+  }
+  .inventory-header h2 {
+    font-size: 16px;
+  }
+  #bag-close,
+  .inventory-close {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+  .inventory-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: minmax(195px, 0.36fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'detail filters' 'detail slots';
+    padding: 6px 8px;
+    gap: 5px 8px;
+  }
+  .inventory-inspector {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .inventory-preview {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 2px;
+  }
+  .inventory-preview img {
+    width: 34px;
+    height: 34px;
+  }
+  .inventory-detail h3 {
+    font-size: 15px;
+  }
+  .inventory-detail p {
+    font-size: 11px;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .inventory-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+  .inventory-filters::-webkit-scrollbar { display: none; }
+  .inventory-filters button {
+    flex: none;
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .bag-grid {
+    height: 100%;
+    max-height: none;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    padding: 4px;
+    gap: 3px;
+  }
+  .inventory-wallet {
+    flex: none;
+    padding: 4px 10px;
+    gap: 4px 10px;
+    border-inline: 0;
+    border-bottom: 0;
+    font-size: 12px;
+  }
+  .inventory-wallet img { width: 14px; height: 14px; }
+}
