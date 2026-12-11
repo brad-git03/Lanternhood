@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { initApkUpdateChecker } from './apkUpdate';
 
 const EXIT_WINDOW_MS = 2000;
 
@@ -72,4 +73,6 @@ export function initNativeAndroid(): void {
     lastBackPressMs = now;
     showExitToast();
   });
+
+  initApkUpdateChecker();
 }

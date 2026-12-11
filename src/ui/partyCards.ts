@@ -234,17 +234,24 @@ function fraction(value: number, max: number): number {
   return max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
 }
 
-function setPortrait(avatar: HTMLElement, portrait: string, name: string): void {
+export function getPortraitStyle(portrait: string): { backgroundImage: string; backgroundPosition: string } | null {
   const base = RECRUIT_KIT[portrait] ?? portrait;
   const kit = base === 'warden' ? portrait === 'warden' ? 'lantern-warden' : 'crimson-knight' : base;
   const crop = portraitCrops[kit];
   const url = walkSheets[`../../assets/characters/${kit}/modular/${kit}-body-walk-4dir.png`]
     ?? flatWalkSheets[`../../assets/characters/${kit}/${kit}-body-walk-4dir.png`];
-  setText(avatar, url && crop ? '' : name.slice(0, 1));
-  avatar.style.backgroundImage = url && crop ? `url("${url}")` : '';
-  avatar.style.backgroundPosition = crop
-    ? `-${crop.x}px -${(crop.frameHeight ?? 48) * DIRECTIONS.indexOf('sw') + crop.y}px`
-    : '';
+  if (!url || !crop) return null;
+  return {
+    backgroundImage: `url("${url}")`,
+    backgroundPosition: `-${crop.x}px -${(crop.frameHeight ?? 48) * DIRECTIONS.indexOf('sw') + crop.y}px`,
+  };
+}
+
+function setPortrait(avatar: HTMLElement, portrait: string, name: string): void {
+  const style = getPortraitStyle(portrait);
+  setText(avatar, style ? '' : name.slice(0, 1));
+  avatar.style.backgroundImage = style?.backgroundImage ?? '';
+  avatar.style.backgroundPosition = style?.backgroundPosition ?? '';
 }
 
 function makeCard(id: string) {
@@ -253,7 +260,10 @@ function makeCard(id: string) {
   card.dataset.partyCard = id;
   card.innerHTML = `
     <button type="button" class="party-focus">
-      <span class="party-avatar" aria-hidden="true"></span>
+      <span class="party-avatar-wrap" aria-hidden="true">
+        <span class="party-avatar"></span>
+        <span class="party-avatar-respawn" hidden></span>
+      </span>
       <span class="party-info">
         <span class="party-head"><strong class="party-name"></strong><span class="party-lv" hidden></span><span class="party-hp-text"></span></span>
         <span class="party-hp-bar" aria-hidden="true"><i class="party-hp-fill"></i><i class="party-shield-fill"></i></span>
@@ -270,6 +280,7 @@ function makeCard(id: string) {
     member: undefined as PartyMember | undefined,
     focus: card.querySelector<HTMLButtonElement>('.party-focus')!,
     avatar: card.querySelector<HTMLElement>('.party-avatar')!,
+    avatarRespawn: card.querySelector<HTMLElement>('.party-avatar-respawn')!,
     name: card.querySelector<HTMLElement>('.party-name')!,
     lv: card.querySelector<HTMLElement>('.party-lv')!,
     hpText: card.querySelector<HTMLElement>('.party-hp-text')!,
@@ -372,7 +383,13 @@ function updateCard(view: ReturnType<typeof makeCard>, member: PartyMember): voi
   if (status) {
     setText(view.status, status);
     if (!view.status.parentElement) view.row.append(view.status);
-  } else view.status.remove();
+    const shortTimer = status.match(/\d+(?:\.\d+)?s/)?.[0] ?? 'KO';
+    setText(view.avatarRespawn, shortTimer);
+    view.avatarRespawn.hidden = false;
+  } else {
+    view.status.remove();
+    view.avatarRespawn.hidden = true;
+  }
 
   if (status || buffs.length) {
     if (!view.row.parentElement) view.card.append(view.row);
@@ -412,7 +429,15 @@ export function mountPartyCards(
   pill.hidden = true;
   pill.textContent = 'Party (0)';
 
-  list.append(header, cardsWrap, pill);
+  const detailToggle = document.createElement('button');
+  detailToggle.type = 'button';
+  detailToggle.className = 'party-detail-toggle';
+  detailToggle.title = 'Expand party details';
+  detailToggle.setAttribute('aria-label', 'Expand party details');
+  detailToggle.setAttribute('aria-expanded', 'false');
+  detailToggle.textContent = '▾';
+
+  list.append(header, cardsWrap, detailToggle, pill);
 
   const tooltip = document.createElement('div');
   tooltip.id = `${id}-tooltip`;
@@ -429,7 +454,24 @@ export function mountPartyCards(
   let anchor: HTMLButtonElement | null = null;
   let pinned = false;
   let collapsed = false;
+  let landscapeExpanded = false;
   let memberCount = 0;
+
+  function isMobileLandscape(): boolean {
+    return window.matchMedia(
+      '(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
+    ).matches;
+  }
+
+  function setLandscapeExpanded(next: boolean): void {
+    if (landscapeExpanded === next) return;
+    landscapeExpanded = next;
+    list.classList.toggle('is-landscape-expanded', landscapeExpanded);
+    detailToggle.setAttribute('aria-expanded', String(landscapeExpanded));
+    detailToggle.setAttribute('aria-label', landscapeExpanded ? 'Collapse party details' : 'Expand party details');
+    detailToggle.title = landscapeExpanded ? 'Collapse party details' : 'Expand party details';
+    detailToggle.textContent = landscapeExpanded ? '▴' : '▾';
+  }
 
   function syncCollapseDom(): void {
     list.classList.toggle('is-collapsed', collapsed);
@@ -439,7 +481,10 @@ export function mountPartyCards(
     hideBtn.setAttribute('aria-expanded', String(!collapsed));
     pill.setAttribute('aria-expanded', String(!collapsed));
     setText(pill, `Party (${memberCount})`);
-    if (collapsed) dismiss();
+    if (collapsed) {
+      dismiss();
+      setLandscapeExpanded(false);
+    }
   }
 
   function setCollapsed(next: boolean): void {
@@ -448,6 +493,10 @@ export function mountPartyCards(
     syncCollapseDom();
   }
 
+  detailToggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setLandscapeExpanded(!landscapeExpanded);
+  });
   hideBtn.addEventListener('click', (event) => {
     event.stopPropagation();
     setCollapsed(true);
@@ -522,15 +571,24 @@ export function mountPartyCards(
       else show(badge, true);
       return;
     }
+    if ((event.target as Element).closest('.party-detail-toggle')) return;
     dismiss();
     const card = (event.target as Element).closest<HTMLElement>('.party-card');
-    if (card) onFocus(card.dataset.partyCard!, [...cardsWrap.children].indexOf(card));
+    if (card) {
+      onFocus(card.dataset.partyCard!, [...cardsWrap.children].indexOf(card));
+      if (isMobileLandscape() && !landscapeExpanded) setLandscapeExpanded(true);
+    }
   });
   document.addEventListener('click', (event) => {
-    if (anchor && !list.contains(event.target as Node)) dismiss();
+    const target = event.target as Node;
+    if (anchor && !list.contains(target)) dismiss();
+    if (landscapeExpanded && !list.contains(target)) setLandscapeExpanded(false);
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && anchor) dismiss();
+    if (event.key === 'Escape') {
+      if (anchor) dismiss();
+      if (landscapeExpanded) setLandscapeExpanded(false);
+    }
   });
   stage.addEventListener('scroll', positionTooltip);
   window.addEventListener('resize', positionTooltip);

@@ -1,4 +1,4 @@
-import { baseTroopId, combatPartyMember, mountPartyCards } from './partyCards';
+import { baseTroopId, combatPartyMember, getPortraitStyle, mountPartyCards } from './partyCards';
 import { getItemIconUrl, GRAVE_MARK_URL, MENU_ICON_URLS, SKILL_ICONS } from '../game/assets';
 import { MIN_OVERWORLD_ZOOM, type OverworldScene } from '../game/OverworldScene';
 import type { ProgressionStore } from '../game/save';
@@ -139,15 +139,88 @@ export function mountOverworld(
   owLootLogEl.innerHTML = `
     <div class="ow-loot-head">
       <span>Loot Log</span>
-      <button type="button" class="ow-loot-clear" title="Clear log">Clear</button>
+      <div class="ow-loot-head-actions">
+        <button type="button" class="ow-loot-clear" title="Clear log">Clear</button>
+        <button type="button" class="ow-loot-close" title="Close loot log" aria-label="Close loot log">✕</button>
+      </div>
     </div>
     <ul class="ow-loot-list" id="ow-loot-list">
       <li class="ow-loot-empty">Defeat monsters to obtain items…</li>
     </ul>
   `;
-  stage.append(owSkillBarEl, owLootLogEl);
+  const owLootToastsEl = document.createElement('ul');
+  owLootToastsEl.id = 'ow-loot-toasts';
+  owLootToastsEl.className = 'ow-loot-toasts';
+  owLootToastsEl.setAttribute('aria-live', 'polite');
+  owLootToastsEl.setAttribute('aria-label', 'Recent loot drops');
+  owLootToastsEl.hidden = true;
+
+  const owLootToggleBtn = document.createElement('button');
+  owLootToggleBtn.type = 'button';
+  owLootToggleBtn.id = 'ow-loot-toggle';
+  owLootToggleBtn.className = 'ow-loot-toggle';
+  owLootToggleBtn.title = 'Loot Log';
+  owLootToggleBtn.setAttribute('aria-label', 'Open Loot Log');
+  owLootToggleBtn.setAttribute('aria-expanded', 'false');
+  owLootToggleBtn.setAttribute('aria-controls', 'ow-loot-log');
+  owLootToggleBtn.hidden = true;
+  owLootToggleBtn.innerHTML = '<span class="ow-loot-toggle-icon" aria-hidden="true">📜</span><span class="ow-loot-badge" hidden>0</span>';
+
+  stage.append(owSkillBarEl, owLootLogEl, owLootToastsEl, owLootToggleBtn);
 
   const lootListEl = owLootLogEl.querySelector('#ow-loot-list') as HTMLUListElement;
+  const lootBadgeEl = owLootToggleBtn.querySelector('.ow-loot-badge') as HTMLSpanElement;
+  let lootHistoryOpen = false;
+  let unreadLootCount = 0;
+
+  function syncLootHistoryOpen(open: boolean): void {
+    lootHistoryOpen = open;
+    owLootLogEl.classList.toggle('is-landscape-open', open);
+    owLootToggleBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      unreadLootCount = 0;
+      lootBadgeEl.hidden = true;
+      lootBadgeEl.textContent = '0';
+      lootListEl.scrollTop = lootListEl.scrollHeight;
+    }
+  }
+
+  function pushLootToast(entry: { itemId: string; cardId?: MonsterCardId; name: string; qty: number; rarity: string }): void {
+    const li = document.createElement('li');
+    li.className = `ow-loot-toast rarity-${entry.rarity}${entry.cardId ? ' is-card' : ''}`;
+    if (entry.cardId) {
+      li.innerHTML = `<span class="ow-loot-card-icon" aria-hidden="true">✦</span><b>+${entry.qty} ${entry.name}</b>`;
+    } else {
+      const iconUrl = getItemIconUrl(entry.itemId);
+      const iconHtml = iconUrl ? `<img src="${iconUrl}" width="14" height="14" alt="">` : '';
+      li.innerHTML = `${iconHtml}<b>+${entry.qty} ${entry.name}</b>`;
+    }
+    owLootToastsEl.append(li);
+    while (owLootToastsEl.children.length > 3) {
+      owLootToastsEl.firstElementChild?.remove();
+    }
+    window.setTimeout(() => li.classList.add('is-fading'), 3200);
+    window.setTimeout(() => li.remove(), 3800);
+  }
+
+  owLootToggleBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    syncLootHistoryOpen(!lootHistoryOpen);
+  });
+  owLootLogEl.querySelector('.ow-loot-close')?.addEventListener('click', () => {
+    syncLootHistoryOpen(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (!lootHistoryOpen) return;
+    const target = event.target as Node;
+    if (!owLootLogEl.contains(target) && !owLootToggleBtn.contains(target)) {
+      syncLootHistoryOpen(false);
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && lootHistoryOpen) syncLootHistoryOpen(false);
+  });
+
   const lootEntries: Array<{ itemId: string; cardId?: MonsterCardId; name: string; qty: number; rarity: string; monsterName: string }> = [];
   function renderLootLog(): void {
     if (lootEntries.length === 0) {
@@ -184,24 +257,36 @@ export function mountOverworld(
     renderLootLog();
   });
   scene.onFieldsDrops((events) => {
+    let added = 0;
     for (const ev of events) {
       const monsterName = MONSTERS[ev.monsterKind]?.name ?? ev.monsterKind;
       for (const d of ev.drops) {
-        lootEntries.push({ itemId: d.itemId, name: d.name, qty: d.qty, rarity: d.rarity, monsterName });
+        const entry = { itemId: d.itemId, name: d.name, qty: d.qty, rarity: d.rarity, monsterName };
+        lootEntries.push(entry);
+        pushLootToast(entry);
+        added++;
       }
       if (ev.card) {
         const card = getMonsterCard(ev.card);
-        lootEntries.push({
+        const entry = {
           itemId: '',
           cardId: ev.card,
           name: `${card?.name ?? ev.card} Card`,
           qty: 1,
           rarity: card?.rarity ?? 'rare',
           monsterName,
-        });
+        };
+        lootEntries.push(entry);
+        pushLootToast(entry);
+        added++;
       }
     }
     if (lootEntries.length > 40) lootEntries.splice(0, lootEntries.length - 40);
+    if (added > 0 && !lootHistoryOpen) {
+      unreadLootCount += added;
+      lootBadgeEl.textContent = unreadLootCount > 9 ? '9+' : String(unreadLootCount);
+      lootBadgeEl.hidden = false;
+    }
     renderLootLog();
   });
   scene.onFieldsXp((xp) => {
@@ -311,11 +396,17 @@ export function mountOverworld(
             (s) => s.enabled && isEmergencyRetreatSkill(s.id) && (a.skillStates ?? []).some((st) => st.skillId === s.id),
           );
           if (actives.length === 0 && !retreatSkill) return '';
+          const portraitStyle = getPortraitStyle(base);
+          const badgeStyle = portraitStyle
+            ? ` style="background-image:${portraitStyle.backgroundImage.replace(/"/g, '&quot;')};background-position:${portraitStyle.backgroundPosition}"`
+            : '';
+          const actorBadge = `<span class="sb-actor-badge"${badgeStyle} aria-hidden="true">${portraitStyle ? '' : a.name.slice(0, 1)}</span>`;
           const btns = actives.map((s) => {
             const keyLabel = hotkey <= 9 ? `<span class="sb-hotkey">${hotkey++}</span>` : '';
             const icon = SKILL_ICONS[s.id] ?? '';
             return `
               <button type="button" class="sb-btn${a.hp <= 0 ? ' is-dead' : ''}" data-ow-actor="${a.id}" data-ow-skill="${s.id}" title="${s.name}: ${s.description}" aria-label="${s.name}">
+                ${actorBadge}
                 ${keyLabel}
                 ${icon ? `<img src="${icon}" width="20" height="20" alt="">` : ''}
                 <span class="sb-cd-sweep" aria-hidden="true"></span>
@@ -328,6 +419,7 @@ export function mountOverworld(
               : `${retreatSkill.name}: ${retreatSkill.description} (Emergency Retreat · Auto-dodges enemy telegraphs and retreats at low HP)`;
             return `
               <button type="button" class="sb-btn sb-btn-retreat${a.hp <= 0 ? ' is-dead' : ''}" data-ow-actor="${a.id}" data-ow-skill="${retreatSkill.id}" title="${tip}" aria-label="${retreatSkill.name} (Retreat)">
+                ${actorBadge}
                 <span class="sb-hotkey sb-retreat-tag">Dash</span>
                 ${icon ? `<img src="${icon}" width="20" height="20" alt="">` : ''}
                 <span class="sb-cd-sweep" aria-hidden="true"></span>
@@ -341,7 +433,10 @@ export function mountOverworld(
         owSkillBarEl.classList.toggle('is-auto', !isManual);
         owSkillBarEl.innerHTML = `
           <div class="sb-header">
-            <span class="sb-mode-pill">${isManual ? 'MANUAL' : 'AUTOMODE'}</span>
+            <button type="button" class="sb-mode-pill" data-ow-mode-toggle aria-pressed="${isManual}" title="Switch between Automode and Manual">
+              <span class="sb-mode-dot" aria-hidden="true"></span>
+              <span class="sb-mode-text">${isManual ? 'MANUAL' : 'AUTOMODE'}</span>
+            </button>
             <span class="sb-hint">${isManual ? 'Click or 1–9 to cast' : 'Auto-casting'}</span>
           </div>
           <div class="sb-groups">${groups}</div>
@@ -413,7 +508,11 @@ export function mountOverworld(
     adminBtn.hidden = !isDevToolsEnabled();
     adminBtn.setAttribute('aria-pressed', String(adminMode));
     builder.hidden = location !== 'home';
-    owLootLogEl.hidden = !isWildMap(location);
+    const wildVisible = isWildMap(location);
+    owLootLogEl.hidden = !wildVisible;
+    owLootToastsEl.hidden = !wildVisible;
+    owLootToggleBtn.hidden = !wildVisible;
+    if (!wildVisible && lootHistoryOpen) syncLootHistoryOpen(false);
     builder.setAttribute('aria-expanded', String(building && location === 'home'));
     showBuilder(building && location === 'home');
     const canBuildTown = adminMode && location === 'town';
@@ -512,6 +611,12 @@ export function mountOverworld(
     if (mode) scene.setFieldsSkillMode(mode === 'auto' ? 'manual' : 'auto');
   });
   owSkillBarEl.addEventListener('click', (e) => {
+    const modeBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ow-mode-toggle]');
+    if (modeBtn) {
+      const mode = scene.activeFields?.encounter.skillMode;
+      if (mode) scene.setFieldsSkillMode(mode === 'auto' ? 'manual' : 'auto');
+      return;
+    }
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ow-skill]');
     if (!btn || btn.disabled) return;
     if (!isWildMap(location) || !scene.activeFields || scene.activeFields.encounter.skillMode !== 'manual') return;

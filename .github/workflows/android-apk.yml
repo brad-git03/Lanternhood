@@ -60,6 +60,8 @@ jobs:
           echo "version_code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
       - name: Build Capacitor web bundle and sync Android
+        env:
+          ANDROID_VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: npm run cap:sync
 
       - name: Decode Android release keystore

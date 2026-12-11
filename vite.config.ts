@@ -8,7 +8,7 @@ import { characterAlignmentLibrary } from './tools/vite-character-alignment.mjs'
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
-const appVersion = pkg.version ?? '0.1.0';
+const appVersion = process.env.ANDROID_VERSION_NAME || pkg.version || '0.1.0';
 const buildDate = new Date().toISOString().slice(0, 10);
 
 export default defineConfig(({ mode }) => {

@@ -4,7 +4,7 @@ import { getSkillCombatConfig } from '../sim/combatSkills';
 import { ultimateDetails } from '../sim/skillTree';
 import { isUltimate, ultimateDurationMs } from '../sim/ultimateCombat';
 import { ELEMENT_LABELS } from '../sim/elements';
-import { baseTroopId, combatPartyMember, mountPartyCards } from './partyCards';
+import { baseTroopId, combatPartyMember, getPortraitStyle, mountPartyCards } from './partyCards';
 import type { CryptScene } from '../game/CryptScene';
 import { GRAVE_MARK_URL, HERO_SKINS, SKILL_ICONS, WEAPONS } from '../game/assets';
 import { DUNGEON_LABEL, type Expedition } from '../game/expedition';
@@ -1050,6 +1050,11 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
   let lastSkillBarSignature = '';
 
   skillBarEl.addEventListener('click', (e) => {
+    const modeBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-crypt-mode-toggle]');
+    if (modeBtn) {
+      skillModeBtn.click();
+      return;
+    }
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cast-skill]');
     if (!btn || btn.disabled) return;
     if (scene.skillMode !== 'manual') return;
@@ -1142,6 +1147,11 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
           (s) => s.enabled && isEmergencyRetreatSkill(s.id) && (a.skillStates ?? []).some((st) => st.skillId === s.id),
         );
         if (actives.length === 0 && !retreatSkill) return '';
+        const portraitStyle = getPortraitStyle(baseId);
+        const badgeStyle = portraitStyle
+          ? ` style="background-image:${portraitStyle.backgroundImage.replace(/"/g, '&quot;')};background-position:${portraitStyle.backgroundPosition}"`
+          : '';
+        const actorBadge = `<span class="sb-actor-badge"${badgeStyle} aria-hidden="true">${portraitStyle ? '' : a.name.slice(0, 1)}</span>`;
         const btns = actives.map((s) => {
           const keyLabel = hotkey <= 9 ? `<span class="sb-hotkey">${hotkey++}</span>` : '';
           const icon = SKILL_ICONS[s.id] ?? '';
@@ -1150,6 +1160,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
             : `${s.name}: ${s.description} (Auto-cast active)`;
           return `
             <button type="button" class="sb-btn${a.hp <= 0 ? ' is-dead' : ''}" data-actor-id="${a.id}" data-cast-skill="${s.id}" title="${tip}" aria-label="${s.name}">
+              ${actorBadge}
               ${keyLabel}
               ${icon ? `<img src="${icon}" width="24" height="24" alt="">` : ''}
               <span class="sb-cd-sweep" aria-hidden="true"></span>
@@ -1162,6 +1173,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
             : `${retreatSkill.name}: ${retreatSkill.description} (Emergency Retreat · Auto-dodges enemy telegraphs and retreats at low HP)`;
           return `
             <button type="button" class="sb-btn sb-btn-retreat${a.hp <= 0 ? ' is-dead' : ''}" data-actor-id="${a.id}" data-cast-skill="${retreatSkill.id}" title="${tip}" aria-label="${retreatSkill.name} (Retreat)">
+              ${actorBadge}
               <span class="sb-hotkey sb-retreat-tag">Dash</span>
               ${icon ? `<img src="${icon}" width="24" height="24" alt="">` : ''}
               <span class="sb-cd-sweep" aria-hidden="true"></span>
@@ -1179,7 +1191,10 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
       skillBarEl.classList.toggle('is-auto', !isManual);
       skillBarEl.innerHTML = `
         <div class="sb-header">
-          <span class="sb-mode-pill">${isManual ? 'MANUAL CAST' : 'AUTOMODE'}</span>
+          <button type="button" class="sb-mode-pill" data-crypt-mode-toggle aria-pressed="${isManual}" title="Switch between Automode and Manual">
+            <span class="sb-mode-dot" aria-hidden="true"></span>
+            <span class="sb-mode-text">${isManual ? 'MANUAL CAST' : 'AUTOMODE'}</span>
+          </button>
           <span class="sb-hint">${isManual ? 'Click a skill or press 1–9 to cast' : 'Skills fire automatically · toggle MANUAL to control'}</span>
         </div>
         <div class="sb-groups">${groups}</div>
