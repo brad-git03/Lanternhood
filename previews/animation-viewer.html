@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation Viewer</title>
+<style>
+  :root {
+    --bg: #1d2029; --panel: #2b3040; --panel-2: #353b4e; --line: #454d63;
+    --text: #e6dde8; --muted: #9aa1b5; --accent: #f0b35a; --warn: #ff8a5c; --ok: #7fd1a8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+  header { padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-family: ui-monospace, Consolas, monospace; }
+  header .hint { color: var(--muted); font-size: 12px; }
+  .layout { display: grid; grid-template-columns: 290px 1fr; min-height: calc(100vh - 44px); }
+  aside { border-right: 1px solid var(--line); padding: 12px 14px; overflow-y: auto; overflow-x: hidden; max-height: calc(100vh - 44px); position: sticky; top: 0; }
+  main { padding: 14px 16px; min-width: 0; }
+  fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 12px; padding: 8px 10px 10px; }
+  legend { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 0 4px; }
+  label { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  label.row { justify-content: space-between; }
+  select, input[type=range] { flex: 1; min-width: 0; }
+  select, button { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--accent); color: #241c1a; border-color: var(--accent); }
+  .transport { display: flex; gap: 4px; flex-wrap: wrap; }
+  .transport button { flex: 1; min-width: 40px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips button { font-size: 12px; padding: 3px 7px; }
+  .chips button.skill { border-style: dashed; }
+  .chips button.fx { border-color: #6a5a8a; }
+  .layers label small { color: var(--muted); margin-left: auto; }
+  .panels { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px; }
+  .panels.single { grid-template-columns: max-content; }
+  .panel { background: var(--panel); border-radius: 6px; padding: 6px; position: relative; }
+  .panel canvas { display: block; image-rendering: pixelated; border-radius: 3px; }
+  .panel .tag { position: absolute; left: 14px; top: 12px; font: 12px ui-monospace, Consolas, monospace; color: var(--text); pointer-events: none; text-shadow: 0 1px 0 #000; }
+  .panel .info { position: absolute; right: 14px; top: 12px; font: 11px ui-monospace, Consolas, monospace; color: var(--muted); pointer-events: none; text-align: right; text-shadow: 0 1px 0 #000; }
+  .panel .cue { color: var(--accent); font-weight: bold; }
+  h2 { font-size: 13px; margin: 18px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .sheet { overflow-x: auto; background: var(--panel); border-radius: 6px; padding: 8px; }
+  .sheet table { border-collapse: collapse; }
+  .sheet th { font: 11px ui-monospace, Consolas, monospace; color: var(--muted); padding: 2px 6px; text-align: left; vertical-align: middle; }
+  .sheet td { padding: 2px; vertical-align: top; }
+  .cell { cursor: pointer; border: 2px solid transparent; border-radius: 3px; display: block; }
+  .cell.cur { border-color: var(--accent); }
+  .cell canvas { display: block; image-rendering: pixelated; }
+  .meta { font: 10px ui-monospace, Consolas, monospace; color: var(--muted); text-align: center; white-space: nowrap; }
+  .meta .bad { color: var(--warn); }
+  .meta .cue { color: var(--accent); }
+  ul.issues { margin: 0; padding: 8px 8px 8px 26px; background: var(--panel); border-radius: 6px; font: 12px ui-monospace, Consolas, monospace; }
+  ul.issues li { margin: 2px 0; }
+  ul.issues li.warn { color: var(--warn); }
+  ul.issues li.ok { color: var(--ok); }
+  ul.issues li.info { color: var(--muted); }
+  .status { color: var(--muted); font-size: 12px; margin-bottom: 8px; min-height: 18px; }
+  kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-size: 11px; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+    .panels { grid-template-columns: max-content; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Animation Viewer</h1>
+  <span class="hint" id="title">Loading kits…</span>
+  <span class="hint" style="margin-left:auto"><kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> frame · <kbd>↑</kbd><kbd>↓</kbd> clip · <kbd>[</kbd><kbd>]</kbd> kit</span>
+</header>
+<div class="layout">
+  <aside>
+    <fieldset>
+      <legend>Kit</legend>
+      <label><select id="kit" aria-label="Character or monster kit"></select></label>
+      <label class="row">Weapon <select id="variant" aria-label="Weapon variant"></select></label>
+    </fieldset>
+    <fieldset>
+      <legend>Clip</legend>
+      <div class="chips" id="actions" role="group" aria-label="Clips"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Playback</legend>
+      <div class="transport">
+        <button id="prev" title="Previous frame (←)" aria-label="Previous frame">◀︎</button>
+        <button id="play" title="Play / pause (Space)" aria-label="Play or pause">❚❚</button>
+        <button id="next" title="Next frame (→)" aria-label="Next frame">▶︎</button>
+        <button id="restart" title="Restart clip" aria-label="Restart clip">⟲</button>
+      </div>
+      <label class="row">Speed
+        <select id="speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </label>
+      <label class="row">Zoom
+        <select id="zoom"><option value="auto" selected>Auto</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select>
+      </label>
+      <label class="row">End hold (once clips)
+        <select id="gap"><option value="0">none</option><option value="300">0.3 s</option><option value="700" selected>0.7 s</option><option value="1500">1.5 s</option></select>
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>Layers</legend>
+      <div class="layers" id="layers"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Inspect</legend>
+      <label><input type="checkbox" id="optGrid" checked> Ground grid (room tile scale)</label>
+      <label><input type="checkbox" id="optTread" checked> Treadmill ground while walking</label>
+      <label class="row">Walk speed <input type="range" id="tread" min="0" max="4" step="0.05"> <span id="treadVal" style="width:56px;text-align:right"></span></label>
+      <label><input type="checkbox" id="optAnchor" checked> Ground anchor &amp; cell bounds</label>
+      <label><input type="checkbox" id="optOnion"> Onion skin (previous frame)</label>
+      <label><input type="checkbox" id="optFxBody" checked> Character under effects</label>
+      <label class="row">Background
+        <select id="bg"><option value="slate" selected>Crypt slate</option><option value="dark">Near black</option><option value="light">Light</option><option value="checker">Checker</option><option value="magenta">Magenta</option></select>
+      </label>
+    </fieldset>
+  </aside>
+  <main>
+    <div class="status" id="status"></div>
+    <div class="panels" id="panels"></div>
+    <h2>Contact sheet <span id="sheetNote" style="text-transform:none;letter-spacing:0"></span></h2>
+    <div class="sheet" id="sheet"></div>
+    <h2>Checks</h2>
+    <ul class="issues" id="issues"></ul>
+  </main>
+</div>
+<script type="module" src="./animation-viewer.js"></script>
+</body>
+</html>

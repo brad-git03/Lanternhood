@@ -1,0 +1,59 @@
+{
+  "image": "cinderheart-rod-cinder-splash.png",
+  "frameSize": {
+    "width": 66,
+    "height": 54
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 33,
+        "y": 33
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 66,
+          "h": 54,
+          "durationMs": 55
+        },
+        {
+          "x": 66,
+          "y": 0,
+          "w": 66,
+          "h": 54,
+          "durationMs": 60
+        },
+        {
+          "x": 132,
+          "y": 0,
+          "w": 66,
+          "h": 54,
+          "durationMs": 70
+        },
+        {
+          "x": 198,
+          "y": 0,
+          "w": 66,
+          "h": 54,
+          "durationMs": 90
+        },
+        {
+          "x": 264,
+          "y": 0,
+          "w": 66,
+          "h": 54,
+          "durationMs": 115
+        }
+      ]
+    }
+  ]
+}

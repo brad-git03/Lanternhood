@@ -1,0 +1,54 @@
+import { ABSOLUTE_ZERO } from './absoluteZero';
+import type { Direction } from './clips';
+import type { Combatant } from './encounter';
+import type { GridPoint } from './iso';
+import { skillStatusEffect } from './statusEffects';
+import type { UltimateProcs } from './ultimateCombat';
+
+export const SAGE = {
+  dart: 'aegis-sage-gold-dart',
+  downpour: 'aegis-sage-arcane-downpour',
+  imprisonment: 'aegis-sage-runic-imprisonment',
+  enlightenment: 'aegis-sage-arcane-enlightenment',
+  ward: 'aegis-sage-aegis-ward',
+  wisdom: 'aegis-sage-arcane-wisdom',
+  resistance: 'aegis-sage-mystic-resistance',
+  recovery: 'aegis-sage-aether-recovery',
+  barrier: 'aegis-sage-arcane-barrier',
+} as const;
+
+export const AREA_SKILLS: ReadonlySet<string> = new Set([
+  ABSOLUTE_ZERO.id, 'serpent-fire', 'serpent-ice', 'solar-rupture', 'glacial-shatter', 'glacial-quake',
+  'sporefall-bloom', 'void-singularity', 'void-singularity-tick', 'raid-slam',
+  'wizard-storm-rain', 'wizard-meteor-storm', 'wizard-frost-nova', 'wizard-thunderstorm',
+  'merchant-power-swing', 'ninja-shuriken-overthrow', 'ninja-shuriken-sparks',
+  'brawler-spinning-kick', 'aegis-sage-arcane-downpour', 'alchemist-catalytic-reaction',
+]);
+
+export interface SageCast {
+  source: Combatant;
+  id: typeof SAGE.downpour | typeof SAGE.imprisonment;
+  target: Combatant;
+  center: GridPoint;
+  releasedAt: number;
+  attackId: number;
+  damage: number;
+  nextCue: number;
+  procs: UltimateProcs & { restored?: boolean };
+}
+
+export interface ArcaneBarrier {
+  source: string;
+  center: GridPoint;
+  facing: Direction;
+  startedAt: number;
+  protectsAt: number;
+  endsAt: number;
+  bossReduction: number;
+}
+
+export function sagePower(actor: Combatant, id: string): number {
+  const status = skillStatusEffect(id);
+  return Math.min(status.modifiers.maxPct ?? status.modifiers.maxMatkPct ?? Infinity,
+    status.value * (actor.skillPower[id] ?? 0));
+}

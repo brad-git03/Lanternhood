@@ -1,0 +1,273 @@
+import { isLanternClass, lanternAction, LANTERN_KITS } from './class/lanternhood';
+import { AEGIS_SAGE_CLIPS, type AegisSageAction } from './class/aegisSage';
+import { archerQuickstepAt } from './class/archer';
+import { FENCER_SKILL_CLIPS, type FencerSkillClip } from './class/fencer';
+// Pure animation controller: maps a combatant's simulation state to the body frame
+// (and, for modular actors, the weapon grip). Used by the encounter view and by tests.
+import regent from '../../assets/monsters/hollow-regent/hollow-regent-animation.json';
+import { clipLengthMs, frameAt, frameId, type ClipDef, type Action, type Direction } from './clips';
+import { attackClipTime, type Combatant } from './encounter';
+import { BARD_SKILL_CLIPS, type BardSkillClip } from './class';
+import { MERCHANT_SKILL_CLIPS, type MerchantSkillClip } from './class';
+import { ROGUE_SKILL_CLIPS, type RogueSkillClip } from './class';
+import {
+  ALCHEMIST_SKILL_CLIPS, BRAWLER_SKILL_CLIPS, CRUSADER_SKILL_CLIPS, DRAGOON_SKILL_CLIPS, GUNNER_SKILL_CLIPS, NINJA_SKILL_CLIPS, REAPER_SKILL_CLIPS, SAMURAI_BASIC_CLIPS, SAMURAI_CHARGE_CLIP, SAMURAI_DOUBLE_SLASH, SAMURAI_SKILL_CLIPS,
+  type AlchemistSkillClip, type BrawlerSkillClip, type CrusaderSkillClip, type DragoonSkillClip, type GunnerSkillClip, type NinjaSkillClip, type ReaperSkillClip, type SamuraiAction,
+} from './class';
+import { WARDEN_SKILL_CLIPS, type WardenSkillClip } from './class';
+import { SERPENT_CAST_CLIP, SERPENT_KIT, SERPENT_RELEASE_POSE_MS } from './serpent';
+import type { GridPoint } from './iso';
+
+const REGENT_CAST_CLIP = regent.clips.cast as ClipDef;
+
+export interface PoseFrame {
+  action: Action;
+  direction: Direction;
+  /** Zero-based frame index within the direction row. */
+  index: number;
+  /** Row-major frame id within the action sheet (or the skill sheet when `skillClip` is set). */
+  frame: number;
+  /** Set while the Warden plays a skill clip from its own body sheet. */
+  skillClip?: WardenSkillClip;
+  /** Set while the Bard plays a skill clip (`battle-song` or `discord`) from its own sheet. */
+  bardSkillClip?: BardSkillClip;
+  /** Set while the Merchant plays a skill clip (`appraise-weakness` or `coin-burst`). */
+  merchantSkillClip?: MerchantSkillClip;
+  /** Set while the Rogue plays a skill clip (`backstab` or `twin-strike`). */
+  rogueSkillClip?: RogueSkillClip;
+  ninjaSkillClip?: NinjaSkillClip;
+  brawlerSkillClip?: BrawlerSkillClip;
+  crusaderSkillClip?: CrusaderSkillClip;
+  gunnerSkillClip?: GunnerSkillClip;
+  reaperSkillClip?: ReaperSkillClip;
+  dragoonSkillClip?: DragoonSkillClip;
+  samuraiAction?: SamuraiAction;
+  lanternAction?: string;
+  sageAction?: AegisSageAction;
+  alchemistSkillClip?: AlchemistSkillClip;
+  /** Set while the Fencer plays a skill clip (lunge, riposte, en garde, thousandfold). */
+  fencerSkillClip?: FencerSkillClip;
+  serpentCast?: true;
+  kharokCast?: true;
+  regentCast?: true;
+  vharokAction?: 'cast' | 'attack-hook' | 'phase-transition';
+  /** Ground point of the held release pose while the breath leaves the mouth. */
+  releaseOrigin?: GridPoint;
+}
+
+export function resolvePose(actor: Combatant, now?: number): PoseFrame {
+  const { anim } = actor;
+  if (isLanternClass(anim.id)) {
+    const retreat = actor.hp > 0 ? actor.emergencyRetreat : undefined;
+    const attack = actor.state === 'attack' ? actor.attack : undefined;
+    if (retreat || attack) {
+      const key = lanternAction(anim.id, retreat?.profile.id ?? attack?.skillId);
+      const clip = LANTERN_KITS[anim.id].clips[key] ?? anim.clips.attack;
+      const direction = retreat?.facing ?? actor.facing;
+      const elapsed = retreat ? retreat.elapsed * clipLengthMs(clip)
+        / (retreat.profile.windup + retreat.profile.travel + retreat.profile.recovery)
+        : attackClipTime(attack!);
+      const index = frameAt(clip, elapsed);
+      return { action: 'attack', lanternAction: key, direction, index,
+        frame: anim.rowOrder.indexOf(direction) * clip.framesPerDirection + index };
+    }
+  }
+  if (actor.emergencyRetreat && actor.hp > 0) {
+    const { elapsed, profile, facing, arrived } = actor.emergencyRetreat;
+    const action = arrived && elapsed > profile.windup + profile.travel + profile.recovery / 2 ? 'idle' : 'attack';
+    const index = action === 'idle' ? 0 : Math.min(anim.clips.attack.framesPerDirection - 1,
+      elapsed < profile.windup / 2 ? 0 : elapsed < profile.windup ? 1 : Math.min(2, anim.clips.attack.impactIndex ?? 2));
+    return { action, direction: facing, index, frame: frameId(anim, action, facing, index) };
+  }
+  if (actor.state === 'idle' && actor.archerRetreat) {
+    const { action, index } = archerQuickstepAt(actor.archerRetreat.elapsedMs);
+    const row = anim.rowOrder.indexOf(actor.facing);
+    return { action, direction: actor.facing, index, frame: row * anim.clips[action].framesPerDirection + index };
+  }
+  const release = actor.serpentRelease;
+  if ((actor.state === 'idle' || actor.state === 'walk') && release && now !== undefined
+      && now >= release.t && now - release.t < SERPENT_RELEASE_POSE_MS) {
+    const index = SERPENT_KIT.castRelease.sourceFrameIndex;
+    const row = anim.rowOrder.indexOf(release.facing);
+    return { action: 'attack', direction: release.facing, index,
+      frame: row * SERPENT_CAST_CLIP.framesPerDirection + index, serpentCast: true, releaseOrigin: release.origin };
+  }
+  if (actor.bladeReversal && actor.state === 'attack') {
+    const index = Math.min(1, frameAt(SAMURAI_CHARGE_CLIP, actor.stateMs));
+    return { action: 'attack', direction: actor.facing, index, samuraiAction: 'cast',
+      frame: anim.rowOrder.indexOf(actor.facing) * SAMURAI_CHARGE_CLIP.framesPerDirection + index };
+  }
+  let action: Action;
+  let index: number;
+  switch (actor.state) {
+    case 'dead':
+      action = 'death';
+      index = frameAt(anim.clips.death, actor.stateMs);
+      break;
+    case 'attack':
+      action = 'attack';
+      if (actor.attack?.voidWindup) {
+        const elapsed = actor.attack.elapsedMs * clipLengthMs(REGENT_CAST_CLIP) / actor.attack.castMs;
+        index = frameAt(REGENT_CAST_CLIP, elapsed);
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * REGENT_CAST_CLIP.framesPerDirection + index, regentCast: true };
+      }
+      if (actor.attack?.serpentCast) {
+        const clip = SERPENT_CAST_CLIP;
+        index = frameAt(clip, actor.attack.elapsedMs);
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, serpentCast: true };
+      }
+      if (actor.attack?.skillClip) {
+        // Warden skills: their own 7-frame clips, rows in the same SE, SW, NW, NE order.
+        const clip = WARDEN_SKILL_CLIPS[actor.attack.skillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, skillClip: actor.attack.skillClip };
+      }
+      if (actor.attack?.bardSkillClip) {
+        const clip = BARD_SKILL_CLIPS[actor.attack.bardSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, bardSkillClip: actor.attack.bardSkillClip };
+      }
+      if (actor.attack?.merchantSkillClip) {
+        const clip = MERCHANT_SKILL_CLIPS[actor.attack.merchantSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, merchantSkillClip: actor.attack.merchantSkillClip };
+      }
+      if (actor.attack?.rogueSkillClip) {
+        const clip = ROGUE_SKILL_CLIPS[actor.attack.rogueSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, rogueSkillClip: actor.attack.rogueSkillClip };
+      }
+      if (actor.attack?.ninjaSkillClip) {
+        const clip = NINJA_SKILL_CLIPS[actor.attack.ninjaSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, ninjaSkillClip: actor.attack.ninjaSkillClip };
+      }
+      if (actor.attack?.brawlerSkillClip) {
+        const clip = BRAWLER_SKILL_CLIPS[actor.attack.brawlerSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, brawlerSkillClip: actor.attack.brawlerSkillClip };
+      }
+      if (actor.attack?.crusaderSkillClip) {
+        const clip = CRUSADER_SKILL_CLIPS[actor.attack.crusaderSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, crusaderSkillClip: actor.attack.crusaderSkillClip };
+      }
+      if (actor.attack?.gunnerSkillClip) {
+        const clip = GUNNER_SKILL_CLIPS[actor.attack.gunnerSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, gunnerSkillClip: actor.attack.gunnerSkillClip };
+      }
+      if (actor.attack?.reaperSkillClip) {
+        const clip = REAPER_SKILL_CLIPS[actor.attack.reaperSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, reaperSkillClip: actor.attack.reaperSkillClip };
+      }
+      if (actor.attack?.dragoonSkillClip) {
+        const clip = DRAGOON_SKILL_CLIPS[actor.attack.dragoonSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, dragoonSkillClip: actor.attack.dragoonSkillClip };
+      }
+      if (actor.attack?.sageCast) {
+        const attack = actor.attack;
+        const windup = attack.sageCast!.windupMs;
+        const sageAction = attack.elapsedMs < windup ? 'cast-windup'
+          : attack.elapsedMs < attack.castMs ? 'cast-hold' : 'cast-release';
+        const clip = AEGIS_SAGE_CLIPS[sageAction];
+        const elapsed = sageAction === 'cast-windup' ? attack.elapsedMs * clipLengthMs(clip) / windup
+          : sageAction === 'cast-hold' ? attack.elapsedMs - windup : attackClipTime(attack);
+        index = frameAt(clip, elapsed);
+        return { action, direction: actor.facing, index, sageAction, frame: anim.rowOrder.indexOf(actor.facing) * clip.framesPerDirection + index };
+      }
+      if (actor.attack?.alchemistSkillClip) {
+        const clip = ALCHEMIST_SKILL_CLIPS[actor.attack.alchemistSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, alchemistSkillClip: actor.attack.alchemistSkillClip };
+      }
+      if (actor.attack?.fencerSkillClip) {
+        const clip = FENCER_SKILL_CLIPS[actor.attack.fencerSkillClip];
+        index = frameAt(clip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, fencerSkillClip: actor.attack.fencerSkillClip };
+      }
+      if (actor.samurai && actor.attack) {
+        const attack = actor.attack;
+        const iaido = attack.iaido;
+        const samuraiAction = iaido && attack.elapsedMs < iaido.chargeMs
+          ? 'cast' : attack.samuraiSkillClip ?? attack.samuraiBasicClip ?? 'attack-main';
+        const doubleSlash = attack.skillId === 'samurai-blade-reversal' || attack.skillId === 'samurai-scarlet-crescent';
+        const clip = doubleSlash ? SAMURAI_DOUBLE_SLASH : samuraiAction === 'cast' ? SAMURAI_CHARGE_CLIP
+          : samuraiAction === 'attack-main' || samuraiAction === 'attack-off' ? SAMURAI_BASIC_CLIPS[samuraiAction]
+            : SAMURAI_SKILL_CLIPS[samuraiAction];
+        const elapsed = samuraiAction === 'cast' ? attack.elapsedMs * clipLengthMs(clip) / iaido!.chargeMs
+          : iaido ? (attack.elapsedMs - iaido.chargeMs) * attack.timeScale : attackClipTime(attack);
+        index = frameAt(clip, elapsed);
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, samuraiAction };
+      }
+      if (actor.attack?.vharokPhaseTransition) {
+        const clip = (anim.clips as Record<string, typeof anim.clips.attack | undefined>)['phase-transition'] ?? anim.clips.attack;
+        index = frameAt(clip, actor.attack.elapsedMs);
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, vharokAction: 'phase-transition' };
+      }
+      if (actor.attack?.vharokCast) {
+        const castClip = (anim.clips as Record<string, typeof anim.clips.attack | undefined>).cast ?? anim.clips.attack;
+        index = frameAt(castClip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * castClip.framesPerDirection + index, vharokAction: 'cast' };
+      }
+      if (actor.attack?.vharokBasicVariant === 'hook') {
+        const hookClip = (anim.clips as Record<string, typeof anim.clips.attack | undefined>)['attack-hook'] ?? anim.clips.attack;
+        index = frameAt(hookClip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * hookClip.framesPerDirection + index, vharokAction: 'attack-hook' };
+      }
+      if (actor.attack?.kharokCast || actor.attack?.absoluteZero) {
+        const castClip = (anim.clips as Record<string, typeof anim.clips.attack | undefined>).cast ?? anim.clips.attack;
+        index = frameAt(castClip, attackClipTime(actor.attack));
+        const row = anim.rowOrder.indexOf(actor.facing);
+        return { action, direction: actor.facing, index, frame: row * castClip.framesPerDirection + index, kharokCast: true };
+      }
+      // Attack speed shortens the clip; play the same frames on the scaled timeline.
+      if (actor.attack?.skillId === 'brawler-final-fist') {
+        const atk = actor.attack;
+        const index = atk.elapsedMs < 135 ? 0
+          : atk.elapsedMs < atk.castMs ? 2
+          : atk.elapsedMs < atk.castMs + 66 ? 3 : 4;
+        return { action, direction: actor.facing, index, frame: frameId(anim, action, actor.facing, index) };
+      }
+      index = frameAt(anim.clips.attack, actor.attack ? attackClipTime(actor.attack) : actor.stateMs);
+      break;
+    case 'walk':
+    case 'leaving':
+      action = 'walk';
+      index = frameAt(anim.clips.walk, actor.walkMs);
+      break;
+    default:
+      action = 'idle';
+      // Play animated holds on simulation time.
+      index = anim.clips.idle.playback === 'loop' ? frameAt(anim.clips.idle, actor.stateMs) : 0;
+  }
+  return { action, direction: actor.facing, index, frame: frameId(anim, action, actor.facing, index) };
+}
+
+/** Weapon grip. Casters' wand grips can mirror the wand (`flipX`) or hide it. */
+export interface Grip { x: number; y: number; angleDegrees: number; flipX?: boolean; visible?: boolean; behindBody?: boolean }
+export type GripTable = Record<Direction, Record<Action, Grip[]>>;
+
+export function resolveGrip(grips: GripTable, pose: PoseFrame): Grip {
+  return grips[pose.direction][pose.action][pose.index];
+}

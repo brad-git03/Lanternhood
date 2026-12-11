@@ -1,0 +1,153 @@
+import type Phaser from 'phaser';
+import { expect, it, vi } from 'vitest';
+import { createDummyArena, createDummyTest } from '../sim/dummyTest';
+import { createProgression } from '../sim/progression';
+import { SkillFxView } from './SkillFxView';
+import * as scales from './skillFxScales';
+
+vi.mock('phaser', () => ({ default: {} }));
+
+function fakeSkillView() {
+  const makeSprite = () => ({
+    active: true,
+    scaleX: 1,
+    scaleY: 1,
+    setOrigin: vi.fn().mockReturnThis(),
+    setFrame: vi.fn().mockReturnThis(),
+    setPosition: vi.fn().mockReturnThis(),
+    setRotation: vi.fn<(angle: number) => void>().mockReturnThis(),
+    setScale: vi.fn(function (this: { scaleX: number; scaleY: number }, x: number, y = x) {
+      this.scaleX = x;
+      this.scaleY = y;
+      return this;
+    }),
+    setDepth: vi.fn().mockReturnThis(),
+    setVisible: vi.fn().mockReturnThis(),
+    setTexture: vi.fn().mockReturnThis(),
+    setAlpha: vi.fn().mockReturnThis(),
+    destroy: vi.fn(),
+  });
+  const addSprite = vi.fn(makeSprite);
+  const scene = { add: { sprite: addSprite }, textures: { exists: () => true } } as unknown as Phaser.Scene;
+  const view = new SkillFxView(scene, () => null, () => {}, 1, { showWarningTiles: false });
+  return { view, addSprite };
+}
+
+it('uses the resolved Rogue hand, facing and speed for the impact trail', () => {
+  const { encounter } = createDummyTest(createProgression(), createDummyArena(42), ['rogue:1'], null)!;
+  const [rogue, target] = encounter.actors;
+  const { view, addSprite } = fakeSkillView();
+  encounter.events.push({
+    type: 'hit', t: 0, attackId: 1, attacker: rogue.id, target: target.id,
+    damage: 1, hpLost: 1, hpAfter: target.hp, critical: false,
+    rogueThrust: { clip: 'attack-off', facing: 'nw', origin: { ...rogue.pos }, timeScale: 2 },
+  });
+  view.sync(encounter, true);
+  expect(addSprite).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 'fx-rogue-thrust', 12);
+  const sprite = addSprite.mock.results[0].value;
+  expect(sprite.setFrame).toHaveBeenLastCalledWith(12);
+  encounter.timeMs = 23;
+  view.sync(encounter, true);
+  expect(sprite.setFrame).toHaveBeenLastCalledWith(13);
+  encounter.timeMs = 50;
+  view.sync(encounter, true);
+  expect(sprite.destroy).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  ['se', 0], ['sw', 6], ['nw', 12], ['ne', 18],
+] as const)('plays every %s Dragon Dash frame after Dummy Test drains the cast event', (facing, offset) => {
+  const { encounter } = createDummyTest(createProgression(), createDummyArena(42), ['dragoon:1'], null)!;
+  const [dragoon] = encounter.actors;
+  const { view, addSprite } = fakeSkillView();
+
+  encounter.events.push({
+    t: 0, type: 'ultimate-fx', castId: 1, skillId: 'dragoon-dragon-dash',
+    effect: 'spectral-dragon', source: dragoon.id, at: dragoon.pos, follow: dragoon.id, facing,
+    mode: 'aim', to: { gx: dragoon.pos.gx + 1, gy: dragoon.pos.gy },
+  });
+  view.sync(encounter, true);
+  const sprite = addSprite.mock.results[0].value;
+  encounter.events.length = 0;
+
+  for (const time of [40, 80, 120, 160, 200]) {
+    encounter.timeMs = time;
+    view.sync(encounter, true);
+  }
+  expect(addSprite).toHaveBeenCalledTimes(1);
+  expect(sprite.setFrame.mock.calls).toEqual([0, 1, 2, 3, 4, 5].map((frame) => [offset + frame]));
+  expect(sprite.setRotation.mock.calls).toEqual([[0], [0], [0], [0], [0], [0]]);
+  expect(sprite.destroy).not.toHaveBeenCalled();
+
+  encounter.timeMs = 250;
+  view.sync(encounter, true);
+  expect(sprite.destroy).toHaveBeenCalledTimes(1);
+});
+
+it('scales regular skills, ultimates, and Arcane Barrier while keeping tile markers aligned', () => {
+  const { encounter } = createDummyTest(createProgression(), createDummyArena(42), ['dragoon:1'], null)!;
+  const [dragoon] = encounter.actors;
+  const { view, addSprite } = fakeSkillView();
+  const multiplier = vi.spyOn(scales, 'skillFxScale').mockImplementation((skillId) => {
+    if (skillId === 'dragoon-dragonrend-sweep') return 1.5;
+    if (skillId === 'merchant-power-swing') return 2;
+    if (skillId === 'aegis-sage-arcane-barrier') return 0.75;
+    return skillId === 'wizard-storm-rain' ? 3 : 1;
+  });
+  try {
+    encounter.events.push(
+      { t: 0, type: 'dragonrend-sweep', source: dragoon.id, facing: 'se' },
+      { t: 0, type: 'ultimate-fx', castId: 1, skillId: 'merchant-power-swing',
+        effect: 'greataxe-spin', source: dragoon.id, at: dragoon.pos },
+      { t: 0, type: 'storm-mark', stormId: 1, source: dragoon.id, skillId: 'wizard-storm-rain',
+        center: dragoon.pos, cells: [] },
+    );
+    encounter.arcaneBarriers = { hero: {
+      source: dragoon.id, center: dragoon.pos, facing: 'se',
+      startedAt: 0, protectsAt: 400, endsAt: 5000, bossReduction: 0.6,
+    } };
+    view.sync(encounter);
+    expect(addSprite.mock.results.map(({ value }) => value.scaleX)).toEqual([3.75, 3.75, 1, 0.75, 0.75, 2]);
+  } finally {
+    multiplier.mockRestore();
+  }
+});
+
+it('keeps Grand Symphony waves and spiral anchored on the moving Bard until it ends', () => {
+  const { encounter } = createDummyTest(createProgression(), createDummyArena(42), ['bard:1'], null)!;
+  const [bard] = encounter.actors;
+  const { view, addSprite } = fakeSkillView();
+  bard.grandSymphony = {
+    castId: 1, untilMs: 8000, nextTickMs: 1000, tickMs: 1000,
+    damagePct: 20, reductionPct: 15, manaPerTick: 2,
+  };
+  const start = { ...bard.pos };
+  encounter.events.push(
+    {
+      t: 0, type: 'ultimate-fx', castId: 1, skillId: 'bard-grand-symphony',
+      effect: 'golden-spiral', source: bard.id, at: start, follow: bard.id, offsetY: -18,
+    },
+    {
+      t: 0, type: 'ultimate-fx', castId: 1, skillId: 'bard-grand-symphony',
+      effect: 'prismatic-waves', source: bard.id, at: start, follow: bard.id, untilMs: 8000,
+    },
+  );
+  view.sync(encounter, true);
+  encounter.events.length = 0;
+
+  const spiral = addSprite.mock.results[0].value;
+  const waves = addSprite.mock.results[1].value;
+  const initialSpiralPos = spiral.setPosition.mock.calls.at(-1);
+  const initialWavesPos = waves.setPosition.mock.calls.at(-1);
+
+  bard.pos = { gx: start.gx + 2, gy: start.gy + 1 };
+  encounter.timeMs = 500;
+  view.sync(encounter, true);
+  expect(spiral.setPosition.mock.calls.at(-1)).not.toEqual(initialSpiralPos);
+  expect(waves.setPosition.mock.calls.at(-1)).not.toEqual(initialWavesPos);
+  expect(waves.destroy).not.toHaveBeenCalled();
+
+  encounter.timeMs = 8000;
+  view.sync(encounter, true);
+  expect(waves.destroy).toHaveBeenCalledTimes(1);
+});

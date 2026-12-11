@@ -1,0 +1,5116 @@
+{
+  "warden-sword-swing": {
+    "id": "warden-sword-swing",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Sword Swing",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% slash power per level",
+    "description": "Reliable copper blade strike against a single crypt foe.",
+    "manaCost": 0
+  },
+  "warden-tempered-strike": {
+    "id": "warden-tempered-strike",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Tempered Strike",
+    "kind": "active",
+    "category": "single",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 6000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% heavy impact per level",
+    "description": "Channels grave-iron heat into a heavy armor-breaking blow.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "warden-sword-swing",
+      "level": 1
+    }
+  },
+  "warden-lantern-guard": {
+    "id": "warden-lantern-guard",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Lantern Guard",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% ward resilience per level",
+    "description": "Raises the lantern ward to brace against incoming strikes.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "warden-sword-swing",
+      "level": 1
+    }
+  },
+  "warden-sweeping-cut": {
+    "id": "warden-sweeping-cut",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Sweeping Cut",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% cleave damage per level",
+    "description": "Wide arc slash that cleaves nearby enemies in reach.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "warden-tempered-strike",
+      "level": 2
+    }
+  },
+  "warden-moon-slice": {
+    "id": "warden-moon-slice",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Moon Slice",
+    "kind": "active",
+    "category": "aoe",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% crescent wave damage per level",
+    "description": "Sends a crescent moonlight wave in a forward cone.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "warden-sweeping-cut",
+      "level": 3
+    }
+  },
+  "wizard-fireball": {
+    "id": "wizard-fireball",
+    "hitCount": 1,
+    "troopId": "wizard",
+    "name": "Fireball",
+    "kind": "basic",
+    "category": "single",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% spell power per level",
+    "description": "Launches a blazing ember orb from the wand.",
+    "manaCost": 0
+  },
+  "wizard-firebolt": {
+    "id": "wizard-firebolt",
+    "hitCount": 1,
+    "troopId": "wizard",
+    "name": "Firebolt",
+    "kind": "active",
+    "category": "single",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 4500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% bolt damage per level",
+    "description": "Focused lance of flame for rapid single-target burst.",
+    "manaCost": 8,
+    "prereq": {
+      "skillId": "wizard-fireball",
+      "level": 1
+    }
+  },
+  "wizard-storm-rain": {
+    "id": "wizard-storm-rain",
+    "hitCount": 3,
+    "troopId": "wizard",
+    "name": "Storm Rain",
+    "kind": "active",
+    "category": "aoe",
+    "element": "water",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% storm intensity per level",
+    "description": "Calls down arcane shards across the enemy line, with a chance to freeze non-boss enemies for 1s.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "wizard-arcane-ward",
+      "level": 2
+    }
+  },
+  "wizard-meteor-storm": {
+    "id": "wizard-meteor-storm",
+    "hitCount": 2,
+    "troopId": "wizard",
+    "name": "Meteor Storm",
+    "kind": "active",
+    "category": "aoe",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% meteor damage per level",
+    "description": "Calls down molten meteors onto a 3x3 target zone.",
+    "manaCost": 20,
+    "prereq": {
+      "skillId": "wizard-ignite",
+      "level": 3
+    }
+  },
+  "wizard-arcane-ward": {
+    "id": "wizard-arcane-ward",
+    "hitCount": 1,
+    "troopId": "wizard",
+    "name": "Arcane Ward",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% ward barrier per level",
+    "description": "Weaves a shimmering sigil around the caster.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "wizard-fireball",
+      "level": 1
+    }
+  },
+  "priest-fireball": {
+    "id": "priest-fireball",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Sacred Spark",
+    "kind": "basic",
+    "category": "single",
+    "element": "holy",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% spark power per level",
+    "description": "Channels a consecrated flame bolt from the staff.",
+    "manaCost": 0
+  },
+  "priest-guardian-angel": {
+    "id": "priest-guardian-angel",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Guardian Angel",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 22000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Bless the living ally with the lowest HP percentage below 50%. They take 20% less damage and receive 15% more healing for 5 s.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "priest-mend": {
+    "id": "priest-mend",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Mend",
+    "kind": "active",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 7000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% healing potency per level",
+    "description": "Restores vitality to the most injured party member.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "priest-fireball",
+      "level": 1
+    }
+  },
+  "priest-sanctuary": {
+    "id": "priest-sanctuary",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Sanctuary",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% sanctuary aura per level",
+    "description": "Projects a 5 s 3x3 healing ring around the Priest and shelters allies against heavy hits.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "priest-purifying-light",
+      "level": 3
+    }
+  },
+  "priest-radiant-bolt": {
+    "id": "priest-radiant-bolt",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Radiant Bolt",
+    "kind": "active",
+    "category": "single",
+    "element": "holy",
+    "enabled": true,
+    "cooldownMs": 6000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% radiant damage per level",
+    "description": "Holy beam of lantern light, 150% damage to Undead and 125% to Shadow.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "priest-fireball",
+      "level": 1
+    }
+  },
+  "bard-sound-wave": {
+    "id": "bard-sound-wave",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Sound Wave",
+    "kind": "basic",
+    "category": "single",
+    "element": "wind",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% pulse power per level",
+    "description": "Strums a resonant chord that launches a sonic pulse.",
+    "manaCost": 0
+  },
+  "bard-grand-symphony": {
+    "id": "bard-grand-symphony",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Grand Symphony",
+    "kind": "active",
+    "category": "buff",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 60000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Empowers all living allies for 8 s. They deal 20% more physical and magic damage, take 15% less damage, and recover 2 MP every second.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "bard-battle-song": {
+    "id": "bard-battle-song",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Battle Song",
+    "kind": "active",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% song potency per level",
+    "description": "Rallies the living party with +20% Attack Speed and Cast Speed.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "bard-sound-wave",
+      "level": 1
+    }
+  },
+  "bard-discord": {
+    "id": "bard-discord",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Discord",
+    "kind": "active",
+    "category": "debuff",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 6500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% discord power per level",
+    "description": "Fires a jarring note that weakens the target’s outgoing damage.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "bard-sound-wave",
+      "level": 1
+    }
+  },
+  "bard-resonant-chord": {
+    "id": "bard-resonant-chord",
+    "hitCount": 3,
+    "troopId": "bard",
+    "name": "Resonant Chord",
+    "kind": "active",
+    "category": "aoe",
+    "element": "wind",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% chord power per level",
+    "description": "Emits a 2.5-tile sonic burst that damages and weakens nearby foes.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "bard-lullaby",
+      "level": 3
+    }
+  },
+  "bard-inspiring-aura": {
+    "id": "bard-inspiring-aura",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Inspiring Aura",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% aura shield per level",
+    "description": "Grants a protective barrier to all living allies at wave start.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "bard-battle-song",
+      "level": 2
+    }
+  },
+  "merchant-axe-swing": {
+    "id": "merchant-axe-swing",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Two-Handed Axe Swing",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% cleave power per level",
+    "description": "Heavy overhead greataxe chop into a single crypt foe.",
+    "manaCost": 0
+  },
+  "merchant-appraise-weakness": {
+    "id": "merchant-appraise-weakness",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Appraise Weakness",
+    "kind": "active",
+    "category": "debuff",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% weakness bonus per level",
+    "description": "Marks the toughest enemy so all incoming hits deal bonus damage for 5 s.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "merchant-axe-swing",
+      "level": 1
+    }
+  },
+  "merchant-coin-burst": {
+    "id": "merchant-coin-burst",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Coin Burst",
+    "kind": "active",
+    "category": "single",
+    "element": "forcedNeutral",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% burst damage per level",
+    "description": "Gilded greataxe slam that rains coins and stuns the target for 1 s.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "merchant-axe-swing",
+      "level": 1
+    }
+  },
+  "merchant-greataxe-cleave": {
+    "id": "merchant-greataxe-cleave",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Greataxe Cleave",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% cleave damage per level",
+    "description": "Heavy gilded greataxe sweep that cleaves enemies in a forward cone.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "merchant-heavy-overhead",
+      "level": 3
+    }
+  },
+  "merchant-greed-is-good": {
+    "id": "merchant-greed-is-good",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Greed is Good",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% bonus greed yield per level",
+    "description": "Extracts bonus Grave Marks when clearing crypt encounters.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "merchant-appraise-weakness",
+      "level": 2
+    }
+  },
+  "rogue-dagger-slash": {
+    "id": "rogue-dagger-slash",
+    "hitCount": 2,
+    "troopId": "rogue",
+    "name": "Dagger Slash",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% dagger damage per level",
+    "description": "Twin main-hand and off-hand dagger thrusts against a single crypt foe.",
+    "manaCost": 0
+  },
+  "rogue-killing-intent": {
+    "id": "rogue-killing-intent",
+    "hitCount": 1,
+    "troopId": "rogue",
+    "name": "Killing Intent",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 22000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Self-buff. Cross both daggers to gain 20% attack speed, 15 percentage points of critical chance, and 15 percentage points of critical damage for 6 s.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "rogue-backstab": {
+    "id": "rogue-backstab",
+    "hitCount": 1,
+    "troopId": "rogue",
+    "name": "Backstab",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 7000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% backstab damage per level",
+    "description": "Blinks behind the lowest-HP target and thrusts for 1.5x damage with bonus crit.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "rogue-venom-coating",
+      "level": 2
+    }
+  },
+  "rogue-fan-of-knives": {
+    "id": "rogue-fan-of-knives",
+    "hitCount": 3,
+    "troopId": "rogue",
+    "name": "Fan of Knives",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% knife burst damage per level",
+    "description": "Hurls a ring of daggers at nearby foes.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "rogue-backstab",
+      "level": 3
+    }
+  },
+  "rogue-evasion": {
+    "id": "rogue-evasion",
+    "hitCount": 1,
+    "troopId": "rogue",
+    "name": "Evasion",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% evasion reduction per level",
+    "description": "Landing a critical hit cuts incoming damage by 20% for 2 s.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "rogue-dagger-slash",
+      "level": 1
+    }
+  },
+  "ninja-shuriken-throw": {
+    "id": "ninja-shuriken-throw",
+    "hitCount": 1,
+    "troopId": "ninja",
+    "name": "Shuriken Throw",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% shuriken damage per level",
+    "description": "Hurls a spinning steel shuriken from mid-range.",
+    "manaCost": 0
+  },
+  "ninja-shuriken-fan": {
+    "id": "ninja-shuriken-fan",
+    "hitCount": 3,
+    "troopId": "ninja",
+    "name": "Shuriken Fan",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 6500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% fan damage per level",
+    "description": "Throws shurikens across nearby enemies with independent crit rolls.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "ninja-shuriken-throw",
+      "level": 1
+    }
+  },
+  "ninja-shadow-star": {
+    "id": "ninja-shadow-star",
+    "hitCount": 1,
+    "troopId": "ninja",
+    "name": "Shadow Star",
+    "kind": "active",
+    "category": "single",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% shadow star damage per level",
+    "description": "Strikes the lowest-HP enemy for 1.6x damage and inflicts 3 s bleed.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "ninja-shuriken-fan",
+      "level": 2
+    }
+  },
+  "ninja-shuriken-sparks": {
+    "id": "ninja-shuriken-sparks",
+    "hitCount": 1,
+    "troopId": "ninja",
+    "name": "Shuriken Sparks",
+    "kind": "active",
+    "category": "aoe",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% shock damage per level",
+    "description": "Hurls a spark-charged shuriken that stuns and shocks foes within 2.5 tiles.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "ninja-shadow-star",
+      "level": 3
+    }
+  },
+  "ninja-smoke-veil": {
+    "id": "ninja-smoke-veil",
+    "hitCount": 1,
+    "troopId": "ninja",
+    "name": "Smoke Veil",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% veil agility per level",
+    "description": "Vanishes in smoke to retreat 1 tile when enemies close in.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "ninja-shuriken-throw",
+      "level": 1
+    }
+  },
+  "brawler-jab-cross": {
+    "id": "brawler-jab-cross",
+    "hitCount": 2,
+    "troopId": "brawler",
+    "name": "Jab Cross",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% punch damage per level",
+    "description": "Rapid punch combo into a single crypt foe.",
+    "manaCost": 0
+  },
+  "brawler-flurry-of-blows": {
+    "id": "brawler-flurry-of-blows",
+    "hitCount": 3,
+    "troopId": "brawler",
+    "name": "Flurry of Blows",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 6000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% flurry damage per level",
+    "description": "Unleashes rapid strikes on the current target.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "brawler-jab-cross",
+      "level": 1
+    }
+  },
+  "brawler-spinning-kick": {
+    "id": "brawler-spinning-kick",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Spinning Kick",
+    "kind": "active",
+    "category": "aoe",
+    "element": "wind",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% kick damage per level",
+    "description": "Sweeping kick that hits all nearby foes and interrupts their attacks.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "brawler-flurry-of-blows",
+      "level": 2
+    }
+  },
+  "brawler-charging-wave": {
+    "id": "brawler-charging-wave",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Charging Wave",
+    "kind": "active",
+    "category": "aoe",
+    "element": "wind",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% wave damage per level",
+    "description": "Fires a 2-tile-wide horizontal shockwave beam that knocks enemies back.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "brawler-spinning-kick",
+      "level": 3
+    }
+  },
+  "brawler-counter-stance": {
+    "id": "brawler-counter-stance",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Counter Stance",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% counter damage per level",
+    "description": "Every 3rd melee hit taken triggers an immediate counter-punch.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "brawler-jab-cross",
+      "level": 1
+    }
+  },
+  "crusader-mace-strike": {
+    "id": "crusader-mace-strike",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Mace Strike",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% mace damage per level",
+    "description": "Heavy flanged mace swing with shield guard.",
+    "manaCost": 0
+  },
+  "crusader-enrage-call": {
+    "id": "crusader-enrage-call",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Enrage Call",
+    "kind": "active",
+    "category": "debuff",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% ward resilience per level",
+    "description": "Taunts nearby enemies for 3.75 s and gains 25% damage reduction.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "crusader-mace-strike",
+      "level": 1
+    }
+  },
+  "crusader-judgement-smite": {
+    "id": "crusader-judgement-smite",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Judgement Smite",
+    "kind": "active",
+    "category": "single",
+    "element": "holy",
+    "enabled": true,
+    "cooldownMs": 6000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% smite damage per level",
+    "description": "Holy mace slam dealing 1.5x damage (Holy: 150% vs Undead).",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "crusader-mace-strike",
+      "level": 1
+    }
+  },
+  "crusader-shield-slam": {
+    "id": "crusader-shield-slam",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Shield Slam",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% slam damage per level",
+    "description": "Slams the heavy shield down, damaging and knocking back nearby foes.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "crusader-consecrated-ground",
+      "level": 3
+    }
+  },
+  "crusader-bastion-of-faith": {
+    "id": "crusader-bastion-of-faith",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Bastion of Faith",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% barrier strength per level",
+    "description": "Grants a 20% max-HP holy barrier when dropping below 40% HP.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "crusader-enrage-call",
+      "level": 2
+    }
+  },
+  "gunner-carbine-shot": {
+    "id": "gunner-carbine-shot",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Carbine Shot",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% shot damage per level",
+    "description": "Fires a high-velocity round from the flintlock carbine.",
+    "manaCost": 0
+  },
+  "gunner-buckshot-blast": {
+    "id": "gunner-buckshot-blast",
+    "hitCount": 3,
+    "troopId": "gunner",
+    "name": "Buckshot Blast",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 7000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% buckshot damage per level",
+    "description": "Blasts nearby enemies in a cone with slight knockback.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "gunner-carbine-shot",
+      "level": 1
+    }
+  },
+  "gunner-armor-piercing-round": {
+    "id": "gunner-armor-piercing-round",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Armor-Piercing Round",
+    "kind": "active",
+    "category": "single",
+    "element": "forcedNeutral",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% piercing damage per level",
+    "description": "Targets the toughest foe for 1.75x damage, ignoring guard and shields.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "gunner-buckshot-blast",
+      "level": 2
+    }
+  },
+  "gunner-bullet-rain": {
+    "id": "gunner-bullet-rain",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Bullet Rain",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% volley damage per level",
+    "description": "Sprays a horizontal cone of rapid gunfire across enemies ahead.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "gunner-armor-piercing-round",
+      "level": 3
+    }
+  },
+  "gunner-quick-reload": {
+    "id": "gunner-quick-reload",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Quick Reload",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% reload speed per level",
+    "description": "Every 4th basic shot reduces active skill cooldowns by 1.5 s.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "gunner-carbine-shot",
+      "level": 1
+    }
+  },
+  "archer-pinning-shot": {
+    "id": "archer-pinning-shot",
+    "hitCount": 1,
+    "troopId": "archer",
+    "name": "Pinning Shot",
+    "kind": "active",
+    "category": "debuff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 6000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% shot impact per level",
+    "description": "Aims low to slow an approaching target.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "archer-longbow-shot",
+      "level": 1
+    }
+  },
+  "archer-piercing-shot": {
+    "id": "archer-piercing-shot",
+    "hitCount": 1,
+    "troopId": "archer",
+    "name": "Piercing Shot",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% pierce power per level",
+    "description": "High-velocity arrow that punches through bone and iron.",
+    "manaCost": 12,
+    "prereq": {
+      "skillId": "archer-marked-prey",
+      "level": 3
+    }
+  },
+  "archer-volley": {
+    "id": "archer-volley",
+    "hitCount": 3,
+    "troopId": "archer",
+    "name": "Volley",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% volley damage per level",
+    "description": "Looses a hail of arrows over a 1.5-tile target area.",
+    "manaCost": 16,
+    "prereq": {
+      "skillId": "archer-quickstep",
+      "level": 2
+    }
+  },
+  "archer-quickstep": {
+    "id": "archer-quickstep",
+    "hitCount": 1,
+    "troopId": "archer",
+    "name": "Quickstep",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% agility poise per level",
+    "description": "Nimble backstep that steadies the next draw.",
+    "manaCost": 10,
+    "prereq": {
+      "skillId": "archer-longbow-shot",
+      "level": 1
+    }
+  },
+  "reaper-scythe-sweep": {
+    "id": "reaper-scythe-sweep",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Scythe Sweep",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% slash damage per level",
+    "description": "Sweeps the Crescent War-Scythe across foes within 1.5 tiles.",
+    "manaCost": 0
+  },
+  "reaper-deaths-arrival": {
+    "id": "reaper-deaths-arrival",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Death's Arrival",
+    "kind": "active",
+    "category": "aoe",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 16000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Dash up to 3.5 tiles toward an enemy cluster. Deal 135% ATK in a 1.8-tile radius, taunt affected enemies for 1.5 s, and take 20% less damage for 3 s.",
+    "effectPerLevel": "+15% slash damage per level. Taunt and protection are fixed."
+  },
+  "reaper-blood-pact": {
+    "id": "reaper-blood-pact",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Blood Pact",
+    "kind": "active",
+    "category": "buff",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 24000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Below 65% HP, take 20% less damage for 6 s. Basic attacks heal for 15% of HP damage dealt.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "reaper-blood-harvest": {
+    "id": "reaper-blood-harvest",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Blood Harvest",
+    "kind": "active",
+    "category": "aoe",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% harvest damage per level",
+    "description": "Cleaves nearby enemies and heals for 30% of the damage dealt.",
+    "manaCost": 14
+  },
+  "reaper-crimson-eclipse": {
+    "id": "reaper-crimson-eclipse",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Crimson Eclipse",
+    "kind": "active",
+    "category": "aoe",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% eclipse slash damage per level",
+    "description": "Unleashes a giant crimson circle slash that strikes all enemies within 2 tiles around her.",
+    "manaCost": 16
+  },
+  "reaper-executioners-mark": {
+    "id": "reaper-executioners-mark",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Executioner's Mark",
+    "kind": "active",
+    "category": "single",
+    "element": "ghost",
+    "enabled": true,
+    "cooldownMs": 7000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% execution damage per level",
+    "description": "Strikes for 1.35x damage, or 1.9x against targets below 50% HP.",
+    "manaCost": 12
+  },
+  "reaper-grim-momentum": {
+    "id": "reaper-grim-momentum",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Grim Momentum",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% cooldown refund per level",
+    "description": "Critical hits refund 1.5 s from active skill cooldowns.",
+    "manaCost": 0
+  },
+  "warden-lantern-flare": {
+    "id": "warden-lantern-flare",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Lantern Flare",
+    "kind": "active",
+    "category": "debuff",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "manaCost": 10,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% flare damage per level",
+    "description": "Flashes the lantern to damage and blind nearby enemies.",
+    "prereq": {
+      "skillId": "warden-lantern-guard",
+      "level": 2
+    }
+  },
+  "warden-shielded-lunge": {
+    "id": "warden-shielded-lunge",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Shielded Lunge",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% lunge damage per level",
+    "description": "Lunges into melee range and strikes for 1.25x damage.",
+    "prereq": {
+      "skillId": "warden-lantern-guard",
+      "level": 2
+    }
+  },
+  "warden-ember-resolve": {
+    "id": "warden-ember-resolve",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Ember Resolve",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% resolve heal per level",
+    "description": "Restores 4% max HP and 3 MP on kill.",
+    "prereq": {
+      "skillId": "warden-lantern-flare",
+      "level": 3
+    }
+  },
+  "wizard-ignite": {
+    "id": "wizard-ignite",
+    "hitCount": 1,
+    "troopId": "wizard",
+    "name": "Ignite",
+    "kind": "active",
+    "category": "debuff",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 7000,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% burn damage per level",
+    "description": "Sears a foe and inflicts Burn for 4 s.",
+    "prereq": {
+      "skillId": "wizard-firebolt",
+      "level": 2
+    }
+  },
+  "wizard-frost-nova": {
+    "id": "wizard-frost-nova",
+    "hitCount": 1,
+    "troopId": "wizard",
+    "name": "Frost Nova",
+    "kind": "active",
+    "category": "aoe",
+    "element": "water",
+    "enabled": true,
+    "cooldownMs": 11000,
+    "manaCost": 16,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% frost damage per level",
+    "description": "Chills nearby enemies when they close in.",
+    "prereq": {
+      "skillId": "wizard-arcane-ward",
+      "level": 2
+    }
+  },
+  "wizard-arcane-conduit": {
+    "id": "wizard-arcane-conduit",
+    "hitCount": 1,
+    "troopId": "wizard",
+    "name": "Arcane Conduit",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% mana restore per level",
+    "description": "Every 4th cast restores 6 MP.",
+    "prereq": {
+      "skillId": "wizard-storm-rain",
+      "level": 3
+    }
+  },
+  "priest-purifying-light": {
+    "id": "priest-purifying-light",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Purifying Light",
+    "kind": "active",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% purify heal per level",
+    "description": "Heals an ally, cleanses debuffs, and grants 15% DR.",
+    "prereq": {
+      "skillId": "priest-mend",
+      "level": 2
+    }
+  },
+  "priest-consecrated-nova": {
+    "id": "priest-consecrated-nova",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Consecrated Nova",
+    "kind": "active",
+    "category": "aoe",
+    "element": "holy",
+    "enabled": true,
+    "cooldownMs": 9500,
+    "manaCost": 16,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% nova damage per level",
+    "description": "Holy burst hitting foes in 2 tiles (Holy: 150% vs Undead).",
+    "prereq": {
+      "skillId": "priest-radiant-bolt",
+      "level": 2
+    }
+  },
+  "priest-devotion": {
+    "id": "priest-devotion",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Devotion",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% devotion potency per level",
+    "description": "Restores 2 MP whenever Priest heals an ally.",
+    "prereq": {
+      "skillId": "priest-consecrated-nova",
+      "level": 3
+    }
+  },
+  "bard-hymn-of-focus": {
+    "id": "bard-hymn-of-focus",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Hymn of Focus",
+    "kind": "active",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "manaCost": 15,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% hymn potency per level",
+    "description": "Grants +15% Crit Chance to living allies for 4 s.",
+    "prereq": {
+      "skillId": "bard-battle-song",
+      "level": 2
+    }
+  },
+  "bard-lullaby": {
+    "id": "bard-lullaby",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Lullaby",
+    "kind": "active",
+    "category": "debuff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 11000,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% lullaby damage per level",
+    "description": "Slows a dangerous enemy attack cadence by 30% for 3 s.",
+    "prereq": {
+      "skillId": "bard-discord",
+      "level": 2
+    }
+  },
+  "bard-encore": {
+    "id": "bard-encore",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Encore",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% encore MP per level",
+    "description": "Every 3rd skill restores 5 MP and trims ally cooldowns by 1 s.",
+    "prereq": {
+      "skillId": "bard-hymn-of-focus",
+      "level": 3
+    }
+  },
+  "merchant-bribe-distract": {
+    "id": "merchant-bribe-distract",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Bribe",
+    "kind": "active",
+    "category": "debuff",
+    "element": "forcedNeutral",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "manaCost": 10,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% bribe damage per level",
+    "description": "Distracts a foe, cutting its damage by 15% for 4 s.",
+    "prereq": {
+      "skillId": "merchant-appraise-weakness",
+      "level": 2
+    }
+  },
+  "merchant-heavy-overhead": {
+    "id": "merchant-heavy-overhead",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Heavy Overhead",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% chop damage per level",
+    "description": "Crushing chop for 1.45x damage that cracks armor (+15% dmg taken).",
+    "prereq": {
+      "skillId": "merchant-coin-burst",
+      "level": 2
+    }
+  },
+  "merchant-war-chest": {
+    "id": "merchant-war-chest",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "War Chest",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% chest barrier per level",
+    "description": "Grants an 8% max-HP shield at wave start.",
+    "prereq": {
+      "skillId": "merchant-greed-is-good",
+      "level": 3
+    }
+  },
+  "rogue-venom-coating": {
+    "id": "rogue-venom-coating",
+    "hitCount": 2,
+    "troopId": "rogue",
+    "name": "Venom Coating",
+    "kind": "active",
+    "category": "debuff",
+    "element": "poison",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "manaCost": 10,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% poison damage per level",
+    "description": "Alternating twin dagger thrusts for 0.65x damage each that inflict 4 s Poison.",
+    "prereq": {
+      "skillId": "rogue-dagger-slash",
+      "level": 1
+    }
+  },
+  "rogue-shadow-step": {
+    "id": "rogue-shadow-step",
+    "hitCount": 1,
+    "troopId": "rogue",
+    "name": "Shadow Step",
+    "kind": "active",
+    "category": "buff",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% step damage per level",
+    "description": "Blinks behind a foe for 1.0x damage and +20% evasion for 2.5 s.",
+    "prereq": {
+      "skillId": "rogue-evasion",
+      "level": 2
+    }
+  },
+  "rogue-lethality": {
+    "id": "rogue-lethality",
+    "hitCount": 1,
+    "troopId": "rogue",
+    "name": "Lethality",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% lethality MP per level",
+    "description": "Critical hits restore 2 MP and trim active cooldowns by 0.5 s.",
+    "prereq": {
+      "skillId": "rogue-shadow-step",
+      "level": 3
+    }
+  },
+  "ninja-kunai-barrage": {
+    "id": "ninja-kunai-barrage",
+    "hitCount": 2,
+    "troopId": "ninja",
+    "name": "Kunai Barrage",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% kunai damage per level",
+    "description": "Fires rapid kunai at one enemy.",
+    "prereq": {
+      "skillId": "ninja-shuriken-fan",
+      "level": 2
+    }
+  },
+  "ninja-caltrops": {
+    "id": "ninja-caltrops",
+    "hitCount": 1,
+    "troopId": "ninja",
+    "name": "Caltrops",
+    "kind": "active",
+    "category": "debuff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% caltrops damage per level",
+    "description": "Slows approaching enemies by 25% for 3.5 s.",
+    "prereq": {
+      "skillId": "ninja-smoke-veil",
+      "level": 2
+    }
+  },
+  "ninja-shadow-reflex": {
+    "id": "ninja-shadow-reflex",
+    "hitCount": 1,
+    "troopId": "ninja",
+    "name": "Shadow Reflex",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% reflex speed per level",
+    "description": "Smoke Veil grants +15% Attack Speed for 2.5 s.",
+    "prereq": {
+      "skillId": "ninja-caltrops",
+      "level": 3
+    }
+  },
+  "brawler-concussive-blow": {
+    "id": "brawler-concussive-blow",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Concussive Blow",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% blow damage per level",
+    "description": "Heavy uppercut dealing 1.5x damage and stunning for 1 s.",
+    "prereq": {
+      "skillId": "brawler-flurry-of-blows",
+      "level": 2
+    }
+  },
+  "brawler-iron-guard": {
+    "id": "brawler-iron-guard",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Iron Guard",
+    "kind": "active",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% guard potency per level",
+    "description": "Braces below 65% HP for 20% DR and +15% Attack Speed for 3 s.",
+    "prereq": {
+      "skillId": "brawler-counter-stance",
+      "level": 2
+    }
+  },
+  "brawler-combo-rhythm": {
+    "id": "brawler-combo-rhythm",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Combo Rhythm",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% bonus hit damage per level",
+    "description": "Every 4th basic attack deals a 0.85x bonus hit and trims CDs by 1 s.",
+    "prereq": {
+      "skillId": "brawler-iron-guard",
+      "level": 3
+    }
+  },
+  "crusader-consecrated-ground": {
+    "id": "crusader-consecrated-ground",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Consecrated Ground",
+    "kind": "active",
+    "category": "aoe",
+    "element": "holy",
+    "enabled": true,
+    "cooldownMs": 11000,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% holy damage per level",
+    "description": "Sears nearby enemies for 0.75x Holy damage (150% vs Undead).",
+    "prereq": {
+      "skillId": "crusader-judgement-smite",
+      "level": 2
+    }
+  },
+  "crusader-divine-intervention": {
+    "id": "crusader-divine-intervention",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Divine Intervention",
+    "kind": "active",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 12000,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% barrier strength per level",
+    "description": "Shields an ally below 45% HP for 18% of Crusader max HP.",
+    "prereq": {
+      "skillId": "crusader-enrage-call",
+      "level": 2
+    }
+  },
+  "crusader-retribution": {
+    "id": "crusader-retribution",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Retribution",
+    "kind": "passive",
+    "category": "buff",
+    "element": "holy",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% reflect damage per level",
+    "description": "Reflects 25% ATK back at melee attackers while shielded or taunting.",
+    "prereq": {
+      "skillId": "crusader-bastion-of-faith",
+      "level": 3
+    }
+  },
+  "gunner-incendiary-round": {
+    "id": "gunner-incendiary-round",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Incendiary Round",
+    "kind": "active",
+    "category": "debuff",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% incendiary damage per level",
+    "description": "Fires an incendiary shot for 1.25x damage and 3 s Burn.",
+    "prereq": {
+      "skillId": "gunner-buckshot-blast",
+      "level": 2
+    }
+  },
+  "gunner-backstep-shot": {
+    "id": "gunner-backstep-shot",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Backstep Shot",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 9500,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% shot damage per level",
+    "description": "Fires for 0.95x damage with knockback and retreats 0.8 tiles.",
+    "prereq": {
+      "skillId": "gunner-quick-reload",
+      "level": 2
+    }
+  },
+  "gunner-steady-aim": {
+    "id": "gunner-steady-aim",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Steady Aim",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% aim crit bonus per level",
+    "description": "Grants +8% Crit Chance when firing from range.",
+    "prereq": {
+      "skillId": "gunner-backstep-shot",
+      "level": 3
+    }
+  },
+  "archer-longbow-shot": {
+    "id": "archer-longbow-shot",
+    "hitCount": 1,
+    "troopId": "archer",
+    "name": "Longbow Shot",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% shot power per level",
+    "description": "Reliable long-range bow shot."
+  },
+  "archer-marked-prey": {
+    "id": "archer-marked-prey",
+    "hitCount": 1,
+    "troopId": "archer",
+    "name": "Marked Prey",
+    "kind": "active",
+    "category": "debuff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% mark damage per level",
+    "description": "Marks a target so hits deal +15% bonus damage for 4 s.",
+    "prereq": {
+      "skillId": "archer-pinning-shot",
+      "level": 2
+    }
+  },
+  "archer-eagle-eye": {
+    "id": "archer-eagle-eye",
+    "hitCount": 1,
+    "troopId": "archer",
+    "name": "Eagle Eye",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% long-range bonus per level",
+    "description": "Deals +15% bonus damage to foes 3+ tiles away.",
+    "prereq": {
+      "skillId": "archer-volley",
+      "level": 3
+    }
+  },
+  "dragoon-halberd-thrust": {
+    "id": "dragoon-halberd-thrust",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Halberd Thrust",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% thrust damage per level",
+    "description": "Lunges with the Winged Iron Halberd across 1.8 tiles."
+  },
+  "dragoon-skyward-leap": {
+    "id": "dragoon-skyward-leap",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Skyward Leap",
+    "kind": "active",
+    "category": "aoe",
+    "element": "wind",
+    "enabled": true,
+    "cooldownMs": 8500,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% slam damage per level",
+    "description": "Vaults skyward and crashes down on the target, dealing 1.6x AoE damage and triggering Tailwind Stride."
+  },
+  "dragoon-dragon-fang": {
+    "id": "dragoon-dragon-fang",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Dragon Fang",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 12000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Thrust at the highest maximum HP enemy within 2 tiles, dealing 175% ATK and ignoring 20% of physical defense.",
+    "effectPerLevel": "+15% thrust damage per level. Defense bypass is fixed."
+  },
+  "dragoon-dragons-spirit": {
+    "id": "dragoon-dragons-spirit",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Dragon's Spirit",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 25000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "For 8 s, deal 15% more physical damage and gain 15 percentage points of critical chance. Tailwind Stride lasts 1 s longer.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "dragoon-piercing-skewer": {
+    "id": "dragoon-piercing-skewer",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Piercing Skewer",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% skewer damage per level",
+    "description": "Drives a 2.5-tile lance thrust through all enemies in a line for 1.45x damage."
+  },
+  "dragoon-dragonrend-sweep": {
+    "id": "dragoon-dragonrend-sweep",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Dragonrend Sweep",
+    "kind": "active",
+    "category": "aoe",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "manaCost": 13,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% sweep damage per level",
+    "description": "Spins the halberd in a full circle, striking all enemies within 2.0 tiles for 1.4x damage."
+  },
+  "dragoon-tailwind-stride": {
+    "id": "dragoon-tailwind-stride",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Tailwind Stride",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% attack speed buff per level",
+    "description": "Movement skills summon wind ribbons for 2 s, boosting attack speed by 25%."
+  },
+  "dragoon-impale": {
+    "id": "dragoon-impale",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Impale",
+    "kind": "passive",
+    "category": "single",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% impale bonus per level",
+    "description": "Critical hits at 1.5-1.8 tiles deal +35% bonus damage and flash an Impale glint."
+  },
+  "samurai-twin-katana": {
+    "id": "samurai-twin-katana",
+    "hitCount": 1,
+    "troopId": "samurai",
+    "name": "Twin Katana",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% slash damage per level",
+    "description": "Alternates between main-hand and off-hand katana strikes."
+  },
+  "samurai-blade-reversal": {
+    "id": "samurai-blade-reversal",
+    "hitCount": 1,
+    "troopId": "samurai",
+    "name": "Blade Reversal",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Cross both katanas to reduce an imminent melee hit by 40%, then answer with a double slash dealing 160% ATK total.",
+    "effectPerLevel": "+15% strike damage per level."
+  },
+  "samurai-scarlet-crescent": {
+    "id": "samurai-scarlet-crescent",
+    "hitCount": 2,
+    "troopId": "samurai",
+    "name": "Scarlet Crescent",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Launch two crimson crescents up to 4 tiles, each dealing 70% ATK. Hits inflict Bleed for 3 s.",
+    "effectPerLevel": "+15% strike damage per level."
+  },
+  "samurai-triple-slash": {
+    "id": "samurai-triple-slash",
+    "hitCount": 3,
+    "troopId": "samurai",
+    "name": "Triple Slash",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% triple slash damage per level",
+    "description": "Spins through a series of rapid slashes against nearby enemies."
+  },
+  "samurai-death-mark": {
+    "id": "samurai-death-mark",
+    "hitCount": 1,
+    "troopId": "samurai",
+    "name": "Death Mark",
+    "kind": "active",
+    "category": "debuff",
+    "element": "shadow",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% mark amplification per level",
+    "description": "Seals a foe with a Death Mark for 5 s, dealing 1.15x damage and increasing incoming damage by 30%."
+  },
+  "samurai-crimson-iaido": {
+    "id": "samurai-crimson-iaido",
+    "hitCount": 5,
+    "troopId": "samurai",
+    "name": "Crimson Iaido",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "manaCost": 16,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% iaido damage per level",
+    "description": "Charges for 2 s, then dashes through foes in a 2.8-tile line. Total damage is split across the strikes."
+  },
+  "samurai-blade-rhythm": {
+    "id": "samurai-blade-rhythm",
+    "hitCount": 1,
+    "troopId": "samurai",
+    "name": "Blade Rhythm",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% attack speed buff per level",
+    "description": "Using active skills grants +20% attack speed for 3 s."
+  },
+  "samurai-heartseeker": {
+    "id": "samurai-heartseeker",
+    "hitCount": 1,
+    "troopId": "samurai",
+    "name": "Heartseeker",
+    "kind": "passive",
+    "category": "single",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% critical bonus per level",
+    "description": "Critical hits deal +35% bonus damage with a Heartseeker slash."
+  },
+  "alchemist-flask-toss": {
+    "id": "alchemist-flask-toss",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Flask Toss",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% flask damage per level",
+    "description": "Hurls a corked alchemical flask that splashes on impact."
+  },
+  "alchemist-catalytic-reaction": {
+    "id": "alchemist-catalytic-reaction",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Catalytic Reaction",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 16,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Throw a reactive flask at the most heavily poisoned enemy in reach. The explosion deals 140% MATK in a 1.5-tile radius, plus 30% against poisoned enemies, and refreshes their existing Poison.",
+    "effectPerLevel": "+15% explosion damage per level."
+  },
+  "alchemist-experimental-elixir": {
+    "id": "alchemist-experimental-elixir",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Experimental Elixir",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 25000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Drink a luminous elixir to gain 20% MATK, spend 15% less MP, and increase outgoing healing by 10% for 8 s.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "alchemist-miasma-pool": {
+    "id": "alchemist-miasma-pool",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Miasma Pool",
+    "kind": "active",
+    "category": "aoe",
+    "element": "poison",
+    "enabled": true,
+    "cooldownMs": 7500,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% poison damage per level",
+    "description": "Throws a Miasma Flask creating a 3x3 toxic pool for 4 s that poisons foes and lowers their armor by 25%."
+  },
+  "alchemist-tonic-toss": {
+    "id": "alchemist-tonic-toss",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Tonic Toss",
+    "kind": "active",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% healing per level",
+    "description": "Tosses a restorative Tonic Flask to the lowest-HP ally, healing them and cleansing debuffs."
+  },
+  "alchemist-volatile-flask": {
+    "id": "alchemist-volatile-flask",
+    "hitCount": 5,
+    "troopId": "alchemist",
+    "name": "Volatile Flask",
+    "kind": "active",
+    "category": "single",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "manaCost": 16,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% burst damage per level",
+    "description": "Launches a Volatile Flask that erupts into rapid INT-based hits with bonus damage against armored foes."
+  },
+  "alchemist-volatile-brew": {
+    "id": "alchemist-volatile-brew",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Volatile Brew",
+    "kind": "passive",
+    "category": "aoe",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% eruption damage per level",
+    "description": "When a poisoned or debuffed enemy dies, it erupts in a Volatile Brew dealing AoE magic damage to nearby foes.",
+    "prereq": {
+      "skillId": "alchemist-miasma-pool",
+      "level": 1
+    }
+  },
+  "alchemist-alchemical-haste": {
+    "id": "alchemist-alchemical-haste",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Alchemical Haste",
+    "kind": "passive",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% haste potency per level",
+    "description": "Every third skill cast triggers Alchemical Haste, boosting attack and cast speed by 25% for 4 s.",
+    "prereq": {
+      "skillId": "alchemist-tonic-toss",
+      "level": 1
+    }
+  },
+  "rogue-sonic-slash": {
+    "id": "rogue-sonic-slash",
+    "hitCount": 9,
+    "troopId": "rogue",
+    "name": "Sonic Slash",
+    "kind": "active",
+    "category": "single",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 28,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "rogue-backstab",
+      "level": 5
+    },
+    "description": "Blink behind a target and land a series of slashes. Prefer the lowest-HP ranged enemy in reach. The final slash inflicts Bleed.",
+    "effectPerLevel": "+10% slash and bleed damage per level.",
+    "element": "neutral"
+  },
+  "alchemist-acid-juggling": {
+    "id": "alchemist-acid-juggling",
+    "hitCount": 5,
+    "troopId": "alchemist",
+    "name": "Acid Juggling",
+    "kind": "active",
+    "category": "aoe",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 12000,
+    "manaCost": 22,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "alchemist-volatile-brew",
+      "level": 5
+    },
+    "description": "Bounce a poison flask between enemies. Each impact loses power and refreshes Corrode.",
+    "effectPerLevel": "+10% impact damage. Corrode stays at 15% for 3 s.",
+    "element": "poison"
+  },
+  "brawler-final-fist": {
+    "id": "brawler-final-fist",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Final Fist",
+    "kind": "active",
+    "category": "single",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 18000,
+    "manaCost": 25,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "brawler-concussive-blow",
+      "level": 5
+    },
+    "description": "Telegraph a giant spirit fist for 600 ms, then strike. Regular enemies are knocked back and stunned.",
+    "effectPerLevel": "+10% damage. Stun and knockback stay fixed.",
+    "element": "neutral"
+  },
+  "merchant-power-swing": {
+    "id": "merchant-power-swing",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Power Swing",
+    "kind": "active",
+    "category": "aoe",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 16000,
+    "manaCost": 22,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "merchant-heavy-overhead",
+      "level": 5
+    },
+    "description": "Spin a greataxe through nearby enemies. Crits deal extra damage and regular enemies are stunned.",
+    "effectPerLevel": "+10% damage. The stun and +30 critical damage percentage points stay fixed.",
+    "element": "neutral"
+  },
+  "wizard-thunderstorm": {
+    "id": "wizard-thunderstorm",
+    "hitCount": 4,
+    "hitCountPerLevel": 0.4,
+    "troopId": "wizard",
+    "name": "Thunderstorm",
+    "kind": "active",
+    "category": "aoe",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 18000,
+    "manaCost": 30,
+    "maxLevel": 10,
+    "powerPerLevelPct": 5,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "wizard-storm-rain",
+      "level": 5
+    },
+    "description": "Cast a 3 × 3 lightning field over the densest cluster. Each tick can briefly stun regular enemies.",
+    "effectPerLevel": "+5% damage per tick and +200 ms duration. Base cast time stays at 1.5 s.",
+    "element": "wind"
+  },
+  "ninja-shuriken-overthrow": {
+    "id": "ninja-shuriken-overthrow",
+    "hitCount": 6,
+    "hitCountPerLevel": 0.3,
+    "troopId": "ninja",
+    "name": "Shuriken Overthrow",
+    "kind": "active",
+    "category": "aoe",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 16000,
+    "manaCost": 26,
+    "maxLevel": 10,
+    "powerPerLevelPct": 5,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "ninja-shadow-star",
+      "level": 5
+    },
+    "description": "Throw a giant shuriken that lingers over a 3 × 3 area and slows enemies inside.",
+    "effectPerLevel": "+5% damage per tick and +150 ms duration. Chill stays at 15%.",
+    "element": "neutral"
+  },
+  "priest-renovatio": {
+    "id": "priest-renovatio",
+    "hitCount": 10,
+    "troopId": "priest",
+    "name": "Renovatio",
+    "kind": "active",
+    "category": "buff",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 35000,
+    "manaCost": 35,
+    "maxLevel": 10,
+    "powerPerLevelPct": 6,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "priest-purifying-light",
+      "level": 5
+    },
+    "description": "Plant a 10 s tree of life that heals nearby allies and deals Holy damage to undead enemies inside.",
+    "effectPerLevel": "+6% healing. The max-HP term caps at 3.5% per tick. Undead damage stays fixed.",
+    "element": "holy"
+  },
+  "samurai-samurai-will": {
+    "id": "samurai-samurai-will",
+    "hitCount": 1,
+    "troopId": "samurai",
+    "name": "Samurai Will",
+    "kind": "active",
+    "category": "buff",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 20,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "samurai-blade-rhythm",
+      "level": 5
+    },
+    "description": "For 8 s, gain attack speed and crit chance while taking 20% more damage.",
+    "effectPerLevel": "+1 percentage point each to attack speed and crit chance. Duration and drawback stay fixed."
+  },
+  "crusader-devotion": {
+    "id": "crusader-devotion",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Devotion",
+    "kind": "active",
+    "category": "buff",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 40000,
+    "manaCost": 30,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "crusader-divine-intervention",
+      "level": 5
+    },
+    "description": "Link the lowest-HP allies within 5 tiles and take half of their final damage for up to 20 s.",
+    "effectPerLevel": "One extra link at levels 3, 6, and 9. Redirect stays at 50%."
+  },
+  "dragoon-dragon-dash": {
+    "id": "dragoon-dragon-dash",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Dragon Dash",
+    "kind": "active",
+    "category": "aoe",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 18,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "dragoon-dragonrend-sweep",
+      "level": 5
+    },
+    "description": "Dash up to 3 tiles, hit enemies in the path, and knock regular enemies sideways.",
+    "effectPerLevel": "+10% damage. Distance and knockback stay fixed.",
+    "element": "fire"
+  },
+  "reaper-grims-reaper": {
+    "id": "reaper-grims-reaper",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Grim's Reaper",
+    "kind": "active",
+    "category": "buff",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 30000,
+    "manaCost": 25,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "reaper-grim-momentum",
+      "level": 5
+    },
+    "description": "For 15 s, attacks add damage based on current HP and drain 3% of current HP. Drain stops at 20% max HP.",
+    "effectPerLevel": "+1 percentage point of current HP as bonus damage. The 1 × ATK cap stays fixed.",
+    "element": "forcedNeutral"
+  },
+  "gunner-lead-hail": {
+    "id": "gunner-lead-hail",
+    "hitCount": 12,
+    "troopId": "gunner",
+    "name": "Lead Hail",
+    "kind": "active",
+    "category": "aoe",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 16000,
+    "manaCost": 24,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "gunner-armor-piercing-round",
+      "level": 5
+    },
+    "description": "Stand still and channel a cone of gunfire for up to 3 s. A stun ends the channel.",
+    "effectPerLevel": "+10% damage per tick. The channel and tick interval stay fixed.",
+    "element": "neutral"
+  },
+  "warden-sword-spin": {
+    "id": "warden-sword-spin",
+    "hitCount": 20,
+    "troopId": "warden",
+    "name": "Sword Spin",
+    "kind": "active",
+    "category": "aoe",
+    "ultimate": true,
+    "enabled": true,
+    "cooldownMs": 24000,
+    "manaCost": 24,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "warden-sweeping-cut",
+      "level": 5
+    },
+    "description": "Four spectral swords orbit the Warden for 10 s and damage enemies nearby every 0.5 s.",
+    "effectPerLevel": "+10% damage per tick. Duration and area stay fixed.",
+    "element": "neutral"
+  },
+  "archer-sharpshoot": {
+    "id": "archer-sharpshoot",
+    "hitCount": 1,
+    "troopId": "archer",
+    "name": "Sharpshoot",
+    "kind": "active",
+    "category": "single",
+    "ultimate": true,
+    "enabled": true,
+    "element": "forcedNeutral",
+    "cooldownMs": 20000,
+    "manaCost": 18,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "archer-piercing-shot",
+      "level": 5
+    },
+    "description": "Aim for a fixed 3 seconds, then fire one powerful Neutral arrow at the locked enemy.",
+    "effectPerLevel": "+10% damage per level. Cast time and cooldown stay fixed."
+  },
+  "aegis-sage-gold-dart": {
+    "id": "aegis-sage-gold-dart",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Gold Dart",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "A magic dart strikes a single enemy.",
+    "manaCost": 0
+  },
+  "aegis-sage-arcane-downpour": {
+    "id": "aegis-sage-arcane-downpour",
+    "hitCount": 6,
+    "troopId": "aegis-sage",
+    "name": "Arcane Downpour",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 9000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "Drops volleys onto a cluster of at least two enemies.",
+    "manaCost": 18
+  },
+  "aegis-sage-runic-imprisonment": {
+    "id": "aegis-sage-runic-imprisonment",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Runic Imprisonment",
+    "kind": "active",
+    "category": "debuff",
+    "element": "forcedNeutral",
+    "enabled": true,
+    "cooldownMs": 12000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "Binds a foe, then shatters for magic damage. Bosses are slowed.",
+    "manaCost": 14
+  },
+  "aegis-sage-arcane-enlightenment": {
+    "id": "aegis-sage-arcane-enlightenment",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Arcane Enlightenment",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "Raises the Sage’s MATK and reduces his mana costs for 8 seconds.",
+    "manaCost": 10
+  },
+  "aegis-sage-aegis-ward": {
+    "id": "aegis-sage-aegis-ward",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Aegis Ward",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 10000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "Sends a shield to the lowest-health frontline ally in combat.",
+    "manaCost": 14
+  },
+  "aegis-sage-arcane-wisdom": {
+    "id": "aegis-sage-arcane-wisdom",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Arcane Wisdom",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "Every third offensive release empowers every hit of that cast.",
+    "manaCost": 0
+  },
+  "aegis-sage-mystic-resistance": {
+    "id": "aegis-sage-mystic-resistance",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Mystic Resistance",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "Reduces area damage taken by the Sage.",
+    "manaCost": 0
+  },
+  "aegis-sage-aether-recovery": {
+    "id": "aegis-sage-aether-recovery",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Aether Recovery",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "Restores mana on an offensive skill kill, once per cast.",
+    "manaCost": 0
+  },
+  "aegis-sage-arcane-barrier": {
+    "id": "aegis-sage-arcane-barrier",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Arcane Barrier",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 60000,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% power per level, subject to skill caps",
+    "description": "Raises a 3 × 3 barrier when an enemy area telegraph threatens two allies.",
+    "manaCost": 30,
+    "ultimate": true,
+    "prereq": {
+      "skillId": "aegis-sage-aegis-ward",
+      "level": 5
+    }
+  },
+  "fencer-rapier-thrust": {
+    "id": "fencer-rapier-thrust",
+    "hitCount": 1,
+    "name": "Rapier Thrust",
+    "kind": "basic",
+    "category": "single",
+    "element": "neutral",
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 0
+    },
+    "effectPerLevel": "+15% thrust damage per level",
+    "description": "A quick, precise rapier thrust at the closest foe.",
+    "troopId": "fencer",
+    "enabled": true,
+    "maxLevel": 10
+  },
+  "fencer-feinting-step": {
+    "id": "fencer-feinting-step",
+    "hitCount": 1,
+    "troopId": "fencer",
+    "name": "Feinting Step",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 12000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Sidestep 1.5 tiles around an enemy already in melee reach and thrust for 125% ATK. Gain 20 percentage points of evasion for 2 s and deal 20% more damage if the enemy is Exposed.",
+    "effectPerLevel": "+15% thrust damage per level. Evasion and the Exposed bonus are fixed."
+  },
+  "fencer-piercing-lunge": {
+    "id": "fencer-piercing-lunge",
+    "hitCount": 1,
+    "name": "Piercing Lunge",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "cooldownMs": 7500,
+    "manaCost": 12,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% lunge damage per level",
+    "description": "Dashes up to 3.5 tiles and runs a foe through for 1.5x damage, leaving it Exposed. A kill refunds half the cooldown (once per 15 s, never from bosses).",
+    "troopId": "fencer",
+    "enabled": true,
+    "maxLevel": 10
+  },
+  "fencer-riposte": {
+    "id": "fencer-riposte",
+    "hitCount": 1,
+    "name": "Riposte",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "cooldownMs": 12000,
+    "manaCost": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "effectPerLevel": "+15% counter damage per level",
+    "description": "When an enemy swing will land within 1.2 s, guards to cut that hit by 70% (50% against bosses), then counters for 2x damage. Refunds half the cooldown if no hit lands.",
+    "troopId": "fencer",
+    "enabled": true,
+    "maxLevel": 10
+  },
+  "fencer-en-garde": {
+    "id": "fencer-en-garde",
+    "hitCount": 1,
+    "name": "En Garde",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "cooldownMs": 22000,
+    "manaCost": 14,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% attack speed and crit bonus per level",
+    "description": "Salutes for 8 s of +20% attack speed, +12% crit chance and +10% physical damage. Self only.",
+    "troopId": "fencer",
+    "enabled": true,
+    "maxLevel": 10
+  },
+  "fencer-duelists-precision": {
+    "id": "fencer-duelists-precision",
+    "hitCount": 1,
+    "name": "Duelist's Precision",
+    "kind": "passive",
+    "category": "buff",
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% crit bonuses per level",
+    "description": "+8% crit chance (max 12%), and +10% crit damage against Exposed foes (max 15%).",
+    "troopId": "fencer",
+    "enabled": true,
+    "maxLevel": 10
+  },
+  "fencer-masterful-parry": {
+    "id": "fencer-masterful-parry",
+    "hitCount": 1,
+    "name": "Masterful Parry",
+    "kind": "passive",
+    "category": "buff",
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 1,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% parry reduction per level",
+    "description": "Deflects the next physical hit from the front for 35% less damage (max 45%). Once every 8 s.",
+    "troopId": "fencer",
+    "enabled": true,
+    "maxLevel": 10
+  },
+  "fencer-exploit-weakness": {
+    "id": "fencer-exploit-weakness",
+    "hitCount": 1,
+    "name": "Exploit Weakness",
+    "kind": "passive",
+    "category": "debuff",
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 2
+    },
+    "effectPerLevel": "+15% Exposed bonus per level",
+    "description": "Every 3rd basic thrust in a row on the same foe leaves it Exposed for 5 s: it takes +10% damage from the Fencer (max 15%). Does not stack.",
+    "troopId": "fencer",
+    "enabled": true,
+    "maxLevel": 10
+  },
+  "fencer-thousandfold-thrust": {
+    "id": "fencer-thousandfold-thrust",
+    "hitCount": 9,
+    "name": "Thousandfold Thrust",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "ultimate": true,
+    "cooldownMs": 40000,
+    "manaCost": 22,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 6,
+      "purple": 3
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "prereq": {
+      "skillId": "fencer-exploit-weakness",
+      "level": 5
+    },
+    "effectPerLevel": "+10% thrust damage per level",
+    "description": "Stands firm for 2 s and lands needle thrusts for 0.5x damage each, then a 2x finisher (+25% against Exposed foes).",
+    "troopId": "fencer",
+    "enabled": true,
+    "maxLevel": 10
+  },
+  "warden-iron-backslide": {
+    "id": "warden-iron-backslide",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Iron Backslide",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Raise the lantern ward and slide backward in a defensive stance.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "wizard-arcane-blink": {
+    "id": "wizard-arcane-blink",
+    "hitCount": 1,
+    "troopId": "wizard",
+    "name": "Arcane Blink",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Vanish into an arcane circle and blink away in blue-violet light.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "priest-divine-passage": {
+    "id": "priest-divine-passage",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Divine Passage",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Turn into sacred light and reappear amid golden light and white feathers.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "bard-harmonic-glide": {
+    "id": "bard-harmonic-glide",
+    "hitCount": 1,
+    "troopId": "bard",
+    "name": "Harmonic Glide",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Strum a chord and glide backward on a wave of music.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "merchant-fortune-roll": {
+    "id": "merchant-fortune-roll",
+    "hitCount": 1,
+    "troopId": "merchant",
+    "name": "Fortune Roll",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Tuck in the greataxe and roll backward, scattering cosmetic coins.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "rogue-phantom-backstep": {
+    "id": "rogue-phantom-backstep",
+    "hitCount": 1,
+    "troopId": "rogue",
+    "name": "Phantom Backstep",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Backdash through smoke and leave emerald-edged shadow afterimages.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "ninja-substitution-step": {
+    "id": "ninja-substitution-step",
+    "hitCount": 1,
+    "troopId": "ninja",
+    "name": "Substitution Step",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Reappear in a smoke cloud and leave a cosmetic substitution log behind.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "brawler-recoil-step": {
+    "id": "brawler-recoil-step",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Recoil Step",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Stomp the floor and kick backward through dust.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "crusader-bastion-retreat": {
+    "id": "crusader-bastion-retreat",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Bastion Retreat",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Raise the shield and slide backward behind a golden spectral shield.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "gunner-recoil-vault": {
+    "id": "gunner-recoil-vault",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Recoil Vault",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Use the recoil of a harmless blank to vault backward.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "archer-windstep": {
+    "id": "archer-windstep",
+    "hitCount": 1,
+    "troopId": "archer",
+    "name": "Windstep",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Leap backward through a burst of wind and drifting leaves.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "reaper-wraith-drift": {
+    "id": "reaper-wraith-drift",
+    "hitCount": 1,
+    "troopId": "reaper",
+    "name": "Wraith Drift",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Drift backward through crimson mist with spectral afterimages.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "dragoon-wyvern-vault": {
+    "id": "dragoon-wyvern-vault",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Wyvern Vault",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Vault backward with the halberd, blue ribbons, and spectral wings.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "samurai-silent-retreat": {
+    "id": "samurai-silent-retreat",
+    "hitCount": 1,
+    "troopId": "samurai",
+    "name": "Silent Retreat",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Sheathe both katanas, flash backward through crimson petals, and draw again.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "alchemist-vapor-burst": {
+    "id": "alchemist-vapor-burst",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Vapor Burst",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Use a harmless burst of chemical vapor to slide backward.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "aegis-sage-runic-shift": {
+    "id": "aegis-sage-runic-shift",
+    "hitCount": 1,
+    "troopId": "aegis-sage",
+    "name": "Runic Shift",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Dissolve into rune fragments and reappear through a second sigil.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "fencer-fleche-sidestep": {
+    "id": "fencer-fleche-sidestep",
+    "hitCount": 1,
+    "troopId": "fencer",
+    "name": "Fleche Sidestep",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 0,
+      "purple": 0
+    },
+    "description": "Slide diagonally backward with the rapier held toward the enemy.",
+    "effectPerLevel": "Fixed at Level 1."
+  },
+  "druid-nature-bolt": {
+    "id": "druid-nature-bolt",
+    "troopId": "druid",
+    "name": "Nature Bolt",
+    "kind": "basic",
+    "category": "single",
+    "element": "earth",
+    "enabled": true,
+    "description": "Damage: 1.0x MATK, Nature; range 4 tiles; single enemy; 0 MP; no debuff.",
+    "effectPerLevel": "Fixed at Level 1.",
+    "hitCount": 1,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "druid-rejuvenation": {
+    "id": "druid-rejuvenation",
+    "troopId": "druid",
+    "name": "Rejuvenation",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Initial heal 0.60x; six ticks of 0.35x at one-second intervals; total 2.70x. Range 5 tiles; single ally; duration 6s; CD 10s; MP 14. Buff: healing over time; reapplication refreshes rather than stacks.",
+    "effectPerLevel": "+9% initial and periodic healing per level.",
+    "hitCount": 7,
+    "cooldownMs": 10000,
+    "manaCost": 14,
+    "maxLevel": 10,
+    "powerPerLevelPct": 9,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "druid-entangling-roots": {
+    "id": "druid-entangling-roots",
+    "troopId": "druid",
+    "name": "Entangling Roots",
+    "kind": "active",
+    "category": "aoe",
+    "element": "earth",
+    "enabled": true,
+    "description": "Damage 1.20x Nature; range 4.5 tiles; radius 1 tile; CD 14s; MP ; cast 1.4s. Debuff: roots regular enemies for 1.5s (can still attack); bosses slowed 20% for 2s instead.",
+    "effectPerLevel": "+11% root damage per level. Root and slow stay fixed.",
+    "hitCount": 1,
+    "cooldownMs": 14000,
+    "manaCost": 16,
+    "maxLevel": 10,
+    "powerPerLevelPct": 11,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "druid-bloom": {
+    "id": "druid-bloom",
+    "troopId": "druid",
+    "name": "Bloom",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Heal 1.30x + 0.20x per consumed Growth stack, maximum 1.90x. Range 5 tiles; 3 × 3 AoE; CD 16s; MP ; cast 1.6s. Consumes all Growth; passive healing bonus evaluated after consumption to avoid double scaling.",
+    "effectPerLevel": "+10% AoE healing per level.",
+    "hitCount": 1,
+    "cooldownMs": 16000,
+    "manaCost": 22,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "druid-barkskin": {
+    "id": "druid-barkskin",
+    "troopId": "druid",
+    "name": "Barkskin",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Single ally within 5 tiles; 18% damage reduction and +10% healing received for 5s; CD 20s; MP 18.",
+    "effectPerLevel": "+6% buff potency per level (caps: 30% DR, +18% healing received).",
+    "hitCount": 1,
+    "cooldownMs": 20000,
+    "manaCost": 18,
+    "maxLevel": 10,
+    "powerPerLevelPct": 6,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "druid-natures-blessing": {
+    "id": "druid-natures-blessing",
+    "troopId": "druid",
+    "name": "Nature's Blessing",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "+20% outgoing healing, +15% cast speed, 10% MP cost reduction; duration 8s; CD 28s; MP 12.",
+    "effectPerLevel": "+6% buff potency per level (caps: +32% healing, +25% cast speed, 18% MP cost reduction).",
+    "hitCount": 1,
+    "cooldownMs": 28000,
+    "manaCost": 12,
+    "maxLevel": 10,
+    "powerPerLevelPct": 6,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "druid-flourishing-life": {
+    "id": "druid-flourishing-life",
+    "troopId": "druid",
+    "name": "Flourishing Life",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Implements Growth: every three effective healing events, +4% healing per stack, max three stacks, minimum 1s between generation events.",
+    "effectPerLevel": "+6% Growth healing bonus per stack per level (cap +7%/stack, +45% total bonus).",
+    "hitCount": 1,
+    "cooldownMs": 1000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 6,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "druid-natural-recovery": {
+    "id": "druid-natural-recovery",
+    "troopId": "druid",
+    "name": "Natural Recovery",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Every four effective healing events restore 4 MP; internal CD 3s; overhealing excluded.",
+    "effectPerLevel": "+8% MP restored per level (cap 8 MP).",
+    "hitCount": 1,
+    "cooldownMs": 3000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 8,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "druid-garden-of-eden": {
+    "id": "druid-garden-of-eden",
+    "troopId": "druid",
+    "name": "Garden of Eden",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Heal 0.40x per second for 8s (3.20x maximum per ally); range 5 tiles; stationary 5 × 5 field; CD 60s; MP ; cast 2.2s. Allies inside receive 10% damage reduction; enemies slowed 25%, bosses 10%. No damage.",
+    "effectPerLevel": "+7% field healing per tick per level. DR and slow stay fixed.",
+    "hitCount": 8,
+    "cooldownMs": 60000,
+    "manaCost": 40,
+    "maxLevel": 10,
+    "powerPerLevelPct": 7,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "ultimate": true,
+    "prereq": {
+      "skillId": "druid-bloom",
+      "level": 5
+    }
+  },
+  "druid-petal-drift": {
+    "id": "druid-petal-drift",
+    "troopId": "druid",
+    "name": "Petal Drift",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Retreat up to 2 tiles over 400ms. No damage, protection, or secondary effects.",
+    "effectPerLevel": "Fixed at Level 1.",
+    "hitCount": 1,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-soul-bolt": {
+    "id": "necromancer-soul-bolt",
+    "troopId": "necromancer",
+    "name": "Soul Bolt",
+    "kind": "basic",
+    "category": "single",
+    "element": "shadow",
+    "enabled": true,
+    "description": "Damage 1.0x Shadow; range 4 tiles; single enemy; 0 MP.",
+    "effectPerLevel": "Fixed at Level 1.",
+    "hitCount": 1,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-raise-skeleton": {
+    "id": "necromancer-raise-skeleton",
+    "troopId": "necromancer",
+    "name": "Raise Skeleton",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Summon one Skeleton Warrior for 12s; range 3 tiles; max two normal summons; CD 10s; MP 22; cast 1.4s. Replaces oldest normal summon at limit.",
+    "effectPerLevel": "+8% Skeleton Warrior HP and damage per level (cap 1.80x).",
+    "hitCount": 1,
+    "cooldownMs": 10000,
+    "manaCost": 22,
+    "maxLevel": 10,
+    "powerPerLevelPct": 8,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-corpse-explosion": {
+    "id": "necromancer-corpse-explosion",
+    "troopId": "necromancer",
+    "name": "Corpse Explosion",
+    "kind": "active",
+    "category": "aoe",
+    "element": "shadow",
+    "enabled": true,
+    "description": "Damage 1.80x Shadow; range 5 tiles; 3 × 3 AoE; CD 12s; MP ; cast 1.7s. Residual souls last 8s, each usable once; summons excluded. Without a soul, fallback explosion deals 0.90x.",
+    "effectPerLevel": "+9% explosion damage per level.",
+    "hitCount": 1,
+    "cooldownMs": 12000,
+    "manaCost": 18,
+    "maxLevel": 10,
+    "powerPerLevelPct": 9,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-soul-curse": {
+    "id": "necromancer-soul-curse",
+    "troopId": "necromancer",
+    "name": "Soul Curse",
+    "kind": "active",
+    "category": "debuff",
+    "element": "shadow",
+    "enabled": true,
+    "description": "Damage 0.85x Shadow; range 5 tiles; CD 14s; MP 16. Reduces MDEF by 15% for 5s (10% against bosses); does not stack with itself.",
+    "effectPerLevel": "+10% curse damage and MDEF shred per level (shred cap 25%, bosses 16%).",
+    "hitCount": 1,
+    "cooldownMs": 14000,
+    "manaCost": 16,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-bone-prison": {
+    "id": "necromancer-bone-prison",
+    "troopId": "necromancer",
+    "name": "Bone Prison",
+    "kind": "active",
+    "category": "aoe",
+    "element": "shadow",
+    "enabled": true,
+    "description": "Damage 1.10x Shadow; range 4.5 tiles; radius 1 tile; CD 18s; MP ; cast 1.4s. Root 2s; bosses slowed 20% for 2s instead. Targets can attack/cast; does not block allies or projectiles.",
+    "effectPerLevel": "+11% impact damage per level. Root and slow stay fixed.",
+    "hitCount": 1,
+    "cooldownMs": 18000,
+    "manaCost": 20,
+    "maxLevel": 10,
+    "powerPerLevelPct": 11,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-undead-empowerment": {
+    "id": "necromancer-undead-empowerment",
+    "troopId": "necromancer",
+    "name": "Undead Empowerment",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "All owned current/new summons: +20% damage, +15% attack speed, 10% damage reduction for 6s; CD 24s; MP 20. No owner damage bonus or duration extension.",
+    "effectPerLevel": "+6% buff potency per level (caps: +35% summon dmg, +25% attack speed, 18% DR).",
+    "hitCount": 1,
+    "cooldownMs": 24000,
+    "manaCost": 20,
+    "maxLevel": 10,
+    "powerPerLevelPct": 6,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-soul-collector": {
+    "id": "necromancer-soul-collector",
+    "troopId": "necromancer",
+    "name": "Soul Collector",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Implements Soul Fragments: one per nearby enemy death, range 5 tiles, max five, +3% summon damage each, internal CD 1s.",
+    "effectPerLevel": "+6% summon damage per Soul Fragment per level (cap +5%/fragment).",
+    "hitCount": 1,
+    "cooldownMs": 1000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 6,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-deaths-servant": {
+    "id": "necromancer-deaths-servant",
+    "troopId": "necromancer",
+    "name": "Death's Servant",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Normal summon death or natural expiry restores 5 MP; internal CD 5s. Replacement and ultimate summon deaths excluded.",
+    "effectPerLevel": "+8% MP restored per level (cap 9 MP).",
+    "hitCount": 1,
+    "cooldownMs": 5000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 8,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "necromancer-army-of-the-dead": {
+    "id": "necromancer-army-of-the-dead",
+    "troopId": "necromancer",
+    "name": "Army of the Dead",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Summons three skeletons for 10s; total summon cap four; each ultimate summon has 20% owner max HP and 0.30x MATK damage per attack. Consumes fragments for +4% ultimate summon damage per fragment (20% max). Range 4 tiles; 3 × 3 summon area; CD 65s; MP 45; cast 2.4s. Retains at most one normal skeleton. Ultimate summons disappear on owner death and cannot trigger Death's Servant.",
+    "effectPerLevel": "+7% Ultimate Skeleton HP and damage per level (cap 1.70x).",
+    "hitCount": 3,
+    "cooldownMs": 65000,
+    "manaCost": 45,
+    "maxLevel": 10,
+    "powerPerLevelPct": 7,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "ultimate": true,
+    "prereq": {
+      "skillId": "necromancer-raise-skeleton",
+      "level": 5
+    }
+  },
+  "necromancer-spectral-passage": {
+    "id": "necromancer-spectral-passage",
+    "troopId": "necromancer",
+    "name": "Spectral Passage",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Retreat up to 2 tiles over 400ms. No damage, protection, or secondary effects.",
+    "effectPerLevel": "Fixed at Level 1.",
+    "hitCount": 1,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-ice-shard": {
+    "id": "cryomancer-ice-shard",
+    "troopId": "cryomancer",
+    "name": "Ice Shard",
+    "kind": "basic",
+    "category": "single",
+    "element": "water",
+    "enabled": true,
+    "description": "Damage 1.0x Ice; range 4 tiles; single enemy; 0 MP; every second basic attack applies one Chill stack.",
+    "effectPerLevel": "Fixed at Level 1.",
+    "hitCount": 1,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-frost-lance": {
+    "id": "cryomancer-frost-lance",
+    "troopId": "cryomancer",
+    "name": "Frost Lance",
+    "kind": "active",
+    "category": "aoe",
+    "element": "water",
+    "enabled": true,
+    "description": "Primary damage 1.65x, additional targets 1.15x Ice; range 5 tiles; width 0.8 tiles; max four targets; two Chill stacks per hit target; CD 10s; MP ; cast 1.2s.",
+    "effectPerLevel": "+11% ice lance damage per level.",
+    "hitCount": 4,
+    "cooldownMs": 10000,
+    "manaCost": 16,
+    "maxLevel": 10,
+    "powerPerLevelPct": 11,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-frozen-ground": {
+    "id": "cryomancer-frozen-ground",
+    "troopId": "cryomancer",
+    "name": "Frozen Ground",
+    "kind": "active",
+    "category": "aoe",
+    "element": "water",
+    "enabled": true,
+    "description": "Damage 0.30x Ice per second for 5s (1.50x total); range 5 tiles; 3 × 3 field; CD 16s; MP ; cast 1.8s. Slow 25% (bosses 10%); one Chill stack per enemy per tick. Strongest slow applies, not additive.",
+    "effectPerLevel": "+9% field damage per tick per level. Slow stays fixed.",
+    "hitCount": 5,
+    "cooldownMs": 16000,
+    "manaCost": 24,
+    "maxLevel": 10,
+    "powerPerLevelPct": 9,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-ice-prison": {
+    "id": "cryomancer-ice-prison",
+    "troopId": "cryomancer",
+    "name": "Ice Prison",
+    "kind": "active",
+    "category": "debuff",
+    "element": "water",
+    "enabled": true,
+    "description": "Damage 1.20x Ice; range 4.5 tiles; two Chill stacks; CD 18s; MP ; cast 1.4s. Freeze regular enemy for 1.5s, preventing movement/attacks/casts; bosses instead receive 15% attack and cast speed reduction for 2s. Ice does not absorb allied damage.",
+    "effectPerLevel": "+10% impact damage per level. Freeze and slow stay fixed.",
+    "hitCount": 1,
+    "cooldownMs": 18000,
+    "manaCost": 20,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-glacial-burst": {
+    "id": "cryomancer-glacial-burst",
+    "troopId": "cryomancer",
+    "name": "Glacial Burst",
+    "kind": "active",
+    "category": "aoe",
+    "element": "water",
+    "enabled": true,
+    "description": "Primary damage 1.25x + 0.22x per consumed Chill stack (2.35x maximum); secondary damage 0.65x Ice; range 5 tiles; radius 1.5 tiles; CD 12s; MP ; cast 1.6s. Consumes primary target Chill; secondary targets gain one stack. Frostbitten bonus evaluated after consumption to avoid double scaling.",
+    "effectPerLevel": "+10% primary and splash damage per level.",
+    "hitCount": 1,
+    "cooldownMs": 12000,
+    "manaCost": 22,
+    "maxLevel": 10,
+    "powerPerLevelPct": 10,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-frozen-heart": {
+    "id": "cryomancer-frozen-heart",
+    "troopId": "cryomancer",
+    "name": "Frozen Heart",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "+15% Ice damage, +20% cast speed, +8% critical chance for 8s; CD 26s; MP 15.",
+    "effectPerLevel": "+6% buff potency per level (caps: +25% Ice dmg, +35% cast speed, +14% crit).",
+    "hitCount": 1,
+    "cooldownMs": 26000,
+    "manaCost": 15,
+    "maxLevel": 10,
+    "powerPerLevelPct": 6,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-permafrost": {
+    "id": "cryomancer-permafrost",
+    "troopId": "cryomancer",
+    "name": "Permafrost",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Implements Chill: every second basic attack applies one stack; max five; 4% slow per stack; 5s duration; Frostbitten grants +10% Cryomancer Ice damage against target.",
+    "effectPerLevel": "+6% Frostbitten Ice damage bonus per level (cap +18%).",
+    "hitCount": 1,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 6,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-cold-efficiency": {
+    "id": "cryomancer-cold-efficiency",
+    "troopId": "cryomancer",
+    "name": "Cold Efficiency",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Restore 4 MP when an enemy newly reaches five Chill stacks; internal CD 4s. Refreshing five stacks does not count; no cooldown reduction.",
+    "effectPerLevel": "+8% MP restored per level (cap 8 MP).",
+    "hitCount": 1,
+    "cooldownMs": 4000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 8,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  },
+  "cryomancer-absolute-zero": {
+    "id": "cryomancer-absolute-zero",
+    "troopId": "cryomancer",
+    "name": "Absolute Zero",
+    "kind": "active",
+    "category": "aoe",
+    "element": "water",
+    "enabled": true,
+    "description": "Damage 0.55x Ice per second for 8s (4.40x maximum); range 5 tiles; stationary 5 × 5 AoE; CD 65s; MP 45; cast 2.4s. Slow 35% (bosses 15%); one Chill stack per enemy per tick. Regular enemies remaining inside for three consecutive seconds freeze for 1s, once per enemy per cast. Bosses immune to freeze.",
+    "effectPerLevel": "+7% field damage per tick per level. Slow and freeze stay fixed.",
+    "hitCount": 8,
+    "cooldownMs": 65000,
+    "manaCost": 45,
+    "maxLevel": 10,
+    "powerPerLevelPct": 7,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "ultimate": true,
+    "prereq": {
+      "skillId": "cryomancer-frozen-ground",
+      "level": 5
+    }
+  },
+  "cryomancer-frost-slide": {
+    "id": "cryomancer-frost-slide",
+    "troopId": "cryomancer",
+    "name": "Frost Slide",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "description": "Retreat up to 2 tiles over 400ms. No damage, protection, or secondary effects.",
+    "effectPerLevel": "Fixed at Level 1.",
+    "hitCount": 1,
+    "cooldownMs": 20000,
+    "manaCost": 0,
+    "maxLevel": 10,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    }
+  }
+}

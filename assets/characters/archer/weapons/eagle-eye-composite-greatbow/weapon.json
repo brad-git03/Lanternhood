@@ -1,0 +1,15 @@
+{
+  "id": "eagle-eye-composite-greatbow",
+  "class": "archer",
+  "name": "Eagle-Eye Composite Greatbow",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "overlays": {
+    "attack": "attack-4dir.png",
+    "death": "death-4dir.png",
+    "idle": "idle-4dir.png",
+    "walk": "walk-4dir.png"
+  }
+}

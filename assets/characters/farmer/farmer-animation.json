@@ -1,0 +1,102 @@
+{
+  "id": "farmer",
+  "role": "worker",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "farmer-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        280,
+        150,
+        205,
+        150
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop"
+    },
+    "plant": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        120,
+        160,
+        100,
+        140,
+        160
+      ],
+      "playback": "once",
+      "releaseIndex": 3
+    },
+    "chop": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        130,
+        170,
+        240,
+        100,
+        155
+      ],
+      "playback": "once",
+      "impactIndex": 3
+    }
+  },
+  "seedScatter": {
+    "file": "farmer-seed-scatter.png",
+    "frameSize": {
+      "width": 40,
+      "height": 24
+    },
+    "frameCount": 4,
+    "durationMs": [
+      75,
+      75,
+      75,
+      90
+    ],
+    "origin": {
+      "x": 4,
+      "y": 6
+    },
+    "facing": "right",
+    "releaseOrigin": {
+      "se": {
+        "x": 36,
+        "y": 33
+      },
+      "sw": {
+        "x": 11,
+        "y": 33
+      },
+      "ne": {
+        "x": 35,
+        "y": 31
+      },
+      "nw": {
+        "x": 12,
+        "y": 31
+      }
+    }
+  }
+}

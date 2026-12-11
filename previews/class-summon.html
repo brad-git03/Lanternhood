@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lantern Rite preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <style>
+    /* Tokens copied from src/style.css so the preview matches the game's parchment dialogs. */
+    :root {
+      --bg: #090b12;
+      --text: #eee8db;
+      --scroll-ink: #2b1b12;
+      --scroll-muted: #694932;
+      --scroll-border: #8a623c;
+      --scroll-line: rgba(110, 74, 42, 0.28);
+      --tier-common: #7cd0f8;
+      --tier-uncommon: #b884ff;
+      --tier-rare: #ffd25e;
+      --tier-mythic: #ff5a50;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      font: 13px/1.35 'Pixelify Sans', ui-sans-serif, system-ui, sans-serif;
+      display: grid;
+      justify-items: center;
+      padding: 18px 8px 32px;
+    }
+
+    .rite {
+      width: min(800px, 100%);
+      display: flex;
+      flex-direction: column;
+      color: var(--scroll-ink);
+    }
+    .rite::before, .rite::after {
+      content: '';
+      display: block;
+      flex: none;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      position: relative;
+      z-index: 2;
+    }
+    .rite::before {
+      height: 40px;
+      background-image: url('/assets/ui/scroll/roller-top-left.png'), url('/assets/ui/scroll/roller-top-right.png'), url('/assets/ui/scroll/roller-top-mid.png');
+      background-position: left center, right center, 41px center;
+      background-size: 42px 100%, 42px 100%, calc(100% - 82px) 100%;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+    }
+    .rite::after {
+      height: 33px;
+      background-image: url('/assets/ui/scroll/roller-bot-left.png'), url('/assets/ui/scroll/roller-bot-right.png'), url('/assets/ui/scroll/roller-bot-mid.png');
+      background-position: left center, right center, 41px center;
+      background-size: 42px 100%, 42px 100%, calc(100% - 82px) 100%;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.65));
+    }
+    .sheet {
+      margin: -5px 16px;
+      padding: 14px 18px 18px;
+      border-style: solid;
+      border-width: 18px 22px;
+      border-image: url('/assets/ui/scroll/parchment-body.png') 18 24 18 24 fill / 20px 24px stretch;
+      image-rendering: pixelated;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      display: grid;
+      gap: 12px;
+    }
+
+    header.rite-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1;
+      text-shadow: 0 1px 0 rgba(255, 244, 214, 0.7);
+    }
+    .sub { margin: 4px 0 0; color: var(--scroll-muted); font-size: 12px; }
+    .wallet {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px 3px 4px;
+      font-weight: 700;
+      font-size: 15px;
+      background: rgba(92, 55, 33, 0.14);
+      border: 2px solid var(--scroll-border);
+      border-radius: 3px;
+    }
+    .wallet img, .cost img { image-rendering: pixelated; }
+
+    /* The stage: a fixed crypt view, framed like an inset window. */
+    .stage {
+      position: relative;
+      justify-self: center;
+      width: 100%;
+      max-width: 646px;
+      background: #050609;
+      border: 3px solid var(--scroll-ink);
+      box-shadow: 0 0 0 2px #a27a4c, inset 0 0 0 1px #000;
+      overflow: hidden;
+      user-select: none;
+    }
+    .stage canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+    .nameplate {
+      position: absolute;
+      top: 6%;
+      left: 50%;
+      transform: translate(-50%, -12px);
+      opacity: 0;
+      transition: opacity 260ms ease, transform 260ms ease;
+      display: grid;
+      place-items: center;
+      min-width: min(300px, 80%);
+      padding: 9px 46px 15px;
+      background: url('/assets/ui/scroll/title-ribbon.png') center / 100% 100% no-repeat;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
+      pointer-events: none;
+    }
+    .nameplate.show { opacity: 1; transform: translate(-50%, 0); }
+    .nameplate .tier {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--tier-ink, #694932);
+    }
+    .nameplate .cls {
+      font-size: clamp(17px, 3.4vw, 24px);
+      font-weight: 700;
+      color: var(--scroll-ink);
+      text-shadow: 0 1px 0 rgba(255, 242, 210, 0.75);
+      white-space: nowrap;
+    }
+    .quote {
+      position: absolute;
+      left: 50%;
+      bottom: 5%;
+      transform: translate(-50%, 8px);
+      width: max-content;
+      max-width: 88%;
+      padding: 5px 12px;
+      text-align: center;
+      font-size: clamp(12px, 2.2vw, 15px);
+      color: #f3e7cf;
+      background: rgba(9, 11, 18, 0.78);
+      border: 1px solid var(--tier-color, #554456);
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px #000;
+      opacity: 0;
+      transition: opacity 300ms ease 120ms, transform 300ms ease 120ms;
+      pointer-events: none;
+    }
+    .quote.show { opacity: 1; transform: translate(-50%, 0); }
+    .quote small { display: block; color: var(--tier-color); font-size: 11px; margin-top: 2px; }
+    .hint {
+      position: absolute;
+      left: 50%;
+      bottom: 6%;
+      transform: translateX(-50%);
+      color: #c9bfae;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 0 #000, 0 0 6px #000;
+      animation: breathe 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes breathe { 50% { opacity: 0.45; } }
+    .skip {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      font: inherit;
+      font-size: 12px;
+      color: #f0e2d2;
+      background: rgba(37, 35, 48, 0.85);
+      border: 1px solid #554456;
+      border-radius: 4px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .skip:hover { background: #343041; }
+
+    /* Controls */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .sheet button {
+      font: inherit;
+      font-family: 'Pixelify Sans', ui-sans-serif, system-ui, sans-serif;
+      background: #dfc08d;
+      color: #2b1b12;
+      border: 2px solid #754e2c;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.55);
+      padding: 5px 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .sheet button:hover:enabled { background: #d2ae75; }
+    .sheet button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .sheet button.summon {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      min-width: 168px;
+      padding: 7px 16px 6px;
+      background: #5c3721;
+      color: #ffe8c2;
+      border-color: #2b1b12;
+      box-shadow: inset 0 1px 0 rgba(255, 214, 148, 0.25), 0 2px 0 #2b1b12;
+    }
+    .sheet button.summon:hover:enabled { background: #73462b; }
+    .summon strong { font-size: 16px; letter-spacing: 0.02em; }
+    .cost { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #efc883; }
+    .summon .tag { font-size: 10px; color: #a0e2cb; }
+    :focus-visible { outline: 2px solid #ebb17b; outline-offset: 2px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .info {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 12px;
+    }
+    .card {
+      background: rgba(204, 165, 112, 0.3);
+      border: 2px solid var(--scroll-line);
+      border-radius: 3px;
+      padding: 8px 10px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 13px; }
+    .rates { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .rates li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 6px; }
+    .rates i { width: 10px; height: 10px; background: var(--c); box-shadow: 0 0 0 1px #2b1b12; }
+    .rates span small { color: var(--scroll-muted); }
+    .rates b { font-variant-numeric: tabular-nums; }
+    .pity-row { display: flex; align-items: center; gap: 10px; }
+    .oil {
+      position: relative;
+      flex: none;
+      width: 22px;
+      height: 34px;
+      border: 2px solid #2b1b12;
+      border-radius: 3px 3px 2px 2px;
+      background: #1b1620;
+      overflow: hidden;
+    }
+    .oil::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -7px;
+      width: 8px;
+      height: 6px;
+      transform: translateX(-50%);
+      border: 2px solid #2b1b12;
+      border-bottom: 0;
+      border-radius: 4px 4px 0 0;
+    }
+    .oil span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--fill, 0%);
+      background: repeating-linear-gradient(0deg, #d7a459 0 3px, #efc883 3px 6px);
+      transition: height 400ms steps(6);
+    }
+    .oil.hot span { animation: oilpulse 0.9s steps(2) infinite; }
+    @keyframes oilpulse { 50% { filter: brightness(1.35); } }
+    .pity-row p { margin: 0; }
+    .pity-row small { color: var(--scroll-muted); }
+
+    details.qa { font-size: 12px; }
+    details.qa summary { cursor: pointer; color: var(--scroll-muted); }
+    .qa-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
+    .qa-row select {
+      font: inherit;
+      background: rgba(255, 246, 224, 0.78);
+      color: #2b1b12;
+      border: 2px solid var(--scroll-border);
+      border-radius: 3px;
+      padding: 2px 4px;
+    }
+    .qa-row label { display: inline-flex; gap: 5px; align-items: center; }
+
+    .results h2 { margin: 0 0 6px; font-size: 13px; }
+    .results ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .results button.res {
+      width: 100%;
+      display: grid;
+      justify-items: center;
+      gap: 1px;
+      padding: 4px 2px 5px;
+      background: #1b1822;
+      color: #eee8db;
+      border: 2px solid var(--c);
+      box-shadow: inset 0 0 0 1px #000, 0 2px 0 #2b1b12;
+    }
+    .results button.res:hover:enabled { background: #262130; }
+    .results button.res[aria-pressed="true"] { outline: 2px solid #2b1b12; outline-offset: 1px; }
+    .results canvas { width: 48px; height: 48px; image-rendering: pixelated; }
+    .results .rn { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .results .rt { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); }
+    .results .badge { font-size: 9px; color: #a0e2cb; }
+    .results .badge.dupe { color: #b7afac; }
+
+    .note { margin: 0; font-size: 11px; color: var(--scroll-muted); text-align: center; }
+
+    @media (max-width: 560px) {
+      body { padding: 8px 0 20px; }
+      .sheet { margin: -4px 8px; padding: 10px 8px 12px; border-width: 14px 16px; border-image-width: 16px 18px; }
+      .info { grid-template-columns: 1fr; }
+      .results ol { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+      .results canvas { width: 40px; height: 40px; }
+      .sheet button.summon { min-width: 0; flex: 1 1 140px; }
+      h1 { font-size: 20px; }
+      /* no room to overlay the quote on a phone: it hangs under the view instead */
+      .quote {
+        position: static;
+        transform: none;
+        width: auto;
+        max-width: none;
+        border: 0;
+        border-top: 1px solid var(--tier-color, #554456);
+        border-radius: 0;
+        box-shadow: none;
+        background: #0d0e15;
+        display: none;
+      }
+      .quote.show { display: block; transform: none; }
+      .nameplate { top: 2%; padding: 4px 34px 16px; min-width: 64%; }
+      .nameplate .tier { font-size: 9px; line-height: 1.2; }
+      .nameplate .cls { font-size: 15px; line-height: 1.15; }
+    }
+  </style>
+</head>
+<body>
+<div class="rite">
+  <div class="sheet">
+    <header class="rite-head">
+      <div>
+        <h1>The Lantern Rite</h1>
+        <p class="sub">Offer Grave Marks at the crypt altar and a soul answers the lantern.</p>
+      </div>
+      <div class="wallet" aria-label="Grave Marks (preview wallet)">
+        <img src="/assets/ui/grave-mark.png" width="24" height="24" alt="">
+        <span id="wallet">0</span>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="view" width="640" height="360" aria-label="Summoning altar" role="img"></canvas>
+      <div class="nameplate" id="nameplate" aria-live="polite">
+        <span class="tier" id="np-tier"></span>
+        <span class="cls" id="np-name"></span>
+      </div>
+      <p class="quote" id="quote"></p>
+      <p class="hint" id="hint">The lantern is cold. Make an offering.</p>
+      <button class="skip" id="skip" type="button" hidden>Skip ▸</button>
+    </div>
+
+    <div class="actions">
+      <button class="summon" id="pull1" type="button">
+        <strong>Summon</strong>
+        <span class="cost"><img src="/assets/ui/grave-mark.png" width="16" height="16" alt="">30<span class="sr"> Grave Marks</span></span>
+      </button>
+      <button class="summon" id="pull10" type="button">
+        <strong>Summon ×10</strong>
+        <span class="cost"><img src="/assets/ui/grave-mark.png" width="16" height="16" alt="">270<span class="sr"> Grave Marks</span></span>
+        <span class="tag">One Bound Spirit or better guaranteed</span>
+      </button>
+    </div>
+
+    <section class="results card" id="results" hidden>
+      <h2>Ten souls answered <small style="font-weight:400;color:var(--scroll-muted)">· tap one to see it at the altar</small></h2>
+      <ol id="result-list"></ol>
+    </section>
+
+    <div class="info">
+      <section class="card">
+        <h2>Soul rates</h2>
+        <ul class="rates" id="rates"></ul>
+      </section>
+      <section class="card">
+        <h2>Lantern oil</h2>
+        <div class="pity-row">
+          <div class="oil" id="oil"><span></span></div>
+          <p><span id="pity-text"></span><br><small>A Sworn Hero or better is guaranteed when the lantern is full.</small></p>
+        </div>
+      </section>
+    </div>
+
+    <details class="qa">
+      <summary>Preview controls</summary>
+      <div class="qa-row">
+        <label>Force result <select id="force">
+          <option value="">Random</option>
+          <option value="common">Wandering Soul</option>
+          <option value="uncommon">Bound Spirit</option>
+          <option value="rare">Sworn Hero</option>
+          <option value="mythic">Lantern-Born</option>
+        </select></label>
+        <label>Speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label>
+        <label><input type="checkbox" id="sound" checked> Sound</label>
+        <label><input type="checkbox" id="closeup" checked> Close-up on reveal</label>
+        <label><input type="checkbox" id="calm"> Reduce flashing</label>
+        <button type="button" id="refill">Refill wallet</button>
+      </div>
+    </details>
+    <p class="note">Preview only. The wallet, pity and owned troops here aren't saved and don't touch your game.</p>
+  </div>
+</div>
+<script type="module" src="./class-summon/summon.js"></script>
+</body>
+</html>

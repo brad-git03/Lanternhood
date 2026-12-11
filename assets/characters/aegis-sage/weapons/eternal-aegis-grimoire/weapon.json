@@ -1,0 +1,44 @@
+{
+  "id": "eternal-aegis-grimoire",
+  "class": "aegis-sage",
+  "name": "Eternal Aegis Grimoire",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "overlays": {
+    "attack": "attack-4dir.png",
+    "cast-hold": "cast-hold-4dir.png",
+    "cast-release": "cast-release-4dir.png",
+    "cast-windup": "cast-windup-4dir.png",
+    "death": "death-4dir.png",
+    "idle": "idle-4dir.png",
+    "walk": "walk-4dir.png"
+  },
+  "effects": {
+    "barrier-raise-back": {
+      "file": "eternal-aegis-grimoire-barrier-raise-back.png",
+      "metadata": "eternal-aegis-grimoire-barrier-raise-back.json"
+    },
+    "barrier-raise-front": {
+      "file": "eternal-aegis-grimoire-barrier-raise-front.png",
+      "metadata": "eternal-aegis-grimoire-barrier-raise-front.json"
+    },
+    "barrier-sustain-back": {
+      "file": "eternal-aegis-grimoire-barrier-sustain-back.png",
+      "metadata": "eternal-aegis-grimoire-barrier-sustain-back.json"
+    },
+    "barrier-sustain-front": {
+      "file": "eternal-aegis-grimoire-barrier-sustain-front.png",
+      "metadata": "eternal-aegis-grimoire-barrier-sustain-front.json"
+    },
+    "barrier-collapse-back": {
+      "file": "eternal-aegis-grimoire-barrier-collapse-back.png",
+      "metadata": "eternal-aegis-grimoire-barrier-collapse-back.json"
+    },
+    "barrier-collapse-front": {
+      "file": "eternal-aegis-grimoire-barrier-collapse-front.png",
+      "metadata": "eternal-aegis-grimoire-barrier-collapse-front.json"
+    }
+  }
+}

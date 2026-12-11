@@ -1,0 +1,94 @@
+{
+  "image": "summoned-mushroom.png",
+  "frameSize": {
+    "width": 96,
+    "height": 92
+  },
+  "columns": 4,
+  "playback": "loop",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 48,
+        "y": 73
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 288,
+          "y": 0,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 0,
+          "y": 92,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 96,
+          "y": 92,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 192,
+          "y": 92,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 288,
+          "y": 92,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 0,
+          "y": 184,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        },
+        {
+          "x": 96,
+          "y": 184,
+          "w": 96,
+          "h": 92,
+          "durationMs": 100
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "gnarled-swamp-tree": {
+    "image": "gnarled-swamp-tree.png",
+    "frameSize": {
+      "width": 80,
+      "height": 96
+    },
+    "footprint": [
+      3,
+      3
+    ],
+    "groundAnchor": {
+      "x": 40,
+      "y": 79
+    },
+    "topCorner": [
+      40,
+      31
+    ]
+  },
+  "mangrove-thicket": {
+    "image": "mangrove-thicket.png",
+    "frameSize": {
+      "width": 128,
+      "height": 96
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 72
+    },
+    "topCorner": [
+      64,
+      40
+    ]
+  },
+  "cattail-reed-clump": {
+    "image": "cattail-reed-clump.png",
+    "frameSize": {
+      "width": 40,
+      "height": 44
+    },
+    "footprint": [
+      1,
+      1
+    ],
+    "groundAnchor": {
+      "x": 20,
+      "y": 36
+    },
+    "topCorner": [
+      20,
+      20
+    ]
+  },
+  "glowing-toadstools": {
+    "image": "glowing-toadstools.png",
+    "frameSize": {
+      "width": 36,
+      "height": 36
+    },
+    "footprint": [
+      1,
+      1
+    ],
+    "groundAnchor": {
+      "x": 18,
+      "y": 27
+    },
+    "topCorner": [
+      18,
+      11
+    ]
+  },
+  "mossy-rotting-log": {
+    "image": "mossy-rotting-log.png",
+    "frameSize": {
+      "width": 96,
+      "height": 56
+    },
+    "footprint": [
+      2,
+      1
+    ],
+    "groundAnchor": {
+      "x": 48,
+      "y": 34
+    },
+    "topCorner": [
+      32,
+      10
+    ],
+    "endAnchors": [
+      {
+        "x": 24,
+        "y": 22
+      },
+      {
+        "x": 72,
+        "y": 46
+      }
+    ]
+  }
+}

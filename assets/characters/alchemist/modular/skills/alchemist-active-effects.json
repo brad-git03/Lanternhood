@@ -1,0 +1,67 @@
+{
+  "catalytic-flask": {
+    "file": "catalytic-flask.png",
+    "frameSize": {
+      "width": 48,
+      "height": 34
+    },
+    "origin": {
+      "x": 26,
+      "y": 17
+    },
+    "frames": 8,
+    "frameMs": 55
+  },
+  "catalytic-shatter": {
+    "file": "catalytic-shatter.png",
+    "frameSize": {
+      "width": 118,
+      "height": 90
+    },
+    "origin": {
+      "x": 59,
+      "y": 43
+    },
+    "frames": 8,
+    "frameMs": 38
+  },
+  "poison-catalysis": {
+    "file": "poison-catalysis.png",
+    "frameSize": {
+      "width": 82,
+      "height": 76
+    },
+    "origin": {
+      "x": 41,
+      "y": 55
+    },
+    "frames": 8,
+    "frameMs": 34
+  },
+  "catalytic-explosion": {
+    "file": "catalytic-explosion.png",
+    "frameSize": {
+      "width": 226,
+      "height": 150
+    },
+    "origin": {
+      "x": 113,
+      "y": 85
+    },
+    "frames": 10,
+    "frameMs": 60
+  },
+  "elixir-bubbles": {
+    "file": "elixir-bubbles.png",
+    "frameSize": {
+      "width": 92,
+      "height": 120
+    },
+    "origin": {
+      "x": 46,
+      "y": 96
+    },
+    "frames": 14,
+    "frameMs": 92
+  }
+}

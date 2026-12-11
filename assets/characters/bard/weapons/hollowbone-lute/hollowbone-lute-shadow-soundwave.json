@@ -1,0 +1,60 @@
+{
+  "image": "hollowbone-lute-shadow-soundwave.png",
+  "frameSize": {
+    "width": 58,
+    "height": 34
+  },
+  "columns": 5,
+  "playback": "loop",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 12,
+        "y": 17
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 58,
+          "h": 34,
+          "durationMs": 45
+        },
+        {
+          "x": 58,
+          "y": 0,
+          "w": 58,
+          "h": 34,
+          "durationMs": 45
+        },
+        {
+          "x": 116,
+          "y": 0,
+          "w": 58,
+          "h": 34,
+          "durationMs": 45
+        },
+        {
+          "x": 174,
+          "y": 0,
+          "w": 58,
+          "h": 34,
+          "durationMs": 45
+        },
+        {
+          "x": 232,
+          "y": 0,
+          "w": 58,
+          "h": 34,
+          "durationMs": 45
+        }
+      ]
+    }
+  ],
+  "facing": "right"
+}

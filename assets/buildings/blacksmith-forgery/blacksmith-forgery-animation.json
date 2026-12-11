@@ -1,0 +1,115 @@
+{
+  "id": "blacksmith-forgery",
+  "name": "Blacksmith Forgery",
+  "facing": "se",
+  "frameSize": {
+    "width": 288,
+    "height": 338
+  },
+  "groundAnchor": {
+    "x": 144,
+    "y": 262
+  },
+  "footprint": {
+    "widthTiles": 4,
+    "heightTiles": 4,
+    "origin": "minimum-grid-corner",
+    "centerOffset": {
+      "gx": 2,
+      "gy": 2
+    },
+    "cells": [
+      {
+        "gx": 0,
+        "gy": 0
+      },
+      {
+        "gx": 0,
+        "gy": 1
+      },
+      {
+        "gx": 0,
+        "gy": 2
+      },
+      {
+        "gx": 0,
+        "gy": 3
+      },
+      {
+        "gx": 1,
+        "gy": 0
+      },
+      {
+        "gx": 1,
+        "gy": 1
+      },
+      {
+        "gx": 1,
+        "gy": 2
+      },
+      {
+        "gx": 1,
+        "gy": 3
+      },
+      {
+        "gx": 2,
+        "gy": 0
+      },
+      {
+        "gx": 2,
+        "gy": 1
+      },
+      {
+        "gx": 2,
+        "gy": 2
+      },
+      {
+        "gx": 2,
+        "gy": 3
+      },
+      {
+        "gx": 3,
+        "gy": 0
+      },
+      {
+        "gx": 3,
+        "gy": 1
+      },
+      {
+        "gx": 3,
+        "gy": 2
+      },
+      {
+        "gx": 3,
+        "gy": 3
+      }
+    ],
+    "referenceTilePixels": {
+      "width": 64,
+      "height": 32
+    }
+  },
+  "entrance": {
+    "spriteSocket": {
+      "x": 211,
+      "y": 276
+    },
+    "facing": "se"
+  },
+  "idle": {
+    "file": "blacksmith-forgery-idle.png",
+    "framesPerRow": 4,
+    "durationMs": [
+      260,
+      120,
+      160,
+      180
+    ],
+    "playback": "loop",
+    "animatedElements": [
+      "lantern-light",
+      "window-light",
+      "forge-hearth"
+    ]
+  }
+}

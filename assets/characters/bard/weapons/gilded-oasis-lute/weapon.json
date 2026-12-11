@@ -1,0 +1,138 @@
+{
+  "id": "gilded-oasis-lute",
+  "name": "Gilded Oasis Lute",
+  "class": "bard",
+  "art": {
+    "main": "gilded-oasis-lute.png"
+  },
+  "effects": {
+    "oasis-notes": {
+      "file": "gilded-oasis-lute-oasis-notes.png",
+      "metadata": "gilded-oasis-lute-oasis-notes.json",
+      "playback": "once"
+    },
+    "oasis-encore": {
+      "file": "gilded-oasis-lute-oasis-encore.png",
+      "metadata": "gilded-oasis-lute-oasis-encore.json",
+      "playback": "once"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Party attack-speed buffs last slightly longer."
+    ]
+  },
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 6,
+        "y": 9
+      },
+      "activeOrigin": {
+        "x": 6,
+        "y": 16
+      }
+    }
+  },
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 1,
+      "durationMs": [
+        0
+      ],
+      "playback": "hold",
+      "files": {
+        "combined": "bard-hand-gear-idle-4dir.png"
+      }
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        90,
+        85,
+        90,
+        85
+      ],
+      "playback": "loop",
+      "files": {
+        "combined": "bard-hand-gear-walk-4dir.png"
+      }
+    },
+    "death": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        75,
+        105,
+        105,
+        125,
+        0
+      ],
+      "playback": "hold-last",
+      "files": {
+        "combined": "bard-hand-gear-death-4dir.png"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        110,
+        65,
+        100,
+        75
+      ],
+      "playback": "once",
+      "releaseIndex": 2,
+      "files": {
+        "combined": "bard-hand-gear-attack-4dir.png"
+      }
+    },
+    "battle-song": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        90,
+        105,
+        100,
+        90,
+        100,
+        85
+      ],
+      "playback": "once",
+      "releaseIndex": 2,
+      "files": {
+        "combined": "bard-hand-gear-battle-song-4dir.png"
+      }
+    },
+    "discord": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        85,
+        95,
+        80,
+        85,
+        75
+      ],
+      "playback": "once",
+      "releaseIndex": 2,
+      "files": {
+        "combined": "bard-hand-gear-discord-4dir.png"
+      }
+    }
+  },
+  "icon": "assets/ui/items/gilded-oasis-lute.png"
+}

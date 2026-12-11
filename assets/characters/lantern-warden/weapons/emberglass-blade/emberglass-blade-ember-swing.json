@@ -1,0 +1,60 @@
+{
+  "image": "emberglass-blade-ember-swing.png",
+  "frameSize": {
+    "width": 80,
+    "height": 56
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 31,
+        "y": 29
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 80,
+          "h": 56,
+          "durationMs": 55
+        },
+        {
+          "x": 80,
+          "y": 0,
+          "w": 80,
+          "h": 56,
+          "durationMs": 65
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "w": 80,
+          "h": 56,
+          "durationMs": 75
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "w": 80,
+          "h": 56,
+          "durationMs": 90
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "w": 80,
+          "h": 56,
+          "durationMs": 110
+        }
+      ]
+    }
+  ],
+  "facing": "right"
+}

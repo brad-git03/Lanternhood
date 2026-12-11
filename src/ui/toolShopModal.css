@@ -1,0 +1,463 @@
+.tool-shop-dialog {
+  --ts-ink: #f8e6bf;
+  --ts-muted: #ceb895;
+  --ts-brass: #efbf75;
+  --ts-dark: #23171a;
+  --ts-panel: #372527;
+  --ts-card: #472f2d;
+  --ts-card-hover: #583a34;
+  --ts-wood: #986746;
+  width: min(820px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  border: 2px solid #1b1213;
+  border-radius: 0;
+  background: #392522;
+  color: var(--ts-ink);
+  box-shadow: 0 0 0 2px #916445, 0 0 0 4px #201619, 0 18px 48px #080609c9;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.tool-shop-dialog::backdrop {
+  background: #09090ec9;
+}
+
+.tool-shop-dialog img {
+  image-rendering: pixelated;
+}
+
+.ts-frame {
+  position: relative;
+  padding: 8px;
+  border: 2px solid #b78152;
+  border-bottom-color: #603b30;
+  background: repeating-linear-gradient(0deg, #54352b 0 2px, #624030 2px 5px, #59382d 5px 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 2px solid var(--ts-dark);
+  background: var(--ts-panel);
+  box-shadow: inset 0 2px #704a37, inset 0 -2px #291c20;
+}
+
+.ts-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ts-badge-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #22171a;
+  background: #5b3930;
+  box-shadow: inset 0 2px #966246, inset 0 -2px #442927;
+  color: var(--ts-brass);
+}
+
+.ts-header h2 {
+  margin: 0;
+  color: #ffe5b4;
+  font: 700 clamp(20px, 3.6vw, 27px)/1.05 'Pixelify Sans', system-ui, sans-serif;
+  text-shadow: 0 2px #1f1416;
+}
+
+.ts-subtitle {
+  margin: 2px 0 0;
+  color: var(--ts-muted);
+  font-size: 13px;
+}
+
+.ts-wallet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border: 2px solid #22171a;
+  background: #2b1c1d;
+  box-shadow: inset 0 1px #5e3c2f;
+  color: #ffe5b4;
+  font-size: 14px;
+}
+
+.ts-wallet-pill strong {
+  color: var(--ts-brass);
+  font: 700 17px/1 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.ts-menu-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ts-menu-btn {
+  padding: 9px 12px;
+  border: 2px solid #2b1d1b;
+  background: #c2915e;
+  box-shadow: inset 0 2px #e0b37e, inset 0 -2px #8a5e39;
+  color: #261816;
+  font: 700 16px/1 'Pixelify Sans', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.ts-menu-btn:hover {
+  background: #d4a46f;
+}
+
+.ts-menu-btn[aria-selected='true'] {
+  border-color: #1f1415;
+  background: #493130;
+  box-shadow: inset 0 -3px var(--ts-brass), inset 0 2px #6b4842;
+  color: #ffebc2;
+}
+
+.ts-menu-btn.is-exit {
+  background: #6a3a33;
+  box-shadow: inset 0 2px #99584d, inset 0 -2px #472420;
+  color: #ffe4cb;
+}
+
+.ts-menu-btn.is-exit:hover {
+  background: #7f473e;
+}
+
+.ts-notice {
+  min-height: 20px;
+  padding: 2px 4px;
+  color: #f6d594;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ts-notice.is-error {
+  color: #f7a49c;
+}
+
+.ts-panel {
+  border: 2px solid var(--ts-dark);
+  background: var(--ts-wood);
+  box-shadow: inset 0 2px #bd8c5e, inset 0 -2px #704632;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ts-panel[hidden] {
+  display: none;
+}
+
+/* ---- Buy grid ---- */
+.ts-buy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  max-height: min(48dvh, 390px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ts-offer-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--ts-dark);
+  background: var(--ts-card);
+  box-shadow: inset 0 1px #754e43;
+}
+
+.ts-offer-card.is-sold {
+  opacity: 0.6;
+}
+
+.ts-offer-top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.ts-icon-box {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #23171a;
+  background: #2f1f20;
+}
+
+.ts-icon-box img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.ts-offer-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.ts-offer-name {
+  margin: 0;
+  color: #ffe9c4;
+  font: 700 15px/1.15 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.ts-offer-cat {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border: 1px solid #6b4837;
+  background: #2f1f20;
+  color: var(--ts-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ts-offer-summary {
+  margin: 4px 0 0;
+  color: var(--ts-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.ts-offer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #65433b;
+}
+
+.ts-price-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ts-brass);
+  font: 700 15px/1 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.ts-buy-btn {
+  padding: 5px 12px;
+  border: 2px solid #241818;
+  background: #c5925c;
+  box-shadow: inset 0 1px #e8bf8b, inset 0 -2px #8b5c34;
+  color: #241715;
+  font: 700 14px/1 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.ts-buy-btn:hover:not(:disabled) {
+  background: #d9a770;
+}
+
+.ts-buy-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---- Sell panel ---- */
+.ts-sell-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 2px solid var(--ts-dark);
+  background: var(--ts-panel);
+}
+
+.ts-sell-hint {
+  margin: 0;
+  color: var(--ts-muted);
+  font-size: 12px;
+}
+
+.ts-sell-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-secondary-btn {
+  padding: 5px 11px;
+  border: 2px solid #241818;
+  background: #5b3930;
+  box-shadow: inset 0 1px #8d5c48, inset 0 -2px #3e2522;
+  color: #ffe6bf;
+  font: 700 13px/1 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.ts-secondary-btn:hover:not(:disabled) {
+  background: #6f463b;
+}
+
+.ts-secondary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ts-sell-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+  max-height: min(40dvh, 330px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ts-sell-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--ts-dark);
+  background: var(--ts-card);
+  color: var(--ts-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ts-sell-card:hover {
+  background: var(--ts-card-hover);
+}
+
+.ts-sell-card.is-selected {
+  border-color: var(--ts-brass);
+  background: #5c3c33;
+  box-shadow: inset 0 0 0 1px var(--ts-brass);
+}
+
+.ts-sell-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-sell-card-head img {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.ts-sell-card-title {
+  min-width: 0;
+  flex: 1;
+}
+
+.ts-sell-card-title strong {
+  display: block;
+  color: #ffe8c2;
+  font: 700 14px/1.15 'Pixelify Sans', system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ts-sell-card-title span {
+  display: block;
+  color: var(--ts-muted);
+  font-size: 11px;
+}
+
+.ts-sell-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.ts-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ts-qty-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #241818;
+  background: #362220;
+  color: #ffe5b4;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ts-sell-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 2px solid var(--ts-dark);
+  background: var(--ts-panel);
+}
+
+.ts-total-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffe8c2;
+  font-size: 14px;
+}
+
+.ts-total-display strong {
+  color: var(--ts-brass);
+  font: 700 18px/1 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.ts-confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--ts-brass);
+  background: #2f1f20;
+  color: #ffe8c2;
+}
+
+.ts-confirm-bar[hidden] {
+  display: none;
+}
+
+.ts-confirm-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ts-brass);
+  font: 700 17px/1 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.ts-empty-state {
+  margin: 12px 0;
+  padding: 18px;
+  border: 2px dashed #5d3f35;
+  background: #372527;
+  color: var(--ts-muted);
+  text-align: center;
+  font-size: 14px;
+}

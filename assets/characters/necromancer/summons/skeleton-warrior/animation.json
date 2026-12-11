@@ -1,0 +1,63 @@
+{
+  "id": "skeleton-warrior",
+  "name": "Skeleton Warrior",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 53
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "skeleton-warrior-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        230,
+        205,
+        230,
+        205
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        86,
+        81,
+        86,
+        81
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        105,
+        140,
+        105,
+        80,
+        95
+      ],
+      "playback": "once",
+      "impactIndex": 2
+    },
+    "death": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        90,
+        85,
+        95,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  }
+}

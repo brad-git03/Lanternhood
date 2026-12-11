@@ -1,0 +1,61 @@
+{
+  "id": "slime",
+  "name": "Slime",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "slime-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 1,
+      "durationMs": [
+        0
+      ],
+      "playback": "hold"
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        115,
+        80,
+        95,
+        90
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        95,
+        170,
+        75,
+        160,
+        90
+      ],
+      "playback": "once",
+      "impactIndex": 2
+    },
+    "death": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        80,
+        115,
+        110,
+        150,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  }
+}

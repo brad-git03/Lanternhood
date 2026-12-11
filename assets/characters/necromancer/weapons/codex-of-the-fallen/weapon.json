@@ -1,0 +1,30 @@
+{
+  "id": "codex-of-the-fallen",
+  "class": "necromancer",
+  "name": "Codex of the Fallen",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "overlays": {
+    "army-of-the-dead": "army-of-the-dead-4dir.png",
+    "attack": "attack-4dir.png",
+    "bone-prison": "bone-prison-4dir.png",
+    "cast": "cast-4dir.png",
+    "corpse-explosion": "corpse-explosion-4dir.png",
+    "death": "death-4dir.png",
+    "idle": "idle-4dir.png",
+    "raise-skeleton": "raise-skeleton-4dir.png",
+    "soul-bolt": "soul-bolt-4dir.png",
+    "soul-curse": "soul-curse-4dir.png",
+    "spectral-passage": "spectral-passage-4dir.png",
+    "undead-empowerment": "undead-empowerment-4dir.png",
+    "walk": "walk-4dir.png"
+  },
+  "effects": {
+    "raise-skeleton": {
+      "file": "raise-deathguard.png",
+      "metadata": "raise-deathguard.json"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "image": "resonant-chord.png",
+  "frameSize": {
+    "width": 192,
+    "height": 96
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 96,
+        "y": 48
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 65
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 70
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 75
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 95
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 130
+        }
+      ]
+    }
+  ],
+  "footprint": {
+    "shape": "isometric-ellipse",
+    "widthTiles": 2.5,
+    "widthPx": 160,
+    "heightPx": 80
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "id": "merchant",
+  "effects": {
+    "axe-slash": {
+      "file": "merchant-axe-slash.png",
+      "frameWidth": 58,
+      "frameHeight": 48,
+      "frameCount": 5,
+      "frameMs": 55,
+      "origin": {
+        "x": 42,
+        "y": 24
+      },
+      "attachTo": "strikeTip",
+      "playback": "once"
+    },
+    "appraise-release-glint": {
+      "file": "merchant-appraise-release-glint.png",
+      "frameWidth": 22,
+      "frameHeight": 20,
+      "frameCount": 5,
+      "frameMs": 60,
+      "origin": {
+        "x": 11,
+        "y": 10
+      },
+      "attachTo": "appraiseOrigin",
+      "playback": "once"
+    },
+    "appraise-cast-pop": {
+      "file": "merchant-appraise-cast-pop.png",
+      "frameWidth": 40,
+      "frameHeight": 34,
+      "frameCount": 5,
+      "frameMs": 60,
+      "origin": {
+        "x": 20,
+        "y": 17
+      },
+      "attachTo": "targetChest",
+      "playback": "once"
+    },
+    "appraise-mark-loop": {
+      "file": "merchant-appraise-mark-loop.png",
+      "frameWidth": 36,
+      "frameHeight": 30,
+      "frameCount": 6,
+      "frameMs": 100,
+      "origin": {
+        "x": 18,
+        "y": 15
+      },
+      "attachTo": "targetChest",
+      "playback": "loop",
+      "durationMs": 5000
+    },
+    "appraise-mark-hit": {
+      "file": "merchant-appraise-mark-hit.png",
+      "frameWidth": 24,
+      "frameHeight": 22,
+      "frameCount": 5,
+      "frameMs": 45,
+      "origin": {
+        "x": 12,
+        "y": 11
+      },
+      "attachTo": "targetChest",
+      "playback": "once"
+    },
+    "coin-shockwave": {
+      "file": "merchant-coin-shockwave.png",
+      "frameWidth": 76,
+      "frameHeight": 46,
+      "frameCount": 7,
+      "frameMs": 55,
+      "origin": {
+        "x": 38,
+        "y": 23
+      },
+      "attachTo": "targetGround",
+      "playback": "once"
+    },
+    "coin-rain": {
+      "file": "merchant-coin-rain.png",
+      "frameWidth": 68,
+      "frameHeight": 62,
+      "frameCount": 7,
+      "frameMs": 50,
+      "origin": {
+        "x": 34,
+        "y": 54
+      },
+      "attachTo": "targetGround",
+      "playback": "once",
+      "coinCount": 9,
+      "durationMs": 350
+    },
+    "coin-stun-halo": {
+      "file": "merchant-coin-stun-halo.png",
+      "frameWidth": 54,
+      "frameHeight": 26,
+      "frameCount": 10,
+      "frameMs": 100,
+      "origin": {
+        "x": 27,
+        "y": 13
+      },
+      "attachTo": "targetHead",
+      "playback": "loop",
+      "coinCount": 3,
+      "durationMs": 1000
+    },
+    "greed-pop": {
+      "file": "merchant-greed-pop.png",
+      "frameWidth": 32,
+      "frameHeight": 40,
+      "frameCount": 7,
+      "frameMs": 70,
+      "origin": {
+        "x": 16,
+        "y": 20
+      },
+      "attachTo": "merchantHead",
+      "playback": "once"
+    }
+  }
+}

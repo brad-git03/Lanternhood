@@ -1,0 +1,48 @@
+{
+  "frameSize": {
+    "width": 128,
+    "height": 80
+  },
+  "columns": 10,
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 64,
+        "y": 40
+      },
+      "frames": [
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        }
+      ]
+    }
+  ]
+}

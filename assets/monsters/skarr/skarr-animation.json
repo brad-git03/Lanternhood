@@ -1,0 +1,284 @@
+{
+  "id": "skarr",
+  "name": "Skarr, the Glacial Monarch",
+  "isBoss": true,
+  "combatRole": "field-boss-heavy-anchor",
+  "frameSize": {
+    "width": 144,
+    "height": 144
+  },
+  "groundAnchor": {
+    "x": 72,
+    "y": 135
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "skarr-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "durationMs": [
+        240,
+        240,
+        240,
+        240
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4
+    },
+    "walk": {
+      "durationMs": [
+        120,
+        110,
+        120,
+        120,
+        110,
+        120
+      ],
+      "playback": "loop",
+      "footfallIndices": [
+        0,
+        3
+      ],
+      "framesPerDirection": 6,
+      "footfallOrigins": {
+        "se": {
+          "0": {
+            "x": 83,
+            "y": 134
+          },
+          "3": {
+            "x": 63,
+            "y": 134
+          }
+        },
+        "sw": {
+          "0": {
+            "x": 60,
+            "y": 134
+          },
+          "3": {
+            "x": 80,
+            "y": 134
+          }
+        },
+        "nw": {
+          "0": {
+            "x": 59,
+            "y": 134
+          },
+          "3": {
+            "x": 80,
+            "y": 134
+          }
+        },
+        "ne": {
+          "0": {
+            "x": 84,
+            "y": 134
+          },
+          "3": {
+            "x": 63,
+            "y": 134
+          }
+        }
+      },
+      "footfallFx": "footfall-dust"
+    },
+    "attack": {
+      "durationMs": [
+        120,
+        130,
+        140,
+        65,
+        135,
+        125,
+        110
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "framesPerDirection": 7,
+      "impactOrigins": {
+        "se": {
+          "x": 125,
+          "y": 132
+        },
+        "sw": {
+          "x": 18,
+          "y": 132
+        },
+        "nw": {
+          "x": 20,
+          "y": 129
+        },
+        "ne": {
+          "x": 123,
+          "y": 129
+        }
+      },
+      "impactFx": "slam-shockwave",
+      "isHeavy": true
+    },
+    "cast": {
+      "durationMs": [
+        110,
+        125,
+        135,
+        65,
+        130,
+        120,
+        105
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "framesPerDirection": 7,
+      "skillId": "glacial-shatter",
+      "releaseIndex": 3
+    },
+    "death": {
+      "durationMs": [
+        95,
+        105,
+        115,
+        125,
+        130,
+        135,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 7
+    }
+  },
+  "effects": {
+    "glacial-shatter-telegraph": {
+      "file": "skarr-glacial-shatter-telegraph.png",
+      "frameSize": {
+        "width": 256,
+        "height": 128
+      },
+      "frames": 4,
+      "durationMs": [
+        120,
+        130,
+        120,
+        130
+      ],
+      "groundAnchor": {
+        "x": 128,
+        "y": 64
+      },
+      "playback": "once"
+    },
+    "glacial-shatter-eruption": {
+      "file": "skarr-glacial-shatter-eruption.png",
+      "frameSize": {
+        "width": 256,
+        "height": 176
+      },
+      "frames": 5,
+      "durationMs": [
+        60,
+        85,
+        90,
+        95,
+        100
+      ],
+      "groundAnchor": {
+        "x": 128,
+        "y": 112
+      },
+      "playback": "once"
+    },
+    "slam-shockwave": {
+      "file": "skarr-slam-shockwave.png",
+      "frameSize": {
+        "width": 112,
+        "height": 68
+      },
+      "frames": 6,
+      "durationMs": [
+        45,
+        50,
+        60,
+        70,
+        80,
+        85
+      ],
+      "groundAnchor": {
+        "x": 56,
+        "y": 37
+      },
+      "playback": "once"
+    },
+    "footfall-dust": {
+      "file": "skarr-footfall-dust.png",
+      "frameSize": {
+        "width": 34,
+        "height": 23
+      },
+      "frames": 6,
+      "durationMs": [
+        38,
+        42,
+        48,
+        55,
+        65,
+        75
+      ],
+      "groundAnchor": {
+        "x": 17,
+        "y": 15
+      },
+      "playback": "once"
+    }
+  },
+  "skills": {
+    "glacial-shatter": {
+      "name": "Glacial Shatter",
+      "clip": "cast",
+      "openingPriority": "first-action-before-basic-attacks",
+      "repeat": "whenever-cooldown-ready",
+      "area": {
+        "widthTiles": 4,
+        "heightTiles": 4,
+        "tileShapePx": [
+          64,
+          32
+        ]
+      },
+      "centerPriority": [
+        "largest-party-cluster",
+        "primary-target"
+      ],
+      "lockCenterAtTelegraphStart": true,
+      "warningMs": 500,
+      "anticipationHoldMs": 130,
+      "clipWindupMs": 370,
+      "impactIndex": 3,
+      "hits": "every-party-member-in-mark-at-impact",
+      "isHeavy": true,
+      "telegraphFx": "glacial-shatter-telegraph",
+      "eruptionFx": "glacial-shatter-eruption"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "runed-permafrost-plate",
+      "name": "Runed Permafrost Plate",
+      "rarity": "uncommon"
+    },
+    {
+      "itemId": "glacial-heart",
+      "name": "Glacial Heart",
+      "rarity": "rare"
+    },
+    {
+      "itemId": "monarchs-frost-crown",
+      "name": "Monarch's Frost Crown",
+      "rarity": "epic"
+    }
+  ]
+}

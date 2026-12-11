@@ -1,0 +1,128 @@
+{
+  "id": "hollow-regent",
+  "name": "Hollow Regent",
+  "frameSize": {
+    "width": 96,
+    "height": 96
+  },
+  "groundAnchor": {
+    "x": 48,
+    "y": 90
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "hollow-regent-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 1,
+      "durationMs": [
+        0
+      ],
+      "playback": "hold"
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        150,
+        130,
+        150,
+        130
+      ],
+      "playback": "loop"
+    },
+    "cast": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        120,
+        200,
+        220,
+        190,
+        170
+      ],
+      "playback": "once"
+    },
+    "attack": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        130,
+        240,
+        95,
+        160,
+        160
+      ],
+      "playback": "once",
+      "impactIndex": 2
+    },
+    "death": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        120,
+        135,
+        160,
+        200,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "castEffect": {
+    "file": "hollow-regent-violet-sigil.png",
+    "frameSize": {
+      "width": 160,
+      "height": 144
+    },
+    "frameCount": 6,
+    "durationMs": [
+      140,
+      150,
+      120,
+      130,
+      150,
+      200
+    ],
+    "groundAnchor": {
+      "x": 80,
+      "y": 104
+    },
+    "placement": "tile-block-center",
+    "playback": "once",
+    "trigger": "cast-complete",
+    "impactIndex": 3,
+    "spawnOnce": true,
+    "footprint": {
+      "widthTiles": 2,
+      "heightTiles": 2,
+      "origin": "minimum-grid-corner",
+      "centerOffset": {
+        "gx": 1,
+        "gy": 1
+      },
+      "referenceTilePixels": {
+        "width": 64,
+        "height": 32
+      },
+      "cellOffsets": [
+        {
+          "gx": 0,
+          "gy": 0
+        },
+        {
+          "gx": 0,
+          "gy": 1
+        },
+        {
+          "gx": 1,
+          "gy": 0
+        },
+        {
+          "gx": 1,
+          "gy": 1
+        }
+      ]
+    }
+  }
+}

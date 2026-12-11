@@ -1,0 +1,47 @@
+{
+  "id": "watchtower",
+  "name": "Watchtower",
+  "pixelsPerWorldPixel": 2,
+  "frameSize": {
+    "width": 200,
+    "height": 264
+  },
+  "groundAnchor": {
+    "x": 100,
+    "y": 226
+  },
+  "footprint": {
+    "widthTiles": 1,
+    "heightTiles": 1,
+    "origin": "minimum-grid-corner",
+    "centerOffset": {
+      "gx": 0.5,
+      "gy": 0.5
+    },
+    "cells": [
+      {
+        "gx": 0,
+        "gy": 0
+      }
+    ],
+    "referenceTilePixels": {
+      "width": 64,
+      "height": 32
+    }
+  },
+  "idle": {
+    "file": "watchtower-idle.png",
+    "framesPerRow": 5,
+    "durationMs": [
+      260,
+      110,
+      160,
+      100,
+      190
+    ],
+    "playback": "loop",
+    "animatedElements": [
+      "lantern-light"
+    ]
+  }
+}

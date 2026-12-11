@@ -1,0 +1,34 @@
+{
+  "id": "borealis-heart-of-eternal-winter",
+  "class": "cryomancer",
+  "name": "Borealis, Heart of Eternal Winter",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "overlays": {
+    "absolute-zero": "absolute-zero-4dir.png",
+    "attack": "attack-4dir.png",
+    "cast": "cast-4dir.png",
+    "death": "death-4dir.png",
+    "frost-lance": "frost-lance-4dir.png",
+    "frost-slide": "frost-slide-4dir.png",
+    "frozen-ground": "frozen-ground-4dir.png",
+    "frozen-heart": "frozen-heart-4dir.png",
+    "glacial-burst": "glacial-burst-4dir.png",
+    "ice-prison": "ice-prison-4dir.png",
+    "ice-shard": "ice-shard-4dir.png",
+    "idle": "idle-4dir.png",
+    "walk": "walk-4dir.png"
+  },
+  "effects": {
+    "absolute-zero": {
+      "file": "eternal-winter.png",
+      "metadata": "eternal-winter.json"
+    },
+    "glacial-collapse": {
+      "file": "glacial-collapse.png",
+      "metadata": "glacial-collapse.json"
+    }
+  }
+}

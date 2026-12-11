@@ -1,0 +1,144 @@
+{
+  "id": "sunscar-curved-kris",
+  "name": "Sunscar Curved Kris",
+  "class": "rogue",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "art": {
+    "main": "sunscar-curved-kris.png",
+    "offhand": "sunscar-curved-kris-offhand.png"
+  },
+  "overlays": {
+    "idle": {
+      "files": {
+        "combined": "idle-combined-4dir.png",
+        "main": "idle-main-4dir.png",
+        "offhand": "idle-offhand-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        285,
+        130,
+        210,
+        130
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "files": {
+        "combined": "walk-combined-4dir.png",
+        "main": "walk-main-4dir.png",
+        "offhand": "walk-offhand-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        90,
+        85,
+        90,
+        85
+      ],
+      "playback": "loop"
+    },
+    "death": {
+      "files": {
+        "combined": "death-combined-4dir.png",
+        "main": "death-main-4dir.png",
+        "offhand": "death-offhand-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        75,
+        105,
+        105,
+        125,
+        0
+      ],
+      "playback": "hold-last"
+    },
+    "attack": {
+      "files": {
+        "combined": "attack-combined-4dir.png",
+        "main": "attack-main-4dir.png",
+        "offhand": "attack-offhand-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        55,
+        60,
+        45,
+        55,
+        65
+      ],
+      "playback": "once"
+    },
+    "backstab": {
+      "files": {
+        "combined": "backstab-combined-4dir.png",
+        "main": "backstab-main-4dir.png",
+        "offhand": "backstab-offhand-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        75,
+        85,
+        55,
+        75,
+        65
+      ],
+      "playback": "once"
+    },
+    "twin-strike": {
+      "files": {
+        "combined": "twin-strike-combined-4dir.png",
+        "main": "twin-strike-main-4dir.png",
+        "offhand": "twin-strike-offhand-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        50,
+        50,
+        65,
+        75,
+        65,
+        55,
+        70
+      ],
+      "playback": "once"
+    }
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 6,
+        "y": 14
+      },
+      "activeOrigin": {
+        "x": 5,
+        "y": 2
+      }
+    },
+    "offhand": {
+      "gripPivot": {
+        "x": 5,
+        "y": 12
+      },
+      "activeOrigin": {
+        "x": 5,
+        "y": 2
+      }
+    }
+  },
+  "effects": {}
+}

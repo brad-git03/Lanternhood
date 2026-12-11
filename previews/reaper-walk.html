@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reaper walk · before / after</title>
+<style>
+  body { background: #232733; color: #e6dde8; font: 14px system-ui, sans-serif; margin: 16px; }
+  canvas { image-rendering: pixelated; background: #3a4152; display: block; }
+  label { margin-right: 12px; }
+</style>
+</head>
+<body>
+<h1 style="font-size:18px">Reaper walk · before (top) / after (bottom)</h1>
+<p>
+  <label><input type="checkbox" id="equipped" checked> Equipped</label>
+  <label>Zoom <select id="zoom"><option selected>2</option><option>3</option><option>4</option></select></label>
+  <label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
+</p>
+<canvas id="c"></canvas>
+<script type="module">
+const kit = '/assets/characters/reaper/modular/';
+const old = '/assets/characters/reaper/source/backup-walk-original/modular/';
+const load = (src) => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+const sheets = async (base) => ({
+  body: await load(base + 'reaper-body-walk-4dir.png'),
+  cuff: await load(base + 'reaper-cuff-walk-4dir.png'),
+  gear: await load(base + 'reaper-hand-scythe-walk-4dir.png'),
+});
+const manifest = await (await fetch(kit + 'animation-and-equipment.json')).json();
+const durations = manifest.clips.walk.durationMs;
+const sets = [await sheets(old), await sheets(kit)];
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const CELL = 88;
+let t = 0, last = performance.now();
+function frame(now) {
+  t += (now - last) * Number(document.getElementById('speed').value);
+  last = now;
+  const zoom = Number(document.getElementById('zoom').value);
+  const equipped = document.getElementById('equipped').checked;
+  const w = 80, h = 72;
+  c.width = 4 * w * zoom; c.height = 2 * h * zoom + 20;
+  ctx.imageSmoothingEnabled = false;
+  const total = durations.reduce((a, b) => a + b, 0);
+  let clock = t % total, i = 0;
+  while (clock >= durations[i]) clock -= durations[i++];
+  sets.forEach((s, k) => {
+    for (let r = 0; r < 4; r++) {
+      const x = r * w * zoom, y = k * (h * zoom + 20);
+      const layers = equipped ? [s.cuff, s.gear] : [s.body];
+      for (const img of layers)
+        ctx.drawImage(img, i * CELL + 4, r * CELL + 12, w, h, x, y, w * zoom, h * zoom);
+      ctx.fillStyle = '#5b6377';
+      ctx.fillRect(x, y + 54 * zoom, w * zoom, 1);
+    }
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

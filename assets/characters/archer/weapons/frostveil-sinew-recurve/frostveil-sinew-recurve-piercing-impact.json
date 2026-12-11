@@ -1,0 +1,34 @@
+{
+  "frameSize": {
+    "width": 41,
+    "height": 41
+  },
+  "columns": 5,
+  "playback": "once",
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 20,
+        "y": 20
+      },
+      "frames": [
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        }
+      ]
+    }
+  ]
+}

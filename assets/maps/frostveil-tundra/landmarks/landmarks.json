@@ -1,0 +1,144 @@
+{
+  "snow-capped-boulder-a": {
+    "image": "snow-capped-boulder-a.png",
+    "frameSize": {
+      "width": 128,
+      "height": 96
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 64
+    },
+    "topCorner": [
+      64,
+      32
+    ]
+  },
+  "snow-capped-boulder-b": {
+    "image": "snow-capped-boulder-b.png",
+    "frameSize": {
+      "width": 128,
+      "height": 96
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 64
+    },
+    "topCorner": [
+      64,
+      32
+    ]
+  },
+  "frozen-stone-ruin": {
+    "image": "frozen-stone-ruin.png",
+    "frameSize": {
+      "width": 128,
+      "height": 112
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 80
+    },
+    "topCorner": [
+      64,
+      48
+    ]
+  },
+  "frost-carved-archway": {
+    "image": "frost-carved-archway.png",
+    "frameSize": {
+      "width": 192,
+      "height": 192
+    },
+    "footprint": [
+      4,
+      2
+    ],
+    "groundAnchor": {
+      "x": 96,
+      "y": 144
+    },
+    "topCorner": [
+      64,
+      96
+    ],
+    "pillarAnchors": [
+      {
+        "x": 48,
+        "y": 120
+      },
+      {
+        "x": 144,
+        "y": 168
+      }
+    ],
+    "centerOpeningTiles": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ]
+  },
+  "trail-brazier": {
+    "image": "trail-brazier.png",
+    "frameSize": {
+      "width": 128,
+      "height": 128
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 96
+    },
+    "topCorner": [
+      64,
+      64
+    ]
+  },
+  "stone-cairn": {
+    "image": "stone-cairn.png",
+    "frameSize": {
+      "width": 128,
+      "height": 96
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 64
+    },
+    "topCorner": [
+      64,
+      32
+    ]
+  }
+}

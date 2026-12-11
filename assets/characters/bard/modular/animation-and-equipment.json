@@ -1,0 +1,1538 @@
+{
+  "id": "bard",
+  "name": "Bard",
+  "role": "mage",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "bodySheetPattern": "bard-body-{action}-4dir.png",
+  "equippedBodySheetPattern": "bard-cuff-{action}-4dir.png",
+  "weaponOverlaySheetPattern": "bard-hand-gear-{action}-4dir.png",
+  "coordinates": "Frame-local pixels. Rotate clockwise from the neutral PNG after mirroring gear and pivot when flipX is true. The prealigned gear overlays include the Bard's moving strum hand.",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        230,
+        125,
+        190,
+        125
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        90,
+        85,
+        90,
+        85
+      ],
+      "playback": "loop"
+    },
+    "death": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        75,
+        105,
+        105,
+        125,
+        0
+      ],
+      "playback": "hold-last"
+    },
+    "attack": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        110,
+        65,
+        100,
+        75
+      ],
+      "playback": "once",
+      "releaseIndex": 2
+    },
+    "battle-song": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        90,
+        105,
+        100,
+        90,
+        100,
+        85
+      ],
+      "playback": "once",
+      "releaseIndex": 2
+    },
+    "discord": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        85,
+        95,
+        80,
+        85,
+        75
+      ],
+      "playback": "once",
+      "releaseIndex": 2
+    }
+  },
+  "frames": {
+    "se": {
+      "idle": [
+        {
+          "x": 30,
+          "y": 30,
+          "angleDegrees": 61,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 24,
+            "y": 33
+          }
+        },
+        {
+          "x": 30,
+          "y": 30,
+          "angleDegrees": 61,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 24,
+            "y": 33
+          }
+        },
+        {
+          "x": 31,
+          "y": 29,
+          "angleDegrees": 61,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 25,
+            "y": 32
+          }
+        },
+        {
+          "x": 30,
+          "y": 30,
+          "angleDegrees": 61,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 24,
+            "y": 33
+          }
+        }
+      ],
+      "walk": [
+        {
+          "x": 31,
+          "y": 32,
+          "angleDegrees": 62,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 25,
+            "y": 35
+          }
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "angleDegrees": 58,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 27,
+            "y": 34
+          }
+        },
+        {
+          "x": 30,
+          "y": 33,
+          "angleDegrees": 66,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 24,
+            "y": 36
+          }
+        },
+        {
+          "x": 31,
+          "y": 32,
+          "angleDegrees": 64,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 25,
+            "y": 35
+          }
+        }
+      ],
+      "death": [
+        {
+          "x": 32,
+          "y": 30,
+          "angleDegrees": 61,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 33
+          }
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": false
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": false
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": false
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": false
+        }
+      ],
+      "attack": [
+        {
+          "x": 31,
+          "y": 31,
+          "angleDegrees": 63,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 25,
+            "y": 34
+          }
+        },
+        {
+          "x": 32,
+          "y": 31,
+          "angleDegrees": 55,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 35
+          }
+        },
+        {
+          "x": 33,
+          "y": 31,
+          "angleDegrees": 79,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 32
+          }
+        },
+        {
+          "x": 31,
+          "y": 31,
+          "angleDegrees": 70,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 24,
+            "y": 33
+          }
+        },
+        {
+          "x": 32,
+          "y": 31,
+          "angleDegrees": 63,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 34
+          }
+        }
+      ],
+      "battle-song": [
+        {
+          "x": 31,
+          "y": 31,
+          "angleDegrees": 63,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 25,
+            "y": 34
+          }
+        },
+        {
+          "x": 32,
+          "y": 31,
+          "angleDegrees": 55,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 35
+          }
+        },
+        {
+          "x": 33,
+          "y": 31,
+          "angleDegrees": 79,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 32
+          }
+        },
+        {
+          "x": 31,
+          "y": 31,
+          "angleDegrees": 70,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 24,
+            "y": 33
+          }
+        },
+        {
+          "x": 33,
+          "y": 31,
+          "angleDegrees": 79,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 32
+          }
+        },
+        {
+          "x": 32,
+          "y": 31,
+          "angleDegrees": 63,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 34
+          }
+        }
+      ],
+      "discord": [
+        {
+          "x": 31,
+          "y": 31,
+          "angleDegrees": 63,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 25,
+            "y": 34
+          }
+        },
+        {
+          "x": 32,
+          "y": 31,
+          "angleDegrees": 55,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 35
+          }
+        },
+        {
+          "x": 33,
+          "y": 31,
+          "angleDegrees": 79,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 32
+          }
+        },
+        {
+          "x": 31,
+          "y": 31,
+          "angleDegrees": 70,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 24,
+            "y": 33
+          }
+        },
+        {
+          "x": 32,
+          "y": 31,
+          "angleDegrees": 63,
+          "flipX": true,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 26,
+            "y": 34
+          }
+        }
+      ]
+    },
+    "sw": {
+      "idle": [
+        {
+          "x": 17,
+          "y": 30,
+          "angleDegrees": -61,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 23,
+            "y": 33
+          }
+        },
+        {
+          "x": 17,
+          "y": 30,
+          "angleDegrees": -61,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 23,
+            "y": 33
+          }
+        },
+        {
+          "x": 16,
+          "y": 29,
+          "angleDegrees": -61,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 22,
+            "y": 32
+          }
+        },
+        {
+          "x": 17,
+          "y": 30,
+          "angleDegrees": -61,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 23,
+            "y": 33
+          }
+        }
+      ],
+      "walk": [
+        {
+          "x": 16,
+          "y": 32,
+          "angleDegrees": -62,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 22,
+            "y": 35
+          }
+        },
+        {
+          "x": 14,
+          "y": 30,
+          "angleDegrees": -58,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 20,
+            "y": 34
+          }
+        },
+        {
+          "x": 17,
+          "y": 33,
+          "angleDegrees": -66,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 23,
+            "y": 36
+          }
+        },
+        {
+          "x": 16,
+          "y": 32,
+          "angleDegrees": -64,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 22,
+            "y": 35
+          }
+        }
+      ],
+      "death": [
+        {
+          "x": 15,
+          "y": 30,
+          "angleDegrees": -61,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 33
+          }
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": false
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": false
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": false
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": false
+        }
+      ],
+      "attack": [
+        {
+          "x": 16,
+          "y": 31,
+          "angleDegrees": -63,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 22,
+            "y": 34
+          }
+        },
+        {
+          "x": 15,
+          "y": 31,
+          "angleDegrees": -55,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 35
+          }
+        },
+        {
+          "x": 14,
+          "y": 31,
+          "angleDegrees": -79,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 32
+          }
+        },
+        {
+          "x": 16,
+          "y": 31,
+          "angleDegrees": -70,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 23,
+            "y": 33
+          }
+        },
+        {
+          "x": 15,
+          "y": 31,
+          "angleDegrees": -63,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 34
+          }
+        }
+      ],
+      "battle-song": [
+        {
+          "x": 16,
+          "y": 31,
+          "angleDegrees": -63,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 22,
+            "y": 34
+          }
+        },
+        {
+          "x": 15,
+          "y": 31,
+          "angleDegrees": -55,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 35
+          }
+        },
+        {
+          "x": 14,
+          "y": 31,
+          "angleDegrees": -79,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 32
+          }
+        },
+        {
+          "x": 16,
+          "y": 31,
+          "angleDegrees": -70,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 23,
+            "y": 33
+          }
+        },
+        {
+          "x": 14,
+          "y": 31,
+          "angleDegrees": -79,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 32
+          }
+        },
+        {
+          "x": 15,
+          "y": 31,
+          "angleDegrees": -63,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 34
+          }
+        }
+      ],
+      "discord": [
+        {
+          "x": 16,
+          "y": 31,
+          "angleDegrees": -63,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 22,
+            "y": 34
+          }
+        },
+        {
+          "x": 15,
+          "y": 31,
+          "angleDegrees": -55,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 35
+          }
+        },
+        {
+          "x": 14,
+          "y": 31,
+          "angleDegrees": -79,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 32
+          }
+        },
+        {
+          "x": 16,
+          "y": 31,
+          "angleDegrees": -70,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 23,
+            "y": 33
+          }
+        },
+        {
+          "x": 15,
+          "y": 31,
+          "angleDegrees": -63,
+          "flipX": false,
+          "visible": true,
+          "behindBody": false,
+          "spellOrigin": {
+            "x": 21,
+            "y": 34
+          }
+        }
+      ]
+    },
+    "nw": {
+      "idle": [
+        {
+          "x": 16,
+          "y": 30,
+          "angleDegrees": -27,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 19,
+            "y": 36
+          }
+        },
+        {
+          "x": 16,
+          "y": 31,
+          "angleDegrees": -27,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 19,
+            "y": 37
+          }
+        },
+        {
+          "x": 16,
+          "y": 30,
+          "angleDegrees": -27,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 19,
+            "y": 36
+          }
+        },
+        {
+          "x": 16,
+          "y": 30,
+          "angleDegrees": -27,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 19,
+            "y": 36
+          }
+        }
+      ],
+      "walk": [
+        {
+          "x": 14,
+          "y": 31,
+          "angleDegrees": -28,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 37
+          }
+        },
+        {
+          "x": 14,
+          "y": 29,
+          "angleDegrees": -29,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 35
+          }
+        },
+        {
+          "x": 15,
+          "y": 32,
+          "angleDegrees": -27,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 38
+          }
+        },
+        {
+          "x": 16,
+          "y": 30,
+          "angleDegrees": -30,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 19,
+            "y": 36
+          }
+        }
+      ],
+      "death": [
+        {
+          "x": 14,
+          "y": 29,
+          "angleDegrees": -28,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 35
+          }
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": true
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": true
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": true
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": true
+        }
+      ],
+      "attack": [
+        {
+          "x": 15,
+          "y": 30,
+          "angleDegrees": -28,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 36
+          }
+        },
+        {
+          "x": 14,
+          "y": 30,
+          "angleDegrees": -21,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 37
+          }
+        },
+        {
+          "x": 13,
+          "y": 28,
+          "angleDegrees": -47,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 33
+          }
+        },
+        {
+          "x": 13,
+          "y": 30,
+          "angleDegrees": -38,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 36
+          }
+        },
+        {
+          "x": 14,
+          "y": 30,
+          "angleDegrees": -32,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 36
+          }
+        }
+      ],
+      "battle-song": [
+        {
+          "x": 15,
+          "y": 30,
+          "angleDegrees": -28,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 36
+          }
+        },
+        {
+          "x": 14,
+          "y": 30,
+          "angleDegrees": -21,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 37
+          }
+        },
+        {
+          "x": 13,
+          "y": 28,
+          "angleDegrees": -47,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 33
+          }
+        },
+        {
+          "x": 13,
+          "y": 30,
+          "angleDegrees": -38,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 36
+          }
+        },
+        {
+          "x": 13,
+          "y": 28,
+          "angleDegrees": -47,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 33
+          }
+        },
+        {
+          "x": 14,
+          "y": 30,
+          "angleDegrees": -32,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 36
+          }
+        }
+      ],
+      "discord": [
+        {
+          "x": 15,
+          "y": 30,
+          "angleDegrees": -28,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 36
+          }
+        },
+        {
+          "x": 14,
+          "y": 30,
+          "angleDegrees": -21,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 37
+          }
+        },
+        {
+          "x": 13,
+          "y": 28,
+          "angleDegrees": -47,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 33
+          }
+        },
+        {
+          "x": 13,
+          "y": 30,
+          "angleDegrees": -38,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 17,
+            "y": 36
+          }
+        },
+        {
+          "x": 14,
+          "y": 30,
+          "angleDegrees": -32,
+          "flipX": false,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 18,
+            "y": 36
+          }
+        }
+      ]
+    },
+    "ne": {
+      "idle": [
+        {
+          "x": 31,
+          "y": 30,
+          "angleDegrees": 27,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 28,
+            "y": 36
+          }
+        },
+        {
+          "x": 31,
+          "y": 31,
+          "angleDegrees": 27,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 28,
+            "y": 37
+          }
+        },
+        {
+          "x": 31,
+          "y": 30,
+          "angleDegrees": 27,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 28,
+            "y": 36
+          }
+        },
+        {
+          "x": 31,
+          "y": 30,
+          "angleDegrees": 27,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 28,
+            "y": 36
+          }
+        }
+      ],
+      "walk": [
+        {
+          "x": 33,
+          "y": 31,
+          "angleDegrees": 28,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 37
+          }
+        },
+        {
+          "x": 33,
+          "y": 29,
+          "angleDegrees": 29,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 35
+          }
+        },
+        {
+          "x": 32,
+          "y": 32,
+          "angleDegrees": 27,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 38
+          }
+        },
+        {
+          "x": 31,
+          "y": 30,
+          "angleDegrees": 30,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 28,
+            "y": 36
+          }
+        }
+      ],
+      "death": [
+        {
+          "x": 33,
+          "y": 29,
+          "angleDegrees": 28,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 35
+          }
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": true
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": true
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": true
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": 0,
+          "flipX": false,
+          "visible": false,
+          "behindBody": true
+        }
+      ],
+      "attack": [
+        {
+          "x": 32,
+          "y": 30,
+          "angleDegrees": 28,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 36
+          }
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "angleDegrees": 21,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 37
+          }
+        },
+        {
+          "x": 34,
+          "y": 28,
+          "angleDegrees": 47,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 33
+          }
+        },
+        {
+          "x": 34,
+          "y": 30,
+          "angleDegrees": 38,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 36
+          }
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "angleDegrees": 32,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 36
+          }
+        }
+      ],
+      "battle-song": [
+        {
+          "x": 32,
+          "y": 30,
+          "angleDegrees": 28,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 36
+          }
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "angleDegrees": 21,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 37
+          }
+        },
+        {
+          "x": 34,
+          "y": 28,
+          "angleDegrees": 47,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 33
+          }
+        },
+        {
+          "x": 34,
+          "y": 30,
+          "angleDegrees": 38,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 36
+          }
+        },
+        {
+          "x": 34,
+          "y": 28,
+          "angleDegrees": 47,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 33
+          }
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "angleDegrees": 32,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 36
+          }
+        }
+      ],
+      "discord": [
+        {
+          "x": 32,
+          "y": 30,
+          "angleDegrees": 28,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 36
+          }
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "angleDegrees": 21,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 37
+          }
+        },
+        {
+          "x": 34,
+          "y": 28,
+          "angleDegrees": 47,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 33
+          }
+        },
+        {
+          "x": 34,
+          "y": 30,
+          "angleDegrees": 38,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 30,
+            "y": 36
+          }
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "angleDegrees": 32,
+          "flipX": true,
+          "visible": true,
+          "behindBody": true,
+          "spellOrigin": {
+            "x": 29,
+            "y": 36
+          }
+        }
+      ]
+    }
+  },
+  "combat": {
+    "role": "mage",
+    "primaryAttributes": [
+      "int",
+      "dex"
+    ],
+    "attackRangeTiles": 3.0,
+    "recoveryMs": 600,
+    "skills": {
+      "sound-wave": {
+        "clip": "attack",
+        "projectile": "sound-wave",
+        "hit": "projectile-contact",
+        "baseDamage": 2,
+        "matkCoefficient": 0.5
+      },
+      "battle-song": {
+        "clip": "battle-song",
+        "effect": "battle-song",
+        "target": "living-party",
+        "durationMs": 5000,
+        "attackSpeedPct": 20,
+        "castSpeedPct": 20
+      },
+      "discord": {
+        "clip": "discord",
+        "projectile": "discord",
+        "effect": "discord-debuff",
+        "target": "enemy-on-contact",
+        "durationMs": 4000,
+        "outgoingDamageReductionPct": 15,
+        "baseDamage": 2,
+        "matkCoefficient": 0.55
+      },
+      "inspiring-aura": {
+        "passive": true,
+        "effect": "inspiring-aura",
+        "trigger": "wave-start",
+        "target": "living-party",
+        "shieldHp": 4
+      }
+    }
+  },
+  "effects": "skills/skill-effects.json",
+  "weapon": {
+    "file": "bard-lute-with-grip.png",
+    "width": 14,
+    "height": 25,
+    "cuffPivot": {
+      "x": 6,
+      "y": 9
+    },
+    "includesGrippingHand": true,
+    "headDirection": "up",
+    "spellOrigin": {
+      "x": 6,
+      "y": 16
+    }
+  }
+}

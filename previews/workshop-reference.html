@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lanternhold Workshop Preview</title>
+  <style>
+    body { margin: 0; background: #101616; color: #f5e8cd; font: 16px system-ui, sans-serif; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    h1 { margin: 0 0 12px; font: 30px Georgia, serif; }
+    button { padding: 8px 12px; background: #182523; color: inherit; border: 1px solid #686650; border-radius: 4px; font: inherit; cursor: pointer; }
+    button[aria-pressed="true"] { background: #e4c889; color: #231c12; }
+    #scene { margin-top: 12px; overflow: auto; }
+    canvas { display: block; image-rendering: pixelated; max-width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Lanternhold Workshop</h1>
+    <button id="draft" aria-pressed="true">Static draft</button>
+    <button id="current" aria-pressed="false">Current Workshop</button>
+    <button id="footprint" aria-pressed="false">Show footprint</button>
+    <div id="scene" role="img" aria-label="Workshop in Lanternhold beside an existing cottage and a walking Lantern Warden"></div>
+  </main>
+  <script type="module" src="./workshop-reference.ts"></script>
+</body>
+</html>

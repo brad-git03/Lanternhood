@@ -1,0 +1,61 @@
+{
+  "image": "eclipse-shadow-kunai-shadow-star-bleed.png",
+  "frameSize": {
+    "width": 16,
+    "height": 18
+  },
+  "columns": 6,
+  "playback": "loop",
+  "rows": [
+    {
+      "origin": {
+        "x": 8,
+        "y": 8
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 110,
+          "w": 16,
+          "h": 18
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "durationMs": 110,
+          "w": 16,
+          "h": 18
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "durationMs": 110,
+          "w": 16,
+          "h": 18
+        },
+        {
+          "x": 48,
+          "y": 0,
+          "durationMs": 110,
+          "w": 16,
+          "h": 18
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "durationMs": 110,
+          "w": 16,
+          "h": 18
+        },
+        {
+          "x": 80,
+          "y": 0,
+          "durationMs": 110,
+          "w": 16,
+          "h": 18
+        }
+      ]
+    }
+  ]
+}

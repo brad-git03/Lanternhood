@@ -1,0 +1,59 @@
+{
+  "image": "dawnbreaker-mace-aegis-guard-heal.png",
+  "frameSize": {
+    "width": 54,
+    "height": 48
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 27,
+        "y": 36
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 54,
+          "h": 48,
+          "durationMs": 55
+        },
+        {
+          "x": 54,
+          "y": 0,
+          "w": 54,
+          "h": 48,
+          "durationMs": 60
+        },
+        {
+          "x": 108,
+          "y": 0,
+          "w": 54,
+          "h": 48,
+          "durationMs": 70
+        },
+        {
+          "x": 162,
+          "y": 0,
+          "w": 54,
+          "h": 48,
+          "durationMs": 90
+        },
+        {
+          "x": 216,
+          "y": 0,
+          "w": 54,
+          "h": 48,
+          "durationMs": 115
+        }
+      ]
+    }
+  ]
+}

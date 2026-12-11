@@ -1,0 +1,166 @@
+.craft-dialog {
+  width: min(840px, calc(100% - 28px));
+}
+
+.craft-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 8px;
+  max-height: min(48dvh, 400px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.craft-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid #23171a;
+  background: #472f2d;
+  box-shadow: inset 0 1px #754e43;
+}
+
+.craft-card.is-selected {
+  border-color: #efbf75;
+  background: #573933;
+}
+
+.craft-ing-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.craft-ing-chip {
+  padding: 2px 6px;
+  border: 1px solid #6b4837;
+  background: #2f1f20;
+  color: #f8e6bf;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-ing-chip.is-short {
+  border-color: #9e433c;
+  color: #f7a49c;
+}
+
+.craft-rate-pill {
+  padding: 2px 7px;
+  border: 1px solid #7f5d38;
+  background: #31211d;
+  color: #efbf75;
+  font: 700 12px/1.2 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.craft-boost-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffe5b4;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ---- Alchemy Timing Bar Mini-Game ---- */
+.alch-buff-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 2px solid #23171a;
+  background: #372527;
+  font-size: 12px;
+  color: #ceb895;
+}
+
+.alch-buff-strip strong {
+  color: #efbf75;
+}
+
+.alch-brew-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid #23171a;
+  background: #372527;
+}
+
+.alch-batch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.alch-batch-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alch-batch-input {
+  width: 66px;
+  padding: 4px 6px;
+  border: 2px solid #23171a;
+  background: #2b1c1d;
+  color: #ffe8c2;
+  font: 700 15px/1 system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+
+.alch-gauge-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alch-gauge-track {
+  position: relative;
+  height: 34px;
+  border: 2px solid #1b1213;
+  background: linear-gradient(90deg, #5a2c29 0%, #442322 50%, #5a2c29 100%);
+  box-shadow: inset 0 2px 6px #120b0d;
+  overflow: hidden;
+}
+
+.alch-zone-good {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(74, 168, 92, 0.58);
+  border-left: 2px solid #7fe08d;
+  border-right: 2px solid #7fe08d;
+}
+
+.alch-zone-perfect {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(164, 232, 92, 0.78);
+  border-left: 2px solid #ffe98a;
+  border-right: 2px solid #ffe98a;
+}
+
+.alch-needle {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 4px;
+  transform: translateX(-50%);
+  background: #fff4d2;
+  box-shadow: 0 0 8px #ffd875;
+  pointer-events: none;
+}
+
+.alch-gauge-legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #ceb895;
+}

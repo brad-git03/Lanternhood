@@ -1,0 +1,54 @@
+{
+  "image": "hollowbone-lute-discord-debuff.png",
+  "frameSize": {
+    "width": 44,
+    "height": 26
+  },
+  "columns": 5,
+  "playback": "once",
+  "rows": [
+    {
+      "origin": {
+        "x": 22,
+        "y": 13
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 70,
+          "w": 44,
+          "h": 26
+        },
+        {
+          "x": 44,
+          "y": 0,
+          "durationMs": 70,
+          "w": 44,
+          "h": 26
+        },
+        {
+          "x": 88,
+          "y": 0,
+          "durationMs": 70,
+          "w": 44,
+          "h": 26
+        },
+        {
+          "x": 132,
+          "y": 0,
+          "durationMs": 70,
+          "w": 44,
+          "h": 26
+        },
+        {
+          "x": 176,
+          "y": 0,
+          "durationMs": 70,
+          "w": 44,
+          "h": 26
+        }
+      ]
+    }
+  ]
+}

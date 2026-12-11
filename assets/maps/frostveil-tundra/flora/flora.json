@@ -1,0 +1,107 @@
+{
+  "snow-laden-pine": {
+    "image": "snow-laden-pine.png",
+    "frameSize": {
+      "width": 128,
+      "height": 160
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 128
+    },
+    "topCorner": [
+      64,
+      96
+    ]
+  },
+  "frost-bitten-dead-tree": {
+    "image": "frost-bitten-dead-tree.png",
+    "frameSize": {
+      "width": 128,
+      "height": 144
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 112
+    },
+    "topCorner": [
+      64,
+      80
+    ]
+  },
+  "dense-pine-grove": {
+    "image": "dense-pine-grove.png",
+    "frameSize": {
+      "width": 256,
+      "height": 256
+    },
+    "footprint": [
+      4,
+      4
+    ],
+    "groundAnchor": {
+      "x": 128,
+      "y": 192
+    },
+    "topCorner": [
+      128,
+      128
+    ]
+  },
+  "snow-capped-scrub": {
+    "image": "snow-capped-scrub.png",
+    "frameSize": {
+      "width": 128,
+      "height": 80
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 48
+    },
+    "topCorner": [
+      64,
+      16
+    ]
+  },
+  "frost-rimed-fallen-log": {
+    "image": "frost-rimed-fallen-log.png",
+    "frameSize": {
+      "width": 192,
+      "height": 120
+    },
+    "footprint": [
+      4,
+      2
+    ],
+    "groundAnchor": {
+      "x": 96,
+      "y": 72
+    },
+    "topCorner": [
+      64,
+      24
+    ],
+    "endAnchors": [
+      {
+        "x": 48,
+        "y": 48
+      },
+      {
+        "x": 144,
+        "y": 96
+      }
+    ]
+  }
+}

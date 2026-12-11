@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Effect Tile Planner · The Last Lantern</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #14161b;
+      color: #f1ede5;
+      --panel: #1c1f26;
+      --edge: #343842;
+      --muted: #b3b3bf;
+      --accent: #f7bf70;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1160px; margin: 0 auto; padding: clamp(16px, 4vw, 48px); }
+    header { margin-bottom: 24px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); letter-spacing: -.035em; }
+    h2 { font-size: .95rem; }
+    header p, .hint { color: var(--muted); line-height: 1.5; }
+    header p { margin-top: 6px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
+    .board, aside { background: var(--panel); border: 1px solid var(--edge); border-radius: 14px; }
+    .board { overflow: hidden; }
+    .board-top, .board-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; padding: 12px 16px; font-size: .875rem; }
+    .board-top span, output { color: var(--muted); }
+    canvas { display: block; width: 100%; height: auto; background: #000; cursor: crosshair; touch-action: none; }
+    canvas:focus-visible { outline-offset: -3px; }
+    .board-footer { min-height: 44px; }
+    aside { padding: 16px; display: grid; gap: 16px; }
+    section { display: grid; gap: 9px; }
+    section + section { border-top: 1px solid var(--edge); padding-top: 16px; }
+    .actions { display: flex; gap: 8px; }
+    .actions > * { flex: 1; }
+    button {
+      min-height: 42px; border: 1px solid var(--edge); border-radius: 7px;
+      padding: 6px 9px; background: #272b34; color: inherit; font: inherit;
+      font-size: .875rem; cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: #aba096; }
+    button[aria-pressed="true"] { border-color: var(--accent); background: #372f28; }
+    button:disabled { opacity: .45; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--color); vertical-align: middle; }
+    .export { background: var(--accent); color: #20170c; font-weight: 700; border-color: var(--accent); }
+    label { display: flex; gap: 7px; align-items: center; min-height: 30px; font-size: .875rem; }
+    input { accent-color: var(--accent); }
+    .hint { font-size: .875rem; }
+    @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Effect Tile Planner</h1>
+      <p>Mark the tiles your effect will cover, then export a PNG reference.</p>
+    </header>
+    <div class="layout">
+      <div class="board">
+        <div class="board-top">
+          <strong>Isometric grid</strong><span>10 × 10 tiles · 2:1</span><span>⊕ Origin (0, 0)</span>
+        </div>
+        <canvas id="grid" width="768" height="512" tabindex="0" role="application"
+          aria-label="Isometric tile editor" aria-describedby="instructions tile"></canvas>
+        <div class="board-footer">
+          <output id="count" aria-live="polite">0 of 100 tiles marked</output>
+          <output id="tile" aria-live="polite">Row 6, column 6 · empty</output>
+          <label><input type="checkbox" id="show-warden" checked> Show Lantern Warden</label>
+        </div>
+      </div>
+      <aside aria-label="Tile tools">
+        <section aria-labelledby="brush-title">
+          <h2 id="brush-title">Brush</h2>
+          <div class="actions">
+            <button type="button" data-color="#edab57" aria-label="Amber brush" title="Amber" aria-pressed="true"><span class="swatch" style="--color:#edab57"></span></button>
+            <button type="button" data-color="#a891fa" aria-label="Violet brush" title="Violet" aria-pressed="false"><span class="swatch" style="--color:#a891fa"></span></button>
+            <button type="button" data-color="#70d5dc" aria-label="Cyan brush" title="Cyan" aria-pressed="false"><span class="swatch" style="--color:#70d5dc"></span></button>
+            <button type="button" data-color="" aria-pressed="false">Erase</button>
+          </div>
+          <p id="instructions" class="hint">Click or drag to mark tiles. Use arrow keys to move and Space to mark or erase with the selected brush.</p>
+        </section>
+        <section aria-labelledby="pattern-title">
+          <h2 id="pattern-title">Pattern</h2>
+          <button type="button" id="moon" title="Replace the current marks with a Moon Slice pattern">Load Moon Slice</button>
+          <div class="actions">
+            <button type="button" id="undo" disabled>Undo</button>
+            <button type="button" id="clear" disabled>Clear</button>
+          </div>
+        </section>
+        <section aria-labelledby="export-title">
+          <h2 id="export-title">Export</h2>
+          <label><input type="checkbox" id="transparent"> Transparent, marks only</label>
+          <button type="button" class="export" id="export">Download PNG</button>
+          <p class="hint">768 × 512 px</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const size = 10;
+    const middle = size / 2;
+    const halfWidth = 32;
+    const halfHeight = 16;
+    const canvas = document.querySelector('#grid');
+    const topX = canvas.width / 2;
+    const topY = canvas.height / 2 - size * halfHeight;
+    const context = canvas.getContext('2d');
+    const showWarden = document.querySelector('#show-warden');
+    const wardenSprite = new Image();
+    // The SE idle sprite is embedded so PNG export works when the planner is opened as a local file.
+    const wardenSpriteUrl = 'data:image/png;base64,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';
+    const wardenGroundAnchor = { x: 24, y: 45 };
+    const count = document.querySelector('#count');
+    const tile = document.querySelector('#tile');
+    const undo = document.querySelector('#undo');
+    const clear = document.querySelector('#clear');
+    const palette = document.querySelectorAll('[data-color]');
+    const marks = Array(size * size).fill('');
+    const history = [];
+    let brush = palette[0].dataset.color;
+    let cursor = { col: middle, row: middle };
+    let hover = null;
+    let stroke = null;
+
+    function project(col, row) {
+      return [topX + (col - row) * halfWidth, topY + (col + row) * halfHeight];
+    }
+
+    function tileAt(x, y) {
+      const dx = (x - topX) / halfWidth;
+      const dy = (y - topY) / halfHeight;
+      const col = Math.floor((dy + dx) / 2);
+      const row = Math.floor((dy - dx) / 2);
+      return col >= 0 && col < size && row >= 0 && row < size ? { col, row } : null;
+    }
+
+    function indexOf({ col, row }) {
+      return row * size + col;
+    }
+
+    function polygon(ctx, points) {
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.closePath();
+    }
+
+    function diamond(ctx, col, row) {
+      polygon(ctx, [project(col, row), project(col + 1, row), project(col + 1, row + 1), project(col, row + 1)]);
+    }
+
+    function drawOrigin(ctx) {
+      const [x, y] = project(middle, middle);
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, 2 * Math.PI);
+      ctx.moveTo(x - 9, y);
+      ctx.lineTo(x + 9, y);
+      ctx.moveTo(x, y - 9);
+      ctx.lineTo(x, y + 9);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#000';
+      ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+    }
+
+    function draw(ctx, showGrid, active = null) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (showGrid) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      marks.forEach((color, index) => {
+        if (!color) return;
+        diamond(ctx, index % size, Math.floor(index / size));
+        ctx.fillStyle = color;
+        ctx.fill();
+      });
+
+      if (showGrid) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#848484';
+        ctx.beginPath();
+        for (let i = 1; i < size; i++) {
+          ctx.moveTo(...project(i, 0));
+          ctx.lineTo(...project(i, size));
+          ctx.moveTo(...project(0, i));
+          ctx.lineTo(...project(size, i));
+        }
+        ctx.stroke();
+        ctx.strokeStyle = '#b6b6b6';
+        polygon(ctx, [project(0, 0), project(size, 0), project(size, size), project(0, size)]);
+        ctx.stroke();
+      }
+
+      if (active) {
+        diamond(ctx, active.col, active.row);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fff4d8';
+        ctx.stroke();
+      }
+
+      if (showGrid) {
+        if (showWarden.checked && wardenSprite.naturalWidth) {
+          const [x, y] = project(middle, middle);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(wardenSprite, x - wardenGroundAnchor.x, y - wardenGroundAnchor.y);
+        }
+        drawOrigin(ctx);
+      }
+    }
+
+    function render() {
+      const active = hover ?? (canvas.matches(':focus-visible') ? cursor : null);
+      draw(context, true, active);
+      const marked = marks.filter(Boolean).length;
+      const position = active ?? cursor;
+      const label = `Row ${position.row + 1}, column ${position.col + 1} · ${marks[indexOf(position)] ? 'marked' : 'empty'}`;
+      if (tile.value !== label) tile.value = label;
+      const total = `${marked} of ${marks.length} tiles marked`;
+      if (count.value !== total) count.value = total;
+      undo.disabled = history.length === 0;
+      clear.disabled = marked === 0;
+    }
+
+    function commit(before) {
+      if (before.some((color, index) => color !== marks[index])) history.push(before);
+      render();
+    }
+
+    function pointFrom(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height,
+      };
+    }
+
+    function paintBetween(from, to, color) {
+      const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 8));
+      for (let step = 0; step <= steps; step++) {
+        const t = step / steps;
+        const cell = tileAt(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t);
+        if (cell) marks[indexOf(cell)] = color;
+      }
+    }
+
+    canvas.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || stroke) return;
+      const point = pointFrom(event);
+      const cell = tileAt(point.x, point.y);
+      if (!cell) return;
+      cursor = cell;
+      hover = cell;
+      stroke = { pointer: event.pointerId, before: marks.slice(), color: brush, last: point };
+      canvas.setPointerCapture(event.pointerId);
+      marks[indexOf(cell)] = brush;
+      render();
+    });
+
+    canvas.addEventListener('pointermove', event => {
+      if (stroke && stroke.pointer !== event.pointerId) return;
+      const point = pointFrom(event);
+      hover = tileAt(point.x, point.y);
+      if (stroke) {
+        paintBetween(stroke.last, point, stroke.color);
+        stroke.last = point;
+        if (hover) cursor = hover;
+      }
+      render();
+    });
+
+    function finishStroke(event) {
+      if (stroke?.pointer !== event.pointerId) return;
+      const { before } = stroke;
+      if (event.type === 'pointerup') {
+        const point = pointFrom(event);
+        paintBetween(stroke.last, point, stroke.color);
+      }
+      stroke = null;
+      if (event.pointerType !== 'mouse') hover = null;
+      commit(before);
+    }
+
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(event, finishStroke);
+    }
+    canvas.addEventListener('pointerleave', () => { hover = null; render(); });
+    canvas.addEventListener('focus', render);
+    canvas.addEventListener('blur', render);
+    canvas.addEventListener('keydown', event => {
+      const moves = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+      if (Object.hasOwn(moves, event.key)) {
+        event.preventDefault();
+        hover = null;
+        const [dc, dr] = moves[event.key];
+        cursor = {
+          col: Math.min(size - 1, Math.max(0, cursor.col + dc)),
+          row: Math.min(size - 1, Math.max(0, cursor.row + dr)),
+        };
+        render();
+      } else if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        if (stroke) return;
+        hover = null;
+        const before = marks.slice();
+        marks[indexOf(cursor)] = brush;
+        commit(before);
+      }
+    });
+
+    for (const button of palette) {
+      button.addEventListener('click', () => {
+        brush = button.dataset.color;
+        for (const choice of palette) choice.setAttribute('aria-pressed', String(choice === button));
+      });
+    }
+
+    undo.addEventListener('click', () => {
+      if (stroke) return;
+      const previous = history.pop();
+      if (previous) marks.splice(0, marks.length, ...previous);
+      render();
+    });
+    clear.addEventListener('click', () => {
+      if (stroke) return;
+      const before = marks.slice();
+      marks.fill('');
+      commit(before);
+    });
+    document.querySelector('#moon').addEventListener('click', () => {
+      if (stroke) return;
+      const before = marks.slice();
+      marks.fill('');
+      const edge = [[3, 7], [4, 7], [5, 7], [6, 7], [7, 7], [7, 6], [7, 5], [7, 4], [7, 3]];
+      const core = [[5, 6], [6, 6], [6, 5]];
+      for (const [col, row] of edge) marks[indexOf({ col, row })] = palette[1].dataset.color;
+      for (const [col, row] of core) marks[indexOf({ col, row })] = palette[2].dataset.color;
+      commit(before);
+    });
+    document.querySelector('#export').addEventListener('click', () => {
+      const png = document.createElement('canvas');
+      png.width = canvas.width;
+      png.height = canvas.height;
+      draw(png.getContext('2d'), !document.querySelector('#transparent').checked);
+      const download = document.createElement('a');
+      download.href = png.toDataURL('image/png');
+      download.download = 'effect-tile-reference.png';
+      download.click();
+    });
+
+    showWarden.addEventListener('change', render);
+    wardenSprite.addEventListener('load', render);
+    wardenSprite.src = wardenSpriteUrl;
+    render();
+  </script>
+</body>
+</html>

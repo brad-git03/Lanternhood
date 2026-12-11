@@ -1,0 +1,167 @@
+{
+  "shot": {
+    "action": "attack",
+    "drawIndex": 2,
+    "releaseIndex": 3,
+    "socketSource": "../archer-modular-animation.json",
+    "weaponFrameRange": {
+      "first": 1,
+      "last": 3
+    }
+  },
+  "weapons": {
+    "none": {
+      "name": "None"
+    },
+    "field-bow": {
+      "name": "Field Bow",
+      "sheetPattern": "../archer-hand-bow-{action}-4dir.png"
+    },
+    "ironwood-bow": {
+      "name": "Ironwood Bow",
+      "sheetPattern": "archer-hand-ironwood-bow-{action}-4dir.png"
+    }
+  },
+  "pinning-shot": {
+    "name": "Pinning Shot",
+    "weapon": "field-bow",
+    "travelMs": 250,
+    "projectile": {
+      "file": "archer-pinning-arrow.png",
+      "frameSize": {
+        "width": 36,
+        "height": 15
+      },
+      "frameCount": 1,
+      "frameMs": 70,
+      "origin": {
+        "x": 33,
+        "y": 7
+      }
+    },
+    "nockPivot": {
+      "x": 5,
+      "y": 7
+    },
+    "impact": {
+      "file": "archer-pinning-impact.png",
+      "frameSize": {
+        "width": 41,
+        "height": 41
+      },
+      "frameCount": 5,
+      "frameMs": 55,
+      "origin": {
+        "x": 20,
+        "y": 20
+      }
+    },
+    "slow": {
+      "file": "archer-pinning-slow.png",
+      "frameSize": {
+        "width": 55,
+        "height": 32
+      },
+      "frameCount": 5,
+      "frameMs": 140,
+      "origin": {
+        "x": 27,
+        "y": 20
+      }
+    }
+  },
+  "piercing-shot": {
+    "name": "Piercing Shot",
+    "weapon": "ironwood-bow",
+    "travelMs": 235,
+    "projectile": {
+      "file": "archer-piercing-arrow.png",
+      "frameSize": {
+        "width": 36,
+        "height": 15
+      },
+      "frameCount": 3,
+      "frameMs": 40,
+      "origin": {
+        "x": 33,
+        "y": 7
+      }
+    },
+    "nockPivot": {
+      "x": 5,
+      "y": 7
+    },
+    "trail": {
+      "widthPx": 12,
+      "fadeMs": 175,
+      "edgeColor": "#924b35",
+      "bodyColor": "#efa85e",
+      "coreColor": "#fff0bc"
+    },
+    "impact": {
+      "file": "archer-piercing-impact.png",
+      "frameSize": {
+        "width": 41,
+        "height": 41
+      },
+      "frameCount": 5,
+      "frameMs": 45,
+      "origin": {
+        "x": 20,
+        "y": 20
+      }
+    }
+  },
+  "quickstep": {
+    "name": "Quickstep",
+    "weapon": "none",
+    "distanceTiles": 1.15,
+    "moveStartIndex": 1,
+    "moveEndIndex": 4,
+    "poses": [
+      {
+        "action": "idle",
+        "index": 0,
+        "ms": 75
+      },
+      {
+        "action": "walk",
+        "index": 1,
+        "ms": 65
+      },
+      {
+        "action": "walk",
+        "index": 0,
+        "ms": 65
+      },
+      {
+        "action": "walk",
+        "index": 3,
+        "ms": 65
+      },
+      {
+        "action": "walk",
+        "index": 2,
+        "ms": 95
+      },
+      {
+        "action": "idle",
+        "index": 0,
+        "ms": 120
+      }
+    ],
+    "dust": {
+      "file": "archer-quickstep-dust.png",
+      "frameSize": {
+        "width": 53,
+        "height": 24
+      },
+      "frameCount": 5,
+      "frameMs": 62,
+      "origin": {
+        "x": 26,
+        "y": 15
+      }
+    }
+  }
+}

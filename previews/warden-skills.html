@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lantern Warden skill preview</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #eadfcf; background: #171b22; }
+    main { max-width: 49rem; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin: 0 0 1rem; font: 2rem Georgia, serif; }
+    .controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+    button, select { font: inherit; padding: .45rem .65rem; background: #272e39; color: inherit; border: 1px solid #59616d; border-radius: .25rem; }
+    :focus-visible { outline: 2px solid #ebb17b; outline-offset: 3px; }
+    #frame { margin: 1rem 0; color: #eab07e; min-height: 1.5em; }
+    .facings { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .6rem; }
+    figure { display: grid; justify-items: center; align-content: center; min-height: 11rem; margin: 0; background: #202733; border: 1px solid #374351; }
+    canvas { image-rendering: pixelated; }
+    figcaption { font-size: .82rem; color: #c0cada; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Lantern Warden skill preview</h1>
+  <div class="controls">
+    <label>Skill <select id="skill"></select></label>
+    <button id="play" type="button">Pause</button>
+    <button id="step" type="button">Next frame</button>
+    <label>Zoom <select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option></select></label>
+  </div>
+  <p id="frame">Loading sprites…</p>
+  <div class="facings"></div>
+</main>
+<script type="module">
+  import kit from '../assets/characters/lantern-warden/modular/skills/skill-animations.json';
+  import swordUrl from '../assets/characters/lantern-warden/modular/copper-short-sword.png';
+
+  const urls = Object.fromEntries(Object.entries(import.meta.glob(
+    '../assets/characters/lantern-warden/modular/skills/*.png',
+    { eager: true, query: '?url', import: 'default' },
+  )).map(([path, url]) => [path.split('/').pop(), url]));
+  const skill = document.querySelector('#skill');
+  const play = document.querySelector('#play');
+  const step = document.querySelector('#step');
+  const zoom = document.querySelector('#zoom');
+  const status = document.querySelector('#frame');
+  const facings = document.querySelector('.facings');
+  const { width, height } = kit.effectFrameSize;
+  const { x: atX, y: atY } = kit.effectOffset;
+  const contexts = kit.rowOrder.map(direction => {
+    const figure = document.createElement('figure');
+    const canvas = document.createElement('canvas');
+    const label = document.createElement('figcaption');
+    canvas.width = width;
+    canvas.height = height;
+    label.textContent = direction.toUpperCase();
+    figure.append(canvas, label);
+    facings.append(figure);
+    return canvas.getContext('2d');
+  });
+
+  async function load(url) {
+    const sprite = new Image();
+    sprite.src = url;
+    await sprite.decode();
+    return sprite;
+  }
+
+  function drawEquipment(ctx, texture, pivot, { x, y, angleDegrees = 0, flipX = false }) {
+    ctx.save();
+    ctx.translate(x - atX, y - atY);
+    ctx.rotate(angleDegrees * Math.PI / 180);
+    ctx.scale(flipX ? -1 : 1, 1);
+    ctx.drawImage(texture, -pivot.x, -pivot.y);
+    ctx.restore();
+  }
+
+  async function start() {
+    const [sword, shield, clips] = await Promise.all([
+      load(swordUrl),
+      load(urls[kit.shield.file]),
+      Promise.all(Object.entries(kit.clips).map(async ([id, clip]) => {
+        const [body, effect] = await Promise.all([load(urls[clip.bodySheet]), load(urls[clip.effectSheet])]);
+        return [id, { ...clip, body, effect }];
+      })),
+    ]);
+    for (const [id, clip] of clips) skill.add(new Option(clip.name, id));
+    const byId = Object.fromEntries(clips);
+    let frame = 0;
+    let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let started = performance.now();
+
+    function resize() {
+      for (const { canvas } of contexts) {
+        canvas.style.width = `${width * Number(zoom.value)}px`;
+        canvas.style.height = `${height * Number(zoom.value)}px`;
+      }
+    }
+
+    function render() {
+      const clip = byId[skill.value];
+      const { width: cellW, height: cellH } = kit.frameSize;
+      contexts.forEach((ctx, row) => {
+        ctx.clearRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = false;
+        const gear = clip.frames[kit.rowOrder[row]][frame];
+        if (gear.shield?.behindBody) drawEquipment(ctx, shield, kit.shield.pivot, gear.shield);
+        ctx.drawImage(clip.body, frame * cellW, row * cellH, cellW, cellH, -atX, -atY, cellW, cellH);
+        drawEquipment(ctx, sword, kit.sword.pivot, gear.sword);
+        if (gear.shield && !gear.shield.behindBody) drawEquipment(ctx, shield, kit.shield.pivot, gear.shield);
+        ctx.drawImage(clip.effect, frame * width, row * height, width, height, 0, 0, width, height);
+      });
+      const cue = frame === clip.cue.index ? clip.cue.type.replace('-', ' ') : '';
+      const block = frame === clip.previewBlockIndex ? 'block flash' : '';
+      const event = cue || block;
+      status.textContent = `Frame ${frame + 1} / ${clip.durationMs.length}${event ? ' · ' + event : ''}`;
+    }
+
+    function setPlaying(value) {
+      running = value;
+      play.textContent = running ? 'Pause' : 'Play';
+      started = performance.now();
+    }
+
+    function tick(now) {
+      if (running) {
+        const clip = byId[skill.value];
+        const hold = frame === clip.durationMs.length - 1 ? 550 : 0;
+        if (now >= started + clip.durationMs[frame] + hold) {
+          started = now;
+          frame = (frame + 1) % clip.durationMs.length;
+          render();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    skill.addEventListener('change', () => {
+      frame = 0;
+      started = performance.now();
+      render();
+    });
+    play.addEventListener('click', () => setPlaying(!running));
+    step.addEventListener('click', () => {
+      setPlaying(false);
+      frame = (frame + 1) % byId[skill.value].durationMs.length;
+      render();
+    });
+    zoom.addEventListener('change', resize);
+    setPlaying(running);
+    resize();
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  start().catch(error => {
+    status.textContent = 'Could not load the Warden skill sprites.';
+    console.error(error);
+  });
+</script>
+</body>
+</html>

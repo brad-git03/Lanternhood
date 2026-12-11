@@ -1,0 +1,59 @@
+{
+  "image": "frostbite-gladius-cold-impact.png",
+  "frameSize": {
+    "width": 60,
+    "height": 52
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 30,
+        "y": 33
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 60,
+          "h": 52,
+          "durationMs": 55
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "w": 60,
+          "h": 52,
+          "durationMs": 65
+        },
+        {
+          "x": 120,
+          "y": 0,
+          "w": 60,
+          "h": 52,
+          "durationMs": 75
+        },
+        {
+          "x": 180,
+          "y": 0,
+          "w": 60,
+          "h": 52,
+          "durationMs": 90
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "w": 60,
+          "h": 52,
+          "durationMs": 110
+        }
+      ]
+    }
+  ]
+}

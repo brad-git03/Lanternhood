@@ -1,0 +1,34 @@
+{
+  "lanternhold": {
+    "lengthMs": 120000,
+    "prompt": "Compose a seamless instrumental background loop for Lanternhold, the riverside home town in a dark-fantasy pixel-art RPG. Give it the warmth of a working village on a quiet afternoon, with farmers tending their plots and a market just across the stone bridge. Lead with a simple four-note melody on fingerpicked lute. Let a soft fiddle answer in short phrases, with sparse low strings for warmth. Keep the tempo unhurried, around 72 BPM, and leave a little breathing room between phrases. The mood is familiar, safe, and gently hopeful. Start with the main texture already playing and let the last phrase flow naturally back into the first. No vocals, prominent drums, or dramatic build."
+  },
+  "steppetown": {
+    "lengthMs": 120000,
+    "prompt": "Compose a seamless instrumental background loop for Steppe Town, a sunlit, walled desert settlement with a sandstone market plaza and an oasis garden. Lead with a nimble melody on oud, answered by short wooden flute phrases. Keep a soft frame drum and occasional hand taps underneath, with a steady, relaxed groove around 92 BPM. Make the tune feel like wandering between market stalls in the shade. Leave space between phrases and keep the percussion soft enough for repeated listening. Maintain the same energy through the loop so the last bar flows into the first. No vocals, crowd sounds, or big finale."
+  },
+  "steppe": {
+    "lengthMs": 120000,
+    "prompt": "Compose a seamless instrumental background loop for Sunscar Steppe, a golden savanna with sandy trails, red sandstone ruins, and scattered oases in a dark-fantasy pixel-art RPG. Use a breathy reed flute that plays short phrases with long pauses, backed by low oud plucks and occasional dry frame-drum taps. Keep a loose walking pulse around 74 BPM. The mood is sunbaked, spacious, and quietly tense, like crossing open ground with the next ruin still a long way off. Keep the percussion sparse and the dynamics even. End on the same soft pulse and texture that open the loop. No vocals, wind sound effects, or dramatic build."
+  },
+  "forest": {
+    "lengthMs": 120000,
+    "prompt": "Compose a seamless instrumental background loop for Gloamroot Forest, a shadowed woodland where the trail disappears beneath dense trees. Build it around a low, soft cello drone, widely spaced hammered dulcimer notes, and an occasional breathy wooden flute phrase. Let the music drift slowly with no strong beat. The forest should feel old, still, and slightly uncanny. Leave several seconds of space between melodic phrases, and carry the same low drone through the end and back into the opening. No vocals, percussion, jump scares, or dramatic swells."
+  },
+  "fields": {
+    "lengthMs": 120000,
+    "prompt": "Compose a seamless instrumental background loop for Emberstead Fields, an open meadow with winding dirt trails, scattered oaks, and woodland ponds. Lead with a light wooden flute melody over gently plucked lute and a warm, sustained fiddle underneath. Use a steady walking rhythm around 84 BPM. Make the melody feel curious and quietly hopeful, with a few notes rising as if the trail has just opened onto a wider view. Let the flute rest between phrases while the lute carries the rhythm, then use that same pattern to bring the loop back around. No vocals, heavy drums, or big finale."
+  },
+  "mirewood": {
+    "lengthMs": 120000,
+    "prompt": "Compose a seamless instrumental background loop for Mirewood Fen, a dark-fantasy swamp with sagging willows, shallow bogs, and lantern-lit wooden boardwalks. Use low bowed cello, irregular hollow wood taps, and faint bell tones that waver and fade. Leave long gaps between sounds so each tap feels like a footstep somewhere out in the fog. Keep the mood damp, strange, and quietly watchful, with a soft drone carrying through the loop. No vocals, literal swamp sound effects, jump scares, or sudden volume changes."
+  },
+  "crypt": {
+    "lengthMs": 120000,
+    "prompt": "Compose a seamless instrumental background loop for The Crypt, a cold stone dungeon where adventurers fight skeletons and miners work the room after it’s cleared. Build it around a slow, steady cello pulse at about 60 BPM and a short descending three-note motif. Add the occasional distant struck-metal tone with a soft stone-room echo. Keep the tension steady enough for a fight and subdued enough for a quiet mining session. Carry the cello pulse through the loop point without a final chord. No vocals, heavy drums, or orchestral climax."
+  },
+  "emberstead": {
+    "lengthMs": 120000,
+    "prompt": "Compose a seamless instrumental background loop for Emberstead Town, a small farming town on the edge of Emberstead Fields in a dark-fantasy pixel-art RPG. Lead with a warm fiddle melody over a gently bouncing acoustic guitar and soft plucked dulcimer. Keep an easy sway around 80 BPM. The mood is sunny and neighborly, like coming into town after a morning on the trail. Give the fiddle a short, hummable tune, then let the guitar carry a few bars on its own so the melody stays fresh over repeated listens. Begin and end on the same guitar pattern for a smooth loop. No vocals, sound effects, heavy drums, or big finale."
+  }
+}

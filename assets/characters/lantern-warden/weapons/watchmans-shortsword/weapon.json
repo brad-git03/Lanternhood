@@ -1,0 +1,83 @@
+{
+  "id": "watchmans-shortsword",
+  "name": "Watchman's Shortsword",
+  "class": "lantern-warden",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "art": {
+    "main": "watchmans-shortsword.png"
+  },
+  "overlays": {
+    "idle": {
+      "files": {
+        "combined": "idle-combined-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        260,
+        140,
+        200,
+        140
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "files": {
+        "combined": "walk-combined-4dir.png"
+      },
+      "framesPerDirection": 4
+    },
+    "attack": {
+      "files": {
+        "combined": "attack-combined-4dir.png"
+      },
+      "framesPerDirection": 5
+    },
+    "death": {
+      "files": {
+        "combined": "death-combined-4dir.png"
+      },
+      "framesPerDirection": 5
+    },
+    "tempered-strike": {
+      "files": {
+        "combined": "tempered-strike-combined-4dir.png"
+      },
+      "framesPerDirection": 7
+    },
+    "lantern-guard": {
+      "files": {
+        "combined": "lantern-guard-combined-4dir.png"
+      },
+      "framesPerDirection": 6
+    },
+    "sweeping-cut": {
+      "files": {
+        "combined": "sweeping-cut-combined-4dir.png"
+      },
+      "framesPerDirection": 7
+    }
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 5,
+        "y": 8
+      },
+      "activeOrigin": null
+    }
+  },
+  "effects": {}
+}

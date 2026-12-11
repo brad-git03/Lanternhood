@@ -1,0 +1,72 @@
+{
+  "mist-dissolve": {
+    "file": "mist-dissolve.png",
+    "frameSize": {
+      "width": 100,
+      "height": 100
+    },
+    "origin": {
+      "x": 50,
+      "y": 81
+    },
+    "frames": 8,
+    "frameMs": 38,
+    "rows": 1
+  },
+  "mist-dash": {
+    "file": "mist-dash.png",
+    "frameSize": {
+      "width": 224,
+      "height": 142
+    },
+    "origin": {
+      "x": 112,
+      "y": 73
+    },
+    "frames": 10,
+    "frameMs": 38,
+    "rows": 4
+  },
+  "deaths-arrival": {
+    "file": "deaths-arrival.png",
+    "frameSize": {
+      "width": 272,
+      "height": 164
+    },
+    "origin": {
+      "x": 136,
+      "y": 91
+    },
+    "frames": 10,
+    "frameMs": 55,
+    "rows": 1
+  },
+  "blood-pact-rise": {
+    "file": "blood-pact-rise.png",
+    "frameSize": {
+      "width": 116,
+      "height": 120
+    },
+    "origin": {
+      "x": 58,
+      "y": 91
+    },
+    "frames": 8,
+    "frameMs": 45,
+    "rows": 1
+  },
+  "blood-pact": {
+    "file": "blood-pact.png",
+    "frameSize": {
+      "width": 116,
+      "height": 108
+    },
+    "origin": {
+      "x": 58,
+      "y": 80
+    },
+    "frames": 12,
+    "frameMs": 83,
+    "rows": 1
+  }
+}

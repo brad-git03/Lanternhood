@@ -1,0 +1,35 @@
+{
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 44
+  },
+  "rowOrder": [
+    "full",
+    "medium",
+    "fragments"
+  ],
+  "colors": [
+    "cyan",
+    "purple"
+  ],
+  "staticPattern": "{color}/{color}-crystal-{state}.png",
+  "sheetPattern": "{color}/{color}-crystal-shimmer.png",
+  "shimmer": {
+    "framesPerState": 6,
+    "durationMs": [
+      720,
+      85,
+      85,
+      85,
+      85,
+      85
+    ],
+    "playback": "loop",
+    "frameOrder": "left to right within the active state row"
+  },
+  "depletion": "Choose full, medium, or fragments from mining state. The shimmer loops within that state and does not advance depletion."
+}

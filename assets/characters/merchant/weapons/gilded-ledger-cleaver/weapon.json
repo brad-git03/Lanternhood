@@ -1,0 +1,174 @@
+{
+  "id": "gilded-ledger-cleaver",
+  "name": "Gilded Ledger Cleaver",
+  "class": "merchant",
+  "art": {
+    "main": "gilded-ledger-cleaver.png"
+  },
+  "effects": {
+    "gilded-cleave": {
+      "file": "gilded-ledger-cleaver-gilded-cleave.png",
+      "metadata": "gilded-ledger-cleaver-gilded-cleave.json",
+      "playback": "once"
+    },
+    "ledger-glints": {
+      "file": "gilded-ledger-cleaver-ledger-glints.png",
+      "metadata": "gilded-ledger-cleaver-ledger-glints.json",
+      "playback": "once"
+    },
+    "coin-shockwave": {
+      "file": "gilded-ledger-cleaver-coin-shockwave.png",
+      "metadata": "gilded-ledger-cleaver-coin-shockwave.json",
+      "playback": "once"
+    },
+    "coin-rain": {
+      "file": "gilded-ledger-cleaver-coin-rain.png",
+      "metadata": "gilded-ledger-cleaver-coin-rain.json",
+      "playback": "once"
+    },
+    "coin-stun-halo": {
+      "file": "gilded-ledger-cleaver-coin-stun-halo.png",
+      "metadata": "gilded-ledger-cleaver-coin-stun-halo.json",
+      "playback": "loop"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Defeated enemies have a chance to drop bonus Grave Marks or gold."
+    ]
+  },
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 54
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "file": "merchant-greataxe.png",
+    "withHandsFile": "merchant-greataxe-with-hands.png",
+    "width": 15,
+    "height": 34,
+    "leadGrip": {
+      "x": 3,
+      "y": 18
+    },
+    "defaultLowerGrip": {
+      "x": 3,
+      "y": 26
+    },
+    "strikeTip": {
+      "x": 13,
+      "y": 6
+    },
+    "headDirection": "up",
+    "handles": "two-handed"
+  },
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        280,
+        150,
+        225,
+        150
+      ],
+      "playback": "loop",
+      "files": {
+        "main": "merchant-hand-axe-idle-4dir.png"
+      }
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop",
+      "files": {
+        "main": "merchant-hand-axe-walk-4dir.png"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 2,
+      "files": {
+        "main": "merchant-hand-axe-attack-4dir.png"
+      }
+    },
+    "appraise-weakness": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once",
+      "releaseIndex": 2,
+      "files": {
+        "main": "merchant-hand-axe-appraise-weakness-4dir.png"
+      }
+    },
+    "death": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        0
+      ],
+      "playback": "hold-last",
+      "files": {
+        "main": "merchant-hand-axe-death-4dir.png"
+      }
+    },
+    "coin-burst": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 2,
+      "files": {
+        "main": "merchant-hand-axe-attack-4dir.png"
+      }
+    }
+  },
+  "restingArt": {
+    "main": "merchant-greataxe-with-hands.png"
+  },
+  "icon": "assets/ui/items/gilded-ledger-cleaver.png"
+}

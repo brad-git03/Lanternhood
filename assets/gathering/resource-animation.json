@@ -1,0 +1,89 @@
+{
+  "oak-tree": {
+    "frameSize": {
+      "width": 96,
+      "height": 96
+    },
+    "groundAnchor": {
+      "x": 48,
+      "y": 88
+    },
+    "idleSheet": "oak-tree/idle-sheet.png",
+    "rowOrder": [
+      "full",
+      "half-cut",
+      "logs"
+    ],
+    "framesPerState": 4,
+    "durationMs": [
+      360,
+      200,
+      280,
+      200
+    ],
+    "pickup": {
+      "state": "logs",
+      "anchor": {
+        "x": 48,
+        "y": 74
+      },
+      "render": "replace-terminal-art-with-item-icon",
+      "itemOptions": [
+        "wood-log",
+        "oak-log"
+      ]
+    },
+    "harvestSequence": [
+      "full",
+      "half-cut",
+      "logs"
+    ]
+  },
+  "herb-crop": {
+    "frameSize": {
+      "width": 24,
+      "height": 24
+    },
+    "groundAnchor": {
+      "x": 12,
+      "y": 21
+    },
+    "idleSheet": "herb-crop/idle-sheet.png",
+    "rowOrder": [
+      "seeds",
+      "small-sprout",
+      "large-sprout",
+      "cut-sprout",
+      "sprout-chops"
+    ],
+    "framesPerState": 4,
+    "durationMs": [
+      360,
+      200,
+      280,
+      200
+    ],
+    "pickup": {
+      "state": "sprout-chops",
+      "anchor": {
+        "x": 12,
+        "y": 17
+      },
+      "render": "replace-terminal-art-with-item-icon",
+      "itemOptions": [
+        "red-herb",
+        "blue-herb"
+      ]
+    },
+    "growthSequence": [
+      "seeds",
+      "small-sprout",
+      "large-sprout"
+    ],
+    "harvestSequence": [
+      "large-sprout",
+      "cut-sprout",
+      "sprout-chops"
+    ]
+  }
+}

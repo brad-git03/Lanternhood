@@ -1,0 +1,167 @@
+{
+  "id": "cryowisp",
+  "name": "Cryowisp",
+  "combatRole": "ranged-caster",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "cryowisp-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        180,
+        180,
+        180,
+        180
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        95,
+        110,
+        115,
+        65,
+        110,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "releaseIndex": 3,
+      "releaseOrigins": {
+        "se": {
+          "x": 25,
+          "y": 23
+        },
+        "sw": {
+          "x": 22,
+          "y": 23
+        },
+        "nw": {
+          "x": 19,
+          "y": 22
+        },
+        "ne": {
+          "x": 28,
+          "y": 22
+        }
+      },
+      "projectile": "ice-lance",
+      "releaseFx": "release-flash",
+      "hitFx": "ice-impact",
+      "contact": "on-projectile-hit"
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        90,
+        100,
+        110,
+        120,
+        0
+      ],
+      "playback": "hold-last",
+      "effect": {
+        "name": "ice-shatter",
+        "cueIndex": 1,
+        "anchor": "body"
+      }
+    }
+  },
+  "effects": {
+    "ice-shatter": {
+      "file": "cryowisp-ice-shatter.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 38,
+        "height": 26
+      },
+      "frameMs": 55,
+      "origin": {
+        "x": 19,
+        "y": 19
+      },
+      "playback": "once"
+    },
+    "ice-lance": {
+      "file": "cryowisp-ice-lance.png",
+      "frames": 4,
+      "frameSize": {
+        "width": 28,
+        "height": 14
+      },
+      "frameMs": 38,
+      "origin": {
+        "x": 23,
+        "y": 7
+      },
+      "playback": "loop"
+    },
+    "release-flash": {
+      "file": "cryowisp-release-flash.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 26,
+        "height": 24
+      },
+      "frameMs": 34,
+      "origin": {
+        "x": 13,
+        "y": 12
+      },
+      "playback": "once"
+    },
+    "ice-impact": {
+      "file": "cryowisp-ice-impact.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 26,
+        "height": 24
+      },
+      "frameMs": 47,
+      "origin": {
+        "x": 13,
+        "y": 12
+      },
+      "playback": "once"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "chilled-essence",
+      "name": "Chilled Essence",
+      "rarity": "common"
+    },
+    {
+      "itemId": "permafrost-crystal",
+      "name": "Permafrost Crystal",
+      "rarity": "uncommon"
+    }
+  ]
+}

@@ -1,0 +1,370 @@
+{
+  "frostveil-cottage": {
+    "image": "frostveil-cottage.png",
+    "frameSize": {
+      "width": 192,
+      "height": 176
+    },
+    "footprint": [
+      3,
+      3
+    ],
+    "groundAnchor": {
+      "x": 96,
+      "y": 128
+    },
+    "topCorner": [
+      96,
+      80
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-cottage-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "chimney-smoke",
+        "window-flicker"
+      ]
+    }
+  },
+  "frostveil-watchtower": {
+    "image": "frostveil-watchtower.png",
+    "frameSize": {
+      "width": 192,
+      "height": 240
+    },
+    "footprint": [
+      3,
+      3
+    ],
+    "groundAnchor": {
+      "x": 96,
+      "y": 192
+    },
+    "topCorner": [
+      96,
+      144
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-watchtower-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "signal-flame",
+        "sparks",
+        "watch-banner"
+      ]
+    }
+  },
+  "frostveil-tool-shop": {
+    "image": "frostveil-tool-shop.png",
+    "frameSize": {
+      "width": 192,
+      "height": 176
+    },
+    "footprint": [
+      3,
+      3
+    ],
+    "groundAnchor": {
+      "x": 96,
+      "y": 128
+    },
+    "topCorner": [
+      96,
+      80
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-tool-shop-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "chimney-smoke",
+        "window-flicker",
+        "sign-sway"
+      ]
+    }
+  },
+  "frostveil-blacksmith-forgery": {
+    "image": "frostveil-blacksmith-forgery.png",
+    "frameSize": {
+      "width": 224,
+      "height": 192
+    },
+    "footprint": [
+      4,
+      3
+    ],
+    "groundAnchor": {
+      "x": 112,
+      "y": 136
+    },
+    "topCorner": [
+      96,
+      80
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-blacksmith-forgery-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "forge-fire",
+        "chimney-smoke",
+        "embers",
+        "sign-sway"
+      ]
+    }
+  },
+  "frostveil-alchemy-house": {
+    "image": "frostveil-alchemy-house.png",
+    "frameSize": {
+      "width": 224,
+      "height": 200
+    },
+    "footprint": [
+      4,
+      3
+    ],
+    "groundAnchor": {
+      "x": 112,
+      "y": 144
+    },
+    "topCorner": [
+      96,
+      88
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-alchemy-house-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "chimney-mist",
+        "conservatory-light",
+        "vial-shimmer"
+      ]
+    }
+  },
+  "frostveil-workshop": {
+    "image": "frostveil-workshop.png",
+    "frameSize": {
+      "width": 224,
+      "height": 192
+    },
+    "footprint": [
+      4,
+      3
+    ],
+    "groundAnchor": {
+      "x": 112,
+      "y": 136
+    },
+    "topCorner": [
+      96,
+      80
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-workshop-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "chimney-smoke",
+        "porch-lantern-flicker"
+      ]
+    }
+  },
+  "frostveil-storage-house": {
+    "image": "frostveil-storage-house.png",
+    "frameSize": {
+      "width": 256,
+      "height": 208
+    },
+    "footprint": [
+      4,
+      4
+    ],
+    "groundAnchor": {
+      "x": 128,
+      "y": 144
+    },
+    "topCorner": [
+      128,
+      80
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-storage-house-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "entrance-lantern-sway",
+        "entrance-lantern-flicker",
+        "icicle-shimmer"
+      ]
+    }
+  },
+  "frostveil-training-yard": {
+    "image": "frostveil-training-yard.png",
+    "frameSize": {
+      "width": 256,
+      "height": 192
+    },
+    "footprint": [
+      4,
+      4
+    ],
+    "groundAnchor": {
+      "x": 128,
+      "y": 128
+    },
+    "topCorner": [
+      128,
+      64
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-training-yard-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "courtyard-brazier-flames",
+        "blue-silver-pennant"
+      ]
+    }
+  },
+  "frostveil-town-hall": {
+    "image": "frostveil-town-hall.png",
+    "frameSize": {
+      "width": 288,
+      "height": 240
+    },
+    "footprint": [
+      5,
+      4
+    ],
+    "groundAnchor": {
+      "x": 144,
+      "y": 168
+    },
+    "topCorner": [
+      128,
+      96
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-town-hall-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "twin-town-banners",
+        "entrance-lantern-flicker",
+        "chimney-smoke"
+      ]
+    }
+  },
+  "frostveil-guild-hall": {
+    "image": "frostveil-guild-hall.png",
+    "frameSize": {
+      "width": 320,
+      "height": 272
+    },
+    "footprint": [
+      5,
+      5
+    ],
+    "groundAnchor": {
+      "x": 160,
+      "y": 192
+    },
+    "topCorner": [
+      160,
+      112
+    ],
+    "facing": "se",
+    "idle": {
+      "file": "frostveil-guild-hall-idle.png",
+      "framesPerRow": 5,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "playback": "loop",
+      "animatedElements": [
+        "twin-chimney-smoke",
+        "stained-glass-pulse",
+        "entrance-brazier-flicker"
+      ]
+    }
+  }
+}

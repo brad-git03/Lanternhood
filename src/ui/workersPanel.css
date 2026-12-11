@@ -1,0 +1,333 @@
+/* Workers panel: reuses the My Party frame (inventory-frame, troops-shell, troops-sidebar,
+   troops-main, troops-card) and adds worker-specific pieces. */
+
+.worker-portrait {
+  display: inline-block;
+  flex: none;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+
+/* Header */
+.workers-dialog .inventory-header h2 { flex: 0 0 auto; }
+.wk-stored-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-left: auto;
+  min-width: 0;
+}
+.worker-good-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 3px;
+  border: 2px solid #23171a;
+  background: #291c20;
+  box-shadow: inset 0 2px #3f2b2c;
+  color: #ffe5b4;
+  font: 700 13px/1 'Pixelify Sans', system-ui, sans-serif;
+}
+.worker-good-chip img { image-rendering: pixelated; }
+.workers-dialog .troops-header-pill { margin-left: 4px; white-space: nowrap; }
+
+/* Sidebar rent button */
+.workers-dialog .wk-rent-btn {
+  margin-top: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 2px solid #22171a;
+  background: #7b5a2c;
+  box-shadow: inset 0 2px #b78d4b, inset 0 -2px #4f3a1d;
+  color: #ffe9bd;
+  font: 700 14px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+.workers-dialog .wk-rent-btn:hover { background: #93703a; }
+
+/* Section headings */
+.wk-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wk-section-head h3, .wk-section-head h4 { margin: 0; }
+.wk-meta, .wk-timer-pill {
+  padding: 3px 8px;
+  border: 2px solid #55372d;
+  background: #3a2627;
+  color: #ffe5b4;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Buttons */
+.workers-dialog button, .wk-fire-dialog button { cursor: pointer; font-family: inherit; }
+.wk-claim-btn, .wk-danger-btn, .wk-icon-btn, .wk-fire-actions button {
+  min-height: 34px;
+  padding: 5px 14px;
+  border: 2px solid #57382b;
+  background: #d5a676;
+  box-shadow: inset 0 2px #f1cfa3, inset 0 -2px #a77548;
+  color: #2b1d12;
+  font: 700 14px/1 'Pixelify Sans', system-ui, sans-serif;
+}
+.wk-claim-btn:hover:enabled, .wk-fire-actions button:hover:enabled { background: #e7bb87; }
+.wk-claim-btn:disabled, .wk-icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.workers-dialog .wk-danger-btn, .wk-fire-dialog .wk-danger-btn {
+  background: #9c3b2f;
+  border-color: #3e1712;
+  box-shadow: inset 0 2px #c8604f, inset 0 -2px #6a241b;
+  color: #ffe3cf;
+}
+.wk-danger-btn:hover { background: #b4473a; }
+.wk-icon-btn { min-width: 34px; padding: 4px 8px; font-size: 17px; }
+
+/* Status + badges */
+.wk-status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.wk-status-badge.is-working { color: #8fe0a2; background: #1f3325; }
+.wk-status-badge.is-resting { color: #b9c4ff; background: #262a40; }
+.wk-status-badge.is-delivering { color: #ffd27c; background: #3d2e17; }
+.wk-status-badge.is-paused { color: #d6b99a; background: #3a2a26; }
+.wk-status-badge.is-ended { color: #ffab95; background: #42221d; }
+.wk-kind {
+  padding: 1px 7px;
+  border: 1px solid #8b6648;
+  color: #e9c897;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.wk-trait-badge {
+  padding: 1px 7px;
+  border: 1px solid #f3c65f;
+  background: #4a3712;
+  color: #ffd36b;
+  font-size: 12px;
+  font-weight: 700;
+}
+.wk-where { color: var(--bag-muted); font-size: 13px; }
+
+/* Active worker cards */
+.wk-active-list { display: grid; gap: 10px; align-content: start; }
+.troops-card.wk-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(240px, 300px);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+}
+.wk-card-portrait {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 2px solid #362423;
+  background: radial-gradient(circle at 50% 60%, #6a4a3a 0%, #2b1d1c 75%);
+  box-shadow: inset 0 2px #704a37;
+}
+.wk-card-info { display: grid; gap: 7px; min-width: 0; }
+.wk-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.wk-card-title strong { font: 700 19px/1.1 'Pixelify Sans', system-ui, sans-serif; color: #ffe5b4; }
+.wk-card-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wk-contract {
+  display: grid;
+  grid-template-columns: auto minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--bag-muted);
+}
+.wk-contract time { color: #ffe5b4; font-variant-numeric: tabular-nums; font-weight: 700; }
+.wk-bar {
+  display: block;
+  height: 10px;
+  border: 2px solid #23171a;
+  background: #291c20;
+}
+.wk-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, #9be58f, #4f9c4d);
+  transition: width 0.4s linear;
+}
+.wk-bar i.is-low { background: linear-gradient(180deg, #ffb18b, #c55b3c); }
+.wk-card-controls { display: grid; gap: 8px; }
+.wk-field { display: grid; gap: 3px; font-size: 12px; color: var(--bag-muted); }
+.workers-dialog .wk-field select {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 2px solid #23171a;
+  background: #2a1f24;
+  color: #ffe5b4;
+  font: inherit;
+  font-size: 14px;
+}
+.wk-card-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.troops-card.wk-empty { display: grid; gap: 8px; justify-items: start; color: var(--bag-muted); }
+.troops-card.wk-empty strong { color: #ffe5b4; font-size: 16px; }
+
+/* Gather Materials carousel */
+.wk-carousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.wk-nav-btn {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid #57382b;
+  background: #d5a676;
+  box-shadow: inset 0 -3px #a77548, inset 0 2px #f1cfa3;
+  color: #2b1d12;
+  font: 700 28px/1 'Pixelify Sans', system-ui, sans-serif;
+}
+.wk-nav-btn:hover:enabled { background: #e7bb87; }
+.wk-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.troops-card.wk-gather-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  min-height: 236px;
+}
+.wk-gather-card.is-departed .wk-gather-stage { filter: grayscale(0.6) brightness(0.8); }
+.wk-gather-stage {
+  display: grid;
+  place-items: center;
+  width: 216px;
+  height: 216px;
+  border: 2px solid #362423;
+  background:
+    radial-gradient(ellipse at 50% 88%, rgba(0, 0, 0, 0.45) 0 22%, transparent 23%),
+    radial-gradient(circle at 50% 55%, #7a563f 0%, #2b1d1c 72%);
+  box-shadow: inset 0 2px #704a37;
+}
+.wk-gather-stage canvas { image-rendering: pixelated; }
+.wk-gather-info { position: relative; display: grid; gap: 10px; align-content: center; min-width: 0; }
+.wk-gather-name { font-size: 26px !important; }
+.wk-gather-info h4 { margin: 4px 0 0 !important; font-size: 14px !important; color: #e9c897 !important; text-transform: uppercase; letter-spacing: 0.06em; }
+.wk-gather-mats { display: flex; flex-wrap: wrap; gap: 8px; }
+.wk-gather-index { position: absolute; top: 0; right: 0; color: var(--bag-muted); font-size: 13px; }
+.wk-thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.wk-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 2px solid #55372d;
+  background: #3a2627;
+}
+.wk-thumb.active { border-color: #ffe1ad; background: #6b4940; box-shadow: 0 0 0 1px #ffe1ad55; }
+.wk-thumb.is-departed .worker-portrait { filter: grayscale(0.8); opacity: 0.7; }
+.wk-thumb-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  background: #8fe0a2;
+  border: 1px solid #1f3325;
+}
+
+/* Materials */
+.wk-mat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border: 2px solid #23171a;
+  background: #2a1f24;
+  box-shadow: inset 0 2px #3f2b2c;
+  color: #ffe5b4;
+}
+.wk-mat-chip img { image-rendering: pixelated; }
+.wk-mat-chip strong { font: 700 16px/1 'Pixelify Sans', system-ui, sans-serif; }
+.wk-mat-empty { color: var(--bag-muted); font-size: 14px; }
+.troops-card.wk-total-card { gap: 12px; }
+.wk-total-row { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; align-items: center; }
+.wk-claim-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.wk-claim-hint { color: var(--bag-muted); font-size: 14px; }
+
+/* Bonus */
+.wk-bonus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.troops-card.wk-bonus-card { flex-direction: row; align-items: flex-start; gap: 12px; }
+.troops-card.wk-bonus-card.has-trait { border-color: #c79a3e; box-shadow: inset 0 2px #704a37, 0 0 12px #f3c65f33; }
+.wk-bonus-info { display: grid; gap: 5px; min-width: 0; }
+.wk-bonus-info p { margin: 0; color: var(--bag-muted); font-size: 13px; }
+.wk-trait-name { color: #ffd36b; font-weight: 700; }
+.wk-trait-none { color: #a99583; font-style: italic; }
+.wk-bonus-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.wk-bonus-tag {
+  padding: 2px 7px;
+  border: 1px solid #5c9b63;
+  background: #1f3325;
+  color: #8fe0a2;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Footer notice */
+.workers-notice { margin: 0 0 0 auto; color: #ffe5b4; font-size: 14px; }
+.workers-notice:empty { display: none; }
+
+/* Fire confirmation */
+.wk-fire-dialog {
+  width: min(440px, calc(100vw - 24px));
+  padding: 0;
+  border: 2px solid #23171a;
+  background: #3b292a;
+  color: #ffe5b4;
+  box-shadow: 0 0 0 3px #704a37, 0 16px 40px #000a;
+}
+.wk-fire-dialog::backdrop { background: #140c0bc4; }
+.wk-fire-frame { display: grid; gap: 10px; padding: 14px; }
+.wk-fire-frame header { border-bottom: 2px solid #55372d; padding-bottom: 8px; }
+.wk-fire-frame h3 { margin: 0; font: 700 22px/1.1 'Pixelify Sans', system-ui, sans-serif; }
+.wk-fire-body { display: grid; gap: 10px; font-size: 14px; }
+.wk-fire-body p { margin: 0; color: var(--bag-muted); }
+.wk-fire-who { display: flex; align-items: center; gap: 10px; }
+.wk-fire-who > div { display: grid; gap: 2px; }
+.wk-fire-who span { color: var(--bag-muted); font-size: 13px; }
+.wk-fire-warning {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid #9c3b2f;
+  background: #42221d;
+  color: #ffc9b8;
+}
+.wk-fire-actions { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+
+@media (max-width: 980px) {
+  .troops-card.wk-card { grid-template-columns: auto minmax(0, 1fr); }
+  .wk-card-controls { grid-column: 1 / -1; grid-template-columns: 1fr 1fr auto; align-items: end; }
+}
+@media (max-width: 760px) {
+  .wk-stored-strip { display: none; }
+  .troops-card.wk-gather-card { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .wk-gather-stage { width: 168px; height: 168px; }
+  .wk-gather-stage canvas { width: 160px; height: 160px; }
+  .wk-card-controls { grid-template-columns: 1fr; }
+  .wk-nav-btn { width: 40px; height: 40px; font-size: 22px; }
+}

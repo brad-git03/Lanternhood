@@ -1,0 +1,175 @@
+{
+  "id": "rimeclaw-wraps",
+  "name": "Rimeclaw Wraps",
+  "class": "brawler",
+  "art": {
+    "main": "rimeclaw-wraps.png"
+  },
+  "effects": {
+    "rimeclaw-swipe": {
+      "file": "rimeclaw-wraps-rimeclaw-swipe.png",
+      "metadata": "rimeclaw-wraps-rimeclaw-swipe.json",
+      "playback": "once"
+    },
+    "armor-shred": {
+      "file": "rimeclaw-wraps-armor-shred.png",
+      "metadata": "rimeclaw-wraps-armor-shred.json",
+      "playback": "once"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Hits reduce enemy defense slightly."
+    ]
+  },
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "file": "brawler-hand-with-bracer.png",
+    "includesWrappedHand": true,
+    "wristPivot": {
+      "x": 4,
+      "y": 5
+    },
+    "layout": "apply-matching-bracer-cell"
+  },
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        135,
+        110,
+        100,
+        130
+      ],
+      "playback": "loop",
+      "impactIndices": [],
+      "files": {
+        "main": "brawler-bracers-idle-4dir.png"
+      }
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        65,
+        70,
+        75,
+        65,
+        70
+      ],
+      "playback": "loop",
+      "impactIndices": [],
+      "files": {
+        "main": "brawler-bracers-walk-4dir.png"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        55,
+        50,
+        55,
+        50,
+        75,
+        80
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1,
+        3
+      ],
+      "files": {
+        "main": "brawler-bracers-attack-4dir.png"
+      }
+    },
+    "flurry": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        45,
+        55,
+        45,
+        58,
+        52,
+        72,
+        80
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1,
+        3,
+        5
+      ],
+      "files": {
+        "main": "brawler-bracers-flurry-4dir.png"
+      }
+    },
+    "spinning-kick": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        70,
+        75,
+        85,
+        65,
+        80,
+        85,
+        90
+      ],
+      "playback": "once",
+      "impactIndices": [
+        3
+      ],
+      "files": {
+        "main": "brawler-bracers-spinning-kick-4dir.png"
+      }
+    },
+    "counter": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        45,
+        55,
+        72,
+        85
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1
+      ],
+      "files": {
+        "main": "brawler-bracers-counter-4dir.png"
+      }
+    },
+    "death": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        75,
+        95,
+        100,
+        110,
+        115,
+        125,
+        0
+      ],
+      "playback": "hold-last",
+      "impactIndices": [],
+      "files": {
+        "main": "brawler-bracers-death-4dir.png"
+      }
+    }
+  },
+  "icon": "assets/ui/items/rimeclaw-wraps.png"
+}

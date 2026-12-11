@@ -1,0 +1,202 @@
+.monster-album,
+.monster-card-reveal {
+  color: #f3e5c7;
+  font: inherit;
+}
+
+.monster-album {
+  width: min(57rem, calc(100% - 1rem));
+  max-height: 90dvh;
+  box-sizing: border-box;
+  background: #181617;
+  border: 1px solid #8d6c40;
+  padding: clamp(.7rem, 2.5vw, 1.5rem);
+  box-shadow: 0 16px 70px #000b, inset 0 0 0 3px #30261c;
+}
+
+.monster-album::backdrop { background: #080709c7; }
+.monster-album header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.monster-album h2, .monster-album h3 { margin: 0; color: #f9d799; font-family: Georgia, serif; }
+.monster-album h3 { font-size: 1.4rem; }
+.monster-album p { margin: .4rem 0; }
+.monster-album-totals { color: #d2c1a2; padding-bottom: .7rem; }
+.monster-album-columns { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr); gap: 1rem; }
+.monster-album nav { display: grid; gap: .3rem; align-content: start; max-height: 60dvh; overflow: auto; }
+
+.monster-album button,
+.monster-album select,
+.monster-card-reveal button {
+  border: 1px solid #745934;
+  border-radius: .25rem;
+  background: #2d231d;
+  color: #f3e5c7;
+  padding: .47rem .62rem;
+  font: inherit;
+}
+
+.monster-album button,
+.monster-card-reveal button { cursor: pointer; }
+.monster-album button:disabled { opacity: .44; cursor: default; }
+.monster-album button[aria-current="true"],
+.monster-album button[aria-pressed="true"] { border-color: #e4b875; background: #48301d; color: #fff3cf; }
+.monster-album nav button { text-align: left; }
+.monster-album nav .locked { color: #b3a797; }
+.monster-album-summary { display: grid; grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr); gap: .85rem; align-items: start; }
+.monster-album-source, .monster-album-codex { color: #dbc18c; }
+.monster-card-badge { color: #f7cf81; text-transform: capitalize; letter-spacing: .045em; }
+.monster-album-ranks, .monster-album-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+.monster-album-actions select { max-width: 100%; }
+.monster-album-sockets { padding-left: 1rem; }
+.monster-album-sockets li { margin-block: .35rem; }
+.monster-album-status { min-height: 1.3em; color: #f9d799; }
+
+.monster-card-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+}
+
+.monster-card-art.locked { filter: saturate(.2) brightness(.5); }
+
+.monster-card-sprite {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: .3rem double #c59a58;
+  box-shadow: inset 0 0 0 2px #15100d, inset 0 0 1.2rem #0b0909;
+  background: radial-gradient(ellipse at 50% 45%, #6f5639 0%, #32261e 42%, #110e10 78%);
+}
+
+.monster-card-sprite canvas { width: 96%; image-rendering: pixelated; }
+
+.monster-card-reveal {
+  border: 0;
+  margin: 0;
+  padding: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  background: transparent;
+  text-align: center;
+  cursor: pointer;
+  overflow: auto;
+}
+
+.monster-card-reveal[open] { display: grid; place-items: center; }
+.monster-card-reveal::backdrop { background: #08070bdf; }
+.monster-reveal-content { position: relative; isolation: isolate; max-width: 36rem; text-shadow: 0 2px 5px #000; }
+.monster-reveal-content h2 { margin: .85rem 0 .45rem; color: #ffe8ae; font: 700 clamp(1.2rem, 3.5vw, 2rem) Georgia, serif; }
+.monster-reveal-content p { margin: .42rem 0; }
+.monster-reveal-content button { margin-top: .65rem; }
+.monster-reveal-gallery {
+  position: relative;
+  width: min(68vw, 42dvh, 21rem);
+  margin-inline: auto;
+}
+.monster-reveal-rays {
+  position: absolute;
+  z-index: -1;
+  width: 205%;
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  background: repeating-conic-gradient(from 0deg, #ffdf8a66 0deg, #f8c77144 6deg, transparent 16deg, transparent 34deg);
+  mask-image: radial-gradient(#000 5%, #000c 32%, transparent 70%);
+  animation: monster-rays-spin 32s linear infinite;
+  pointer-events: none;
+}
+.monster-reveal-art { box-shadow: 0 0 30px #f7b24640; }
+@keyframes monster-rays-spin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .monster-reveal-rays { animation: none; transform: translate(-50%, -50%); } }
+
+@media (max-width: 620px) {
+  .monster-album-columns { grid-template-columns: 1fr; }
+  .monster-album nav { display: flex; overflow: auto; max-height: none; gap: .35rem; }
+  .monster-album nav button { flex: none; }
+  .monster-album-summary { grid-template-columns: 5rem minmax(0, 1fr); }
+}
+.monster-dock-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 24px;
+  color: #ffe3a9;
+  border: 2px double #d8a963;
+  border-radius: 3px;
+  background: #37271e;
+  transform: rotate(-9deg);
+}
+
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .monster-card-reveal {
+    padding: 0.65rem 1rem;
+  }
+  .monster-reveal-content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    column-gap: 1.25rem;
+    align-items: center;
+    text-align: left;
+    max-width: min(38rem, 94%);
+  }
+  .monster-reveal-gallery {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    width: clamp(110px, 42dvh, 175px);
+    margin: 0;
+  }
+  .monster-reveal-content h2 {
+    margin: 0 0 0.25rem;
+    font-size: clamp(1rem, 2.8vw, 1.35rem);
+    line-height: 1.2;
+  }
+  .monster-reveal-content p {
+    margin: 0.15rem 0;
+    font-size: 12px;
+  }
+  .monster-reveal-content button {
+    justify-self: start;
+    margin-top: 0.45rem;
+    padding: 0.38rem 0.85rem;
+  }
+  .monster-album {
+    max-height: calc(100dvh - 12px);
+    padding: 0.6rem 0.8rem;
+  }
+  .monster-album-columns {
+    grid-template-columns: minmax(8.5rem, 1fr) minmax(0, 2.6fr);
+    gap: 0.7rem;
+  }
+  .monster-album nav {
+    display: grid;
+    max-height: calc(100dvh - 96px);
+    overflow: auto;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .monster-card-reveal {
+    width: 100dvh;
+    height: 100dvw;
+    max-width: 100dvh;
+    max-height: 100dvw;
+  }
+  .monster-reveal-gallery {
+    width: clamp(110px, 42dvw, 175px);
+  }
+  .monster-reveal-content h2 {
+    font-size: clamp(1rem, 2.8dvh, 1.35rem);
+  }
+  .monster-album {
+    width: min(57rem, calc(100dvh - 16px));
+    max-height: calc(100dvw - 16px);
+  }
+  .monster-album nav {
+    max-height: calc(100dvw - 96px);
+  }
+}

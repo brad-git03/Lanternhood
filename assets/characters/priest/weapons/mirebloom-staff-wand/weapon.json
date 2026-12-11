@@ -1,0 +1,107 @@
+{
+  "id": "mirebloom-staff-wand",
+  "name": "Mirebloom Staff-Wand",
+  "class": "priest",
+  "art": {
+    "main": "mirebloom-staff-wand.png"
+  },
+  "effects": {
+    "mirebloom-spores": {
+      "file": "mirebloom-staff-wand-mirebloom-spores.png",
+      "metadata": "mirebloom-staff-wand-mirebloom-spores.json",
+      "playback": "once"
+    },
+    "mend-renewal": {
+      "file": "mirebloom-staff-wand-mend-renewal.png",
+      "metadata": "mirebloom-staff-wand-mend-renewal.json",
+      "playback": "once"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Mend adds a small heal-over-time pulse."
+    ]
+  },
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 4,
+        "y": 17
+      },
+      "activeOrigin": {
+        "x": 7,
+        "y": 5
+      }
+    }
+  },
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 1,
+      "durationMs": [
+        0
+      ],
+      "playback": "hold",
+      "files": {
+        "combined": "mirebloom-staff-wand-idle-4dir.png"
+      }
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop",
+      "files": {
+        "combined": "mirebloom-staff-wand-walk-4dir.png"
+      }
+    },
+    "cast": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        180,
+        80,
+        130,
+        100
+      ],
+      "playback": "once",
+      "releaseIndex": 2,
+      "files": {
+        "combined": "mirebloom-staff-wand-cast-4dir.png"
+      }
+    },
+    "death": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        100,
+        100,
+        120,
+        0
+      ],
+      "playback": "hold-last",
+      "files": {
+        "combined": "mirebloom-staff-wand-death-4dir.png"
+      }
+    }
+  },
+  "icon": "assets/ui/items/mirebloom-staff-wand.png"
+}

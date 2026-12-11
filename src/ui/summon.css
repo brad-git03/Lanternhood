@@ -1,0 +1,523 @@
+/* The Lantern Rite (class gacha). Uses the parchment scroll dialog from style.css. */
+.summon-dialog {
+  width: min(820px, calc(100vw - 16px));
+  --tier-common: #7cd0f8;
+  --tier-uncommon: #b884ff;
+  --tier-rare: #ffd25e;
+  --tier-mythic: #ff5a50;
+}
+.summon-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 18px 16px;
+  text-align: left;
+}
+.summon-sheet > * { flex-shrink: 0; }
+
+/* ---- header */
+.summon-head {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+}
+.summon-heading h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--scroll-ink);
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.7);
+}
+.summon-heading p { margin: 4px 0 0; font-size: 12px; color: var(--scroll-muted); }
+.summon-wallet { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.summon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--scroll-ink);
+  background: rgba(92, 55, 33, 0.14);
+  border: 2px solid var(--scroll-border);
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.summon-pill img { image-rendering: pixelated; }
+.summon-pill.shards i {
+  width: 12px;
+  height: 12px;
+  margin: 0 3px;
+  background: linear-gradient(135deg, #ecc8ff 0 30%, #9a48ec 30% 70%, #481c88 70%);
+  box-shadow: 0 0 0 2px #2b1b12;
+  transform: rotate(45deg);
+}
+.summon-dialog button { font-family: inherit; touch-action: manipulation; }
+.summon-dialog .summon-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: #2b1b12;
+  background: #dfc08d;
+  border: 2px solid #754e2c;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.55);
+  cursor: pointer;
+}
+.summon-dialog .summon-close:hover { background: #d2ae75; }
+
+/* ---- the 16:9 window shared by the banner and the altar */
+.summon-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #050609;
+  border: 3px solid var(--scroll-ink);
+  box-shadow: 0 0 0 2px #a27a4c, inset 0 0 0 1px #000;
+  overflow: hidden;
+  user-select: none;
+}
+.summon-banner, .summon-stage { position: absolute; inset: 0; }
+.summon-banner[hidden], .summon-stage[hidden] { display: none; }
+
+/* banner */
+.summon-banner { color: #f6ead2; touch-action: pan-y; }
+.summon-banner-art {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+  animation: summon-pan 18s ease-in-out infinite alternate;
+}
+@keyframes summon-pan { from { transform: scale(1.04) translateX(-1%); } to { transform: scale(1.08) translateX(1%); } }
+.summon-banner-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 46% at 73% 66%, rgba(9, 7, 12, 0.78) 0%, rgba(9, 7, 12, 0.5) 55%, transparent 100%),
+    linear-gradient(90deg, rgba(9, 7, 12, 0.92) 0%, rgba(9, 7, 12, 0.72) 34%, rgba(9, 7, 12, 0.12) 62%, rgba(9, 7, 12, 0.35) 100%),
+    linear-gradient(0deg, rgba(9, 7, 12, 0.75) 0%, transparent 30%);
+}
+.summon-banner-hero {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  width: 50%;
+  aspect-ratio: 120 / 84;
+}
+.summon-banner-hero::before {
+  /* a pool of the tier's light under the feet */
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 1%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tier) 75%, transparent), transparent);
+  filter: blur(2px);
+}
+.summon-banner-hero canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+.summon-banner-beacon {
+  /* the loot beacon of the featured tier, a 16-frame 64 × 112 strip */
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 47%;
+  aspect-ratio: 64 / 112;
+  transform: translateX(-50%);
+  background-size: 1600% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  mix-blend-mode: screen;
+  animation: summon-beacon 960ms steps(16) infinite;
+}
+@keyframes summon-beacon { from { background-position: 0 0; } to { background-position: 106.6667% 0; } }
+.summon-banner-copy {
+  position: absolute;
+  left: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 52%;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  text-shadow: 0 1px 0 #000, 0 0 8px rgba(0, 0, 0, 0.8);
+}
+.summon-chip {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #120c10;
+  background: var(--tier);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #120c10, 0 0 14px color-mix(in srgb, var(--tier) 60%, transparent);
+  text-shadow: none;
+}
+.summon-banner-copy h3 {
+  margin: 0;
+  font-size: clamp(22px, 4.4vw, 36px);
+  line-height: 1;
+  color: #fff3dc;
+  text-shadow: 0 2px 0 #1a0f0a, 2px 0 0 #1a0f0a, -2px 0 0 #1a0f0a, 0 -2px 0 #1a0f0a, 0 0 18px color-mix(in srgb, var(--tier) 55%, transparent);
+}
+.summon-banner-copy p { margin: 0; font-size: 13px; color: #e6d8bf; }
+.summon-banner-featured { font-size: 12px !important; color: #cdbfa6 !important; }
+.summon-banner-featured strong { color: var(--tier); font-size: 15px; }
+.summon-dialog .summon-nav {
+  position: absolute;
+  top: 50%;
+  width: 30px;
+  height: 44px;
+  transform: translateY(-50%);
+  font-size: 26px;
+  line-height: 1;
+  color: #f0e2d2;
+  background: rgba(20, 16, 24, 0.7);
+  border: 1px solid #554456;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summon-dialog .summon-nav:hover:enabled { background: rgba(52, 48, 65, 0.9); }
+.summon-dialog .summon-nav.prev { left: 6px; }
+.summon-dialog .summon-nav.next { right: 6px; }
+.summon-dialog .summon-nav[hidden] { display: none; }
+.summon-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+.summon-dialog .summon-dots button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.summon-dialog .summon-dots button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: rgba(240, 226, 210, 0.45);
+  box-shadow: 0 0 0 1px #000;
+  transform: rotate(45deg);
+}
+.summon-dialog .summon-dots button[aria-selected="true"]::before { background: var(--tier); }
+
+/* altar */
+.summon-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.summon-nameplate {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translate(-50%, -12px);
+  opacity: 0;
+  transition: opacity 260ms ease, transform 260ms ease;
+  display: grid;
+  place-items: center;
+  min-width: min(300px, 80%);
+  padding: 9px 46px 15px;
+  background: url('/assets/ui/scroll/title-ribbon.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+.summon-nameplate.show { opacity: 1; transform: translate(-50%, 0); }
+.summon-nameplate .tier {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tier-ink, #694932);
+}
+.summon-nameplate .cls {
+  font-size: clamp(17px, 3.4vw, 24px);
+  font-weight: 700;
+  color: #2b1b12;
+  text-shadow: 0 1px 0 rgba(255, 242, 210, 0.75);
+  white-space: nowrap;
+}
+.summon-quote {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translate(-50%, 8px);
+  width: max-content;
+  max-width: 88%;
+  margin: 0;
+  padding: 5px 12px;
+  text-align: center;
+  font-size: clamp(12px, 2.2vw, 15px);
+  color: #f3e7cf;
+  background: rgba(9, 11, 18, 0.78);
+  border: 1px solid var(--tier-color, #554456);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #000;
+  opacity: 0;
+  transition: opacity 300ms ease 120ms, transform 300ms ease 120ms;
+  pointer-events: none;
+}
+.summon-quote.show { opacity: 1; transform: translate(-50%, 0); }
+.summon-quote small { display: block; margin-top: 2px; font-size: 11px; color: var(--tier-color); }
+.summon-quote-below { display: none; }
+.summon-dialog .summon-skip, .summon-dialog .summon-back {
+  position: absolute;
+  top: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #f0e2d2;
+  background: rgba(37, 35, 48, 0.85);
+  border: 1px solid #554456;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.summon-dialog .summon-skip { right: 8px; }
+.summon-dialog .summon-back { left: 8px; }
+.summon-dialog .summon-skip:hover, .summon-dialog .summon-back:hover { background: #343041; }
+.summon-dialog .summon-skip[hidden], .summon-dialog .summon-back[hidden] { display: none; }
+
+/* ---- summon buttons */
+.summon-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.summon-dialog .summon-btn {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 176px;
+  padding: 7px 16px 6px;
+  color: #ffe8c2;
+  background: #5c3721;
+  border: 2px solid #2b1b12;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 214, 148, 0.25), 0 2px 0 #2b1b12;
+  cursor: pointer;
+}
+.summon-dialog .summon-btn:hover:enabled { background: #73462b; }
+.summon-dialog .summon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.summon-dialog .summon-btn strong { font-size: 16px; letter-spacing: 0.02em; }
+.summon-dialog .summon-btn .cost { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #efc883; }
+.summon-dialog .summon-btn .cost img { image-rendering: pixelated; }
+.summon-dialog .summon-btn .tag { font-size: 10px; color: #a0e2cb; }
+.summon-error { margin: -4px 0 0; text-align: center; font-size: 12px; color: #9a2a1c; }
+.summon-error[hidden] { display: none; }
+.summon-dialog :focus-visible { outline: 2px solid #ebb17b; outline-offset: 2px; }
+
+/* ---- cards */
+.summon-card {
+  padding: 8px 10px;
+  background: rgba(204, 165, 112, 0.3);
+  border: 2px solid var(--scroll-line);
+  border-radius: 3px;
+}
+.summon-card h3 { margin: 0 0 6px; font-size: 13px; color: var(--scroll-ink); }
+.summon-card h3 small { font-weight: 400; color: var(--scroll-muted); }
+.summon-info { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+.summon-rates { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.summon-rates li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 6px; font-size: 13px; }
+.summon-rates i { width: 10px; height: 10px; background: var(--c); box-shadow: 0 0 0 1px #2b1b12; }
+.summon-rates small { color: var(--scroll-muted); }
+.summon-rates .featured { color: var(--scroll-ink); }
+.summon-rates > li > b { font-variant-numeric: tabular-nums; }
+.summon-pity { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.summon-pity p { margin: 0; }
+.summon-pity small, .summon-roster { color: var(--scroll-muted); }
+.summon-roster { margin: 8px 0 0; font-size: 12px; }
+.summon-oil {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 34px;
+  margin-top: 6px;
+  background: #1b1620;
+  border: 2px solid #2b1b12;
+  border-radius: 3px 3px 2px 2px;
+  overflow: visible;
+}
+.summon-oil::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: 8px;
+  height: 6px;
+  transform: translateX(-50%);
+  border: 2px solid #2b1b12;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.summon-oil span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fill, 0%);
+  background: repeating-linear-gradient(0deg, #d7a459 0 3px, #efc883 3px 6px);
+  transition: height 400ms steps(6);
+}
+.summon-oil.hot span { animation: summon-oil 0.9s steps(2) infinite; }
+@keyframes summon-oil { 50% { filter: brightness(1.35); } }
+
+.summon-results ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.summon-dialog .summon-res {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 4px 2px 5px;
+  color: #eee8db;
+  background: #1b1822;
+  border: 2px solid var(--c);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #000, 0 2px 0 #2b1b12;
+  cursor: pointer;
+}
+.summon-dialog .summon-res:hover { background: #262130; }
+.summon-dialog .summon-res[aria-pressed="true"] { outline: 2px solid #2b1b12; outline-offset: 1px; }
+.summon-dialog .summon-res canvas { width: 48px; height: 48px; image-rendering: pixelated; }
+/* item icons (32 × 32) sit in the same 48 px box as portraits */
+.summon-dialog .summon-res .icon { width: 32px; height: 32px; margin: 8px; image-rendering: pixelated; }
+.summon-dialog .summon-res .rn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.summon-dialog .summon-res .rt { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); }
+.summon-dialog .summon-res .badge { font-size: 9px; color: #a0e2cb; }
+.summon-dialog .summon-res .badge.dupe { color: #b7afac; }
+.summon-calm { display: inline-flex; gap: 6px; align-items: center; align-self: flex-end; font-size: 12px; color: var(--scroll-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .summon-banner-art, .summon-banner-beacon { animation: none; }
+  .summon-banner-beacon { background-position: 53.3333% 0; }
+}
+
+/* ---- narrow portrait windows (touch phones are turned to landscape, below) */
+@media (max-width: 560px) and (pointer: fine) {
+  .summon-dialog { width: calc(100vw - 4px); }
+  .summon-dialog .scroll-sheet { margin: -4px 6px; border-width: 14px 14px; border-image-width: 16px 16px; }
+  .summon-sheet { padding: 6px 4px 10px; gap: 10px; }
+  .summon-head { grid-template-columns: 1fr auto; }
+  .summon-heading { grid-column: 1; }
+  .summon-heading h2 { font-size: 20px; }
+  .summon-heading p { display: none; }
+  .summon-dialog .summon-close { grid-column: 2; grid-row: 1; }
+  .summon-wallet { grid-column: 1 / -1; justify-content: flex-start; }
+
+  /* taller window so the banner copy and the hero both fit */
+  .summon-frame { aspect-ratio: 4 / 3; }
+  .summon-banner-shade {
+    background: linear-gradient(0deg, rgba(9, 7, 12, 0.95) 0%, rgba(9, 7, 12, 0.7) 38%, rgba(9, 7, 12, 0.05) 70%);
+  }
+  .summon-banner-hero { right: 50%; transform: translateX(50%); bottom: 38%; width: 62%; }
+  .summon-banner-copy { left: 12px; right: 12px; top: auto; bottom: 30px; transform: none; width: auto; gap: 4px; }
+  .summon-banner-copy p { font-size: 12px; }
+  .summon-chip { font-size: 10px; }
+  .summon-dialog .summon-nav { top: 38%; }
+  .summon-dots { bottom: 4px; }
+
+  /* the altar keeps 16:9 */
+  .summon-frame:has(.summon-stage:not([hidden])) { aspect-ratio: 16 / 9; }
+  .summon-stage .summon-quote { display: none; }
+  .summon-quote-below {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin-top: -10px;
+    transform: none;
+    border: 0;
+    border-top: 1px solid var(--tier-color, #554456);
+    border-radius: 0;
+    box-shadow: none;
+    background: #0d0e15;
+    display: none;
+  }
+  .summon-quote-below.show { display: block; transform: none; }
+  .summon-nameplate { top: 2%; padding: 4px 34px 16px; min-width: 64%; }
+  .summon-nameplate .tier { font-size: 9px; line-height: 1.2; }
+  .summon-nameplate .cls { font-size: 15px; line-height: 1.15; }
+
+  .summon-dialog .summon-btn { min-width: 0; flex: 1 1 140px; }
+  .summon-info { grid-template-columns: 1fr; }
+  .summon-results ol { gap: 4px; }
+  .summon-dialog .summon-res canvas { width: 40px; height: 40px; }
+  .summon-dialog .summon-res .icon { margin: 4px; }
+  .summon-dialog .summon-res .rt { display: none; }
+}
+
+/* ---- phones: the game runs landscape (native, or a portrait phone turned 90°), so the window is short.
+   The altar or banner takes the left column, the buttons, results and odds scroll on the right. */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .summon-dialog { width: min(820px, calc(100vw - 12px)); }
+  .summon-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(190px, 1fr);
+    grid-auto-rows: max-content;
+    align-items: start;
+    gap: 8px 10px;
+    padding: 4px 6px 8px;
+  }
+  .summon-sheet > * { grid-column: 2; }
+  .summon-head { grid-column: 1 / -1; grid-template-columns: 1fr auto auto; gap: 8px; }
+  .summon-heading h2 { font-size: 18px; }
+  .summon-heading p { display: none; }
+  .summon-pill { font-size: 13px; }
+  .summon-dialog .summon-close { width: 28px; height: 28px; font-size: 18px; }
+  .summon-frame { grid-column: 1; grid-row: 2 / span 6; position: sticky; top: 0; }
+  .summon-quote-below { display: none !important; }
+  .summon-banner-copy { left: 38px; width: 46%; gap: 4px; }
+  .summon-banner-copy h3 { font-size: 17px; }
+  .summon-banner-copy p { font-size: 11px; }
+  .summon-banner-copy > p:not(.summon-banner-featured) { display: none; }
+  .summon-dialog .summon-nav { width: 26px; height: 36px; font-size: 20px; }
+  .summon-dialog .summon-nav.prev { left: 4px; }
+  .summon-dialog .summon-nav.next { right: 4px; }
+  .summon-banner-featured strong { font-size: 12px; }
+  .summon-chip { font-size: 9px; padding: 1px 6px; }
+  .summon-quote { font-size: 11px; padding: 3px 8px; bottom: 3%; }
+  .summon-quote small { font-size: 10px; }
+  .summon-nameplate { top: 2%; padding: 4px 30px 13px; min-width: 60%; }
+  .summon-nameplate .tier { font-size: 8px; line-height: 1.2; }
+  .summon-nameplate .cls { font-size: 14px; line-height: 1.15; }
+  .summon-actions { flex-direction: column; gap: 6px; }
+  .summon-dialog .summon-btn { min-width: 0; width: 100%; padding: 5px 8px 4px; }
+  .summon-dialog .summon-btn strong { font-size: 14px; }
+  .summon-info { grid-template-columns: 1fr; gap: 8px; }
+  .summon-card { padding: 6px 8px; }
+  .summon-rates li, .summon-pity { font-size: 12px; }
+  .summon-results ol { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .summon-dialog .summon-res { padding: 2px 1px 3px; }
+  .summon-dialog .summon-res canvas { width: 36px; height: 36px; }
+  .summon-dialog .summon-res .icon { width: 32px; height: 32px; margin: 2px; }
+  .summon-dialog .summon-res .rt, .summon-dialog .summon-res .rn { display: none; }
+  .summon-calm { justify-self: end; }
+}
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .summon-dialog { width: min(820px, calc(100dvh - 12px)); }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "training-dummy",
+  "frameSize": { "width": 72, "height": 72 },
+  "groundAnchor": { "x": 36, "y": 65 },
+  "rowOrder": ["se", "sw", "nw", "ne"],
+  "clips": {
+    "idle": { "framesPerDirection": 4, "durationMs": [340, 160, 340, 160], "playback": "loop" }
+  }
+}

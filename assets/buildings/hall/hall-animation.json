@@ -1,0 +1,67 @@
+{
+  "id": "hall",
+  "name": "Main Town Hall",
+  "pixelsPerWorldPixel": 2,
+  "frameSize": {
+    "width": 384,
+    "height": 352
+  },
+  "groundAnchor": {
+    "x": 192,
+    "y": 256
+  },
+  "footprint": {
+    "widthTiles": 3,
+    "heightTiles": 2,
+    "origin": "minimum-grid-corner",
+    "centerOffset": {
+      "gx": 1.5,
+      "gy": 1.0
+    },
+    "cells": [
+      {
+        "gx": 0,
+        "gy": 0
+      },
+      {
+        "gx": 0,
+        "gy": 1
+      },
+      {
+        "gx": 1,
+        "gy": 0
+      },
+      {
+        "gx": 1,
+        "gy": 1
+      },
+      {
+        "gx": 2,
+        "gy": 0
+      },
+      {
+        "gx": 2,
+        "gy": 1
+      }
+    ],
+    "referenceTilePixels": {
+      "width": 64,
+      "height": 32
+    }
+  },
+  "idle": {
+    "file": "hall-idle.png",
+    "framesPerRow": 5,
+    "durationMs": [
+      260,
+      110,
+      160,
+      100,
+      190
+    ],
+    "playback": "loop",
+    "animatedElements": [
+      "lantern-light"
+    ]
+  }
+}

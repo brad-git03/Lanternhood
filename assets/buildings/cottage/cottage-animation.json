@@ -1,0 +1,47 @@
+{
+  "id": "cottage",
+  "name": "Cottage",
+  "pixelsPerWorldPixel": 2,
+  "frameSize": {
+    "width": 192,
+    "height": 212
+  },
+  "groundAnchor": {
+    "x": 96,
+    "y": 168
+  },
+  "footprint": {
+    "widthTiles": 1,
+    "heightTiles": 1,
+    "origin": "minimum-grid-corner",
+    "centerOffset": {
+      "gx": 0.5,
+      "gy": 0.5
+    },
+    "cells": [
+      {
+        "gx": 0,
+        "gy": 0
+      }
+    ],
+    "referenceTilePixels": {
+      "width": 64,
+      "height": 32
+    }
+  },
+  "idle": {
+    "file": "cottage-idle.png",
+    "framesPerRow": 5,
+    "durationMs": [
+      260,
+      110,
+      160,
+      100,
+      190
+    ],
+    "playback": "loop",
+    "animatedElements": [
+      "lantern-light"
+    ]
+  }
+}

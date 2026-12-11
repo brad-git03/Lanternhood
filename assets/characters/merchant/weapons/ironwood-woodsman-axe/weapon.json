@@ -1,0 +1,159 @@
+{
+  "id": "ironwood-woodsman-axe",
+  "name": "Ironwood Woodsman Axe",
+  "class": "merchant",
+  "art": {
+    "main": "ironwood-woodsman-axe.png"
+  },
+  "effects": {
+    "iron-swing": {
+      "file": "ironwood-woodsman-axe-iron-swing.png",
+      "metadata": "ironwood-woodsman-axe-iron-swing.json",
+      "playback": "once"
+    },
+    "heavy-metal-impact": {
+      "file": "ironwood-woodsman-axe-heavy-metal-impact.png",
+      "metadata": "ironwood-woodsman-axe-heavy-metal-impact.json",
+      "playback": "once"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Deals bonus damage to armored or brute enemies."
+    ]
+  },
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 54
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "file": "merchant-greataxe.png",
+    "withHandsFile": "merchant-greataxe-with-hands.png",
+    "width": 15,
+    "height": 34,
+    "leadGrip": {
+      "x": 3,
+      "y": 18
+    },
+    "defaultLowerGrip": {
+      "x": 3,
+      "y": 26
+    },
+    "strikeTip": {
+      "x": 13,
+      "y": 6
+    },
+    "headDirection": "up",
+    "handles": "two-handed"
+  },
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        280,
+        150,
+        225,
+        150
+      ],
+      "playback": "loop",
+      "files": {
+        "main": "merchant-hand-axe-idle-4dir.png"
+      }
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop",
+      "files": {
+        "main": "merchant-hand-axe-walk-4dir.png"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 2,
+      "files": {
+        "main": "merchant-hand-axe-attack-4dir.png"
+      }
+    },
+    "appraise-weakness": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once",
+      "releaseIndex": 2,
+      "files": {
+        "main": "merchant-hand-axe-appraise-weakness-4dir.png"
+      }
+    },
+    "death": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        0
+      ],
+      "playback": "hold-last",
+      "files": {
+        "main": "merchant-hand-axe-death-4dir.png"
+      }
+    },
+    "coin-burst": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 2,
+      "files": {
+        "main": "merchant-hand-axe-attack-4dir.png"
+      }
+    }
+  },
+  "restingArt": {
+    "main": "merchant-greataxe-with-hands.png"
+  },
+  "icon": "assets/ui/items/ironwood-woodsman-axe.png"
+}

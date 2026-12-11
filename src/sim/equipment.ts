@@ -1,0 +1,176 @@
+// Equipment catalog, slot validation, and custom stat helpers.
+// Pure simulation module (no Phaser).
+import equipmentConfigJson from './equipment.config.json';
+import type { CharacterId, Role } from './characters';
+import { isElement, type Element } from './elements';
+
+export const EQUIP_SLOTS = [
+  'helm',
+  'armor',
+  'weapon',
+  'ammo',
+  'boots',
+  'accessory1',
+  'accessory2',
+] as const;
+
+export type EquipSlot = (typeof EQUIP_SLOTS)[number];
+export type EquipKind = 'helm' | 'armor' | 'weapon' | 'ammo' | 'boots' | 'accessory';
+
+export const EQUIP_RARITIES = ['common', 'rare', 'legendary', 'mythic'] as const;
+export type EquipRarity = (typeof EQUIP_RARITIES)[number];
+
+export const EQUIP_RARITY_LABELS: Record<EquipRarity, string> = {
+  common: 'Common',
+  rare: 'Rare',
+  legendary: 'Legendary',
+  mythic: 'Mythic',
+};
+
+export const EQUIP_SLOT_LABELS: Record<EquipSlot, string> = {
+  helm: 'Helm',
+  armor: 'Armor',
+  weapon: 'Weapon',
+  ammo: 'Ammo',
+  boots: 'Boots',
+  accessory1: 'Accessory 1',
+  accessory2: 'Accessory 2',
+};
+
+export const EQUIP_STAT_KEYS = [
+  'maxHp',
+  'damage',
+  'magicAttack',
+  'armorFlat',
+  'attackSpeedPct',
+  'castSpeedPct',
+  'critChancePct',
+  'critDamagePct',
+  'moveSpeed',
+  'range',
+  'recoveryMs',
+] as const;
+
+export type EquipStatKey = (typeof EQUIP_STAT_KEYS)[number];
+
+export const EQUIP_STAT_LABELS: Record<EquipStatKey, { short: string; name: string; suffix?: string }> = {
+  maxHp: { short: 'HP', name: 'Max HP' },
+  damage: { short: 'DMG', name: 'Damage' },
+  magicAttack: { short: 'MATK', name: 'Magic Attack' },
+  armorFlat: { short: 'DEF', name: 'Defense' },
+  attackSpeedPct: { short: 'ASPD', name: 'Attack Speed', suffix: '%' },
+  castSpeedPct: { short: 'CSPD', name: 'Cast Speed', suffix: '%' },
+  critChancePct: { short: 'CRIT', name: 'Crit Chance', suffix: '%' },
+  critDamagePct: { short: 'CDMG', name: 'Crit Damage', suffix: '%' },
+  moveSpeed: { short: 'SPD', name: 'Move Speed' },
+  range: { short: 'RNG', name: 'Range' },
+  recoveryMs: { short: 'REC', name: 'Recovery (ms)', suffix: 'ms' },
+};
+
+export type EquipStats = Partial<Record<EquipStatKey, number>>;
+
+export interface EquipmentDef {
+  id: string;
+  name: string;
+  kind: EquipKind;
+  rarity: EquipRarity;
+  description: string;
+  allowedRoles?: Role[];
+  allowedTroops?: CharacterId[];
+  /** Weapon/ammo: endows Neutral attacks. Armor: the wearer's defensive element. */
+  element?: Element;
+  stats: EquipStats;
+}
+
+const RAW_EQUIPMENT = equipmentConfigJson as Record<string, Omit<EquipmentDef, 'rarity'> & { rarity?: EquipRarity }>;
+
+export const EQUIPMENT: readonly EquipmentDef[] = Object.values(RAW_EQUIPMENT).map((item) => ({
+  ...item,
+  rarity: item.rarity ?? 'common',
+  allowedRoles: item.allowedRoles ? [...item.allowedRoles] : undefined,
+  allowedTroops: item.allowedTroops ? [...item.allowedTroops] : undefined,
+  stats: { ...item.stats },
+  element: (item.kind === 'weapon' || item.kind === 'ammo' || item.kind === 'armor') && isElement(item.element)
+    ? item.element
+    : undefined,
+}));
+
+export const EQUIPMENT_BY_ID: Readonly<Record<string, EquipmentDef>> = Object.fromEntries(
+  EQUIPMENT.map((item) => [item.id, item]),
+);
+
+export function getEquipmentDef(id: string): EquipmentDef | undefined {
+  return EQUIPMENT_BY_ID[id];
+}
+
+export function slotToEquipKind(slot: EquipSlot): EquipKind {
+  if (slot === 'accessory1' || slot === 'accessory2') return 'accessory';
+  return slot;
+}
+
+/** Only Archer and Gunner can use the Ammunition slot. */
+export function isAmmoSlotSupported(troopId: string): boolean {
+  return troopId === 'archer' || troopId === 'gunner';
+}
+
+export function canTroopEquip(
+  troopId: string,
+  role: Role,
+  slot: EquipSlot,
+  item: EquipmentDef,
+): boolean {
+  if (item.kind !== slotToEquipKind(slot)) return false;
+  if (slot === 'ammo' && !isAmmoSlotSupported(troopId)) return false;
+  if (item.allowedTroops && !item.allowedTroops.includes(troopId as CharacterId)) return false;
+  if (item.allowedRoles && !item.allowedRoles.includes(role)) return false;
+  return true;
+}
+
+/** Merge base JSON stats with any custom user-configured overrides for `item.id`. */
+export function effectiveItemStats(
+  item: EquipmentDef,
+  customEquipStats?: Readonly<Record<string, EquipStats>>,
+): EquipStats {
+  const custom = customEquipStats?.[item.id];
+  if (!custom) return { ...item.stats };
+  const merged: EquipStats = { ...item.stats };
+  for (const key of EQUIP_STAT_KEYS) {
+    const val = custom[key];
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      if (val === 0 && !(key in item.stats)) delete merged[key];
+      else merged[key] = val;
+    }
+  }
+  return merged;
+}
+
+/** Format equipment stats as a concise summary string (e.g. "+4 DMG · +5% ASPD"). */
+export function formatEquipStats(stats: EquipStats): string {
+  const parts: string[] = [];
+  for (const key of EQUIP_STAT_KEYS) {
+    const val = stats[key];
+    if (typeof val !== 'number' || val === 0) continue;
+    const meta = EQUIP_STAT_LABELS[key];
+    const sign = val > 0 ? '+' : '';
+    const num = Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.?0+$/, '');
+    parts.push(`${sign}${num}${meta.suffix ?? ''} ${meta.short}`);
+  }
+  return parts.length > 0 ? parts.join(' · ') : 'No stat bonuses';
+}
+
+/** Starter equipment items granted to new saves (or when bag has none) so players can test immediately. */
+export const STARTER_EQUIPMENT_BAG: Readonly<Record<string, number>> = {
+  'iron-cap': 2,
+  'lantern-hood': 1,
+  'leather-coat': 2,
+  'crypt-mail': 1,
+  'copper-shortsword': 2,
+  'grave-iron-broadsword': 1,
+  'ember-staff': 2,
+  'brass-carbine': 1,
+  'silver-bolts': 1,
+  'ember-shells': 1,
+  'swift-greaves': 2,
+  'ruby-ring': 2,
+  'lantern-charm': 1,
+};

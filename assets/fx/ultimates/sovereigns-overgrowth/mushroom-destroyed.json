@@ -1,0 +1,80 @@
+{
+  "image": "mushroom-destroyed.png",
+  "frameSize": {
+    "width": 96,
+    "height": 92
+  },
+  "columns": 4,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 48,
+        "y": 73
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 96,
+          "h": 92,
+          "durationMs": 60
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 96,
+          "h": 92,
+          "durationMs": 60
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 96,
+          "h": 92,
+          "durationMs": 60
+        },
+        {
+          "x": 288,
+          "y": 0,
+          "w": 96,
+          "h": 92,
+          "durationMs": 60
+        },
+        {
+          "x": 0,
+          "y": 92,
+          "w": 96,
+          "h": 92,
+          "durationMs": 60
+        },
+        {
+          "x": 96,
+          "y": 92,
+          "w": 96,
+          "h": 92,
+          "durationMs": 60
+        },
+        {
+          "x": 192,
+          "y": 92,
+          "w": 96,
+          "h": 92,
+          "durationMs": 60
+        },
+        {
+          "x": 288,
+          "y": 92,
+          "w": 96,
+          "h": 92,
+          "durationMs": 60
+        }
+      ]
+    }
+  ]
+}

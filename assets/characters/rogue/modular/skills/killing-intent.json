@@ -1,0 +1,58 @@
+{
+  "intent-daggers": {
+    "file": "rogue/modular/skills/intent-daggers.png",
+    "frameSize": {
+      "width": 40,
+      "height": 38
+    },
+    "origin": {
+      "x": 20,
+      "y": 21
+    },
+    "frames": 1,
+    "rows": 4,
+    "frameMs": 75
+  },
+  "intent-smoke": {
+    "file": "rogue/modular/skills/intent-smoke.png",
+    "frameSize": {
+      "width": 112,
+      "height": 88
+    },
+    "origin": {
+      "x": 56,
+      "y": 63
+    },
+    "frames": 10,
+    "rows": 1,
+    "frameMs": 56
+  },
+  "intent-hit-slash": {
+    "file": "rogue/modular/skills/intent-hit-slash.png",
+    "frameSize": {
+      "width": 112,
+      "height": 106
+    },
+    "origin": {
+      "x": 56,
+      "y": 53
+    },
+    "frames": 7,
+    "rows": 4,
+    "frameMs": 35
+  },
+  "intent-critical": {
+    "file": "rogue/modular/skills/intent-critical.png",
+    "frameSize": {
+      "width": 124,
+      "height": 86
+    },
+    "origin": {
+      "x": 62,
+      "y": 43
+    },
+    "frames": 8,
+    "rows": 1,
+    "frameMs": 38
+  }
+}

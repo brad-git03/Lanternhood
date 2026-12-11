@@ -1,0 +1,123 @@
+{
+  "id": "caravan-halberd-axe",
+  "name": "Caravan Halberd-Axe",
+  "class": "merchant",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 54
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "art": {
+    "main": "caravan-halberd-axe.png"
+  },
+  "overlays": {
+    "idle": {
+      "files": {
+        "main": "idle-main-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        280,
+        150,
+        225,
+        150
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "files": {
+        "main": "walk-main-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "files": {
+        "main": "attack-main-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once"
+    },
+    "appraise-weakness": {
+      "files": {
+        "main": "appraise-weakness-main-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once"
+    },
+    "death": {
+      "files": {
+        "main": "death-main-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        0
+      ],
+      "playback": "hold-last"
+    },
+    "coin-burst": {
+      "files": {
+        "main": "attack-main-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "once"
+    }
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 3,
+        "y": 18
+      }
+    }
+  },
+  "effects": {}
+}

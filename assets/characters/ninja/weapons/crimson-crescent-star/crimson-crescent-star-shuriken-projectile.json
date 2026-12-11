@@ -1,0 +1,75 @@
+{
+  "image": "crimson-crescent-star-shuriken-projectile.png",
+  "frameSize": {
+    "width": 16,
+    "height": 16
+  },
+  "columns": 8,
+  "playback": "loop",
+  "rows": [
+    {
+      "origin": {
+        "x": 8,
+        "y": 8
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 45,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "durationMs": 45,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "durationMs": 45,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 48,
+          "y": 0,
+          "durationMs": 45,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "durationMs": 45,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 80,
+          "y": 0,
+          "durationMs": 45,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "durationMs": 45,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 112,
+          "y": 0,
+          "durationMs": 45,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    }
+  ]
+}

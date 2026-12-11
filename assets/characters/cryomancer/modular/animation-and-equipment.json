@@ -1,0 +1,5591 @@
+{
+  "id": "cryomancer",
+  "name": "Cryomancer",
+  "role": "mage",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 53
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "bodySheetPattern": "cryomancer-body-{action}-4dir.png",
+  "weaponOverlaySheetPattern": "cryomancer-equipment-{action}-4dir.png",
+  "weapon": {
+    "file": "frostbound-staff.png",
+    "cuffPivot": {
+      "x": 4,
+      "y": 19
+    },
+    "headDirection": "up",
+    "includesGrippingHand": false
+  },
+  "effectsManifest": "skills/skill-effects.json",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        240,
+        210,
+        220,
+        235
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        80,
+        76,
+        76,
+        80,
+        76,
+        76
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        105,
+        62,
+        75,
+        85,
+        90
+      ],
+      "playback": "once",
+      "releaseIndex": 2
+    },
+    "cast": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        110,
+        65,
+        80,
+        85,
+        105
+      ],
+      "playback": "once",
+      "releaseIndex": 3
+    },
+    "death": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        90,
+        90,
+        100,
+        95,
+        110,
+        95,
+        0
+      ],
+      "playback": "hold-last"
+    },
+    "ice-shard": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        105,
+        62,
+        75,
+        85,
+        90
+      ],
+      "playback": "once",
+      "releaseIndex": 2
+    },
+    "frost-lance": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        110,
+        65,
+        80,
+        85,
+        105
+      ],
+      "playback": "once",
+      "releaseIndex": 3
+    },
+    "frozen-ground": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        110,
+        70,
+        95,
+        85,
+        100
+      ],
+      "playback": "once",
+      "releaseIndex": 3
+    },
+    "ice-prison": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        105,
+        95,
+        115,
+        68,
+        90,
+        95,
+        110
+      ],
+      "playback": "once",
+      "releaseIndex": 3
+    },
+    "glacial-burst": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        100,
+        110,
+        65,
+        80,
+        85,
+        105
+      ],
+      "playback": "once",
+      "releaseIndex": 3
+    },
+    "frozen-heart": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        105,
+        95,
+        115,
+        68,
+        90,
+        95,
+        110
+      ],
+      "playback": "once",
+      "releaseIndex": 3
+    },
+    "absolute-zero": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        267,
+        241,
+        292,
+        68,
+        90,
+        95,
+        110
+      ],
+      "playback": "once",
+      "releaseIndex": 3
+    },
+    "frost-slide": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "playback": "once",
+      "moveStartIndex": 2,
+      "moveEndIndex": 5,
+      "moveDistanceTiles": 2
+    }
+  },
+  "frames": {
+    "se": {
+      "idle": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 11,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 14,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 17,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "walk": [
+        {
+          "x": 40,
+          "y": 37,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 40,
+            "y": 37
+          },
+          "equipmentTip": {
+            "x": 43,
+            "y": 22
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 38,
+          "angleDegrees": 20,
+          "rightPalm": {
+            "x": 40,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 38,
+          "angleDegrees": 24,
+          "rightPalm": {
+            "x": 41,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 46,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 37,
+          "angleDegrees": 17,
+          "rightPalm": {
+            "x": 41,
+            "y": 37
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 22
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 38,
+          "angleDegrees": 21,
+          "rightPalm": {
+            "x": 40,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 38,
+          "angleDegrees": 23,
+          "rightPalm": {
+            "x": 41,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 46,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "attack": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -17,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 35,
+          "angleDegrees": 106,
+          "rightPalm": {
+            "x": 44,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 59,
+            "y": 38
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 59,
+            "y": 38
+          }
+        },
+        {
+          "x": 44,
+          "y": 35,
+          "angleDegrees": 119,
+          "rightPalm": {
+            "x": 44,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 58,
+            "y": 41
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 29,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "cast": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -12,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -7,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 23,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 35,
+          "angleDegrees": 99,
+          "rightPalm": {
+            "x": 44,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 59,
+            "y": 36
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 59,
+            "y": 36
+          }
+        },
+        {
+          "x": 43,
+          "y": 35,
+          "angleDegrees": 112,
+          "rightPalm": {
+            "x": 43,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 57,
+            "y": 40
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 9,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 27,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "death": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 16,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 29,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 39,
+          "y": 42,
+          "angleDegrees": 32,
+          "rightPalm": {
+            "x": 39,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 46,
+            "y": 29
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 39,
+          "y": 42,
+          "angleDegrees": 56,
+          "rightPalm": {
+            "x": 39,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 51,
+            "y": 33
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 50,
+          "angleDegrees": 72,
+          "rightPalm": {
+            "x": 39,
+            "y": 49
+          },
+          "equipmentTip": {
+            "x": 58,
+            "y": 44
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 50,
+          "angleDegrees": 85,
+          "rightPalm": {
+            "x": 39,
+            "y": 49
+          },
+          "equipmentTip": {
+            "x": 59,
+            "y": 48
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 50,
+          "angleDegrees": 82,
+          "rightPalm": {
+            "x": 39,
+            "y": 49
+          },
+          "equipmentTip": {
+            "x": 59,
+            "y": 47
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "ice-shard": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -17,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 35,
+          "angleDegrees": 106,
+          "rightPalm": {
+            "x": 44,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 59,
+            "y": 38
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 59,
+            "y": 38
+          }
+        },
+        {
+          "x": 44,
+          "y": 35,
+          "angleDegrees": 119,
+          "rightPalm": {
+            "x": 44,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 58,
+            "y": 41
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 29,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frost-lance": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -12,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -7,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 23,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 35,
+          "angleDegrees": 99,
+          "rightPalm": {
+            "x": 44,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 59,
+            "y": 36
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 59,
+            "y": 36
+          }
+        },
+        {
+          "x": 43,
+          "y": 35,
+          "angleDegrees": 112,
+          "rightPalm": {
+            "x": 43,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 57,
+            "y": 40
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 9,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 27,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frozen-ground": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "angleDegrees": -18,
+          "rightPalm": {
+            "x": 40,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 34,
+            "y": 15
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "angleDegrees": -6,
+          "rightPalm": {
+            "x": 40,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 37,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "angleDegrees": 5,
+          "rightPalm": {
+            "x": 40,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 40,
+            "y": 27
+          }
+        },
+        {
+          "x": 39,
+          "y": 42,
+          "angleDegrees": 7,
+          "rightPalm": {
+            "x": 39,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 0,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 25,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "ice-prison": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "angleDegrees": -21,
+          "rightPalm": {
+            "x": 40,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 34,
+            "y": 15
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 29,
+          "angleDegrees": -6,
+          "rightPalm": {
+            "x": 41,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 38,
+            "y": 14
+          }
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "angleDegrees": 5,
+          "rightPalm": {
+            "x": 40,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "glacial-burst": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -12,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -7,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 23,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 35,
+          "angleDegrees": 99,
+          "rightPalm": {
+            "x": 44,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 59,
+            "y": 36
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 59,
+            "y": 36
+          }
+        },
+        {
+          "x": 43,
+          "y": 35,
+          "angleDegrees": 112,
+          "rightPalm": {
+            "x": 43,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 57,
+            "y": 40
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 9,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 27,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frozen-heart": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "angleDegrees": -21,
+          "rightPalm": {
+            "x": 40,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 34,
+            "y": 15
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 29,
+          "angleDegrees": -6,
+          "rightPalm": {
+            "x": 41,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 38,
+            "y": 14
+          }
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "angleDegrees": 5,
+          "rightPalm": {
+            "x": 40,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "absolute-zero": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "angleDegrees": -21,
+          "rightPalm": {
+            "x": 40,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 34,
+            "y": 15
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 29,
+          "angleDegrees": -6,
+          "rightPalm": {
+            "x": 41,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 38,
+            "y": 14
+          }
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "angleDegrees": 5,
+          "rightPalm": {
+            "x": 40,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 26,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frost-slide": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 40,
+          "angleDegrees": 35,
+          "rightPalm": {
+            "x": 38,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 46,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 40,
+          "angleDegrees": 61,
+          "rightPalm": {
+            "x": 38,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 51,
+            "y": 32
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 40,
+          "angleDegrees": 75,
+          "rightPalm": {
+            "x": 37,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 51,
+            "y": 35
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 40,
+          "angleDegrees": 77,
+          "rightPalm": {
+            "x": 37,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 51,
+            "y": 36
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 40,
+          "angleDegrees": 65,
+          "rightPalm": {
+            "x": 37,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 50,
+            "y": 33
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 39,
+          "y": 42,
+          "angleDegrees": 22,
+          "rightPalm": {
+            "x": 39,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 28
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ]
+    },
+    "sw": {
+      "idle": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -11,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -14,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -17,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "walk": [
+        {
+          "x": 24,
+          "y": 37,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 24,
+            "y": 37
+          },
+          "equipmentTip": {
+            "x": 20,
+            "y": 23
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": -20,
+          "rightPalm": {
+            "x": 24,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 38,
+          "angleDegrees": -24,
+          "rightPalm": {
+            "x": 23,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 17,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 37,
+          "angleDegrees": -17,
+          "rightPalm": {
+            "x": 23,
+            "y": 37
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 23
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": -21,
+          "rightPalm": {
+            "x": 24,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 38,
+          "angleDegrees": -23,
+          "rightPalm": {
+            "x": 23,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 17,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "attack": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 17,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 20,
+          "y": 35,
+          "angleDegrees": -106,
+          "rightPalm": {
+            "x": 20,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 6,
+            "y": 39
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 6,
+            "y": 39
+          }
+        },
+        {
+          "x": 20,
+          "y": 35,
+          "angleDegrees": -119,
+          "rightPalm": {
+            "x": 20,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 42
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 33,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "cast": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 12,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 7,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 20,
+          "y": 35,
+          "angleDegrees": -99,
+          "rightPalm": {
+            "x": 20,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 5,
+            "y": 37
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 5,
+            "y": 37
+          }
+        },
+        {
+          "x": 21,
+          "y": 35,
+          "angleDegrees": -112,
+          "rightPalm": {
+            "x": 21,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 41
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -9,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 35,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "death": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -16,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 33,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 42,
+          "angleDegrees": -32,
+          "rightPalm": {
+            "x": 24,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 16,
+            "y": 29
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 42,
+          "angleDegrees": -56,
+          "rightPalm": {
+            "x": 24,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 12,
+            "y": 34
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 20,
+          "y": 50,
+          "angleDegrees": -72,
+          "rightPalm": {
+            "x": 25,
+            "y": 49
+          },
+          "equipmentTip": {
+            "x": 6,
+            "y": 45
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 20,
+          "y": 50,
+          "angleDegrees": -85,
+          "rightPalm": {
+            "x": 25,
+            "y": 49
+          },
+          "equipmentTip": {
+            "x": 5,
+            "y": 49
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 20,
+          "y": 50,
+          "angleDegrees": -82,
+          "rightPalm": {
+            "x": 25,
+            "y": 49
+          },
+          "equipmentTip": {
+            "x": 5,
+            "y": 48
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "ice-shard": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 17,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 20,
+          "y": 35,
+          "angleDegrees": -106,
+          "rightPalm": {
+            "x": 20,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 6,
+            "y": 39
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 6,
+            "y": 39
+          }
+        },
+        {
+          "x": 20,
+          "y": 35,
+          "angleDegrees": -119,
+          "rightPalm": {
+            "x": 20,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 42
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 33,
+            "y": 21
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frost-lance": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 12,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 7,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 20,
+          "y": 35,
+          "angleDegrees": -99,
+          "rightPalm": {
+            "x": 20,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 5,
+            "y": 37
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 5,
+            "y": 37
+          }
+        },
+        {
+          "x": 21,
+          "y": 35,
+          "angleDegrees": -112,
+          "rightPalm": {
+            "x": 21,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 41
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -9,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 35,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frozen-ground": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "angleDegrees": 18,
+          "rightPalm": {
+            "x": 23,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 15
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "angleDegrees": 6,
+          "rightPalm": {
+            "x": 23,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 25,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 42,
+          "angleDegrees": -5,
+          "rightPalm": {
+            "x": 23,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 22,
+            "y": 27
+          }
+        },
+        {
+          "x": 24,
+          "y": 42,
+          "angleDegrees": -7,
+          "rightPalm": {
+            "x": 24,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 0,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 37,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "ice-prison": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "angleDegrees": 21,
+          "rightPalm": {
+            "x": 23,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 15
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 22,
+          "y": 29,
+          "angleDegrees": 6,
+          "rightPalm": {
+            "x": 22,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 24,
+            "y": 14
+          }
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "angleDegrees": -5,
+          "rightPalm": {
+            "x": 23,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 34,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "glacial-burst": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 12,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 7,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 20,
+          "y": 35,
+          "angleDegrees": -99,
+          "rightPalm": {
+            "x": 20,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 5,
+            "y": 37
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 5,
+            "y": 37
+          }
+        },
+        {
+          "x": 21,
+          "y": 35,
+          "angleDegrees": -112,
+          "rightPalm": {
+            "x": 21,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 41
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -9,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 35,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frozen-heart": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "angleDegrees": 21,
+          "rightPalm": {
+            "x": 23,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 15
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 22,
+          "y": 29,
+          "angleDegrees": 6,
+          "rightPalm": {
+            "x": 22,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 24,
+            "y": 14
+          }
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "angleDegrees": -5,
+          "rightPalm": {
+            "x": 23,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 34,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "absolute-zero": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "angleDegrees": 21,
+          "rightPalm": {
+            "x": 23,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 15
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 22,
+          "y": 29,
+          "angleDegrees": 6,
+          "rightPalm": {
+            "x": 22,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 24,
+            "y": 14
+          }
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "angleDegrees": -5,
+          "rightPalm": {
+            "x": 23,
+            "y": 29
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 37,
+          "y": 35,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 37,
+            "y": 35
+          },
+          "equipmentTip": {
+            "x": 34,
+            "y": 20
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frost-slide": [
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 40,
+          "angleDegrees": -35,
+          "rightPalm": {
+            "x": 26,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 17,
+            "y": 28
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 40,
+          "angleDegrees": -61,
+          "rightPalm": {
+            "x": 26,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 13,
+            "y": 33
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 27,
+          "y": 40,
+          "angleDegrees": -75,
+          "rightPalm": {
+            "x": 27,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 13,
+            "y": 36
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 27,
+          "y": 40,
+          "angleDegrees": -77,
+          "rightPalm": {
+            "x": 27,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 12,
+            "y": 37
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 27,
+          "y": 40,
+          "angleDegrees": -65,
+          "rightPalm": {
+            "x": 27,
+            "y": 40
+          },
+          "equipmentTip": {
+            "x": 13,
+            "y": 34
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 42,
+          "angleDegrees": -22,
+          "rightPalm": {
+            "x": 24,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 18,
+            "y": 28
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 25,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 25,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ]
+    },
+    "nw": {
+      "idle": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -11,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 23,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -14,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -17,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "walk": [
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 24,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 20,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": -20,
+          "rightPalm": {
+            "x": 24,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 38,
+          "angleDegrees": -24,
+          "rightPalm": {
+            "x": 23,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 17,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 38,
+          "angleDegrees": -17,
+          "rightPalm": {
+            "x": 23,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "angleDegrees": -21,
+          "rightPalm": {
+            "x": 24,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 38,
+          "angleDegrees": -23,
+          "rightPalm": {
+            "x": 23,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 17,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "attack": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 17,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 25,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 19,
+          "y": 34,
+          "angleDegrees": -55,
+          "rightPalm": {
+            "x": 19,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 7,
+            "y": 25
+          }
+        },
+        {
+          "x": 19,
+          "y": 34,
+          "angleDegrees": -68,
+          "rightPalm": {
+            "x": 19,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 5,
+            "y": 28
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 17,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "cast": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 12,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 7,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 23,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 19,
+          "y": 34,
+          "angleDegrees": -48,
+          "rightPalm": {
+            "x": 19,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 8,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 8,
+            "y": 24
+          }
+        },
+        {
+          "x": 20,
+          "y": 34,
+          "angleDegrees": -61,
+          "rightPalm": {
+            "x": 20,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -9,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "death": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -16,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 17,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 42,
+          "angleDegrees": -32,
+          "rightPalm": {
+            "x": 24,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 16,
+            "y": 29
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 42,
+          "angleDegrees": -56,
+          "rightPalm": {
+            "x": 24,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 12,
+            "y": 34
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 50,
+          "angleDegrees": -72,
+          "rightPalm": {
+            "x": 26,
+            "y": 50
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 45
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 50,
+          "angleDegrees": -85,
+          "rightPalm": {
+            "x": 26,
+            "y": 50
+          },
+          "equipmentTip": {
+            "x": 6,
+            "y": 49
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 50,
+          "angleDegrees": -82,
+          "rightPalm": {
+            "x": 26,
+            "y": 50
+          },
+          "equipmentTip": {
+            "x": 6,
+            "y": 48
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "ice-shard": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 17,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 25,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 19,
+          "y": 34,
+          "angleDegrees": -55,
+          "rightPalm": {
+            "x": 19,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 7,
+            "y": 25
+          }
+        },
+        {
+          "x": 19,
+          "y": 34,
+          "angleDegrees": -68,
+          "rightPalm": {
+            "x": 19,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 5,
+            "y": 28
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 17,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frost-lance": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 12,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 7,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 23,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 19,
+          "y": 34,
+          "angleDegrees": -48,
+          "rightPalm": {
+            "x": 19,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 8,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 8,
+            "y": 24
+          }
+        },
+        {
+          "x": 20,
+          "y": 34,
+          "angleDegrees": -61,
+          "rightPalm": {
+            "x": 20,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -9,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frozen-ground": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 28,
+          "angleDegrees": 18,
+          "rightPalm": {
+            "x": 23,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 28,
+          "angleDegrees": 6,
+          "rightPalm": {
+            "x": 23,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 25,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 42,
+          "angleDegrees": -5,
+          "rightPalm": {
+            "x": 23,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 22,
+            "y": 27
+          }
+        },
+        {
+          "x": 24,
+          "y": 42,
+          "angleDegrees": -7,
+          "rightPalm": {
+            "x": 24,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 0,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 21,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "ice-prison": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 28,
+          "angleDegrees": 21,
+          "rightPalm": {
+            "x": 23,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 22,
+          "y": 28,
+          "angleDegrees": 6,
+          "rightPalm": {
+            "x": 22,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 24,
+            "y": 13
+          }
+        },
+        {
+          "x": 23,
+          "y": 28,
+          "angleDegrees": -5,
+          "rightPalm": {
+            "x": 23,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 18,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "glacial-burst": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 12,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 7,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 23,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 19,
+          "y": 34,
+          "angleDegrees": -48,
+          "rightPalm": {
+            "x": 19,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 8,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 8,
+            "y": 24
+          }
+        },
+        {
+          "x": 20,
+          "y": 34,
+          "angleDegrees": -61,
+          "rightPalm": {
+            "x": 20,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 7,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -9,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 19,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frozen-heart": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 28,
+          "angleDegrees": 21,
+          "rightPalm": {
+            "x": 23,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 22,
+          "y": 28,
+          "angleDegrees": 6,
+          "rightPalm": {
+            "x": 22,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 24,
+            "y": 13
+          }
+        },
+        {
+          "x": 23,
+          "y": 28,
+          "angleDegrees": -5,
+          "rightPalm": {
+            "x": 23,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 18,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "absolute-zero": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 28,
+          "angleDegrees": 21,
+          "rightPalm": {
+            "x": 23,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 28,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 22,
+          "y": 28,
+          "angleDegrees": 6,
+          "rightPalm": {
+            "x": 22,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 24,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 24,
+            "y": 13
+          }
+        },
+        {
+          "x": 23,
+          "y": 28,
+          "angleDegrees": -5,
+          "rightPalm": {
+            "x": 23,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 21,
+          "y": 32,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 21,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 18,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frost-slide": [
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 39,
+          "angleDegrees": -35,
+          "rightPalm": {
+            "x": 23,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 14,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 23,
+          "y": 39,
+          "angleDegrees": -61,
+          "rightPalm": {
+            "x": 23,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 10,
+            "y": 32
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 39,
+          "angleDegrees": -75,
+          "rightPalm": {
+            "x": 24,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 10,
+            "y": 35
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 39,
+          "angleDegrees": -77,
+          "rightPalm": {
+            "x": 24,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 9,
+            "y": 36
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 39,
+          "angleDegrees": -65,
+          "rightPalm": {
+            "x": 24,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 10,
+            "y": 33
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 24,
+          "y": 42,
+          "angleDegrees": -22,
+          "rightPalm": {
+            "x": 24,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 18,
+            "y": 28
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 26,
+          "y": 39,
+          "angleDegrees": -15,
+          "rightPalm": {
+            "x": 26,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 22,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ]
+    },
+    "ne": {
+      "idle": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 11,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 40,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 14,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 17,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "walk": [
+        {
+          "x": 40,
+          "y": 38,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 40,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 43,
+            "y": 23
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 38,
+          "angleDegrees": 20,
+          "rightPalm": {
+            "x": 40,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 38,
+          "angleDegrees": 24,
+          "rightPalm": {
+            "x": 41,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 46,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 38,
+          "angleDegrees": 17,
+          "rightPalm": {
+            "x": 40,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 43,
+            "y": 23
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 38,
+          "angleDegrees": 21,
+          "rightPalm": {
+            "x": 40,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 38,
+          "angleDegrees": 23,
+          "rightPalm": {
+            "x": 41,
+            "y": 38
+          },
+          "equipmentTip": {
+            "x": 46,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "attack": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -17,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 37,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "angleDegrees": 55,
+          "rightPalm": {
+            "x": 44,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 56,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 56,
+            "y": 25
+          }
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "angleDegrees": 68,
+          "rightPalm": {
+            "x": 44,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 58,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 45,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "cast": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -12,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -7,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "angleDegrees": 48,
+          "rightPalm": {
+            "x": 44,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 54,
+            "y": 23
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 54,
+            "y": 23
+          }
+        },
+        {
+          "x": 43,
+          "y": 34,
+          "angleDegrees": 61,
+          "rightPalm": {
+            "x": 43,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 56,
+            "y": 26
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 9,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 43,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "death": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 16,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 45,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "angleDegrees": 32,
+          "rightPalm": {
+            "x": 40,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 47,
+            "y": 29
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "angleDegrees": 56,
+          "rightPalm": {
+            "x": 40,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 52,
+            "y": 33
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 43,
+          "y": 50,
+          "angleDegrees": 72,
+          "rightPalm": {
+            "x": 38,
+            "y": 50
+          },
+          "equipmentTip": {
+            "x": 57,
+            "y": 44
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 43,
+          "y": 50,
+          "angleDegrees": 85,
+          "rightPalm": {
+            "x": 38,
+            "y": 50
+          },
+          "equipmentTip": {
+            "x": 58,
+            "y": 48
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 43,
+          "y": 50,
+          "angleDegrees": 82,
+          "rightPalm": {
+            "x": 38,
+            "y": 50
+          },
+          "equipmentTip": {
+            "x": 58,
+            "y": 47
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "ice-shard": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -17,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 37,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "angleDegrees": 55,
+          "rightPalm": {
+            "x": 44,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 56,
+            "y": 25
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 56,
+            "y": 25
+          }
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "angleDegrees": 68,
+          "rightPalm": {
+            "x": 44,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 58,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 45,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frost-lance": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -12,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -7,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "angleDegrees": 48,
+          "rightPalm": {
+            "x": 44,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 54,
+            "y": 23
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 54,
+            "y": 23
+          }
+        },
+        {
+          "x": 43,
+          "y": 34,
+          "angleDegrees": 61,
+          "rightPalm": {
+            "x": 43,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 56,
+            "y": 26
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 9,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 43,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frozen-ground": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 28,
+          "angleDegrees": -18,
+          "rightPalm": {
+            "x": 41,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 35,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 28,
+          "angleDegrees": -6,
+          "rightPalm": {
+            "x": 41,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 42,
+          "angleDegrees": 5,
+          "rightPalm": {
+            "x": 41,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 41,
+            "y": 27
+          }
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "angleDegrees": 7,
+          "rightPalm": {
+            "x": 40,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 27
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 0,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "ice-prison": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 28,
+          "angleDegrees": -21,
+          "rightPalm": {
+            "x": 41,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 35,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 28,
+          "angleDegrees": -6,
+          "rightPalm": {
+            "x": 42,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 39,
+            "y": 13
+          }
+        },
+        {
+          "x": 41,
+          "y": 28,
+          "angleDegrees": 5,
+          "rightPalm": {
+            "x": 41,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "glacial-burst": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -12,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 18
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -7,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "angleDegrees": 48,
+          "rightPalm": {
+            "x": 44,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 54,
+            "y": 23
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 54,
+            "y": 23
+          }
+        },
+        {
+          "x": 43,
+          "y": 34,
+          "angleDegrees": 61,
+          "rightPalm": {
+            "x": 43,
+            "y": 34
+          },
+          "equipmentTip": {
+            "x": 56,
+            "y": 26
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 9,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 43,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frozen-heart": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 28,
+          "angleDegrees": -21,
+          "rightPalm": {
+            "x": 41,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 35,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 28,
+          "angleDegrees": -6,
+          "rightPalm": {
+            "x": 42,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 39,
+            "y": 13
+          }
+        },
+        {
+          "x": 41,
+          "y": 28,
+          "angleDegrees": 5,
+          "rightPalm": {
+            "x": 41,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "absolute-zero": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": -10,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 38,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 41,
+          "y": 28,
+          "angleDegrees": -21,
+          "rightPalm": {
+            "x": 41,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 35,
+            "y": 14
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 28,
+          "angleDegrees": -6,
+          "rightPalm": {
+            "x": 42,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 39,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": {
+            "x": 39,
+            "y": 13
+          }
+        },
+        {
+          "x": 41,
+          "y": 28,
+          "angleDegrees": 5,
+          "rightPalm": {
+            "x": 41,
+            "y": 28
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 13
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 42,
+          "y": 32,
+          "angleDegrees": 10,
+          "rightPalm": {
+            "x": 42,
+            "y": 32
+          },
+          "equipmentTip": {
+            "x": 44,
+            "y": 17
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ],
+      "frost-slide": [
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 39,
+          "angleDegrees": 35,
+          "rightPalm": {
+            "x": 40,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 48,
+            "y": 26
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 39,
+          "angleDegrees": 61,
+          "rightPalm": {
+            "x": 40,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 53,
+            "y": 31
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 39,
+          "y": 39,
+          "angleDegrees": 75,
+          "rightPalm": {
+            "x": 39,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 53,
+            "y": 34
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 39,
+          "y": 39,
+          "angleDegrees": 77,
+          "rightPalm": {
+            "x": 39,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 53,
+            "y": 35
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 39,
+          "y": 39,
+          "angleDegrees": 65,
+          "rightPalm": {
+            "x": 39,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 52,
+            "y": 32
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "angleDegrees": 22,
+          "rightPalm": {
+            "x": 40,
+            "y": 42
+          },
+          "equipmentTip": {
+            "x": 45,
+            "y": 28
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "angleDegrees": 15,
+          "rightPalm": {
+            "x": 38,
+            "y": 39
+          },
+          "equipmentTip": {
+            "x": 41,
+            "y": 24
+          },
+          "socketMode": "held",
+          "spellOrigin": null
+        }
+      ]
+    }
+  }
+}

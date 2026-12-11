@@ -1,0 +1,153 @@
+{
+  "id": "gloomspore-puffball",
+  "name": "Gloomspore Puffball",
+  "combatRole": "ranged-caster",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 32,
+    "y": 60
+  },
+  "sheetPattern": "gloomspore-puffball-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        180,
+        180,
+        180,
+        180
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        95,
+        110,
+        115,
+        65,
+        110,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "impactFx": "spore-impact",
+      "releaseIndex": 3,
+      "projectile": "spore-bolt",
+      "contact": "on-projectile-hit",
+      "projectileArcHeightPx": 7,
+      "releaseOrigins": {
+        "se": {
+          "x": 41,
+          "y": 31
+        },
+        "sw": {
+          "x": 22,
+          "y": 31
+        },
+        "nw": {
+          "x": 14,
+          "y": 32
+        },
+        "ne": {
+          "x": 49,
+          "y": 32
+        }
+      }
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        90,
+        100,
+        110,
+        120,
+        0
+      ],
+      "playback": "hold-last",
+      "effect": {
+        "name": "collapse-spores",
+        "cueIndex": 1,
+        "anchor": "ground"
+      }
+    }
+  },
+  "effects": {
+    "collapse-spores": {
+      "file": "gloomspore-puffball-collapse-spores.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 42,
+        "height": 28
+      },
+      "frameMs": 56,
+      "origin": {
+        "x": 21,
+        "y": 22
+      },
+      "playback": "once"
+    },
+    "spore-bolt": {
+      "file": "gloomspore-puffball-spore-bolt.png",
+      "frames": 4,
+      "frameSize": {
+        "width": 22,
+        "height": 14
+      },
+      "frameMs": 44,
+      "origin": {
+        "x": 17,
+        "y": 7
+      },
+      "playback": "loop"
+    },
+    "spore-impact": {
+      "file": "gloomspore-puffball-spore-impact.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 42,
+        "height": 28
+      },
+      "frameMs": 44,
+      "origin": {
+        "x": 21,
+        "y": 17
+      },
+      "playback": "once"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "glowing-spore-sac",
+      "name": "Glowing Spore Sac",
+      "rarity": "common"
+    },
+    {
+      "itemId": "fen-mycelium-dust",
+      "name": "Fen Mycelium Dust",
+      "rarity": "uncommon"
+    }
+  ]
+}

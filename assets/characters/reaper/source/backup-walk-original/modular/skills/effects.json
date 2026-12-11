@@ -1,0 +1,258 @@
+{
+  "scythe-sweep": {
+    "source": "PIXELFX / melee/sword-slash",
+    "file": "skills/scythe-sweep.png",
+    "frameSize": {
+      "width": 136,
+      "height": 104
+    },
+    "frames": 13,
+    "columns": 8,
+    "durationMs": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "playback": "once",
+    "groundAnchor": {
+      "x": 44,
+      "y": 92
+    },
+    "startFrame": 3,
+    "scale": 0.58
+  },
+  "blood-harvest": {
+    "source": "PIXELFX / melee/scythe-reap",
+    "file": "skills/blood-harvest.png",
+    "frameSize": {
+      "width": 184,
+      "height": 116
+    },
+    "frames": 43,
+    "columns": 8,
+    "durationMs": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "playback": "once",
+    "groundAnchor": {
+      "x": 84,
+      "y": 98
+    },
+    "startFrame": 2,
+    "scale": 0.7
+  },
+  "executioners-mark": {
+    "source": "PIXELFX / shadow/curse",
+    "file": "skills/executioners-mark.png",
+    "frameSize": {
+      "width": 112,
+      "height": 124
+    },
+    "frames": 29,
+    "columns": 8,
+    "durationMs": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "playback": "once",
+    "groundAnchor": {
+      "x": 56,
+      "y": 108
+    },
+    "startFrame": 0,
+    "scale": 0.68
+  },
+  "execution-hook": {
+    "source": "PIXELFX / melee/heavy-cleave",
+    "file": "skills/execution-hook.png",
+    "frameSize": {
+      "width": 208,
+      "height": 116
+    },
+    "frames": 27,
+    "columns": 8,
+    "durationMs": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "playback": "once",
+    "groundAnchor": {
+      "x": 68,
+      "y": 96
+    },
+    "startFrame": 3,
+    "scale": 0.57
+  },
+  "cast-charge": {
+    "source": "PIXELFX / arcane/spell-charge",
+    "file": "skills/cast-charge.png",
+    "frameSize": {
+      "width": 120,
+      "height": 86
+    },
+    "frames": 16,
+    "columns": 8,
+    "durationMs": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "playback": "once",
+    "groundAnchor": {
+      "x": 44,
+      "y": 80
+    },
+    "startFrame": 0,
+    "scale": 0.57
+  },
+  "grim-momentum": {
+    "source": "PIXELFX / status/cursed",
+    "file": "skills/grim-momentum.png",
+    "frameSize": {
+      "width": 64,
+      "height": 84
+    },
+    "frames": 14,
+    "columns": 8,
+    "durationMs": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "playback": "once",
+    "groundAnchor": {
+      "x": 32,
+      "y": 76
+    },
+    "startFrame": 0,
+    "scale": 0.47
+  }
+}

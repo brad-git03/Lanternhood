@@ -1,0 +1,47 @@
+{
+  "image": "crimson-crescent-star-shuriken-impact.png",
+  "frameSize": {
+    "width": 20,
+    "height": 18
+  },
+  "columns": 4,
+  "playback": "once",
+  "rows": [
+    {
+      "origin": {
+        "x": 10,
+        "y": 9
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 55,
+          "w": 20,
+          "h": 18
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "durationMs": 55,
+          "w": 20,
+          "h": 18
+        },
+        {
+          "x": 40,
+          "y": 0,
+          "durationMs": 55,
+          "w": 20,
+          "h": 18
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "durationMs": 55,
+          "w": 20,
+          "h": 18
+        }
+      ]
+    }
+  ]
+}

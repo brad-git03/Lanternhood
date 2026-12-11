@@ -1,0 +1,454 @@
+{
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "bodySheetPattern": "lantern-warden-body-{action}-4dir.png",
+  "coordinates": "Frame-local pixels from the top left. Angles are degrees clockwise from screen-right.",
+  "weaponTemplate": {
+    "file": "copper-short-sword.png",
+    "width": 24,
+    "height": 16,
+    "pivot": {
+      "x": 5,
+      "y": 8
+    },
+    "tipDirection": "right"
+  },
+  "frames": {
+    "se": {
+      "idle": [
+        {
+          "x": 18,
+          "y": 34,
+          "angleDegrees": 132,
+          "flipX": false
+        },
+        {
+          "x": 18,
+          "y": 34,
+          "angleDegrees": 126,
+          "flipX": false
+        },
+        {
+          "x": 19,
+          "y": 34,
+          "angleDegrees": 123,
+          "flipX": false
+        },
+        {
+          "x": 18,
+          "y": 34,
+          "angleDegrees": 130,
+          "flipX": false
+        }
+      ],
+      "walk": [
+        {
+          "x": 22,
+          "y": 35,
+          "angleDegrees": 54.5
+        },
+        {
+          "x": 20,
+          "y": 36,
+          "angleDegrees": 45.0
+        },
+        {
+          "x": 25,
+          "y": 36,
+          "angleDegrees": 49.4
+        },
+        {
+          "x": 23,
+          "y": 37,
+          "angleDegrees": 45.0
+        }
+      ],
+      "attack": [
+        {
+          "x": 17,
+          "y": 36,
+          "angleDegrees": 130.6
+        },
+        {
+          "x": 15,
+          "y": 24,
+          "angleDegrees": -123.7
+        },
+        {
+          "x": 31,
+          "y": 36,
+          "angleDegrees": 37.9
+        },
+        {
+          "x": 34,
+          "y": 39,
+          "angleDegrees": 24.0
+        },
+        {
+          "x": 17,
+          "y": 36,
+          "angleDegrees": 130.6
+        }
+      ],
+      "death": [
+        {
+          "x": 17,
+          "y": 36,
+          "angleDegrees": 130.6
+        },
+        {
+          "x": 18,
+          "y": 38,
+          "angleDegrees": 135.0
+        },
+        {
+          "x": 20,
+          "y": 39,
+          "angleDegrees": 45.0
+        },
+        {
+          "x": 21,
+          "y": 41,
+          "angleDegrees": 23.2
+        },
+        {
+          "x": 22,
+          "y": 41,
+          "angleDegrees": 5.2
+        }
+      ]
+    },
+    "sw": {
+      "idle": [
+        {
+          "x": 29,
+          "y": 34,
+          "angleDegrees": -132,
+          "flipX": true
+        },
+        {
+          "x": 29,
+          "y": 34,
+          "angleDegrees": -126,
+          "flipX": true
+        },
+        {
+          "x": 28,
+          "y": 34,
+          "angleDegrees": -123,
+          "flipX": true
+        },
+        {
+          "x": 29,
+          "y": 34,
+          "angleDegrees": -130,
+          "flipX": true
+        }
+      ],
+      "walk": [
+        {
+          "x": 25,
+          "y": 35,
+          "angleDegrees": 125.5
+        },
+        {
+          "x": 27,
+          "y": 36,
+          "angleDegrees": 135.0
+        },
+        {
+          "x": 22,
+          "y": 36,
+          "angleDegrees": 130.6
+        },
+        {
+          "x": 24,
+          "y": 37,
+          "angleDegrees": 135.0
+        }
+      ],
+      "attack": [
+        {
+          "x": 30,
+          "y": 36,
+          "angleDegrees": 49.4
+        },
+        {
+          "x": 32,
+          "y": 24,
+          "angleDegrees": -56.3
+        },
+        {
+          "x": 16,
+          "y": 36,
+          "angleDegrees": 142.1
+        },
+        {
+          "x": 13,
+          "y": 39,
+          "angleDegrees": 156.0
+        },
+        {
+          "x": 30,
+          "y": 36,
+          "angleDegrees": 49.4
+        }
+      ],
+      "death": [
+        {
+          "x": 30,
+          "y": 36,
+          "angleDegrees": 49.4
+        },
+        {
+          "x": 29,
+          "y": 38,
+          "angleDegrees": 45.0
+        },
+        {
+          "x": 27,
+          "y": 39,
+          "angleDegrees": 135.0
+        },
+        {
+          "x": 26,
+          "y": 41,
+          "angleDegrees": 156.8
+        },
+        {
+          "x": 25,
+          "y": 41,
+          "angleDegrees": 174.8
+        }
+      ]
+    },
+    "nw": {
+      "idle": [
+        {
+          "x": 15,
+          "y": 36,
+          "angleDegrees": -46,
+          "flipX": true
+        },
+        {
+          "x": 14,
+          "y": 36,
+          "angleDegrees": -42,
+          "flipX": true
+        },
+        {
+          "x": 14,
+          "y": 34,
+          "angleDegrees": -37,
+          "flipX": true
+        },
+        {
+          "x": 14,
+          "y": 35,
+          "angleDegrees": -43,
+          "flipX": true
+        }
+      ],
+      "walk": [
+        {
+          "x": 18,
+          "y": 35,
+          "angleDegrees": 135.0
+        },
+        {
+          "x": 18,
+          "y": 36,
+          "angleDegrees": 111.8
+        },
+        {
+          "x": 16,
+          "y": 34,
+          "angleDegrees": 140.2
+        },
+        {
+          "x": 17,
+          "y": 34,
+          "angleDegrees": 108.4
+        }
+      ],
+      "attack": [
+        {
+          "x": 16,
+          "y": 35,
+          "angleDegrees": 135.0
+        },
+        {
+          "x": 14,
+          "y": 21,
+          "angleDegrees": -119.1
+        },
+        {
+          "x": 13,
+          "y": 23,
+          "angleDegrees": -150.9
+        },
+        {
+          "x": 12,
+          "y": 36,
+          "angleDegrees": 150.3
+        },
+        {
+          "x": 16,
+          "y": 35,
+          "angleDegrees": 135.0
+        }
+      ],
+      "death": [
+        {
+          "x": 16,
+          "y": 35,
+          "angleDegrees": 135.0
+        },
+        {
+          "x": 15,
+          "y": 37,
+          "angleDegrees": 135.0
+        },
+        {
+          "x": 16,
+          "y": 40,
+          "angleDegrees": 161.6
+        },
+        {
+          "x": 14,
+          "y": 42,
+          "angleDegrees": 172.9
+        },
+        {
+          "x": 15,
+          "y": 42,
+          "angleDegrees": 174.3
+        }
+      ]
+    },
+    "ne": {
+      "idle": [
+        {
+          "x": 32,
+          "y": 36,
+          "angleDegrees": 46,
+          "flipX": false
+        },
+        {
+          "x": 33,
+          "y": 36,
+          "angleDegrees": 42,
+          "flipX": false
+        },
+        {
+          "x": 33,
+          "y": 34,
+          "angleDegrees": 37,
+          "flipX": false
+        },
+        {
+          "x": 33,
+          "y": 35,
+          "angleDegrees": 43,
+          "flipX": false
+        }
+      ],
+      "walk": [
+        {
+          "x": 29,
+          "y": 35,
+          "angleDegrees": 45.0
+        },
+        {
+          "x": 29,
+          "y": 36,
+          "angleDegrees": 68.2
+        },
+        {
+          "x": 31,
+          "y": 34,
+          "angleDegrees": 39.8
+        },
+        {
+          "x": 30,
+          "y": 34,
+          "angleDegrees": 71.6
+        }
+      ],
+      "attack": [
+        {
+          "x": 31,
+          "y": 35,
+          "angleDegrees": 45.0
+        },
+        {
+          "x": 33,
+          "y": 21,
+          "angleDegrees": -60.9
+        },
+        {
+          "x": 34,
+          "y": 23,
+          "angleDegrees": -29.1
+        },
+        {
+          "x": 35,
+          "y": 36,
+          "angleDegrees": 29.7
+        },
+        {
+          "x": 31,
+          "y": 35,
+          "angleDegrees": 45.0
+        }
+      ],
+      "death": [
+        {
+          "x": 31,
+          "y": 35,
+          "angleDegrees": 45.0
+        },
+        {
+          "x": 32,
+          "y": 37,
+          "angleDegrees": 45.0
+        },
+        {
+          "x": 31,
+          "y": 40,
+          "angleDegrees": 18.4
+        },
+        {
+          "x": 33,
+          "y": 42,
+          "angleDegrees": 7.1
+        },
+        {
+          "x": 32,
+          "y": 42,
+          "angleDegrees": 5.7
+        }
+      ]
+    }
+  },
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        260,
+        140,
+        200,
+        140
+      ],
+      "playback": "loop"
+    }
+  }
+}

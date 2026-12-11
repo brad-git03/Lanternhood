@@ -1,0 +1,175 @@
+{
+  "id": "fencer-thousandfold-thrust",
+  "name": "Thousandfold Thrust",
+  "source": "PIXELFX",
+  "frameOrder": "row-major",
+  "referenceTile": {
+    "width": 64,
+    "height": 32
+  },
+  "footprint": {
+    "widthTiles": 2.5,
+    "lengthTiles": 2.5,
+    "centerForwardTiles": 1.4,
+    "origin": "caster-ground"
+  },
+  "hitOffsetsMs": [
+    350,
+    450,
+    550,
+    650,
+    750,
+    850,
+    950,
+    1050,
+    1450
+  ],
+  "effects": {
+    "cross-rain-field": {
+      "file": "cross-rain-field.png",
+      "frameSize": {
+        "width": 176,
+        "height": 128
+      },
+      "columns": 20,
+      "rows": 4,
+      "frames": 20,
+      "frameCount": 20,
+      "origin": {
+        "x": 88,
+        "y": 75
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "playback": "once",
+      "attachTo": "field-center",
+      "layer": "below"
+    },
+    "sword-barrage": {
+      "file": "sword-barrage.png",
+      "frameSize": {
+        "width": 168,
+        "height": 128
+      },
+      "columns": 24,
+      "rows": 4,
+      "frames": 24,
+      "frameCount": 24,
+      "origin": {
+        "x": 84,
+        "y": 81
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        33,
+        33,
+        34,
+        33,
+        33,
+        34,
+        33,
+        33,
+        34,
+        33,
+        33,
+        34,
+        33,
+        33,
+        34,
+        33,
+        33,
+        34,
+        33,
+        33,
+        34,
+        33,
+        33,
+        34
+      ],
+      "playback": "once",
+      "attachTo": "field-center",
+      "layer": "above"
+    },
+    "final-thrust": {
+      "file": "final-thrust.png",
+      "frameSize": {
+        "width": 192,
+        "height": 128
+      },
+      "columns": 9,
+      "rows": 4,
+      "frames": 9,
+      "frameCount": 9,
+      "origin": {
+        "x": 96,
+        "y": 81
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        35,
+        35,
+        45,
+        55,
+        70,
+        80,
+        95,
+        115,
+        150
+      ],
+      "playback": "once",
+      "attachTo": "field-center",
+      "layer": "above",
+      "hitFrame": 2
+    }
+  },
+  "timeline": [
+    {
+      "effect": "cross-rain-field",
+      "atMs": 250
+    },
+    {
+      "effect": "sword-barrage",
+      "atMs": 350
+    },
+    {
+      "effect": "final-thrust",
+      "atMs": 1380
+    }
+  ]
+}

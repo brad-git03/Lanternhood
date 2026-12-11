@@ -1,0 +1,30 @@
+{
+  "id": "heart-of-yggdrasil",
+  "class": "druid",
+  "name": "Heart of Yggdrasil",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "overlays": {
+    "attack": "attack-4dir.png",
+    "barkskin": "barkskin-4dir.png",
+    "bloom": "bloom-4dir.png",
+    "cast": "cast-4dir.png",
+    "death": "death-4dir.png",
+    "entangling-roots": "entangling-roots-4dir.png",
+    "garden-of-eden": "garden-of-eden-4dir.png",
+    "idle": "idle-4dir.png",
+    "nature-bolt": "nature-bolt-4dir.png",
+    "natures-blessing": "natures-blessing-4dir.png",
+    "petal-drift": "petal-drift-4dir.png",
+    "rejuvenation": "rejuvenation-4dir.png",
+    "walk": "walk-4dir.png"
+  },
+  "effects": {
+    "bloom": {
+      "file": "eternal-blossom.png",
+      "metadata": "eternal-blossom.json"
+    }
+  }
+}

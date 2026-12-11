@@ -1,0 +1,73 @@
+{
+  "image": "volley.png",
+  "frameSize": {
+    "width": 192,
+    "height": 128
+  },
+  "columns": 6,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 96,
+        "y": 80
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 128,
+          "durationMs": 70
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 128,
+          "durationMs": 65
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 128,
+          "durationMs": 70
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 128,
+          "durationMs": 90
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 128,
+          "durationMs": 110
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 128,
+          "durationMs": 135
+        }
+      ]
+    }
+  ],
+  "footprint": {
+    "shape": "isometric-ellipse",
+    "widthTiles": 1.5,
+    "widthPx": 96,
+    "heightPx": 48
+  },
+  "arrows": 7
+}

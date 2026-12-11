@@ -1,0 +1,42 @@
+{
+  "id": "loot-beacons",
+  "frameSize": {
+    "width": 64,
+    "height": 112
+  },
+  "frameCount": 16,
+  "frameMs": 60,
+  "playback": "loop",
+  "layout": "horizontal",
+  "groundAnchor": {
+    "x": 32,
+    "y": 97
+  },
+  "itemAnchor": {
+    "x": 32,
+    "y": 93
+  },
+  "groundRing": {
+    "width": 46,
+    "height": 23,
+    "projection": "2:1"
+  },
+  "rarities": {
+    "common": {
+      "file": "loot-beacon-common.png",
+      "color": "Sky blue"
+    },
+    "uncommon": {
+      "file": "loot-beacon-uncommon.png",
+      "color": "Dark purple"
+    },
+    "rare": {
+      "file": "loot-beacon-rare.png",
+      "color": "Gold"
+    },
+    "mythic": {
+      "file": "loot-beacon-mythic.png",
+      "color": "Red"
+    }
+  }
+}

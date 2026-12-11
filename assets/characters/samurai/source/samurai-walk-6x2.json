@@ -1,0 +1,307 @@
+{
+  "nativeFrameSize": {
+    "width": 64,
+    "height": 56
+  },
+  "sourceScale": 5,
+  "columns": 6,
+  "rowOrder": [
+    "se",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 32,
+    "y": 46
+  },
+  "playback": "loop",
+  "durationMs": [
+    80,
+    65,
+    72,
+    80,
+    65,
+    72
+  ],
+  "frames": {
+    "se": [
+      {
+        "phase": "right-contact",
+        "supportFoot": "right",
+        "rightSole": {
+          "x": 37,
+          "y": 46
+        },
+        "leftSole": {
+          "x": 27,
+          "y": 41
+        },
+        "torsoBobPx": 0,
+        "grips": {
+          "main": {
+            "x": 39,
+            "y": 36
+          },
+          "off": {
+            "x": 24,
+            "y": 37
+          }
+        }
+      },
+      {
+        "phase": "right-down",
+        "supportFoot": "right",
+        "rightSole": {
+          "x": 37,
+          "y": 46
+        },
+        "leftSole": {
+          "x": 28,
+          "y": 40
+        },
+        "torsoBobPx": 1,
+        "grips": {
+          "main": {
+            "x": 40,
+            "y": 37
+          },
+          "off": {
+            "x": 23,
+            "y": 38
+          }
+        }
+      },
+      {
+        "phase": "right-passing",
+        "supportFoot": "right",
+        "rightSole": {
+          "x": 37,
+          "y": 46
+        },
+        "leftSole": {
+          "x": 33,
+          "y": 39
+        },
+        "torsoBobPx": -1,
+        "grips": {
+          "main": {
+            "x": 40,
+            "y": 35
+          },
+          "off": {
+            "x": 23,
+            "y": 36
+          }
+        }
+      },
+      {
+        "phase": "left-contact",
+        "supportFoot": "left",
+        "rightSole": {
+          "x": 28,
+          "y": 39
+        },
+        "leftSole": {
+          "x": 38,
+          "y": 44
+        },
+        "torsoBobPx": 0,
+        "grips": {
+          "main": {
+            "x": 39,
+            "y": 36
+          },
+          "off": {
+            "x": 24,
+            "y": 37
+          }
+        }
+      },
+      {
+        "phase": "left-down",
+        "supportFoot": "left",
+        "rightSole": {
+          "x": 29,
+          "y": 38
+        },
+        "leftSole": {
+          "x": 38,
+          "y": 44
+        },
+        "torsoBobPx": 1,
+        "grips": {
+          "main": {
+            "x": 38,
+            "y": 37
+          },
+          "off": {
+            "x": 25,
+            "y": 38
+          }
+        }
+      },
+      {
+        "phase": "left-passing",
+        "supportFoot": "left",
+        "rightSole": {
+          "x": 33,
+          "y": 40
+        },
+        "leftSole": {
+          "x": 38,
+          "y": 44
+        },
+        "torsoBobPx": -1,
+        "grips": {
+          "main": {
+            "x": 38,
+            "y": 35
+          },
+          "off": {
+            "x": 25,
+            "y": 36
+          }
+        }
+      }
+    ],
+    "ne": [
+      {
+        "phase": "right-contact",
+        "supportFoot": "right",
+        "rightSole": {
+          "x": 37,
+          "y": 41
+        },
+        "leftSole": {
+          "x": 27,
+          "y": 46
+        },
+        "torsoBobPx": 0,
+        "grips": {
+          "main": {
+            "x": 39,
+            "y": 36
+          },
+          "off": {
+            "x": 24,
+            "y": 37
+          }
+        }
+      },
+      {
+        "phase": "right-down",
+        "supportFoot": "right",
+        "rightSole": {
+          "x": 37,
+          "y": 41
+        },
+        "leftSole": {
+          "x": 28,
+          "y": 45
+        },
+        "torsoBobPx": 1,
+        "grips": {
+          "main": {
+            "x": 40,
+            "y": 37
+          },
+          "off": {
+            "x": 23,
+            "y": 38
+          }
+        }
+      },
+      {
+        "phase": "right-passing",
+        "supportFoot": "right",
+        "rightSole": {
+          "x": 37,
+          "y": 41
+        },
+        "leftSole": {
+          "x": 33,
+          "y": 44
+        },
+        "torsoBobPx": -1,
+        "grips": {
+          "main": {
+            "x": 40,
+            "y": 35
+          },
+          "off": {
+            "x": 23,
+            "y": 36
+          }
+        }
+      },
+      {
+        "phase": "left-contact",
+        "supportFoot": "left",
+        "rightSole": {
+          "x": 28,
+          "y": 45
+        },
+        "leftSole": {
+          "x": 38,
+          "y": 40
+        },
+        "torsoBobPx": 0,
+        "grips": {
+          "main": {
+            "x": 39,
+            "y": 36
+          },
+          "off": {
+            "x": 24,
+            "y": 37
+          }
+        }
+      },
+      {
+        "phase": "left-down",
+        "supportFoot": "left",
+        "rightSole": {
+          "x": 29,
+          "y": 44
+        },
+        "leftSole": {
+          "x": 38,
+          "y": 40
+        },
+        "torsoBobPx": 1,
+        "grips": {
+          "main": {
+            "x": 38,
+            "y": 37
+          },
+          "off": {
+            "x": 25,
+            "y": 38
+          }
+        }
+      },
+      {
+        "phase": "left-passing",
+        "supportFoot": "left",
+        "rightSole": {
+          "x": 33,
+          "y": 42
+        },
+        "leftSole": {
+          "x": 38,
+          "y": 40
+        },
+        "torsoBobPx": -1,
+        "grips": {
+          "main": {
+            "x": 38,
+            "y": 35
+          },
+          "off": {
+            "x": 25,
+            "y": 36
+          }
+        }
+      }
+    ]
+  }
+}

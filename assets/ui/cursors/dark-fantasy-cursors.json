@@ -1,0 +1,73 @@
+{
+  "image": "dark-fantasy-cursors.png",
+  "columns": 6,
+  "rows": 1,
+  "cells": [
+    {
+      "state": "default",
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "hotspot": {
+        "x": 4,
+        "y": 4
+      }
+    },
+    {
+      "state": "hover",
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "hotspot": {
+        "x": 4,
+        "y": 4
+      }
+    },
+    {
+      "state": "pressed",
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "hotspot": {
+        "x": 4,
+        "y": 4
+      }
+    },
+    {
+      "state": "attack",
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "hotspot": {
+        "x": 4,
+        "y": 4
+      }
+    },
+    {
+      "state": "pan",
+      "x": 128,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "hotspot": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "state": "disabled",
+      "x": 160,
+      "y": 0,
+      "width": 32,
+      "height": 32,
+      "hotspot": {
+        "x": 4,
+        "y": 4
+      }
+    }
+  ]
+}

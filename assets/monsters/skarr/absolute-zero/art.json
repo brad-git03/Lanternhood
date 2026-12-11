@@ -1,0 +1,74 @@
+{
+  "tile-telegraph": {
+    "frameSize": {
+      "width": 68,
+      "height": 36
+    },
+    "origin": {
+      "x": 34,
+      "y": 18
+    },
+    "frameCount": 12,
+    "frameMs": 250
+  },
+  "tile-eruption": {
+    "frameSize": {
+      "width": 88,
+      "height": 116
+    },
+    "origin": {
+      "x": 44,
+      "y": 94
+    },
+    "frameCount": 12,
+    "frameMs": 65
+  },
+  "channel-snow": {
+    "frameSize": {
+      "width": 168,
+      "height": 142
+    },
+    "origin": {
+      "x": 84,
+      "y": 112
+    },
+    "frameCount": 24,
+    "frameMs": 125
+  },
+  "chest-rune": {
+    "frameSize": {
+      "width": 30,
+      "height": 30
+    },
+    "origin": {
+      "x": 15,
+      "y": 15
+    },
+    "frameCount": 24,
+    "frameMs": 125
+  },
+  "ice-shell": {
+    "frameSize": {
+      "width": 68,
+      "height": 78
+    },
+    "origin": {
+      "x": 34,
+      "y": 62
+    },
+    "frameCount": 10,
+    "frameMs": 90
+  },
+  "thaw-shards": {
+    "frameSize": {
+      "width": 90,
+      "height": 86
+    },
+    "origin": {
+      "x": 45,
+      "y": 56
+    },
+    "frameCount": 10,
+    "frameMs": 55
+  }
+}

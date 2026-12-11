@@ -1,0 +1,86 @@
+{
+  "reversal-guard": {
+    "file": "reversal-guard.png",
+    "frameSize": {
+      "width": 56,
+      "height": 46
+    },
+    "origin": {
+      "x": 28,
+      "y": 23
+    },
+    "frames": 1,
+    "rows": 4,
+    "frameMs": 75
+  },
+  "reversal-sparks": {
+    "file": "reversal-sparks.png",
+    "frameSize": {
+      "width": 112,
+      "height": 82
+    },
+    "origin": {
+      "x": 56,
+      "y": 36
+    },
+    "frames": 8,
+    "rows": 1,
+    "frameMs": 40
+  },
+  "reversal-slash": {
+    "file": "reversal-slash.png",
+    "frameSize": {
+      "width": 110,
+      "height": 98
+    },
+    "origin": {
+      "x": 55,
+      "y": 49
+    },
+    "frames": 9,
+    "rows": 4,
+    "frameMs": 45
+  },
+  "scarlet-main": {
+    "file": "scarlet-main.png",
+    "frameSize": {
+      "width": 108,
+      "height": 82
+    },
+    "origin": {
+      "x": 63,
+      "y": 41
+    },
+    "frames": 6,
+    "rows": 1,
+    "frameMs": 48
+  },
+  "scarlet-off": {
+    "file": "scarlet-off.png",
+    "frameSize": {
+      "width": 108,
+      "height": 82
+    },
+    "origin": {
+      "x": 63,
+      "y": 41
+    },
+    "frames": 6,
+    "rows": 1,
+    "frameMs": 48
+  },
+  "scarlet-impact": {
+    "file": "scarlet-impact.png",
+    "frameSize": {
+      "width": 112,
+      "height": 82
+    },
+    "origin": {
+      "x": 56,
+      "y": 36
+    },
+    "frames": 8,
+    "rows": 1,
+    "frameMs": 38
+  }
+}

@@ -1,0 +1,3060 @@
+{
+  "iron-cap": {
+    "id": "iron-cap",
+    "name": "Iron Cap",
+    "kind": "helm",
+    "description": "Sturdy riveted cap that softens crypt blows.",
+    "stats": {
+      "maxHp": 8,
+      "armorFlat": 1
+    },
+    "rarity": "common"
+  },
+  "lantern-hood": {
+    "id": "lantern-hood",
+    "name": "Lantern Hood",
+    "kind": "helm",
+    "description": "Oil-treated hood that sharpens focus in the dark.",
+    "stats": {
+      "maxHp": 6,
+      "critChancePct": 5
+    },
+    "rarity": "common"
+  },
+  "scholar-circlet": {
+    "id": "scholar-circlet",
+    "name": "Scholar Circlet",
+    "kind": "helm",
+    "allowedRoles": [
+      "mage"
+    ],
+    "description": "Etched silver band that steadies spell weaving.",
+    "stats": {
+      "maxHp": 5,
+      "magicAttack": 2,
+      "castSpeedPct": 8
+    },
+    "rarity": "common"
+  },
+  "leather-coat": {
+    "id": "leather-coat",
+    "name": "Leather Coat",
+    "kind": "armor",
+    "description": "Supple boiled leather worn by Emberstead scouts.",
+    "stats": {
+      "maxHp": 12,
+      "armorFlat": 1
+    },
+    "rarity": "common"
+  },
+  "crypt-mail": {
+    "id": "crypt-mail",
+    "name": "Crypt Mail",
+    "kind": "armor",
+    "allowedRoles": [
+      "melee"
+    ],
+    "description": "Heavy grave-iron links forged for the front line.",
+    "stats": {
+      "maxHp": 20,
+      "armorFlat": 3
+    },
+    "rarity": "common"
+  },
+  "arcane-robe": {
+    "id": "arcane-robe",
+    "name": "Arcane Robe",
+    "kind": "armor",
+    "allowedRoles": [
+      "mage"
+    ],
+    "description": "Woven with ember-thread to empower incantations.",
+    "stats": {
+      "maxHp": 10,
+      "magicAttack": 3,
+      "castSpeedPct": 5
+    },
+    "rarity": "common"
+  },
+  "copper-shortsword": {
+    "id": "copper-shortsword",
+    "name": "Copper Shortsword",
+    "kind": "weapon",
+    "allowedRoles": [
+      "melee"
+    ],
+    "description": "Balanced copper blade for quick close-quarters strikes.",
+    "stats": {
+      "damage": 4,
+      "attackSpeedPct": 5
+    },
+    "rarity": "common"
+  },
+  "grave-iron-broadsword": {
+    "id": "grave-iron-broadsword",
+    "name": "Grave-Iron Broadsword",
+    "kind": "weapon",
+    "allowedRoles": [
+      "melee"
+    ],
+    "description": "Dense crypt-forged blade with crushing edge weight.",
+    "stats": {
+      "damage": 8,
+      "critChancePct": 6
+    },
+    "rarity": "rare"
+  },
+  "ember-staff": {
+    "id": "ember-staff",
+    "name": "Ember Staff",
+    "kind": "weapon",
+    "element": "fire",
+    "allowedRoles": [
+      "mage"
+    ],
+    "description": "Crowned with a warm cinder that amplifies arcane bolts.",
+    "stats": {
+      "magicAttack": 5,
+      "castSpeedPct": 10
+    },
+    "rarity": "rare"
+  },
+  "oak-longbow": {
+    "id": "oak-longbow",
+    "name": "Oak Longbow",
+    "kind": "weapon",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Seasoned Lanternhold oak bow with crisp draw.",
+    "stats": {
+      "damage": 5,
+      "range": 0.4
+    },
+    "rarity": "common"
+  },
+  "brass-carbine": {
+    "id": "brass-carbine",
+    "name": "Brass Carbine",
+    "kind": "weapon",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Short-barreled crypt firearm with heavy stopping power.",
+    "stats": {
+      "damage": 6,
+      "critDamagePct": 20
+    },
+    "rarity": "common"
+  },
+  "iron-arrows": {
+    "id": "iron-arrows",
+    "name": "Iron Arrows",
+    "kind": "ammo",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Bodkin-tipped arrows that punch through bone.",
+    "stats": {
+      "damage": 3,
+      "critChancePct": 5
+    },
+    "rarity": "common"
+  },
+  "silver-bolts": {
+    "id": "silver-bolts",
+    "name": "Silver Rounds",
+    "kind": "ammo",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Hand-cast silver shot effective against crypt undead.",
+    "stats": {
+      "damage": 4,
+      "critChancePct": 6
+    },
+    "rarity": "common"
+  },
+  "ember-shells": {
+    "id": "ember-shells",
+    "name": "Ember Shells",
+    "kind": "ammo",
+    "element": "fire",
+    "allowedTroops": [
+      "archer",
+      "gunner"
+    ],
+    "description": "Incendiary ammunition that extends effective range.",
+    "stats": {
+      "damage": 3,
+      "range": 0.3,
+      "attackSpeedPct": 8
+    },
+    "rarity": "common"
+  },
+  "swift-greaves": {
+    "id": "swift-greaves",
+    "name": "Swift Greaves",
+    "kind": "boots",
+    "description": "Light strapped greaves for faster footwork.",
+    "stats": {
+      "moveSpeed": 0.25,
+      "attackSpeedPct": 6
+    },
+    "rarity": "common"
+  },
+  "crypt-treads": {
+    "id": "crypt-treads",
+    "name": "Crypt Treads",
+    "kind": "boots",
+    "description": "Iron-shod boots that steady your stance.",
+    "stats": {
+      "maxHp": 8,
+      "moveSpeed": 0.15,
+      "armorFlat": 1
+    },
+    "rarity": "common"
+  },
+  "ruby-ring": {
+    "id": "ruby-ring",
+    "name": "Ruby Ring",
+    "kind": "accessory",
+    "description": "Warm-cut ruby that sharpens lethal strikes.",
+    "stats": {
+      "critChancePct": 6,
+      "critDamagePct": 15
+    },
+    "rarity": "common"
+  },
+  "lantern-charm": {
+    "id": "lantern-charm",
+    "name": "Lantern Charm",
+    "kind": "accessory",
+    "description": "A miniature wick pendant that hastens every action.",
+    "stats": {
+      "attackSpeedPct": 10,
+      "castSpeedPct": 10
+    },
+    "rarity": "common"
+  },
+  "iron-signet": {
+    "id": "iron-signet",
+    "name": "Iron Signet",
+    "kind": "accessory",
+    "description": "Heavy ring engraved with the Emberstead crest.",
+    "stats": {
+      "maxHp": 10,
+      "damage": 2,
+      "magicAttack": 2
+    },
+    "rarity": "common"
+  },
+  "apprentice-lantern-hood": {
+    "id": "apprentice-lantern-hood",
+    "name": "Apprentice Lantern Hood",
+    "kind": "helm",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Simple oil-treated cloth hood with a small brass clasp.",
+    "stats": {
+      "maxHp": 6,
+      "armorFlat": 1
+    },
+    "rarity": "common"
+  },
+  "riveted-leather-brigandine": {
+    "id": "riveted-leather-brigandine",
+    "name": "Riveted Leather Brigandine",
+    "kind": "armor",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Dark leather chestplate reinforced with plain iron studs.",
+    "stats": {
+      "maxHp": 14,
+      "armorFlat": 2
+    },
+    "rarity": "common"
+  },
+  "scuffed-iron-greaves": {
+    "id": "scuffed-iron-greaves",
+    "name": "Scuffed Iron Greaves",
+    "kind": "boots",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Basic iron shin guards strapped over sturdy dark boots.",
+    "stats": {
+      "maxHp": 6,
+      "moveSpeed": 0.12,
+      "armorFlat": 1
+    },
+    "rarity": "common"
+  },
+  "tin-wick-charm": {
+    "id": "tin-wick-charm",
+    "name": "Tin Wick Charm",
+    "kind": "accessory",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Small unlit lantern pendant hung on a braided cord.",
+    "stats": {
+      "maxHp": 8,
+      "attackSpeedPct": 5
+    },
+    "rarity": "common"
+  },
+  "cloth-apprentice-hat": {
+    "id": "cloth-apprentice-hat",
+    "name": "Cloth Apprentice Hat",
+    "kind": "helm",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Classic pointed cloth hat with a plain stitched band.",
+    "stats": {
+      "maxHp": 4,
+      "magicAttack": 2,
+      "castSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "linen-scholar-robe": {
+    "id": "linen-scholar-robe",
+    "name": "Linen Scholar Robe",
+    "kind": "armor",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Simple dark-blue robe tied with a woven rope sash.",
+    "stats": {
+      "maxHp": 8,
+      "magicAttack": 2,
+      "castSpeedPct": 5
+    },
+    "rarity": "common"
+  },
+  "ashwood-wand": {
+    "id": "ashwood-wand",
+    "name": "Ashwood Wand",
+    "kind": "weapon",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Plain carved wooden wand with a blunt focal tip.",
+    "stats": {
+      "magicAttack": 4,
+      "castSpeedPct": 6
+    },
+    "rarity": "common"
+  },
+  "soft-felt-slippers": {
+    "id": "soft-felt-slippers",
+    "name": "Soft Felt Slippers",
+    "kind": "boots",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Light curled-toe mage slippers for quiet footing.",
+    "stats": {
+      "moveSpeed": 0.15,
+      "castSpeedPct": 5
+    },
+    "rarity": "common"
+  },
+  "glass-ember-ring": {
+    "id": "glass-ember-ring",
+    "name": "Glass Ember Ring",
+    "kind": "accessory",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Plain silver band holding a dull amber glass bead.",
+    "stats": {
+      "magicAttack": 2,
+      "critChancePct": 4
+    },
+    "rarity": "common"
+  },
+  "hemp-acolyte-cowl": {
+    "id": "hemp-acolyte-cowl",
+    "name": "Hemp Acolyte Cowl",
+    "kind": "helm",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Clean off-white hood with simple hem stitching.",
+    "stats": {
+      "maxHp": 6,
+      "magicAttack": 1,
+      "castSpeedPct": 5
+    },
+    "rarity": "common"
+  },
+  "white-linen-vestment": {
+    "id": "white-linen-vestment",
+    "name": "White Linen Vestment",
+    "kind": "armor",
+    "element": "holy",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Modest clerical tunic paired with a plain linen stole.",
+    "stats": {
+      "maxHp": 10,
+      "armorFlat": 1,
+      "magicAttack": 2
+    },
+    "rarity": "common"
+  },
+  "birch-prayer-staff": {
+    "id": "birch-prayer-staff",
+    "name": "Birch Prayer Staff",
+    "kind": "weapon",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Straight pale wood staff crowned with a simple ring.",
+    "stats": {
+      "magicAttack": 4,
+      "castSpeedPct": 8
+    },
+    "rarity": "common"
+  },
+  "woven-cloth-sandals": {
+    "id": "woven-cloth-sandals",
+    "name": "Woven Cloth Sandals",
+    "kind": "boots",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Simple strapped sandals suited for long vigils.",
+    "stats": {
+      "maxHp": 4,
+      "moveSpeed": 0.15,
+      "castSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "brass-rosary-bead": {
+    "id": "brass-rosary-bead",
+    "name": "Brass Rosary Bead",
+    "kind": "accessory",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Single dull brass bead strung on a sturdy chain.",
+    "stats": {
+      "maxHp": 6,
+      "magicAttack": 2
+    },
+    "rarity": "common"
+  },
+  "feathered-felt-cap": {
+    "id": "feathered-felt-cap",
+    "name": "Feathered Felt Cap",
+    "kind": "helm",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Soft tilted cap adorned with a single plain feather.",
+    "stats": {
+      "maxHp": 5,
+      "critChancePct": 4,
+      "castSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "dyed-traveler-tunic": {
+    "id": "dyed-traveler-tunic",
+    "name": "Dyed Traveler Tunic",
+    "kind": "armor",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Fitted cloth doublet with simple brass buttons.",
+    "stats": {
+      "maxHp": 10,
+      "attackSpeedPct": 4,
+      "castSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "pinewood-lute": {
+    "id": "pinewood-lute",
+    "name": "Pinewood Lute",
+    "kind": "weapon",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Classic pear-shaped wooden lute with plain gut strings.",
+    "stats": {
+      "magicAttack": 3,
+      "attackSpeedPct": 5,
+      "castSpeedPct": 6
+    },
+    "rarity": "common"
+  },
+  "buckled-stage-boots": {
+    "id": "buckled-stage-boots",
+    "name": "Buckled Stage Boots",
+    "kind": "boots",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Cuffed leather boots fastened with a single brass buckle.",
+    "stats": {
+      "moveSpeed": 0.2,
+      "attackSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "copper-tuning-fork": {
+    "id": "copper-tuning-fork",
+    "name": "Copper Tuning Fork",
+    "kind": "accessory",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Small two-pronged metal fork that rings clear and true.",
+    "stats": {
+      "magicAttack": 1,
+      "castSpeedPct": 8
+    },
+    "rarity": "common"
+  },
+  "wool-peddler-cap": {
+    "id": "wool-peddler-cap",
+    "name": "Wool Peddler Cap",
+    "kind": "helm",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Round brimless merchant hat woven from thick wool.",
+    "stats": {
+      "maxHp": 8,
+      "armorFlat": 1
+    },
+    "rarity": "common"
+  },
+  "padded-apron-coat": {
+    "id": "padded-apron-coat",
+    "name": "Padded Apron Coat",
+    "kind": "armor",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Thick canvas coat with a heavy utility belt.",
+    "stats": {
+      "maxHp": 14,
+      "armorFlat": 1,
+      "damage": 1
+    },
+    "rarity": "common"
+  },
+  "iron-scale-mace": {
+    "id": "iron-scale-mace",
+    "name": "Iron Scale Mace",
+    "kind": "weapon",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Short iron rod topped with a plain balance-weight head.",
+    "stats": {
+      "damage": 5,
+      "critDamagePct": 10
+    },
+    "rarity": "common"
+  },
+  "sturdy-cobbler-boots": {
+    "id": "sturdy-cobbler-boots",
+    "name": "Sturdy Cobbler Boots",
+    "kind": "boots",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Heavy-soled brown leather walking boots.",
+    "stats": {
+      "maxHp": 6,
+      "moveSpeed": 0.15
+    },
+    "rarity": "common"
+  },
+  "tarnished-coin-pendant": {
+    "id": "tarnished-coin-pendant",
+    "name": "Tarnished Coin Pendant",
+    "kind": "accessory",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Plain stamped copper coin hung on a leather string.",
+    "stats": {
+      "damage": 2,
+      "critChancePct": 4
+    },
+    "rarity": "common"
+  },
+  "darkened-cloth-hood": {
+    "id": "darkened-cloth-hood",
+    "name": "Darkened Cloth Hood",
+    "kind": "helm",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Tight-fitting charcoal hood that keeps to the shadows.",
+    "stats": {
+      "critChancePct": 5,
+      "attackSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "stitched-leather-jerkin": {
+    "id": "stitched-leather-jerkin",
+    "name": "Stitched Leather Jerkin",
+    "kind": "armor",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Sleeveless dark leather vest with tight cross-lacing.",
+    "stats": {
+      "maxHp": 10,
+      "attackSpeedPct": 5,
+      "critChancePct": 3
+    },
+    "rarity": "common"
+  },
+  "iron-parrying-dagger": {
+    "id": "iron-parrying-dagger",
+    "name": "Iron Parrying Dagger",
+    "kind": "weapon",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Short straight iron blade with a curved crossguard.",
+    "stats": {
+      "damage": 4,
+      "attackSpeedPct": 8,
+      "critChancePct": 4
+    },
+    "rarity": "common"
+  },
+  "soft-sole-boots": {
+    "id": "soft-sole-boots",
+    "name": "Soft Sole Boots",
+    "kind": "boots",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Thin, flexible dark boots built for silent dashes.",
+    "stats": {
+      "moveSpeed": 0.25,
+      "critChancePct": 3
+    },
+    "rarity": "common"
+  },
+  "lead-weighted-die": {
+    "id": "lead-weighted-die",
+    "name": "Lead-Weighted Die",
+    "kind": "accessory",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Simple six-sided metal cube that always favors its owner.",
+    "stats": {
+      "critChancePct": 5,
+      "critDamagePct": 12
+    },
+    "rarity": "common"
+  },
+  "linen-shinobi-mask": {
+    "id": "linen-shinobi-mask",
+    "name": "Linen Shinobi Mask",
+    "kind": "helm",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Simple lower-face cloth wrap tied behind the neck.",
+    "stats": {
+      "attackSpeedPct": 6,
+      "critChancePct": 4
+    },
+    "rarity": "common"
+  },
+  "charcoal-wrap-gi": {
+    "id": "charcoal-wrap-gi",
+    "name": "Charcoal Wrap Gi",
+    "kind": "armor",
+    "element": "shadow",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Plain dark wrap tunic bound with a tight cloth belt.",
+    "stats": {
+      "maxHp": 9,
+      "attackSpeedPct": 6,
+      "moveSpeed": 0.1
+    },
+    "rarity": "common"
+  },
+  "steel-kunai": {
+    "id": "steel-kunai",
+    "name": "Steel Kunai",
+    "kind": "weapon",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Leaf-bladed throwing knife with a balanced ring pommel.",
+    "stats": {
+      "damage": 4,
+      "attackSpeedPct": 10
+    },
+    "rarity": "common"
+  },
+  "split-toe-tabi": {
+    "id": "split-toe-tabi",
+    "name": "Split-Toe Tabi",
+    "kind": "boots",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Traditional cloth-and-rubber split-toe boots for agility.",
+    "stats": {
+      "moveSpeed": 0.25,
+      "attackSpeedPct": 5
+    },
+    "rarity": "common"
+  },
+  "hemp-smoke-pouch": {
+    "id": "hemp-smoke-pouch",
+    "name": "Hemp Smoke Pouch",
+    "kind": "accessory",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Tied small cloth sack packed with flash powder.",
+    "stats": {
+      "attackSpeedPct": 6,
+      "critDamagePct": 12
+    },
+    "rarity": "common"
+  },
+  "cloth-headband": {
+    "id": "cloth-headband",
+    "name": "Cloth Headband",
+    "kind": "helm",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Plain tied forehead strip soaked with sweat and grit.",
+    "stats": {
+      "maxHp": 6,
+      "damage": 1,
+      "attackSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "sleeveless-hide-vest": {
+    "id": "sleeveless-hide-vest",
+    "name": "Sleeveless Hide Vest",
+    "kind": "armor",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Rough-cut brown leather vest leaving the arms free.",
+    "stats": {
+      "maxHp": 12,
+      "armorFlat": 1,
+      "damage": 1
+    },
+    "rarity": "common"
+  },
+  "wrapped-knuckle-wraps": {
+    "id": "wrapped-knuckle-wraps",
+    "name": "Wrapped Knuckle Wraps",
+    "kind": "weapon",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Simple tan cloth hand wraps bound tight for heavy blows.",
+    "stats": {
+      "damage": 4,
+      "attackSpeedPct": 8
+    },
+    "rarity": "common"
+  },
+  "strapped-shin-guards": {
+    "id": "strapped-shin-guards",
+    "name": "Strapped Shin Guards",
+    "kind": "boots",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Padded leather wraps buckled firmly around the shins.",
+    "stats": {
+      "maxHp": 5,
+      "moveSpeed": 0.18
+    },
+    "rarity": "common"
+  },
+  "iron-grip-band": {
+    "id": "iron-grip-band",
+    "name": "Iron Grip Band",
+    "kind": "accessory",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Thick plain iron wrist ring that adds weight to every punch.",
+    "stats": {
+      "damage": 2,
+      "critDamagePct": 10
+    },
+    "rarity": "common"
+  },
+  "open-face-iron-helm": {
+    "id": "open-face-iron-helm",
+    "name": "Open-Face Iron Helm",
+    "kind": "helm",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Simple rounded iron helmet fitted with a nasal guard.",
+    "stats": {
+      "maxHp": 10,
+      "armorFlat": 2
+    },
+    "rarity": "common"
+  },
+  "chainmail-hauberk": {
+    "id": "chainmail-hauberk",
+    "name": "Chainmail Hauberk",
+    "kind": "armor",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Plain interlocking iron-ring shirt built for the front line.",
+    "stats": {
+      "maxHp": 18,
+      "armorFlat": 2
+    },
+    "rarity": "common"
+  },
+  "templar-broadsword": {
+    "id": "templar-broadsword",
+    "name": "Templar Broadsword",
+    "kind": "weapon",
+    "element": "holy",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Wide, straight iron sword with a flat crossguard.",
+    "stats": {
+      "damage": 6,
+      "maxHp": 6
+    },
+    "rarity": "common"
+  },
+  "steel-sabatons": {
+    "id": "steel-sabatons",
+    "name": "Steel Sabatons",
+    "kind": "boots",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Basic segmented iron boots that anchor a heavy stance.",
+    "stats": {
+      "maxHp": 8,
+      "armorFlat": 1,
+      "moveSpeed": 0.1
+    },
+    "rarity": "common"
+  },
+  "bronze-cross-medallion": {
+    "id": "bronze-cross-medallion",
+    "name": "Bronze Cross Medallion",
+    "kind": "accessory",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Plain cast bronze cross worn over the heart.",
+    "stats": {
+      "maxHp": 10,
+      "armorFlat": 1
+    },
+    "rarity": "common"
+  },
+  "brass-rimmed-goggles": {
+    "id": "brass-rimmed-goggles",
+    "name": "Brass-Rimmed Goggles",
+    "kind": "helm",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Round leather-strapped goggles with clear glass lenses.",
+    "stats": {
+      "critChancePct": 5,
+      "range": 0.2
+    },
+    "rarity": "common"
+  },
+  "oiled-trench-coat": {
+    "id": "oiled-trench-coat",
+    "name": "Oiled Trench Coat",
+    "kind": "armor",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Weatherproof dark brown longcoat with brass clasps.",
+    "stats": {
+      "maxHp": 12,
+      "armorFlat": 1
+    },
+    "rarity": "common"
+  },
+  "flintlock-pistol": {
+    "id": "flintlock-pistol",
+    "name": "Flintlock Pistol",
+    "kind": "weapon",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Single-barrel wood-and-iron pistol with reliable spark.",
+    "stats": {
+      "damage": 5,
+      "critDamagePct": 15
+    },
+    "rarity": "common"
+  },
+  "lead-shot-pouch": {
+    "id": "lead-shot-pouch",
+    "name": "Lead Shot Pouch",
+    "kind": "ammo",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Simple leather pouch packed with round lead balls.",
+    "stats": {
+      "damage": 3,
+      "critChancePct": 4
+    },
+    "rarity": "common"
+  },
+  "iron-toed-jackboots": {
+    "id": "iron-toed-jackboots",
+    "name": "Iron-Toed Jackboots",
+    "kind": "boots",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Tall heavy leather boots with plain metal toe-caps.",
+    "stats": {
+      "maxHp": 6,
+      "moveSpeed": 0.15
+    },
+    "rarity": "common"
+  },
+  "brass-powder-horn": {
+    "id": "brass-powder-horn",
+    "name": "Brass Powder Horn",
+    "kind": "accessory",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Curved hollow horn capped with a measured brass spout.",
+    "stats": {
+      "damage": 2,
+      "attackSpeedPct": 6
+    },
+    "rarity": "common"
+  },
+  "forest-hood": {
+    "id": "forest-hood",
+    "name": "Forest Hood",
+    "kind": "helm",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Simple green-brown wool hood suited for woodland cover.",
+    "stats": {
+      "critChancePct": 5,
+      "range": 0.2
+    },
+    "rarity": "common"
+  },
+  "boiled-leather-vest": {
+    "id": "boiled-leather-vest",
+    "name": "Boiled Leather Vest",
+    "kind": "armor",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Light asymmetrical leather chest piece with a shoulder strap.",
+    "stats": {
+      "maxHp": 10,
+      "armorFlat": 1,
+      "attackSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "yew-shortbow": {
+    "id": "yew-shortbow",
+    "name": "Yew Shortbow",
+    "kind": "weapon",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Simple curved wooden bow strung with waxed hemp.",
+    "stats": {
+      "damage": 4,
+      "range": 0.35
+    },
+    "rarity": "common"
+  },
+  "fletched-wood-arrows": {
+    "id": "fletched-wood-arrows",
+    "name": "Fletched Wood Arrows",
+    "kind": "ammo",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Bundle of wooden arrows fletched with plain white feathers.",
+    "stats": {
+      "damage": 3,
+      "critChancePct": 4
+    },
+    "rarity": "common"
+  },
+  "quiet-stalker-boots": {
+    "id": "quiet-stalker-boots",
+    "name": "Quiet Stalker Boots",
+    "kind": "boots",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Soft knee-high suede boots for swift, silent movement.",
+    "stats": {
+      "moveSpeed": 0.22,
+      "attackSpeedPct": 4
+    },
+    "rarity": "common"
+  },
+  "leather-archer-bracer": {
+    "id": "leather-archer-bracer",
+    "name": "Leather Archer Bracer",
+    "kind": "accessory",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Plain buckled forearm guard that steadies every draw.",
+    "stats": {
+      "attackSpeedPct": 7,
+      "critChancePct": 3
+    },
+    "rarity": "common"
+  },
+  "fenwood-longbow": {
+    "id": "fenwood-longbow",
+    "name": "Fenwood Longbow",
+    "kind": "weapon",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Gnarled swamp-wood longbow strung with glowing fen moss.",
+    "stats": {
+      "damage": 6,
+      "range": 0.5,
+      "attackSpeedPct": 6
+    },
+    "rarity": "rare"
+  },
+  "sunscar-hornbow": {
+    "id": "sunscar-hornbow",
+    "name": "Sunscar Hornbow",
+    "kind": "weapon",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Composite desert hornbow built for piercing steppe winds.",
+    "stats": {
+      "damage": 7,
+      "critChancePct": 6,
+      "critDamagePct": 15
+    },
+    "rarity": "rare"
+  },
+  "gilded-oasis-lute": {
+    "id": "gilded-oasis-lute",
+    "name": "Gilded Oasis Lute",
+    "kind": "weapon",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Sun-gilded lute whose resonant notes extend party attack-speed buffs.",
+    "stats": {
+      "magicAttack": 5,
+      "castSpeedPct": 12,
+      "attackSpeedPct": 6
+    },
+    "rarity": "rare"
+  },
+  "hollowbone-lute": {
+    "id": "hollowbone-lute",
+    "name": "Hollowbone Lute",
+    "kind": "weapon",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Carved bone lute whose Discord weaves shadow waves that weaken foes.",
+    "stats": {
+      "magicAttack": 6,
+      "critChancePct": 5,
+      "damage": 2
+    },
+    "rarity": "legendary"
+  },
+  "blood-bracers": {
+    "id": "blood-bracers",
+    "name": "Blood Bracers",
+    "kind": "weapon",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Crimson-wrapped fighting bracers built for relentless flurries.",
+    "stats": {
+      "damage": 6,
+      "attackSpeedPct": 10,
+      "critChancePct": 5
+    },
+    "rarity": "legendary"
+  },
+  "rimeclaw-wraps": {
+    "id": "rimeclaw-wraps",
+    "name": "Rimeclaw Wraps",
+    "kind": "weapon",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Frost-bitten hand wraps whose strikes shred enemy armor.",
+    "stats": {
+      "damage": 6,
+      "attackSpeedPct": 8,
+      "armorFlat": 1
+    },
+    "rarity": "rare"
+  },
+  "dawnbreaker-mace-aegis": {
+    "id": "dawnbreaker-mace-aegis",
+    "name": "Dawnbreaker Mace & Aegis",
+    "kind": "weapon",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Radiant mace and shield that release holy shockwaves and mend on guard.",
+    "stats": {
+      "damage": 6,
+      "maxHp": 14,
+      "armorFlat": 2
+    },
+    "rarity": "legendary"
+  },
+  "permafrost-morning-star-bulwark": {
+    "id": "permafrost-morning-star-bulwark",
+    "name": "Permafrost Morning-Star & Bulwark",
+    "kind": "weapon",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Glacial flail-mace and bulwark that chill attackers on impact.",
+    "stats": {
+      "damage": 6,
+      "maxHp": 12,
+      "armorFlat": 3
+    },
+    "rarity": "rare"
+  },
+  "brassfire-carbine": {
+    "id": "brassfire-carbine",
+    "name": "Brassfire Carbine",
+    "kind": "weapon",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Ornate brass-barreled carbine whose critical shots ignite targets.",
+    "stats": {
+      "damage": 7,
+      "critChancePct": 6,
+      "critDamagePct": 20
+    },
+    "rarity": "legendary"
+  },
+  "cryo-lock-rifle": {
+    "id": "cryo-lock-rifle",
+    "name": "Cryo-Lock Rifle",
+    "kind": "weapon",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Long-barreled frostlock rifle whose armor-piercing rounds chill foes.",
+    "stats": {
+      "damage": 7,
+      "range": 0.4,
+      "critDamagePct": 15
+    },
+    "rarity": "rare"
+  },
+  "emberglass-blade": {
+    "id": "emberglass-blade",
+    "name": "Emberglass Blade",
+    "kind": "weapon",
+    "element": "fire",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Volcanic glass blade that sears targets with lingering embers.",
+    "stats": {
+      "damage": 7,
+      "critChancePct": 5,
+      "attackSpeedPct": 6
+    },
+    "rarity": "legendary"
+  },
+  "frostbite-gladius": {
+    "id": "frostbite-gladius",
+    "name": "Frostbite Gladius",
+    "kind": "weapon",
+    "element": "water",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Rime-forged gladius whose cold impacts chill and slow enemies.",
+    "stats": {
+      "damage": 7,
+      "armorFlat": 1,
+      "attackSpeedPct": 8
+    },
+    "rarity": "rare"
+  },
+  "gilded-ledger-cleaver": {
+    "id": "gilded-ledger-cleaver",
+    "name": "Gilded Ledger Cleaver",
+    "kind": "weapon",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Gold-inlaid cleaver that prizes bonus Grave Marks from fallen foes.",
+    "stats": {
+      "damage": 6,
+      "critChancePct": 6,
+      "moveSpeed": 0.15
+    },
+    "rarity": "legendary"
+  },
+  "ironwood-woodsman-axe": {
+    "id": "ironwood-woodsman-axe",
+    "name": "Ironwood Woodsman Axe",
+    "kind": "weapon",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Heavy ironwood-hafted axe that cleaves through armored brutes.",
+    "stats": {
+      "damage": 8,
+      "armorFlat": 1
+    },
+    "rarity": "rare"
+  },
+  "crimson-crescent-star": {
+    "id": "crimson-crescent-star",
+    "name": "Crimson Crescent Star",
+    "kind": "weapon",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Hooked crimson throwing star that inflicts deep bleeding wounds.",
+    "stats": {
+      "damage": 6,
+      "critChancePct": 7,
+      "attackSpeedPct": 8
+    },
+    "rarity": "legendary"
+  },
+  "gloomspore-kunai-star": {
+    "id": "gloomspore-kunai-star",
+    "name": "Gloomspore Kunai-Star",
+    "kind": "weapon",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Fungal-coated kunai star that clouds enemy vision with spores.",
+    "stats": {
+      "damage": 6,
+      "attackSpeedPct": 10,
+      "range": 0.25
+    },
+    "rarity": "rare"
+  },
+  "mirebloom-staff-wand": {
+    "id": "mirebloom-staff-wand",
+    "name": "Mirebloom Staff-Wand",
+    "kind": "weapon",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Fen-blossom wand that adds soothing spore pulses to Mend.",
+    "stats": {
+      "magicAttack": 6,
+      "castSpeedPct": 10,
+      "maxHp": 8
+    },
+    "rarity": "rare"
+  },
+  "sunpetal-scepter": {
+    "id": "sunpetal-scepter",
+    "name": "Sunpetal Scepter",
+    "kind": "weapon",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Golden lotus scepter that amplifies Mend healing and Sanctuary wards.",
+    "stats": {
+      "magicAttack": 7,
+      "castSpeedPct": 12
+    },
+    "rarity": "legendary"
+  },
+  "frostglass-shivs": {
+    "id": "frostglass-shivs",
+    "name": "Frostglass Shivs",
+    "kind": "weapon",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Crystalline twin shivs that shatter on critical hits to chill foes.",
+    "stats": {
+      "damage": 6,
+      "critChancePct": 8,
+      "critDamagePct": 20
+    },
+    "rarity": "rare"
+  },
+  "venomfang-twin-daggers": {
+    "id": "venomfang-twin-daggers",
+    "name": "Venomfang Twin-Daggers",
+    "kind": "weapon",
+    "element": "poison",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Serpent-fanged twin daggers that lace every strike with stacking poison.",
+    "stats": {
+      "damage": 6,
+      "attackSpeedPct": 12,
+      "critChancePct": 5
+    },
+    "rarity": "legendary"
+  },
+  "cinderheart-rod": {
+    "id": "cinderheart-rod",
+    "name": "Cinderheart Rod",
+    "kind": "weapon",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Ember-cored rod that empowers Firebolt and Storm Rain with cinder splash.",
+    "stats": {
+      "magicAttack": 7,
+      "castSpeedPct": 10,
+      "critDamagePct": 15
+    },
+    "rarity": "legendary"
+  },
+  "glacial-spire-wand": {
+    "id": "glacial-spire-wand",
+    "name": "Glacial Spire Wand",
+    "kind": "weapon",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Ice-spire wand whose spells conjure frost rings and chill targets.",
+    "stats": {
+      "magicAttack": 6,
+      "castSpeedPct": 14,
+      "critChancePct": 5
+    },
+    "rarity": "rare"
+  },
+  "watchmans-shortsword": {
+    "id": "watchmans-shortsword",
+    "name": "Watchman's Shortsword",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Standard Emberstead watch blade with a brass lantern-ring pommel.",
+    "stats": {
+      "damage": 4,
+      "maxHp": 6,
+      "attackSpeedPct": 4
+    }
+  },
+  "wick-iron-bastard-sword": {
+    "id": "wick-iron-bastard-sword",
+    "name": "Wick-Iron Bastard Sword",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Heavy dark-iron sword fitted with a caged oil wick at the guard.",
+    "stats": {
+      "damage": 6,
+      "maxHp": 10,
+      "armorFlat": 1
+    }
+  },
+  "mire-tempered-broadblade": {
+    "id": "mire-tempered-broadblade",
+    "name": "Mire-Tempered Broadblade",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Bog-iron broadsword quenched in mineral waters for keen edge retention.",
+    "stats": {
+      "damage": 8,
+      "maxHp": 12,
+      "critChancePct": 5
+    }
+  },
+  "sovereigns-beacon-blade": {
+    "id": "sovereigns-beacon-blade",
+    "name": "Sovereign's Beacon Blade",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Ornate obsidian-and-gold greatsword housing a blazing lantern core.",
+    "stats": {
+      "damage": 9,
+      "maxHp": 16,
+      "armorFlat": 2,
+      "attackSpeedPct": 8
+    }
+  },
+  "quartz-tipped-focus": {
+    "id": "quartz-tipped-focus",
+    "name": "Quartz-Tipped Focus",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Slender oak wand capped with a raw pale-blue quartz crystal.",
+    "stats": {
+      "magicAttack": 5,
+      "castSpeedPct": 8,
+      "critChancePct": 4
+    }
+  },
+  "mire-amber-spellstaff": {
+    "id": "mire-amber-spellstaff",
+    "name": "Mire-Amber Spellstaff",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Gnarled swamp-wood staff cradling a glowing amber resin orb.",
+    "stats": {
+      "magicAttack": 7,
+      "castSpeedPct": 12,
+      "range": 0.3
+    }
+  },
+  "astral-sovereign-scepter": {
+    "id": "astral-sovereign-scepter",
+    "name": "Astral Sovereign Scepter",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Celestial gold-and-indigo scepter crowned with a floating star crystal.",
+    "stats": {
+      "magicAttack": 9,
+      "castSpeedPct": 16,
+      "critChancePct": 8,
+      "critDamagePct": 20
+    }
+  },
+  "silver-ringed-crosier": {
+    "id": "silver-ringed-crosier",
+    "name": "Silver-Ringed Crosier",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Pale-wood clerical staff topped with a curved silver shepherd crook.",
+    "stats": {
+      "magicAttack": 5,
+      "castSpeedPct": 8,
+      "maxHp": 6
+    }
+  },
+  "frost-glass-sanctuary-rod": {
+    "id": "frost-glass-sanctuary-rod",
+    "name": "Frost-Glass Sanctuary Rod",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Frosted silver rod housing a clear ice-blue prism cross.",
+    "stats": {
+      "magicAttack": 7,
+      "castSpeedPct": 10,
+      "maxHp": 12,
+      "armorFlat": 1
+    }
+  },
+  "seraphic-dawn-staff": {
+    "id": "seraphic-dawn-staff",
+    "name": "Seraphic Dawn Staff",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Radiant ivory-and-gold staff framed by sculpted angel wings.",
+    "stats": {
+      "magicAttack": 9,
+      "castSpeedPct": 15,
+      "maxHp": 14
+    }
+  },
+  "cedar-travel-mandolin": {
+    "id": "cedar-travel-mandolin",
+    "name": "Cedar Travel Mandolin",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Compact reddish-cedar mandolin built for brisk marches.",
+    "stats": {
+      "magicAttack": 4,
+      "castSpeedPct": 8,
+      "moveSpeed": 0.15
+    }
+  },
+  "frost-stringed-harp": {
+    "id": "frost-stringed-harp",
+    "name": "Frost-Stringed Harp",
+    "kind": "weapon",
+    "element": "water",
+    "rarity": "rare",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Curved silver hand harp strung with luminous frost-white chords.",
+    "stats": {
+      "magicAttack": 6,
+      "castSpeedPct": 14,
+      "critChancePct": 6
+    }
+  },
+  "resonant-sovereign-lyre": {
+    "id": "resonant-sovereign-lyre",
+    "name": "Resonant Sovereign Lyre",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Ornate golden concert lyre inlaid with cyan harmonic gemstones.",
+    "stats": {
+      "magicAttack": 8,
+      "castSpeedPct": 16,
+      "attackSpeedPct": 10,
+      "critDamagePct": 10
+    }
+  },
+  "brass-bound-hammer": {
+    "id": "brass-bound-hammer",
+    "name": "Brass-Bound Hammer",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Heavy iron-headed mallet reinforced with riveted brass bands.",
+    "stats": {
+      "damage": 6,
+      "maxHp": 8,
+      "critDamagePct": 15
+    }
+  },
+  "caravan-halberd-axe": {
+    "id": "caravan-halberd-axe",
+    "name": "Caravan Halberd-Axe",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Long-hafted guard poleaxe with a crescent steel blade.",
+    "stats": {
+      "damage": 7,
+      "range": 0.2,
+      "attackSpeedPct": 6
+    }
+  },
+  "bullion-war-greataxe": {
+    "id": "bullion-war-greataxe",
+    "name": "Bullion War-Greataxe",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Massive double-bit greataxe forged from gold-inlaid steel.",
+    "stats": {
+      "damage": 10,
+      "armorFlat": 2,
+      "critDamagePct": 12
+    }
+  },
+  "crypt-steel-stiletto": {
+    "id": "crypt-steel-stiletto",
+    "name": "Crypt-Steel Stiletto",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Needle-thin dark-steel stiletto built for finding armor gaps.",
+    "stats": {
+      "damage": 5,
+      "critChancePct": 7,
+      "moveSpeed": 0.1
+    }
+  },
+  "sunscar-curved-kris": {
+    "id": "sunscar-curved-kris",
+    "name": "Sunscar Curved Kris",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Wavy-bladed desert bronze-and-steel kris with a tight wrap.",
+    "stats": {
+      "damage": 7,
+      "attackSpeedPct": 10,
+      "critDamagePct": 18
+    }
+  },
+  "nightshade-assassin-blades": {
+    "id": "nightshade-assassin-blades",
+    "name": "Nightshade Assassin Blades",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Twin obsidian-purple curved daggers etched with crimson runes.",
+    "stats": {
+      "damage": 8,
+      "critChancePct": 10,
+      "critDamagePct": 25,
+      "recoveryMs": -30
+    }
+  },
+  "iron-wind-shuriken": {
+    "id": "iron-wind-shuriken",
+    "name": "Iron Wind-Shuriken",
+    "kind": "weapon",
+    "element": "wind",
+    "rarity": "common",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Four-pointed brushed-iron throwing star with a hollow ring.",
+    "stats": {
+      "damage": 5,
+      "attackSpeedPct": 8,
+      "critChancePct": 5
+    }
+  },
+  "frost-edge-throwing-glaive": {
+    "id": "frost-edge-throwing-glaive",
+    "name": "Frost-Edge Throwing Glaive",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Three-bladed ice-steel throwing glaive with beveled frost edges.",
+    "stats": {
+      "damage": 7,
+      "attackSpeedPct": 12,
+      "critDamagePct": 15
+    }
+  },
+  "eclipse-shadow-kunai": {
+    "id": "eclipse-shadow-kunai",
+    "name": "Eclipse Shadow-Kunai",
+    "kind": "weapon",
+    "element": "shadow",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Sleek obsidian kunai with a glowing violet-gold eclipse pommel.",
+    "stats": {
+      "damage": 8,
+      "attackSpeedPct": 14,
+      "critChancePct": 9,
+      "range": 0.3
+    }
+  },
+  "studded-leather-cestus": {
+    "id": "studded-leather-cestus",
+    "name": "Studded Leather Cestus",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Fingerless brown leather fighting glove studded with iron rivets.",
+    "stats": {
+      "damage": 5,
+      "maxHp": 8,
+      "attackSpeedPct": 6
+    }
+  },
+  "ember-forged-gauntlets": {
+    "id": "ember-forged-gauntlets",
+    "name": "Ember-Forged Gauntlets",
+    "kind": "weapon",
+    "element": "fire",
+    "rarity": "rare",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Dark-iron armored gauntlets with glowing ember knuckle seams.",
+    "stats": {
+      "damage": 7,
+      "attackSpeedPct": 10,
+      "critDamagePct": 15
+    }
+  },
+  "titan-iron-knuckledusters": {
+    "id": "titan-iron-knuckledusters",
+    "name": "Titan-Iron Knuckledusters",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Massive gold-and-titanium spiked knuckledusters with wrist plates.",
+    "stats": {
+      "damage": 9,
+      "maxHp": 14,
+      "armorFlat": 2,
+      "critChancePct": 8
+    }
+  },
+  "iron-kite-flail": {
+    "id": "iron-kite-flail",
+    "name": "Iron Kite & Flail",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Iron-rimmed kite shield paired with a chained spiked flail.",
+    "stats": {
+      "damage": 5,
+      "maxHp": 10,
+      "armorFlat": 1
+    }
+  },
+  "sunlit-bastion-warhammer": {
+    "id": "sunlit-bastion-warhammer",
+    "name": "Sunlit Bastion Warhammer",
+    "kind": "weapon",
+    "element": "holy",
+    "rarity": "rare",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Brass-and-steel crusader warhammer embossed with a sun crest.",
+    "stats": {
+      "damage": 7,
+      "maxHp": 18,
+      "armorFlat": 2
+    }
+  },
+  "sanctified-tower-shield-mace": {
+    "id": "sanctified-tower-shield-mace",
+    "name": "Sanctified Tower-Shield & Mace",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Towering white-gold cathedral shield paired with a winged mace.",
+    "stats": {
+      "damage": 8,
+      "maxHp": 24,
+      "armorFlat": 4
+    }
+  },
+  "twin-barrel-steppe-repeater": {
+    "id": "twin-barrel-steppe-repeater",
+    "name": "Twin-Barrel Steppe Repeater",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Double-barreled bronze-and-walnut lever-action repeating rifle.",
+    "stats": {
+      "damage": 8,
+      "attackSpeedPct": 10,
+      "critDamagePct": 20
+    }
+  },
+  "sovereign-siege-musket": {
+    "id": "sovereign-siege-musket",
+    "name": "Sovereign Siege Musket",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Long-barreled gilded siege musket with a glowing arcane chamber.",
+    "stats": {
+      "damage": 10,
+      "range": 0.5,
+      "critChancePct": 8,
+      "critDamagePct": 25
+    }
+  },
+  "rusted-field-scythe": {
+    "id": "rusted-field-scythe",
+    "name": "Rusted Field Scythe",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "reaper"
+    ],
+    "description": "Weathered wooden-shafted scythe with a chipped iron crescent.",
+    "stats": {
+      "damage": 4,
+      "critChancePct": 5,
+      "critDamagePct": 10
+    }
+  },
+  "grave-iron-crescent-scythe": {
+    "id": "grave-iron-crescent-scythe",
+    "name": "Grave-Iron Crescent Scythe",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "reaper"
+    ],
+    "description": "Dark crypt-iron war scythe with a sharp crescent blade.",
+    "stats": {
+      "damage": 6,
+      "critChancePct": 6,
+      "critDamagePct": 15
+    }
+  },
+  "bog-moss-bone-harvester": {
+    "id": "bog-moss-bone-harvester",
+    "name": "Bog-Moss Bone Harvester",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "reaper"
+    ],
+    "description": "Curved bone-and-driftwood scythe wrapped in glowing fen moss.",
+    "stats": {
+      "damage": 7,
+      "range": 0.25,
+      "attackSpeedPct": 8
+    }
+  },
+  "sunbleached-executioner-scythe": {
+    "id": "sunbleached-executioner-scythe",
+    "name": "Sunbleached Executioner Scythe",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "reaper"
+    ],
+    "description": "Heavy bleached-bone and bronze scythe with a jagged inner edge.",
+    "stats": {
+      "damage": 8,
+      "critChancePct": 8,
+      "critDamagePct": 20
+    }
+  },
+  "frostveil-pale-reaper": {
+    "id": "frostveil-pale-reaper",
+    "name": "Frostveil Pale-Reaper",
+    "kind": "weapon",
+    "element": "water",
+    "rarity": "legendary",
+    "allowedTroops": [
+      "reaper"
+    ],
+    "description": "Translucent ice-crystal scythe blade mounted on a blackened pole.",
+    "stats": {
+      "damage": 8,
+      "attackSpeedPct": 10,
+      "critDamagePct": 25
+    }
+  },
+  "crimson-eclipse-greatscythe": {
+    "id": "crimson-eclipse-greatscythe",
+    "name": "Crimson Eclipse Greatscythe",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "reaper"
+    ],
+    "description": "Massive obsidian-and-crimson greatscythe with a blood-moon eye.",
+    "stats": {
+      "damage": 10,
+      "critChancePct": 10,
+      "critDamagePct": 30
+    }
+  },
+  "ash-shafted-partisan": {
+    "id": "ash-shafted-partisan",
+    "name": "Ash-Shafted Partisan",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "dragoon"
+    ],
+    "description": "Plain ash-wood spear with a broad leaf-shaped iron head.",
+    "stats": {
+      "damage": 4,
+      "range": 0.2,
+      "maxHp": 6
+    }
+  },
+  "iron-tipped-pike": {
+    "id": "iron-tipped-pike",
+    "name": "Iron-Tipped Pike",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "dragoon"
+    ],
+    "description": "Long dark-wood pike with a reinforced steel-ringed collar.",
+    "stats": {
+      "damage": 6,
+      "range": 0.3,
+      "maxHp": 8
+    }
+  },
+  "steppe-wind-halberd": {
+    "id": "steppe-wind-halberd",
+    "name": "Steppe-Wind Halberd",
+    "kind": "weapon",
+    "element": "wind",
+    "rarity": "rare",
+    "allowedTroops": [
+      "dragoon"
+    ],
+    "description": "Bronze-and-steel halberd adorned with a crimson cloth tassel.",
+    "stats": {
+      "damage": 7,
+      "range": 0.35,
+      "attackSpeedPct": 6
+    }
+  },
+  "mire-scale-glaive": {
+    "id": "mire-scale-glaive",
+    "name": "Mire-Scale Glaive",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "dragoon"
+    ],
+    "description": "Heavy curved glaive forged from dark-teal scale-patterned steel.",
+    "stats": {
+      "damage": 8,
+      "range": 0.3,
+      "maxHp": 12,
+      "armorFlat": 1
+    }
+  },
+  "glacial-dragon-lance": {
+    "id": "glacial-dragon-lance",
+    "name": "Glacial Dragon-Lance",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "allowedTroops": [
+      "dragoon"
+    ],
+    "description": "Spiraled ice-blue dragon-horn lance with sculpted silver wings.",
+    "stats": {
+      "damage": 9,
+      "range": 0.4,
+      "critChancePct": 6
+    }
+  },
+  "skyrend-sovereign-halberd": {
+    "id": "skyrend-sovereign-halberd",
+    "name": "Skyrend Sovereign Halberd",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "dragoon"
+    ],
+    "description": "Radiant gold-and-azure dragon halberd with a lightning-gem core.",
+    "stats": {
+      "damage": 10,
+      "range": 0.45,
+      "maxHp": 14,
+      "critDamagePct": 15
+    }
+  },
+  "lacquered-practice-katana": {
+    "id": "lacquered-practice-katana",
+    "name": "Lacquered Practice Katana",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "samurai"
+    ],
+    "description": "Simple black-lacquered katana with a plain round iron guard.",
+    "stats": {
+      "damage": 4,
+      "attackSpeedPct": 6,
+      "critChancePct": 4
+    }
+  },
+  "folded-iron-uchigatana": {
+    "id": "folded-iron-uchigatana",
+    "name": "Folded-Iron Uchigatana",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "samurai"
+    ],
+    "description": "Clean folded-steel curved uchigatana with a blue silk hilt.",
+    "stats": {
+      "damage": 5,
+      "attackSpeedPct": 8,
+      "critChancePct": 6
+    }
+  },
+  "twin-edge-wakizashi-blade": {
+    "id": "twin-edge-wakizashi-blade",
+    "name": "Twin-Edge Wakizashi & Blade",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "samurai"
+    ],
+    "description": "Matched katana and wakizashi pair with bronze wave guards.",
+    "stats": {
+      "damage": 6,
+      "attackSpeedPct": 10,
+      "critDamagePct": 15
+    }
+  },
+  "sunscar-tempered-tachi": {
+    "id": "sunscar-tempered-tachi",
+    "name": "Sunscar Tempered Tachi",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "samurai"
+    ],
+    "description": "Long curved tachi with an amber temper line and crimson tassel.",
+    "stats": {
+      "damage": 7,
+      "critChancePct": 8,
+      "critDamagePct": 20
+    }
+  },
+  "rime-edged-nodachi": {
+    "id": "rime-edged-nodachi",
+    "name": "Rime-Edged Nodachi",
+    "kind": "weapon",
+    "element": "water",
+    "rarity": "legendary",
+    "allowedTroops": [
+      "samurai"
+    ],
+    "description": "Extra-long frost-tempered nodachi with a silver snowflake guard.",
+    "stats": {
+      "damage": 8,
+      "range": 0.2,
+      "attackSpeedPct": 10
+    }
+  },
+  "crimson-iaido-muramasa": {
+    "id": "crimson-iaido-muramasa",
+    "name": "Crimson Iaido Muramasa",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "samurai"
+    ],
+    "description": "Wicked dark-steel cursed katana with a glowing crimson edge.",
+    "stats": {
+      "damage": 9,
+      "attackSpeedPct": 12,
+      "critChancePct": 10,
+      "critDamagePct": 25
+    }
+  },
+  "frostveil-sinew-recurve": {
+    "id": "frostveil-sinew-recurve",
+    "name": "Frostveil Sinew Recurve",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Sleek pale-ivory and frost-blue recurve bow with glowing string.",
+    "stats": {
+      "damage": 8,
+      "range": 0.45,
+      "attackSpeedPct": 8
+    }
+  },
+  "eagle-eye-composite-greatbow": {
+    "id": "eagle-eye-composite-greatbow",
+    "name": "Eagle-Eye Composite Greatbow",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Ornate gilded-emerald composite greatbow with sculpted wing limbs.",
+    "stats": {
+      "damage": 9,
+      "range": 0.6,
+      "critChancePct": 8,
+      "critDamagePct": 20
+    }
+  },
+  "cork-and-twine-sling": {
+    "id": "cork-and-twine-sling",
+    "name": "Cork-and-Twine Sling",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "alchemist"
+    ],
+    "description": "Leather sling cradle that lobs stoppered glass flasks.",
+    "stats": {
+      "damage": 3,
+      "magicAttack": 2,
+      "range": 0.2
+    }
+  },
+  "brass-sling-cradle": {
+    "id": "brass-sling-cradle",
+    "name": "Brass Sling Cradle",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "alchemist"
+    ],
+    "description": "Riveted brass cradle that keeps a flask steady through the throw.",
+    "stats": {
+      "damage": 4,
+      "magicAttack": 3,
+      "castSpeedPct": 3
+    }
+  },
+  "alembic-bandolier": {
+    "id": "alembic-bandolier",
+    "name": "Alembic Bandolier",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "alchemist"
+    ],
+    "description": "Bandolier of padded loops holding six ready-mixed reagents.",
+    "stats": {
+      "damage": 5,
+      "magicAttack": 5,
+      "castSpeedPct": 6
+    }
+  },
+  "copper-coil-launcher": {
+    "id": "copper-coil-launcher",
+    "name": "Copper-Coil Launcher",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "alchemist"
+    ],
+    "description": "Spring-loaded copper coil that hurls flasks farther and faster.",
+    "stats": {
+      "damage": 6,
+      "magicAttack": 4,
+      "range": 0.4,
+      "attackSpeedPct": 5
+    }
+  },
+  "philosophers-crucible": {
+    "id": "philosophers-crucible",
+    "name": "Philosopher's Crucible",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "allowedTroops": [
+      "alchemist"
+    ],
+    "description": "A glowing crucible that brews volatile tinctures as it is thrown.",
+    "stats": {
+      "damage": 8,
+      "magicAttack": 9,
+      "castSpeedPct": 10,
+      "critChancePct": 3
+    }
+  },
+  "elixir-of-the-last-lantern": {
+    "id": "elixir-of-the-last-lantern",
+    "name": "Elixir of the Last Lantern",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "alchemist"
+    ],
+    "description": "An amber flask that never empties, lit by a captured lantern flame.",
+    "stats": {
+      "damage": 11,
+      "magicAttack": 13,
+      "castSpeedPct": 14,
+      "critDamagePct": 15
+    }
+  },
+  "vellum-grimoire": {
+    "id": "vellum-grimoire",
+    "name": "Vellum Grimoire",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "aegis-sage"
+    ],
+    "description": "Floating grimoire inscribed with protective runes.",
+    "stats": {
+      "magicAttack": 2,
+      "castSpeedPct": 0
+    }
+  },
+  "copperbound-grimoire": {
+    "id": "copperbound-grimoire",
+    "name": "Copperbound Grimoire",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "aegis-sage"
+    ],
+    "description": "Floating grimoire inscribed with protective runes.",
+    "stats": {
+      "magicAttack": 3,
+      "castSpeedPct": 3
+    }
+  },
+  "runeward-grimoire": {
+    "id": "runeward-grimoire",
+    "name": "Runeward Grimoire",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "aegis-sage"
+    ],
+    "description": "Floating grimoire inscribed with protective runes.",
+    "stats": {
+      "magicAttack": 5,
+      "castSpeedPct": 6
+    }
+  },
+  "aetherbound-grimoire": {
+    "id": "aetherbound-grimoire",
+    "name": "Aetherbound Grimoire",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "aegis-sage"
+    ],
+    "description": "Floating grimoire inscribed with protective runes.",
+    "stats": {
+      "magicAttack": 6,
+      "castSpeedPct": 5
+    }
+  },
+  "sanctum-grimoire": {
+    "id": "sanctum-grimoire",
+    "name": "Sanctum Grimoire",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "allowedTroops": [
+      "aegis-sage"
+    ],
+    "description": "Floating grimoire inscribed with protective runes.",
+    "stats": {
+      "magicAttack": 9,
+      "castSpeedPct": 10
+    }
+  },
+  "eternal-aegis-grimoire": {
+    "id": "eternal-aegis-grimoire",
+    "name": "Eternal Aegis Grimoire",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "aegis-sage"
+    ],
+    "description": "Floating grimoire inscribed with protective runes.",
+    "stats": {
+      "magicAttack": 13,
+      "castSpeedPct": 14
+    }
+  },
+  "practice-foil": {
+    "id": "practice-foil",
+    "name": "Practice Foil",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "fencer"
+    ],
+    "description": "Blunted training foil with a plain cup guard.",
+    "stats": {
+      "damage": 4,
+      "attackSpeedPct": 6,
+      "critChancePct": 4
+    }
+  },
+  "silvered-smallsword": {
+    "id": "silvered-smallsword",
+    "name": "Silvered Smallsword",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "fencer"
+    ],
+    "description": "Slim smallsword with a polished silver knuckle bow.",
+    "stats": {
+      "damage": 5,
+      "attackSpeedPct": 8,
+      "critChancePct": 6
+    }
+  },
+  "duelists-swept-rapier": {
+    "id": "duelists-swept-rapier",
+    "name": "Duelist's Swept Rapier",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "fencer"
+    ],
+    "description": "Swept-hilt rapier wound with crimson leather.",
+    "stats": {
+      "damage": 6,
+      "critChancePct": 8,
+      "critDamagePct": 15
+    }
+  },
+  "sunscar-estoc": {
+    "id": "sunscar-estoc",
+    "name": "Sunscar Estoc",
+    "kind": "weapon",
+    "element": "fire",
+    "rarity": "rare",
+    "allowedTroops": [
+      "fencer"
+    ],
+    "description": "Stiff thrusting estoc with an amber-etched blade.",
+    "stats": {
+      "damage": 7,
+      "range": 0.2,
+      "critDamagePct": 20
+    }
+  },
+  "rimefrost-epee": {
+    "id": "rimefrost-epee",
+    "name": "Rimefrost Épée",
+    "kind": "weapon",
+    "element": "water",
+    "rarity": "legendary",
+    "allowedTroops": [
+      "fencer"
+    ],
+    "description": "Frost-tempered épée with a snowflake bell guard.",
+    "stats": {
+      "damage": 8,
+      "attackSpeedPct": 10,
+      "critChancePct": 8
+    }
+  },
+  "thousandfold-starpoint": {
+    "id": "thousandfold-starpoint",
+    "name": "Thousandfold Starpoint",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "allowedTroops": [
+      "fencer"
+    ],
+    "description": "Gilded rapier whose point leaves trails of starlight.",
+    "stats": {
+      "damage": 9,
+      "attackSpeedPct": 12,
+      "critChancePct": 10,
+      "critDamagePct": 25
+    }
+  },
+  "livingwood-staff": {
+    "id": "livingwood-staff",
+    "name": "Livingwood Staff",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Signature casting equipment for the Druid.",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 3,
+      "castSpeedPct": 4
+    }
+  },
+  "mossbark-crook": {
+    "id": "mossbark-crook",
+    "name": "Mossbark Crook",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Gnarled bough wrapped in damp fen moss for steady nature weaving.",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 2,
+      "castSpeedPct": 2
+    }
+  },
+  "briarbloom-staff": {
+    "id": "briarbloom-staff",
+    "name": "Briarbloom Staff",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Thorned hardwood staff crowned with budding emerald leaves.",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 5,
+      "castSpeedPct": 6
+    }
+  },
+  "verdant-heartwood-staff": {
+    "id": "verdant-heartwood-staff",
+    "name": "Verdant Heartwood Staff",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Living heartwood conduit that deepens restorative pulses.",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 6,
+      "castSpeedPct": 5
+    }
+  },
+  "eldergrove-spire": {
+    "id": "eldergrove-spire",
+    "name": "Eldergrove Spire",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "description": "Ancient sanctuary bough humming with unbroken forest vitality.",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 9,
+      "castSpeedPct": 10
+    }
+  },
+  "worldseed-staff": {
+    "id": "worldseed-staff",
+    "name": "Worldseed Staff",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "description": "Relic staff cradling a luminous seed from the first grove.",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 13,
+      "castSpeedPct": 14
+    }
+  },
+  "soulbound-grimoire": {
+    "id": "soulbound-grimoire",
+    "name": "Soulbound Grimoire",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Signature casting equipment for the Necromancer.",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 3,
+      "castSpeedPct": 4
+    }
+  },
+  "ash-parchment-codex": {
+    "id": "ash-parchment-codex",
+    "name": "Ash-Parchment Codex",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Charred ledger of bone-binding rites and grave ink.",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 2,
+      "castSpeedPct": 2
+    }
+  },
+  "crypt-vesper-tome": {
+    "id": "crypt-vesper-tome",
+    "name": "Crypt Vesper Tome",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Iron-clasped grimoire etched with echoing necromantic seals.",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 5,
+      "castSpeedPct": 6
+    }
+  },
+  "ossuary-lexicon": {
+    "id": "ossuary-lexicon",
+    "name": "Ossuary Lexicon",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Bone-bound treatise that sharpens curses and skeletal muster.",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 6,
+      "castSpeedPct": 5
+    }
+  },
+  "gravewarden-grimoire": {
+    "id": "gravewarden-grimoire",
+    "name": "Gravewarden Grimoire",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "description": "Floating obsidian codex resonating with restless soul fragments.",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 9,
+      "castSpeedPct": 10
+    }
+  },
+  "sovereign-necronomicon": {
+    "id": "sovereign-necronomicon",
+    "name": "Sovereign Necronomicon",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "description": "Forbidden death-lord tome that commands legions from the crypt.",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 13,
+      "castSpeedPct": 14
+    }
+  },
+  "frostbound-staff": {
+    "id": "frostbound-staff",
+    "name": "Frostbound Staff",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Signature casting equipment for the Cryomancer.",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 3,
+      "castSpeedPct": 4
+    }
+  },
+  "rimewood-rod": {
+    "id": "rimewood-rod",
+    "name": "Rimewood Rod",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Frost-kissed pine stave that channels crisp winter shards.",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 2,
+      "castSpeedPct": 2
+    }
+  },
+  "hoarfrost-spire": {
+    "id": "hoarfrost-spire",
+    "name": "Hoarfrost Spire",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Crystalline conduit cut from Frostveil glacial shelves.",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 5,
+      "castSpeedPct": 6
+    }
+  },
+  "glacier-lance-staff": {
+    "id": "glacier-lance-staff",
+    "name": "Glacier Lance Staff",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Faceted ice stave tuned for piercing frost lances.",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 6,
+      "castSpeedPct": 5
+    }
+  },
+  "permafrost-scepter": {
+    "id": "permafrost-scepter",
+    "name": "Permafrost Scepter",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "description": "Ever-frozen staff whose aura chills the air around every cast.",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 9,
+      "castSpeedPct": 10
+    }
+  },
+  "absolute-zero-spire": {
+    "id": "absolute-zero-spire",
+    "name": "Absolute Zero Spire",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "description": "Mythic glacial relic that stills heat and motion across the field.",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 13,
+      "castSpeedPct": 14
+    }
+  },
+  "willow-staff": {
+    "id": "willow-staff",
+    "name": "Willow Staff",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Curved willow wood with a small green leaf. (+12 MATK, +2 INT)",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 12
+    }
+  },
+  "vinewood-branch": {
+    "id": "vinewood-branch",
+    "name": "Vinewood Branch",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Natural branch wrapped in living vines. (+10 MATK, +2 INT, +2 VIT)",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 10,
+      "maxHp": 12
+    }
+  },
+  "herbalists-rod": {
+    "id": "herbalists-rod",
+    "name": "Herbalist's Rod",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Lightweight wood crowned with a polished nature gemstone. (+11 MATK, +2 INT, +2 DEX)",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 11,
+      "castSpeedPct": 4
+    }
+  },
+  "verdant-blossom": {
+    "id": "verdant-blossom",
+    "name": "Verdant Blossom",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Curved staff cradling a rose-pink blossom. (+25 MATK, +5 INT, +3 VIT, +5% outgoing healing)",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 25,
+      "maxHp": 18
+    }
+  },
+  "ancient-oak": {
+    "id": "ancient-oak",
+    "name": "Ancient Oak",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Reinforced oak bound with intertwined roots and moss. (+23 MATK, +4 INT, +6 VIT, +5% max HP)",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 23,
+      "maxHp": 42
+    }
+  },
+  "sylvan-whisper": {
+    "id": "sylvan-whisper",
+    "name": "Sylvan Whisper",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Slender wood framing a suspended green crystal and vines. (+28 MATK, +6 INT, +4 DEX, -5% MP cost)",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 28,
+      "castSpeedPct": 8
+    }
+  },
+  "heart-of-yggdrasil": {
+    "id": "heart-of-yggdrasil",
+    "name": "Heart of Yggdrasil",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "description": "A branch containing the life force of an ancient forest. Modifies Bloom into Eternal Blossom.",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 42,
+      "maxHp": 36,
+      "castSpeedPct": 8
+    }
+  },
+  "everbloom-root-of-creation": {
+    "id": "everbloom-root-of-creation",
+    "name": "Everbloom, Root of Creation",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "description": "A sacred staff containing a seed from the first forest. Modifies Garden of Eden into Sanctuary of Yggdrasil.",
+    "allowedTroops": [
+      "druid"
+    ],
+    "element": "earth",
+    "stats": {
+      "magicAttack": 58,
+      "maxHp": 54,
+      "castSpeedPct": 12
+    }
+  },
+  "forgotten-tome": {
+    "id": "forgotten-tome",
+    "name": "Forgotten Tome",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Old leather-bound book of forgotten rites. (+13 MATK, +2 INT)",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 13
+    }
+  },
+  "bonebound-codex": {
+    "id": "bonebound-codex",
+    "name": "Bonebound Codex",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Gray codex reinforced with bone fragments. (+11 MATK, +2 INT, +2 VIT)",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 11,
+      "maxHp": 12
+    }
+  },
+  "whispering-grimoire": {
+    "id": "whispering-grimoire",
+    "name": "Whispering Grimoire",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Dark grimoire etched with faded purple runes. (+12 MATK, +2 INT, +2 DEX)",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 12,
+      "castSpeedPct": 4
+    }
+  },
+  "soulkeepers-codex": {
+    "id": "soulkeepers-codex",
+    "name": "Soulkeeper's Codex",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Purple tome inset with a glowing soul crystal. (+28 MATK, +6 INT, +3 DEX, +5% summon damage)",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 28,
+      "castSpeedPct": 6
+    }
+  },
+  "testament-of-bones": {
+    "id": "testament-of-bones",
+    "name": "Testament of Bones",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Heavy grimoire bound with skeletal ornaments and iron clasps. (+25 MATK, +5 INT, +5 VIT, +8% summon HP)",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 25,
+      "maxHp": 30
+    }
+  },
+  "phantom-scripture": {
+    "id": "phantom-scripture",
+    "name": "Phantom Scripture",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Violet scripture wreathed in faint spectral flames. (+30 MATK, +6 INT, +4 DEX, +5% Shadow damage)",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 30,
+      "castSpeedPct": 8
+    }
+  },
+  "codex-of-the-fallen": {
+    "id": "codex-of-the-fallen",
+    "name": "Codex of the Fallen",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "description": "A forbidden manuscript containing names of warriors who never found rest. Modifies Raise Skeleton into Raise Deathguard.",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 45,
+      "maxHp": 24,
+      "castSpeedPct": 12
+    }
+  },
+  "necronomicon-covenant-of-the-abyss": {
+    "id": "necronomicon-covenant-of-the-abyss",
+    "name": "Necronomicon, Covenant of the Abyss",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "description": "A living grimoire bound to an ancient undead commander. Modifies Army of the Dead into Legion of the Abyss.",
+    "allowedTroops": [
+      "necromancer"
+    ],
+    "element": "shadow",
+    "stats": {
+      "magicAttack": 60,
+      "maxHp": 36,
+      "castSpeedPct": 16
+    }
+  },
+  "frostwood-staff": {
+    "id": "frostwood-staff",
+    "name": "Frostwood Staff",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Cold-seasoned wood tipped with a small natural ice crystal. (+13 MATK, +2 INT)",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 13
+    }
+  },
+  "winter-rod": {
+    "id": "winter-rod",
+    "name": "Winter Rod",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Lightweight silver rod attuned to frost channeling. (+11 MATK, +2 INT, +2 DEX)",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 11,
+      "castSpeedPct": 4
+    }
+  },
+  "icicle-scepter": {
+    "id": "icicle-scepter",
+    "name": "Icicle Scepter",
+    "kind": "weapon",
+    "rarity": "common",
+    "description": "Short scepter topped with a sharpened ice crystal. (+12 MATK, +2 INT, +2 LUK)",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 12,
+      "critChancePct": 2
+    }
+  },
+  "glacial-scepter": {
+    "id": "glacial-scepter",
+    "name": "Glacial Scepter",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Silver staff bearing a faceted glacier crystal. (+30 MATK, +6 INT, +3 DEX, +5% Ice damage)",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 30,
+      "castSpeedPct": 6
+    }
+  },
+  "winters-fang": {
+    "id": "winters-fang",
+    "name": "Winter's Fang",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Pointed frost staff framed by a silver crescent. (+28 MATK, +5 INT, +5 LUK, +4% crit chance)",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 28,
+      "critChancePct": 7
+    }
+  },
+  "snowveil": {
+    "id": "snowveil",
+    "name": "Snowveil",
+    "kind": "weapon",
+    "rarity": "rare",
+    "description": "Slender staff crowned with a floating snowflake crystal. (+27 MATK, +5 INT, +6 DEX, +5% cast speed)",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 27,
+      "castSpeedPct": 14
+    }
+  },
+  "shard-of-permafrost": {
+    "id": "shard-of-permafrost",
+    "name": "Shard of Permafrost",
+    "kind": "weapon",
+    "rarity": "legendary",
+    "description": "Ancient ice that has never melted. Modifies Glacial Burst into Glacial Rupture.",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 46,
+      "castSpeedPct": 12,
+      "critChancePct": 5
+    }
+  },
+  "borealis-heart-of-eternal-winter": {
+    "id": "borealis-heart-of-eternal-winter",
+    "name": "Borealis, Heart of Eternal Winter",
+    "kind": "weapon",
+    "rarity": "mythic",
+    "description": "A crystal containing the essence of an eternal winter. Modifies Absolute Zero into Eternal Winter.",
+    "allowedTroops": [
+      "cryomancer"
+    ],
+    "element": "water",
+    "stats": {
+      "magicAttack": 62,
+      "castSpeedPct": 18,
+      "critChancePct": 10
+    }
+  }
+}

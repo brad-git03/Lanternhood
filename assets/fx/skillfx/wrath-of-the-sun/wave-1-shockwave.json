@@ -1,0 +1,94 @@
+{
+  "image": "wave-1-shockwave.png",
+  "frameSize": {
+    "width": 202,
+    "height": 180
+  },
+  "columns": 4,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 101,
+        "y": 124
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 202,
+          "y": 0,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 404,
+          "y": 0,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 606,
+          "y": 0,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 0,
+          "y": 180,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 202,
+          "y": 180,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 404,
+          "y": 180,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 606,
+          "y": 180,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 0,
+          "y": 360,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        },
+        {
+          "x": 202,
+          "y": 360,
+          "w": 202,
+          "h": 180,
+          "durationMs": 80
+        }
+      ]
+    }
+  ]
+}

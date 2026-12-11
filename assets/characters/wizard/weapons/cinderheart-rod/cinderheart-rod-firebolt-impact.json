@@ -1,0 +1,54 @@
+{
+  "image": "cinderheart-rod-firebolt-impact.png",
+  "frameSize": {
+    "width": 32,
+    "height": 25
+  },
+  "columns": 5,
+  "playback": "once",
+  "rows": [
+    {
+      "origin": {
+        "x": 16,
+        "y": 12
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 55,
+          "w": 32,
+          "h": 25
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "durationMs": 55,
+          "w": 32,
+          "h": 25
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "durationMs": 55,
+          "w": 32,
+          "h": 25
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "durationMs": 55,
+          "w": 32,
+          "h": 25
+        },
+        {
+          "x": 128,
+          "y": 0,
+          "durationMs": 55,
+          "w": 32,
+          "h": 25
+        }
+      ]
+    }
+  ]
+}

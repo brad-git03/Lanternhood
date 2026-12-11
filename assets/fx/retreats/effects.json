@@ -1,0 +1,1030 @@
+{
+  "warden-iron-backslide": {
+    "prepare": {
+      "file": "warden-iron-backslide/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "warden-iron-backslide/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "warden-iron-backslide/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "warden-iron-backslide/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "accent": {
+      "file": "warden-iron-backslide/accent.png",
+      "frameSize": {
+        "width": 86,
+        "height": 72
+      },
+      "origin": {
+        "x": 43,
+        "y": 46
+      },
+      "frames": 6,
+      "frameMs": 65,
+      "rows": 4
+    }
+  },
+  "wizard-arcane-blink": {
+    "prepare": {
+      "file": "wizard-arcane-blink/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "wizard-arcane-blink/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "wizard-arcane-blink/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "link": {
+      "file": "wizard-arcane-blink/link.png",
+      "frameSize": {
+        "width": 128,
+        "height": 48
+      },
+      "origin": {
+        "x": 64,
+        "y": 24
+      },
+      "frames": 7,
+      "frameMs": 36,
+      "rows": 1
+    }
+  },
+  "priest-divine-passage": {
+    "prepare": {
+      "file": "priest-divine-passage/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "priest-divine-passage/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "priest-divine-passage/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "link": {
+      "file": "priest-divine-passage/link.png",
+      "frameSize": {
+        "width": 128,
+        "height": 48
+      },
+      "origin": {
+        "x": 64,
+        "y": 24
+      },
+      "frames": 7,
+      "frameMs": 36,
+      "rows": 1
+    }
+  },
+  "bard-harmonic-glide": {
+    "prepare": {
+      "file": "bard-harmonic-glide/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "bard-harmonic-glide/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "bard-harmonic-glide/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "bard-harmonic-glide/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "merchant-fortune-roll": {
+    "prepare": {
+      "file": "merchant-fortune-roll/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "merchant-fortune-roll/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "merchant-fortune-roll/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "merchant-fortune-roll/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "rogue-phantom-backstep": {
+    "prepare": {
+      "file": "rogue-phantom-backstep/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "rogue-phantom-backstep/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "rogue-phantom-backstep/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "rogue-phantom-backstep/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "ninja-substitution-step": {
+    "prepare": {
+      "file": "ninja-substitution-step/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "ninja-substitution-step/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 9,
+      "frameMs": 95,
+      "rows": 4
+    },
+    "land": {
+      "file": "ninja-substitution-step/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "link": {
+      "file": "ninja-substitution-step/link.png",
+      "frameSize": {
+        "width": 128,
+        "height": 48
+      },
+      "origin": {
+        "x": 64,
+        "y": 24
+      },
+      "frames": 7,
+      "frameMs": 36,
+      "rows": 1
+    }
+  },
+  "brawler-recoil-step": {
+    "prepare": {
+      "file": "brawler-recoil-step/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "brawler-recoil-step/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "brawler-recoil-step/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "brawler-recoil-step/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "crusader-bastion-retreat": {
+    "prepare": {
+      "file": "crusader-bastion-retreat/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "crusader-bastion-retreat/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "crusader-bastion-retreat/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "crusader-bastion-retreat/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "accent": {
+      "file": "crusader-bastion-retreat/accent.png",
+      "frameSize": {
+        "width": 86,
+        "height": 72
+      },
+      "origin": {
+        "x": 43,
+        "y": 46
+      },
+      "frames": 6,
+      "frameMs": 65,
+      "rows": 4
+    }
+  },
+  "gunner-recoil-vault": {
+    "prepare": {
+      "file": "gunner-recoil-vault/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "gunner-recoil-vault/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "gunner-recoil-vault/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "gunner-recoil-vault/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "archer-windstep": {
+    "prepare": {
+      "file": "archer-windstep/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "archer-windstep/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "archer-windstep/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "archer-windstep/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "reaper-wraith-drift": {
+    "prepare": {
+      "file": "reaper-wraith-drift/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "reaper-wraith-drift/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "reaper-wraith-drift/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "reaper-wraith-drift/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "dragoon-wyvern-vault": {
+    "prepare": {
+      "file": "dragoon-wyvern-vault/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "dragoon-wyvern-vault/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "dragoon-wyvern-vault/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "dragoon-wyvern-vault/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "accent": {
+      "file": "dragoon-wyvern-vault/accent.png",
+      "frameSize": {
+        "width": 86,
+        "height": 72
+      },
+      "origin": {
+        "x": 43,
+        "y": 46
+      },
+      "frames": 6,
+      "frameMs": 65,
+      "rows": 4
+    }
+  },
+  "samurai-silent-retreat": {
+    "prepare": {
+      "file": "samurai-silent-retreat/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "samurai-silent-retreat/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "samurai-silent-retreat/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "samurai-silent-retreat/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "alchemist-vapor-burst": {
+    "prepare": {
+      "file": "alchemist-vapor-burst/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "alchemist-vapor-burst/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "alchemist-vapor-burst/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "alchemist-vapor-burst/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  },
+  "aegis-sage-runic-shift": {
+    "prepare": {
+      "file": "aegis-sage-runic-shift/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "aegis-sage-runic-shift/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "aegis-sage-runic-shift/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "link": {
+      "file": "aegis-sage-runic-shift/link.png",
+      "frameSize": {
+        "width": 128,
+        "height": 48
+      },
+      "origin": {
+        "x": 64,
+        "y": 24
+      },
+      "frames": 7,
+      "frameMs": 36,
+      "rows": 1
+    }
+  },
+  "fencer-fleche-sidestep": {
+    "prepare": {
+      "file": "fencer-fleche-sidestep/prepare.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 39,
+      "rows": 4
+    },
+    "depart": {
+      "file": "fencer-fleche-sidestep/depart.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "trail": {
+      "file": "fencer-fleche-sidestep/trail.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    },
+    "land": {
+      "file": "fencer-fleche-sidestep/land.png",
+      "frameSize": {
+        "width": 146,
+        "height": 124
+      },
+      "origin": {
+        "x": 73,
+        "y": 77
+      },
+      "frames": 7,
+      "frameMs": 52,
+      "rows": 4
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "fields": {
+    "id": "fields",
+    "name": "Emberstead Fields",
+    "maxMonsters": 100,
+    "respawnMinMs": 3000,
+    "respawnMaxMs": 6000,
+    "heroRespawnMs": 20000,
+    "heroAggroRange": 6.0,
+    "monsters": [
+      { "kind": "earthliar", "weight": 1 },
+      { "kind": "earthlime", "weight": 1 },
+      { "kind": "treant", "weight": 1 },
+      { "kind": "skeleton", "weight": 1 }
+    ],
+    "bosses": [
+      { "kind": "two-headed-serpent", "count": 1, "respawnMinMs": 30000, "respawnMaxMs": 45000 }
+    ]
+  },
+  "steppe": {
+    "id": "steppe",
+    "name": "Sunscar Steppe",
+    "maxMonsters": 90,
+    "respawnMinMs": 3000,
+    "respawnMaxMs": 6000,
+    "heroRespawnMs": 20000,
+    "heroAggroRange": 6.0,
+    "monsters": [
+      { "kind": "dune-stalker", "weight": 2 },
+      { "kind": "sunscale-scorpion", "weight": 2 },
+      { "kind": "dustwisp", "weight": 2 }
+    ],
+    "bosses": [
+      { "kind": "kharok", "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
+    ]
+  },
+  "steppetown": {
+    "id": "steppetown",
+    "name": "Steppe Town",
+    "maxMonsters": 0,
+    "respawnMinMs": 0,
+    "respawnMaxMs": 0,
+    "heroRespawnMs": 5000,
+    "heroAggroRange": 6.0,
+    "monsters": []
+  },
+  "mirewood": {
+    "id": "mirewood",
+    "name": "Mirewood Fen",
+    "maxMonsters": 80,
+    "respawnMinMs": 3000,
+    "respawnMaxMs": 6000,
+    "heroRespawnMs": 20000,
+    "heroAggroRange": 6.0,
+    "monsters": [
+      { "kind": "sporeling-dasher", "weight": 2 },
+      { "kind": "blightcap-brute", "weight": 2 },
+      { "kind": "gloomspore-puffball", "weight": 2 }
+    ],
+    "bosses": [
+      { "kind": "mycelion", "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
+    ]
+  },
+  "frostveil": {
+    "id": "frostveil",
+    "name": "Frostveil Field",
+    "maxMonsters": 80,
+    "respawnMinMs": 3000,
+    "respawnMaxMs": 6000,
+    "heroRespawnMs": 20000,
+    "heroAggroRange": 6.0,
+    "monsters": [
+      { "kind": "rimefang-wolf", "weight": 2 },
+      { "kind": "frostback-brute", "weight": 1 },
+      { "kind": "cryowisp", "weight": 2 }
+    ],
+    "bosses": [
+      { "kind": "skarr", "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
+    ]
+  },
+  "frostveiltown": {
+    "id": "frostveiltown",
+    "name": "Frostveil Town",
+    "maxMonsters": 0,
+    "respawnMinMs": 0,
+    "respawnMaxMs": 0,
+    "heroRespawnMs": 5000,
+    "heroAggroRange": 6.0,
+    "monsters": []
+  },
+  "forest": {
+    "id": "forest",
+    "name": "Gloamroot Forest",
+    "maxMonsters": 0,
+    "respawnMinMs": 4000,
+    "respawnMaxMs": 8000,
+    "heroRespawnMs": 5000,
+    "heroAggroRange": 6.0,
+    "monsters": [
+      { "kind": "treant", "weight": 2 },
+      { "kind": "earthliar", "weight": 1 }
+    ]
+  },
+  "town": {
+    "id": "town",
+    "name": "Lanternhold",
+    "maxMonsters": 0,
+    "respawnMinMs": 0,
+    "respawnMaxMs": 0,
+    "heroRespawnMs": 5000,
+    "heroAggroRange": 6.0,
+    "monsters": []
+  }
+}

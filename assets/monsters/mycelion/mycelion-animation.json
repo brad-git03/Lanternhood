@@ -1,0 +1,354 @@
+{
+  "id": "mycelion",
+  "name": "Mycelion, the Bog Sovereign",
+  "isBoss": true,
+  "combatRole": "swamp-anchor-heavy-slam",
+  "frameSize": {
+    "width": 144,
+    "height": 144
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 72,
+    "y": 135
+  },
+  "sheetPattern": "mycelion-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "durationMs": [
+        240,
+        240,
+        240,
+        240
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4
+    },
+    "walk": {
+      "durationMs": [
+        120,
+        110,
+        120,
+        120,
+        110,
+        120
+      ],
+      "playback": "loop",
+      "footfallIndices": [
+        0,
+        3
+      ],
+      "framesPerDirection": 6,
+      "footfallOrigins": {
+        "se": {
+          "0": {
+            "x": 87,
+            "y": 133
+          },
+          "3": {
+            "x": 57,
+            "y": 133
+          }
+        },
+        "sw": {
+          "0": {
+            "x": 56,
+            "y": 133
+          },
+          "3": {
+            "x": 86,
+            "y": 133
+          }
+        },
+        "nw": {
+          "0": {
+            "x": 59,
+            "y": 133
+          },
+          "3": {
+            "x": 85,
+            "y": 133
+          }
+        },
+        "ne": {
+          "0": {
+            "x": 84,
+            "y": 133
+          },
+          "3": {
+            "x": 58,
+            "y": 133
+          }
+        }
+      },
+      "footfallFx": "footfall-dust",
+      "bodyFx": {
+        "name": "canopy-spores",
+        "cueIndices": [
+          0,
+          3
+        ],
+        "origins": {
+          "se": {
+            "x": 78,
+            "y": 68
+          },
+          "sw": {
+            "x": 65,
+            "y": 68
+          },
+          "nw": {
+            "x": 67,
+            "y": 67
+          },
+          "ne": {
+            "x": 76,
+            "y": 67
+          }
+        }
+      }
+    },
+    "attack": {
+      "durationMs": [
+        120,
+        130,
+        140,
+        65,
+        135,
+        125,
+        110
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "framesPerDirection": 7,
+      "impactOrigins": {
+        "se": {
+          "x": 119,
+          "y": 130
+        },
+        "sw": {
+          "x": 24,
+          "y": 130
+        },
+        "nw": {
+          "x": 28,
+          "y": 130
+        },
+        "ne": {
+          "x": 115,
+          "y": 130
+        }
+      },
+      "impactFx": "slam-shockwave",
+      "isHeavy": true
+    },
+    "cast": {
+      "durationMs": [
+        110,
+        125,
+        135,
+        65,
+        130,
+        120,
+        105
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "framesPerDirection": 7,
+      "skillId": "sporefall-bloom",
+      "releaseIndex": 3,
+      "bodyFx": {
+        "name": "canopy-spores",
+        "cueIndices": [
+          1
+        ],
+        "origins": {
+          "se": {
+            "x": 78,
+            "y": 64
+          },
+          "sw": {
+            "x": 65,
+            "y": 64
+          },
+          "nw": {
+            "x": 67,
+            "y": 67
+          },
+          "ne": {
+            "x": 76,
+            "y": 67
+          }
+        }
+      }
+    },
+    "death": {
+      "durationMs": [
+        95,
+        105,
+        115,
+        125,
+        130,
+        135,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 7
+    }
+  },
+  "effects": {
+    "sporefall-bloom-telegraph": {
+      "file": "mycelion-sporefall-bloom-telegraph.png",
+      "frameSize": {
+        "width": 192,
+        "height": 96
+      },
+      "frames": 4,
+      "durationMs": [
+        120,
+        130,
+        120,
+        130
+      ],
+      "groundAnchor": {
+        "x": 96,
+        "y": 48
+      },
+      "playback": "once"
+    },
+    "sporefall-bloom-eruption": {
+      "file": "mycelion-sporefall-bloom-eruption.png",
+      "frameSize": {
+        "width": 192,
+        "height": 128
+      },
+      "frames": 5,
+      "durationMs": [
+        60,
+        85,
+        90,
+        95,
+        100
+      ],
+      "groundAnchor": {
+        "x": 96,
+        "y": 80
+      },
+      "playback": "once"
+    },
+    "slam-shockwave": {
+      "file": "mycelion-slam-shockwave.png",
+      "frameSize": {
+        "width": 112,
+        "height": 68
+      },
+      "frames": 6,
+      "durationMs": [
+        45,
+        50,
+        60,
+        70,
+        80,
+        85
+      ],
+      "groundAnchor": {
+        "x": 56,
+        "y": 37
+      },
+      "playback": "once"
+    },
+    "footfall-dust": {
+      "file": "mycelion-footfall-dust.png",
+      "frameSize": {
+        "width": 34,
+        "height": 23
+      },
+      "frames": 6,
+      "durationMs": [
+        38,
+        42,
+        48,
+        55,
+        65,
+        75
+      ],
+      "groundAnchor": {
+        "x": 17,
+        "y": 15
+      },
+      "playback": "once"
+    },
+    "canopy-spores": {
+      "file": "mycelion-canopy-spores.png",
+      "frameSize": {
+        "width": 56,
+        "height": 74
+      },
+      "frames": 6,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "groundAnchor": {
+        "x": 28,
+        "y": 8
+      },
+      "playback": "once"
+    }
+  },
+  "skills": {
+    "sporefall-bloom": {
+      "name": "Sporefall Bloom",
+      "clip": "cast",
+      "openingPriority": "first-action-before-basic-attacks",
+      "repeat": "whenever-cooldown-ready",
+      "area": {
+        "widthTiles": 3,
+        "heightTiles": 3,
+        "tileShapePx": [
+          64,
+          32
+        ]
+      },
+      "centerPriority": [
+        "largest-party-cluster",
+        "primary-target"
+      ],
+      "lockCenterAtTelegraphStart": true,
+      "warningMs": 500,
+      "anticipationHoldMs": 130,
+      "clipWindupMs": 370,
+      "impactIndex": 3,
+      "hits": "every-party-member-in-mark-at-impact",
+      "isHeavy": true,
+      "telegraphFx": "sporefall-bloom-telegraph",
+      "eruptionFx": "sporefall-bloom-eruption"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "ancient-mycelium-bark",
+      "name": "Ancient Mycelium Bark",
+      "rarity": "uncommon"
+    },
+    {
+      "itemId": "sovereign-spore-heart",
+      "name": "Sovereign Spore Heart",
+      "rarity": "rare"
+    },
+    {
+      "itemId": "crown-of-mirewood",
+      "name": "Crown of Mirewood",
+      "rarity": "epic"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wizard skill preview</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #eadfcf; background: #171b22; }
+    main { max-width: 887px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin: 0 0 1rem; font: 2rem Georgia, serif; }
+    .controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+    button, select { font: inherit; padding: .45rem .65rem; background: #272e39; color: inherit; border: 1px solid #59616d; border-radius: .25rem; }
+    :focus-visible { outline: 2px solid #a9d8ff; outline-offset: 3px; }
+    canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; background: #202733; }
+    #phase { margin: .9rem 0; color: #a9d8ff; }
+    .timeline { display: flex; gap: .7rem; align-items: center; margin-top: .9rem; }
+    input { flex: 1; min-width: 0; accent-color: #9bcdf1; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Wizard skill preview</h1>
+  <div class="controls">
+    <label for="skill">Skill</label>
+    <select id="skill">
+      <option value="firebolt">Firebolt</option>
+      <option value="storm-rain" selected>Storm Rain</option>
+      <option value="arcane-ward">Arcane Ward</option>
+    </select>
+    <label for="facing">Facing</label>
+    <select id="facing"><option>SE</option><option>SW</option><option>NW</option><option>NE</option></select>
+    <button id="replay" type="button">Replay</button>
+    <button id="play" type="button">Pause</button>
+  </div>
+  <p id="phase">Loading sprites…</p>
+  <canvas width="887" height="444" aria-label="Wizard casting in the crypt"></canvas>
+  <label class="timeline">Timeline <input id="timeline" type="range" min="0" max="2500" value="0" step="1"></label>
+</main>
+<script type="module">
+  import kit from '../assets/characters/wizard/modular/animation-and-equipment.json';
+  import effects from '../assets/characters/wizard/modular/skills/skill-effects.json';
+  import castUrl from '../assets/characters/wizard/modular/wizard-cuff-cast-4dir.png';
+  import idleUrl from '../assets/characters/wizard/modular/wizard-cuff-idle-4dir.png';
+  import wandUrl from '../assets/characters/wizard/modular/wizard-wand-with-grip.png';
+  import skeletonUrl from '../assets/monsters/crypt-skeleton/crypt-skeleton-idle-4dir.png';
+  import roomUrl from '../assets/generated/crypt-room-empty-world.png';
+  import { CRYPT_ROOM } from '../src/sim/room';
+  import { project } from '../src/sim/iso';
+  import { frameAt } from '../src/sim/clips';
+
+  const effectUrls = Object.fromEntries(Object.entries(import.meta.glob(
+    '../assets/characters/wizard/modular/skills/*.png',
+    { eager: true, query: '?url', import: 'default' },
+  )).map(([path, url]) => [path.split('/').pop(), url]));
+  const ctx = document.querySelector('canvas').getContext('2d');
+  const skill = document.querySelector('#skill');
+  const facing = document.querySelector('#facing');
+  const play = document.querySelector('#play');
+  const slider = document.querySelector('#timeline');
+  const phase = document.querySelector('#phase');
+  const { action, releaseIndex } = effects.caster;
+  const { durationMs } = kit.clips[action];
+  const starts = durationMs.map((_, index) => durationMs.slice(0, index).reduce((a, b) => a + b, 0));
+  const release = starts[releaseIndex];
+  const castEnd = starts.at(-1) + durationMs.at(-1);
+  const center = { gx: 0.5, gy: 0.5 };
+  const target = project(CRYPT_ROOM.projection, center);
+  const casterOffsets = [[-3, 0], [0, -3], [3, 0], [0, 3]];
+  const storm = effects['storm-rain'];
+  const hailHits = storm.volleys.flatMap((volley, index) => volley.map(([gx, gy, delay]) => ({
+    at: project(CRYPT_ROOM.projection, { gx: center.gx + gx, gy: center.gy + gy }),
+    start: storm.warningMs + index * storm.volleyIntervalMs + delay,
+  })));
+  const stormEnd = Math.max(...hailHits.map(hit => hit.start)) + storm.fallMs + 300;
+
+  async function load(url) {
+    const sprite = new Image();
+    sprite.src = url;
+    await sprite.decode();
+    return sprite;
+  }
+
+  async function start() {
+    const [room, cast, idle, wand, skeleton, imagePairs] = await Promise.all([
+      load(roomUrl), load(castUrl), load(idleUrl), load(wandUrl), load(skeletonUrl),
+      Promise.all(Object.entries(effectUrls).map(async ([file, url]) => [file, await load(url)])),
+    ]);
+    const textures = Object.fromEntries(imagePairs);
+    ctx.imageSmoothingEnabled = false;
+    let time = 0;
+    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let previous;
+
+    function wizard(ground, row, frame, draw = true) {
+      const casting = frame >= 0;
+      const index = casting ? frame : frameAt(kit.clips.idle, time);
+      const grip = kit.frames[kit.rowOrder[row]][casting ? action : 'idle'][index];
+      const anchor = kit.groundAnchor;
+      const pivot = kit.weapon.cuffPivot;
+      const angle = grip.angleDegrees * Math.PI / 180;
+      const flip = grip.flipX ? -1 : 1;
+      const gx = Math.round(ground.x) + 2 * (grip.x - anchor.x);
+      const gy = Math.round(ground.y) + 2 * (grip.y - anchor.y);
+      const ox = 2 * flip * (kit.weapon.spellOrigin.x - pivot.x);
+      const oy = 2 * (kit.weapon.spellOrigin.y - pivot.y);
+      if (draw) {
+        ctx.drawImage(casting ? cast : idle, 48 * index, row * 48, 48, 48,
+          Math.round(ground.x) - 2 * anchor.x, Math.round(ground.y) - 2 * anchor.y, 96, 96);
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(angle);
+        ctx.scale(flip * 2, 2);
+        ctx.drawImage(wand, -pivot.x, -pivot.y);
+        ctx.restore();
+      }
+      return { x: gx + ox * Math.cos(angle) - oy * Math.sin(angle), y: gy + ox * Math.sin(angle) + oy * Math.cos(angle) };
+    }
+
+    function effect(spec, age, x, y, { loop = false, angle = 0, scale = 1, alpha = 1 } = {}) {
+      if (age < 0) return;
+      let index = Math.floor(age / spec.frameMs);
+      if (loop) index %= spec.frameCount;
+      if (index >= spec.frameCount) return;
+      const { width, height } = spec.frameSize;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(Math.round(x), Math.round(y));
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+      ctx.drawImage(textures[spec.file], index * width, 0, width, height, -spec.origin.x, -spec.origin.y, width, height);
+      ctx.restore();
+    }
+
+    function rain(age, airborne) {
+      for (const hit of hailHits) {
+        const elapsed = age - hit.start;
+        if (airborne && elapsed >= 0 && elapsed < storm.fallMs) {
+          const remaining = 1 - elapsed / storm.fallMs;
+          effect(storm.hail, elapsed, hit.at.x + storm.windPx * remaining,
+            hit.at.y - storm.fallHeightPx * remaining, { loop: true, scale: 1.5 });
+        }
+        if (!airborne) effect(storm.impact, elapsed - storm.fallMs, hit.at.x, hit.at.y);
+      }
+    }
+
+    function render() {
+      slider.value = time;
+      const row = facing.selectedIndex;
+      const [dx, dy] = casterOffsets[row];
+      const ground = project(CRYPT_ROOM.projection, { gx: center.gx + dx, gy: center.gy + dy });
+      const isStorm = skill.value === 'storm-rain';
+      const isWard = skill.value === 'arcane-ward';
+      const age = time - release;
+      const shown = time < castEnd ? starts.findLastIndex(start => time >= start) : -1;
+      const circleAlpha = Math.min(1, Math.max(0, (stormEnd - age) / 170));
+      ctx.drawImage(room, 0, 0);
+      if (isStorm && age < stormEnd) effect(storm.circle, age, target.x, target.y, { loop: true, alpha: circleAlpha });
+      if (isStorm) rain(age, false);
+
+      const enemies = isWard ? [] : [target];
+      if (isStorm) {
+        enemies.push(project(CRYPT_ROOM.projection, { gx: center.gx + 0.86, gy: center.gy - 0.49 }));
+        enemies.push(project(CRYPT_ROOM.projection, { gx: center.gx - 0.88, gy: center.gy + 0.68 }));
+      }
+      const actors = [
+        { y: ground.y, draw: () => wizard(ground, row, shown) },
+        ...enemies.map(at => ({ y: at.y, draw: () => ctx.drawImage(skeleton, 0, ((row + 2) % 4) * 48,
+          48, 48, Math.round(at.x) - 48, Math.round(at.y) - 90, 96, 96) })),
+      ];
+      actors.sort((a, b) => a.y - b.y).forEach(actor => actor.draw());
+      if (isStorm) {
+        rain(age, true);
+        phase.textContent = age < 0 ? 'Casting' : age < storm.warningMs ? '3×3 ground warning'
+          : age < stormEnd ? 'Hailstorm' : 'Ready';
+      } else if (isWard) {
+        const ward = effects['arcane-ward'];
+        const alpha = Math.min(1, (ward.holdMs - age) / 175);
+        if (alpha > 0) effect(ward.barrier, age, ground.x, ground.y, { loop: true, alpha });
+        phase.textContent = age < 0 ? 'Casting' : alpha > 0 ? 'Ward active' : 'Ready';
+      } else {
+        const bolt = effects.firebolt;
+        const from = wizard(ground, row, releaseIndex, false);
+        const to = { x: target.x, y: target.y - 43 };
+        const angle = Math.atan2(to.y - from.y, to.x - from.x);
+        const flight = 310;
+        const progress = Math.min(1, age / flight);
+        if (age < flight) effect(bolt.projectile, age, from.x + (to.x - from.x) * progress,
+          from.y + (to.y - from.y) * progress, { angle, loop: true, scale: 1.4 });
+        effect(bolt.impact, age - flight, to.x, to.y, { scale: 1.4 });
+        phase.textContent = age < 0 ? 'Casting' : age < flight ? 'Firebolt in flight'
+          : age < flight + bolt.impact.frameCount * bolt.impact.frameMs ? 'Impact' : 'Ready';
+      }
+    }
+
+    function setPlaying(value) {
+      playing = value;
+      play.textContent = playing ? 'Pause' : 'Play';
+      previous = undefined;
+    }
+
+    function reset() {
+      time = 0;
+      previous = undefined;
+      render();
+    }
+
+    skill.addEventListener('change', reset);
+    facing.addEventListener('change', reset);
+    document.querySelector('#replay').addEventListener('click', () => { reset(); setPlaying(true); });
+    play.addEventListener('click', () => setPlaying(!playing));
+    slider.addEventListener('input', () => { setPlaying(false); time = Number(slider.value); render(); });
+    function tick(now) {
+      if (playing) {
+        time = (time + Math.min(100, now - (previous ?? now))) % Number(slider.max);
+        previous = now;
+        render();
+      }
+      requestAnimationFrame(tick);
+    }
+    setPlaying(playing);
+    reset();
+    requestAnimationFrame(tick);
+  }
+  start().catch(error => {
+    phase.textContent = 'Could not load the Wizard skill sprites.';
+    console.error(error);
+  });
+</script>
+</body>
+</html>

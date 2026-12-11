@@ -1,0 +1,47 @@
+{
+  "image": "astral-sovereign-scepter-storm-circle.png",
+  "frameSize": {
+    "width": 221,
+    "height": 119
+  },
+  "columns": 4,
+  "playback": "loop",
+  "rows": [
+    {
+      "origin": {
+        "x": 110,
+        "y": 59
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 100,
+          "w": 221,
+          "h": 119
+        },
+        {
+          "x": 221,
+          "y": 0,
+          "durationMs": 100,
+          "w": 221,
+          "h": 119
+        },
+        {
+          "x": 442,
+          "y": 0,
+          "durationMs": 100,
+          "w": 221,
+          "h": 119
+        },
+        {
+          "x": 663,
+          "y": 0,
+          "durationMs": 100,
+          "w": 221,
+          "h": 119
+        }
+      ]
+    }
+  ]
+}

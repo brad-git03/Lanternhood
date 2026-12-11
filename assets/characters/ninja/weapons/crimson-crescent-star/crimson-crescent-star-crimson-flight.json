@@ -1,0 +1,60 @@
+{
+  "image": "crimson-crescent-star-crimson-flight.png",
+  "frameSize": {
+    "width": 32,
+    "height": 32
+  },
+  "columns": 5,
+  "playback": "loop",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 16,
+        "y": 16
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "durationMs": 45
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "durationMs": 45
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "durationMs": 45
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "durationMs": 45
+        },
+        {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "durationMs": 45
+        }
+      ]
+    }
+  ],
+  "facing": "right"
+}

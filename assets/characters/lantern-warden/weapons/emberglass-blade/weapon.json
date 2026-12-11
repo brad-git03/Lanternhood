@@ -1,0 +1,80 @@
+{
+  "id": "emberglass-blade",
+  "name": "Emberglass Blade",
+  "class": "lantern-warden",
+  "equipmentType": "short-sword",
+  "art": {
+    "main": "emberglass-blade.png"
+  },
+  "icon": "assets/ui/items/emberglass-blade.png",
+  "weaponTemplate": {
+    "width": 24,
+    "height": 16,
+    "pivot": {
+      "x": 5,
+      "y": 8
+    },
+    "tipDirection": "right"
+  },
+  "effects": {
+    "ember-swing": {
+      "file": "emberglass-blade-ember-swing.png",
+      "metadata": "emberglass-blade-ember-swing.json"
+    },
+    "burn-tick": {
+      "file": "emberglass-blade-burn-tick.png",
+      "metadata": "emberglass-blade-burn-tick.json"
+    },
+    "sweeping-cut": {
+      "file": "emberglass-blade-fx-sweeping-cut-4dir.png",
+      "metadata": "emberglass-blade-fx-sweeping-cut-4dir.json",
+      "playback": "once"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Hits have a chance to apply brief Burn damage over time."
+    ]
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "overlays": {
+    "idle": {
+      "file": "emberglass-blade-idle-4dir.png",
+      "framesPerDirection": 1
+    },
+    "walk": {
+      "file": "emberglass-blade-walk-4dir.png",
+      "framesPerDirection": 4
+    },
+    "attack": {
+      "file": "emberglass-blade-attack-4dir.png",
+      "framesPerDirection": 5
+    },
+    "death": {
+      "file": "emberglass-blade-death-4dir.png",
+      "framesPerDirection": 5
+    },
+    "tempered-strike": {
+      "file": "emberglass-blade-tempered-strike-4dir.png",
+      "framesPerDirection": 7
+    },
+    "lantern-guard": {
+      "file": "emberglass-blade-lantern-guard-4dir.png",
+      "framesPerDirection": 6
+    },
+    "sweeping-cut": {
+      "file": "emberglass-blade-sweeping-cut-4dir.png",
+      "framesPerDirection": 7
+    }
+  }
+}

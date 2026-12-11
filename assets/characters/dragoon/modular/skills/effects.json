@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "character": "dragoon",
+  "source": "PIXELFX",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "frameIndex": "directionIndex * rowsPerDirection * columns + localFrame (for non-directional sheets, directionIndex is 0)",
+  "effects": {
+    "basic-thrust": {
+      "source": "PIXELFX / melee/thrust",
+      "file": "basic-thrust.png",
+      "frameSize": {
+        "width": 270,
+        "height": 168
+      },
+      "frames": 18,
+      "columns": 8,
+      "rowsPerDirection": 3,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 135,
+        "y": 84
+      },
+      "attachTo": "forward-grip",
+      "layer": "front"
+    },
+    "piercing-skewer": {
+      "source": "PIXELFX / melee/thrust",
+      "file": "piercing-skewer.png",
+      "frameSize": {
+        "width": 304,
+        "height": 186
+      },
+      "frames": 18,
+      "columns": 8,
+      "rowsPerDirection": 3,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 152,
+        "y": 93
+      },
+      "attachTo": "forward-grip",
+      "layer": "front"
+    },
+    "piercing-hit-spark": {
+      "source": "PIXELFX / impacts/hit-spark",
+      "file": "piercing-hit-spark.png",
+      "frameSize": {
+        "width": 178,
+        "height": 140
+      },
+      "frames": 16,
+      "columns": 8,
+      "rowsPerDirection": 2,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 89,
+        "y": 70
+      },
+      "attachTo": "target-hit-point",
+      "layer": "front"
+    },
+    "skyward-takeoff": {
+      "source": "PIXELFX painter / custom takeoff streaks",
+      "file": "skyward-takeoff.png",
+      "frameSize": {
+        "width": 86,
+        "height": 106
+      },
+      "frames": 11,
+      "columns": 8,
+      "rowsPerDirection": 2,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 43,
+        "y": 74
+      },
+      "attachTo": "launch-ground",
+      "layer": "behind"
+    },
+    "skyward-descent": {
+      "source": "PIXELFX painter / custom comet",
+      "file": "skyward-descent.png",
+      "frameSize": {
+        "width": 132,
+        "height": 116
+      },
+      "frames": 11,
+      "columns": 8,
+      "rowsPerDirection": 2,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 66,
+        "y": 58
+      },
+      "attachTo": "airborne-spear-tip",
+      "layer": "front"
+    },
+    "skyward-landing-dust": {
+      "source": "PIXELFX / impacts/heavy-landing",
+      "file": "skyward-landing-dust.png",
+      "frameSize": {
+        "width": 224,
+        "height": 124
+      },
+      "frames": 33,
+      "columns": 8,
+      "rowsPerDirection": 5,
+      "rowOrder": [
+        "all"
+      ],
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 112,
+        "y": 78
+      },
+      "attachTo": "landing-ground",
+      "layer": "front"
+    },
+    "skyward-landing-ring": {
+      "source": "PIXELFX painter / custom 2:1 shockwave",
+      "file": "skyward-landing-ring.png",
+      "frameSize": {
+        "width": 128,
+        "height": 72
+      },
+      "frames": 14,
+      "columns": 8,
+      "rowsPerDirection": 2,
+      "rowOrder": [
+        "all"
+      ],
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 64,
+        "y": 36
+      },
+      "attachTo": "landing-ground",
+      "layer": "front"
+    },
+    "dragonrend-sweep-back": {
+      "source": "PIXELFX painter / custom 2:1 blade sweep",
+      "file": "dragonrend-sweep-back.png",
+      "frameSize": {
+        "width": 118,
+        "height": 72
+      },
+      "frames": 23,
+      "columns": 8,
+      "rowsPerDirection": 3,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 59,
+        "y": 37
+      },
+      "attachTo": "actor-ground",
+      "layer": "behind"
+    },
+    "dragonrend-sweep-front": {
+      "source": "PIXELFX painter / custom 2:1 blade sweep",
+      "file": "dragonrend-sweep-front.png",
+      "frameSize": {
+        "width": 118,
+        "height": 72
+      },
+      "frames": 23,
+      "columns": 8,
+      "rowsPerDirection": 3,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 59,
+        "y": 37
+      },
+      "attachTo": "actor-ground",
+      "layer": "front"
+    },
+    "tailwind-stride": {
+      "source": "PIXELFX painter / custom looping wind ribbons",
+      "file": "tailwind-stride.png",
+      "frameSize": {
+        "width": 118,
+        "height": 70
+      },
+      "frames": 20,
+      "columns": 8,
+      "rowsPerDirection": 3,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "playback": "loop",
+      "origin": {
+        "x": 59,
+        "y": 35
+      },
+      "attachTo": "actor-ground",
+      "layer": "behind"
+    },
+    "impale-glint": {
+      "source": "PIXELFX painter / custom white-gold glint",
+      "file": "impale-glint.png",
+      "frameSize": {
+        "width": 40,
+        "height": 34
+      },
+      "frames": 11,
+      "columns": 8,
+      "rowsPerDirection": 2,
+      "rowOrder": [
+        "all"
+      ],
+      "durationMs": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "playback": "once",
+      "origin": {
+        "x": 20,
+        "y": 17
+      },
+      "attachTo": "spear-tip",
+      "layer": "front"
+    }
+  },
+  "cues": {
+    "basic-thrust": {
+      "thrust": "attack contact",
+      "reachTiles": 1.8
+    },
+    "skyward-leap": {
+      "takeoff": "launch",
+      "descent": "start of descent, follow the airborne spear tip",
+      "dust": "landing contact",
+      "shockwave": "landing contact"
+    },
+    "piercing-skewer": {
+      "streak": "thrust contact",
+      "sparks": "one instance at each line contact",
+      "lineReachTiles": 2.5
+    },
+    "dragonrend-sweep": {
+      "arc": "start the spin, complete ring on contact",
+      "layers": [
+        "behind actor",
+        "in front of actor"
+      ],
+      "arcContactMs": 234
+    },
+    "tailwind-stride": {
+      "ribbons": "start when a movement skill triggers the buff; stop after 2000 ms",
+      "activeMs": 2000
+    },
+    "impale": {
+      "glint": "on a qualifying critical hit",
+      "minimumReachTiles": 1.5,
+      "maximumReachTiles": 1.8
+    }
+  }
+}

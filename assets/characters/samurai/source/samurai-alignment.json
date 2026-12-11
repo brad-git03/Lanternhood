@@ -1,0 +1,1246 @@
+{
+  "version": 1,
+  "character": "samurai",
+  "frames": [
+    {
+      "clip": "idle",
+      "facing": "se",
+      "frame": 0,
+      "hand": "main",
+      "x": 73,
+      "y": 56,
+      "rotationDeg": -45,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "sw",
+      "frame": 0,
+      "hand": "main",
+      "x": 54,
+      "y": 56,
+      "rotationDeg": -135,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "se",
+      "frame": 0,
+      "hand": "off",
+      "x": 54,
+      "y": 47,
+      "rotationDeg": -80,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "sw",
+      "frame": 0,
+      "hand": "off",
+      "x": 73,
+      "y": 47,
+      "rotationDeg": -100,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "se",
+      "frame": 1,
+      "hand": "off",
+      "x": 54,
+      "y": 46,
+      "rotationDeg": -80,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "sw",
+      "frame": 1,
+      "hand": "off",
+      "x": 73,
+      "y": 46,
+      "rotationDeg": -100,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "se",
+      "frame": 2,
+      "hand": "off",
+      "x": 54,
+      "y": 46,
+      "rotationDeg": -80,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "sw",
+      "frame": 2,
+      "hand": "off",
+      "x": 73,
+      "y": 46,
+      "rotationDeg": -100,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "se",
+      "frame": 3,
+      "hand": "off",
+      "x": 54,
+      "y": 47,
+      "rotationDeg": -83,
+      "depth": "auto"
+    },
+    {
+      "clip": "idle",
+      "facing": "sw",
+      "frame": 3,
+      "hand": "off",
+      "x": 73,
+      "y": 47,
+      "rotationDeg": -97,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 0,
+      "hand": "off",
+      "x": 54,
+      "y": 47,
+      "rotationDeg": -83.23216149663466,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 0,
+      "hand": "off",
+      "x": 73,
+      "y": 47,
+      "rotationDeg": -96.76783850336528,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 0,
+      "hand": "off",
+      "x": 55,
+      "y": 45,
+      "rotationDeg": -75.39554924684609,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 0,
+      "hand": "off",
+      "x": 72,
+      "y": 45,
+      "rotationDeg": -104.60445075315397,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 1,
+      "hand": "off",
+      "x": 67,
+      "y": 55,
+      "rotationDeg": -80,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 1,
+      "hand": "off",
+      "x": 60,
+      "y": 55,
+      "rotationDeg": -100,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 2,
+      "hand": "off",
+      "x": 67,
+      "y": 56,
+      "rotationDeg": -80,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 2,
+      "hand": "off",
+      "x": 60,
+      "y": 56,
+      "rotationDeg": -100,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 3,
+      "hand": "off",
+      "x": 55,
+      "y": 47,
+      "rotationDeg": -80,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 3,
+      "hand": "off",
+      "x": 72,
+      "y": 47,
+      "rotationDeg": -100,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 4,
+      "hand": "off",
+      "x": 55,
+      "y": 46,
+      "rotationDeg": -80,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 4,
+      "hand": "off",
+      "x": 72,
+      "y": 46,
+      "rotationDeg": -100,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 5,
+      "hand": "off",
+      "x": 55,
+      "y": 47,
+      "rotationDeg": -80,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 5,
+      "hand": "off",
+      "x": 72,
+      "y": 47,
+      "rotationDeg": -100,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 2,
+      "hand": "off",
+      "x": 56,
+      "y": 55,
+      "rotationDeg": -72.06835480768581,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 2,
+      "hand": "off",
+      "x": 71,
+      "y": 55,
+      "rotationDeg": -107.93164519231414,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 3,
+      "hand": "off",
+      "x": 58,
+      "y": 45,
+      "rotationDeg": -50.851010995783724,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 3,
+      "hand": "off",
+      "x": 69,
+      "y": 45,
+      "rotationDeg": -129.14898900421622,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 4,
+      "hand": "off",
+      "x": 57,
+      "y": 45,
+      "rotationDeg": -34.8392919463937,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 4,
+      "hand": "off",
+      "x": 70,
+      "y": 45,
+      "rotationDeg": -145.1607080536063,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 5,
+      "hand": "off",
+      "x": 58,
+      "y": 55,
+      "rotationDeg": -56.671374750928294,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 5,
+      "hand": "off",
+      "x": 69,
+      "y": 55,
+      "rotationDeg": -123.3286252490717,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 6,
+      "hand": "off",
+      "x": 54,
+      "y": 47,
+      "rotationDeg": -83.88974419168039,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 6,
+      "hand": "off",
+      "x": 73,
+      "y": 47,
+      "rotationDeg": -96.11025580831961,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 7,
+      "hand": "off",
+      "x": 56,
+      "y": 55,
+      "rotationDeg": -81.86949648887128,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 7,
+      "hand": "off",
+      "x": 71,
+      "y": 55,
+      "rotationDeg": -98.13050351112872,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 5,
+      "hand": "main",
+      "x": 80,
+      "y": 49,
+      "rotationDeg": -53.266948275910465,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 5,
+      "hand": "main",
+      "x": 47,
+      "y": 49,
+      "rotationDeg": -126.73305172408959,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 7,
+      "hand": "main",
+      "x": 78,
+      "y": 49,
+      "rotationDeg": -48.68047395058426,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 7,
+      "hand": "main",
+      "x": 49,
+      "y": 49,
+      "rotationDeg": -131.3195260494158,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 9,
+      "hand": "main",
+      "x": 58,
+      "y": 55,
+      "rotationDeg": -6.7750208827829965,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 9,
+      "hand": "main",
+      "x": 69,
+      "y": 55,
+      "rotationDeg": -173.224979117217,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 10,
+      "hand": "main",
+      "x": 63,
+      "y": 52,
+      "rotationDeg": 3.4926906480035314,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 10,
+      "hand": "main",
+      "x": 64,
+      "y": 52,
+      "rotationDeg": 176.50730935199647,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 11,
+      "hand": "main",
+      "x": 59,
+      "y": 56,
+      "rotationDeg": 4.609317264565448,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 11,
+      "hand": "main",
+      "x": 68,
+      "y": 56,
+      "rotationDeg": 175.39068273543455,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "se",
+      "frame": 8,
+      "hand": "main",
+      "x": 66,
+      "y": 58,
+      "rotationDeg": -23.4906663531425,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "sw",
+      "frame": 8,
+      "hand": "main",
+      "x": 61,
+      "y": 58,
+      "rotationDeg": -156.5093336468575,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 2,
+      "hand": "off",
+      "x": 73,
+      "y": 55,
+      "rotationDeg": -102.7106019232254,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 2,
+      "hand": "off",
+      "x": 54,
+      "y": 55,
+      "rotationDeg": -77.28939807677466,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 3,
+      "hand": "off",
+      "x": 69,
+      "y": 47,
+      "rotationDeg": -106.83289035446921,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 3,
+      "hand": "off",
+      "x": 58,
+      "y": 47,
+      "rotationDeg": -73.16710964553079,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 4,
+      "hand": "main",
+      "x": 49,
+      "y": 61,
+      "rotationDeg": -142.2967014717109,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 4,
+      "hand": "main",
+      "x": 78,
+      "y": 61,
+      "rotationDeg": -37.70329852828911,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 5,
+      "hand": "off",
+      "x": 71,
+      "y": 55,
+      "rotationDeg": -96.60489782163609,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 5,
+      "hand": "off",
+      "x": 56,
+      "y": 55,
+      "rotationDeg": -83.39510217836391,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 7,
+      "hand": "main",
+      "x": 52,
+      "y": 48,
+      "rotationDeg": -112.69805078886873,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 7,
+      "hand": "main",
+      "x": 75,
+      "y": 48,
+      "rotationDeg": -67.30194921113127,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 7,
+      "hand": "off",
+      "x": 73,
+      "y": 55,
+      "rotationDeg": -93.40575726492284,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 7,
+      "hand": "off",
+      "x": 54,
+      "y": 55,
+      "rotationDeg": -86.59424273507716,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 8,
+      "hand": "main",
+      "x": 57,
+      "y": 57,
+      "rotationDeg": -70.67200029366433,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 8,
+      "hand": "main",
+      "x": 70,
+      "y": 57,
+      "rotationDeg": -109.32799970633573,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 9,
+      "hand": "main",
+      "x": 68,
+      "y": 55,
+      "rotationDeg": -90.93042663199691,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 9,
+      "hand": "main",
+      "x": 59,
+      "y": 55,
+      "rotationDeg": -89.06957336800315,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 10,
+      "hand": "main",
+      "x": 68,
+      "y": 53,
+      "rotationDeg": -91.34796476330087,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 10,
+      "hand": "main",
+      "x": 59,
+      "y": 53,
+      "rotationDeg": -88.65203523669913,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "nw",
+      "frame": 11,
+      "hand": "main",
+      "x": 70,
+      "y": 56,
+      "rotationDeg": -76.36733168418635,
+      "depth": "auto"
+    },
+    {
+      "clip": "attack",
+      "facing": "ne",
+      "frame": 11,
+      "hand": "main",
+      "x": 57,
+      "y": 56,
+      "rotationDeg": -103.63266831581359,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "ne",
+      "frame": 3,
+      "hand": "main",
+      "x": 60,
+      "y": 55,
+      "rotationDeg": -70.58157239434456,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "nw",
+      "frame": 3,
+      "hand": "main",
+      "x": 67,
+      "y": 55,
+      "rotationDeg": -109.41842760565544,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "ne",
+      "frame": 3,
+      "hand": "off",
+      "x": 83,
+      "y": 44,
+      "rotationDeg": -79.04114300609706,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "nw",
+      "frame": 3,
+      "hand": "off",
+      "x": 44,
+      "y": 44,
+      "rotationDeg": -100.95885699390294,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "se",
+      "frame": 3,
+      "hand": "main",
+      "x": 59,
+      "y": 55,
+      "rotationDeg": 159.6364428762563,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "sw",
+      "frame": 3,
+      "hand": "main",
+      "x": 68,
+      "y": 55,
+      "rotationDeg": 20.363557123743703,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "sw",
+      "frame": 4,
+      "hand": "main",
+      "x": 43,
+      "y": 49,
+      "rotationDeg": -132.1452634170414,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "se",
+      "frame": 4,
+      "hand": "main",
+      "x": 84,
+      "y": 49,
+      "rotationDeg": -47.854736582958594,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "sw",
+      "frame": 5,
+      "hand": "main",
+      "x": 67,
+      "y": 56,
+      "rotationDeg": 169.70361165781367,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "se",
+      "frame": 5,
+      "hand": "main",
+      "x": 60,
+      "y": 56,
+      "rotationDeg": 10.296388342186333,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "sw",
+      "frame": 6,
+      "hand": "main",
+      "x": 54,
+      "y": 56,
+      "rotationDeg": -143.99466428956953,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "se",
+      "frame": 6,
+      "hand": "main",
+      "x": 73,
+      "y": 56,
+      "rotationDeg": -36.00533571043047,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "sw",
+      "frame": 6,
+      "hand": "off",
+      "x": 73,
+      "y": 47,
+      "rotationDeg": -100.16112461296268,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "se",
+      "frame": 6,
+      "hand": "off",
+      "x": 54,
+      "y": 47,
+      "rotationDeg": -79.83887538703732,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "se",
+      "frame": 2,
+      "hand": "off",
+      "x": 59,
+      "y": 44,
+      "rotationDeg": -28.757635878600468,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "sw",
+      "frame": 2,
+      "hand": "off",
+      "x": 68,
+      "y": 44,
+      "rotationDeg": -151.24236412139953,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "se",
+      "frame": 4,
+      "hand": "off",
+      "x": 62,
+      "y": 55,
+      "rotationDeg": 18.883822050590084,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "sw",
+      "frame": 4,
+      "hand": "off",
+      "x": 65,
+      "y": 55,
+      "rotationDeg": 161.11617794940992,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "se",
+      "frame": 5,
+      "hand": "off",
+      "x": 80,
+      "y": 46,
+      "rotationDeg": -30.139281483542163,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "sw",
+      "frame": 5,
+      "hand": "off",
+      "x": 47,
+      "y": 46,
+      "rotationDeg": -149.86071851645784,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 0,
+      "hand": "main",
+      "x": 73,
+      "y": 55,
+      "rotationDeg": -30.141681503712164,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 0,
+      "hand": "main",
+      "x": 54,
+      "y": 55,
+      "rotationDeg": -149.8583184962879,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 1,
+      "hand": "main",
+      "x": 70,
+      "y": 54,
+      "rotationDeg": -61.20256111585422,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 1,
+      "hand": "main",
+      "x": 57,
+      "y": 54,
+      "rotationDeg": -118.79743888414578,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 2,
+      "hand": "main",
+      "x": 70,
+      "y": 55,
+      "rotationDeg": -55.78901443188647,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 2,
+      "hand": "main",
+      "x": 57,
+      "y": 55,
+      "rotationDeg": -124.21098556811353,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 3,
+      "hand": "main",
+      "x": 71,
+      "y": 54,
+      "rotationDeg": -67.52326003510677,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 3,
+      "hand": "main",
+      "x": 56,
+      "y": 54,
+      "rotationDeg": -112.47673996489323,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 4,
+      "hand": "main",
+      "x": 70,
+      "y": 52,
+      "rotationDeg": -74.53355486162138,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 4,
+      "hand": "main",
+      "x": 57,
+      "y": 52,
+      "rotationDeg": -105.46644513837862,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "se",
+      "frame": 5,
+      "hand": "main",
+      "x": 70,
+      "y": 53,
+      "rotationDeg": -68.40601517703584,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "sw",
+      "frame": 5,
+      "hand": "main",
+      "x": 57,
+      "y": 53,
+      "rotationDeg": -111.5939848229641,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "ne",
+      "frame": 0,
+      "hand": "main",
+      "x": 73,
+      "y": 55,
+      "rotationDeg": -80.53860170300993,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "nw",
+      "frame": 0,
+      "hand": "main",
+      "x": 54,
+      "y": 55,
+      "rotationDeg": -99.46139829699007,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "ne",
+      "frame": 1,
+      "hand": "main",
+      "x": 70,
+      "y": 55,
+      "rotationDeg": -56.27995494832254,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "nw",
+      "frame": 1,
+      "hand": "main",
+      "x": 57,
+      "y": 55,
+      "rotationDeg": -123.72004505167752,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "ne",
+      "frame": 2,
+      "hand": "main",
+      "x": 70,
+      "y": 56,
+      "rotationDeg": -79.51685437365325,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "nw",
+      "frame": 2,
+      "hand": "main",
+      "x": 57,
+      "y": 56,
+      "rotationDeg": -100.48314562634675,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "ne",
+      "frame": 3,
+      "hand": "main",
+      "x": 72,
+      "y": 55,
+      "rotationDeg": -73.14841246012975,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "nw",
+      "frame": 3,
+      "hand": "main",
+      "x": 55,
+      "y": 55,
+      "rotationDeg": -106.85158753987025,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "ne",
+      "frame": 4,
+      "hand": "main",
+      "x": 71,
+      "y": 53,
+      "rotationDeg": -77.30142128994987,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "nw",
+      "frame": 4,
+      "hand": "main",
+      "x": 56,
+      "y": 53,
+      "rotationDeg": -102.69857871005013,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "ne",
+      "frame": 5,
+      "hand": "main",
+      "x": 71,
+      "y": 54,
+      "rotationDeg": -62.754031610394975,
+      "depth": "auto"
+    },
+    {
+      "clip": "walk",
+      "facing": "nw",
+      "frame": 5,
+      "hand": "main",
+      "x": 56,
+      "y": 54,
+      "rotationDeg": -117.24596838960497,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "ne",
+      "frame": 2,
+      "hand": "off",
+      "x": 59,
+      "y": 46,
+      "rotationDeg": -8.330266256315781,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "nw",
+      "frame": 2,
+      "hand": "off",
+      "x": 68,
+      "y": 46,
+      "rotationDeg": -171.66973374368422,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "ne",
+      "frame": 2,
+      "hand": "main",
+      "x": 80,
+      "y": 60,
+      "rotationDeg": -91.06575306338055,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "nw",
+      "frame": 2,
+      "hand": "main",
+      "x": 47,
+      "y": 60,
+      "rotationDeg": -88.9342469366195,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "ne",
+      "frame": 4,
+      "hand": "main",
+      "x": 81,
+      "y": 48,
+      "rotationDeg": -101.9193466636907,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "nw",
+      "frame": 4,
+      "hand": "main",
+      "x": 46,
+      "y": 48,
+      "rotationDeg": -78.0806533363093,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "ne",
+      "frame": 4,
+      "hand": "off",
+      "x": 60,
+      "y": 55,
+      "rotationDeg": -77.4797505943958,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "nw",
+      "frame": 4,
+      "hand": "off",
+      "x": 67,
+      "y": 55,
+      "rotationDeg": -102.5202494056042,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "ne",
+      "frame": 5,
+      "hand": "main",
+      "x": 58,
+      "y": 56,
+      "rotationDeg": 148.04841015153568,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "nw",
+      "frame": 5,
+      "hand": "main",
+      "x": 69,
+      "y": 56,
+      "rotationDeg": 31.951589848464323,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "ne",
+      "frame": 6,
+      "hand": "main",
+      "x": 73,
+      "y": 55,
+      "rotationDeg": -62.94095593924345,
+      "depth": "auto"
+    },
+    {
+      "clip": "crimson-iaido",
+      "facing": "nw",
+      "frame": 6,
+      "hand": "main",
+      "x": 54,
+      "y": 55,
+      "rotationDeg": -117.0590440607566,
+      "depth": "auto"
+    }
+  ]
+}

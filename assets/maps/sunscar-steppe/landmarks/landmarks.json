@@ -1,0 +1,67 @@
+{
+  "sandstone-boulders-a": {
+    "image": "sandstone-boulders-a.png",
+    "frameSize": {
+      "width": 48,
+      "height": 40
+    },
+    "groundAnchor": {
+      "x": 24,
+      "y": 30
+    }
+  },
+  "sandstone-boulders-b": {
+    "image": "sandstone-boulders-b.png",
+    "frameSize": {
+      "width": 48,
+      "height": 40
+    },
+    "groundAnchor": {
+      "x": 24,
+      "y": 30
+    }
+  },
+  "weathered-sandstone-ruin": {
+    "image": "weathered-sandstone-ruin.png",
+    "frameSize": {
+      "width": 32,
+      "height": 36
+    },
+    "groundAnchor": {
+      "x": 16,
+      "y": 27
+    }
+  },
+  "ancient-sandstone-archway": {
+    "image": "ancient-sandstone-archway.png",
+    "frameSize": {
+      "width": 64,
+      "height": 64
+    },
+    "groundAnchor": {
+      "x": 32,
+      "y": 46
+    },
+    "pillarAnchors": [
+      {
+        "x": 14,
+        "y": 37
+      },
+      {
+        "x": 50,
+        "y": 55
+      }
+    ]
+  },
+  "stone-cairn": {
+    "image": "stone-cairn.png",
+    "frameSize": {
+      "width": 32,
+      "height": 36
+    },
+    "groundAnchor": {
+      "x": 16,
+      "y": 28
+    }
+  }
+}

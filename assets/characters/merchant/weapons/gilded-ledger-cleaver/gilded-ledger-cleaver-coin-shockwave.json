@@ -1,0 +1,68 @@
+{
+  "image": "gilded-ledger-cleaver-coin-shockwave.png",
+  "frameSize": {
+    "width": 76,
+    "height": 46
+  },
+  "columns": 7,
+  "playback": "once",
+  "rows": [
+    {
+      "origin": {
+        "x": 38,
+        "y": 23
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 55,
+          "w": 76,
+          "h": 46
+        },
+        {
+          "x": 76,
+          "y": 0,
+          "durationMs": 55,
+          "w": 76,
+          "h": 46
+        },
+        {
+          "x": 152,
+          "y": 0,
+          "durationMs": 55,
+          "w": 76,
+          "h": 46
+        },
+        {
+          "x": 228,
+          "y": 0,
+          "durationMs": 55,
+          "w": 76,
+          "h": 46
+        },
+        {
+          "x": 304,
+          "y": 0,
+          "durationMs": 55,
+          "w": 76,
+          "h": 46
+        },
+        {
+          "x": 380,
+          "y": 0,
+          "durationMs": 55,
+          "w": 76,
+          "h": 46
+        },
+        {
+          "x": 456,
+          "y": 0,
+          "durationMs": 55,
+          "w": 76,
+          "h": 46
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "image": "nightshade-assassin-blades-backstab.png",
+  "frameSize": {
+    "width": 60,
+    "height": 32
+  },
+  "columns": 5,
+  "playback": "once",
+  "rows": [
+    {
+      "origin": {
+        "x": 30,
+        "y": 16
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 40,
+          "w": 60,
+          "h": 32
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "durationMs": 40,
+          "w": 60,
+          "h": 32
+        },
+        {
+          "x": 120,
+          "y": 0,
+          "durationMs": 40,
+          "w": 60,
+          "h": 32
+        },
+        {
+          "x": 180,
+          "y": 0,
+          "durationMs": 40,
+          "w": 60,
+          "h": 32
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "durationMs": 40,
+          "w": 60,
+          "h": 32
+        }
+      ]
+    }
+  ]
+}

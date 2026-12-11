@@ -1,0 +1,133 @@
+{
+  "id": "dustwisp",
+  "name": "Dustwisp",
+  "combatRole": "ranged-caster",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "dustwisp-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        170,
+        170,
+        170,
+        170
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        95,
+        110,
+        115,
+        65,
+        110,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "releaseIndex": 3,
+      "releaseOrigins": {
+        "se": {
+          "x": 25,
+          "y": 17
+        },
+        "sw": {
+          "x": 22,
+          "y": 17
+        },
+        "nw": {
+          "x": 24,
+          "y": 17
+        },
+        "ne": {
+          "x": 23,
+          "y": 17
+        }
+      },
+      "projectile": "sand-bolt",
+      "hitFx": "sand-impact",
+      "contact": "on-projectile-hit"
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        90,
+        100,
+        110,
+        120,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "effects": {
+    "sand-bolt": {
+      "file": "dustwisp-sand-bolt.png",
+      "frames": 4,
+      "frameSize": {
+        "width": 24,
+        "height": 14
+      },
+      "frameMs": 40,
+      "origin": {
+        "x": 19,
+        "y": 7
+      },
+      "playback": "loop"
+    },
+    "sand-impact": {
+      "file": "dustwisp-sand-impact.png",
+      "frames": 6,
+      "frameSize": {
+        "width": 42,
+        "height": 24
+      },
+      "frameMs": 45,
+      "origin": {
+        "x": 21,
+        "y": 12
+      },
+      "playback": "once"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "sun-baked-sand-core",
+      "name": "Sun-Baked Sand Core",
+      "rarity": "common"
+    },
+    {
+      "itemId": "mirage-shard",
+      "name": "Mirage Shard",
+      "rarity": "uncommon"
+    }
+  ]
+}

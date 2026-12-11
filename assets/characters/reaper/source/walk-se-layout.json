@@ -1,0 +1,16 @@
+{
+  "forward": {
+    "file": "walk-se.png",
+    "top": 0,
+    "bottom": 512,
+    "scale": 0.123,
+    "offsets": [[32,31],[32,31],[32,31]]
+  },
+  "return": {
+    "file": "walk-se-return.png",
+    "top": 0,
+    "bottom": 724,
+    "scale": 0.071,
+    "offsets": [[32,31],[32,31],[32,31]]
+  }
+}

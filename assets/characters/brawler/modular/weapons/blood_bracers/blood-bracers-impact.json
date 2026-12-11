@@ -1,0 +1,191 @@
+{
+  "image": "blood-bracers-impact.png",
+  "frameSize": {
+    "width": 40,
+    "height": 32
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": "se",
+      "origin": {
+        "x": 20,
+        "y": 17
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 32,
+          "durationMs": 45
+        },
+        {
+          "x": 40,
+          "y": 0,
+          "w": 40,
+          "h": 32,
+          "durationMs": 55
+        },
+        {
+          "x": 80,
+          "y": 0,
+          "w": 40,
+          "h": 32,
+          "durationMs": 65
+        },
+        {
+          "x": 120,
+          "y": 0,
+          "w": 40,
+          "h": 32,
+          "durationMs": 80
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "w": 40,
+          "h": 32,
+          "durationMs": 105
+        }
+      ]
+    },
+    {
+      "direction": "sw",
+      "origin": {
+        "x": 20,
+        "y": 17
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 32,
+          "w": 40,
+          "h": 32,
+          "durationMs": 45
+        },
+        {
+          "x": 40,
+          "y": 32,
+          "w": 40,
+          "h": 32,
+          "durationMs": 55
+        },
+        {
+          "x": 80,
+          "y": 32,
+          "w": 40,
+          "h": 32,
+          "durationMs": 65
+        },
+        {
+          "x": 120,
+          "y": 32,
+          "w": 40,
+          "h": 32,
+          "durationMs": 80
+        },
+        {
+          "x": 160,
+          "y": 32,
+          "w": 40,
+          "h": 32,
+          "durationMs": 105
+        }
+      ]
+    },
+    {
+      "direction": "nw",
+      "origin": {
+        "x": 20,
+        "y": 17
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 64,
+          "w": 40,
+          "h": 32,
+          "durationMs": 45
+        },
+        {
+          "x": 40,
+          "y": 64,
+          "w": 40,
+          "h": 32,
+          "durationMs": 55
+        },
+        {
+          "x": 80,
+          "y": 64,
+          "w": 40,
+          "h": 32,
+          "durationMs": 65
+        },
+        {
+          "x": 120,
+          "y": 64,
+          "w": 40,
+          "h": 32,
+          "durationMs": 80
+        },
+        {
+          "x": 160,
+          "y": 64,
+          "w": 40,
+          "h": 32,
+          "durationMs": 105
+        }
+      ]
+    },
+    {
+      "direction": "ne",
+      "origin": {
+        "x": 20,
+        "y": 17
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 96,
+          "w": 40,
+          "h": 32,
+          "durationMs": 45
+        },
+        {
+          "x": 40,
+          "y": 96,
+          "w": 40,
+          "h": 32,
+          "durationMs": 55
+        },
+        {
+          "x": 80,
+          "y": 96,
+          "w": 40,
+          "h": 32,
+          "durationMs": 65
+        },
+        {
+          "x": 120,
+          "y": 96,
+          "w": 40,
+          "h": 32,
+          "durationMs": 80
+        },
+        {
+          "x": 160,
+          "y": 96,
+          "w": 40,
+          "h": 32,
+          "durationMs": 105
+        }
+      ]
+    }
+  ]
+}

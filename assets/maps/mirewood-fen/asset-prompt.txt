@@ -1,0 +1,46 @@
+MIREWOOD FEN
+Game-ready 16-bit pixel art for a dense forest swamp
+
+Generate one numbered asset set per pass. Start with Asset 1. Use the approved ground sheet as the style and palette reference for the subsequent sets.
+
+SHARED ART AND TECHNICAL RULES
+
+- Use a true orthographic 2:1 dimetric projection. Each 1 × 1 world cell is a 64 × 32 pixel diamond, with half-width 32 and half-height 16. Ground edges rise or fall exactly one pixel per two horizontal pixels. Keep vertical trunks and pillars plumb and maintain the same projection across the entire sprite.
+- Draw crisp, clustered 16-bit fantasy RPG pixel art at the final game size. Use stepped color changes and clean silhouettes. Give ground materials broad color masses and a few deliberate, readable details that survive at 1×.
+- Use diffuse upper-left canopy light, muted wet highlights and subdued deep green or slate shadows toward the lower right. Build the palette around dark moss green, peat brown, slate-teal water and weathered bark. Reserve restrained pale cyan or amber accents for bioluminescence and the lantern.
+- Export transparent PNGs with clean pixel edges. Use flat #FF00FF only when transparency is unavailable. Keep the art area free of labels, guides, outlines around frames, backgrounds and added borders.
+- Treat canvas size, occupied cells and visible ground contact as separate specifications. Center each prop's ground contact in its reserved footprint. Use the projected ground point for placement and depth sorting. Record the ground anchor in pixels and the occupied cells in tile units.
+
+ASSET 1 — GROUND TILESET
+
+Deliver one 256 × 96 PNG containing three rows of four 64 × 32 tiles. Set spacing and margins to zero. Give each tile an exact 2:1 diamond alpha mask with transparent corners and opaque ground pixels. Use compatible edge treatment between all variants of the same material and check mixed variants joined in both directions.
+
+Row 0 — Damp Moss and Fen Grass. Dark olive moss, muted low sedge and small slate-teal puddles. Vary the size and placement of the moss and grass clusters while keeping the overall ground tone consistent.
+
+Row 1 — Muddy Peat Trail. Damp dark-brown soil and compressed muddy patches. Add low exposed roots along either 2:1 ground axis and a few wet slate pebbles with tiny muted highlights.
+
+Row 2 — Shallow Bog and Silt. Murky teal-green shallow water over green-brown silt. Use small groups of duckweed, short reed tips and discreet ripples. Keep water features low and readably distinct from the muddy peat row.
+
+ASSET 2 — FLORA PROPS
+
+Export five separate transparent PNGs. Each canvas is approximate. The reserved footprint sizes are exact.
+
+1. Gnarled willow or cypress · 80 × 96 px · 3 × 3 cells. Twisted swamp bark, flared buttress roots and hanging Spanish moss. Center the roots in a compact contact area inside the reservation. Use the central 64 × 32 tile as the placement reference.
+2. Mangrove thicket · 128 × 96 px · 2 × 2 cells. Group three or four overlapping moss-draped trees. Keep the tangled surface roots inside the projected 128 × 64 footprint.
+3. Cattail and reed clump · 40 × 44 px · 1 × 1 cell. Combine distinct brown cattail heads and upright wet sedge in a small muddy ground patch.
+4. Glowing toadstool cluster · 36 × 36 px · 1 × 1 cell. Cluster pale amber or sickly cyan caps over dark moss. Use a few luminous pixels and a small glow on the immediate ground.
+5. Mossy rotting log · 96 × 56 px · 2 × 1 cells. Align the hollow trunk down-right on the 2:1 ground axis. Add moss and small shelf fungi. Keep both ground contacts inside the two cells.
+
+ASSET 3 — ROCKS, RUINS AND LANDMARKS
+
+Export six transparent PNGs with placement anchors.
+
+1–2. Moss-draped swamp boulders · two distinct 56 × 48 px variants · 2 × 2 cells each. Dark wet stone, deep moss, a few vines and readable facets aligned to the ground axes.
+3. Sunken stone ruin or idol · 48 × 56 px · 3 × 3 cells. An upright, partly submerged carved pillar with root and vine growth. Keep its upper block faces aligned to the grid.
+4. Overgrown stone archway · 128 × 112 px · 5 × 5 cells. Weathered stone with hanging vines and a clear transparent opening. Set the opening two cells wide along a 2:1 grid axis and record both pillar anchors.
+5. Wooden swamp boardwalk · 96 × 48 px · 2 × 1 cells. Align both ends down-right along the 2:1 ground axis. Use weathered boards, slightly crooked details and a continuous walking surface.
+6. Swamp lantern post · 40 × 64 px · 1 × 1 cell. Use an upright weathered post with a crooked arm holding a hanging brass lantern. Keep the amber effect local and the support centered.
+
+ASSET 4 — MURKY BOG POOL
+
+Export one transparent 352 × 176 PNG. Center it in a reserved 7 × 7 footprint on the 64 × 32 grid. That reservation spans a 448 × 224 bounding box. Keep the full visible art inside the centered 6 × 6 containment region, and keep all pixels outside the smaller 352 × 176 art diamond transparent. Show muddy moss-covered banks, dark murky green water, lily pads, algae and a few cattails. Record the placement anchor and the local cells whose centers are predominantly water.

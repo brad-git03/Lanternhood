@@ -1,0 +1,306 @@
+{
+  "id": "abyssal-reaper",
+  "name": "Vharok, the Abyssal Reaper",
+  "footprintTiles": 2,
+  "frameSize": {
+    "width": 144,
+    "height": 144
+  },
+  "groundAnchor": {
+    "x": 72,
+    "y": 132
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "abyssal-reaper-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+      ],
+      "playback": "loop"
+    },
+    "hurt": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        84,
+        84,
+        84,
+        84,
+        84
+      ],
+      "playback": "once"
+    },
+    "attack": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        100,
+        100,
+        110,
+        110,
+        105,
+        105,
+        100,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 4
+    },
+    "attack-hook": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        110,
+        115,
+        120,
+        125,
+        125,
+        135,
+        135,
+        135
+      ],
+      "playback": "once",
+      "impactIndex": 4
+    },
+    "cast": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        125,
+        125,
+        135,
+        145,
+        130,
+        140,
+        130,
+        130
+      ],
+      "playback": "once",
+      "impactIndex": 5
+    },
+    "phase-transition": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        220,
+        240,
+        240,
+        260,
+        280,
+        280,
+        240,
+        240
+      ],
+      "playback": "once"
+    },
+    "death": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        260,
+        280,
+        300,
+        320,
+        320,
+        340,
+        340,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "effects": {
+    "slash": {
+      "file": "abyssal-reaper-slash.png",
+      "frameSize": {
+        "width": 128,
+        "height": 128
+      },
+      "frames": 6,
+      "durationMs": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "groundAnchor": {
+        "x": 64,
+        "y": 88
+      }
+    },
+    "cleave": {
+      "file": "abyssal-reaper-cleave.png",
+      "frameSize": {
+        "width": 192,
+        "height": 144
+      },
+      "frames": 8,
+      "durationMs": [
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65
+      ],
+      "groundAnchor": {
+        "x": 96,
+        "y": 92
+      }
+    },
+    "shockwave": {
+      "file": "abyssal-reaper-shockwave.png",
+      "frameSize": {
+        "width": 256,
+        "height": 144
+      },
+      "frames": 8,
+      "durationMs": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "groundAnchor": {
+        "x": 128,
+        "y": 90
+      }
+    },
+    "phantom": {
+      "file": "abyssal-reaper-phantom.png",
+      "frameSize": {
+        "width": 160,
+        "height": 96
+      },
+      "frames": 6,
+      "durationMs": [
+        65,
+        65,
+        65,
+        65,
+        65,
+        65
+      ],
+      "groundAnchor": {
+        "x": 80,
+        "y": 56
+      }
+    },
+    "chains": {
+      "file": "abyssal-reaper-chains.png",
+      "frameSize": {
+        "width": 96,
+        "height": 96
+      },
+      "frames": 6,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "groundAnchor": {
+        "x": 48,
+        "y": 74
+      }
+    },
+    "soul-ring": {
+      "file": "abyssal-reaper-soul-ring.png",
+      "frameSize": {
+        "width": 192,
+        "height": 128
+      },
+      "frames": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "groundAnchor": {
+        "x": 96,
+        "y": 80
+      }
+    },
+    "eclipse-pillar": {
+      "file": "abyssal-reaper-eclipse-pillar.png",
+      "frameSize": {
+        "width": 96,
+        "height": 144
+      },
+      "frames": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "groundAnchor": {
+        "x": 48,
+        "y": 124
+      }
+    },
+    "phase-aura": {
+      "file": "abyssal-reaper-phase-aura.png",
+      "frameSize": {
+        "width": 224,
+        "height": 128
+      },
+      "frames": 8,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "groundAnchor": {
+        "x": 112,
+        "y": 82
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "sovereigns-overgrowth",
+  "name": "Sovereign's Overgrowth",
+  "type": "ultimate",
+  "maxZones": 4,
+  "footprint": {
+    "widthTiles": 3,
+    "heightTiles": 3
+  },
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "windupMs": 2000,
+  "initialDamageMultiplier": 1,
+  "poisonDamageMultiplierPerTick": 0.2,
+  "poisonTickIntervalMs": 1000,
+  "durationMs": 5000,
+  "cooldownMs": 24000,
+  "phases": {
+    "telegraph": "telegraph.json",
+    "eruption": "eruption.json",
+    "infectedGround": "infected-ground.json",
+    "expiry": "expiry.json",
+    "summonedMushroom": "summoned-mushroom.json",
+    "mushroomDestroyed": "mushroom-destroyed.json"
+  }
+}

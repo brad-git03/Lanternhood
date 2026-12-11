@@ -1,0 +1,591 @@
+import { boostedCombatXp, type ActiveManuals } from './manuals';
+// Phaser-independent fixed-step simulation for the wild maps (Emberstead Fields, Sunscar Steppe):
+// - Spawns the map's configured monsters (maps.config.json) on eligible spawnCells
+// - Monsters use local detection (5-6 tiles) and respawn randomly after defeat
+// - Active party roams together as a group and engages monsters within 6 tiles
+// - Fallen party members respawn after 20 seconds unless the whole party is defeated
+import { clipLengthMs } from './clips';
+import {
+  createEncounter, STEP_MS, stepEncounter,
+  type Combatant, type Encounter,
+} from './encounter';
+import { FIELDS_ENTRANCE, type FieldsMap } from './fields';
+import { FormationTrail } from './formation';
+import { FormationFollower, marchGoals } from './formationMarch';
+import { fitFormationPattern, formationTemplate, isSingleFile, type FormationCell } from './formationPattern';
+import { facingFromGridDelta, type GridPoint, type IsoProjection } from './iso';
+import { getMapConfig, pickMapMonsterKind, rollBossRespawnMs, rollMapRespawnMs, type MapBossSpawn, type MapConfig } from './maps';
+import { CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from './monsterCards';
+import { advanceWalker, createWalker, MAP_NAMES, type Walker, type WildMapId } from './overworld';
+import { findPath } from './pathing';
+import { MONSTERS, rollMonsterDrops, type MonsterKind, type RolledDrop } from './monsters';
+import { equippedActiveSkillsMap, getTroopProgress, type Progression } from './progression';
+import { nextRandom } from './rng';
+import { cellCenter, cellKey, cellOf, CRYPT_ROOM, fitsFootprint, type Cell, type RoomDef } from './room';
+import { deriveStats, ROSTER, WARDEN_TROOP } from './troops';
+
+/** Emberstead Fields' defaults; each deployment reads its own map's config (fe.config). */
+const FIELDS_MAP_CONFIG = getMapConfig('fields');
+
+export const FIELDS_STEP_MS = STEP_MS;
+export const FIELDS_HERO_AGGRO_RANGE = FIELDS_MAP_CONFIG.heroAggroRange;
+export const FIELDS_HERO_RESPAWN_MS = FIELDS_MAP_CONFIG.heroRespawnMs;
+export const FIELDS_MONSTER_COUNT = FIELDS_MAP_CONFIG.maxMonsters;
+export const FIELDS_MONSTER_KINDS: readonly MonsterKind[] = FIELDS_MAP_CONFIG.monsters.map((m) => m.kind);
+
+export interface FieldDropEvent {
+  monsterId: string;
+  monsterKind: MonsterKind;
+  pos: GridPoint;
+  drops: RolledDrop[];
+  card?: MonsterCardId;
+}
+
+export interface FieldsEncounter {
+  /** Which wild map this deployment runs on. */
+  mapId: WildMapId;
+  /** That map's monster roster, counts and respawn timers. */
+  config: MapConfig;
+  entrance: Cell;
+  encounter: Encounter;
+  projection: IsoProjection;
+  walkable: Set<string>;
+  spawnCells: Cell[];
+  /** Remaining respawn time in ms for fallen heroes, keyed by actor ID. */
+  heroRespawns: Record<string, number>;
+  /** True once all deployed party members have fallen. */
+  defeated: boolean;
+  /** Pending monster respawns (countdown in ms). */
+  pendingMonsterRespawns: number[];
+  /** Pending boss respawns with their own timers. */
+  pendingBossRespawns: Array<{ boss: MapBossSpawn; remainingMs: number }>;
+  /** Active boss actor IDs mapped to their boss spawn config. */
+  bossConfigs: Map<string, MapBossSpawn>;
+  /** Actor IDs removed after death so the view can clean up their sprites. */
+  removedActorIds: string[];
+  /** Item drops rolled on monster defeat, drained by the view/store. */
+  pendingDrops: FieldDropEvent[];
+  /** Combat XP earned on monster defeat, drained by the view/store. */
+  pendingXp: number;
+  /** Boss names defeated this tick, drained by the view to show MVP popups. */
+  pendingBossDefeats: string[];
+  /** Monster IDs whose drops have already been rolled on death. */
+  lootedMonsterIds: Set<string>;
+  roamPauseMs: number;
+  formationPattern: FormationCell[];
+  march: { leaderId: string; trail: FormationTrail; walker: Walker; followers: Map<string, FormationFollower> } | null;
+  rejoinRoutes: Map<string, { goal: string; route: GridPoint[] }>;
+  /** Per-monster idle patrol state. */
+  monsterRoam: Record<string, { target: GridPoint | null; pauseMs: number }>;
+  nextMonsterSeq: number;
+  rngState: number;
+  cardRngState: number;
+  cardLoadout: string;
+}
+
+function rand(fe: { rngState: number }): number {
+  const r = nextRandom(fe.rngState);
+  fe.rngState = r.state;
+  return r.value;
+}
+
+function cardLoadout(p: Progression): string {
+  const { unlocked, sockets } = p.monsterAlbum;
+  if (!unlocked.length) return '';
+  const gear = Object.entries(sockets).map(([troop, slots]) => [
+    troop, Object.keys(slots).map((slot) => p.equipped[troop]?.[slot as keyof typeof slots] ?? null),
+  ]);
+  return JSON.stringify([unlocked, sockets, gear]);
+}
+
+export function syncFieldCardLoadout(fe: FieldsEncounter, p: Progression): void {
+  const loadout = cardLoadout(p);
+  if (loadout === fe.cardLoadout) return;
+  fe.cardLoadout = loadout;
+  for (const actor of fe.encounter.actors) {
+    if (actor.team !== 'hero') continue;
+    const troop = ROSTER.find((entry) => entry.id === actor.id);
+    if (!troop) continue;
+    const prog = getTroopProgress(p, troop.id);
+    actor.stats = {
+      ...deriveStats(troop, prog.attributes, p.equipped[troop.id], p.customEquipStats, p.itemTemper, p, prog.level),
+      aggroRange: fe.config.heroAggroRange,
+    };
+    actor.hp = Math.min(actor.hp, actor.stats.maxHp);
+    actor.mp = Math.min(actor.mp, actor.stats.maxMp ?? 0);
+  }
+}
+
+function buildFieldsRoom(map: FieldsMap): {
+  room: RoomDef;
+  walkable: Set<string>;
+  projection: IsoProjection;
+} {
+  const projection: IsoProjection = { originX: map.size * 32, originY: 0, halfW: 32, halfH: 16 };
+  const wallSet = new Set(map.grid.walls.map(cellKey));
+  const walkable = new Set<string>();
+  const walls: Cell[] = [];
+  for (const tile of map.tiles) {
+    const key = cellKey(tile);
+    if (!wallSet.has(key) && !map.props.has(key)) walkable.add(key);
+    else walls.push({ gx: tile.gx, gy: tile.gy });
+  }
+  const room: RoomDef = {
+    ...CRYPT_ROOM,
+    projection,
+    bounds: { minGx: 0, minGy: 0, maxGx: map.size - 1, maxGy: map.size - 1 },
+    walls,
+  };
+  return { room, walkable, projection };
+}
+
+function makeFieldMonster(
+  id: string, kind: MonsterKind, pos: GridPoint, facing: Combatant['facing'], boss: Combatant['boss'] = null,
+): Combatant {
+  const def = MONSTERS[kind];
+  const stats = { ...def.base };
+  return {
+    id,
+    name: def.name,
+    team: 'crypt',
+    monster: kind,
+    anim: def.anim,
+    stats,
+    hp: stats.maxHp,
+    mp: stats.maxMp ?? 0,
+    pos: { ...pos },
+    facing,
+    state: 'idle',
+    stateMs: 0,
+    walkMs: 0,
+    cooldownMs: 0,
+    lastAttackActivationMs: null,
+    attack: null,
+    attacksStarted: 0,
+    exitPath: null,
+    caster: null,
+    bard: false,
+    merchant: false,
+    rogue: false,
+    boss: boss ?? (def.isBoss ? 'field' : null),
+    shield: null,
+    guard: null,
+    songBuff: null,
+    evasion: null,
+    appraiseMark: null,
+    skillPower: {},
+  };
+}
+
+function pickSpawnCell(
+  spawnCells: Cell[],
+  rngBox: { rngState: number },
+  avoidPos: GridPoint,
+  minDist: number,
+  fallback: Cell,
+): Cell {
+  const far = spawnCells.filter((c) => Math.hypot(c.gx + 0.5 - avoidPos.gx, c.gy + 0.5 - avoidPos.gy) >= minDist);
+  const pool = far.length > 0 ? far : spawnCells;
+  return pool[Math.floor(rand(rngBox) * pool.length)] ?? fallback;
+}
+
+export function createFieldsEncounter(p: Progression, map: FieldsMap, seed: number, cardSeed = seed): FieldsEncounter {
+  const { room, walkable, projection } = buildFieldsRoom(map);
+  const config = getMapConfig(map.id);
+  const entrance = map.entrance ?? FIELDS_ENTRANCE;
+  const eq = p.equipped;
+  const cs = p.customEquipStats;
+  const tp = p.itemTemper;
+  const wardenProg = getTroopProgress(p, 'warden');
+  const heroStats = deriveStats(WARDEN_TROOP, wardenProg.attributes, eq.warden, cs, tp, p, wardenProg.level);
+  const troopStats = Object.fromEntries(ROSTER.map((troop) => {
+    const prog = getTroopProgress(p, troop.id);
+    return [troop.id, deriveStats(troop, prog.attributes, eq[troop.id], cs, tp, p, prog.level)];
+  }));
+  const troopWeapons = Object.fromEntries(
+    Object.entries(eq).map(([id, slots]) => [id, slots.weapon]).filter((pair): pair is [string, string] => Boolean(pair[1])),
+  );
+
+  const entranceCenter = cellCenter(entrance.gx, entrance.gy);
+  const encounter = createEncounter(
+    {
+      id: `${map.id}-roam`,
+      label: MAP_NAMES[map.id],
+      warden: { pos: entranceCenter, facing: 'se' },
+      waves: [],
+    },
+    {
+      seed,
+      room,
+      activeParty: p.activeParty,
+      heroStats,
+      troopStats,
+      troopWeapons,
+      skillLevels: p.skillLevels,
+      requireUnlockedSkills: true,
+      equippedActiveSkills: equippedActiveSkillsMap(p),
+      skillMode: 'auto',
+    },
+  );
+
+  const leader = encounter.actors[0];
+  const atEntrance = encounter.actors.find((actor) => cellKey(cellOf(actor.pos)) === cellKey(entrance));
+  if (atEntrance) atEntrance.pos = leader.pos;
+  leader.pos = entranceCenter;
+
+  // Give heroes local detection range (6 tiles) instead of global aggro.
+  for (const actor of encounter.actors) {
+    if (actor.team === 'hero') {
+      actor.stats = { ...actor.stats, aggroRange: config.heroAggroRange };
+    }
+  }
+
+  const fe: FieldsEncounter = {
+    mapId: map.id,
+    config,
+    entrance,
+    encounter,
+    projection,
+    walkable,
+    spawnCells: map.spawnCells.length > 0 ? map.spawnCells : [entrance],
+    heroRespawns: {},
+    defeated: false,
+    pendingMonsterRespawns: [],
+    pendingBossRespawns: [],
+    bossConfigs: new Map(),
+    removedActorIds: [],
+    pendingDrops: [],
+    pendingXp: 0,
+    pendingBossDefeats: [],
+    lootedMonsterIds: new Set(),
+    roamPauseMs: 400,
+    march: null,
+    formationPattern: fitFormationPattern(p.formationPattern, p.activeParty.length - 1),
+    rejoinRoutes: new Map(),
+    monsterRoam: {},
+    nextMonsterSeq: 1,
+    rngState: (seed ^ 0x9e3779b9) >>> 0 || 1,
+    cardRngState: (cardSeed ^ 0x85ebca6b) >>> 0 || 1,
+    cardLoadout: cardLoadout(p),
+  };
+
+  const facings: Combatant['facing'][] = ['se', 'sw', 'nw', 'ne'];
+  for (let i = 0; i < config.maxMonsters; i++) {
+    const kind = pickMapMonsterKind(config, rand(fe));
+    if (!kind) break;
+    const cell = pickSpawnCell(fe.spawnCells, fe, entranceCenter, 8, entrance);
+    const facing = facings[Math.floor(rand(fe) * facings.length)];
+    const id = `field-${kind}-${fe.nextMonsterSeq++}`;
+    encounter.actors.push(makeFieldMonster(id, kind, cellCenter(cell.gx, cell.gy), facing));
+  }
+
+  for (const boss of config.bosses) {
+    for (let i = 0; i < boss.count; i++) {
+      const cell = pickSpawnCell(fe.spawnCells, fe, entranceCenter, 12, entrance);
+      const facing = facings[Math.floor(rand(fe) * facings.length)];
+      const id = `field-boss-${boss.kind}-${fe.nextMonsterSeq++}`;
+      fe.bossConfigs.set(id, boss);
+      encounter.actors.push(makeFieldMonster(id, boss.kind, cellCenter(cell.gx, cell.gy), facing, 'field'));
+    }
+  }
+
+  return fe;
+}
+
+function nearestWalkableNear(fe: FieldsEncounter, target: GridPoint): GridPoint {
+  const c = cellOf(target);
+  if (fe.walkable.has(cellKey(c))) return cellCenter(c.gx, c.gy);
+  for (let r = 1; r <= 4; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const cand = { gx: c.gx + dx, gy: c.gy + dy };
+        if (fe.walkable.has(cellKey(cand))) return cellCenter(cand.gx, cand.gy);
+      }
+    }
+  }
+  return cellCenter(fe.entrance.gx, fe.entrance.gy);
+}
+
+function partyCentroid(heroes: Combatant[], entrance: Cell): GridPoint {
+  if (heroes.length === 0) return cellCenter(entrance.gx, entrance.gy);
+  let sx = 0;
+  let sy = 0;
+  for (const h of heroes) {
+    sx += h.pos.gx;
+    sy += h.pos.gy;
+  }
+  return { gx: sx / heroes.length, gy: sy / heroes.length };
+}
+
+function pickRoamTarget(fe: FieldsEncounter, center: GridPoint): GridPoint {
+  const nearby = fe.spawnCells.filter((c) => {
+    const d = Math.hypot(c.gx + 0.5 - center.gx, c.gy + 0.5 - center.gy);
+    return d >= 5 && d <= 15;
+  });
+  const pool = nearby.length > 0 ? nearby : fe.spawnCells;
+  const chosen = pool[Math.floor(rand(fe) * pool.length)] ?? fe.entrance;
+  return cellCenter(chosen.gx, chosen.gy);
+}
+
+function pickMonsterRoamTarget(fe: FieldsEncounter, origin: GridPoint): GridPoint {
+  const nearby = fe.spawnCells.filter((c) => {
+    const d = Math.hypot(c.gx + 0.5 - origin.gx, c.gy + 0.5 - origin.gy);
+    return d >= 2.5 && d <= 6.5;
+  });
+  const pool = nearby.length > 0 ? nearby : fe.spawnCells;
+  const chosen = pool[Math.floor(rand(fe) * pool.length)] ?? cellOf(origin);
+  return cellCenter(chosen.gx, chosen.gy);
+}
+
+function stepActorRoamStep(
+  actor: Combatant,
+  goal: GridPoint,
+  speed: number,
+  stepMs: number,
+  walkable: Set<string>,
+  stopRadius = 0.28,
+): boolean {
+  const dx = goal.gx - actor.pos.gx;
+  const dy = goal.gy - actor.pos.gy;
+  const dist = Math.hypot(dx, dy);
+  if (dist <= stopRadius) return false;
+
+  const step = Math.min(dist, speed * (stepMs / 1000));
+  const nx = actor.pos.gx + (dx / dist) * step;
+  const ny = actor.pos.gy + (dy / dist) * step;
+  const canMove = (gx: number, gy: number) =>
+    fitsFootprint({ gx, gy }, actor.anim.footprintTiles, (cell) => walkable.has(cellKey(cell)));
+  if (canMove(nx, ny)) {
+    actor.pos = { gx: nx, gy: ny };
+  } else if (canMove(nx, actor.pos.gy)) {
+    actor.pos = { gx: nx, gy: actor.pos.gy };
+  } else if (canMove(actor.pos.gx, ny)) {
+    actor.pos = { gx: actor.pos.gx, gy: ny };
+  } else {
+    return false;
+  }
+
+  actor.facing = facingFromGridDelta(dx, dy, actor.facing);
+  actor.state = 'walk';
+  actor.stateMs += stepMs;
+  actor.walkMs += stepMs;
+  return true;
+}
+
+function rejoinParty(fe: FieldsEncounter, hero: Combatant, goal: GridPoint, speed: number, stepMs: number): void {
+  const target = cellKey(cellOf(goal));
+  let rejoin = fe.rejoinRoutes.get(hero.id);
+  if (rejoin?.goal !== target) {
+    const route = findPath(fe.encounter.room, cellOf(hero.pos), cellOf(goal), undefined, 768) ?? [];
+    rejoin = { goal: target, route };
+    fe.rejoinRoutes.set(hero.id, rejoin);
+  }
+  const next = rejoin.route[0] ?? goal;
+  stepActorRoamStep(hero, next, speed, stepMs, fe.walkable, 1e-8);
+  if (rejoin.route[0] && Math.hypot(next.gx - hero.pos.gx, next.gy - hero.pos.gy) <= 1e-8) rejoin.route.shift();
+}
+
+export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS, manuals: ActiveManuals = {}): void {
+  const enc = fe.encounter;
+  stepEncounter(enc, stepMs);
+
+  // 1) Track fallen heroes and respawn them after 20 seconds, or mark defeat on full wipe.
+  const allHeroes = enc.actors.filter((a) => a.team === 'hero' && !a.summon);
+  const livingHeroes = allHeroes.filter((a) => a.hp > 0 && a.state !== 'dead');
+  if (allHeroes.length > 0 && livingHeroes.length === 0) {
+    fe.defeated = true;
+    fe.heroRespawns = {};
+  } else {
+    for (const a of allHeroes) {
+      if (a.hp <= 0 && a.state === 'dead') {
+        if (fe.heroRespawns[a.id] === undefined) {
+          fe.heroRespawns[a.id] = fe.config.heroRespawnMs;
+        } else {
+          fe.heroRespawns[a.id] -= stepMs;
+          if (fe.heroRespawns[a.id] <= 0) {
+            delete fe.heroRespawns[a.id];
+            const anchor = livingHeroes[0].pos;
+            const spawn = nearestWalkableNear(fe, anchor);
+            a.hp = a.stats.maxHp;
+            a.pos = { ...spawn };
+            a.state = 'idle';
+            a.stateMs = 0;
+            a.cardCombat = undefined;
+            a.cooldownMs = 0;
+            a.attack = null;
+            a.shield = null;
+            a.guard = null;
+            a.songBuff = null;
+            a.evasion = null;
+          }
+        }
+      } else if (fe.heroRespawns[a.id] !== undefined) {
+        delete fe.heroRespawns[a.id];
+      }
+    }
+  }
+
+  // 2) Roll drops as soon as a monster dies, and clean up corpse after death clip + brief linger.
+  for (let i = enc.actors.length - 1; i >= 0; i--) {
+    const a = enc.actors[i];
+    if (a.team !== 'crypt' || a.state !== 'dead') continue;
+    if (a.monster && !fe.lootedMonsterIds.has(a.id)) {
+      fe.lootedMonsterIds.add(a.id);
+      const isBoss = fe.bossConfigs.has(a.id) || a.boss !== null;
+      fe.pendingXp += boostedCombatXp(isBoss ? 60 : 12, manuals.exp?.tier);
+      if (isBoss) {
+        fe.pendingBossDefeats.push(a.name);
+      }
+      const rolled = rollMonsterDrops(a.monster, fe.rngState, manuals.drop?.tier);
+      fe.rngState = rolled.rngState;
+      const cardDef = getMonsterCard(a.monster);
+      let card: MonsterCardId | undefined;
+      if (cardDef?.zone === fe.mapId && (cardDef.rarity === 'legendary') === fe.bossConfigs.has(a.id)) {
+        const roll = nextRandom(fe.cardRngState);
+        fe.cardRngState = roll.state;
+        if (roll.value < CARD_DROP_CHANCE[cardDef.rarity] * (1 + (manuals.drop?.tier ?? 0) / 100)) card = a.monster as MonsterCardId;
+      }
+      if (rolled.drops.length > 0 || card) {
+        fe.pendingDrops.push({
+          monsterId: a.id,
+          monsterKind: a.monster,
+          pos: { ...a.pos },
+          drops: rolled.drops,
+          ...(card ? { card } : {}),
+        });
+      }
+    }
+    const deathMs = clipLengthMs(a.anim.clips.death);
+    if (a.stateMs >= deathMs + 1200) {
+      enc.actors.splice(i, 1);
+      delete fe.monsterRoam[a.id];
+      fe.lootedMonsterIds.delete(a.id);
+      fe.removedActorIds.push(a.id);
+      const bossCfg = fe.bossConfigs.get(a.id);
+      if (bossCfg) {
+        fe.bossConfigs.delete(a.id);
+        fe.pendingBossRespawns.push({ boss: bossCfg, remainingMs: rollBossRespawnMs(bossCfg, rand(fe)) });
+      } else {
+        fe.pendingMonsterRespawns.push(rollMapRespawnMs(fe.config, rand(fe)));
+      }
+    }
+  }
+
+  // 3) Spawn new random monsters and bosses when their respawn timers finish.
+  const currentLivingHeroes = enc.actors.filter((a) => !a.summon && a.team === 'hero' && a.hp > 0 && a.state !== 'dead');
+  const center = partyCentroid(currentLivingHeroes, fe.entrance);
+  const facings: Combatant['facing'][] = ['se', 'sw', 'nw', 'ne'];
+  for (let i = fe.pendingMonsterRespawns.length - 1; i >= 0; i--) {
+    fe.pendingMonsterRespawns[i] -= stepMs;
+    if (fe.pendingMonsterRespawns[i] <= 0) {
+      fe.pendingMonsterRespawns.splice(i, 1);
+      const kind = pickMapMonsterKind(fe.config, rand(fe));
+      if (!kind) continue;
+      const cell = pickSpawnCell(fe.spawnCells, fe, center, 8, fe.entrance);
+      const facing = facings[Math.floor(rand(fe) * facings.length)];
+      const id = `field-${kind}-${fe.nextMonsterSeq++}`;
+      enc.actors.push(makeFieldMonster(id, kind, cellCenter(cell.gx, cell.gy), facing));
+    }
+  }
+  for (let i = fe.pendingBossRespawns.length - 1; i >= 0; i--) {
+    fe.pendingBossRespawns[i].remainingMs -= stepMs;
+    if (fe.pendingBossRespawns[i].remainingMs <= 0) {
+      const { boss } = fe.pendingBossRespawns.splice(i, 1)[0];
+      const cell = pickSpawnCell(fe.spawnCells, fe, center, 10, fe.entrance);
+      const facing = facings[Math.floor(rand(fe) * facings.length)];
+      const id = `field-boss-${boss.kind}-${fe.nextMonsterSeq++}`;
+      fe.bossConfigs.set(id, boss);
+      enc.actors.push(makeFieldMonster(id, boss.kind, cellCenter(cell.gx, cell.gy), facing, 'field'));
+    }
+  }
+
+  // 4) Monster idle roaming (for monsters not currently engaged in combat).
+  for (const m of enc.actors) {
+    if (m.team !== 'crypt' || m.hp <= 0 || m.state !== 'idle') continue;
+    let roam = fe.monsterRoam[m.id];
+    if (!roam) {
+      roam = { target: null, pauseMs: Math.floor(rand(fe) * 1400) };
+      fe.monsterRoam[m.id] = roam;
+    }
+    if (roam.pauseMs > 0) {
+      roam.pauseMs -= stepMs;
+      continue;
+    }
+    if (!roam.target) {
+      roam.target = pickMonsterRoamTarget(fe, m.pos);
+    }
+    const moved = stepActorRoamStep(m, roam.target, m.stats.moveSpeed * 0.65, stepMs, fe.walkable);
+    if (!moved) {
+      roam.target = null;
+      roam.pauseMs = 1200 + Math.floor(rand(fe) * 1800);
+    }
+  }
+
+  // 5) March along one route between fights. Combatants engage using their own ranges.
+  if (currentLivingHeroes.length === 0) return;
+  const livingMonsters = enc.actors.filter((a) => a.team === 'crypt' && a.hp > 0 && a.state !== 'dead');
+
+  const engaged = currentLivingHeroes.filter((h) => h.state === 'attack' || livingMonsters.some((m) =>
+    Math.hypot(m.pos.gx - h.pos.gx, m.pos.gy - h.pos.gy) <= h.stats.aggroRange,
+  ));
+  if (engaged.length) {
+    if (fe.march) fe.rejoinRoutes.clear();
+    fe.march = null;
+    fe.roamPauseMs = 400;
+    for (const h of currentLivingHeroes) {
+      if (h.state === 'idle' && !engaged.includes(h)) {
+        rejoinParty(fe, h, engaged[0].pos, h.stats.moveSpeed, stepMs);
+      }
+    }
+    return;
+  }
+
+  const leader = currentLivingHeroes[0];
+  if (fe.march?.leaderId !== leader.id) {
+    const walker = createWalker(cellOf(leader.pos), leader.stats.moveSpeed);
+    walker.pos = leader.pos;
+    walker.facing = leader.facing;
+    const trail = FormationTrail.seeded(
+      leader.pos,
+      leader.facing,
+      allHeroes.length - 1,
+      (cell) => fe.walkable.has(cellKey(cell)),
+    );
+    fe.march = { leaderId: leader.id, trail, walker, followers: new Map() };
+    fe.rejoinRoutes.clear();
+  }
+  const { walker, trail, followers } = fe.march;
+  if (!walker.route.length) {
+    fe.roamPauseMs -= stepMs;
+    if (fe.roamPauseMs <= 0) {
+      const target = pickRoamTarget(fe, leader.pos);
+      walker.route = findPath(enc.room, cellOf(walker.pos), cellOf(target)) ?? [];
+      fe.roamPauseMs = 1000 + Math.floor(rand(fe) * 1400);
+    }
+  }
+  if (walker.route.length) {
+    advanceWalker(walker, stepMs, (pos) => trail.record(pos, allHeroes.length - 1));
+    leader.pos = walker.pos;
+    leader.facing = walker.facing;
+    leader.state = 'walk';
+    leader.walkMs = walker.walkMs;
+  }
+
+  const followingHeroes = currentLivingHeroes.slice(1);
+  const pattern = isSingleFile(fe.formationPattern)
+    ? formationTemplate('Single File', followingHeroes.length)
+    : followingHeroes.map((hero) => fe.formationPattern[allHeroes.indexOf(hero) - 1]);
+  const goals = marchGoals(trail, leader.pos, leader.facing, pattern, enc.room, undefined, walker.route[0]);
+  for (const [idx, h] of followingHeroes.entries()) {
+    if (h.state !== 'idle') continue;
+    const follower = followers.get(h.id) ?? new FormationFollower();
+    followers.set(h.id, follower);
+    const speed = Math.max(h.stats.moveSpeed, leader.stats.moveSpeed) * 1.3;
+    const pos = follower.step(h.pos, goals[idx], speed * stepMs / 1000, enc.room);
+    if (Math.hypot(pos.gx - h.pos.gx, pos.gy - h.pos.gy) < 1e-8) continue;
+    h.facing = facingFromGridDelta(pos.gx - h.pos.gx, pos.gy - h.pos.gy, h.facing);
+    h.pos = pos;
+    h.state = 'walk';
+    h.walkMs += stepMs;
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "image": "seraphic-dawn-staff-radiant-impact.png",
+  "frameSize": {
+    "width": 41,
+    "height": 41
+  },
+  "columns": 5,
+  "playback": "once",
+  "rows": [
+    {
+      "origin": {
+        "x": 20,
+        "y": 20
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 60,
+          "w": 41,
+          "h": 41
+        },
+        {
+          "x": 41,
+          "y": 0,
+          "durationMs": 60,
+          "w": 41,
+          "h": 41
+        },
+        {
+          "x": 82,
+          "y": 0,
+          "durationMs": 60,
+          "w": 41,
+          "h": 41
+        },
+        {
+          "x": 123,
+          "y": 0,
+          "durationMs": 60,
+          "w": 41,
+          "h": 41
+        },
+        {
+          "x": 164,
+          "y": 0,
+          "durationMs": 60,
+          "w": 41,
+          "h": 41
+        }
+      ]
+    }
+  ]
+}

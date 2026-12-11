@@ -1,0 +1,434 @@
+import { setEquippedSkins } from './game/assets';
+import Phaser from 'phaser';
+import './style.css';
+import { CryptScene } from './game/CryptScene';
+import { OverworldScene } from './game/OverworldScene';
+import { Expedition } from './game/expedition';
+import { ProgressionStore } from './game/save';
+import { addLootItems, type Progression } from './sim/progression';
+import { collectMonsterCards } from './sim/monsterAlbum';
+import { syncFieldCardLoadout, type FieldDropEvent } from './sim/fieldsEncounter';
+import { CRYPT_ROOM } from './sim/room';
+import { DUNGEON_NAME } from './sim/dungeon';
+import { HOME_NAME } from './sim/home';
+import { isWildMap, MAP_NAMES } from './sim/overworld';
+import { mountHud } from './ui/hud';
+import { mountFloatingHud } from './ui/floatingHud';
+import { mountBagAndLogs } from './ui/bagShop';
+import { mountShop } from './ui/shop';
+import { mountSummon, type SummonHandle } from './ui/summon';
+import { createManualClock } from './game/manualClock';
+import { mountOverworld, type Location } from './ui/overworld';
+import { mountMapLoading } from './ui/mapLoading';
+import { mountRaidUi, type RaidController } from './ui/raidUi';
+import { mountDummyTest } from './ui/dummyTestUi';
+import { mountBattleArena } from './ui/battleArenaUi';
+import type { ArenaBattle } from './sim/battleArena';
+import { mountBossRaidUi, type BossRaidUiHandle } from './ui/bossRaidUi';
+import { mountGuildWarUi, type GuildWarUiHandle } from './ui/guildWarUi';
+import { mountCardReveal } from './ui/monsterCards';
+import { installUiSounds, musicFor } from './ui/uiSounds';
+import { mountPwaUpdateBanner } from './ui/pwaUpdate';
+import { sound } from './game/audio';
+
+mountPwaUpdateBanner();
+
+const { width, height } = CRYPT_ROOM.world;
+const stage = document.getElementById('stage')!;
+const hud = document.getElementById('hud')!;
+const gameHost = document.getElementById('game')!;
+const compactCryptLayout = window.matchMedia(
+  '(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
+);
+const forcedPortraitLandscape = window.matchMedia(
+  '(orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
+);
+let zoomSetting: number | 'auto' = 'auto';
+let location: Location = 'home';
+const LOCATION_NAMES: Record<Location, string> = {
+  ...MAP_NAMES, home: 'Home', crypt: DUNGEON_NAME, bossraid: 'Boss Raid', guildwar: 'Guild War', dummytest: 'Dummy Test',
+  battlearena: 'Battle Arena',
+};
+const mapLoading = mountMapLoading();
+let markHomeReady: () => void;
+const firstMapReady = new Promise<void>((resolve) => { markHomeReady = resolve; });
+const homeLoading = mapLoading.show('home', LOCATION_NAMES.home, () => firstMapReady);
+
+function autoZoom(): number {
+  const compact = location === 'crypt' && compactCryptLayout.matches;
+  const viewport = compact ? gameHost : stage;
+  const fit = Math.min(viewport.clientWidth / width, viewport.clientHeight / height);
+  // Integer zoom whenever the room fits; on narrow screens shrink to keep it whole.
+  return fit >= 1 ? Math.floor(fit) : Math.max(compact ? 0.15 : 0.25, fit);
+}
+
+const scene = new CryptScene();
+const world = new OverworldScene();
+const store = new ProgressionStore();
+const expedition = new Expedition(scene, store);
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  width,
+  height,
+  pixelArt: true,
+  roundPixels: true,
+  // Laptops with two GPUs: ask the browser for the faster one.
+  powerPreference: 'high-performance',
+  backgroundColor: '#090b12',
+  scale: { mode: Phaser.Scale.NONE, zoom: autoZoom() },
+  scene: [scene, world],
+});
+
+/**
+ * While a modal menu covers the game, draw the game only every third frame. The simulation
+ * still updates every frame (headlessStep), so fights, mining and farming keep exact timing;
+ * the canvas simply keeps showing its last drawn frame in between. This frees the GPU so the
+ * menu itself scrolls and animates smoothly.
+ */
+function throttleRenderBehindMenus(): void {
+  const loop = game.loop as Phaser.Core.TimeStep & { callback: (time: number, delta: number) => void };
+  const render = loop.callback;
+  const update = game.headlessStep.bind(game);
+  let skipped = 0;
+  loop.callback = (time, delta) => {
+    if (document.querySelector('dialog[open]:modal:not(.map-loading)') && skipped < 2) {
+      skipped++;
+      update(time, delta);
+      return;
+    }
+    skipped = 0;
+    render(time, delta);
+  };
+}
+
+function applyZoom(): void {
+  game.scale.setZoom(zoomSetting === 'auto' ? autoZoom() : zoomSetting);
+}
+
+function resize(): void {
+  const crypt = location === 'crypt';
+  // Overworld zooms between whole numbers render a larger canvas at the next whole zoom,
+  // then shrink it to the stage with smooth scaling (see OverworldScene.renderScale).
+  const renderScale = crypt ? 1 : world.renderScale;
+  const w = crypt ? width : Math.max(1, Math.round(stage.clientWidth * renderScale));
+  const h = crypt ? height : Math.max(1, Math.round(stage.clientHeight * renderScale));
+  const sizeChanged = game.scale.width !== w || game.scale.height !== h;
+  if (sizeChanged) {
+    if (!crypt) world.resize(w, h);
+    game.scale.resize(w, h);
+  }
+  game.canvas.style.imageRendering = renderScale > 1 ? 'auto' : 'pixelated';
+  if (crypt) {
+    scene.cameras.main.setSize(w, h);
+    applyZoom();
+  } else if (sizeChanged || game.scale.zoom !== 1 / renderScale) {
+    game.scale.setZoom(1 / renderScale);
+  }
+}
+
+// The loop callback only exists once Phaser starts its loop, just after READY.
+game.events.once(Phaser.Core.Events.STEP, throttleRenderBehindMenus);
+
+game.events.once(Phaser.Core.Events.READY, () => {
+  // Ensure Phaser's InputManager treats touch-starts on the canvas as "over" immediately
+  // so touchmove panning works reliably even inside a CSS-rotated container.
+  game.canvas.addEventListener('touchstart', () => {
+    (game.input as unknown as { isOver: boolean }).isOver = true;
+  }, { passive: true });
+
+  // When mobile portrait forces #app into a 90deg clockwise landscape rotation,
+  // Phaser's default transformPointer does not invert CSS rotation on canvas bounds.
+  const inputMgr = game.input as unknown as {
+    transformPointer: (pointer: Phaser.Input.Pointer, pageX: number, pageY: number, wasMove: boolean) => void;
+  };
+  const origTransformPointer = inputMgr.transformPointer.bind(inputMgr);
+  inputMgr.transformPointer = (pointer, pageX, pageY, wasMove) => {
+    if (!forcedPortraitLandscape.matches) {
+      origTransformPointer(pointer, pageX, pageY, wasMove);
+      return;
+    }
+    const rect = game.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      origTransformPointer(pointer, pageX, pageY, wasMove);
+      return;
+    }
+    const clientX = pageX - window.scrollX;
+    const clientY = pageY - window.scrollY;
+    const x = ((clientY - rect.top) / rect.height) * game.scale.width;
+    const y = ((rect.right - clientX) / rect.width) * game.scale.height;
+    const p0 = pointer.position;
+    const p1 = pointer.prevPosition;
+    p1.x = p0.x;
+    p1.y = p0.y;
+    const a = pointer.smoothFactor;
+    if (!wasMove || a === 0) {
+      p0.x = x;
+      p0.y = y;
+    } else {
+      p0.x = x * a + p1.x * (1 - a);
+      p0.y = y * a + p1.y * (1 - a);
+    }
+  };
+
+  scene.events.once(Phaser.Scenes.Events.CREATE, async () => {
+    game.scene.sleep('crypt');
+    await store.load();
+    setEquippedSkins(store.state.skins.equipped);
+    store.onChange((p) => setEquippedSkins(p.skins.equipped));
+    installUiSounds(store);
+    sound.setMusic(musicFor(location));
+    let ready = false;
+    let enteredCrypt = false;
+    let raidController: RaidController | null = null;
+    let bossRaidUi: BossRaidUiHandle | null = null;
+    const dummyTestUi = mountDummyTest(document.getElementById('app')!, world, store);
+    let guildWarUi: GuildWarUiHandle | null = null;
+    const titleBanner = document.createElement('div');
+    titleBanner.id = 'map-title-banner';
+    titleBanner.className = 'map-title-banner';
+    titleBanner.setAttribute('aria-hidden', 'true');
+    const titleText = document.createElement('span');
+    titleText.className = 'map-title-text';
+    titleBanner.append(titleText);
+    stage.append(titleBanner);
+    let bannerTimer: number | undefined;
+    const showMapTitle = (where: Location) => {
+      titleText.textContent = where === 'home' ? HOME_NAME : LOCATION_NAMES[where];
+      titleBanner.classList.add('visible');
+      if (bannerTimer !== undefined) window.clearTimeout(bannerTimer);
+      bannerTimer = window.setTimeout(() => {
+        titleBanner.classList.remove('visible');
+        bannerTimer = undefined;
+      }, 2400);
+    };
+    const showDestination = (where: Location, label: string) => {
+      if (location === 'crypt') game.scene.sleep('crypt');
+      else if (where === 'crypt') game.scene.sleep('overworld');
+      if (isWildMap(location) && where === 'crypt') world.clearFieldsParty();
+      location = where;
+      if (where !== 'dummytest') dummyTestUi.setActive(false);
+      if (where !== 'battlearena') battleArenaUi.hideBattle();
+      bossRaidUi?.setActive(false);
+      guildWarUi?.setActive(false);
+      hud.hidden = where !== 'crypt';
+      hud.classList.remove('status-peek');
+      stage.classList.toggle('overworld-stage', where !== 'crypt');
+      stage.tabIndex = where === 'crypt' ? -1 : 0;
+      stage.setAttribute('aria-label', label);
+      sound.ui('ui_travel');
+      sound.setMusic(musicFor(where));
+      resize();
+    };
+    const afterRender = () => new Promise<void>((resolve) => {
+      game.events.once(Phaser.Core.Events.POST_RENDER, () => resolve());
+    });
+    const switchLocation = async (where: Location, label: string, prepare: () => void) => {
+      await mapLoading.show(where, LOCATION_NAMES[where], () => {
+        showDestination(where, label);
+        prepare();
+        showLocation(where);
+        floatingHud.refresh();
+        raidController?.setLocation(where);
+        return afterRender();
+      });
+      showMapTitle(where);
+    };
+    const travel = async (where: Location) => {
+      if (!ready || mapLoading.active) return;
+      if (where === 'bossraid') {
+        bossRaidUi?.openSelector();
+        return;
+      }
+      if (where === 'guildwar') {
+        guildWarUi?.openSelector();
+        return;
+      }
+      if (where === 'battlearena') {
+        battleArenaUi.openSetup();
+        return;
+      }
+      if (location === where) return;
+      const fromTemporaryMap = location === 'dummytest' || location === 'battlearena';
+      const firstCryptVisit = where === 'crypt' && !enteredCrypt;
+      const label = where === 'crypt' ? 'Crypt encounter' : 'Map. Use arrow keys to pan.';
+      await switchLocation(where, label, () => {
+        if (where === 'dummytest') {
+          game.scene.wake('overworld');
+          world.enterDummyArena(store.state.worldSeed ?? 0);
+          dummyTestUi.setActive(true);
+        } else if (where === 'crypt') {
+          if (fromTemporaryMap) world.setMap('home', store.state.worldSeed ?? 0, store.state.townDistricts);
+          if (firstCryptVisit || expedition.phase === 'idle') expedition.enterLobby();
+          game.scene.wake('crypt');
+        } else {
+          world.setMap(where, store.state.worldSeed ?? 0, store.state.townDistricts);
+          if (isWildMap(where)) world.deployFieldsParty(store.state);
+          game.scene.wake('overworld');
+          world.recenter();
+        }
+      });
+      if (firstCryptVisit) {
+        enteredCrypt = true;
+        expedition.onSelectorRequest?.();
+      }
+    };
+    const enterBossArena = async (bossId: import('./sim/bossRaid').RaidBossId) => {
+      if (!ready || mapLoading.active) return;
+      await switchLocation('bossraid', 'Boss Raid arena', () => {
+        game.scene.wake('overworld');
+        world.enterBossRaid(bossId, store.state);
+        bossRaidUi?.setActive(true);
+        world.recenter();
+      });
+    };
+    const enterGuildWar = async (tier: number) => {
+      if (!ready || mapLoading.active) return;
+      await switchLocation('guildwar', 'Guild War battleground', () => {
+        game.scene.wake('overworld');
+        world.enterGuildWar(tier, store.state);
+        world.beginGuildWarFight();
+        guildWarUi?.setActive(true);
+        world.recenter();
+      });
+    };
+    const enterBattleArena = async (battle: ArenaBattle): Promise<boolean> => {
+      if (!ready || mapLoading.active) return false;
+      if (location === 'battlearena' && world.getBattleArenaMapSeed() === battle.mapSeed) {
+        world.enterBattleArena(battle);
+      } else {
+        await switchLocation('battlearena', 'Battle Arena battlefield. Use arrow keys or drag to pan.', () => {
+          game.scene.wake('overworld');
+          world.enterBattleArena(battle, true);
+          world.recenter();
+        });
+        world.setBattleArenaPaused(false);
+      }
+      return true;
+    };
+    store.onChange((p) => {
+      if (world.activeFields) syncFieldCardLoadout(world.activeFields, p);
+      world.syncSkillLoadout(p);
+      if (expedition.phase === 'fighting') scene.syncSkillLoadout(p);
+      world.setCrispZoom(p.crispZoom);
+      world.setActiveParty(p.activeParty, p.formationPattern);
+      world.setHome(p.home);
+      world.setTownOverride(p.town.customLayout);
+      if (location !== 'bossraid' && location !== 'guildwar' && location !== 'dummytest' && location !== 'battlearena') {
+        world.setMap(world.mapId, p.worldSeed ?? 0, p.townDistricts);
+      }
+    });
+    world.setActiveParty(store.state.activeParty, store.state.formationPattern);
+    world.setCrispZoom(store.state.crispZoom);
+    world.setHome(store.state.home);
+    world.setTownOverride(store.state.town.customLayout);
+    world.setMap('home', store.state.worldSeed ?? 0, store.state.townDistricts);
+    const revealCard = mountCardReveal(document.getElementById('app')!);
+    const pendingDrops: FieldDropEvent[] = [];
+    let bankingDrops = false;
+    async function bankFieldDrops(): Promise<void> {
+      if (bankingDrops || !pendingDrops.length) return;
+      bankingDrops = true;
+      const batch = pendingDrops.splice(0);
+      const totals: Record<string, number> = {};
+      for (const event of batch) {
+        for (const { itemId, qty } of event.drops) totals[itemId] = (totals[itemId] ?? 0) + qty;
+      }
+      const cards = batch.flatMap((event) => event.card ? [event.card] : []);
+      let retry = false;
+      let applied: Progression | undefined;
+      try {
+        await store.commit((p) => {
+          const loot = addLootItems(p, totals);
+          const result = cards.length ? collectMonsterCards(loot.ok ? loot.state : p, cards) : loot;
+          if (result.ok) applied = result.state;
+          return result;
+        });
+      } catch {
+        // The store publishes its state before notifying listeners.
+        if (!applied || applied.items !== store.state.items || applied.monsterAlbum !== store.state.monsterAlbum) {
+          pendingDrops.unshift(...batch);
+          retry = true;
+        }
+      } finally {
+        bankingDrops = false;
+      }
+      if (retry) window.setTimeout(() => void bankFieldDrops(), 2000);
+      else if (pendingDrops.length) void bankFieldDrops();
+    }
+    world.onFieldsDrops((events) => {
+      for (const event of events) {
+        if (event.card) revealCard(event.card);
+      }
+      pendingDrops.push(...events);
+      void bankFieldDrops();
+    });
+    // The floating HUD owns buttons the overworld wires up (e.g. Workers), so mount it first.
+    const floatingHud = mountFloatingHud({
+      appRoot: document.getElementById('app')!,
+      scene,
+      world,
+      store,
+      getLocation: () => location,
+      isWorldReady: () => ready,
+      onTravel: travel,
+      onZoom: (z) => { zoomSetting = z; applyZoom(); },
+    });
+    const battleArenaUi = mountBattleArena(
+      document.getElementById('app')!, document.querySelector<HTMLButtonElement>('#floating-battle-arena-btn')!,
+      world, enterBattleArena, () => void travel('home'),
+    );
+    const showLocation = mountOverworld(document.getElementById('world-hud')!, world, store, travel, () => mapLoading.active);
+    mountBagAndLogs(store, game.textures);
+    const manualClock = createManualClock(store, () => isWildMap(location)
+      || (location === 'crypt' && expedition.phase === 'fighting' && !scene.paused)
+      || (location === 'bossraid' && world.getBossRaid()?.phase === 'fighting')
+      || (location === 'guildwar' && world.getGuildWar()?.phase === 'fighting')
+      || (location === 'home' && !!world.activeRaid && !world.activeRaid.outcome));
+    world.getActiveManuals = manualClock.activeForCombat;
+    expedition.getActiveManuals = manualClock.activeForCombat;
+    game.events.on(Phaser.Core.Events.PRE_STEP, (time: number) => manualClock.step(time));
+    mountShop(store, manualClock);
+    const summon = mountSummon(store);
+    raidController = mountRaidUi(world, store, () => location, () => travel('home'));
+    bossRaidUi = mountBossRaidUi(document.getElementById('app')!, world, store, travel, enterBossArena);
+    guildWarUi = mountGuildWarUi(document.getElementById('app')!, world, store, travel, enterGuildWar);
+    if (window.__lantern) Object.assign(window.__lantern, { summon, raid: raidController, travel, enterBossArena, enterGuildWar });
+    mountHud(hud, {
+      scene,
+      expedition,
+      store,
+      onReturnHome: () => travel('home'),
+      onZoom: (z) => { zoomSetting = z; applyZoom(); },
+      getZoom: () => game.scale.zoom,
+    });
+    stage.classList.add('overworld-stage');
+    stage.tabIndex = 0;
+    stage.setAttribute('aria-label', 'Map. Use arrow keys to pan.');
+    stage.addEventListener('keydown', (event) => { if (location !== 'crypt') world.handleKey(event); });
+    world.onRenderScaleChange(() => resize());
+    resize();
+    new ResizeObserver(resize).observe(stage);
+    new ResizeObserver(() => {
+      if (location === 'crypt' && compactCryptLayout.matches && zoomSetting === 'auto') applyZoom();
+    }).observe(gameHost);
+    forcedPortraitLandscape.addEventListener('change', () => window.setTimeout(resize, 60));
+    compactCryptLayout.addEventListener('change', () => window.setTimeout(resize, 60));
+    window.addEventListener('orientationchange', () => window.setTimeout(resize, 100));
+    world.events.once(Phaser.Scenes.Events.CREATE, () => {
+      ready = true;
+      floatingHud.refresh();
+      void afterRender().then(() => markHomeReady());
+      void homeLoading.then(() => showMapTitle('home'));
+    });
+    game.scene.run('overworld');
+  });
+});
+
+// Debug handle for browser verification.
+declare global {
+  interface Window {
+    __lantern?: { sound: typeof sound; game: Phaser.Game; scene: CryptScene; store: ProgressionStore; expedition: Expedition; world: OverworldScene; raid?: RaidController; summon?: SummonHandle; travel?: (where: Location) => void };
+  }
+}
+window.__lantern = { sound, game, scene, store, expedition, world };

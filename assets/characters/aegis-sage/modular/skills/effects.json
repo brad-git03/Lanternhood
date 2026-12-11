@@ -1,0 +1,165 @@
+{
+  "character": "aegis-sage",
+  "source": "PIXELFX",
+  "frameOrder": "row-major",
+  "effects": {
+    "arcane-downpour": {
+      "file": "arcane-downpour.png",
+      "frameSize": {
+        "width": 120,
+        "height": 128
+      },
+      "columns": 24,
+      "frames": 24,
+      "origin": {
+        "x": 60,
+        "y": 108
+      },
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "playback": "once",
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "name": "Arcane Downpour",
+      "attachTo": "target-feet",
+      "cooldownMs": 8000,
+      "hitFrames": [
+        4,
+        7,
+        10,
+        13,
+        16,
+        19
+      ],
+      "hitOffsetsMs": [
+        240,
+        420,
+        600,
+        780,
+        960,
+        1140
+      ],
+      "hits": 6,
+      "magicDamagePerHitPct": 45
+    },
+    "runic-imprisonment": {
+      "file": "runic-imprisonment.png",
+      "frameSize": {
+        "width": 152,
+        "height": 124
+      },
+      "columns": 16,
+      "frames": 16,
+      "origin": {
+        "x": 76,
+        "y": 84
+      },
+      "durationMs": [
+        100,
+        100,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        60,
+        75,
+        90,
+        110
+      ],
+      "playback": "once",
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "name": "Runic Imprisonment",
+      "attachTo": "target-feet",
+      "cooldownMs": 12000,
+      "hitFrame": 2,
+      "bindStartMs": 200,
+      "bindDurationMs": 1500,
+      "shatterStartMs": 1700,
+      "magicDamagePct": 120
+    },
+    "arcane-enlightenment": {
+      "file": "arcane-enlightenment.png",
+      "frameSize": {
+        "width": 108,
+        "height": 96
+      },
+      "columns": 16,
+      "frames": 16,
+      "origin": {
+        "x": 54,
+        "y": 73
+      },
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop",
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "name": "Arcane Enlightenment",
+      "attachTo": "caster-feet",
+      "cooldownMs": 25000,
+      "activeMs": 8000,
+      "loopDurationMs": 1600,
+      "magicAttackBonusPct": 15,
+      "manaCostReductionPct": 20
+    }
+  }
+}

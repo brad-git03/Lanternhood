@@ -1,0 +1,107 @@
+{
+  "id": "astral-sovereign-scepter",
+  "name": "Astral Sovereign Scepter",
+  "class": "wizard",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "art": {
+    "main": "astral-sovereign-scepter.png"
+  },
+  "overlays": {
+    "idle": {
+      "files": {
+        "combined": "idle-combined-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        300,
+        150,
+        250,
+        150
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "files": {
+        "combined": "walk-combined-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop"
+    },
+    "cast": {
+      "files": {
+        "combined": "cast-combined-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        180,
+        80,
+        130,
+        100
+      ],
+      "playback": "once"
+    },
+    "death": {
+      "files": {
+        "combined": "death-combined-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        100,
+        100,
+        120,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 5,
+        "y": 16
+      },
+      "activeOrigin": {
+        "x": 8,
+        "y": 4
+      }
+    }
+  },
+  "effects": {
+    "storm-circle": {
+      "file": "astral-sovereign-scepter-storm-circle.png",
+      "metadata": "astral-sovereign-scepter-storm-circle.json",
+      "playback": "loop"
+    },
+    "storm-hail": {
+      "file": "astral-sovereign-scepter-storm-hail.png",
+      "metadata": "astral-sovereign-scepter-storm-hail.json",
+      "playback": "loop"
+    },
+    "storm-impact": {
+      "file": "astral-sovereign-scepter-storm-impact.png",
+      "metadata": "astral-sovereign-scepter-storm-impact.json",
+      "playback": "once"
+    }
+  }
+}

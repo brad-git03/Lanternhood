@@ -1,0 +1,898 @@
+{
+  "name": "Ninja",
+  "role": "ranged",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "bodySheetPattern": "ninja-body-{action}-4dir.png",
+  "equippedBodySheetPattern": "ninja-cuff-{action}-4dir.png",
+  "weaponOverlaySheetPattern": "ninja-hand-shuriken-{action}-4dir.png",
+  "weapon": {
+    "file": "ninja-shuriken-with-grip.png",
+    "includesGrippingHand": true,
+    "gripPivot": {
+      "x": 6,
+      "y": 9
+    },
+    "releaseSocket": {
+      "x": 11,
+      "y": 7
+    }
+  },
+  "projectile": {
+    "file": "ninja-shuriken-projectile.png",
+    "frameSize": {
+      "width": 16,
+      "height": 16
+    },
+    "frames": 8,
+    "frameMs": 45,
+    "origin": {
+      "x": 8,
+      "y": 8
+    },
+    "playback": "loop"
+  },
+  "impact": {
+    "file": "ninja-shuriken-impact.png",
+    "frameSize": {
+      "width": 20,
+      "height": 18
+    },
+    "frames": 4,
+    "frameMs": 55,
+    "origin": {
+      "x": 10,
+      "y": 9
+    },
+    "playback": "once"
+  },
+  "skills": {
+    "shuriken-fan": {
+      "name": "Shuriken Fan",
+      "type": "active",
+      "clip": "attack",
+      "releaseIndex": 3,
+      "targeting": "nearby-enemies",
+      "projectileCount": 3,
+      "critRoll": "per-projectile",
+      "releaseFx": {
+        "file": "ninja-shuriken-fan-release.png",
+        "frameSize": {
+          "width": 28,
+          "height": 24
+        },
+        "frames": 4,
+        "frameMs": 45,
+        "origin": {
+          "x": 5,
+          "y": 12
+        },
+        "playback": "once"
+      },
+      "projectile": {
+        "file": "ninja-shuriken-projectile.png",
+        "frameSize": {
+          "width": 16,
+          "height": 16
+        },
+        "frames": 8,
+        "frameMs": 45,
+        "origin": {
+          "x": 8,
+          "y": 8
+        },
+        "playback": "loop"
+      },
+      "impactFx": {
+        "file": "ninja-shuriken-impact.png",
+        "frameSize": {
+          "width": 20,
+          "height": 18
+        },
+        "frames": 4,
+        "frameMs": 55,
+        "origin": {
+          "x": 10,
+          "y": 9
+        },
+        "playback": "once"
+      }
+    },
+    "shadow-star": {
+      "name": "Shadow Star",
+      "type": "active",
+      "clip": "attack",
+      "releaseIndex": 3,
+      "targeting": "lowest-current-hp-enemy",
+      "projectileCount": 1,
+      "damageMultiplier": 1.6,
+      "projectile": {
+        "file": "ninja-shadow-star-projectile.png",
+        "frameSize": {
+          "width": 32,
+          "height": 32
+        },
+        "frames": 8,
+        "frameMs": 45,
+        "origin": {
+          "x": 16,
+          "y": 16
+        },
+        "playback": "loop"
+      },
+      "impactFx": {
+        "file": "ninja-shadow-star-impact.png",
+        "frameSize": {
+          "width": 32,
+          "height": 28
+        },
+        "frames": 5,
+        "frameMs": 55,
+        "origin": {
+          "x": 16,
+          "y": 14
+        },
+        "playback": "once"
+      },
+      "bleed": {
+        "durationMs": 3000,
+        "fx": {
+          "file": "ninja-shadow-star-bleed.png",
+          "frameSize": {
+            "width": 16,
+            "height": 18
+          },
+          "frames": 6,
+          "frameMs": 110,
+          "origin": {
+            "x": 8,
+            "y": 8
+          },
+          "playback": "loop"
+        }
+      }
+    }
+  },
+  "smokeVeil": {
+    "file": "ninja-smoke-veil-fx.png",
+    "frameSize": {
+      "width": 48,
+      "height": 40
+    },
+    "frames": 8,
+    "frameMs": 50,
+    "groundAnchor": {
+      "x": 24,
+      "y": 34
+    },
+    "departureCue": "smokeIndex",
+    "arrivalCue": "reappearIndex",
+    "retreat": {
+      "tiles": 1,
+      "direction": "opposite-facing"
+    },
+    "damage": false
+  },
+  "clips": {
+    "idle": {
+      "durationMs": [
+        210,
+        135,
+        210,
+        135
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4,
+      "bodySheet": "ninja-body-idle-4dir.png",
+      "equippedBodySheet": "ninja-cuff-idle-4dir.png",
+      "weaponOverlaySheet": "ninja-hand-shuriken-idle-4dir.png",
+      "grips": {
+        "se": [
+          {
+            "x": 35,
+            "y": 34,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 35,
+            "y": 34,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 35,
+            "y": 34,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 35,
+            "y": 34,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          }
+        ],
+        "sw": [
+          {
+            "x": 12,
+            "y": 34,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 12,
+            "y": 34,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 12,
+            "y": 34,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 12,
+            "y": 34,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          }
+        ],
+        "nw": [
+          {
+            "x": 13,
+            "y": 34,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 13,
+            "y": 34,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 13,
+            "y": 34,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 13,
+            "y": 34,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          }
+        ],
+        "ne": [
+          {
+            "x": 34,
+            "y": 34,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 34,
+            "y": 34,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 34,
+            "y": 34,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 34,
+            "y": 34,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          }
+        ]
+      }
+    },
+    "walk": {
+      "durationMs": [
+        75,
+        65,
+        70,
+        75,
+        65,
+        70
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6,
+      "bodySheet": "ninja-body-walk-4dir.png",
+      "equippedBodySheet": "ninja-cuff-walk-4dir.png",
+      "weaponOverlaySheet": "ninja-hand-shuriken-walk-4dir.png",
+      "grips": {
+        "se": [
+          {
+            "x": 34,
+            "y": 32,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 32,
+            "y": 32,
+            "angleDegrees": 3,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 34,
+            "y": 34,
+            "angleDegrees": 10,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 32,
+            "y": 34,
+            "angleDegrees": 3,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 33,
+            "y": 32,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 32,
+            "y": 34,
+            "angleDegrees": 5,
+            "flipX": false,
+            "visible": true
+          }
+        ],
+        "sw": [
+          {
+            "x": 13,
+            "y": 32,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 15,
+            "y": 32,
+            "angleDegrees": -3,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 13,
+            "y": 34,
+            "angleDegrees": -10,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 15,
+            "y": 34,
+            "angleDegrees": -3,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 14,
+            "y": 32,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 15,
+            "y": 34,
+            "angleDegrees": -5,
+            "flipX": true,
+            "visible": true
+          }
+        ],
+        "nw": [
+          {
+            "x": 13,
+            "y": 31,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 15,
+            "y": 31,
+            "angleDegrees": 0,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 14,
+            "y": 33,
+            "angleDegrees": -7,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 15,
+            "y": 33,
+            "angleDegrees": -2,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 15,
+            "y": 31,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 14,
+            "y": 33,
+            "angleDegrees": -5,
+            "flipX": true,
+            "visible": true
+          }
+        ],
+        "ne": [
+          {
+            "x": 34,
+            "y": 31,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 32,
+            "y": 31,
+            "angleDegrees": 0,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 33,
+            "y": 33,
+            "angleDegrees": 7,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 32,
+            "y": 33,
+            "angleDegrees": 2,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 32,
+            "y": 31,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 33,
+            "y": 33,
+            "angleDegrees": 5,
+            "flipX": false,
+            "visible": true
+          }
+        ]
+      }
+    },
+    "attack": {
+      "durationMs": [
+        70,
+        85,
+        90,
+        55,
+        75,
+        65,
+        70,
+        80
+      ],
+      "playback": "once",
+      "releaseIndex": 3,
+      "framesPerDirection": 8,
+      "bodySheet": "ninja-body-attack-4dir.png",
+      "equippedBodySheet": "ninja-cuff-attack-4dir.png",
+      "weaponOverlaySheet": "ninja-hand-shuriken-attack-4dir.png",
+      "grips": {
+        "se": [
+          {
+            "x": 33,
+            "y": 34,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 32,
+            "y": 34,
+            "angleDegrees": -32,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 17,
+            "y": 34,
+            "angleDegrees": -108,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 37,
+            "y": 30,
+            "angleDegrees": 16,
+            "flipX": false,
+            "visible": false,
+            "projectileOrigin": {
+              "x": 42,
+              "y": 29
+            }
+          },
+          null,
+          null,
+          null,
+          {
+            "x": 35,
+            "y": 34,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          }
+        ],
+        "sw": [
+          {
+            "x": 14,
+            "y": 34,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 15,
+            "y": 34,
+            "angleDegrees": 32,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 30,
+            "y": 34,
+            "angleDegrees": 108,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 10,
+            "y": 30,
+            "angleDegrees": -16,
+            "flipX": true,
+            "visible": false,
+            "projectileOrigin": {
+              "x": 5,
+              "y": 29
+            }
+          },
+          null,
+          null,
+          null,
+          {
+            "x": 12,
+            "y": 34,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          }
+        ],
+        "nw": [
+          {
+            "x": 13,
+            "y": 33,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 14,
+            "y": 32,
+            "angleDegrees": 32,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 26,
+            "y": 33,
+            "angleDegrees": 108,
+            "flipX": true,
+            "visible": true
+          },
+          {
+            "x": 10,
+            "y": 29,
+            "angleDegrees": 5,
+            "flipX": true,
+            "visible": false,
+            "projectileOrigin": {
+              "x": 5,
+              "y": 27
+            }
+          },
+          null,
+          null,
+          null,
+          {
+            "x": 13,
+            "y": 34,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          }
+        ],
+        "ne": [
+          {
+            "x": 34,
+            "y": 33,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 33,
+            "y": 32,
+            "angleDegrees": -32,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 21,
+            "y": 33,
+            "angleDegrees": -108,
+            "flipX": false,
+            "visible": true
+          },
+          {
+            "x": 37,
+            "y": 29,
+            "angleDegrees": -5,
+            "flipX": false,
+            "visible": false,
+            "projectileOrigin": {
+              "x": 42,
+              "y": 27
+            }
+          },
+          null,
+          null,
+          null,
+          {
+            "x": 34,
+            "y": 34,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          }
+        ]
+      }
+    },
+    "smoke-veil": {
+      "durationMs": [
+        75,
+        90,
+        65,
+        55,
+        70,
+        80,
+        95
+      ],
+      "playback": "once",
+      "smokeIndex": 1,
+      "hideIndex": 2,
+      "retreatIndex": 3,
+      "reappearIndex": 4,
+      "framesPerDirection": 7,
+      "bodySheet": "ninja-body-smoke-veil-4dir.png",
+      "equippedBodySheet": "ninja-cuff-smoke-veil-4dir.png",
+      "weaponOverlaySheet": "ninja-hand-shuriken-smoke-veil-4dir.png",
+      "grips": {
+        "se": [
+          {
+            "x": 33,
+            "y": 35,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "x": 35,
+            "y": 34,
+            "angleDegrees": -8,
+            "flipX": false,
+            "visible": true
+          }
+        ],
+        "sw": [
+          {
+            "x": 14,
+            "y": 35,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "x": 12,
+            "y": 34,
+            "angleDegrees": 8,
+            "flipX": true,
+            "visible": true
+          }
+        ],
+        "nw": [
+          {
+            "x": 13,
+            "y": 35,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "x": 13,
+            "y": 34,
+            "angleDegrees": 10,
+            "flipX": true,
+            "visible": true
+          }
+        ],
+        "ne": [
+          {
+            "x": 34,
+            "y": 35,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "x": 34,
+            "y": 34,
+            "angleDegrees": -10,
+            "flipX": false,
+            "visible": true
+          }
+        ]
+      }
+    },
+    "death": {
+      "durationMs": [
+        75,
+        90,
+        100,
+        110,
+        110,
+        120,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 7,
+      "bodySheet": "ninja-body-death-4dir.png",
+      "equippedBodySheet": "ninja-cuff-death-4dir.png",
+      "weaponOverlaySheet": "ninja-hand-shuriken-death-4dir.png",
+      "grips": {
+        "se": [
+          {
+            "x": 33,
+            "y": 33,
+            "angleDegrees": 8,
+            "flipX": false,
+            "visible": true
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "sw": [
+          {
+            "x": 14,
+            "y": 33,
+            "angleDegrees": -8,
+            "flipX": true,
+            "visible": true
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "nw": [
+          {
+            "x": 13,
+            "y": 32,
+            "angleDegrees": -6,
+            "flipX": true,
+            "visible": true
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "ne": [
+          {
+            "x": 34,
+            "y": 32,
+            "angleDegrees": 6,
+            "flipX": false,
+            "visible": true
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    }
+  }
+}

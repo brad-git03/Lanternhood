@@ -1,0 +1,246 @@
+{
+  "id": "aegis-sage-arcane-barrier",
+  "name": "Arcane Barrier",
+  "character": "aegis-sage",
+  "source": "PIXELFX",
+  "frameOrder": "row-major",
+  "referenceTile": {
+    "width": 64,
+    "height": 32
+  },
+  "design": {
+    "category": "Defensive Field",
+    "placement": "stationary",
+    "cooldownMs": 60000,
+    "activeMs": 5000,
+    "footprint": {
+      "widthTiles": 3,
+      "heightTiles": 3
+    },
+    "protectedTargets": "caster-and-allies",
+    "blockedDamage": [
+      "enemy-area-skills"
+    ],
+    "bypassDamage": [
+      "enemy-single-target-skills",
+      "enemy-basic-attacks"
+    ]
+  },
+  "timeline": [
+    {
+      "atMs": 0,
+      "durationMs": 400,
+      "effects": [
+        "raise-back",
+        "raise-front"
+      ]
+    },
+    {
+      "atMs": 400,
+      "durationMs": 4600,
+      "effects": [
+        "sustain-back",
+        "sustain-front"
+      ]
+    },
+    {
+      "atMs": 5000,
+      "durationMs": 540,
+      "effects": [
+        "collapse-back",
+        "collapse-front"
+      ],
+      "visualOnly": true
+    }
+  ],
+  "effects": {
+    "raise-back": {
+      "file": "arcane-barrier-raise-back.png",
+      "frameSize": {
+        "width": 216,
+        "height": 168
+      },
+      "frames": 8,
+      "columns": 8,
+      "pivot": {
+        "x": 108,
+        "y": 109
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "playback": "once",
+      "layer": "below",
+      "anchor": "field-center"
+    },
+    "raise-front": {
+      "file": "arcane-barrier-raise-front.png",
+      "frameSize": {
+        "width": 216,
+        "height": 168
+      },
+      "frames": 8,
+      "columns": 8,
+      "pivot": {
+        "x": 108,
+        "y": 109
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "playback": "once",
+      "layer": "above",
+      "anchor": "field-center"
+    },
+    "sustain-back": {
+      "file": "arcane-barrier-sustain-back.png",
+      "frameSize": {
+        "width": 216,
+        "height": 168
+      },
+      "frames": 8,
+      "columns": 8,
+      "pivot": {
+        "x": 108,
+        "y": 109
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        115,
+        115,
+        115,
+        115,
+        115,
+        115,
+        115,
+        115
+      ],
+      "playback": "loop",
+      "layer": "below",
+      "anchor": "field-center"
+    },
+    "sustain-front": {
+      "file": "arcane-barrier-sustain-front.png",
+      "frameSize": {
+        "width": 216,
+        "height": 168
+      },
+      "frames": 8,
+      "columns": 8,
+      "pivot": {
+        "x": 108,
+        "y": 109
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        115,
+        115,
+        115,
+        115,
+        115,
+        115,
+        115,
+        115
+      ],
+      "playback": "loop",
+      "layer": "above",
+      "anchor": "field-center"
+    },
+    "collapse-back": {
+      "file": "arcane-barrier-collapse-back.png",
+      "frameSize": {
+        "width": 216,
+        "height": 168
+      },
+      "frames": 6,
+      "columns": 6,
+      "pivot": {
+        "x": 108,
+        "y": 109
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        50,
+        60,
+        75,
+        90,
+        115,
+        150
+      ],
+      "playback": "once",
+      "layer": "below",
+      "anchor": "field-center"
+    },
+    "collapse-front": {
+      "file": "arcane-barrier-collapse-front.png",
+      "frameSize": {
+        "width": 216,
+        "height": 168
+      },
+      "frames": 6,
+      "columns": 6,
+      "pivot": {
+        "x": 108,
+        "y": 109
+      },
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        50,
+        60,
+        75,
+        90,
+        115,
+        150
+      ],
+      "playback": "once",
+      "layer": "above",
+      "anchor": "field-center"
+    }
+  }
+}

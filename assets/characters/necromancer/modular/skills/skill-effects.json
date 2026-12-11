@@ -1,0 +1,813 @@
+{
+  "character": "necromancer",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "skills": {
+    "soul-bolt": {
+      "clip": "soul-bolt",
+      "effects": [
+        "soul-bolt",
+        "soul-bolt-impact"
+      ],
+      "timeline": [
+        {
+          "effect": "soul-bolt",
+          "cue": "release"
+        },
+        {
+          "effect": "soul-bolt-impact",
+          "cue": "contact"
+        }
+      ]
+    },
+    "raise-skeleton": {
+      "clip": "raise-skeleton",
+      "effects": [
+        "raise-skeleton"
+      ],
+      "timeline": [
+        {
+          "effect": "raise-skeleton",
+          "cue": "release"
+        }
+      ]
+    },
+    "corpse-explosion": {
+      "clip": "corpse-explosion",
+      "effects": [
+        "corpse-explosion"
+      ],
+      "footprintTiles": [
+        3,
+        3
+      ],
+      "timeline": [
+        {
+          "effect": "corpse-explosion",
+          "cue": "release"
+        }
+      ]
+    },
+    "soul-curse": {
+      "clip": "soul-curse",
+      "effects": [
+        "soul-curse-stream",
+        "soul-curse"
+      ],
+      "timeline": [
+        {
+          "effect": "soul-curse-stream",
+          "cue": "release"
+        },
+        {
+          "effect": "soul-curse",
+          "cue": "contact"
+        }
+      ]
+    },
+    "bone-prison": {
+      "clip": "bone-prison",
+      "effects": [
+        "bone-prison"
+      ],
+      "timeline": [
+        {
+          "effect": "bone-prison",
+          "cue": "release"
+        }
+      ]
+    },
+    "undead-empowerment": {
+      "clip": "undead-empowerment",
+      "effects": [
+        "undead-empowerment-stream",
+        "undead-empowerment"
+      ],
+      "timeline": [
+        {
+          "effect": "undead-empowerment-stream",
+          "cue": "release"
+        },
+        {
+          "effect": "undead-empowerment",
+          "cue": "contact"
+        }
+      ]
+    },
+    "soul-collector": {
+      "clip": null,
+      "effects": [
+        "soul-collector",
+        "soul-fragments"
+      ],
+      "timeline": [
+        {
+          "effect": "soul-collector",
+          "cue": "enemy-death"
+        },
+        {
+          "effect": "soul-fragments",
+          "cue": "stack-gained"
+        }
+      ]
+    },
+    "deaths-servant": {
+      "clip": null,
+      "effects": [
+        "deaths-servant"
+      ],
+      "timeline": [
+        {
+          "effect": "deaths-servant",
+          "cue": "normal-summon-death-or-expiry"
+        }
+      ]
+    },
+    "army-of-the-dead": {
+      "clip": "army-of-the-dead",
+      "effects": [
+        "army-of-the-dead",
+        "army-skeleton-rise",
+        "army-skeleton-expire"
+      ],
+      "footprintTiles": [
+        3,
+        3
+      ],
+      "timeline": [
+        {
+          "effect": "army-of-the-dead",
+          "cue": "release"
+        },
+        {
+          "effect": "army-skeleton-rise",
+          "cue": "summon-spawn"
+        },
+        {
+          "effect": "army-skeleton-expire",
+          "cue": "summon-expiry"
+        }
+      ]
+    },
+    "spectral-passage": {
+      "clip": "spectral-passage",
+      "effects": [
+        "spectral-passage"
+      ],
+      "timeline": [
+        {
+          "effect": "spectral-passage",
+          "cue": "release"
+        }
+      ]
+    }
+  },
+  "effects": {
+    "soul-bolt": {
+      "file": "soul-bolt.png",
+      "frameSize": {
+        "width": 48,
+        "height": 26
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 24,
+        "y": 13
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "soul-bolt-impact": {
+      "file": "soul-bolt-impact.png",
+      "frameSize": {
+        "width": 56,
+        "height": 48
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 28,
+        "y": 24
+      },
+      "attachTo": "target-chest",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47
+      ],
+      "lifetimeMs": 380
+    },
+    "raise-skeleton": {
+      "file": "raise-skeleton.png",
+      "frameSize": {
+        "width": 80,
+        "height": 72
+      },
+      "columns": 11,
+      "frames": 11,
+      "origin": {
+        "x": 40,
+        "y": 64
+      },
+      "attachTo": "target-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "out": [
+          5,
+          10
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 600
+    },
+    "corpse-explosion": {
+      "file": "corpse-explosion.png",
+      "frameSize": {
+        "width": 192,
+        "height": 134
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 96,
+        "y": 67
+      },
+      "attachTo": "target-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        77,
+        77,
+        77,
+        77,
+        77,
+        77,
+        77,
+        77
+      ],
+      "lifetimeMs": 620,
+      "footprintTiles": [
+        3,
+        3
+      ]
+    },
+    "soul-curse-stream": {
+      "file": "soul-curse-stream.png",
+      "frameSize": {
+        "width": 56,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 28,
+        "y": 12
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "soul-curse": {
+      "file": "soul-curse.png",
+      "frameSize": {
+        "width": 54,
+        "height": 58
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 27,
+        "y": 29
+      },
+      "attachTo": "target-chest",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 5000,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "bone-prison": {
+      "file": "bone-prison.png",
+      "frameSize": {
+        "width": 86,
+        "height": 80
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 43,
+        "y": 72
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 2000,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "undead-empowerment-stream": {
+      "file": "undead-empowerment-stream.png",
+      "frameSize": {
+        "width": 48,
+        "height": 26
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 24,
+        "y": 13
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "undead-empowerment": {
+      "file": "undead-empowerment.png",
+      "frameSize": {
+        "width": 60,
+        "height": 64
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 30,
+        "y": 56
+      },
+      "attachTo": "summon-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 6000,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "soul-collector": {
+      "file": "soul-collector.png",
+      "frameSize": {
+        "width": 36,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 18,
+        "y": 12
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "soul-fragments": {
+      "file": "soul-fragments.png",
+      "frameSize": {
+        "width": 56,
+        "height": 48
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 28,
+        "y": 24
+      },
+      "attachTo": "equipment",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ]
+    },
+    "deaths-servant": {
+      "file": "deaths-servant.png",
+      "frameSize": {
+        "width": 40,
+        "height": 28
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 20,
+        "y": 14
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "army-of-the-dead": {
+      "file": "army-of-the-dead.png",
+      "frameSize": {
+        "width": 192,
+        "height": 108
+      },
+      "columns": 11,
+      "frames": 11,
+      "origin": {
+        "x": 96,
+        "y": 54
+      },
+      "attachTo": "target-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "out": [
+          5,
+          10
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 800,
+      "footprintTiles": [
+        3,
+        3
+      ]
+    },
+    "army-skeleton-rise": {
+      "file": "army-skeleton-rise.png",
+      "frameSize": {
+        "width": 80,
+        "height": 72
+      },
+      "columns": 11,
+      "frames": 11,
+      "origin": {
+        "x": 40,
+        "y": 64
+      },
+      "attachTo": "summon-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "out": [
+          5,
+          10
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 650
+    },
+    "army-skeleton-expire": {
+      "file": "army-skeleton-expire.png",
+      "frameSize": {
+        "width": 56,
+        "height": 48
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 28,
+        "y": 40
+      },
+      "attachTo": "summon-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 400
+    },
+    "spectral-passage": {
+      "file": "spectral-passage.png",
+      "frameSize": {
+        "width": 96,
+        "height": 52
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 48,
+        "y": 33
+      },
+      "attachTo": "caster-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 400
+    }
+  }
+}

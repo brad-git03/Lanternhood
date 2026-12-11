@@ -1,0 +1,107 @@
+{
+  "id": "seraphic-dawn-staff",
+  "name": "Seraphic Dawn Staff",
+  "class": "priest",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "art": {
+    "main": "seraphic-dawn-staff.png"
+  },
+  "overlays": {
+    "idle": {
+      "files": {
+        "combined": "idle-combined-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        330,
+        170,
+        245,
+        170
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "files": {
+        "combined": "walk-combined-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "playback": "loop"
+    },
+    "cast": {
+      "files": {
+        "combined": "cast-combined-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        180,
+        80,
+        130,
+        100
+      ],
+      "playback": "once"
+    },
+    "death": {
+      "files": {
+        "combined": "death-combined-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        100,
+        100,
+        120,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 4,
+        "y": 17
+      },
+      "activeOrigin": {
+        "x": 7,
+        "y": 5
+      }
+    }
+  },
+  "effects": {
+    "radiant-bolt": {
+      "file": "seraphic-dawn-staff-radiant-bolt.png",
+      "metadata": "seraphic-dawn-staff-radiant-bolt.json",
+      "playback": "loop"
+    },
+    "radiant-cross": {
+      "file": "seraphic-dawn-staff-radiant-cross.png",
+      "metadata": "seraphic-dawn-staff-radiant-cross.json",
+      "playback": "once"
+    },
+    "radiant-impact": {
+      "file": "seraphic-dawn-staff-radiant-impact.png",
+      "metadata": "seraphic-dawn-staff-radiant-impact.json",
+      "playback": "once"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "frameSize": {
+    "width": 128,
+    "height": 80
+  },
+  "columns": 10,
+  "rows": [
+    {
+      "direction": "se",
+      "origin": {
+        "x": 64,
+        "y": 40
+      },
+      "frames": [
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        }
+      ]
+    },
+    {
+      "direction": "sw",
+      "origin": {
+        "x": 64,
+        "y": 40
+      },
+      "frames": [
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        }
+      ]
+    },
+    {
+      "direction": "nw",
+      "origin": {
+        "x": 64,
+        "y": 40
+      },
+      "frames": [
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        }
+      ]
+    },
+    {
+      "direction": "ne",
+      "origin": {
+        "x": 64,
+        "y": 40
+      },
+      "frames": [
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        },
+        {
+          "durationMs": 45
+        }
+      ]
+    }
+  ]
+}

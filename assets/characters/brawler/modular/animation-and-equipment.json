@@ -1,0 +1,2074 @@
+{
+  "name": "Brawler",
+  "role": "melee",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "bodySheetPattern": "brawler-body-{action}-4dir.png",
+  "optionalBracerSheetPattern": "brawler-bracers-{action}-4dir.png",
+  "optionalEquipment": {
+    "file": "brawler-hand-with-bracer.png",
+    "includesWrappedHand": true,
+    "wristPivot": {
+      "x": 4,
+      "y": 5
+    },
+    "layout": "apply-matching-bracer-cell"
+  },
+  "movement": {
+    "tilesPerSecond": 1.8
+  },
+  "basicAttack": {
+    "name": "One-Two Jab",
+    "clip": "attack",
+    "rangeTiles": 1.25,
+    "recoveryMs": 340,
+    "effects": "punch"
+  },
+  "skills": {
+    "flurry-of-blows": {
+      "name": "Flurry of Blows",
+      "type": "active",
+      "clip": "flurry",
+      "target": "current-target",
+      "hits": 3,
+      "effects": "punch"
+    },
+    "spinning-kick": {
+      "name": "Spinning Kick",
+      "type": "active",
+      "clip": "spinning-kick",
+      "target": "enemies-in-radius",
+      "radiusTiles": 1.6,
+      "stagger": true,
+      "interrupt": true,
+      "effects": "kick"
+    },
+    "counter-stance": {
+      "name": "Counter Stance",
+      "type": "passive",
+      "clip": "counter",
+      "trigger": "every-third-melee-hit-taken",
+      "hitsTakenPerTrigger": 3,
+      "target": "triggering-attacker",
+      "effects": "counter"
+    }
+  },
+  "effects": {
+    "kick": {
+      "file": "brawler-spinning-kick-dust.png",
+      "frameSize": {
+        "width": 64,
+        "height": 36
+      },
+      "frames": 7,
+      "frameMs": 55,
+      "origin": {
+        "x": 32,
+        "y": 18
+      },
+      "playback": "once",
+      "flipXFacings": [
+        "sw",
+        "nw"
+      ],
+      "flipYFacings": [
+        "ne",
+        "nw"
+      ]
+    },
+    "punch": {
+      "se": {
+        "file": "brawler-punch-impact-se.png",
+        "frameSize": {
+          "width": 24,
+          "height": 18
+        },
+        "frames": 4,
+        "frameMs": 45,
+        "origin": {
+          "x": 17,
+          "y": 8
+        },
+        "playback": "once"
+      },
+      "ne": {
+        "file": "brawler-punch-impact-ne.png",
+        "frameSize": {
+          "width": 24,
+          "height": 18
+        },
+        "frames": 4,
+        "frameMs": 45,
+        "origin": {
+          "x": 17,
+          "y": 8
+        },
+        "playback": "once"
+      },
+      "mirrorFacings": {
+        "sw": "se",
+        "nw": "ne"
+      }
+    },
+    "counter": {
+      "se": {
+        "file": "brawler-counter-impact-se.png",
+        "frameSize": {
+          "width": 24,
+          "height": 18
+        },
+        "frames": 4,
+        "frameMs": 45,
+        "origin": {
+          "x": 17,
+          "y": 8
+        },
+        "playback": "once"
+      },
+      "ne": {
+        "file": "brawler-counter-impact-ne.png",
+        "frameSize": {
+          "width": 24,
+          "height": 18
+        },
+        "frames": 4,
+        "frameMs": 45,
+        "origin": {
+          "x": 17,
+          "y": 8
+        },
+        "playback": "once"
+      },
+      "mirrorFacings": {
+        "sw": "se",
+        "nw": "ne"
+      }
+    }
+  },
+  "clips": {
+    "idle": {
+      "bodySheet": "brawler-body-idle-4dir.png",
+      "optionalBracerSheet": "brawler-bracers-idle-4dir.png",
+      "framesPerDirection": 4,
+      "durationMs": [
+        135,
+        110,
+        100,
+        130
+      ],
+      "playback": "loop",
+      "impactIndices": [],
+      "wrists": {
+        "se": [
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 33,
+              "angleDegrees": 24
+            },
+            {
+              "x": 31,
+              "y": 31,
+              "angleDegrees": -16
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 33,
+              "angleDegrees": 24
+            },
+            {
+              "x": 31,
+              "y": 31,
+              "angleDegrees": -16
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ]
+        ],
+        "sw": [
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 33,
+              "angleDegrees": -24
+            },
+            {
+              "x": 16,
+              "y": 31,
+              "angleDegrees": 16
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 33,
+              "angleDegrees": -24
+            },
+            {
+              "x": 16,
+              "y": 31,
+              "angleDegrees": 16
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ]
+        ],
+        "nw": [
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 34,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 34,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ]
+        ],
+        "ne": [
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 34,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 34,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ]
+        ]
+      },
+      "impactOrigins": {
+        "se": {},
+        "sw": {},
+        "nw": {},
+        "ne": {}
+      }
+    },
+    "walk": {
+      "bodySheet": "brawler-body-walk-4dir.png",
+      "optionalBracerSheet": "brawler-bracers-walk-4dir.png",
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        65,
+        70,
+        75,
+        65,
+        70
+      ],
+      "playback": "loop",
+      "impactIndices": [],
+      "wrists": {
+        "se": [
+          [
+            {
+              "x": 21,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 30
+            },
+            {
+              "x": 30,
+              "y": 30,
+              "angleDegrees": -18
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 23,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 24,
+              "y": 29,
+              "angleDegrees": 28
+            },
+            {
+              "x": 32,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 23,
+              "y": 29,
+              "angleDegrees": 28
+            },
+            {
+              "x": 32,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ]
+        ],
+        "sw": [
+          [
+            {
+              "x": 26,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -30
+            },
+            {
+              "x": 17,
+              "y": 30,
+              "angleDegrees": 18
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 24,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 23,
+              "y": 29,
+              "angleDegrees": -28
+            },
+            {
+              "x": 15,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 24,
+              "y": 29,
+              "angleDegrees": -28
+            },
+            {
+              "x": 15,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ]
+        ],
+        "nw": [
+          [
+            {
+              "x": 18,
+              "y": 32,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 32,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 32,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 17,
+              "y": 32,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ]
+        ],
+        "ne": [
+          [
+            {
+              "x": 29,
+              "y": 32,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 32,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 32,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 30,
+              "y": 32,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ]
+        ]
+      },
+      "impactOrigins": {
+        "se": {},
+        "sw": {},
+        "nw": {},
+        "ne": {}
+      }
+    },
+    "attack": {
+      "bodySheet": "brawler-body-attack-4dir.png",
+      "optionalBracerSheet": "brawler-bracers-attack-4dir.png",
+      "framesPerDirection": 6,
+      "durationMs": [
+        55,
+        50,
+        55,
+        50,
+        75,
+        80
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1,
+        3
+      ],
+      "wrists": {
+        "se": [
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 35,
+              "y": 28,
+              "angleDegrees": -8
+            },
+            {
+              "x": 21,
+              "y": 32,
+              "angleDegrees": 25
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 31,
+              "angleDegrees": 25
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 35,
+              "y": 28,
+              "angleDegrees": -8
+            },
+            {
+              "x": 21,
+              "y": 33,
+              "angleDegrees": 23
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 25
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ]
+        ],
+        "sw": [
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 12,
+              "y": 28,
+              "angleDegrees": 8
+            },
+            {
+              "x": 26,
+              "y": 32,
+              "angleDegrees": -25
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 31,
+              "angleDegrees": -25
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 12,
+              "y": 28,
+              "angleDegrees": 8
+            },
+            {
+              "x": 26,
+              "y": 33,
+              "angleDegrees": -23
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -25
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ]
+        ],
+        "nw": [
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 13,
+              "y": 27,
+              "angleDegrees": 9
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 32,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 12,
+              "y": 27,
+              "angleDegrees": 9
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ]
+        ],
+        "ne": [
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 34,
+              "y": 27,
+              "angleDegrees": -9
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 32,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 35,
+              "y": 27,
+              "angleDegrees": -9
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ]
+        ]
+      },
+      "impactOrigins": {
+        "se": {
+          "1": {
+            "x": 38,
+            "y": 28
+          },
+          "3": {
+            "x": 38,
+            "y": 28
+          }
+        },
+        "sw": {
+          "1": {
+            "x": 9,
+            "y": 28
+          },
+          "3": {
+            "x": 9,
+            "y": 28
+          }
+        },
+        "nw": {
+          "1": {
+            "x": 10,
+            "y": 27
+          },
+          "3": {
+            "x": 9,
+            "y": 27
+          }
+        },
+        "ne": {
+          "1": {
+            "x": 37,
+            "y": 27
+          },
+          "3": {
+            "x": 38,
+            "y": 27
+          }
+        }
+      }
+    },
+    "flurry": {
+      "bodySheet": "brawler-body-flurry-4dir.png",
+      "optionalBracerSheet": "brawler-bracers-flurry-4dir.png",
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        45,
+        55,
+        45,
+        58,
+        52,
+        72,
+        80
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1,
+        3,
+        5
+      ],
+      "wrists": {
+        "se": [
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 35,
+              "y": 28,
+              "angleDegrees": -8
+            },
+            {
+              "x": 21,
+              "y": 32,
+              "angleDegrees": 25
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 31,
+              "angleDegrees": 25
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 35,
+              "y": 28,
+              "angleDegrees": -8
+            },
+            {
+              "x": 21,
+              "y": 33,
+              "angleDegrees": 23
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 25
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 34,
+              "y": 30,
+              "angleDegrees": 7
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 31,
+              "angleDegrees": 25
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ]
+        ],
+        "sw": [
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 12,
+              "y": 28,
+              "angleDegrees": 8
+            },
+            {
+              "x": 26,
+              "y": 32,
+              "angleDegrees": -25
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 31,
+              "angleDegrees": -25
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 12,
+              "y": 28,
+              "angleDegrees": 8
+            },
+            {
+              "x": 26,
+              "y": 33,
+              "angleDegrees": -23
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -25
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 13,
+              "y": 30,
+              "angleDegrees": -7
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 31,
+              "angleDegrees": -25
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ]
+        ],
+        "nw": [
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 13,
+              "y": 27,
+              "angleDegrees": 9
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 32,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 12,
+              "y": 27,
+              "angleDegrees": 9
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 14,
+              "y": 28,
+              "angleDegrees": -9
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 32,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ]
+        ],
+        "ne": [
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 34,
+              "y": 27,
+              "angleDegrees": -9
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 32,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 35,
+              "y": 27,
+              "angleDegrees": -9
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 33,
+              "y": 28,
+              "angleDegrees": 9
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 32,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ]
+        ]
+      },
+      "impactOrigins": {
+        "se": {
+          "1": {
+            "x": 38,
+            "y": 28
+          },
+          "3": {
+            "x": 38,
+            "y": 28
+          },
+          "5": {
+            "x": 36,
+            "y": 29
+          }
+        },
+        "sw": {
+          "1": {
+            "x": 9,
+            "y": 28
+          },
+          "3": {
+            "x": 9,
+            "y": 28
+          },
+          "5": {
+            "x": 11,
+            "y": 29
+          }
+        },
+        "nw": {
+          "1": {
+            "x": 10,
+            "y": 27
+          },
+          "3": {
+            "x": 9,
+            "y": 27
+          },
+          "5": {
+            "x": 11,
+            "y": 28
+          }
+        },
+        "ne": {
+          "1": {
+            "x": 37,
+            "y": 27
+          },
+          "3": {
+            "x": 38,
+            "y": 27
+          },
+          "5": {
+            "x": 36,
+            "y": 28
+          }
+        }
+      }
+    },
+    "spinning-kick": {
+      "bodySheet": "brawler-body-spinning-kick-4dir.png",
+      "optionalBracerSheet": "brawler-bracers-spinning-kick-4dir.png",
+      "framesPerDirection": 7,
+      "durationMs": [
+        70,
+        75,
+        85,
+        65,
+        80,
+        85,
+        90
+      ],
+      "playback": "once",
+      "impactIndices": [
+        3
+      ],
+      "wrists": {
+        "se": [
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 33,
+              "angleDegrees": 21
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -21
+            }
+          ],
+          [
+            {
+              "x": 23,
+              "y": 29,
+              "angleDegrees": 28
+            },
+            {
+              "x": 32,
+              "y": 27,
+              "angleDegrees": -22
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 32,
+              "y": 27,
+              "angleDegrees": -8
+            }
+          ],
+          [
+            {
+              "x": 26,
+              "y": 28,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 21,
+              "y": 32,
+              "angleDegrees": 27
+            },
+            {
+              "x": 32,
+              "y": 32,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ]
+        ],
+        "sw": [
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 33,
+              "angleDegrees": -21
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 21
+            }
+          ],
+          [
+            {
+              "x": 24,
+              "y": 29,
+              "angleDegrees": -28
+            },
+            {
+              "x": 15,
+              "y": 27,
+              "angleDegrees": 22
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 15,
+              "y": 27,
+              "angleDegrees": 8
+            }
+          ],
+          [
+            {
+              "x": 21,
+              "y": 28,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 26,
+              "y": 32,
+              "angleDegrees": -27
+            },
+            {
+              "x": 15,
+              "y": 32,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ]
+        ],
+        "nw": [
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 17,
+              "y": 28,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 15,
+              "y": 27,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 21,
+              "y": 29,
+              "angleDegrees": -8
+            }
+          ],
+          [
+            {
+              "x": 17,
+              "y": 33,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ]
+        ],
+        "ne": [
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 30,
+              "y": 28,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 32,
+              "y": 27,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 26,
+              "y": 29,
+              "angleDegrees": 8
+            }
+          ],
+          [
+            {
+              "x": 30,
+              "y": 33,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ]
+        ]
+      },
+      "impactOrigins": {
+        "se": {
+          "3": {
+            "x": 40,
+            "y": 27
+          }
+        },
+        "sw": {
+          "3": {
+            "x": 7,
+            "y": 27
+          }
+        },
+        "nw": {
+          "3": {
+            "x": 6,
+            "y": 28
+          }
+        },
+        "ne": {
+          "3": {
+            "x": 41,
+            "y": 28
+          }
+        }
+      }
+    },
+    "counter": {
+      "bodySheet": "brawler-body-counter-4dir.png",
+      "optionalBracerSheet": "brawler-bracers-counter-4dir.png",
+      "framesPerDirection": 4,
+      "durationMs": [
+        45,
+        55,
+        72,
+        85
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1
+      ],
+      "wrists": {
+        "se": [
+          [
+            {
+              "x": 22,
+              "y": 31,
+              "angleDegrees": 25
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 35,
+              "y": 28,
+              "angleDegrees": -8
+            },
+            {
+              "x": 21,
+              "y": 33,
+              "angleDegrees": 23
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 25
+            },
+            {
+              "x": 31,
+              "y": 30,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 30,
+              "angleDegrees": 28
+            },
+            {
+              "x": 31,
+              "y": 29,
+              "angleDegrees": -15
+            }
+          ]
+        ],
+        "sw": [
+          [
+            {
+              "x": 25,
+              "y": 31,
+              "angleDegrees": -25
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 12,
+              "y": 28,
+              "angleDegrees": 8
+            },
+            {
+              "x": 26,
+              "y": 33,
+              "angleDegrees": -23
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -25
+            },
+            {
+              "x": 16,
+              "y": 30,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 30,
+              "angleDegrees": -28
+            },
+            {
+              "x": 16,
+              "y": 29,
+              "angleDegrees": 15
+            }
+          ]
+        ],
+        "nw": [
+          [
+            {
+              "x": 18,
+              "y": 32,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 12,
+              "y": 27,
+              "angleDegrees": 9
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 31,
+              "angleDegrees": 10
+            }
+          ]
+        ],
+        "ne": [
+          [
+            {
+              "x": 29,
+              "y": 32,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 35,
+              "y": 27,
+              "angleDegrees": -9
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 31,
+              "angleDegrees": -10
+            }
+          ]
+        ]
+      },
+      "impactOrigins": {
+        "se": {
+          "1": {
+            "x": 38,
+            "y": 28
+          }
+        },
+        "sw": {
+          "1": {
+            "x": 9,
+            "y": 28
+          }
+        },
+        "nw": {
+          "1": {
+            "x": 9,
+            "y": 27
+          }
+        },
+        "ne": {
+          "1": {
+            "x": 38,
+            "y": 27
+          }
+        }
+      }
+    },
+    "death": {
+      "bodySheet": "brawler-body-death-4dir.png",
+      "optionalBracerSheet": "brawler-bracers-death-4dir.png",
+      "framesPerDirection": 7,
+      "durationMs": [
+        75,
+        95,
+        100,
+        110,
+        115,
+        125,
+        0
+      ],
+      "playback": "hold-last",
+      "impactIndices": [],
+      "wrists": {
+        "se": [
+          [
+            {
+              "x": 20,
+              "y": 34,
+              "angleDegrees": 55
+            },
+            {
+              "x": 31,
+              "y": 34,
+              "angleDegrees": -33
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 35,
+              "angleDegrees": 55
+            },
+            {
+              "x": 31,
+              "y": 35,
+              "angleDegrees": -32
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 36,
+              "angleDegrees": 37
+            },
+            {
+              "x": 27,
+              "y": 36,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 37,
+              "angleDegrees": 35
+            },
+            {
+              "x": 30,
+              "y": 42,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 38,
+              "angleDegrees": 35
+            },
+            {
+              "x": 31,
+              "y": 43,
+              "angleDegrees": 15
+            }
+          ],
+          [
+            {
+              "x": 23,
+              "y": 38,
+              "angleDegrees": 25
+            }
+          ],
+          [
+            {
+              "x": 25,
+              "y": 42,
+              "angleDegrees": 17
+            }
+          ]
+        ],
+        "sw": [
+          [
+            {
+              "x": 27,
+              "y": 34,
+              "angleDegrees": -55
+            },
+            {
+              "x": 16,
+              "y": 34,
+              "angleDegrees": 33
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 35,
+              "angleDegrees": -55
+            },
+            {
+              "x": 16,
+              "y": 35,
+              "angleDegrees": 32
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 36,
+              "angleDegrees": -37
+            },
+            {
+              "x": 20,
+              "y": 36,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 37,
+              "angleDegrees": -35
+            },
+            {
+              "x": 17,
+              "y": 42,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 38,
+              "angleDegrees": -35
+            },
+            {
+              "x": 16,
+              "y": 43,
+              "angleDegrees": -15
+            }
+          ],
+          [
+            {
+              "x": 24,
+              "y": 38,
+              "angleDegrees": -25
+            }
+          ],
+          [
+            {
+              "x": 22,
+              "y": 42,
+              "angleDegrees": -17
+            }
+          ]
+        ],
+        "nw": [
+          [
+            {
+              "x": 16,
+              "y": 35,
+              "angleDegrees": -55
+            }
+          ],
+          [
+            {
+              "x": 17,
+              "y": 35,
+              "angleDegrees": -45
+            }
+          ],
+          [
+            {
+              "x": 17,
+              "y": 36,
+              "angleDegrees": -41
+            }
+          ],
+          [
+            {
+              "x": 20,
+              "y": 38,
+              "angleDegrees": -38
+            }
+          ],
+          [
+            {
+              "x": 18,
+              "y": 41,
+              "angleDegrees": -42
+            }
+          ],
+          [
+            {
+              "x": 19,
+              "y": 42,
+              "angleDegrees": -19
+            }
+          ],
+          [
+            {
+              "x": 13,
+              "y": 42,
+              "angleDegrees": -17
+            }
+          ]
+        ],
+        "ne": [
+          [
+            {
+              "x": 31,
+              "y": 35,
+              "angleDegrees": 55
+            }
+          ],
+          [
+            {
+              "x": 30,
+              "y": 35,
+              "angleDegrees": 45
+            }
+          ],
+          [
+            {
+              "x": 30,
+              "y": 36,
+              "angleDegrees": 41
+            }
+          ],
+          [
+            {
+              "x": 27,
+              "y": 38,
+              "angleDegrees": 38
+            }
+          ],
+          [
+            {
+              "x": 29,
+              "y": 41,
+              "angleDegrees": 42
+            }
+          ],
+          [
+            {
+              "x": 28,
+              "y": 42,
+              "angleDegrees": 19
+            }
+          ],
+          [
+            {
+              "x": 34,
+              "y": 42,
+              "angleDegrees": 17
+            }
+          ]
+        ]
+      },
+      "impactOrigins": {
+        "se": {},
+        "sw": {},
+        "nw": {},
+        "ne": {}
+      }
+    }
+  }
+}

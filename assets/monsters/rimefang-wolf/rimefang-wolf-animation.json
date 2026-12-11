@@ -1,0 +1,216 @@
+{
+  "id": "rimefang-wolf",
+  "name": "Rimefang Wolf",
+  "combatRole": "fast-melee-skirmisher",
+  "frameSize": {
+    "width": 72,
+    "height": 72
+  },
+  "groundAnchor": {
+    "x": 36,
+    "y": 68
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "rimefang-wolf-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "playback": "loop",
+      "breathFx": {
+        "name": "cold-breath",
+        "cueIndex": 1,
+        "origins": {
+          "se": {
+            "x": 57,
+            "y": 50
+          },
+          "sw": {
+            "x": 14,
+            "y": 50
+          },
+          "nw": {
+            "x": 9,
+            "y": 42
+          },
+          "ne": {
+            "x": 62,
+            "y": 42
+          }
+        }
+      }
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "playback": "loop",
+      "footfallFx": {
+        "name": "snow-puff",
+        "cueIndices": [
+          0,
+          3
+        ],
+        "anchor": "ground"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        95,
+        75,
+        55,
+        110,
+        95
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "impactFx": "frost-arc",
+      "impactOrigins": {
+        "se": {
+          "x": 64,
+          "y": 48
+        },
+        "sw": {
+          "x": 7,
+          "y": 48
+        },
+        "nw": {
+          "x": 7,
+          "y": 38
+        },
+        "ne": {
+          "x": 64,
+          "y": 38
+        }
+      },
+      "windupFx": {
+        "name": "cold-breath",
+        "cueIndex": 1,
+        "origins": {
+          "se": {
+            "x": 57,
+            "y": 50
+          },
+          "sw": {
+            "x": 14,
+            "y": 50
+          },
+          "nw": {
+            "x": 9,
+            "y": 42
+          },
+          "ne": {
+            "x": 62,
+            "y": 42
+          }
+        }
+      }
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        85,
+        95,
+        105,
+        115,
+        0
+      ],
+      "playback": "hold-last",
+      "effect": {
+        "name": "collapse-snow",
+        "cueIndex": 3,
+        "anchor": "ground"
+      }
+    }
+  },
+  "effects": {
+    "frost-arc": {
+      "file": "rimefang-wolf-frost-arc.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 34,
+        "height": 32
+      },
+      "frameMs": 45,
+      "origin": {
+        "x": 18,
+        "y": 16
+      },
+      "playback": "once"
+    },
+    "cold-breath": {
+      "file": "rimefang-wolf-cold-breath.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 38,
+        "height": 26
+      },
+      "frameMs": 48,
+      "origin": {
+        "x": 9,
+        "y": 14
+      },
+      "playback": "once"
+    },
+    "snow-puff": {
+      "file": "rimefang-wolf-snow-puff.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 38,
+        "height": 26
+      },
+      "frameMs": 47,
+      "origin": {
+        "x": 19,
+        "y": 19
+      },
+      "playback": "once"
+    },
+    "collapse-snow": {
+      "file": "rimefang-wolf-collapse-snow.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 38,
+        "height": 26
+      },
+      "frameMs": 52,
+      "origin": {
+        "x": 19,
+        "y": 20
+      },
+      "playback": "once"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "frosted-wolf-pelt",
+      "name": "Frosted Wolf Pelt",
+      "rarity": "common"
+    },
+    {
+      "itemId": "rimefang",
+      "name": "Rimefang",
+      "rarity": "uncommon"
+    }
+  ],
+  "footprintTiles": 1.5
+}

@@ -1,0 +1,151 @@
+{
+  "id": "crimson-crescent-star",
+  "name": "Crimson Crescent Star",
+  "class": "ninja",
+  "art": {
+    "main": "crimson-crescent-star.png"
+  },
+  "effects": {
+    "crimson-flight": {
+      "file": "crimson-crescent-star-crimson-flight.png",
+      "metadata": "crimson-crescent-star-crimson-flight.json",
+      "playback": "loop"
+    },
+    "bleed-impact": {
+      "file": "crimson-crescent-star-bleed-impact.png",
+      "metadata": "crimson-crescent-star-bleed-impact.json",
+      "playback": "once"
+    },
+    "fan-release": {
+      "file": "crimson-crescent-star-fan-release.png",
+      "metadata": "crimson-crescent-star-fan-release.json",
+      "playback": "once"
+    },
+    "shuriken-projectile": {
+      "file": "crimson-crescent-star-shuriken-projectile.png",
+      "metadata": "crimson-crescent-star-shuriken-projectile.json",
+      "playback": "loop"
+    },
+    "shuriken-impact": {
+      "file": "crimson-crescent-star-shuriken-impact.png",
+      "metadata": "crimson-crescent-star-shuriken-impact.json",
+      "playback": "once"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Hits inflict Bleed."
+    ]
+  },
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 6,
+        "y": 9
+      },
+      "releaseSocket": {
+        "x": 11,
+        "y": 7
+      }
+    }
+  },
+  "overlays": {
+    "idle": {
+      "durationMs": [
+        210,
+        135,
+        210,
+        135
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4,
+      "files": {
+        "main": "ninja-hand-shuriken-idle-4dir.png"
+      }
+    },
+    "walk": {
+      "durationMs": [
+        75,
+        65,
+        70,
+        75,
+        65,
+        70
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6,
+      "files": {
+        "main": "ninja-hand-shuriken-walk-4dir.png"
+      }
+    },
+    "attack": {
+      "durationMs": [
+        70,
+        85,
+        90,
+        55,
+        75,
+        65,
+        70,
+        80
+      ],
+      "playback": "once",
+      "releaseIndex": 3,
+      "framesPerDirection": 8,
+      "files": {
+        "main": "ninja-hand-shuriken-attack-4dir.png"
+      }
+    },
+    "smoke-veil": {
+      "durationMs": [
+        75,
+        90,
+        65,
+        55,
+        70,
+        80,
+        95
+      ],
+      "playback": "once",
+      "framesPerDirection": 7,
+      "files": {
+        "main": "ninja-hand-shuriken-smoke-veil-4dir.png"
+      }
+    },
+    "death": {
+      "durationMs": [
+        75,
+        90,
+        100,
+        110,
+        110,
+        120,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 7,
+      "files": {
+        "main": "ninja-hand-shuriken-death-4dir.png"
+      }
+    }
+  },
+  "restingArt": {
+    "main": "ninja-shuriken-with-grip.png"
+  },
+  "icon": "assets/ui/items/crimson-crescent-star.png"
+}

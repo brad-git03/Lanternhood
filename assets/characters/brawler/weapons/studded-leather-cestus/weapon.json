@@ -1,0 +1,130 @@
+{
+  "id": "studded-leather-cestus",
+  "class": "brawler",
+  "name": "Studded Leather Cestus",
+  "art": {
+    "main": "studded-leather-cestus.png"
+  },
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "overlays": {
+    "idle": {
+      "files": {
+        "main": "brawler-bracers-idle-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        135,
+        110,
+        100,
+        130
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "files": {
+        "main": "brawler-bracers-walk-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        65,
+        70,
+        75,
+        65,
+        70
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "files": {
+        "main": "brawler-bracers-attack-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        55,
+        50,
+        55,
+        50,
+        75,
+        80
+      ],
+      "playback": "once"
+    },
+    "flurry": {
+      "files": {
+        "main": "brawler-bracers-flurry-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        45,
+        55,
+        45,
+        58,
+        52,
+        72,
+        80
+      ],
+      "playback": "once"
+    },
+    "spinning-kick": {
+      "files": {
+        "main": "brawler-bracers-spinning-kick-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        70,
+        75,
+        85,
+        65,
+        80,
+        85,
+        90
+      ],
+      "playback": "once"
+    },
+    "counter": {
+      "files": {
+        "main": "brawler-bracers-counter-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        45,
+        55,
+        72,
+        85
+      ],
+      "playback": "once"
+    },
+    "death": {
+      "files": {
+        "main": "brawler-bracers-death-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        75,
+        95,
+        100,
+        110,
+        115,
+        125,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "effects": {}
+}

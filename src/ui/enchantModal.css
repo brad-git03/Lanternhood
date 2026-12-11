@@ -1,0 +1,270 @@
+.enchant-dialog {
+  width: min(880px, calc(100% - 20px));
+  color-scheme: dark;
+  --ts-panel: #231c2c;
+  --ts-card: #2b2239;
+  --ts-brass: #e7c589;
+}
+
+.enchant-dialog .ts-frame {
+  gap: 8px;
+  padding: 10px;
+  background: repeating-linear-gradient(0deg, #211925 0 2px, #272031 2px 5px, #251d2e 5px 8px);
+}
+
+.enchant-header { flex-wrap: wrap; padding: 8px; gap: 8px; }
+.enchant-header h2 { flex: 1 1 auto; }
+.enchant-balances { display: flex; gap: 4px; }
+.enchant-balances .ts-wallet-pill { padding: 2px 7px; gap: 4px; font-size: 12px; }
+.enchant-dialog button:focus-visible, .enchant-dialog summary:focus-visible {
+  outline: 2px solid #e6c8ff;
+  outline-offset: -2px;
+}
+
+.enchant-weapons {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 1px 5px;
+  scrollbar-color: #815c98 #251c2e;
+}
+
+.enchant-weapon, .enchant-stone {
+  border: 1px solid #5d496a;
+  background: #2b2238;
+  color: #fcebd1;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  gap: 3px 7px;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.enchant-weapon { flex: 0 0 152px; }
+.enchant-weapon span, .enchant-stone span { min-width: 0; }
+.enchant-weapon strong, .enchant-stone strong { display: block; font-size: 12px; }
+.enchant-weapon small, .enchant-stone small { display: block; color: #d1b8d6; font-size: 11px; }
+.enchant-weapon-badges { grid-column: 1 / -1; align-self: start; display: flex; flex-wrap: wrap; gap: 3px; }
+
+.enchant-weapon[aria-pressed="true"], .enchant-stone[aria-pressed="true"], .enchant-lock[aria-pressed="true"] {
+  border-color: #d7a9ff;
+  background: #49305c;
+  box-shadow: inset 0 0 0 1px #8961aa;
+}
+
+.enchant-dialog [data-tier="common"] { --tier: #bccadb; --tier-rgb: 188, 202, 219; }
+.enchant-dialog [data-tier="uncommon"] { --tier: #8be2ac; --tier-rgb: 139, 226, 172; }
+.enchant-dialog [data-tier="rare"] { --tier: #73bdff; --tier-rgb: 115, 189, 255; }
+.enchant-dialog [data-tier="epic"] { --tier: #d1a3ff; --tier-rgb: 209, 163, 255; }
+.enchant-dialog [data-tier="mythic"] { --tier: #ffda83; --tier-rgb: 255, 198, 79; }
+
+.enchant-badge {
+  display: inline-block;
+  padding: 2px 5px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(var(--tier-rgb), .5);
+  background: rgba(var(--tier-rgb), .12);
+  color: var(--tier);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.enchant-badge[data-tier="mythic"], .craft-card[data-tier="mythic"] {
+  background-image: linear-gradient(135deg, #9e34272c, transparent 75%);
+}
+
+.enchant-stage {
+  --tier: #c298ff;
+  --tier-rgb: 174, 126, 231;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(134px, 25dvh, 195px);
+  overflow: hidden;
+  border: 1px solid #725485;
+  background:
+    repeating-linear-gradient(120deg, transparent 0 59px, #b098d613 59px 60px),
+    repeating-linear-gradient(60deg, transparent 0 59px, #b098d612 59px 60px),
+    radial-gradient(ellipse, #452966, #181124 69%);
+  box-shadow: inset 0 0 34px #100c18;
+}
+
+.enchant-rune, .enchant-pedestal {
+  position: absolute;
+  width: 126px;
+  aspect-ratio: 1;
+}
+
+.enchant-rune {
+  border-radius: 50%;
+  border: 1px solid rgba(var(--tier-rgb), .7);
+  background: repeating-conic-gradient(from 12deg, rgba(var(--tier-rgb), .28) 0deg 2deg, transparent 2deg 30deg);
+  box-shadow: 0 0 18px rgba(var(--tier-rgb), .35), inset 0 0 13px rgba(var(--tier-rgb), .4);
+  animation: enchant-spin 24s linear infinite;
+}
+
+.enchant-rune::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px dashed rgba(var(--tier-rgb), .85);
+  border-radius: 50%;
+  background: #231535a6;
+}
+
+.enchant-rune i {
+  position: absolute;
+  top: calc(50% - 3px);
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  background: var(--tier);
+  box-shadow: 0 0 8px var(--tier);
+  transform: rotate(var(--angle, 0deg)) translateX(54px) rotate(45deg);
+}
+.enchant-rune i:nth-child(2) { --angle: 90deg; }
+.enchant-rune i:nth-child(3) { --angle: 180deg; }
+.enchant-rune i:nth-child(4) { --angle: 270deg; }
+
+.enchant-pedestal { display: grid; place-items: center; }
+.enchant-pedestal i {
+  position: absolute;
+  bottom: 8px;
+  width: 80px;
+  height: 15px;
+  border: 1px solid var(--tier);
+  border-radius: 50%;
+  background: #332044;
+  box-shadow: 0 5px #1a1025, 0 0 23px var(--tier), inset 0 0 18px rgba(var(--tier-rgb), .7);
+}
+.enchant-weapon-art { width: 80px; height: 80px; object-fit: contain; transform: translateY(-10px); filter: drop-shadow(0 0 11px var(--tier)); }
+.enchant-weapon-art[hidden] { display: none; }
+
+.enchant-energy {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 10%;
+  width: 40%;
+  height: 3px;
+  color: #9bfcff;
+  background: linear-gradient(90deg, transparent, currentColor 74%, #fff);
+  box-shadow: 0 0 11px currentColor;
+  transform-origin: right;
+  transform: rotate(-14deg);
+  opacity: 0;
+}
+
+.enchant-energy img { position: absolute; left: 0; top: -15px; width: 32px; height: 32px; object-fit: contain; }
+.enchant-energy-stone {
+  left: auto;
+  right: 10%;
+  transform-origin: left;
+  transform: rotate(14deg);
+  background: linear-gradient(270deg, transparent, currentColor 74%, #fff);
+  color: #e3aeff;
+}
+.enchant-energy-stone img { left: auto; right: 0; }
+[data-phase="channel"] .enchant-energy { animation: enchant-stream .55s ease-in-out 2; }
+[data-phase="channel"] .enchant-rune { animation-duration: 1.1s; }
+[data-phase="channel"] .enchant-pedestal { animation: enchant-shake .17s linear 6; }
+[data-phase="anticipation"] .enchant-rune { animation-play-state: paused; opacity: .35; }
+
+.enchant-vfx {
+  position: absolute;
+  z-index: 2;
+  width: 128px;
+  height: 128px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+}
+.enchant-vfx.is-playing { opacity: 1; }
+[data-phase="reveal"][data-result="failed"] .enchant-weapon-art { filter: drop-shadow(0 0 6px #7a6a86) saturate(.55) brightness(.85); }
+[data-phase="reveal"][data-result="failed"] .enchant-rune { opacity: .55; }
+
+.enchant-skip {
+  position: absolute;
+  z-index: 3;
+  right: 6px;
+  bottom: 6px;
+  min-height: 26px;
+  padding: 3px 10px;
+  font-size: 12px;
+  background: #2b2238e6;
+  border-color: #9a70bb;
+  color: #fff1e2;
+}
+.enchant-skip:hover { background: #49305c; }
+.enchant-skip[hidden] { display: none; }
+
+/* After Skip, jump every stage animation straight to its resting state. */
+.enchant-stage[data-skipped] *, .enchant-stage[data-skipped] ~ .enchant-comparison * { animation: none !important; }
+.enchant-dialog .ts-frame:has([data-skipped]) { animation: none !important; }
+[data-phase="reveal"][data-tier="epic"] .enchant-pedestal { animation: enchant-impact .4s ease-out; }
+.enchant-dialog .ts-frame:has([data-phase="reveal"][data-tier="mythic"]) { animation: enchant-impact .45s ease-out; }
+[data-phase="reveal"][data-tier="mythic"] {
+  background-color: #572535;
+}
+
+.enchant-banner {
+  display: none;
+  z-index: 2;
+  align-self: end;
+  margin: 0 0 4px;
+  color: #fff0b0;
+  font: 800 25px/1 'Pixelify Sans', system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-shadow: 0 2px #601b18, 0 0 12px #ff5e37;
+}
+[data-phase="reveal"][data-tier="mythic"] .enchant-banner { display: block; animation: enchant-banner .45s alternate 6 both; }
+
+@keyframes enchant-spin { to { rotate: 360deg; } }
+@keyframes enchant-stream { 0%, 100% { opacity: 0; } 40% { opacity: .9; } 62% { opacity: .55; } }
+@keyframes enchant-shake { 30% { translate: -1px 1px; } 70% { translate: 2px -1px; } }
+@keyframes enchant-impact { 15% { translate: 4px -2px; } 33% { translate: -5px 2px; } 52% { translate: 3px; } 72% { translate: -1px; } }
+@keyframes enchant-banner { from { scale: .94; } to { scale: 1.12; } }
+@keyframes enchant-stat { from { opacity: .6; translate: 0 5px; } to { opacity: 1; } }
+
+.enchant-ready, .enchant-comparison { display: grid; gap: 7px; }
+.enchant-ready[hidden], .enchant-comparison[hidden] { display: none; }
+.enchant-pair, .enchant-compare-grid, .enchant-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.enchant-dialog .craft-card { background-color: var(--ts-card); border-color: #665176; box-shadow: inset 0 1px #755184; min-width: 0; }
+.enchant-dialog .craft-card[data-tier] { border-color: var(--tier); }
+.enchant-slot { min-height: 72px; }
+.enchant-affix { display: grid; gap: 3px; min-width: 0; }
+.enchant-affix strong { font-size: 12px; }
+.enchant-affix small, .enchant-focus, .enchant-empty { color: #d9c4e2; font-size: 11px; }
+.enchant-lock { justify-self: start; min-height: 24px; padding: 3px 7px; font-size: 12px; }
+.enchant-materials, .enchant-odds { padding: 6px 8px; border: 1px solid #5d496a; background: #251d30; }
+.enchant-material-heading { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 13px; }
+.enchant-material-heading .craft-ing-chip { display: inline-flex; align-items: center; gap: 4px; }
+.enchant-material-heading img { width: 16px; height: 16px; }
+.enchant-stones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 5px 0; }
+.enchant-odds summary { cursor: pointer; font-size: 13px; }
+.enchant-odds ul { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 5px 0 0; }
+.enchant-dialog .enchant-action { background: #5b3978; border-color: #9a70bb; color: #fff1e2; }
+.enchant-dialog .enchant-action:hover:not(:disabled) { background: #724b8f; }
+.enchant-comparison h3 { margin: 0; color: var(--tier, #ecd6ba); font-size: 15px; }
+.enchant-comparison .craft-card { justify-content: flex-start; }
+.enchant-list { display: grid; gap: 7px; }
+.enchant-list .enchant-affix + .enchant-affix { border-top: 1px solid #6b5079; padding-top: 7px; }
+[data-phase="reveal"] ~ .enchant-comparison [data-new-card] { animation: enchant-stat .28s ease-out both; }
+.enchant-notice { min-height: 1.25em; font-size: 12px; color: #ead4f3; margin: 0; }
+
+@media (max-width: 600px) {
+  .enchant-stones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .enchant-header h2 { flex-basis: 100%; }
+  .enchant-header [data-exit] { margin-left: auto; }
+  .enchant-dialog .ts-frame { padding: 5px; }
+}

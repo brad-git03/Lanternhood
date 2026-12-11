@@ -1,0 +1,47 @@
+{
+  "image": "sunpetal-scepter-mend-mote.png",
+  "frameSize": {
+    "width": 22,
+    "height": 17
+  },
+  "columns": 4,
+  "playback": "loop",
+  "rows": [
+    {
+      "origin": {
+        "x": 13,
+        "y": 8
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 65,
+          "w": 22,
+          "h": 17
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "durationMs": 65,
+          "w": 22,
+          "h": 17
+        },
+        {
+          "x": 44,
+          "y": 0,
+          "durationMs": 65,
+          "w": 22,
+          "h": 17
+        },
+        {
+          "x": 66,
+          "y": 0,
+          "durationMs": 65,
+          "w": 22,
+          "h": 17
+        }
+      ]
+    }
+  ]
+}

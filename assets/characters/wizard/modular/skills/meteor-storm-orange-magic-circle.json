@@ -1,0 +1,52 @@
+{
+  "image": "meteor-storm-orange-magic-circle.png",
+  "frameSize": {
+    "width": 221,
+    "height": 119
+  },
+  "columns": 4,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 110,
+        "y": 59
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 221,
+          "h": 119,
+          "durationMs": 100
+        },
+        {
+          "x": 221,
+          "y": 0,
+          "w": 221,
+          "h": 119,
+          "durationMs": 100
+        },
+        {
+          "x": 442,
+          "y": 0,
+          "w": 221,
+          "h": 119,
+          "durationMs": 100
+        },
+        {
+          "x": 663,
+          "y": 0,
+          "w": 221,
+          "h": 119,
+          "durationMs": 100
+        }
+      ]
+    }
+  ]
+}

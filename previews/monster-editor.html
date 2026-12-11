@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monster editor</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #eadfcf; background: #171b22; }
+    main { max-width: 1180px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+    h1 { margin: 0 0 .3rem; font: 1.9rem Georgia, serif; }
+    h2 { margin: 0 0 .6rem; font: 1.1rem Georgia, serif; }
+    p.lead { color: #b9b1a4; margin: .2rem 0 1rem; max-width: 80ch; }
+    kbd { font: .75rem ui-monospace, monospace; padding: 0 .3rem; border: 1px solid #59616d; border-radius: .2rem; color: #b9b1a4; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .stack { display: grid; gap: .55rem; }
+    button, select, input[type="text"] { font: inherit; padding: .4rem .7rem; background: #272e39; color: inherit; border: 1px solid #59616d; border-radius: .25rem; }
+    button { cursor: pointer; }
+    input[type="text"] { min-width: 12rem; }
+    button[aria-pressed="true"] { background: #3c4a5e; border-color: #a9d8ff; }
+    button.primary { background: #6a4a1f; border-color: #d39a4a; color: #fff1d8; font-weight: 600; }
+    button:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 2px solid #a9d8ff; outline-offset: 3px; }
+    .panel { background: #1d232c; border: 1px solid #333b48; border-radius: .4rem; padding: .9rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 1.2rem; margin-top: 1rem; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    #editor { display: block; image-rendering: pixelated; cursor: crosshair; touch-action: none; max-width: 100%; height: auto; margin: .6rem 0; border: 1px solid #333b48; }
+    canvas.px { display: block; image-rendering: pixelated; background: #202733; border: 1px solid #333b48; max-width: 100%; height: auto; }
+    #color { width: 2.6rem; height: 2.2rem; padding: 0; border: 1px solid #59616d; background: none; cursor: pointer; }
+    .mono { font: .85rem ui-monospace, monospace; color: #b9b1a4; }
+    .caption, .meta { font-size: .85rem; color: #b9b1a4; }
+    #dirty { font-size: .85rem; color: #ffc46b; }
+    #status { min-height: 1.4em; margin-top: .6rem; color: #a9d8ff; white-space: pre-wrap; }
+    #status.error { color: #ff9b8a; }
+    label.check { display: inline-flex; gap: .35rem; align-items: center; font-size: .9rem; }
+    dialog#copy-dialog { width: min(1100px, 96vw); max-height: 92vh; background: #1d232c; color: inherit; border: 1px solid #59616d; border-radius: .5rem; padding: 1rem 1.1rem; }
+    dialog#copy-dialog::backdrop { background: rgba(5, 7, 10, .72); }
+    #copy-grid { display: grid; gap: .9rem; margin: .7rem 0; }
+    .copy-row h3 { margin: 0 0 .35rem; font: .95rem Georgia, serif; }
+    .copy-tiles { display: flex; flex-wrap: wrap; gap: .55rem; }
+    .copy-tile { display: grid; gap: .25rem; justify-items: center; padding: .35rem; border: 1px solid #333b48; border-radius: .3rem; background: #202733; }
+    .copy-tile.selected { border-color: #ffc46b; box-shadow: 0 0 0 1px #ffc46b; }
+    .copy-tile.off canvas { opacity: .35; }
+    .copy-tile canvas { image-rendering: pixelated; cursor: pointer; display: block; }
+    .copy-tile .tag { font-size: .72rem; padding: 0 .35rem; border-radius: .2rem; }
+    .tag.good { background: #24402c; color: #a8e6b4; }
+    .tag.check { background: #4a3a1a; color: #ffd08a; }
+    .tag.source { background: #2c3a52; color: #a9d8ff; }
+    .nudge { display: flex; gap: 2px; }
+    .nudge button { padding: 0 .35rem; font-size: .8rem; line-height: 1.4; }
+    .copy-actions { position: sticky; bottom: -1rem; background: #1d232c; padding: .5rem 0; }
+    .slider { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 3.2rem; gap: .5rem; align-items: center; font-size: .9rem; }
+    .slider input { width: 100%; accent-color: #d39a4a; }
+    .slider output { text-align: right; font: .85rem ui-monospace, monospace; }
+    #target-swatch { width: 1.8rem; height: 1.8rem; border: 1px solid #0b0d11; border-radius: 3px; background: repeating-conic-gradient(#2a303a 0 25%, #353c48 0 50%) 0 0 / 10px 10px; }
+    .sheets { display: grid; gap: 1rem; margin-top: 1.2rem; }
+    .sheet canvas { cursor: pointer; }
+    .hint { font-size: .85rem; color: #ffc46b; min-height: 1.2em; }
+    fieldset { border: 1px solid #333b48; border-radius: .3rem; padding: .5rem .7rem; margin: 0; }
+    legend { font-size: .85rem; color: #b9b1a4; padding: 0 .3rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Monster editor</h1>
+  <p class="lead">Recolour a monster across every animation at once, or paint new details frame by frame. Painting on a
+    south-east or north-east frame mirrors onto the matching west-facing frame, like the original art. Save to the game, or keep
+    your edit as a named variant for later.</p>
+
+  <section class="panel stack" aria-label="Monster and variant">
+    <div class="row">
+      <label for="monster">Monster</label>
+      <select id="monster"></select>
+      <label for="variant">Version</label>
+      <select id="variant"></select>
+      <label for="name">Name</label>
+      <input id="name" type="text" placeholder="Name for a new variant" autocomplete="off">
+    </div>
+    <div class="row">
+      <button id="save" class="primary" type="button">Save</button>
+      <button id="save-as" type="button">Save as new variant</button>
+      <button id="use" type="button">Use in game</button>
+      <button id="original" type="button">Load original art</button>
+      <span id="dirty"></span>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="paint-title">
+      <h2 id="paint-title">Paint a frame</h2>
+      <div class="row">
+        <label for="action">Animation</label>
+        <select id="action"></select>
+        <span role="group" aria-label="Direction" class="row" id="dirs"></span>
+      </div>
+      <div class="row" style="margin-top:.5rem">
+        <button id="prev" type="button" aria-label="Previous frame">‹</button>
+        <span id="frame-label" class="mono"></span>
+        <button id="next" type="button" aria-label="Next frame">›</button>
+        <label class="check"><input id="mirror" type="checkbox" checked> Mirror to opposite side</label>
+        <label class="check"><input id="onion" type="checkbox"> Onion skin</label>
+      </div>
+      <canvas id="editor" aria-label="Frame pixels. Left click paints with the current tool, right click erases."></canvas>
+      <div class="row" role="toolbar" aria-label="Tools">
+        <button type="button" data-tool="pencil">Pencil <kbd>B</kbd></button>
+        <button type="button" data-tool="eraser">Eraser <kbd>E</kbd></button>
+        <button type="button" data-tool="picker">Pick <kbd>I</kbd></button>
+        <button type="button" data-tool="fill">Fill <kbd>G</kbd></button>
+        <input id="color" type="color" value="#b8e06a" aria-label="Paint colour">
+        <span id="hex" class="mono">#b8e06a</span>
+        <button id="undo" type="button" title="Ctrl+Z">Undo</button>
+        <button id="redo" type="button" title="Ctrl+Y">Redo</button>
+      </div>
+      <div id="paint-hint" class="hint"></div>
+      <div class="row" style="margin-top:.4rem">
+        <button id="copy-edit" type="button">Copy edit to all frames</button>
+        <span class="caption">Paint a design on this frame, then copy it onto the same body part in every frame facing this way.</span>
+      </div>
+    </section>
+
+    <dialog id="copy-dialog" aria-labelledby="copy-title">
+      <h2 id="copy-title">Copy edit to all frames</h2>
+      <p id="copy-summary" class="caption"></p>
+      <div class="row">
+        <label for="copy-scope">Copy to</label>
+        <select id="copy-scope">
+          <option value="all">Every animation</option>
+          <option value="this">This animation only</option>
+        </select>
+        <button id="copy-all" type="button">Tick all</button>
+        <button id="copy-none" type="button">Untick all</button>
+      </div>
+      <p class="caption">Each tile shows the frame with your design placed. <strong>Check</strong> means the body part was hard to find, so look closely.
+        Click a tile, then use the arrow keys or the arrow buttons to nudge the design one pixel. Untick frames where it doesn't fit.</p>
+      <div id="copy-grid"></div>
+      <div class="row copy-actions">
+        <button id="copy-apply" class="primary" type="button">Apply</button>
+        <button id="copy-cancel" type="button">Cancel</button>
+      </div>
+    </dialog>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="live-title">
+        <h2 id="live-title">Live preview</h2>
+        <canvas id="anim" class="px" aria-label="Animated preview in all four directions"></canvas>
+        <div class="caption" style="margin-top:.3rem">SE · SW · NW · NE · plays the selected animation</div>
+      </section>
+
+      <section class="panel stack" aria-labelledby="recolour-title">
+        <h2 id="recolour-title">Recolour every frame</h2>
+        <div class="row">
+          <span id="target-swatch" aria-hidden="true"></span>
+          <span id="target-label" class="mono">No colour picked</span>
+          <button id="pick-target" type="button" aria-pressed="false">Pick colour from frame</button>
+        </div>
+        <div class="row">
+          <label for="match">Change</label>
+          <select id="match">
+            <option value="hue">Colours like the picked one</option>
+            <option value="grey">Greys and whites near the picked brightness</option>
+            <option value="all">Every colour</option>
+          </select>
+        </div>
+        <div class="slider"><label for="tolerance">Tolerance</label><input id="tolerance" type="range" min="1" max="100" value="18"><output id="tolerance-out"></output></div>
+        <label class="check"><input id="colourise" type="checkbox"> Colourise (set the hue instead of shifting it; works on greys)</label>
+        <div class="slider"><label for="hue" id="hue-label">Hue shift</label><input id="hue" type="range" min="-180" max="180" value="0"><output id="hue-out"></output></div>
+        <div class="slider"><label for="sat">Saturation</label><input id="sat" type="range" min="-100" max="100" value="0"><output id="sat-out"></output></div>
+        <div class="slider"><label for="light">Lightness</label><input id="light" type="range" min="-60" max="60" value="0"><output id="light-out"></output></div>
+        <label class="check"><input id="highlight" type="checkbox" checked> Outline matched pixels in the frame</label>
+        <div class="row">
+          <button id="apply" class="primary" type="button">Apply recolour</button>
+          <button id="reset" type="button">Reset sliders</button>
+          <span id="match-count" class="caption"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="sheets" class="sheets" aria-label="All sheets. Click a frame to edit it."></div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const PAIR = { se: 'sw', sw: 'se', ne: 'nw', nw: 'ne' };
+const PENDING = 'monster-editor:pending';
+const MESSAGE = 'monster-editor:message';
+const SELECT = 'monster-editor:selection';
+const MAX_UNDO = 20;
+let saving = false;
+
+const st = {
+  monsters: [], info: null, monster: null, variant: 'default', W: 48, rows: [], clips: {},
+  sheets: {}, canvases: {}, preview: null, dirty: new Set(),
+  undo: [], redo: [], action: null, dir: 'se', frame: 0, tool: 'pencil', color: [184, 224, 106],
+  target: null, picking: false,
+};
+
+// ---------- helpers ----------
+const bust = () => `?v=${Date.now()}`;
+const hex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+const unhex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+function status(text, error = false) { $('status').textContent = text; $('status').className = error ? 'error' : ''; }
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Could not load ${src.split('?')[0]}`));
+    img.src = src;
+  });
+}
+function imageData(img) {
+  const c = document.createElement('canvas');
+  c.width = img.width; c.height = img.height;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  return ctx.getImageData(0, 0, img.width, img.height);
+}
+const toB64 = (arr) => { let s = ''; for (let i = 0; i < arr.length; i += 8192) s += String.fromCharCode(...arr.subarray(i, i + 8192)); return btoa(s); };
+async function api(url, body) {
+  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  const data = await res.json();
+  if (!res.ok || data.ok === false) throw new Error(data.error ?? res.statusText);
+  return data;
+}
+
+// ---------- colour maths ----------
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360 / 360;
+  if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = (t) => {
+    t = (t + 1) % 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map((v) => Math.round(v * 255));
+}
+
+function recolourSettings() {
+  return {
+    match: $('match').value, tolerance: +$('tolerance').value, colourise: $('colourise').checked,
+    hue: +$('hue').value, sat: +$('sat').value, light: +$('light').value,
+  };
+}
+const neutral = (s) => !s.colourise && s.hue === 0 && s.sat === 0 && s.light === 0;
+function matcher(s) {
+  if (s.match === 'all') return () => true;
+  if (!st.target) return () => false;
+  const [th, ts, tl] = rgbToHsl(...st.target);
+  if (s.match === 'grey') {
+    const tol = s.tolerance / 100;
+    return (h, sat, l) => sat < 0.22 && Math.abs(l - tl) <= tol;
+  }
+  const tol = s.tolerance * 1.8;
+  return (h, sat, l) => {
+    if (sat < 0.1 || l < 0.04 || l > 0.97) return false;
+    const d = Math.abs(((h - th + 540) % 360) - 180);
+    return d <= tol;
+  };
+}
+/** Returns a cached per-colour mapper: rgb -> [r,g,b] or null when unmatched. */
+function recolourer(s) {
+  const match = matcher(s);
+  const cache = new Map();
+  return (r, g, b) => {
+    const key = (r << 16) | (g << 8) | b;
+    if (cache.has(key)) return cache.get(key);
+    const [h, sat, l] = rgbToHsl(r, g, b);
+    let out = null;
+    if (match(h, sat, l)) {
+      const nh = s.colourise ? s.hue + 180 : h + s.hue; // colourise slider runs 0..360 via +180
+      const ns = clamp((s.colourise ? Math.max(sat, 0.35) : sat) + s.sat / 100);
+      const nl = clamp(l + s.light / 100);
+      out = hslToRgb(nh, ns, nl);
+    }
+    cache.set(key, out);
+    return out;
+  };
+}
+function recolourSheet(src, map) {
+  const out = new ImageData(src.width, src.height);
+  const a = src.data, b = out.data;
+  b.set(a);
+  let n = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    if (!a[i + 3]) continue;
+    const rgb = map(a[i], a[i + 1], a[i + 2]);
+    if (rgb) { b[i] = rgb[0]; b[i + 1] = rgb[1]; b[i + 2] = rgb[2]; n++; }
+  }
+  return [out, n];
+}
+
+let previewQueued = false;
+function updatePreview() {
+  if (previewQueued) return;
+  previewQueued = true;
+  requestAnimationFrame(() => {
+    previewQueued = false;
+    const s = recolourSettings();
+    $('hue-label').textContent = s.colourise ? 'Hue' : 'Hue shift';
+    $('tolerance-out').textContent = s.match === 'hue' ? `±${Math.round(s.tolerance * 1.8)}°` : s.match === 'grey' ? `±${s.tolerance}%` : '—';
+    $('hue-out').textContent = s.colourise ? `${s.hue + 180}°` : `${s.hue > 0 ? '+' : ''}${s.hue}°`;
+    $('sat-out').textContent = `${s.sat > 0 ? '+' : ''}${s.sat}`;
+    $('light-out').textContent = `${s.light > 0 ? '+' : ''}${s.light}`;
+    if (neutral(s)) {
+      st.preview = null;
+    } else {
+      const map = recolourer(s);
+      st.preview = {};
+      for (const action of Object.keys(st.clips)) st.preview[action] = recolourSheet(st.sheets[action], map)[0];
+    }
+    // Count matched pixels across all sheets (identity mapping keeps the count honest even when sliders are neutral).
+    const probe = recolourer({ ...s, colourise: false, hue: 0, sat: 0, light: 0 });
+    let matched = 0;
+    for (const action of Object.keys(st.clips)) matched += recolourSheet(st.sheets[action], probe)[1];
+    $('match-count').textContent = s.match !== 'all' && !st.target ? 'Pick a colour first.' : `${matched.toLocaleString()} pixels match`;
+    $('apply').disabled = neutral(s);
+    $('paint-hint').textContent = st.preview ? 'Apply or reset the recolour before painting.' : '';
+    refreshAll();
+  });
+}
+
+// ---------- sheet data ----------
+const view = (action) => st.preview?.[action] ?? st.sheets[action];
+function rowIndex(dir) { return st.rows.indexOf(dir); }
+function frameOffset(action, dir, i, x, y) {
+  const n = st.clips[action];
+  return (((rowIndex(dir) * st.W + y) * n * st.W) + i * st.W + x) * 4;
+}
+function getPx(action, dir, i, x, y) {
+  const o = frameOffset(action, dir, i, x, y);
+  return view(action).data.subarray(o, o + 4);
+}
+function setPx(action, dir, i, x, y, rgba) {
+  if (x < 0 || y < 0 || x >= st.W || y >= st.W) return;
+  st.sheets[action].data.set(rgba, frameOffset(action, dir, i, x, y));
+  if ($('mirror').checked) st.sheets[action].data.set(rgba, frameOffset(action, PAIR[dir], i, st.W - 1 - x, y));
+}
+
+// `st.base` holds each sheet before any painting since the last load, save, recolour or original
+// reload. Copy edit compares the current frame against it to find what was painted.
+const copySheets = (src, actions) => Object.fromEntries(actions.map((a) => [a, src[a].data.slice()]));
+function pushUndo(actions, withBase = false) {
+  st.undo.push({ dirty: [...st.dirty], sheets: copySheets(st.sheets, actions), base: withBase ? copySheets(st.base, actions) : null });
+  if (st.undo.length > MAX_UNDO) st.undo.shift();
+  st.redo = [];
+  actions.forEach((a) => st.dirty.add(a));
+}
+function swapHistory(from, to) {
+  const entry = from.pop();
+  if (!entry) return;
+  const actions = Object.keys(entry.sheets);
+  to.push({ dirty: [...st.dirty], sheets: copySheets(st.sheets, actions), base: entry.base ? copySheets(st.base, Object.keys(entry.base)) : null });
+  for (const [a, data] of Object.entries(entry.sheets)) st.sheets[a].data.set(data);
+  if (entry.base) for (const [a, data] of Object.entries(entry.base)) st.base[a].data.set(data);
+  st.dirty = new Set(entry.dirty);
+  updatePreview();
+  refreshAll();
+}
+
+// ---------- rendering ----------
+function sheetCanvas(action) {
+  let c = st.canvases[action];
+  if (!c) c = st.canvases[action] = document.createElement('canvas');
+  const data = view(action);
+  c.width = data.width; c.height = data.height;
+  c.getContext('2d').putImageData(data, 0, 0);
+  return c;
+}
+const zoom = () => (st.W <= 48 ? 8 : 4);
+let hover = null;
+let checker = null;
+function drawEditor() {
+  if (!st.action) return;
+  const W = st.W, z = zoom(), c = $('editor');
+  if (c.width !== W * z) { c.width = W * z; c.height = W * z; checker = null; }
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  if (!checker) {
+    checker = document.createElement('canvas');
+    checker.width = c.width; checker.height = c.height;
+    const k = checker.getContext('2d');
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      k.fillStyle = (x + y) % 2 ? '#262c35' : '#2c333d'; k.fillRect(x * z, y * z, z, z);
+    }
+  }
+  ctx.drawImage(checker, 0, 0);
+  const sheet = st.canvases[st.action];
+  const sx = st.frame * W, sy = rowIndex(st.dir) * W;
+  if ($('onion').checked && st.clips[st.action] > 1) {
+    const prev = (st.frame - 1 + st.clips[st.action]) % st.clips[st.action];
+    ctx.globalAlpha = 0.28;
+    ctx.drawImage(sheet, prev * W, sy, W, W, 0, 0, W * z, W * z);
+    ctx.globalAlpha = 1;
+  }
+  ctx.drawImage(sheet, sx, sy, W, W, 0, 0, W * z, W * z);
+  if (z >= 6) {
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 1; i < W; i++) { ctx.moveTo(i * z + .5, 0); ctx.lineTo(i * z + .5, c.height); ctx.moveTo(0, i * z + .5); ctx.lineTo(c.width, i * z + .5); }
+    ctx.stroke();
+  }
+  if ($('highlight').checked && (st.target || $('match').value === 'all') && $('match').value !== 'all') {
+    const match = matcher(recolourSettings());
+    ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 1;
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      const o = frameOffset(st.action, st.dir, st.frame, x, y);
+      const d = st.sheets[st.action].data;
+      if (d[o + 3] && match(...rgbToHsl(d[o], d[o + 1], d[o + 2]))) ctx.strokeRect(x * z + 1.5, y * z + 1.5, z - 3, z - 3);
+    }
+  }
+  if (hover) { ctx.strokeStyle = '#fff'; ctx.strokeRect(hover.x * z + .5, hover.y * z + .5, z - 1, z - 1); }
+  $('frame-label').textContent = `${st.dir.toUpperCase()} · frame ${st.frame + 1} / ${st.clips[st.action]}`;
+}
+function drawSheets() {
+  const box = $('sheets');
+  box.replaceChildren();
+  const z = st.W <= 48 ? 2 : 1;
+  for (const action of Object.keys(st.clips)) {
+    const src = st.canvases[action];
+    const c = document.createElement('canvas');
+    c.className = 'px';
+    c.width = src.width * z; c.height = src.height * z;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    if (action === st.action) {
+      ctx.strokeStyle = '#ffc46b'; ctx.lineWidth = 2;
+      ctx.strokeRect(st.frame * st.W * z + 1, rowIndex(st.dir) * st.W * z + 1, st.W * z - 2, st.W * z - 2);
+    }
+    c.setAttribute('aria-label', `${action} sheet`);
+    c.addEventListener('click', (ev) => {
+      const r = c.getBoundingClientRect();
+      const fx = Math.floor((ev.clientX - r.left) / r.width * st.clips[action]);
+      const fy = Math.floor((ev.clientY - r.top) / r.height * st.rows.length);
+      selectFrame(action, st.rows[fy], fx);
+    });
+    const fig = document.createElement('figure');
+    fig.className = 'sheet';
+    fig.style.margin = '0';
+    const cap = document.createElement('figcaption');
+    cap.className = 'caption';
+    cap.textContent = `${action}${st.dirty.has(action) ? ' · edited' : ''}`;
+    fig.append(c, cap);
+    box.append(fig);
+  }
+}
+function refreshAll() {
+  for (const action of Object.keys(st.clips)) sheetCanvas(action);
+  drawEditor();
+  drawSheets();
+  $('dirty').textContent = st.dirty.size ? `● Unsaved changes (${[...st.dirty].join(', ')})` : '';
+  $('undo').disabled = !st.undo.length;
+  $('redo').disabled = !st.redo.length;
+  updateButtons();
+}
+let refreshQueued = false;
+function refreshSoon(full = false) {
+  if (refreshQueued) return;
+  refreshQueued = true;
+  requestAnimationFrame(() => {
+    refreshQueued = false;
+    sheetCanvas(st.action);
+    drawEditor();
+    if (full) refreshAll();
+  });
+}
+function selectFrame(action, dir, frame) {
+  st.action = action; st.dir = dir; st.frame = frame;
+  $('action').value = action;
+  for (const b of $('dirs').children) b.setAttribute('aria-pressed', String(b.dataset.dir === dir));
+  drawEditor();
+  drawSheets();
+}
+
+// ---------- painting ----------
+let stroke = null;
+function cellAt(ev) {
+  const r = $('editor').getBoundingClientRect();
+  return { x: Math.floor((ev.clientX - r.left) / r.width * st.W), y: Math.floor((ev.clientY - r.top) / r.height * st.W) };
+}
+function paintAt(p, erase) { setPx(st.action, st.dir, st.frame, p.x, p.y, erase ? [0, 0, 0, 0] : [...st.color, 255]); }
+function fillAt(p) {
+  const target = getPx(st.action, st.dir, st.frame, p.x, p.y).join(',');
+  if (target === [...st.color, 255].join(',')) return;
+  const seen = new Set();
+  const stack = [[p.x, p.y]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || y < 0 || x >= st.W || y >= st.W || seen.has(y * st.W + x)) continue;
+    if (getPx(st.action, st.dir, st.frame, x, y).join(',') !== target) continue;
+    seen.add(y * st.W + x);
+    paintAt({ x, y }, false);
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+}
+function setColor(rgb) { st.color = rgb; $('color').value = hex(rgb); $('hex').textContent = hex(rgb); }
+function setTool(tool) {
+  st.tool = tool;
+  for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool));
+}
+function setTarget(rgb) {
+  st.target = rgb;
+  $('target-swatch').style.background = hex(rgb);
+  $('target-label').textContent = hex(rgb);
+  st.picking = false;
+  $('pick-target').setAttribute('aria-pressed', 'false');
+  if ($('match').value === 'all') $('match').value = 'hue';
+  const [, s] = rgbToHsl(...rgb);
+  if (s < 0.15) $('match').value = 'grey';
+  updatePreview();
+}
+
+const editor = $('editor');
+editor.addEventListener('contextmenu', (ev) => ev.preventDefault());
+editor.addEventListener('pointerdown', (ev) => {
+  const p = cellAt(ev);
+  const px = getPx(st.action, st.dir, st.frame, p.x, p.y);
+  if (st.picking) { if (px[3]) setTarget([px[0], px[1], px[2]]); return; }
+  if (st.tool === 'picker' && ev.button !== 2) { if (px[3]) setColor([px[0], px[1], px[2]]); return; }
+  if (st.preview) { status('Apply or reset the recolour before painting.', true); return; }
+  const erase = ev.button === 2 || st.tool === 'eraser';
+  pushUndo([st.action]);
+  if (st.tool === 'fill' && !erase) { fillAt(p); refreshAll(); return; }
+  editor.setPointerCapture(ev.pointerId);
+  stroke = { erase, last: p };
+  paintAt(p, erase);
+  refreshSoon();
+});
+editor.addEventListener('pointermove', (ev) => {
+  const p = cellAt(ev);
+  hover = p;
+  if (!stroke) { drawEditor(); return; }
+  let { x: x0, y: y0 } = stroke.last;
+  const dx = Math.abs(p.x - x0), dy = -Math.abs(p.y - y0), sx = x0 < p.x ? 1 : -1, sy = y0 < p.y ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    paintAt({ x: x0, y: y0 }, stroke.erase);
+    if (x0 === p.x && y0 === p.y) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+  stroke.last = p;
+  refreshSoon();
+});
+const endStroke = () => { if (stroke) { stroke = null; refreshAll(); } };
+editor.addEventListener('pointerup', endStroke);
+editor.addEventListener('pointercancel', endStroke);
+editor.addEventListener('pointerleave', () => { hover = null; if (!stroke) drawEditor(); });
+
+$('undo').addEventListener('click', () => swapHistory(st.undo, st.redo));
+$('redo').addEventListener('click', () => swapHistory(st.redo, st.undo));
+document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$('color').addEventListener('input', () => setColor(unhex($('color').value)));
+$('action').addEventListener('change', () => selectFrame($('action').value, st.dir, Math.min(st.frame, st.clips[$('action').value] - 1)));
+$('prev').addEventListener('click', () => selectFrame(st.action, st.dir, (st.frame - 1 + st.clips[st.action]) % st.clips[st.action]));
+$('next').addEventListener('click', () => selectFrame(st.action, st.dir, (st.frame + 1) % st.clips[st.action]));
+$('onion').addEventListener('change', drawEditor);
+$('highlight').addEventListener('change', drawEditor);
+$('pick-target').addEventListener('click', () => {
+  st.picking = !st.picking;
+  $('pick-target').setAttribute('aria-pressed', String(st.picking));
+  status(st.picking ? 'Click a pixel in the frame to choose the colour to change.' : '');
+});
+for (const id of ['match', 'tolerance', 'colourise', 'hue', 'sat', 'light']) $(id).addEventListener('input', updatePreview);
+$('reset').addEventListener('click', () => {
+  $('colourise').checked = false;
+  for (const id of ['hue', 'sat', 'light']) $(id).value = 0;
+  updatePreview();
+});
+$('apply').addEventListener('click', () => {
+  if (!st.preview) return;
+  const actions = Object.keys(st.clips);
+  pushUndo(actions, true);
+  for (const a of actions) st.sheets[a].data.set(st.preview[a].data);
+  // Recolour the baseline too, so painted details still stand out from it for Copy edit.
+  const map = recolourer(recolourSettings());
+  for (const a of actions) st.base[a] = recolourSheet(st.base[a], map)[0];
+  $('reset').click();
+  status('Recolour applied to every frame. Undo reverts it.');
+});
+// ---------- copy edit to all frames ----------
+// Finds what was painted on the current frame (against st.base), then for every other frame facing the
+// same way searches for where the surrounding body part moved and stamps the painted pixels there.
+const copy = { edit: null, candidates: [], selected: null };
+const GOOD_MATCH = 30;
+function frameData(sheets, action, dir, i) {
+  const W = st.W, n = st.clips[action], d = sheets[action].data, r = rowIndex(dir);
+  const out = new Uint8ClampedArray(W * W * 4);
+  for (let y = 0; y < W; y++) {
+    const o = (((r * W + y) * n * W) + i * W) * 4;
+    out.set(d.subarray(o, o + W * 4), y * W * 4);
+  }
+  return out;
+}
+function findEdit() {
+  const W = st.W;
+  const now = frameData(st.sheets, st.action, st.dir, st.frame);
+  const was = frameData(st.base, st.action, st.dir, st.frame);
+  const pixels = [];
+  let x0 = W, y0 = W, x1 = -1, y1 = -1;
+  for (let y = 0; y < W; y++) {
+    for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4;
+      const changed = now[o + 3] !== was[o + 3] || (now[o + 3] && (now[o] !== was[o] || now[o + 1] !== was[o + 1] || now[o + 2] !== was[o + 2]));
+      if (!changed) continue;
+      pixels.push({ x, y, rgba: Array.from(now.subarray(o, o + 4)) });
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+  }
+  if (!pixels.length) return null;
+  // The template is the untouched body around the edit, as it was before painting.
+  const m = Math.max(4, Math.round(W / 8));
+  const box = { x0: Math.max(0, x0 - m), y0: Math.max(0, y0 - m), x1: Math.min(W - 1, x1 + m), y1: Math.min(W - 1, y1 + m) };
+  const edited = new Set(pixels.map((p) => p.y * W + p.x));
+  const tpl = [];
+  let opaque = 0;
+  for (let y = box.y0; y <= box.y1; y++) {
+    for (let x = box.x0; x <= box.x1; x++) {
+      if (edited.has(y * W + x)) continue;
+      const o = (y * W + x) * 4;
+      tpl.push([x, y, was[o], was[o + 1], was[o + 2], was[o + 3]]);
+      if (was[o + 3]) opaque++;
+    }
+  }
+  return { pixels, tpl, opaque, bounds: { x0, y0, x1, y1 }, action: st.action, dir: st.dir, frame: st.frame };
+}
+function locate(edit, target) {
+  const W = st.W, R = Math.round(W * 0.22);
+  const tpl = edit.tpl, step = tpl.length > 1600 ? 2 : 1;
+  const count = Math.ceil(tpl.length / step);
+  let best = { dx: 0, dy: 0, cost: Infinity };
+  for (let dy = -R; dy <= R; dy++) {
+    for (let dx = -R; dx <= R; dx++) {
+      const bias = 0.6 * Math.hypot(dx, dy);
+      const limit = (best.cost - bias) * count;
+      let cost = 0;
+      for (let k = 0; k < tpl.length && cost <= limit; k += step) {
+        const [x, y, r, g, b, a] = tpl[k];
+        const tx = x + dx, ty = y + dy;
+        let qa = 0, qr = 0, qg = 0, qb = 0;
+        if (tx >= 0 && ty >= 0 && tx < W && ty < W) {
+          const o = (ty * W + tx) * 4;
+          qr = target[o]; qg = target[o + 1]; qb = target[o + 2]; qa = target[o + 3];
+        }
+        if (a && qa) cost += (Math.abs(r - qr) + Math.abs(g - qg) + Math.abs(b - qb)) / 3;
+        else if (!a !== !qa) cost += 255;
+      }
+      if (cost > limit) continue;
+      const score = cost / count + bias;
+      if (score < best.cost) best = { dx, dy, cost: score };
+    }
+  }
+  return best;
+}
+function buildCandidates() {
+  const edit = copy.edit;
+  const actions = $('copy-scope').value === 'this' ? [edit.action] : Object.keys(st.clips);
+  copy.candidates = [];
+  for (const action of actions) {
+    for (let i = 0; i < st.clips[action]; i++) {
+      const source = action === edit.action && i === edit.frame;
+      const found = source ? { dx: 0, dy: 0, cost: 0 } : edit.opaque ? locate(edit, frameData(st.base, action, edit.dir, i)) : { dx: 0, dy: 0, cost: Infinity };
+      const good = found.cost <= GOOD_MATCH;
+      copy.candidates.push({ action, i, dx: found.dx, dy: found.dy, cost: found.cost, good, source, include: !source && good });
+    }
+  }
+  copy.selected = copy.candidates.find((c) => !c.source) ?? null;
+}
+function tileImage(c) {
+  const W = st.W;
+  const data = frameData(st.sheets, c.action, copy.edit.dir, c.i);
+  if (!c.source) {
+    for (const p of copy.edit.pixels) {
+      const x = p.x + c.dx, y = p.y + c.dy;
+      if (x >= 0 && y >= 0 && x < W && y < W) data.set(p.rgba, (y * W + x) * 4);
+    }
+  }
+  return new ImageData(data, W, W);
+}
+function drawTile(c, canvas) {
+  const W = st.W, z = W <= 48 ? 2 : 1;
+  canvas.width = W * z; canvas.height = W * z;
+  const small = document.createElement('canvas');
+  small.width = W; small.height = W;
+  small.getContext('2d').putImageData(tileImage(c), 0, 0);
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#262c35'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(small, 0, 0, canvas.width, canvas.height);
+  if (c === copy.selected || c.source) {
+    const b = copy.edit.bounds;
+    ctx.strokeStyle = c.source ? '#a9d8ff' : '#ffc46b'; ctx.lineWidth = 1;
+    ctx.strokeRect((b.x0 + c.dx) * z - 1.5, (b.y0 + c.dy) * z - 1.5, (b.x1 - b.x0 + 1) * z + 3, (b.y1 - b.y0 + 1) * z + 3);
+  }
+}
+function renderCopyGrid() {
+  const grid = $('copy-grid');
+  grid.replaceChildren();
+  const byAction = new Map();
+  for (const c of copy.candidates) {
+    if (!byAction.has(c.action)) byAction.set(c.action, []);
+    byAction.get(c.action).push(c);
+  }
+  for (const [action, list] of byAction) {
+    const row = document.createElement('section');
+    row.className = 'copy-row';
+    const h = document.createElement('h3');
+    h.textContent = action;
+    const tiles = document.createElement('div');
+    tiles.className = 'copy-tiles';
+    for (const c of list) {
+      const tile = document.createElement('div');
+      tile.className = `copy-tile${c === copy.selected ? ' selected' : ''}${!c.include && !c.source ? ' off' : ''}`;
+      const canvas = document.createElement('canvas');
+      drawTile(c, canvas);
+      canvas.setAttribute('aria-hidden', 'true');
+      const tag = document.createElement('span');
+      tag.className = `tag ${c.source ? 'source' : c.good ? 'good' : 'check'}`;
+      tag.textContent = c.source ? 'Painted here' : c.good ? 'Good match' : 'Check';
+      tile.append(canvas, tag);
+      if (!c.source) {
+        const label = document.createElement('label');
+        label.className = 'check';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = c.include;
+        box.addEventListener('change', () => { c.include = box.checked; copy.selected = c; renderCopyGrid(); });
+        label.append(box, `Frame ${c.i + 1}`);
+        const nudge = document.createElement('div');
+        nudge.className = 'nudge';
+        for (const [text, dx, dy, name] of [['◀', -1, 0, 'left'], ['▲', 0, -1, 'up'], ['▼', 0, 1, 'down'], ['▶', 1, 0, 'right']]) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.textContent = text;
+          b.setAttribute('aria-label', `Nudge ${action} frame ${c.i + 1} ${name}`);
+          b.addEventListener('click', () => nudgeCandidate(c, dx, dy));
+          nudge.append(b);
+        }
+        canvas.addEventListener('click', () => { copy.selected = c; renderCopyGrid(); });
+        tile.append(label, nudge);
+      } else {
+        const note = document.createElement('span');
+        note.className = 'caption';
+        note.textContent = `Frame ${c.i + 1}`;
+        tile.append(note);
+      }
+      tiles.append(tile);
+    }
+    row.append(h, tiles);
+    grid.append(row);
+  }
+  const n = copy.candidates.filter((c) => c.include).length;
+  $('copy-apply').textContent = `Apply to ${n} frame${n === 1 ? '' : 's'}`;
+  $('copy-apply').disabled = n === 0;
+  const checks = copy.candidates.filter((c) => !c.source && !c.good).length;
+  const facing = `${copy.edit.dir.toUpperCase()}${$('mirror').checked ? ` (and mirrored onto ${PAIR[copy.edit.dir].toUpperCase()})` : ''}`;
+  $('copy-summary').textContent = `${copy.edit.pixels.length} painted pixel${copy.edit.pixels.length === 1 ? '' : 's'} from ${copy.edit.action} frame ${copy.edit.frame + 1}, copied to frames facing ${facing}.`
+    + (checks ? ` ${checks} frame${checks === 1 ? '' : 's'} need a check and start unticked.` : '')
+    + (copy.edit.opaque ? '' : ' Your design is not touching the body, so it cannot be tracked and keeps the same position in every frame.');
+}
+function nudgeCandidate(c, dx, dy) {
+  c.dx += dx; c.dy += dy;
+  c.include = true;
+  copy.selected = c;
+  renderCopyGrid();
+}
+$('copy-edit').addEventListener('click', () => {
+  if (st.preview) { status('Apply or reset the recolour first.', true); return; }
+  const edit = findEdit();
+  if (!edit) {
+    status('Paint something on this frame first. Copy edit copies what changed on this frame since the last save, load or recolour.', true);
+    return;
+  }
+  copy.edit = edit;
+  status('Finding the same spot in every frame…');
+  setTimeout(() => {
+    buildCandidates();
+    renderCopyGrid();
+    status('');
+    $('copy-dialog').showModal();
+  }, 20);
+});
+$('copy-scope').addEventListener('change', () => { buildCandidates(); renderCopyGrid(); });
+$('copy-all').addEventListener('click', () => { copy.candidates.forEach((c) => { if (!c.source) c.include = true; }); renderCopyGrid(); });
+$('copy-none').addEventListener('click', () => { copy.candidates.forEach((c) => { c.include = false; }); renderCopyGrid(); });
+$('copy-cancel').addEventListener('click', () => $('copy-dialog').close());
+// Listen on the document: re-rendering the grid removes the focused button, so focus can leave the dialog.
+function copyDialogKeys(ev) {
+  const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (!moves[ev.key] || !copy.selected || ev.target.closest('select')) return;
+  ev.preventDefault();
+  nudgeCandidate(copy.selected, ...moves[ev.key]);
+}
+$('copy-apply').addEventListener('click', () => {
+  const chosen = copy.candidates.filter((c) => c.include && !c.source);
+  if (!chosen.length) return;
+  pushUndo([...new Set(chosen.map((c) => c.action))]);
+  for (const c of chosen) {
+    for (const p of copy.edit.pixels) setPx(c.action, copy.edit.dir, c.i, p.x + c.dx, p.y + c.dy, p.rgba);
+  }
+  $('copy-dialog').close();
+  refreshAll();
+  status(`Copied your design to ${chosen.length} frame${chosen.length === 1 ? '' : 's'}. Undo removes it. Touch up any frame by hand, then save.`);
+});
+
+document.addEventListener('keydown', (ev) => {
+  if ($('copy-dialog').open) { copyDialogKeys(ev); return; }
+  if (ev.target.closest('input, select, textarea')) return;
+  const key = ev.key.toLowerCase();
+  if ((ev.ctrlKey || ev.metaKey) && key === 'z') { ev.preventDefault(); ev.shiftKey ? swapHistory(st.redo, st.undo) : swapHistory(st.undo, st.redo); return; }
+  if ((ev.ctrlKey || ev.metaKey) && key === 'y') { ev.preventDefault(); swapHistory(st.redo, st.undo); return; }
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const tool = { b: 'pencil', e: 'eraser', i: 'picker', g: 'fill' }[key];
+  if (tool) setTool(tool);
+  if (key === 'arrowleft') $('prev').click();
+  if (key === 'arrowright') $('next').click();
+});
+window.addEventListener('beforeunload', (ev) => {
+  // While a save is running Vite may reload the page on purpose; the edits are already on their way.
+  if (!saving && (st.dirty.size || st.preview)) { ev.preventDefault(); ev.returnValue = ''; }
+});
+
+// ---------- loading ----------
+function remember() {
+  sessionStorage.setItem(SELECT, JSON.stringify({ monster: st.monster, variant: st.variant }));
+}
+async function loadMonster(id, variant = 'default') {
+  status('Loading…');
+  const info = await api(`/__tools/monsters?monster=${encodeURIComponent(id)}&t=${Date.now()}`);
+  st.info = info;
+  st.monster = id;
+  if (variant !== 'default' && !info.variants.some((v) => v.id === variant)) variant = 'default';
+  st.variant = variant;
+  const m = info.monster.manifestData;
+  st.W = m.frameSize.width;
+  st.rows = m.rowOrder;
+  st.clips = Object.fromEntries(Object.entries(m.clips).map(([a, c]) => [a, c.framesPerDirection]));
+  st.durations = Object.fromEntries(Object.entries(m.clips).map(([a, c]) => [a, c.durationMs]));
+  const folder = variant === 'default' ? info.monster.folder : info.variants.find((v) => v.id === variant).folder;
+  st.sheets = {};
+  st.canvases = {};
+  for (const [action, file] of Object.entries(info.sheets)) st.sheets[action] = imageData(await loadImage(`/${folder}/${file}${bust()}`));
+  st.preview = null;
+  st.dirty = new Set();
+  st.undo = []; st.redo = [];
+  st.base = Object.fromEntries(Object.entries(st.sheets).map(([a, d]) => [a, new ImageData(d.data.slice(), d.width, d.height)]));
+  for (const action of Object.keys(st.clips)) sheetCanvas(action);
+  const keepAction = st.clips[st.action] ? st.action : (st.clips.attack ? 'attack' : Object.keys(st.clips)[0]);
+  $('action').replaceChildren(...Object.keys(st.clips).map((a) => new Option(a, a)));
+  $('dirs').replaceChildren(...st.rows.map((d) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.dir = d; b.textContent = d.toUpperCase();
+    b.addEventListener('click', () => selectFrame(st.action, d, st.frame));
+    return b;
+  }));
+  const inGameName = info.inGame === 'default' ? 'original or your edits' : info.variants.find((v) => v.id === info.inGame)?.name ?? info.inGame;
+  $('variant').replaceChildren(
+    new Option(`In game (${inGameName})`, 'default'),
+    ...info.variants.map((v) => new Option(`${v.name}${info.inGame === v.id ? ' · in game' : ''}`, v.id)),
+  );
+  $('variant').value = variant;
+  $('name').value = variant === 'default' ? '' : info.variants.find((v) => v.id === variant).name;
+  st.target = null;
+  $('target-swatch').style.background = '';
+  $('target-label').textContent = 'No colour picked';
+  $('reset').click();
+  selectFrame(keepAction, st.rows.includes(st.dir) ? st.dir : st.rows[0], Math.min(st.frame, st.clips[keepAction] - 1));
+  refreshAll();
+  remember();
+  status('');
+}
+function updateButtons() {
+  const isDefault = st.variant === 'default';
+  $('save').textContent = isDefault ? 'Save to game' : 'Save variant';
+  $('save').disabled = !st.dirty.size && (isDefault || $('name').value.trim() === st.info?.variants.find((v) => v.id === st.variant)?.name);
+  $('use').disabled = isDefault || st.info?.inGame === st.variant;
+  $('use').title = isDefault ? 'Choose a saved variant to put it in the game' : '';
+}
+function confirmDiscard() {
+  return !(st.dirty.size || st.preview) || confirm('Discard unsaved changes?');
+}
+$('monster').addEventListener('change', () => {
+  if (!confirmDiscard()) { $('monster').value = st.monster; return; }
+  loadMonster($('monster').value).catch((e) => status(e.message, true));
+});
+$('variant').addEventListener('change', () => {
+  if (!confirmDiscard()) { $('variant').value = st.variant; return; }
+  loadMonster(st.monster, $('variant').value).catch((e) => status(e.message, true));
+});
+$('name').addEventListener('input', updateButtons);
+
+$('original').addEventListener('click', async () => {
+  try {
+    const sheets = {};
+    for (const [action, file] of Object.entries(st.info.sheets)) {
+      try {
+        sheets[action] = imageData(await loadImage(`/${st.info.monster.folder}/originals/${file}${bust()}`));
+      } catch {
+        sheets[action] = imageData(await loadImage(`/${st.info.monster.folder}/${file}${bust()}`));
+        if (st.info.inGame !== 'default') throw new Error('missing');
+      }
+    }
+    const actions = Object.keys(st.clips);
+    pushUndo(actions, true);
+    for (const a of actions) {
+      st.sheets[a].data.set(sheets[a].data);
+      st.base[a].data.set(sheets[a].data);
+    }
+    updatePreview();
+    refreshAll();
+    status('Loaded the original art into the editor. Save to keep it, or Undo.');
+  } catch {
+    status('No backup of the original yet. It is kept automatically the first time you save to the game.', true);
+  }
+});
+
+// ---------- saving ----------
+async function pngB64(data) {
+  const c = document.createElement('canvas');
+  c.width = data.width; c.height = data.height;
+  c.getContext('2d').putImageData(data, 0, 0);
+  const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+  return toB64(new Uint8Array(await blob.arrayBuffer()));
+}
+async function send(mode, actions) {
+  if (st.preview) { status('Apply or reset the recolour first.', true); return; }
+  const buttons = ['save', 'save-as', 'use'].map($);
+  buttons.forEach((b) => (b.disabled = true));
+  status('Saving…');
+  saving = true;
+  const op = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  try {
+    const sheets = {};
+    for (const a of actions) sheets[a] = await pngB64(st.sheets[a]);
+    const body = { op, mode, variant: st.variant, name: $('name').value.trim(), sheets };
+    // Saving to the game makes Vite reload this page; remember what to show afterwards.
+    sessionStorage.setItem(PENDING, JSON.stringify({ op, monster: st.monster }));
+    const result = await api(`/__tools/monsters?monster=${encodeURIComponent(st.monster)}`, body);
+    sessionStorage.removeItem(PENDING);
+    finish(result);
+  } catch (e) {
+    sessionStorage.removeItem(PENDING);
+    status(`Save failed: ${e.message}`, true);
+  } finally {
+    saving = false;
+    updateButtons();
+    $('save-as').disabled = false;
+  }
+}
+function describe(result) {
+  const parts = [result.message];
+  if (result.backup) parts.push(`Original kept in ${result.backup}`);
+  return parts.join(' ');
+}
+async function finish(result) {
+  st.dirty = new Set();
+  st.variant = result.variant;
+  remember();
+  sessionStorage.setItem(MESSAGE, JSON.stringify({ at: Date.now(), text: describe(result) }));
+  await loadMonster(st.monster, result.variant);
+  sessionStorage.removeItem(MESSAGE);
+  status(describe(result));
+}
+$('save').addEventListener('click', () => send('save', [...st.dirty]));
+$('save-as').addEventListener('click', () => {
+  if (!$('name').value.trim() || (st.variant !== 'default' && $('name').value.trim() === st.info.variants.find((v) => v.id === st.variant)?.name)) {
+    $('name').focus();
+    status('Type a new name for the variant, then press Save as new variant.', true);
+    return;
+  }
+  send('save-as', Object.keys(st.clips));
+});
+$('use').addEventListener('click', () => {
+  if (st.dirty.size) { status('Save the variant first, then put it in the game.', true); return; }
+  send('use', []);
+});
+
+// ---------- animated preview ----------
+let frame = 0, elapsed = 0, last = performance.now();
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!st.action || !st.canvases[st.action]) return;
+  const n = st.clips[st.action];
+  const dur = st.durations[st.action];
+  elapsed += now - last; last = now;
+  if (frame >= n) frame = 0;
+  if (elapsed >= (dur[frame] || 500)) { elapsed = 0; frame = (frame + 1) % n; }
+  const z = st.W <= 48 ? 3 : 2;
+  const c = $('anim');
+  const w = st.W * z * st.rows.length, h = st.W * z;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, w, h);
+  st.rows.forEach((_, row) => ctx.drawImage(st.canvases[st.action], frame * st.W, row * st.W, st.W, st.W, row * st.W * z, 0, st.W * z, st.W * z));
+}
+requestAnimationFrame(tick);
+
+// ---------- start ----------
+async function start() {
+  const { monsters } = await api('/__tools/monsters');
+  st.monsters = monsters;
+  $('monster').replaceChildren(...monsters.map((m) => new Option(m.name, m.id)));
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(SELECT) ?? 'null'); } catch { /* ignore */ }
+  const id = monsters.some((m) => m.id === saved?.monster) ? saved.monster : monsters.find((m) => m.id === 'crypt-skeleton')?.id ?? monsters[0].id;
+  $('monster').value = id;
+  setTool('pencil');
+  await loadMonster(id, saved?.variant ?? 'default');
+  // Report a save that finished across a Vite reload.
+  let pending = null;
+  try { pending = JSON.parse(sessionStorage.getItem(PENDING) ?? 'null'); } catch { /* ignore */ }
+  if (pending) {
+    status('Finishing save…');
+    for (let i = 0; i < 60; i++) {
+      const res = await fetch(`/__tools/monsters?op=${encodeURIComponent(pending.op)}`);
+      if (res.ok) {
+        sessionStorage.removeItem(PENDING);
+        const result = await res.json();
+        if (result.ok) await finish(result); else status(`Save failed: ${result.error}`, true);
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    sessionStorage.removeItem(PENDING);
+    status('The save result did not arrive. Check the files, then save again if needed.', true);
+    return;
+  }
+  let recent = null;
+  try { recent = JSON.parse(sessionStorage.getItem(MESSAGE) ?? 'null'); } catch { /* ignore */ }
+  sessionStorage.removeItem(MESSAGE);
+  if (recent && Date.now() - recent.at < 15000) status(recent.text);
+}
+window.__monsterEditor = { state: st, copy };
+start().catch((e) => status(e.message, true));
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+{
+  "id": "dune-stalker",
+  "name": "Dune Stalker",
+  "combatRole": "fast-melee-skirmisher",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "dune-stalker-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        95,
+        75,
+        55,
+        110,
+        95
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "impactOrigins": {
+        "se": {
+          "x": 42,
+          "y": 28
+        },
+        "sw": {
+          "x": 5,
+          "y": 28
+        },
+        "nw": {
+          "x": 4,
+          "y": 24
+        },
+        "ne": {
+          "x": 43,
+          "y": 24
+        }
+      },
+      "impactFx": "claw-arc"
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        85,
+        95,
+        105,
+        115,
+        0
+      ],
+      "playback": "hold-last",
+      "effect": {
+        "name": "death-dust",
+        "cueIndex": 3,
+        "anchor": "ground"
+      }
+    }
+  },
+  "effects": {
+    "claw-arc": {
+      "file": "dune-stalker-claw-arc.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 28,
+        "height": 26
+      },
+      "frameMs": 45,
+      "origin": {
+        "x": 14,
+        "y": 13
+      },
+      "playback": "once"
+    },
+    "death-dust": {
+      "file": "dune-stalker-death-dust.png",
+      "frames": 6,
+      "frameSize": {
+        "width": 42,
+        "height": 24
+      },
+      "frameMs": 55,
+      "origin": {
+        "x": 21,
+        "y": 17
+      },
+      "playback": "once"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "coarse-savanna-pelt",
+      "name": "Coarse Savanna Pelt",
+      "rarity": "common"
+    },
+    {
+      "itemId": "jackal-fang",
+      "name": "Jackal Fang",
+      "rarity": "uncommon"
+    }
+  ]
+}

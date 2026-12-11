@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { ProgressionStore } from './save';
+import { setPlayerName } from '../sim/progression';
+
+describe('ProgressionStore save export/import', () => {
+  it('round-trips a save through exportJson and importJson', async () => {
+    const src = new ProgressionStore();
+    await src.load();
+    await src.commit((p) => setPlayerName({ ...p, marks: 777 }, 'LanternHero'));
+
+    const exported = src.exportJson();
+    const parsed = JSON.parse(exported);
+    expect(parsed.format).toBe('last-lantern-save');
+    expect(parsed.version).toBe(1);
+
+    const dst = new ProgressionStore();
+    await dst.load();
+    const res = await dst.importJson(exported);
+    expect(res).toEqual({ ok: true });
+    expect(dst.state.marks).toBe(777);
+    expect(dst.state.playerName).toBe('LanternHero');
+    expect(dst.state.worldSeed).toBe(src.state.worldSeed);
+  });
+
+  it('rejects malformed or unrelated JSON files', async () => {
+    const store = new ProgressionStore();
+    await store.load();
+
+    expect((await store.importJson('{not json')).ok).toBe(false);
+    expect((await store.importJson('[]')).ok).toBe(false);
+    expect((await store.importJson('{"name":"unrelated"}')).ok).toBe(false);
+  });
+
+  it('resets progression cleanly', async () => {
+    const store = new ProgressionStore();
+    await store.load();
+    await store.commit((p) => ({ ok: true, state: { ...p, marks: 999 } }));
+    expect(store.state.marks).toBe(999);
+
+    await store.reset();
+    expect(store.state.marks).toBe(0);
+    expect(store.state.worldSeed).not.toBeNull();
+  });
+});

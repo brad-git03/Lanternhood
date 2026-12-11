@@ -1,0 +1,163 @@
+{
+  "se": {
+    "idle": [
+      [
+        21,
+        32
+      ],
+      [
+        21,
+        32
+      ],
+      [
+        21,
+        32
+      ],
+      [
+        21,
+        32
+      ]
+    ],
+    "walk": [
+      [
+        22,
+        32
+      ],
+      [
+        25,
+        30
+      ],
+      [
+        23,
+        33
+      ],
+      [
+        25,
+        32
+      ]
+    ],
+    "attack": [
+      [
+        20,
+        32
+      ],
+      [
+        19,
+        31
+      ],
+      [
+        28,
+        30
+      ],
+      [
+        25,
+        32
+      ],
+      [
+        23,
+        32
+      ]
+    ],
+    "death": [
+      [
+        19,
+        30
+      ],
+      null,
+      null,
+      null,
+      null
+    ],
+    "battle-song": [
+      [
+        20,
+        32
+      ],
+      [
+        19,
+        31
+      ],
+      [
+        28,
+        30
+      ],
+      [
+        25,
+        32
+      ],
+      [
+        28,
+        30
+      ],
+      [
+        23,
+        32
+      ]
+    ],
+    "discord": [
+      [
+        20,
+        32
+      ],
+      [
+        19,
+        31
+      ],
+      [
+        28,
+        30
+      ],
+      [
+        25,
+        32
+      ],
+      [
+        23,
+        32
+      ]
+    ]
+  },
+  "ne": {
+    "idle": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "walk": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "attack": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "death": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "battle-song": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "discord": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+}

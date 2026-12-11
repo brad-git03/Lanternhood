@@ -1,0 +1,199 @@
+{
+  "character": "aegis-sage",
+  "source": "PIXELFX",
+  "effects": {
+    "gold-dart": {
+      "file": "gold-dart.png",
+      "frameSize": {
+        "width": 36,
+        "height": 16
+      },
+      "frames": 4,
+      "columns": 4,
+      "playback": "loop",
+      "attachTo": "projectile",
+      "origin": {
+        "x": 24,
+        "y": 8
+      },
+      "durationMs": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "gold-dart-impact": {
+      "file": "gold-dart-impact.png",
+      "frameSize": {
+        "width": 48,
+        "height": 38
+      },
+      "frames": 6,
+      "columns": 6,
+      "playback": "once",
+      "attachTo": "enemy-chest",
+      "origin": {
+        "x": 24,
+        "y": 19
+      },
+      "durationMs": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    "cast-channel-seal": {
+      "file": "cast-channel-seal.png",
+      "frameSize": {
+        "width": 28,
+        "height": 26
+      },
+      "frames": 8,
+      "columns": 8,
+      "playback": "loop",
+      "attachTo": "channel-seal",
+      "origin": {
+        "x": 14,
+        "y": 13
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    "cast-release-flash": {
+      "file": "cast-release-flash.png",
+      "frameSize": {
+        "width": 40,
+        "height": 36
+      },
+      "frames": 6,
+      "columns": 6,
+      "playback": "once",
+      "attachTo": "right-palm",
+      "origin": {
+        "x": 20,
+        "y": 18
+      },
+      "durationMs": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+      ]
+    },
+    "ward-ring": {
+      "file": "ward-ring.png",
+      "frameSize": {
+        "width": 32,
+        "height": 24
+      },
+      "frames": 6,
+      "columns": 6,
+      "playback": "loop",
+      "attachTo": "projectile",
+      "origin": {
+        "x": 19,
+        "y": 12
+      },
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "ward-shield": {
+      "file": "ward-shield.png",
+      "frameSize": {
+        "width": 58,
+        "height": 54
+      },
+      "frames": 8,
+      "columns": 8,
+      "playback": "hold-last",
+      "attachTo": "ally-chest",
+      "origin": {
+        "x": 29,
+        "y": 27
+      },
+      "durationMs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+      ]
+    },
+    "burst-bolt": {
+      "file": "burst-bolt.png",
+      "frameSize": {
+        "width": 52,
+        "height": 22
+      },
+      "frames": 4,
+      "columns": 4,
+      "playback": "loop",
+      "attachTo": "projectile",
+      "origin": {
+        "x": 35,
+        "y": 11
+      },
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "burst-fracture": {
+      "file": "burst-fracture.png",
+      "frameSize": {
+        "width": 80,
+        "height": 55
+      },
+      "frames": 9,
+      "columns": 8,
+      "playback": "once",
+      "attachTo": "enemy-chest",
+      "origin": {
+        "x": 40,
+        "y": 27
+      },
+      "durationMs": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    }
+  }
+}

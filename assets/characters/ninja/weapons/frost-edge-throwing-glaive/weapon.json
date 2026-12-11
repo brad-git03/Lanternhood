@@ -1,0 +1,110 @@
+{
+  "id": "frost-edge-throwing-glaive",
+  "name": "Frost-Edge Throwing Glaive",
+  "class": "ninja",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "art": {
+    "main": "frost-edge-throwing-glaive.png"
+  },
+  "overlays": {
+    "idle": {
+      "files": {
+        "main": "idle-main-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        210,
+        135,
+        210,
+        135
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "files": {
+        "main": "walk-main-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        65,
+        70,
+        75,
+        65,
+        70
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "files": {
+        "main": "attack-main-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        70,
+        85,
+        90,
+        55,
+        75,
+        65,
+        70,
+        80
+      ],
+      "playback": "once"
+    },
+    "smoke-veil": {
+      "files": {
+        "main": "smoke-veil-main-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        75,
+        90,
+        65,
+        55,
+        70,
+        80,
+        95
+      ],
+      "playback": "once"
+    },
+    "death": {
+      "files": {
+        "main": "death-main-4dir.png"
+      },
+      "framesPerDirection": 7,
+      "durationMs": [
+        75,
+        90,
+        100,
+        110,
+        110,
+        120,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 6,
+        "y": 9
+      }
+    }
+  },
+  "effects": {}
+}

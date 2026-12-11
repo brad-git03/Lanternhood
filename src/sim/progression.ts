@@ -1,0 +1,1731 @@
+// Persistent player progression: the Grave Marks wallet, shared XP and level, unspent
+// stat points, invested attributes, and the record of claimed dungeon rewards.
+// Pure functions only. Each operation returns a new state or a rejection, so a caller can
+// validate against the saved state and commit the whole change at once.
+
+import { canExpand, DISTRICTS, isOpen } from './overworld';
+import { fitFormationPattern, type FormationCell } from './formationPattern';
+import { createHome, normalizeHome, type Home } from './home';
+import { WORK_LOTS } from './town';
+import { normalizeTownOverride, type TownLayoutOverride } from './townBuilder';
+import { WORK_RULES, type GoodsId, type WorkerRest } from './townWork';
+import { assignWorker, normalizeWorker, starterCrew, WORK_MATERIALS, type RentedWorker, type WorkMaterial } from './workers';
+import { BASE_TROOP_LIMIT, ownedTroopCounts, SHOP_OFFER_BY_ID } from './shop';
+import { normalizeManuals, type ActiveManuals } from './manuals';
+import { isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, SKILLS, skillUpgradeCost } from './skills';
+import { RECRUIT_KIT } from './troops';
+import { CHARACTERS, type CharacterId } from './characters';
+import { normalizeEnchantDraft, normalizeWeaponEnchants, type AffixPair, type EnchantDraft } from './enchanting';
+import { createMonsterAlbum, normalizeMonsterAlbum, type MonsterAlbumSave } from './monsterAlbum';
+import {
+  EQUIP_SLOTS,
+  EQUIP_STAT_KEYS,
+  EQUIPMENT_BY_ID,
+  STARTER_EQUIPMENT_BAG,
+  canTroopEquip,
+  type EquipSlot,
+  type EquipStats,
+} from './equipment';
+
+export const ATTRIBUTES = ['str', 'agi', 'vit', 'dex', 'int', 'luk'] as const;
+export type Attribute = (typeof ATTRIBUTES)[number];
+export const MAX_ACTIVE_SKILL_SLOTS = 3;
+
+export interface TroopProgress {
+  level: number;
+  xp: number;
+  unspentPoints: number;
+  unspentSkillPoints: number;
+  attributes: Record<Attribute, number>;
+  activeSkillSlots: (string | null)[];
+}
+
+export const DEFAULT_TROOP_ID = 'warden';
+
+export interface Progression {
+  monsterAlbum: MonsterAlbumSave;
+  version: 1;
+  /** The player's name, shown in the top HUD instead of a single hero. */
+  playerName: string;
+  /** Stable 6-digit player UID shown alongside playerName in the HUD. */
+  playerUid: string;
+  marks: number;
+  level: number;
+  /** XP toward the next level. */
+  xp: number;
+  unspentPoints: number;
+  attributes: Record<Attribute, number>;
+  /** Individual level, XP, unspent points, and attributes per character ID. */
+  troopProgress: Record<string, TroopProgress>;
+  /** Gameplay run IDs whose dungeon reward has already been credited. */
+  claimedRuns: string[];
+  /** Material inventory. */
+  materials: Materials;
+  /** Gameplay run IDs whose mining reward has already been credited. */
+  claimedMiningRuns: string[];
+  worldSeed: number | null;
+  townDistricts: string[];
+  home: Home;
+  /** Highest Crypt level cleared (0 = none). Levels up to this + 1 are unlocked. */
+  cryptHighestCleared: number;
+  /** Upgraded skill levels keyed by skill ID (basic skills are always 1; non-basic start at 0 when omitted). */
+  skillLevels: Record<string, number>;
+  /** Free ranks granted by Admin Mode, which do not refund Skill Points. */
+  adminSkillRanks?: Record<string, number>;
+  /** True once saves have been migrated to the skill-point system (non-basic skills start at 0, crystals refunded). */
+  skillSystemMigrated?: boolean;
+  /** Raid IDs whose victory reward or defeat deduction has already been committed. */
+  claimedRaids: string[];
+  /** Unix timestamp (ms) until which Emberstead is safe from raids. */
+  raidSafeUntil: number;
+  /** Whether automatic Home Raids are disabled by the player. */
+  raidsDisabled: boolean;
+  /** Whether the in-game FPS counter is shown in the HUD. */
+  showFps: boolean;
+  /**
+   * Render in-between map zooms (125%, 150%, 250%) at the next whole zoom and shrink the canvas,
+   * so every art pixel is the same size. Sharper, but draws up to 2.6× the pixels. Off by default.
+   */
+  crispZoom: boolean;
+  /** Sound volumes (0–100) and mute. `effects` covers the world (combat, workers); `music` the background music. */
+  sound: SoundSettings;
+  /** UI scale multiplier for HUD party cards and skill bar (0.5 to 1.4, default 1). */
+  hudScale: number;
+  /** Whether the HUD party cards panel is collapsed to a compact pill. */
+  hidePartyCards: boolean;
+  /** Remaining limited stock per shop troop offer ID. */
+  shopStock: Record<string, number>;
+  manuals: ActiveManuals;
+  /** Number of troops hired from the shop, keyed by offer ID. */
+  hiredTroops: Record<string, number>;
+  /** Lantern Rite (gacha) counters. */
+  gacha: GachaSave;
+  /** Troop skins: the ones owned, and the one each class wears. */
+  skins: SkinSave;
+  /** Active party troop IDs (for gameplay runs). */
+  activeParty: string[];
+  formationPattern: FormationCell[];
+  formationPresets: { name: string; party: string[]; pattern: FormationCell[] }[];
+  /** History of completed Home Raids (newest first, capped at 30). */
+  raidLogs: RaidLogEntry[];
+  /** Lanternhold: which work lot each farmer is assigned to, and goods harvested. */
+  town: TownSave;
+  /** Monster drop / loot / equipment item quantities keyed by itemId. */
+  items: Record<string, number>;
+  /** Equipped item IDs per troopId and slot. */
+  equipped: Record<string, Partial<Record<EquipSlot, string>>>;
+  /** Custom player/QA stat overrides per equipment item ID. */
+  customEquipStats: Record<string, EquipStats>;
+  /** Items marked as favorites (protected from selling in Tool Shop). */
+  favoriteItems: Record<string, boolean>;
+  /** Blacksmith temper levels (0..5) per equipment itemId (+10% stats per level). */
+  itemTemper: Record<string, number>;
+  weaponEnchants: Record<string, AffixPair>;
+  enchantDraft: EnchantDraft | null;
+  /** Blacksmith failed-forge pity bonus (%) per recipeId. */
+  forgePity: Record<string, number>;
+  /** Active Alchemy combat elixir itemId (at most 1). */
+  activeElixir: string | null;
+  /** Active Alchemy utility tonic itemId (at most 1). */
+  activeTonic: string | null;
+  /** Highest Rival Guild tier unlocked (1..5). */
+  guildWarRank: number;
+  /** Cumulative Guild War trophies earned. */
+  guildWarTrophies: number;
+  /** Guild War IDs whose victory reward has already been claimed. */
+  claimedGuildWars: string[];
+}
+
+export const GOODS: readonly GoodsId[] = ['redHerb', 'blueHerb', 'woodLog', 'oakLog', 'salmon', 'goldSalmon'];
+export interface TownSave {
+  /** Rented workers by id, including departed ones that still hold unclaimed materials. */
+  workers: Record<string, RentedWorker>;
+  /** Next number used for a rented worker's id. */
+  workerSeq: number;
+  goods: Record<GoodsId, number>;
+  /** Unclaimed gathered materials per worker id, waiting for Claim All. */
+  pendingGoods: Record<string, Partial<Record<WorkMaterial, number>>>;
+  /** Epoch ms when the current unclaimed accumulation began, or null if empty. */
+  pendingStartedAtMs: number | null;
+  rests: Record<string, WorkerRest>;
+  /** Admin map builder override for Lanternhold. */
+  customLayout?: TownLayoutOverride;
+}
+
+export function createTownSave(nowMs = Date.now()): TownSave {
+  const crew = starterCrew(nowMs);
+  return {
+    workers: Object.fromEntries(crew.map((w) => [w.id, w])),
+    workerSeq: 3,
+    goods: { redHerb: 0, blueHerb: 0, woodLog: 0, oakLog: 0, salmon: 0, goldSalmon: 0 },
+    pendingGoods: {},
+    pendingStartedAtMs: null,
+    rests: {},
+  };
+}
+
+/** Assign a worker to a Lanternhold work lot, or rest them there with null. */
+export function assignTownFarmer(p: Progression, farmerId: string, lotId: string | null, nowMs = Date.now()): Applied | Rejection {
+  const result = assignWorker(p, farmerId, 'town', lotId, nowMs);
+  return result.ok ? { ok: true, state: result.state } : { ok: false, reason: result.reason };
+}
+
+/** Bank harvested goods from the work lots. */
+export function addTownGoods(
+  p: Progression, items: Partial<Record<GoodsId, number>>, rests: Record<string, WorkerRest> = {},
+): Applied | Rejection {
+  const goods = { ...p.town.goods };
+  for (const g of GOODS) goods[g] += Math.max(0, Math.floor(items[g] ?? 0));
+  return { ok: true, state: { ...p, town: { ...p.town, goods, rests: { ...p.town.rests, ...rests } } } };
+}
+
+/** Stage delivered goods per worker into the unclaimed stash until Claim All. */
+export function stageTownGoods(
+  p: Progression,
+  workerItems: Record<string, Partial<Record<WorkMaterial, number>>>,
+  rests: Record<string, WorkerRest> = {},
+  nowMs = Date.now(),
+): Applied | Rejection {
+  const pendingGoods: Record<string, Partial<Record<WorkMaterial, number>>> = {};
+  for (const [id, map] of Object.entries(p.town.pendingGoods)) {
+    pendingGoods[id] = { ...map };
+  }
+  let addedAny = false;
+  for (const [workerId, items] of Object.entries(workerItems)) {
+    if (!p.town.workers[workerId]) continue;
+    const prev = pendingGoods[workerId] ?? {};
+    const next: Partial<Record<WorkMaterial, number>> = { ...prev };
+    for (const g of WORK_MATERIALS) {
+      const qty = Math.max(0, Math.floor(items[g] ?? 0));
+      if (qty > 0) {
+        next[g] = (next[g] ?? 0) + qty;
+        addedAny = true;
+      }
+    }
+    if (Object.keys(next).length > 0) pendingGoods[workerId] = next;
+  }
+  const pendingStartedAtMs = p.town.pendingStartedAtMs ?? (addedAny ? nowMs : null);
+  const knownRests: Record<string, WorkerRest> = {};
+  for (const [id, rest] of Object.entries(rests)) if (p.town.workers[id]) knownRests[id] = rest;
+  return {
+    ok: true,
+    state: {
+      ...p,
+      town: {
+        ...p.town,
+        pendingGoods,
+        pendingStartedAtMs,
+        rests: { ...p.town.rests, ...knownRests },
+      },
+    },
+  };
+}
+
+/**
+ * Claim all staged worker materials: goods into town storage, crystals into materials.
+ * Departed workers are cleared once their materials are claimed.
+ */
+export function claimAllTownGoods(p: Progression): Applied | Rejection {
+  const goods = { ...p.town.goods };
+  let cyan = 0;
+  let purple = 0;
+  let claimed = 0;
+  for (const items of Object.values(p.town.pendingGoods)) {
+    for (const g of WORK_MATERIALS) {
+      const qty = Math.max(0, Math.floor(items[g] ?? 0));
+      if (qty <= 0) continue;
+      claimed += qty;
+      if (g === 'cyanCrystal') cyan += qty;
+      else if (g === 'purpleCrystal') purple += qty;
+      else goods[g] += qty;
+    }
+  }
+  if (claimed === 0) return { ok: false, reason: 'nothing-to-claim' };
+  const workers: Record<string, RentedWorker> = {};
+  for (const [id, w] of Object.entries(p.town.workers)) if (!w.departed) workers[id] = w;
+  return {
+    ok: true,
+    state: {
+      ...p,
+      materials: {
+        ...p.materials,
+        cyanCrystal: p.materials.cyanCrystal + cyan,
+        purpleCrystal: p.materials.purpleCrystal + purple,
+      },
+      town: {
+        ...p.town,
+        workers,
+        goods,
+        pendingGoods: {},
+        pendingStartedAtMs: null,
+      },
+    },
+  };
+}
+
+/** Bank monster drop / loot items into the player's bag inventory. */
+export function addLootItems(p: Progression, drops: Record<string, number>): Applied | Rejection {
+  const next = { ...p.items };
+  let added = false;
+  for (const [id, rawQty] of Object.entries(drops)) {
+    const qty = Math.max(0, Math.floor(rawQty));
+    if (qty <= 0) continue;
+    next[id] = (next[id] ?? 0) + qty;
+    added = true;
+  }
+  if (!added) return { ok: false, reason: 'nothing-to-add' };
+  return { ok: true, state: { ...p, items: next } };
+}
+
+function normalizeTownSave(raw: unknown, nowMs = Date.now()): TownSave {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<TownSave> & {
+    assignments?: Record<string, unknown>;
+    workerBonuses?: Record<string, { yieldPct?: unknown; speedPct?: unknown }>;
+  };
+  const base = createTownSave(nowMs);
+  if (r.workers && typeof r.workers === 'object') {
+    base.workers = {};
+    for (const rawWorker of Object.values(r.workers)) {
+      const w = normalizeWorker(rawWorker);
+      if (w) base.workers[w.id] = w;
+    }
+    base.workerSeq = Math.max(nonNegInt(r.workerSeq, 0), Object.keys(base.workers).length + 1);
+  } else if (r.assignments && typeof r.assignments === 'object') {
+    // Older saves had three permanent workers: keep them as starter contracts on their lots.
+    for (const w of Object.values(base.workers)) {
+      const lot = r.assignments[w.id];
+      if (typeof lot === 'string' && WORK_LOTS.some((l) => l.id === lot)) {
+        const assigned = assignWorker({ ...base, marks: 0, cryptHighestCleared: 0, town: base }, w.id, 'town', lot, nowMs);
+        if (assigned.ok) base.workers = assigned.state.town.workers;
+      }
+    }
+  }
+  for (const id of Object.keys(base.workers)) {
+    const rest = r.rests?.[id];
+    if (rest && Number.isSafeInteger(rest.startedAtMs) && Number.isSafeInteger(rest.endsAtMs) && rest.startedAtMs >= 0) {
+      const duration = rest.endsAtMs - rest.startedAtMs;
+      if (duration >= WORK_RULES.restMinMs && duration <= WORK_RULES.restMaxMs) base.rests[id] = rest;
+    }
+  }
+  for (const g of GOODS) base.goods[g] = nonNegInt(r.goods?.[g], 0);
+  if (r.pendingGoods && typeof r.pendingGoods === 'object') {
+    for (const id of Object.keys(base.workers)) {
+      const rawWorker = r.pendingGoods[id];
+      if (!rawWorker || typeof rawWorker !== 'object') continue;
+      const clean: Partial<Record<WorkMaterial, number>> = {};
+      for (const g of WORK_MATERIALS) {
+        const qty = nonNegInt(rawWorker[g], 0);
+        if (qty > 0) clean[g] = qty;
+      }
+      if (Object.keys(clean).length > 0) base.pendingGoods[id] = clean;
+    }
+  }
+  // A departed worker with nothing left to claim is gone.
+  for (const [id, w] of Object.entries(base.workers)) if (w.departed && !base.pendingGoods[id]) delete base.workers[id];
+  const hasPending = Object.keys(base.pendingGoods).length > 0;
+  if (hasPending && typeof r.pendingStartedAtMs === 'number' && Number.isFinite(r.pendingStartedAtMs) && r.pendingStartedAtMs > 0) {
+    base.pendingStartedAtMs = r.pendingStartedAtMs;
+  } else {
+    base.pendingStartedAtMs = null;
+  }
+  const customLayout = normalizeTownOverride(r.customLayout);
+  if (customLayout) base.customLayout = customLayout;
+  return base;
+}
+
+export interface RaidLogEntry {
+  id: string;
+  timestamp: number;
+  kind: 'monster' | 'rival';
+  title: string;
+  outcome: 'victory' | 'defeat';
+  marksDelta: number;
+  cyanDelta: number;
+  purpleDelta: number;
+  defendersStanding: number;
+  defendersTotal: number;
+  raidersDefeated: number;
+  raidersTotal: number;
+}
+
+export interface RaidLogMeta {
+  timestamp: number;
+  kind: 'monster' | 'rival';
+  title: string;
+  defendersStanding: number;
+  defendersTotal: number;
+  raidersDefeated: number;
+  raidersTotal: number;
+}
+
+export interface Materials { cyanCrystal: number; purpleCrystal: number }
+
+/** Provisional balance defaults from COMBAT_AND_UI.md. */
+export const DUNGEON_REWARD_MARKS = 10;
+export const DEFAULT_PLAYER_NAME = 'Xynezak';
+export const TRAINING_OFFER = { price: 10, xp: 25 } as const;
+export const POINTS_PER_LEVEL = 1;
+export const SKILL_POINTS_PER_LEVEL = 1;
+export const SKILL_RESPEC_COST = 25;
+
+/** Crypt levels (Dungeon_progression.md). Kept here so saves validate without the catalog. */
+export const CRYPT_LEVELS = 10;
+
+export function xpToNext(level: number): number {
+  return 100 * level;
+}
+
+export function createTroopProgress(
+  seed?: Partial<TroopProgress>,
+): TroopProgress {
+  const attributes: Record<Attribute, number> = { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 };
+  if (seed?.attributes) {
+    for (const a of ATTRIBUTES) attributes[a] = nonNegInt(seed.attributes[a], 0);
+  }
+  const level = Math.max(1, nonNegInt(seed?.level, 1));
+  const rawSlots = Array.isArray(seed?.activeSkillSlots) ? seed.activeSkillSlots : [];
+  const activeSkillSlots: (string | null)[] = Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, (_, i) => {
+    const val = rawSlots[i];
+    return typeof val === 'string' && val.length > 0 ? val : null;
+  });
+  return {
+    level,
+    xp: nonNegInt(seed?.xp, 0),
+    unspentPoints: nonNegInt(seed?.unspentPoints, 0),
+    unspentSkillPoints: nonNegInt(seed?.unspentSkillPoints, 1),
+    attributes,
+    activeSkillSlots,
+  };
+}
+
+function createAllTroopProgress(seed?: Partial<TroopProgress>): Record<string, TroopProgress> {
+  const out: Record<string, TroopProgress> = {};
+  for (const id of Object.keys(CHARACTERS)) {
+    out[id] = createTroopProgress(seed);
+  }
+  return out;
+}
+
+export function getTroopProgress(p: Progression, troopId: string = DEFAULT_TROOP_ID): TroopProgress {
+  return p.troopProgress?.[troopId] ?? createTroopProgress({
+    level: p.level,
+    xp: p.xp,
+    unspentPoints: p.unspentPoints,
+    attributes: p.attributes,
+  });
+}
+
+export function createProgression(): Progression {
+  return {
+    version: 1,
+    playerName: DEFAULT_PLAYER_NAME,
+    playerUid: String(Math.floor(100000 + Math.random() * 900000)),
+    marks: 0,
+    level: 1,
+    xp: 0,
+    unspentPoints: 0,
+    attributes: { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 },
+    troopProgress: createAllTroopProgress(),
+    claimedRuns: [],
+    materials: { cyanCrystal: 0, purpleCrystal: 0 },
+    claimedMiningRuns: [],
+    worldSeed: null,
+    townDistricts: [],
+    home: createHome(),
+    cryptHighestCleared: 0,
+    skillLevels: {},
+    skillSystemMigrated: true,
+    claimedRaids: [],
+    guildWarRank: 1,
+    guildWarTrophies: 0,
+    claimedGuildWars: [],
+    raidSafeUntil: 0,
+    raidsDisabled: false,
+    showFps: true,
+    crispZoom: false,
+    sound: { ...DEFAULT_SOUND },
+    hudScale: 1,
+    hidePartyCards: false,
+    shopStock: {},
+    manuals: {},
+    hiredTroops: {},
+    gacha: { pity: 0, skinPity: 0, shards: 0, summons: 0 },
+    skins: { owned: [], equipped: {} },
+    activeParty: ['warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue', 'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist'],
+    formationPattern: fitFormationPattern(undefined, BASE_PARTY_IDS.length - 1),
+    formationPresets: [],
+    raidLogs: [],
+    town: createTownSave(),
+    items: { ...STARTER_EQUIPMENT_BAG },
+    equipped: {},
+    customEquipStats: {},
+    favoriteItems: {},
+    itemTemper: {},
+    weaponEnchants: {},
+    enchantDraft: null,
+    monsterAlbum: createMonsterAlbum(),
+    forgePity: {},
+    activeElixir: null,
+    activeTonic: null,
+  };
+}
+
+export type Rejection = { ok: false; reason: string };
+
+export interface GachaSave {
+  /** Class-banner summons since the last Sworn Hero or better. */
+  pity: number;
+  /** Skin-banner summons since the last Sworn Hero or better. */
+  skinPity: number;
+  /** Soul Shards from summons of classes already recruited. */
+  shards: number;
+  /** Lifetime summons. */
+  summons: number;
+}
+
+export interface SkinSave {
+  owned: string[];
+  /** Class id → skin id it wears. */
+  equipped: Record<string, string>;
+}
+
+/** Put on a skin the player owns (or `null` for the class's own look). */
+export function equipSkin(p: Progression, classId: string, skinId: string | null): Applied | Rejection {
+  const equipped = { ...p.skins.equipped };
+  if (skinId === null) delete equipped[classId];
+  else {
+    if (!p.skins.owned.includes(skinId)) return { ok: false, reason: 'skin-not-owned' };
+    equipped[classId] = skinId;
+  }
+  return { ok: true, state: { ...p, skins: { ...p.skins, equipped } } };
+}
+export type Applied<T = object> = { ok: true; state: Progression } & T;
+
+export function buyTownDistrict(p: Progression, id: string): Applied | Rejection {
+  const district = DISTRICTS.find((d) => d.id === id);
+  if (!district) return { ok: false, reason: 'unknown-district' };
+  if (isOpen(district, p.townDistricts)) return { ok: false, reason: 'already-owned' };
+  if (!canExpand(district, p.townDistricts)) return { ok: false, reason: 'district-not-adjacent' };
+  if (p.marks < district.price) return { ok: false, reason: 'insufficient-marks' };
+  return {
+    ok: true,
+    state: { ...p, marks: p.marks - district.price, townDistricts: [...p.townDistricts, id] },
+  };
+}
+
+/** Credit a completed gameplay dungeon once per run ID. XP is left untouched. */
+export function claimDungeonReward(
+  p: Progression, runId: string, marks: number = DUNGEON_REWARD_MARKS,
+): Applied<{ marks: number }> | Rejection {
+  if (p.claimedRuns.includes(runId)) return { ok: false, reason: 'already-claimed' };
+  return {
+    ok: true,
+    marks,
+    state: { ...p, marks: p.marks + marks, claimedRuns: [...p.claimedRuns, runId] },
+  };
+}
+
+/** Credit a finished mining run's crystals once per run ID, together with its claim. */
+/**
+ * Credit a level clear: Grave Marks, the run claim, and the Crypt unlock together.
+ * A repeated claim for the same run is refused. Rerunning a lower level never lowers the
+ * highest clear.
+ */
+export function claimLevelClear(
+  p: Progression, runId: string, level: number, marks: number = DUNGEON_REWARD_MARKS,
+): Applied<{ marks: number; unlocked: number | null }> | Rejection {
+  if (!Number.isInteger(level) || level < 1 || level > CRYPT_LEVELS) return { ok: false, reason: 'unknown-level' };
+  if (level > p.cryptHighestCleared + 1) return { ok: false, reason: 'locked' };
+  if (p.claimedRuns.includes(runId)) return { ok: false, reason: 'already-claimed' };
+  const highest = Math.max(p.cryptHighestCleared, level);
+  return {
+    ok: true,
+    marks,
+    unlocked: highest > p.cryptHighestCleared && highest < CRYPT_LEVELS ? highest + 1 : null,
+    state: { ...p, marks: p.marks + marks, claimedRuns: [...p.claimedRuns, runId], cryptHighestCleared: highest },
+  };
+}
+
+export function claimMiningReward(
+  p: Progression, runId: string, crystals: { cyan: number; purple: number },
+): Applied<{ crystals: { cyan: number; purple: number } }> | Rejection {
+  if (p.claimedMiningRuns.includes(runId)) return { ok: false, reason: 'already-claimed' };
+  return {
+    ok: true,
+    crystals: { ...crystals },
+    state: {
+      ...p,
+      materials: {
+        cyanCrystal: p.materials.cyanCrystal + crystals.cyan,
+        purpleCrystal: p.materials.purpleCrystal + crystals.purple,
+      },
+      claimedMiningRuns: [...p.claimedMiningRuns, runId],
+    },
+  };
+}
+
+export interface BossRaidReward {
+  marks: number;
+  cyan: number;
+  purple: number;
+  items: Record<string, number>;
+}
+
+/**
+ * Commit a Boss Raid victory's item-shower rewards once per runId.
+ * Prevents duplicate claims on reload or retry.
+ */
+export function claimBossRaidReward(
+  p: Progression,
+  runId: string,
+  reward: BossRaidReward,
+): Applied<BossRaidReward> | Rejection {
+  if (p.claimedRuns.includes(runId)) return { ok: false, reason: 'already-claimed' };
+  const nextItems = { ...p.items };
+  for (const [id, rawQty] of Object.entries(reward.items)) {
+    const qty = Math.floor(rawQty);
+    if (qty > 0) nextItems[id] = (nextItems[id] ?? 0) + qty;
+  }
+  const marks = Math.max(0, Math.floor(reward.marks));
+  const cyan = Math.max(0, Math.floor(reward.cyan));
+  const purple = Math.max(0, Math.floor(reward.purple));
+  return {
+    ok: true,
+    marks,
+    cyan,
+    purple,
+    items: { ...reward.items },
+    state: {
+      ...p,
+      marks: p.marks + marks,
+      materials: {
+        cyanCrystal: p.materials.cyanCrystal + cyan,
+        purpleCrystal: p.materials.purpleCrystal + purple,
+      },
+      items: nextItems,
+      claimedRuns: [...p.claimedRuns, runId],
+    },
+  };
+}
+
+export interface RaidOutcomeDelta {
+  outcome: 'victory' | 'defeat';
+  marksDelta: number;
+  cyanDelta: number;
+  purpleDelta: number;
+  raidSafeUntil: number;
+}
+
+/**
+ * Commit a finished Home Raid's reward (victory) or plunder deduction (defeat)
+ * along with the raid-safe cooldown timestamp, once per raid ID.
+ */
+export function claimRaidOutcome(
+  p: Progression,
+  raidId: string,
+  outcome: 'victory' | 'defeat',
+  reward: { marks: number; cyan: number; purple: number },
+  plunder: { marks: number; cyan: number; purple: number },
+  raidSafeUntil: number,
+  meta?: RaidLogMeta,
+): Applied<RaidOutcomeDelta> | Rejection {
+  if (p.claimedRaids.includes(raidId)) return { ok: false, reason: 'already-claimed' };
+  const safeUntil = Math.max(p.raidSafeUntil, Math.max(0, Math.floor(raidSafeUntil)));
+  const appendLog = (marksDelta: number, cyanDelta: number, purpleDelta: number): RaidLogEntry[] => {
+    if (!meta) return p.raidLogs;
+    const entry: RaidLogEntry = {
+      id: raidId,
+      timestamp: Math.max(0, Math.floor(meta.timestamp)),
+      kind: meta.kind,
+      title: meta.title,
+      outcome,
+      marksDelta,
+      cyanDelta,
+      purpleDelta,
+      defendersStanding: meta.defendersStanding,
+      defendersTotal: meta.defendersTotal,
+      raidersDefeated: meta.raidersDefeated,
+      raidersTotal: meta.raidersTotal,
+    };
+    return [entry, ...p.raidLogs].slice(0, 30);
+  };
+  if (outcome === 'victory') {
+    const marksDelta = Math.max(0, Math.floor(reward.marks));
+    const cyanDelta = Math.max(0, Math.floor(reward.cyan));
+    const purpleDelta = Math.max(0, Math.floor(reward.purple));
+    return {
+      ok: true,
+      outcome,
+      marksDelta,
+      cyanDelta,
+      purpleDelta,
+      raidSafeUntil: safeUntil,
+      state: {
+        ...p,
+        marks: p.marks + marksDelta,
+        materials: {
+          cyanCrystal: p.materials.cyanCrystal + cyanDelta,
+          purpleCrystal: p.materials.purpleCrystal + purpleDelta,
+        },
+        claimedRaids: [...p.claimedRaids, raidId],
+        raidSafeUntil: safeUntil,
+        raidLogs: appendLog(marksDelta, cyanDelta, purpleDelta),
+      },
+    };
+  }
+  const marksLost = Math.min(p.marks, Math.max(0, Math.floor(plunder.marks)));
+  const cyanLost = Math.min(p.materials.cyanCrystal, Math.max(0, Math.floor(plunder.cyan)));
+  const purpleLost = Math.min(p.materials.purpleCrystal, Math.max(0, Math.floor(plunder.purple)));
+  const marksDelta = marksLost ? -marksLost : 0;
+  const cyanDelta = cyanLost ? -cyanLost : 0;
+  const purpleDelta = purpleLost ? -purpleLost : 0;
+  return {
+    ok: true,
+    outcome,
+    marksDelta,
+    cyanDelta,
+    purpleDelta,
+    raidSafeUntil: safeUntil,
+    state: {
+      ...p,
+      marks: p.marks - marksLost,
+      materials: {
+        cyanCrystal: p.materials.cyanCrystal - cyanLost,
+        purpleCrystal: p.materials.purpleCrystal - purpleLost,
+      },
+      claimedRaids: [...p.claimedRaids, raidId],
+      raidSafeUntil: safeUntil,
+      raidLogs: appendLog(marksDelta, cyanDelta, purpleDelta),
+    },
+  };
+}
+
+/** Add XP to one character, resolving every level-up it causes and keeping the overflow. */
+export function addXp(
+  p: Progression,
+  amount: number,
+  troopId: string = DEFAULT_TROOP_ID,
+): { state: Progression; levelsGained: number } {
+  const cur = getTroopProgress(p, troopId);
+  let { level, xp, unspentPoints, unspentSkillPoints } = cur;
+  xp += Math.max(0, Math.floor(amount));
+  let levelsGained = 0;
+  while (xp >= xpToNext(level)) {
+    xp -= xpToNext(level);
+    level++;
+    unspentPoints += POINTS_PER_LEVEL;
+    unspentSkillPoints += SKILL_POINTS_PER_LEVEL;
+    levelsGained++;
+  }
+  const nextTroop: TroopProgress = { ...cur, level, xp, unspentPoints, unspentSkillPoints };
+  const nextProgress = { ...p.troopProgress, [troopId]: nextTroop };
+  const syncLegacy = troopId === DEFAULT_TROOP_ID
+    ? { level, xp, unspentPoints, attributes: nextTroop.attributes }
+    : {};
+  return {
+    state: { ...p, ...syncLegacy, troopProgress: nextProgress },
+    levelsGained,
+  };
+}
+
+/** Award combat XP to every unique character in `troopIds` (active party). */
+export function addPartyCombatXp(
+  p: Progression,
+  troopIds: readonly string[],
+  xpPerTroop: number,
+): { state: Progression; leveledUp: string[] } {
+  const xp = Math.max(0, Math.floor(xpPerTroop));
+  if (xp <= 0 || troopIds.length === 0) return { state: p, leveledUp: [] };
+  let state = p;
+  const leveledUp: string[] = [];
+  const seen = new Set<string>();
+  for (const id of troopIds) {
+    if (seen.has(id) || !(id in CHARACTERS)) continue;
+    seen.add(id);
+    const res = addXp(state, xp, id);
+    state = res.state;
+    if (res.levelsGained > 0) leveledUp.push(id);
+  }
+  return { state, leveledUp };
+}
+
+function resolveTrainArgs(
+  troopIdOrOffer?: string | { price: number; xp: number },
+  offerArg?: { price: number; xp: number },
+): { troopId: string; offer: { price: number; xp: number } } {
+  if (typeof troopIdOrOffer === 'string') {
+    return { troopId: troopIdOrOffer, offer: offerArg ?? TRAINING_OFFER };
+  }
+  return { troopId: DEFAULT_TROOP_ID, offer: troopIdOrOffer ?? TRAINING_OFFER };
+}
+
+/** Spend Grave Marks on Training for one character: debit, add XP and resolve level-ups together. */
+export function train(
+  p: Progression,
+  troopIdOrOffer?: string | { price: number; xp: number },
+  offerArg?: { price: number; xp: number },
+): Applied<{ xp: number; levelsGained: number; troopId: string }> | Rejection {
+  const { troopId, offer } = resolveTrainArgs(troopIdOrOffer, offerArg);
+  if (!(troopId in CHARACTERS)) return { ok: false, reason: 'unknown-troop' };
+  if (p.marks < offer.price) return { ok: false, reason: 'insufficient-marks' };
+  const { state, levelsGained } = addXp({ ...p, marks: p.marks - offer.price }, offer.xp, troopId);
+  return { ok: true, state, xp: offer.xp, levelsGained, troopId };
+}
+
+/** Spend all full training batches affordable with current Grave Marks on one character. */
+export function trainAll(
+  p: Progression,
+  troopIdOrOffer?: string | { price: number; xp: number },
+  offerArg?: { price: number; xp: number },
+): Applied<{ trainings: number; marksSpent: number; xp: number; levelsGained: number; troopId: string }> | Rejection {
+  const { troopId, offer } = resolveTrainArgs(troopIdOrOffer, offerArg);
+  if (!(troopId in CHARACTERS)) return { ok: false, reason: 'unknown-troop' };
+  if (offer.price <= 0) return { ok: false, reason: 'invalid-offer' };
+  const trainings = Math.floor(p.marks / offer.price);
+  if (trainings < 1) return { ok: false, reason: 'insufficient-marks' };
+  const marksSpent = trainings * offer.price;
+  const xp = trainings * offer.xp;
+  const { state, levelsGained } = addXp({ ...p, marks: p.marks - marksSpent }, xp, troopId);
+  return { ok: true, state, trainings, marksSpent, xp, levelsGained, troopId };
+}
+
+export type AttributeAllocation = Partial<Record<Attribute, number>>;
+
+/** Invest the entire allocation in one progression transaction. */
+export function spendAttributes(
+  p: Progression,
+  allocation: AttributeAllocation,
+  troopId: string = DEFAULT_TROOP_ID,
+): Applied | Rejection {
+  if (!Object.prototype.hasOwnProperty.call(CHARACTERS, troopId)) return { ok: false, reason: 'unknown-troop' };
+  const cur = getTroopProgress(p, troopId);
+  const nextAttrs = { ...cur.attributes };
+  let total = 0;
+  for (const [key, amount] of Object.entries(allocation)) {
+    const attr = key as Attribute;
+    if (!ATTRIBUTES.includes(attr)) return { ok: false, reason: 'unknown-attribute' };
+    if (!Number.isSafeInteger(amount) || amount < 0) return { ok: false, reason: 'invalid-amount' };
+    if (amount > cur.unspentPoints - total) return { ok: false, reason: 'no-points' };
+    total += amount;
+    nextAttrs[attr] += amount;
+  }
+  if (total === 0) return { ok: false, reason: 'no-allocation' };
+  const nextTroop: TroopProgress = { ...cur, unspentPoints: cur.unspentPoints - total, attributes: nextAttrs };
+  const syncLegacy = troopId === DEFAULT_TROOP_ID
+    ? { unspentPoints: nextTroop.unspentPoints, attributes: nextAttrs }
+    : {};
+  return {
+    ok: true,
+    state: {
+      ...p,
+      ...syncLegacy,
+      troopProgress: { ...p.troopProgress, [troopId]: nextTroop },
+    },
+  };
+}
+
+export function spendPoint(p: Progression, attr: Attribute, troopId?: string): Applied | Rejection {
+  return spendAttributes(p, { [attr]: 1 }, troopId);
+}
+
+export const HUD_SCALE_MIN = 0.5;
+export const HUD_SCALE_MAX = 1.4;
+export const HUD_SCALE_DEFAULT = 1;
+
+export function clampHudScale(scale: number): number {
+  if (typeof scale !== 'number' || !Number.isFinite(scale)) return HUD_SCALE_DEFAULT;
+  const clamped = Math.min(HUD_SCALE_MAX, Math.max(HUD_SCALE_MIN, scale));
+  return Math.round(clamped * 100) / 100;
+}
+
+/** Enable or disable automatic Home Raids. */
+export function setRaidsDisabled(p: Progression, disabled: boolean): Applied {
+  return { ok: true, state: { ...p, raidsDisabled: disabled } };
+}
+
+/** Toggle sharp pixels at in-between map zooms (costs frame rate). */
+export function setCrispZoom(p: Progression, crisp: boolean): Applied {
+  return { ok: true, state: { ...p, crispZoom: crisp } };
+}
+
+/** Show or hide the in-game FPS counter. */
+export interface SoundSettings { master: number; effects: number; music: number; ui: number; muted: boolean }
+export const DEFAULT_SOUND: SoundSettings = { master: 80, effects: 100, music: 60, ui: 70, muted: false };
+
+function normalizeSound(raw: unknown): SoundSettings {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof SoundSettings, unknown>>;
+  const vol = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : d);
+  return {
+    master: vol(r.master, DEFAULT_SOUND.master),
+    effects: vol(r.effects, DEFAULT_SOUND.effects),
+    music: vol(r.music, DEFAULT_SOUND.music),
+    ui: vol(r.ui, DEFAULT_SOUND.ui),
+    muted: Boolean(r.muted),
+  };
+}
+
+export function setSound(p: Progression, patch: Partial<SoundSettings>): Applied {
+  return { ok: true, state: { ...p, sound: normalizeSound({ ...p.sound, ...patch }) } };
+}
+
+export function setShowFps(p: Progression, show: boolean): Applied {
+  return { ok: true, state: { ...p, showFps: show } };
+}
+
+/** Set the HUD scale multiplier for party cards and skill bar. */
+export function setHudScale(p: Progression, scale: number): Applied | Rejection {
+  if (typeof scale !== 'number' || !Number.isFinite(scale)) {
+    return { ok: false, reason: 'invalid-hud-scale' };
+  }
+  return { ok: true, state: { ...p, hudScale: clampHudScale(scale) } };
+}
+
+export function setHidePartyCards(p: Progression, hidden: boolean): Applied {
+  return { ok: true, state: { ...p, hidePartyCards: Boolean(hidden) } };
+}
+
+/** Current level of a troop skill (basic and emergency retreat skills are always 1; others start at 0). */
+export function skillLevel(p: Progression, skillId: string): number {
+  const def = SKILL_BY_ID[skillId];
+  if (!def) return 0;
+  if (isInnateSkill(def)) return SKILL_MIN_LEVEL;
+  const raw = p.skillLevels[skillId];
+  if (typeof raw !== 'number' || !Number.isInteger(raw) || raw < 1) return 0;
+  return Math.min(def.maxLevel, raw);
+}
+
+/** Returns true when `skillId`'s prerequisite (if any) is satisfied in `p`. */
+export function skillPrereqMet(p: Progression, skillId: string): boolean {
+  const def = SKILL_BY_ID[skillId];
+  if (!def?.prereq) return true;
+  return skillLevel(p, def.prereq.skillId) >= def.prereq.level;
+}
+
+/** Grant enough ranks to unlock every enabled skill for the owned troop kits. */
+export function unlockAllTroopSkills(p: Progression): Applied | Rejection {
+  const kits = new Set(Object.keys(ownedTroopCounts(p)).map((id) => RECRUIT_KIT[id] ?? id));
+  const skills = SKILLS.filter((def) => def.enabled && !isInnateSkill(def) && kits.has(def.troopId));
+  const minimumRanks = new Map(skills.map((def) => [def.id, SKILL_MIN_LEVEL]));
+  for (const { prereq } of skills) {
+    if (prereq && minimumRanks.has(prereq.skillId)) {
+      minimumRanks.set(prereq.skillId, Math.max(minimumRanks.get(prereq.skillId)!, prereq.level));
+    }
+  }
+
+  const skillLevels = { ...p.skillLevels };
+  const adminSkillRanks = { ...p.adminSkillRanks };
+  let changed = false;
+  for (const [id, minimum] of minimumRanks) {
+    const current = skillLevel(p, id);
+    if (current >= minimum) continue;
+    skillLevels[id] = minimum;
+    adminSkillRanks[id] = (adminSkillRanks[id] ?? 0) + minimum - current;
+    changed = true;
+  }
+  if (!changed) return { ok: false, reason: 'All owned troop skills are already unlocked.' };
+  return { ok: true, state: { ...p, skillLevels, adminSkillRanks } };
+}
+
+/** Spend 1 Skill Point from the skill's character to unlock (0 -> 1) or upgrade (1 -> maxLevel) a skill. */
+export function upgradeSkill(
+  p: Progression,
+  skillId: string,
+  parentSkillId?: string,
+): Applied<{ skillId: string; newLevel: number; troopId: string; remainingSkillPoints: number }> | Rejection {
+  const def = SKILL_BY_ID[skillId];
+  if (!def) return { ok: false, reason: 'unknown-skill' };
+  if (!def.enabled) return { ok: false, reason: 'skill-unavailable' };
+  if (isInnateSkill(def)) return { ok: false, reason: 'max-level' };
+  if (parentSkillId && skillLevel(p, parentSkillId) < 1) {
+    return { ok: false, reason: 'parent-skill-locked' };
+  }
+  if (!skillPrereqMet(p, skillId)) {
+    return { ok: false, reason: 'prerequisite-not-met' };
+  }
+  const current = skillLevel(p, skillId);
+  if (current >= def.maxLevel) return { ok: false, reason: 'max-level' };
+  const cur = getTroopProgress(p, def.troopId);
+  if (cur.unspentSkillPoints < 1) return { ok: false, reason: 'insufficient-skill-points' };
+  const newLevel = current + 1;
+  const remainingSkillPoints = cur.unspentSkillPoints - 1;
+  let nextSlots = cur.activeSkillSlots;
+  if (current === 0 && def.kind === 'active' && !nextSlots.includes(skillId)
+    && (!def.ultimate || !hasEquippedUltimate(nextSlots))) {
+    const emptyIdx = nextSlots.indexOf(null);
+    if (emptyIdx !== -1) {
+      nextSlots = [...nextSlots];
+      nextSlots[emptyIdx] = skillId;
+    }
+  }
+  const nextTroop: TroopProgress = {
+    ...cur,
+    unspentSkillPoints: remainingSkillPoints,
+    activeSkillSlots: nextSlots,
+  };
+  return {
+    ok: true,
+    skillId,
+    newLevel,
+    troopId: def.troopId,
+    remainingSkillPoints,
+    state: {
+      ...p,
+      troopProgress: { ...p.troopProgress, [def.troopId]: nextTroop },
+      skillLevels: { ...p.skillLevels, [skillId]: newLevel },
+    },
+  };
+}
+
+/** Refund 1 Skill Point from a non-basic skill (min Lv 0), unless a child skill requires it at Lv 1+. */
+export function downgradeSkill(
+  p: Progression,
+  skillId: string,
+  childSkillIds: readonly string[] = [],
+): Applied<{ skillId: string; newLevel: number; troopId: string; remainingSkillPoints: number }> | Rejection {
+  const def = SKILL_BY_ID[skillId];
+  if (!def) return { ok: false, reason: 'unknown-skill' };
+  if (isInnateSkill(def)) return { ok: false, reason: 'cannot-downgrade' };
+  const current = skillLevel(p, skillId);
+  if (current <= 0) return { ok: false, reason: 'cannot-downgrade' };
+  const newLevel = current - 1;
+  if (childSkillIds.some((childId) => {
+    if (skillLevel(p, childId) < 1) return false;
+    const reqLv = SKILL_BY_ID[childId]?.prereq?.skillId === skillId ? SKILL_BY_ID[childId]!.prereq!.level : 1;
+    return newLevel < reqLv;
+  })) {
+    return { ok: false, reason: 'child-skill-active' };
+  }
+  const cur = getTroopProgress(p, def.troopId);
+  const adminRanks = p.adminSkillRanks?.[skillId] ?? 0;
+  const refundsPoint = current > adminRanks;
+  const remainingSkillPoints = cur.unspentSkillPoints + Number(refundsPoint);
+  const adminSkillRanks = { ...p.adminSkillRanks };
+  if (!refundsPoint) {
+    if (newLevel === 0) delete adminSkillRanks[skillId];
+    else adminSkillRanks[skillId] = newLevel;
+  }
+  const nextSlots = newLevel === 0
+    ? cur.activeSkillSlots.map((id) => (id === skillId ? null : id))
+    : cur.activeSkillSlots;
+  const nextTroop: TroopProgress = {
+    ...cur,
+    unspentSkillPoints: remainingSkillPoints,
+    activeSkillSlots: nextSlots,
+  };
+  const nextSkills = { ...p.skillLevels };
+  if (newLevel === 0) delete nextSkills[skillId];
+  else nextSkills[skillId] = newLevel;
+  return {
+    ok: true,
+    skillId,
+    newLevel,
+    troopId: def.troopId,
+    remainingSkillPoints,
+    state: {
+      ...p,
+      troopProgress: { ...p.troopProgress, [def.troopId]: nextTroop },
+      skillLevels: nextSkills,
+      adminSkillRanks,
+    },
+  };
+}
+
+/** Reset all non-basic skills for `troopId` to Lv 0 and restore `level` Skill Points for a Grave Marks fee. */
+export function respecSkills(
+  p: Progression,
+  troopId: string = DEFAULT_TROOP_ID,
+  costMarks: number = SKILL_RESPEC_COST,
+): Applied<{ troopId: string; skillPoints: number; costMarks: number }> | Rejection {
+  if (!(troopId in CHARACTERS)) return { ok: false, reason: 'unknown-troop' };
+  const fee = Math.max(0, Math.floor(costMarks));
+  if (p.marks < fee) return { ok: false, reason: 'insufficient-marks' };
+  const cur = getTroopProgress(p, troopId);
+  const nextSkills = { ...p.skillLevels };
+  const adminSkillRanks = { ...p.adminSkillRanks };
+  let hadAllocated = false;
+  for (const [id, def] of Object.entries(SKILL_BY_ID)) {
+    if (def.troopId === troopId && !isInnateSkill(def) && (nextSkills[id] ?? 0) > 0) {
+      delete nextSkills[id];
+      delete adminSkillRanks[id];
+      hadAllocated = true;
+    }
+  }
+  if (!hadAllocated) return { ok: false, reason: 'nothing-to-respec' };
+  const nextTroop: TroopProgress = {
+    ...cur,
+    unspentSkillPoints: cur.level,
+    activeSkillSlots: [null, null, null],
+  };
+  return {
+    ok: true,
+    troopId,
+    skillPoints: cur.level,
+    costMarks: fee,
+    state: {
+      ...p,
+      marks: p.marks - fee,
+      troopProgress: { ...p.troopProgress, [troopId]: nextTroop },
+      skillLevels: nextSkills,
+      adminSkillRanks,
+    },
+  };
+}
+
+/** Return the 3-slot active skill hotkey array for `troopId`. */
+export function getActiveSkillSlots(p: Progression, troopId: string = DEFAULT_TROOP_ID): (string | null)[] {
+  const raw = getTroopProgress(p, troopId).activeSkillSlots ?? [];
+  return Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, (_, i) => raw[i] ?? null);
+}
+
+function hasEquippedUltimate(slots: readonly (string | null)[], excludedIndex = -1): boolean {
+  return slots.some((id, index) => index !== excludedIndex && id !== null && SKILL_BY_ID[id]?.ultimate);
+}
+
+/** Assign or clear a specific active skill hotkey slot (0..2) for `troopId`. */
+export function setActiveSkillSlot(
+  p: Progression,
+  troopId: string,
+  slotIndex: number,
+  skillId: string | null,
+): Applied<{ troopId: string; slots: (string | null)[] }> | Rejection {
+  if (!(troopId in CHARACTERS)) return { ok: false, reason: 'unknown-troop' };
+  if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= MAX_ACTIVE_SKILL_SLOTS) {
+    return { ok: false, reason: 'invalid-slot' };
+  }
+  const cur = getTroopProgress(p, troopId);
+  const nextSlots = Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, (_, i) => cur.activeSkillSlots[i] ?? null);
+
+  if (skillId !== null) {
+    const def = SKILL_BY_ID[skillId];
+    if (!def || def.troopId !== troopId) return { ok: false, reason: 'unknown-skill' };
+    if (!def.enabled) return { ok: false, reason: 'skill-unavailable' };
+    if (isEmergencyRetreatSkill(skillId)) return { ok: false, reason: 'Emergency Retreat is always active and does not need a slot.' };
+    if (def.kind !== 'active') return { ok: false, reason: 'Only active skills can be placed in hotkeys.' };
+    if (skillLevel(p, skillId) < 1) return { ok: false, reason: 'Unlock this skill before equipping it.' };
+    // Clear from any other slot if already equipped so each skill appears once
+    for (let i = 0; i < nextSlots.length; i++) {
+      if (nextSlots[i] === skillId) nextSlots[i] = null;
+    }
+    if (def.ultimate && hasEquippedUltimate(nextSlots, slotIndex)) {
+      return { ok: false, reason: 'Only one Ultimate can be equipped per troop.' };
+    }
+  }
+
+  nextSlots[slotIndex] = skillId;
+  const nextTroop: TroopProgress = { ...cur, activeSkillSlots: nextSlots };
+  return {
+    ok: true,
+    troopId,
+    slots: nextSlots,
+    state: {
+      ...p,
+      troopProgress: { ...p.troopProgress, [troopId]: nextTroop },
+    },
+  };
+}
+
+/** Equip an unlocked active skill into the first open hotkey slot for `troopId`. */
+export function equipActiveSkill(
+  p: Progression,
+  troopId: string,
+  skillId: string,
+): Applied<{ troopId: string; slots: (string | null)[] }> | Rejection {
+  const slots = getActiveSkillSlots(p, troopId);
+  if (slots.includes(skillId)) return { ok: true, troopId, slots, state: p };
+  const emptyIdx = slots.indexOf(null);
+  if (emptyIdx === -1) {
+    return { ok: false, reason: 'All 3 Active Skill Hotkeys are full. Click a slot to replace or clear it.' };
+  }
+  return setActiveSkillSlot(p, troopId, emptyIdx, skillId);
+}
+
+/** Auto-fill empty active skill hotkey slots for `troopId` with unlocked active skills. */
+export function autoEquipActiveSkills(
+  p: Progression,
+  troopId: string,
+): Applied<{ troopId: string; slots: (string | null)[]; added: number }> | Rejection {
+  if (!(troopId in CHARACTERS)) return { ok: false, reason: 'unknown-troop' };
+  const unlocked = Object.values(SKILL_BY_ID)
+    .filter((def) => def.enabled && def.troopId === troopId && def.kind === 'active' && !isInnateSkill(def) && skillLevel(p, def.id) >= 1)
+    .sort((a, b) => skillLevel(p, b.id) - skillLevel(p, a.id));
+  if (unlocked.length === 0) {
+    return { ok: false, reason: 'Unlock at least one active skill first.' };
+  }
+  const cur = getTroopProgress(p, troopId);
+  const nextSlots = Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, (_, i) => cur.activeSkillSlots[i] ?? null);
+  const equipped = new Set(nextSlots.filter((s): s is string => s !== null));
+  let added = 0;
+  for (let i = 0; i < nextSlots.length; i++) {
+    if (nextSlots[i] !== null) continue;
+    const candidate = unlocked.find((def) => !equipped.has(def.id) && (!def.ultimate || !hasEquippedUltimate(nextSlots)));
+    if (!candidate) break;
+    nextSlots[i] = candidate.id;
+    equipped.add(candidate.id);
+    added++;
+  }
+  if (added === 0) {
+    return { ok: false, reason: 'Active Skill Hotkeys are already filled.' };
+  }
+  const nextTroop: TroopProgress = { ...cur, activeSkillSlots: nextSlots };
+  return {
+    ok: true,
+    troopId,
+    slots: nextSlots,
+    added,
+    state: {
+      ...p,
+      troopProgress: { ...p.troopProgress, [troopId]: nextTroop },
+    },
+  };
+}
+
+/** Build a troopId -> activeSkillSlots map for passing into combat encounters. */
+export function equippedActiveSkillsMap(p: Progression): Record<string, (string | null)[]> {
+  const out: Record<string, (string | null)[]> = {};
+  for (const id of Object.keys(CHARACTERS)) {
+    out[id] = getActiveSkillSlots(p, id);
+  }
+  return out;
+}
+
+const nonNegInt = (v: unknown, fallback: number) =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : fallback;
+
+const strings = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+
+function normalizeItems(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, number> = {};
+  for (const [id, qty] of Object.entries(raw as Record<string, unknown>)) {
+    const n = nonNegInt(qty, 0);
+    if (n > 0) out[id] = n;
+  }
+  return out;
+}
+
+/** Accept a saved record, filling anything missing or malformed with defaults. */
+export function setPlayerName(p: Progression, rawName: string): Applied | Rejection {
+  const name = rawName.trim().slice(0, 24);
+  if (!name) return { ok: false, reason: 'empty-name' };
+  return { ok: true, state: { ...p, playerName: name } };
+}
+
+function normalizeTroopProgress(
+  raw: unknown,
+  legacySeed: TroopProgress,
+): Record<string, TroopProgress> {
+  const rec = (raw && typeof raw === 'object' && !Array.isArray(raw))
+    ? (raw as Record<string, unknown>)
+    : null;
+  const out: Record<string, TroopProgress> = {};
+  for (const id of Object.keys(CHARACTERS)) {
+    const entry = rec?.[id];
+    if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+      out[id] = createTroopProgress(entry as Partial<TroopProgress>);
+    } else {
+      out[id] = createTroopProgress(legacySeed);
+    }
+  }
+  return out;
+}
+
+export function normalizeProgression(raw: unknown): Progression {
+  const base = createProgression();
+  if (!raw || typeof raw !== 'object') return base;
+  const r = raw as Partial<Progression>;
+  const ownedItems = normalizeItems(r.items);
+  const attrs = { ...base.attributes };
+  for (const a of ATTRIBUTES) attrs[a] = nonNegInt(r.attributes?.[a], 0);
+  const legacySeed = createTroopProgress({
+    level: Math.max(1, nonNegInt(r.level, 1)),
+    xp: nonNegInt(r.xp, 0),
+    unspentPoints: nonNegInt(r.unspentPoints, 0),
+    attributes: attrs,
+  });
+  const troopProgress = normalizeTroopProgress(r.troopProgress, legacySeed);
+  const wardenProgress = troopProgress[DEFAULT_TROOP_ID] ?? legacySeed;
+  const name = typeof r.playerName === 'string' ? r.playerName.trim().slice(0, 24) : '';
+  const uid = typeof r.playerUid === 'string' && /^\d{6}$/.test(r.playerUid.trim()) ? r.playerUid.trim() : base.playerUid;
+  const hiredTroops = normalizeHiredTroops(r.hiredTroops);
+  const activeParty = normalizeActiveParty(r.activeParty, hiredTroops);
+  let materials = {
+    cyanCrystal: nonNegInt(r.materials?.cyanCrystal, 0),
+    purpleCrystal: nonNegInt(r.materials?.purpleCrystal, 0),
+  };
+  let skillLevels = normalizeSkillLevels(r.skillLevels);
+  if (r.skillSystemMigrated !== true) {
+    const refund = computeSkillCrystalRefund(r.skillLevels);
+    materials = {
+      cyanCrystal: materials.cyanCrystal + refund.cyan,
+      purpleCrystal: materials.purpleCrystal + refund.purple,
+    };
+    skillLevels = {};
+    for (const id of Object.keys(troopProgress)) {
+      troopProgress[id] = {
+        ...troopProgress[id],
+        unspentSkillPoints: troopProgress[id].level,
+        activeSkillSlots: [null, null, null],
+      };
+    }
+  } else {
+    const rawRec = (r.troopProgress && typeof r.troopProgress === 'object' && !Array.isArray(r.troopProgress))
+      ? (r.troopProgress as unknown as Record<string, Record<string, unknown>>)
+      : null;
+    if (r.skillLevels && typeof r.skillLevels === 'object') {
+      const rawAdmin = (r.adminSkillRanks && typeof r.adminSkillRanks === 'object')
+        ? (r.adminSkillRanks as Record<string, unknown>)
+        : {};
+      for (const [sid, val] of Object.entries(r.skillLevels as Record<string, unknown>)) {
+        if (!isEmergencyRetreatSkill(sid)) continue;
+        const def = SKILL_BY_ID[sid];
+        if (!def || typeof val !== 'number' || !Number.isInteger(val) || val < 1) continue;
+        const adminRanks = typeof rawAdmin[sid] === 'number' && Number.isInteger(rawAdmin[sid]) ? Math.max(0, rawAdmin[sid] as number) : 0;
+        const refundPoints = Math.max(0, Math.min(def.maxLevel, val) - adminRanks);
+        if (refundPoints > 0 && troopProgress[def.troopId]) {
+          troopProgress[def.troopId] = {
+            ...troopProgress[def.troopId],
+            unspentSkillPoints: troopProgress[def.troopId].unspentSkillPoints + refundPoints,
+          };
+        }
+      }
+    }
+    for (const id of Object.keys(troopProgress)) {
+      const hasRawSlots = Array.isArray(rawRec?.[id]?.activeSkillSlots);
+      const seen = new Set<string>();
+      const cleaned: (string | null)[] = troopProgress[id].activeSkillSlots.map((sid) => {
+        if (!sid || seen.has(sid)) return null;
+        const def = SKILL_BY_ID[sid];
+        if (!def || def.troopId !== id || def.kind !== 'active' || isInnateSkill(def) || (skillLevels[sid] ?? 0) < 1) return null;
+        seen.add(sid);
+        return sid;
+      });
+      if (!hasRawSlots) {
+        const unlockedActives = Object.values(SKILL_BY_ID)
+          .filter((def) => def.troopId === id && def.kind === 'active' && !isInnateSkill(def) && (skillLevels[def.id] ?? 0) >= 1)
+          .map((def) => def.id);
+        for (let i = 0; i < MAX_ACTIVE_SKILL_SLOTS && unlockedActives.length > 0; i++) {
+          if (cleaned[i] === null) {
+            const next = unlockedActives.shift()!;
+            if (!seen.has(next)) {
+              cleaned[i] = next;
+              seen.add(next);
+            }
+          }
+        }
+      }
+      troopProgress[id] = { ...troopProgress[id], activeSkillSlots: cleaned };
+    }
+  }
+  return {
+    version: 1,
+    playerName: name || DEFAULT_PLAYER_NAME,
+    playerUid: uid,
+    marks: nonNegInt(r.marks, 0),
+    level: wardenProgress.level,
+    xp: wardenProgress.xp,
+    unspentPoints: wardenProgress.unspentPoints,
+    attributes: { ...wardenProgress.attributes },
+    troopProgress,
+    claimedRuns: strings(r.claimedRuns),
+    // Older saves have no materials or mining claims yet.
+    materials,
+    claimedMiningRuns: strings(r.claimedMiningRuns),
+    worldSeed: typeof r.worldSeed === 'number' && Number.isInteger(r.worldSeed) &&
+      r.worldSeed >= 0 && r.worldSeed <= 0xffffffff ? r.worldSeed : null,
+    townDistricts: [...new Set(strings(r.townDistricts))]
+      .filter((id) => DISTRICTS.some((d) => d.id === id && d.price > 0)),
+    home: normalizeHome(r.home),
+    // Older saves start with no Crypt clears; everything else above is preserved.
+    cryptHighestCleared: Math.min(CRYPT_LEVELS, nonNegInt(r.cryptHighestCleared, 0)),
+    skillLevels,
+    adminSkillRanks: Object.fromEntries(Object.entries(normalizeSkillLevels(r.adminSkillRanks))
+      .filter(([id]) => skillLevels[id] > 0)
+      .map(([id, ranks]) => [id, Math.min(ranks, skillLevels[id])])),
+    skillSystemMigrated: true,
+    claimedRaids: strings(r.claimedRaids),
+    guildWarRank: Math.max(1, nonNegInt(r.guildWarRank, 1)),
+    guildWarTrophies: nonNegInt(r.guildWarTrophies, 0),
+    claimedGuildWars: strings(r.claimedGuildWars),
+    raidSafeUntil: nonNegInt(r.raidSafeUntil, 0),
+    raidsDisabled: Boolean(r.raidsDisabled),
+    showFps: r.showFps === undefined ? true : Boolean(r.showFps),
+    crispZoom: Boolean(r.crispZoom),
+    sound: normalizeSound(r.sound),
+    hudScale: clampHudScale(typeof r.hudScale === 'number' ? r.hudScale : HUD_SCALE_DEFAULT),
+    hidePartyCards: Boolean(r.hidePartyCards),
+    shopStock: normalizeShopStock(r.shopStock),
+    manuals: normalizeManuals(r.manuals),
+    hiredTroops,
+    gacha: normalizeGacha(r.gacha),
+    skins: normalizeSkins(r.skins),
+    activeParty,
+    formationPattern: fitFormationPattern(r.formationPattern, activeParty.length - 1),
+    formationPresets: normalizeFormationPresets(r.formationPresets),
+    raidLogs: normalizeRaidLogs(r.raidLogs),
+    // Older saves start with resting farmers and no goods.
+    town: normalizeTownSave(r.town),
+    items: seedStarterEquipmentIfEmpty(ownedItems, normalizeEquipped(r.equipped)),
+    equipped: normalizeEquipped(r.equipped),
+    customEquipStats: normalizeCustomEquipStats(r.customEquipStats),
+    favoriteItems: normalizeFavoriteItems(r.favoriteItems),
+    itemTemper: normalizeIntRecord(r.itemTemper, 0, 5),
+    weaponEnchants: normalizeWeaponEnchants(r.weaponEnchants, ownedItems),
+    enchantDraft: normalizeEnchantDraft(r.enchantDraft, ownedItems),
+    monsterAlbum: normalizeMonsterAlbum(r.monsterAlbum),
+    forgePity: normalizeIntRecord(r.forgePity, 0, 100),
+    activeElixir: typeof r.activeElixir === 'string' && r.activeElixir ? r.activeElixir : null,
+    activeTonic: typeof r.activeTonic === 'string' && r.activeTonic ? r.activeTonic : null,
+  };
+}
+
+function normalizeRaidLogs(raw: unknown): RaidLogEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: RaidLogEntry[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const e = item as Partial<RaidLogEntry>;
+    if (typeof e.id !== 'string' || (e.outcome !== 'victory' && e.outcome !== 'defeat')) continue;
+    if (e.kind !== 'monster' && e.kind !== 'rival') continue;
+    out.push({
+      id: e.id,
+      timestamp: nonNegInt(e.timestamp, 0),
+      kind: e.kind,
+      title: typeof e.title === 'string' ? e.title.slice(0, 60) : 'Raid',
+      outcome: e.outcome,
+      marksDelta: typeof e.marksDelta === 'number' && Number.isInteger(e.marksDelta) ? e.marksDelta : 0,
+      cyanDelta: typeof e.cyanDelta === 'number' && Number.isInteger(e.cyanDelta) ? e.cyanDelta : 0,
+      purpleDelta: typeof e.purpleDelta === 'number' && Number.isInteger(e.purpleDelta) ? e.purpleDelta : 0,
+      defendersStanding: nonNegInt(e.defendersStanding, 0),
+      defendersTotal: nonNegInt(e.defendersTotal, 0),
+      raidersDefeated: nonNegInt(e.raidersDefeated, 0),
+      raidersTotal: nonNegInt(e.raidersTotal, 0),
+    });
+    if (out.length >= 30) break;
+  }
+  return out;
+}
+
+function normalizeShopStock(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, number> = {};
+  for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
+    const offerId = id === 'ranger' ? 'archer' : id;
+    const offer = SHOP_OFFER_BY_ID[offerId];
+    if (!offer) continue;
+    if (typeof val === 'number' && Number.isInteger(val) && val >= 0) {
+      out[offerId] = Math.min(offer.initialStock, val);
+    }
+  }
+  return out;
+}
+
+function normalizeHiredTroops(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, number> = {};
+  for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
+    const offerId = id === 'ranger' ? 'archer' : id;
+    if (!SHOP_OFFER_BY_ID[offerId]) continue;
+    if (typeof val === 'number' && Number.isInteger(val) && val > 0) {
+      out[offerId] = (out[offerId] ?? 0) + val;
+    }
+  }
+  return out;
+}
+
+const BASE_PARTY_IDS = ['warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue', 'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist'] as const;
+
+function normalizeFormationPresets(raw: unknown): Progression['formationPresets'] {
+  if (!Array.isArray(raw)) return [];
+  const presets: Progression['formationPresets'] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry.name !== 'string' || !Array.isArray(entry.party)) continue;
+    const name = entry.name.trim().slice(0, 32);
+    if (!name || presets.some((preset) => preset.name === name)) continue;
+    if (entry.party.length < 1 || entry.party.length > 15 ||
+        !entry.party.every((id: unknown) => typeof id === 'string')) continue;
+    presets.push({
+      name,
+      party: entry.party.map((id: string) => (id === 'ranger' ? 'archer' : id)),
+      pattern: fitFormationPattern(entry.pattern, entry.party.length - 1),
+    });
+  }
+  return presets;
+}
+
+function normalizeActiveParty(raw: unknown, hired: Record<string, number>): string[] {
+  if (!Array.isArray(raw)) return [...BASE_PARTY_IDS];
+  const available: Record<string, number> = {
+    warden: 1, wizard: 1, priest: 1, bard: 1, merchant: 1, rogue: 1,
+    ninja: 1, brawler: 1, crusader: 1, gunner: 1, reaper: 1, dragoon: 1, samurai: 1, alchemist: 1,
+  };
+  for (const [id, count] of Object.entries(hired)) available[id] = (available[id] ?? 0) + count;
+  const out: string[] = [];
+  for (const rawId of raw) {
+    if (typeof rawId !== 'string') continue;
+    const id = rawId === 'ranger' ? 'archer' : rawId;
+    const rem = available[id] ?? 0;
+    // Keep the same cap the party UI enforces (troopLimit), so a full party survives a reload.
+    if (rem > 0 && out.length < BASE_TROOP_LIMIT) {
+      out.push(id);
+      available[id] = rem - 1;
+    }
+  }
+  return out.length > 0 ? out : [...BASE_PARTY_IDS];
+}
+
+function computeSkillCrystalRefund(raw: unknown): { cyan: number; purple: number } {
+  const refund = { cyan: 0, purple: 0 };
+  if (!raw || typeof raw !== 'object') return refund;
+  for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
+    const def = SKILL_BY_ID[id];
+    if (!def || def.kind === 'basic') continue;
+    if (typeof val !== 'number' || !Number.isInteger(val) || val <= SKILL_MIN_LEVEL) continue;
+    const capped = Math.min(def.maxLevel, val);
+    for (let lvl = SKILL_MIN_LEVEL; lvl < capped; lvl++) {
+      const cost = skillUpgradeCost(def, lvl);
+      if (cost) {
+        refund.cyan += cost.cyan;
+        refund.purple += cost.purple;
+      }
+    }
+  }
+  return refund;
+}
+
+function normalizeSkillLevels(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, number> = {};
+  for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
+    const def = SKILL_BY_ID[id];
+    if (!def || isInnateSkill(def)) continue;
+    if (typeof val === 'number' && Number.isInteger(val) && val >= 1) {
+      out[id] = Math.min(def.maxLevel, val);
+    }
+  }
+  return out;
+}
+
+function seedStarterEquipmentIfEmpty(
+  items: Record<string, number>,
+  equipped: Record<string, Partial<Record<EquipSlot, string>>>,
+): Record<string, number> {
+  const hasAnyGear = Object.keys(items).some((id) => id in EQUIPMENT_BY_ID)
+    || Object.keys(equipped).length > 0;
+  if (hasAnyGear) return items;
+  return { ...STARTER_EQUIPMENT_BAG, ...items };
+}
+
+function normalizeEquipped(raw: unknown): Record<string, Partial<Record<EquipSlot, string>>> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, Partial<Record<EquipSlot, string>>> = {};
+  for (const [troopId, slots] of Object.entries(raw as Record<string, unknown>)) {
+    const troop = CHARACTERS[troopId as CharacterId];
+    if (!troop || !slots || typeof slots !== 'object') continue;
+    const cleanSlots: Partial<Record<EquipSlot, string>> = {};
+    for (const slot of EQUIP_SLOTS) {
+      const itemId = (slots as Record<string, unknown>)[slot];
+      if (typeof itemId !== 'string') continue;
+      const item = EQUIPMENT_BY_ID[itemId];
+      if (!item || !canTroopEquip(troopId, troop.role, slot, item)) continue;
+      cleanSlots[slot] = itemId;
+    }
+    if (Object.keys(cleanSlots).length > 0) out[troopId] = cleanSlots;
+  }
+  return out;
+}
+
+function normalizeCustomEquipStats(raw: unknown): Record<string, EquipStats> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, EquipStats> = {};
+  for (const [itemId, stats] of Object.entries(raw as Record<string, unknown>)) {
+    if (!EQUIPMENT_BY_ID[itemId] || !stats || typeof stats !== 'object') continue;
+    const clean: EquipStats = {};
+    for (const key of EQUIP_STAT_KEYS) {
+      const v = (stats as Record<string, unknown>)[key];
+      if (typeof v === 'number' && Number.isFinite(v)) clean[key] = v;
+    }
+    if (Object.keys(clean).length > 0) out[itemId] = clean;
+  }
+  return out;
+}
+
+/** Count how many copies of `itemId` are currently equipped across all troops. */
+export function equippedCountOf(p: Progression, itemId: string): number {
+  let count = 0;
+  for (const slots of Object.values(p.equipped)) {
+    if (!slots) continue;
+    for (const slot of EQUIP_SLOTS) {
+      if (slots[slot] === itemId) count++;
+    }
+  }
+  return count;
+}
+
+/** Spare unequipped copies of `itemId` available to equip. */
+export function availableEquipCount(p: Progression, itemId: string): number {
+  const owned = Math.max(0, Math.floor(p.items[itemId] ?? 0));
+  return Math.max(0, owned - equippedCountOf(p, itemId));
+}
+
+/** Equip `itemId` into `slot` for `troopId`, validating compatibility and available inventory. */
+export function equipItem(
+  p: Progression,
+  troopId: string,
+  slot: EquipSlot,
+  itemId: string,
+  opts?: { admin?: boolean },
+): Applied | Rejection {
+  const troop = CHARACTERS[troopId as CharacterId];
+  if (!troop) return { ok: false, reason: 'unknown-troop' };
+  const item = EQUIPMENT_BY_ID[itemId];
+  if (!item) return { ok: false, reason: 'unknown-item' };
+  const adminWeapon = Boolean(opts?.admin && slot === 'weapon' && item.kind === 'weapon');
+  if (!adminWeapon && !canTroopEquip(troopId, troop.role, slot, item)) {
+    return { ok: false, reason: 'incompatible-slot-or-troop' };
+  }
+
+  const currentInSlot = p.equipped[troopId]?.[slot];
+  if (currentInSlot === itemId) return { ok: true, state: p };
+  if (!adminWeapon && availableEquipCount(p, itemId) <= 0) return { ok: false, reason: 'none-available' };
+
+  return {
+    ok: true,
+    state: {
+      ...p,
+      equipped: {
+        ...p.equipped,
+        [troopId]: {
+          ...p.equipped[troopId],
+          [slot]: itemId,
+        },
+      },
+    },
+  };
+}
+
+/** Clear `slot` on `troopId`. */
+export function unequipItem(p: Progression, troopId: string, slot: EquipSlot): Applied | Rejection {
+  const troop = CHARACTERS[troopId as CharacterId];
+  if (!troop) return { ok: false, reason: 'unknown-troop' };
+  const current = p.equipped[troopId];
+  if (!current?.[slot]) return { ok: true, state: p };
+  const nextTroopSlots = { ...current };
+  delete nextTroopSlots[slot];
+  const nextEquipped = { ...p.equipped };
+  if (Object.keys(nextTroopSlots).length === 0) delete nextEquipped[troopId];
+  else nextEquipped[troopId] = nextTroopSlots;
+  return { ok: true, state: { ...p, equipped: nextEquipped } };
+}
+
+/** Save custom stat overrides for an equipment item. */
+export function setCustomEquipStats(
+  p: Progression,
+  itemId: string,
+  stats: EquipStats,
+): Applied | Rejection {
+  if (!EQUIPMENT_BY_ID[itemId]) return { ok: false, reason: 'unknown-item' };
+  const clean: EquipStats = {};
+  for (const key of EQUIP_STAT_KEYS) {
+    const v = stats[key];
+    if (typeof v === 'number' && Number.isFinite(v)) clean[key] = v;
+  }
+  const nextCustom = { ...p.customEquipStats };
+  if (Object.keys(clean).length === 0) delete nextCustom[itemId];
+  else nextCustom[itemId] = clean;
+  return { ok: true, state: { ...p, customEquipStats: nextCustom } };
+}
+
+/** Reset an equipment item's stats back to its default JSON config values. */
+export function resetCustomEquipStats(p: Progression, itemId: string): Applied | Rejection {
+  if (!EQUIPMENT_BY_ID[itemId]) return { ok: false, reason: 'unknown-item' };
+  if (!(itemId in p.customEquipStats)) return { ok: true, state: p };
+  const nextCustom = { ...p.customEquipStats };
+  delete nextCustom[itemId];
+  return { ok: true, state: { ...p, customEquipStats: nextCustom } };
+}
+
+function normalizeGacha(raw: unknown): GachaSave {
+  const r = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+  return {
+    pity: nonNegInt(r.pity, 0), skinPity: nonNegInt(r.skinPity, 0),
+    shards: nonNegInt(r.shards, 0), summons: nonNegInt(r.summons, 0),
+  };
+}
+
+function normalizeSkins(raw: unknown): SkinSave {
+  const r = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+  const owned = [...new Set(strings(r.owned))];
+  const equipped: Record<string, string> = {};
+  if (r.equipped && typeof r.equipped === 'object') {
+    for (const [cls, skin] of Object.entries(r.equipped)) if (typeof skin === 'string' && owned.includes(skin)) equipped[cls] = skin;
+  }
+  return { owned, equipped };
+}
+
+function normalizeIntRecord(raw: unknown, min: number, max: number): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    const clamped = Math.min(max, Math.max(min, Math.floor(v)));
+    if (clamped > 0 && k.trim()) out[k] = clamped;
+  }
+  return out;
+}
+
+function normalizeFavoriteItems(raw: unknown): Record<string, boolean> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, boolean> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (v === true && k.trim()) out[k] = true;
+  }
+  return out;
+}
+
+/** Toggle whether `itemId` is marked as a favorite (protected from selling). */
+export function toggleFavoriteItem(p: Progression, itemId: string): Applied | Rejection {
+  if (!itemId) return { ok: false, reason: 'unknown-item' };
+  const next = { ...p.favoriteItems };
+  if (next[itemId]) delete next[itemId];
+  else next[itemId] = true;
+  return { ok: true, state: { ...p, favoriteItems: next } };
+}
+
+export interface GuildWarClaim {
+  warId: string;
+  tier: number;
+  marks: number;
+  cyanCrystals: number;
+  purpleCrystals: number;
+  items: readonly string[];
+  trophies: number;
+}
+
+/** Credit Guild War victory rewards once per warId and advance guildWarRank when clearing the highest unlocked tier. */
+export function claimGuildWarReward(p: Progression, claim: GuildWarClaim): Applied | Rejection {
+  if (!claim.warId || p.claimedGuildWars.includes(claim.warId)) {
+    return { ok: false, reason: 'already-claimed' };
+  }
+  const nextItems = { ...p.items };
+  for (const itemId of claim.items) {
+    if (!itemId) continue;
+    nextItems[itemId] = (nextItems[itemId] ?? 0) + 1;
+  }
+  const nextRank = claim.tier >= p.guildWarRank ? Math.min(5, p.guildWarRank + 1) : p.guildWarRank;
+  return {
+    ok: true,
+    state: {
+      ...p,
+      marks: p.marks + Math.max(0, Math.floor(claim.marks)),
+      materials: {
+        cyanCrystal: p.materials.cyanCrystal + Math.max(0, Math.floor(claim.cyanCrystals)),
+        purpleCrystal: p.materials.purpleCrystal + Math.max(0, Math.floor(claim.purpleCrystals)),
+      },
+      items: nextItems,
+      guildWarTrophies: p.guildWarTrophies + Math.max(0, Math.floor(claim.trophies)),
+      guildWarRank: nextRank,
+      claimedGuildWars: [...p.claimedGuildWars, claim.warId],
+    },
+  };
+}

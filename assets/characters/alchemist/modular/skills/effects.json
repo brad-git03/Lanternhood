@@ -1,0 +1,394 @@
+{
+  "character": "alchemist",
+  "source": "PIXELFX",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "effects": {
+    "basic-flask": {
+      "file": "basic-flask.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 56,
+        "height": 42
+      },
+      "frames": 8,
+      "columns": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "loop",
+      "attachTo": "projectile",
+      "origin": {
+        "x": 30,
+        "y": 23
+      }
+    },
+    "miasma-flask": {
+      "file": "miasma-flask.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 56,
+        "height": 42
+      },
+      "frames": 8,
+      "columns": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "loop",
+      "attachTo": "projectile",
+      "origin": {
+        "x": 30,
+        "y": 23
+      }
+    },
+    "tonic-flask": {
+      "file": "tonic-flask.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 56,
+        "height": 42
+      },
+      "frames": 8,
+      "columns": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "loop",
+      "attachTo": "projectile",
+      "origin": {
+        "x": 30,
+        "y": 23
+      }
+    },
+    "volatile-flask": {
+      "file": "volatile-flask.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 56,
+        "height": 42
+      },
+      "frames": 8,
+      "columns": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "loop",
+      "attachTo": "projectile",
+      "origin": {
+        "x": 30,
+        "y": 23
+      }
+    },
+    "basic-splash": {
+      "file": "basic-splash.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 126,
+        "height": 86
+      },
+      "frames": 13,
+      "columns": 8,
+      "durationMs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "playback": "once",
+      "attachTo": "target-impact",
+      "origin": {
+        "x": 63,
+        "y": 50
+      }
+    },
+    "miasma-shatter": {
+      "file": "miasma-shatter.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 126,
+        "height": 96
+      },
+      "frames": 16,
+      "columns": 8,
+      "durationMs": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      "playback": "once",
+      "attachTo": "target-ground",
+      "origin": {
+        "x": 63,
+        "y": 55
+      }
+    },
+    "miasma-pool": {
+      "file": "miasma-pool.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 208,
+        "height": 128
+      },
+      "frames": 25,
+      "columns": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "loop",
+      "attachTo": "target-ground",
+      "origin": {
+        "x": 104,
+        "y": 68
+      },
+      "footprintTiles": {
+        "width": 3,
+        "height": 3
+      },
+      "groundFootprintPx": {
+        "width": 192,
+        "height": 96
+      }
+    },
+    "tonic-burst": {
+      "file": "tonic-burst.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 104,
+        "height": 112
+      },
+      "frames": 18,
+      "columns": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "once",
+      "attachTo": "ally-ground",
+      "origin": {
+        "x": 52,
+        "y": 72
+      }
+    },
+    "volatile-impact": {
+      "file": "volatile-impact.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 108,
+        "height": 80
+      },
+      "frames": 25,
+      "columns": 8,
+      "durationMs": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "playback": "once",
+      "attachTo": "target-impact",
+      "origin": {
+        "x": 54,
+        "y": 47
+      },
+      "hitFrames": [
+        1,
+        5,
+        9,
+        13,
+        17
+      ],
+      "hitOffsetsMs": [
+        25,
+        125,
+        225,
+        325,
+        425
+      ]
+    },
+    "volatile-brew": {
+      "file": "volatile-brew.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 126,
+        "height": 96
+      },
+      "frames": 13,
+      "columns": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "once",
+      "attachTo": "enemy-death-ground",
+      "origin": {
+        "x": 63,
+        "y": 55
+      },
+      "sparkCount": 6
+    },
+    "alchemical-haste": {
+      "file": "alchemical-haste.png",
+      "source": "PIXELFX painter",
+      "frameSize": {
+        "width": 70,
+        "height": 74
+      },
+      "frames": 19,
+      "columns": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "playback": "once",
+      "attachTo": "actor-ground",
+      "origin": {
+        "x": 35,
+        "y": 52
+      },
+      "everySkillCasts": 3
+    }
+  },
+  "frameIndex": "localFrame (the sheets use one view and are anchored or rotated by the combat view)"
+}

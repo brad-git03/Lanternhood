@@ -1,0 +1,105 @@
+import pkg from './package.json';
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+// Dev-only endpoints for previews/weapon-generator.html and previews/monster-editor.html.
+import { monsterEditor } from './tools/vite-monster-editor.mjs';
+import { weaponSheetGenerator } from './tools/vite-weapon-generator.mjs';
+import { characterAlignmentLibrary } from './tools/vite-character-alignment.mjs';
+
+const appVersion = pkg.version ?? '0.1.0';
+const buildDate = new Date().toISOString().slice(0, 10);
+
+export default defineConfig({
+  base: '/',
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+    __BUILD_DATE__: JSON.stringify(buildDate),
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/phaser')) return 'phaser';
+        },
+      },
+    },
+  },
+  plugins: [
+    weaponSheetGenerator(),
+    characterAlignmentLibrary(),
+    monsterEditor(),
+    VitePWA({
+      registerType: 'prompt',
+      includeAssets: [
+        'icons/favicon-32.png',
+        'icons/apple-touch-icon.png',
+      ],
+      manifest: {
+        name: 'The Last Lantern',
+        short_name: 'Last Lantern',
+        description: 'Crypt combat, town building, and dungeon expedition RPG.',
+        theme_color: '#090b12',
+        background_color: '#090b12',
+        display: 'standalone',
+        orientation: 'any',
+        scope: '/',
+        start_url: '/',
+        icons: [
+          {
+            src: '/icons/icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-512-maskable.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        // Precache app shell only; keep ~90 MB of hashed game assets out of install precache.
+        globPatterns: ['**/*.{js,css,html,webmanifest}'],
+        maximumFileSizeToCacheInBytes: 7 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/.*\.(?:png|jpg|jpeg|webp|svg|mp3|ogg|wav|json)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'game-assets-cache',
+              expiration: {
+                maxEntries: 2000,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-fonts-cache',
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 365 * 24 * 60 * 60,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+        ],
+      },
+    }),
+  ],
+});

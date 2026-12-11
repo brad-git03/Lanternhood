@@ -1,0 +1,90 @@
+{
+  "id": "storage-house",
+  "name": "Storage House",
+  "facing": "se",
+  "frameSize": {
+    "width": 224,
+    "height": 232
+  },
+  "groundAnchor": {
+    "x": 112,
+    "y": 160
+  },
+  "footprint": {
+    "widthTiles": 3,
+    "heightTiles": 3,
+    "origin": "minimum-grid-corner",
+    "centerOffset": {
+      "gx": 1.5,
+      "gy": 1.5
+    },
+    "cells": [
+      {
+        "gx": 0,
+        "gy": 0
+      },
+      {
+        "gx": 0,
+        "gy": 1
+      },
+      {
+        "gx": 0,
+        "gy": 2
+      },
+      {
+        "gx": 1,
+        "gy": 0
+      },
+      {
+        "gx": 1,
+        "gy": 1
+      },
+      {
+        "gx": 1,
+        "gy": 2
+      },
+      {
+        "gx": 2,
+        "gy": 0
+      },
+      {
+        "gx": 2,
+        "gy": 1
+      },
+      {
+        "gx": 2,
+        "gy": 2
+      }
+    ],
+    "referenceTilePixels": {
+      "width": 64,
+      "height": 32
+    }
+  },
+  "entrance": {
+    "spriteSocket": {
+      "x": 153,
+      "y": 181
+    },
+    "approachCell": {
+      "gx": 3,
+      "gy": 1
+    },
+    "facing": "se"
+  },
+  "idle": {
+    "file": "storage-house-idle.png",
+    "framesPerRow": 5,
+    "durationMs": [
+      260,
+      110,
+      160,
+      100,
+      190
+    ],
+    "playback": "loop",
+    "animatedElements": [
+      "lantern-light"
+    ]
+  }
+}

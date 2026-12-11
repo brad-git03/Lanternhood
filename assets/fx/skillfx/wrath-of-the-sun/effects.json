@@ -1,0 +1,40 @@
+{
+  "id": "wrath-of-the-sun",
+  "name": "Wrath of the Sun",
+  "windupMs": 2000,
+  "waveIntervalMs": 1000,
+  "cooldownMs": 22000,
+  "damageMultiplier": 1.4,
+  "radiusMetric": "euclidean-grid",
+  "lockedCenter": true,
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "waves": [
+    {
+      "innerRadius": 0,
+      "outerRadius": 2,
+      "warningStartMs": 0,
+      "impactMs": 2000,
+      "telegraph": "wave-1-telegraph.json",
+      "shockwave": "wave-1-shockwave.json"
+    },
+    {
+      "innerRadius": 3,
+      "outerRadius": 4,
+      "warningStartMs": 2000,
+      "impactMs": 3000,
+      "telegraph": "wave-2-telegraph.json",
+      "shockwave": "wave-2-shockwave.json"
+    },
+    {
+      "innerRadius": 6,
+      "outerRadius": 7,
+      "warningStartMs": 3000,
+      "impactMs": 4000,
+      "telegraph": "wave-3-telegraph.json",
+      "shockwave": "wave-3-shockwave.json"
+    }
+  ]
+}

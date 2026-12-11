@@ -1,0 +1,2542 @@
+{
+  "id": "aegis-sage",
+  "name": "Aegis Sage",
+  "role": "mage",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 51
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "bodySheetPattern": "aegis-sage-body-{action}-4dir.png",
+  "grimoireSheetPattern": "aegis-sage-grimoire-{action}-4dir.png",
+  "effectsManifest": "effects/effects.json",
+  "effectVariants": {
+    "basic": {
+      "clip": "attack",
+      "projectile": "gold-dart",
+      "impact": "gold-dart-impact"
+    },
+    "ward": {
+      "clip": "cast-release",
+      "projectile": "ward-ring",
+      "impact": "ward-shield"
+    },
+    "burst": {
+      "clip": "cast-release",
+      "projectile": "burst-bolt",
+      "impact": "burst-fracture"
+    }
+  },
+  "castFlow": {
+    "windup": "cast-windup",
+    "optionalHold": "cast-hold",
+    "release": "cast-release",
+    "channelEffect": "cast-channel-seal",
+    "releaseEffect": "cast-release-flash"
+  },
+  "coordinates": "Frame-local pixels from top left. Body and grimoire cells share the same ground anchor.",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        235,
+        205,
+        210,
+        230
+      ],
+      "playback": "loop",
+      "sockets": {
+        "se": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 23
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          }
+        ],
+        "sw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 27
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "nw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 27
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "ne": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 23
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          }
+        ]
+      }
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        82,
+        75,
+        72,
+        82,
+        75,
+        72
+      ],
+      "playback": "loop",
+      "sockets": {
+        "se": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 26
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 23
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          }
+        ],
+        "sw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 30
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 27
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "nw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 30
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 27
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "ne": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 26
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 23
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          }
+        ]
+      }
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        90,
+        105,
+        55,
+        70,
+        92,
+        95
+      ],
+      "playback": "once",
+      "sockets": {
+        "se": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 49,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 43,
+              "y": 33
+            },
+            "spellOrigin": {
+              "x": 43,
+              "y": 33
+            },
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 47,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 44,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 48,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          }
+        ],
+        "sw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 49,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 18,
+              "y": 33
+            },
+            "spellOrigin": {
+              "x": 18,
+              "y": 33
+            },
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 47,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 17,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 48,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "nw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 15,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 19,
+              "y": 32
+            },
+            "spellOrigin": {
+              "x": 19,
+              "y": 32
+            },
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 17,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 18,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 16,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "ne": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 15,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 45,
+              "y": 33
+            },
+            "spellOrigin": {
+              "x": 45,
+              "y": 33
+            },
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 17,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 46,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 16,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          }
+        ]
+      },
+      "releaseIndex": 2
+    },
+    "cast-windup": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        95,
+        90,
+        100,
+        110
+      ],
+      "playback": "once",
+      "sockets": {
+        "se": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 47,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 20,
+              "y": 34
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 28
+            },
+            "grimoire": {
+              "center": {
+                "x": 45,
+                "y": 21
+              },
+              "state": "ajar",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 21,
+              "y": 34
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 43,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 21,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          }
+        ],
+        "sw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 47,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 43,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 44,
+              "y": 28
+            },
+            "grimoire": {
+              "center": {
+                "x": 45,
+                "y": 23
+              },
+              "state": "ajar",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 42,
+              "y": 28
+            },
+            "grimoire": {
+              "center": {
+                "x": 43,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 42,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          }
+        ],
+        "nw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 17,
+                "y": 28
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 30,
+              "y": 28
+            },
+            "grimoire": {
+              "center": {
+                "x": 19,
+                "y": 23
+              },
+              "state": "ajar",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 31,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 21,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          }
+        ],
+        "ne": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 17,
+                "y": 24
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 40,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 30,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 19,
+                "y": 21
+              },
+              "state": "ajar",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 31,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 21,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          }
+        ]
+      }
+    },
+    "cast-hold": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        110,
+        110,
+        110,
+        110
+      ],
+      "playback": "loop",
+      "sockets": {
+        "se": [
+          {
+            "rightPalm": {
+              "x": 21,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 21,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 19
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 21,
+              "y": 34
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 21,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          }
+        ],
+        "sw": [
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 42,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 42,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 21
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 42,
+              "y": 28
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 42,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          }
+        ],
+        "nw": [
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 21
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          }
+        ],
+        "ne": [
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 19
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          }
+        ]
+      }
+    },
+    "cast-release": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        110,
+        78,
+        60,
+        85,
+        90,
+        88,
+        130
+      ],
+      "playback": "once",
+      "sockets": {
+        "se": [
+          {
+            "rightPalm": {
+              "x": 21,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 22,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 19
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 47,
+              "y": 33
+            },
+            "spellOrigin": {
+              "x": 47,
+              "y": 33
+            },
+            "channelSeal": {
+              "x": 45,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 43,
+                "y": 19
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 46,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 46,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 45,
+                "y": 21
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 48,
+                "y": 22
+              },
+              "state": "ajar",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 49,
+                "y": 26
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          }
+        ],
+        "sw": [
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 42,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 42,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 42,
+                "y": 21
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 16,
+              "y": 33
+            },
+            "spellOrigin": {
+              "x": 16,
+              "y": 33
+            },
+            "channelSeal": {
+              "x": 30,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 43,
+                "y": 21
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 17,
+              "y": 33
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 31,
+              "y": 28
+            },
+            "grimoire": {
+              "center": {
+                "x": 45,
+                "y": 23
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 48,
+                "y": 24
+              },
+              "state": "ajar",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 49,
+                "y": 30
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "nw": [
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 27
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 22
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 40,
+              "y": 31
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 31,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 21
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 15,
+              "y": 32
+            },
+            "spellOrigin": {
+              "x": 15,
+              "y": 32
+            },
+            "channelSeal": {
+              "x": 18,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 21,
+                "y": 21
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 16,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 18,
+              "y": 28
+            },
+            "grimoire": {
+              "center": {
+                "x": 19,
+                "y": 23
+              },
+              "state": "open",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 16,
+                "y": 24
+              },
+              "state": "ajar",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 15,
+                "y": 30
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "ne": [
+          {
+            "rightPalm": {
+              "x": 41,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 20
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 42,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 32,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 22,
+                "y": 19
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 49,
+              "y": 32
+            },
+            "spellOrigin": {
+              "x": 49,
+              "y": 32
+            },
+            "channelSeal": {
+              "x": 35,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 21,
+                "y": 19
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": {
+              "x": 48,
+              "y": 32
+            },
+            "spellOrigin": null,
+            "channelSeal": {
+              "x": 34,
+              "y": 26
+            },
+            "grimoire": {
+              "center": {
+                "x": 19,
+                "y": 21
+              },
+              "state": "open",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 16,
+                "y": 22
+              },
+              "state": "ajar",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 15,
+                "y": 26
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          }
+        ]
+      },
+      "releaseIndex": 2
+    },
+    "death": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        85,
+        100,
+        115,
+        105,
+        115,
+        100,
+        0
+      ],
+      "playback": "hold-last",
+      "sockets": {
+        "se": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 27
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 34
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 45
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 53,
+                "y": 45
+              },
+              "state": "landed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 53,
+                "y": 45
+              },
+              "state": "landed",
+              "aboveBody": false
+            }
+          }
+        ],
+        "sw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 31
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 38
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 50,
+                "y": 49
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 53,
+                "y": 49
+              },
+              "state": "landed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 53,
+                "y": 49
+              },
+              "state": "landed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "nw": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 29
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 31
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 38
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 49
+              },
+              "state": "closed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 11,
+                "y": 49
+              },
+              "state": "landed",
+              "aboveBody": true
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 11,
+                "y": 49
+              },
+              "state": "landed",
+              "aboveBody": true
+            }
+          }
+        ],
+        "ne": [
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 25
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 27
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 34
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 14,
+                "y": 45
+              },
+              "state": "closed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 11,
+                "y": 45
+              },
+              "state": "landed",
+              "aboveBody": false
+            }
+          },
+          {
+            "rightPalm": null,
+            "spellOrigin": null,
+            "channelSeal": null,
+            "grimoire": {
+              "center": {
+                "x": 11,
+                "y": 45
+              },
+              "state": "landed",
+              "aboveBody": false
+            }
+          }
+        ]
+      }
+    }
+  }
+}

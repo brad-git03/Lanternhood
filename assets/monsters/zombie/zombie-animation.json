@@ -1,0 +1,61 @@
+{
+  "id": "zombie",
+  "name": "Zombie",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "zombie-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 1,
+      "durationMs": [
+        0
+      ],
+      "playback": "hold"
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        125,
+        110,
+        125,
+        110
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        190,
+        60,
+        160,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 2
+    },
+    "death": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        80,
+        100,
+        110,
+        130,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  }
+}

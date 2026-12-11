@@ -1,0 +1,65 @@
+{
+  "image": "shield-slam.png",
+  "frameSize": {
+    "width": 192,
+    "height": 96
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 96,
+        "y": 48
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 55
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 65
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 75
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 90
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 96,
+          "durationMs": 120
+        }
+      ]
+    }
+  ],
+  "footprint": {
+    "shape": "isometric-ellipse",
+    "widthTiles": 1.8,
+    "widthPx": 115.2,
+    "heightPx": 57.6
+  }
+}

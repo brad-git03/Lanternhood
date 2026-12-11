@@ -1,0 +1,151 @@
+<div id="lantern-status-preview" class="viz-dotted-background">
+  <section class="status-window" aria-label="The Last Lantern status panel">
+    <header class="status-header">
+      <div><p class="game-name">The Last Lantern</p><h1>Status</h1></div>
+      <div class="level-block">
+        <div class="level-copy"><strong>Level 5</strong><span id="lantern-xp-label">175 / 500 XP</span></div>
+        <progress value="175" max="500" aria-label="Experience toward level 6"></progress>
+      </div>
+    </header>
+    <div class="status-layout">
+      <section class="attributes" aria-labelledby="lantern-attributes-title">
+        <div class="section-heading">
+          <h2 id="lantern-attributes-title">Shared attributes</h2>
+          <span id="lantern-point-count" class="points" aria-live="polite">2 points available</span>
+        </div>
+        <ul class="attribute-list">
+          <li data-attribute="str"><div><strong>STR <span>Strength</span></strong><small>Melee damage</small></div><output>0</output><button type="button" aria-label="Increase Strength">+</button></li>
+          <li data-attribute="agi"><div><strong>AGI <span>Agility</span></strong><small>Attack speed</small></div><output>0</output><button type="button" aria-label="Increase Agility">+</button></li>
+          <li data-attribute="vit"><div><strong>VIT <span>Vitality</span></strong><small>Maximum health</small></div><output>1</output><button type="button" aria-label="Increase Vitality">+</button></li>
+          <li data-attribute="dex"><div><strong>DEX <span>Dexterity</span></strong><small>Ranged damage · Mage cast speed</small></div><output>0</output><button type="button" aria-label="Increase Dexterity">+</button></li>
+          <li data-attribute="int"><div><strong>INT <span>Intelligence</span></strong><small>Magic attack</small></div><output>0</output><button type="button" aria-label="Increase Intelligence">+</button></li>
+          <li data-attribute="luk"><div><strong>LUK <span>Luck</span></strong><small>Critical chance and damage</small></div><output>1</output><button type="button" aria-label="Increase Luck">+</button></li>
+        </ul>
+      </section>
+      <section class="troop" aria-labelledby="lantern-troop-title">
+        <div class="section-heading"><h2 id="lantern-troop-title">Troop stats</h2></div>
+        <label class="role-label" for="lantern-troop">Preview troop</label>
+        <select id="lantern-troop">
+          <option value="melee">Lantern Warden · Melee</option>
+          <option value="ranged">Ranged troop · Example</option>
+          <option value="mage">Mage troop · Example</option>
+        </select>
+        <div class="troop-summary">
+          <div class="portrait"><img src="data:image/png;base64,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" alt="" width="48" height="48"><span hidden aria-hidden="true" data-role-glyph></span></div>
+          <div><strong id="lantern-preview-name">Lantern Warden</strong><p id="lantern-critical-scaling">Melee · 1× Luck</p></div>
+        </div>
+        <dl class="combat-stats" aria-live="polite">
+          <div><dt>Max HP</dt><dd data-result="hp">42</dd></div>
+          <div><dt>Damage</dt><dd data-result="damage">7</dd></div>
+          <div><dt>Attack speed</dt><dd data-result="speed">+0%</dd></div>
+          <div><dt>Critical chance</dt><dd data-result="crit">1%</dd></div>
+          <div><dt>Critical damage</dt><dd data-result="critDamage">151%</dd></div>
+          <div><dt>Magic attack (MATK)</dt><dd data-result="matk">0</dd></div>
+          <div><dt>Cast speed</dt><dd data-result="cast">+0%</dd></div>
+          <div><dt>Attack range</dt><dd data-result="range">1.35 tiles</dd></div>
+          <div><dt>Move speed</dt><dd data-result="move">1.6 tiles/s</dd></div>
+          <div><dt>Attack cycle</dt><dd data-result="cycle">0.95 s</dd></div>
+        </dl>
+      </section>
+    </div>
+  </section>
+</div>
+<style>
+  #lantern-status-preview {padding:22px 12px;font:14px/1.35 system-ui,sans-serif; color:#eee8db;--lantern-edge:#38333a;--lantern-ink:#eee8db;--lantern-muted:#b7afac;--lantern-amber:#eabc78;}
+  #lantern-status-preview * {box-sizing:border-box;}
+  #lantern-status-preview [hidden] {display:none!important;}
+  #lantern-status-preview .status-window {margin:auto;max-width:688px;background:#14141b;border:1px solid #594536;border-radius:8px;box-shadow:0 14px 34px #09090c50;overflow:hidden;}
+  #lantern-status-preview .status-header {padding:17px 20px;background:#1e1a20;display:grid;grid-template-columns:1fr minmax(130px, 215px);align-items:end;gap:16px;border-bottom:1px solid var(--lantern-edge);}
+  #lantern-status-preview h1,#lantern-status-preview h2,#lantern-status-preview p {margin:0;}
+  #lantern-status-preview h1 {font:600 28px/1.12 Georgia,serif;color:#fff0d5;}
+  #lantern-status-preview h2 {font-size:14px;font-weight:650;color:#fff0d5;}
+  #lantern-status-preview .game-name {color:var(--lantern-amber);font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px;}
+  #lantern-status-preview .level-copy {display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;margin-bottom:6px;}
+  #lantern-status-preview .level-copy span,#lantern-status-preview .role-label {color:var(--lantern-muted);}
+  #lantern-status-preview progress {display:block;width:100%;height:7px;appearance:none;border:0;accent-color:#d69b57;background:#382c30;border-radius:2px;overflow:hidden;}
+  #lantern-status-preview progress::-webkit-progress-bar {background:#382c30;}
+  #lantern-status-preview progress::-webkit-progress-value {background:#d69b57;}
+  #lantern-status-preview progress::-moz-progress-bar {background:#d69b57;}
+  #lantern-status-preview .status-layout {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);}
+  #lantern-status-preview .attributes,#lantern-status-preview .troop {padding:16px 17px;min-width:0;}
+  #lantern-status-preview .troop {background:#181921;border-left:1px solid var(--lantern-edge);}
+  #lantern-status-preview .section-heading {display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px;min-height:23px;}
+  #lantern-status-preview .points {font-size:11px;color:#f6d7aa;background:#382922;border-radius:3px;padding:3px 6px;white-space:nowrap;}
+  #lantern-status-preview .attribute-list {list-style:none;padding:0;margin:0;}
+  #lantern-status-preview .attribute-list li {display:grid;grid-template-columns:minmax(0,1fr) 25px 34px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--lantern-edge);min-height:49px;}
+  #lantern-status-preview .attribute-list li strong {color:var(--lantern-amber);font-size:12px;letter-spacing:.04em;}
+  #lantern-status-preview .attribute-list li strong span {color:var(--lantern-ink);letter-spacing:0;font-weight:500;margin-left:4px;}
+  #lantern-status-preview .attribute-list small {display:block;color:var(--lantern-muted);font-size:11px;}
+  #lantern-status-preview output,#lantern-status-preview dd,#lantern-status-preview .level-copy {font-variant-numeric:tabular-nums;}
+  #lantern-status-preview output {text-align:right;padding-right:4px;}
+  #lantern-status-preview button,#lantern-status-preview select {font:inherit;color:var(--lantern-ink);background:#24232f;border:1px solid #4f4956;border-radius:4px;}
+  #lantern-status-preview button {width:32px;height:32px;background:#332820;border-color:#634a34;color:#f6d7aa;font-size:19px;line-height:1;}
+  #lantern-status-preview button:hover:enabled {background:#544033;}
+  #lantern-status-preview button:disabled {opacity:.42;}
+  #lantern-status-preview .role-label {display:block;font-size:11px;margin-bottom:3px;}
+  #lantern-status-preview select {width:100%;padding:6px;}
+  #lantern-status-preview .troop-summary {display:flex;align-items:center;gap:9px;margin:9px 0 7px;}
+  #lantern-status-preview .portrait {width:42px;height:42px;display:grid;place-items:center;background:#232832;border:1px solid #403f46;border-radius:4px;flex:none;color:var(--lantern-amber);font:18px Georgia,serif;}
+  #lantern-status-preview .portrait img {image-rendering:pixelated;width:36px;height:36px;display:block;}
+  #lantern-status-preview .troop-summary p {font-size:11px;color:var(--lantern-muted);}
+  #lantern-status-preview .combat-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin:0;}
+  #lantern-status-preview .combat-stats div {padding:4px 0;border-top:1px solid var(--lantern-edge);}
+  #lantern-status-preview dt {color:var(--lantern-muted);font-size:11px;}
+  #lantern-status-preview dd {margin:0;color:#f4eada;font-size:13px;}
+  @media(max-width:530px){#lantern-status-preview .status-layout {grid-template-columns:1fr;}#lantern-status-preview .troop {border-left:0;border-top:1px solid var(--lantern-edge);}#lantern-status-preview .status-header {padding:14px 12px;}#lantern-status-preview .attributes,#lantern-status-preview .troop {padding:12px;}}
+  @media(pointer:coarse){#lantern-status-preview .attribute-list li {grid-template-columns:minmax(0,1fr) 25px 44px;}#lantern-status-preview button,#lantern-status-preview select {min-width:44px;min-height:44px;}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('lantern-status-preview');
+  const role = root.querySelector('#lantern-troop');
+  const rows = [...root.querySelectorAll('[data-attribute]')];
+  const invested = {str:0, agi:0, vit:1, dex:0, int:0, luk:1};
+  let unspent = 2;
+  const samples = {
+    melee: {name:'Lantern Warden', label:'Melee', hp:40, damage:7, magic:0, range:1.35, move:1.6, cycle:.95},
+    ranged: {name:'Ranged troop', label:'Ranged', hp:30, damage:6, magic:0, range:4, move:1.6, cycle:1.05, glyph:'↗'},
+    mage: {name:'Mage troop', label:'Mage', hp:26, damage:3, magic:8, range:3.5, move:1.4, cycle:1.15, glyph:'✧'},
+  };
+  const format = value => Number(value.toFixed(2)).toString();
+  function render() {
+    const chosen = samples[role.value];
+    const mage = role.value === 'mage';
+    const rate = mage ? 1.5 : 1;
+    const luck = invested.luk * rate;
+    const damageBonus = role.value === 'melee' ? invested.str : role.value === 'ranged' ? invested.dex : 0;
+    const values = {
+      hp: chosen.hp + 2 * invested.vit,
+      damage: chosen.damage + damageBonus,
+      speed: '+' + invested.agi + '%',
+      crit: format(Math.min(100, luck)) + '%',
+      critDamage: format(150 + luck) + '%',
+      matk: chosen.magic + (mage ? invested.int : 0),
+      cast: '+' + (mage ? invested.dex : 0) + '%',
+      range: chosen.range + ' tiles',
+      move: chosen.move + ' tiles/s',
+      cycle: (chosen.cycle / (1 + invested.agi / 100)).toFixed(2) + ' s',
+    };
+    root.querySelector('#lantern-point-count').textContent = `${unspent} ${unspent === 1 ? 'point' : 'points'} available`;
+    root.querySelector('#lantern-preview-name').textContent = chosen.name;
+    root.querySelector('#lantern-critical-scaling').textContent = `${chosen.label} · ${rate}× Luck`;
+    const glyph = root.querySelector('[data-role-glyph]');
+    glyph.hidden = !chosen.glyph;
+    glyph.textContent = chosen.glyph || '';
+    root.querySelector('.portrait img').hidden = Boolean(chosen.glyph);
+    for (const [key, value] of Object.entries(values)) root.querySelector(`[data-result="${key}"]`).textContent = value;
+    for (const row of rows) {
+      row.querySelector('output').textContent = invested[row.dataset.attribute];
+      row.querySelector('button').disabled = unspent === 0;
+    }
+  }
+  for (const row of rows) row.querySelector('button').addEventListener('click', () => {
+    if (unspent === 0) return;
+    invested[row.dataset.attribute]++;
+    unspent--;
+    render();
+  });
+  role.addEventListener('change', render);
+  render();
+})();
+</script>

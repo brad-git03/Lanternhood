@@ -1,0 +1,19 @@
+{
+  "id": "brass-sling-cradle",
+  "class": "alchemist",
+  "name": "Brass Sling Cradle",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "overlays": {
+    "attack": "attack-4dir.png",
+    "cast": "cast-4dir.png",
+    "death": "death-4dir.png",
+    "idle": "idle-4dir.png",
+    "miasma-pool": "miasma-pool-4dir.png",
+    "tonic-toss": "tonic-toss-4dir.png",
+    "volatile-flask": "volatile-flask-4dir.png",
+    "walk": "walk-4dir.png"
+  }
+}

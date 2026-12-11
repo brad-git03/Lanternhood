@@ -1,0 +1,334 @@
+{
+  "_style": "Single isolated sound effect for a dark-fantasy chibi pixel-art idle RPG. Crisp, punchy and short, clean start with no lead-in silence, no music, no voices, no background ambience.",
+  "_notes": "Cues replaced from the Ragnarok Online placeholder set. duration is in seconds (0.5 to 30). Edit a prompt and rerun tools/generate_sfx.mjs <cue> --force to try again.",
+  "combat_enchant-blazing": {
+    "folder": "combat",
+    "duration": 0.8,
+    "prompt": "Quick burst of fire igniting on a weapon strike, short flame whoosh and crackle"
+  },
+  "combat_enchant-frostbite": {
+    "folder": "combat",
+    "duration": 0.5,
+    "prompt": "Sharp icy crack, frost crystals snapping and shattering on impact"
+  },
+  "combat_enchant-vampiric": {
+    "folder": "combat",
+    "duration": 0.6,
+    "prompt": "Dark magical life drain, a quick eerie slurp of energy pulled back toward the attacker"
+  },
+  "combat_enchant-tempest": {
+    "folder": "combat",
+    "duration": 0.8,
+    "prompt": "Small chain lightning zap arcing between targets, electric crackle"
+  },
+  "combat_enchant-executioner": {
+    "folder": "combat",
+    "duration": 0.5,
+    "prompt": "Heavy finishing blade chop with a dark ominous ring, execution strike"
+  },
+  "combat_enchant-aegis": {
+    "folder": "combat",
+    "duration": 0.5,
+    "prompt": "Quick protective magic shield shimmering on, soft glassy chime"
+  },
+  "hero_alchemist_flask-shatter": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Small glass potion flask shattering on an enemy with a liquid splash"
+  },
+  "hero_alchemist_acid-splash": {
+    "folder": "heroes",
+    "duration": 1.5,
+    "prompt": "Bubbling acid splashing and hissing as it corrodes, sizzling fizz"
+  },
+  "hero_alchemist_tonic-burst": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Healing tonic bottle popping open with a bright bubbly sparkle"
+  },
+  "hero_alchemist_haste": {
+    "folder": "heroes",
+    "duration": 0.6,
+    "prompt": "Quick magical speed boost, rising airy whoosh with a fizzy sparkle"
+  },
+  "hero_archer_marked-prey": {
+    "folder": "heroes",
+    "duration": 1.4,
+    "prompt": "Hunter's mark placed on a target, ominous magical seal stamping down with a low resonant ring"
+  },
+  "hero_archer_sharpshoot-charge": {
+    "folder": "heroes",
+    "duration": 0.8,
+    "prompt": "Longbow string slowly drawn taut, creaking wood with rising focused magical hum"
+  },
+  "hero_bard_hymn-of-focus": {
+    "folder": "heroes",
+    "duration": 1.5,
+    "prompt": "Short calm lute strum phrase with a gentle magical shimmer, a focusing hymn buff"
+  },
+  "hero_brawler_final-fist-charge": {
+    "folder": "heroes",
+    "duration": 1.9,
+    "prompt": "Martial artist gathering spirit energy, rising rumbling power charge building to a peak"
+  },
+  "hero_brawler_final-fist": {
+    "folder": "heroes",
+    "duration": 1,
+    "prompt": "Massive spirit fist slamming the ground, huge punch impact with a booming shockwave"
+  },
+  "hero_brawler_iron-guard": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Fighter bracing with iron bracers, quick metallic clank and stance thud"
+  },
+  "hero_crusader_devotion": {
+    "folder": "heroes",
+    "duration": 1.1,
+    "prompt": "Golden holy chains linking to allies, bright chain rattle with a sacred bell chime"
+  },
+  "hero_crusader_devotion-break": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Holy golden chain snapping apart, metallic break with a fading chime"
+  },
+  "hero_crusader_divine-intervention": {
+    "folder": "heroes",
+    "duration": 1.6,
+    "prompt": "Divine protective barrier descending on an ally, choir-like shimmer and holy shield hum"
+  },
+  "hero_dragoon_dragon-dash": {
+    "folder": "heroes",
+    "duration": 1,
+    "prompt": "Spectral dragon roar fused with a fiery dash whoosh, short and powerful"
+  },
+  "hero_dragoon_dragon-dash-hit": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Flaming spear impact, fiery thrust hitting an enemy with a burst of embers"
+  },
+  "hero_dragoon_tailwind-stride": {
+    "folder": "heroes",
+    "duration": 0.8,
+    "prompt": "Gust of tailwind around a running knight, quick swirling wind whoosh"
+  },
+  "hero_dragoon_impale": {
+    "folder": "heroes",
+    "duration": 0.7,
+    "prompt": "Halberd piercing thrust with a sharp metallic glint ring"
+  },
+  "hero_gunner_lead-hail": {
+    "folder": "heroes",
+    "duration": 2.6,
+    "prompt": "Rapid sustained volley of flintlock gunfire, a hail of bullets with shell casings clinking"
+  },
+  "hero_merchant_power-swing": {
+    "folder": "heroes",
+    "duration": 0.8,
+    "prompt": "Huge two-handed greataxe spinning swing, heavy whoosh ending in a ground crack and coin jingle"
+  },
+  "hero_ninja_shuriken-overthrow": {
+    "folder": "heroes",
+    "duration": 1.2,
+    "prompt": "Giant steel shuriken thrown, spinning metallic whir flying away"
+  },
+  "hero_ninja_overthrow-grind": {
+    "folder": "heroes",
+    "duration": 0.7,
+    "prompt": "Spinning steel blade grinding through enemies, metal scraping with sparks"
+  },
+  "hero_priest_purifying-light": {
+    "folder": "heroes",
+    "duration": 1.2,
+    "prompt": "Gentle beam of purifying holy light, warm rising chime and soft shimmer"
+  },
+  "hero_priest_renovatio": {
+    "folder": "heroes",
+    "duration": 2.5,
+    "prompt": "Sacred tree of life growing from the ground, magical creaking growth with soaring holy bells"
+  },
+  "hero_reaper_blood-harvest": {
+    "folder": "heroes",
+    "duration": 0.8,
+    "prompt": "Wide scythe sweep reaping through foes, dark wet slash with a blood mist hiss"
+  },
+  "hero_reaper_executioners-mark": {
+    "folder": "heroes",
+    "duration": 1,
+    "prompt": "Ghostly death mark branded on a target, eerie whisper-like shimmer and a low gong"
+  },
+  "hero_reaper_grim-momentum": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Dark adrenaline surge, short shadowy whoosh with a heartbeat thump"
+  },
+  "hero_reaper_grims-reaper": {
+    "folder": "heroes",
+    "duration": 0.7,
+    "prompt": "Spectral ghost scythe summoned, chilling ethereal swoosh with a crow-like screech of wind"
+  },
+  "hero_rogue_sonic-slash": {
+    "folder": "heroes",
+    "duration": 1.1,
+    "prompt": "Rapid flurry of dagger slashes in quick succession, sharp blade whooshes"
+  },
+  "hero_rogue_sonic-finisher": {
+    "folder": "heroes",
+    "duration": 0.7,
+    "prompt": "Final crossing double dagger slash, sharp cutting impact"
+  },
+  "hero_sage_gold-dart": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Small golden magic dart fired from a grimoire, bright quick zip"
+  },
+  "hero_sage_downpour": {
+    "folder": "heroes",
+    "duration": 1.8,
+    "prompt": "Arcane magic rain summoned from above, shimmering mystical downpour of energy"
+  },
+  "hero_sage_imprisonment": {
+    "folder": "heroes",
+    "duration": 2,
+    "prompt": "Glowing runic prison sealing around an enemy, magical runes locking with a binding hum"
+  },
+  "hero_sage_enlightenment": {
+    "folder": "heroes",
+    "duration": 1.5,
+    "prompt": "Mage empowered by arcane enlightenment, rising radiant magical chord"
+  },
+  "hero_sage_aegis-ward": {
+    "folder": "heroes",
+    "duration": 2,
+    "prompt": "Arcane ward shield forming around an ally, glassy magical barrier hum"
+  },
+  "hero_sage_arcane-barrier": {
+    "folder": "heroes",
+    "duration": 1.6,
+    "prompt": "Large arcane dome barrier raising over the party, deep resonant magical shield swell"
+  },
+  "hero_sage_mana-restore": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Small blue mana sparkle restoring, soft twinkle"
+  },
+  "hero_sage_mystic-resistance": {
+    "folder": "heroes",
+    "duration": 0.9,
+    "prompt": "Magic resistance flash deflecting a spell, quick shimmering ward ping"
+  },
+  "hero_samurai_samurai-will": {
+    "folder": "heroes",
+    "duration": 1.1,
+    "prompt": "Samurai entering a crimson battle trance, intense katana unsheathe with a dark power surge"
+  },
+  "hero_samurai_blade-rhythm": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Quick katana flourish speed buff, light sword whoosh with a ringing steel note"
+  },
+  "hero_samurai_heartseeker": {
+    "folder": "heroes",
+    "duration": 0.8,
+    "prompt": "Loud sharp katana stab, steel blade whooshing forward and piercing with a crisp metallic shing"
+  },
+  "hero_warden_sword-spin": {
+    "folder": "heroes",
+    "duration": 1.3,
+    "prompt": "Knight spinning with a copper sword, repeating circular blade whooshes"
+  },
+  "hero_wizard_thunderstorm": {
+    "folder": "heroes",
+    "duration": 1,
+    "prompt": "Lightning bolts striking the ground from a magic storm cloud, sharp thunder crack"
+  },
+  "ui_enchant-channel": {
+    "folder": "ui",
+    "duration": 1.1,
+    "prompt": "Mystical altar channeling energy into a weapon, rising magical hum, game menu sound"
+  },
+  "ui_enchant-success": {
+    "folder": "ui",
+    "duration": 2,
+    "prompt": "Successful weapon enchantment, bright triumphant magical chime with sparkles, game menu sound"
+  },
+  "ui_enchant-failed": {
+    "folder": "ui",
+    "duration": 1.2,
+    "prompt": "Failed weapon enchantment, magic fizzling out with a dull descending tone, game menu sound"
+  },
+  "ui_enchant-mythic": {
+    "folder": "ui",
+    "duration": 1.8,
+    "prompt": "Legendary item reveal anticipation, building shimmering suspense swell, game menu sound"
+  },
+  "ui_enchant-equip": {
+    "folder": "ui",
+    "duration": 0.6,
+    "prompt": "Runes locking into a weapon, short magical click with a soft glow chime, game menu sound"
+  },
+  "hero_fencer_rapier-swing": {
+    "folder": "heroes",
+    "duration": 0.4,
+    "prompt": "Quick thin rapier thrust whoosh, light fencing blade cutting the air"
+  },
+  "hero_fencer_rapier-hit": {
+    "folder": "heroes",
+    "duration": 0.4,
+    "prompt": "Light rapier point striking a target, crisp thin metallic tick with a soft stab"
+  },
+  "hero_fencer_lunge": {
+    "folder": "heroes",
+    "duration": 0.6,
+    "prompt": "Fencer lunging forward, fast footstep stamp and a sharp rapier whoosh"
+  },
+  "hero_fencer_lunge-hit": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Rapier piercing thrust landing hard, sharp metallic shing with a stab impact"
+  },
+  "hero_fencer_riposte-guard": {
+    "folder": "heroes",
+    "duration": 0.4,
+    "prompt": "Fencer raising a rapier into guard, quick blade slide and ready ring"
+  },
+  "hero_fencer_parry": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Rapier parrying a heavy blow, bright clean steel-on-steel clang deflection"
+  },
+  "hero_fencer_riposte-counter": {
+    "folder": "heroes",
+    "duration": 0.5,
+    "prompt": "Swift counter-thrust after a parry, rapier whip and sharp piercing stab"
+  },
+  "hero_fencer_en-garde": {
+    "folder": "heroes",
+    "duration": 0.7,
+    "prompt": "Fencer salute stance, rapier flourish whoosh with a shimmering golden chime buff"
+  },
+  "hero_fencer_precision": {
+    "folder": "heroes",
+    "duration": 0.4,
+    "prompt": "Precise critical rapier strike, high glinting sparkle ping"
+  },
+  "hero_fencer_exposed": {
+    "folder": "heroes",
+    "duration": 0.6,
+    "prompt": "Weak point revealed on an enemy, sharp targeting glint and a low ominous tick"
+  },
+  "hero_fencer_thousandfold": {
+    "folder": "heroes",
+    "duration": 1,
+    "prompt": "Fencer charging a flurry of blades, rising shimmer and many rapid rapier whooshes"
+  },
+  "hero_fencer_thousandfold-needle": {
+    "folder": "heroes",
+    "duration": 0.3,
+    "prompt": "Single quick needle-like rapier stab, very short thin metallic tick"
+  },
+  "hero_fencer_thousandfold-finisher": {
+    "folder": "heroes",
+    "duration": 0.8,
+    "prompt": "Final devastating rapier thrust, powerful piercing shing with a radiant starburst impact"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "id": "blightcap-brute",
+  "name": "Blightcap Brute",
+  "combatRole": "armored-bruiser",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 32,
+    "y": 60
+  },
+  "sheetPattern": "blightcap-brute-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        220,
+        220,
+        220,
+        220
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        105,
+        100,
+        105,
+        105,
+        100,
+        105
+      ],
+      "playback": "loop",
+      "footfallFx": {
+        "name": "mud-step",
+        "cueIndices": [
+          0,
+          3
+        ],
+        "anchor": "ground"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        105,
+        115,
+        125,
+        60,
+        120,
+        110,
+        95
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "impactFx": "spore-impact",
+      "impactOrigins": {
+        "se": {
+          "x": 51,
+          "y": 52
+        },
+        "sw": {
+          "x": 12,
+          "y": 52
+        },
+        "nw": {
+          "x": 11,
+          "y": 52
+        },
+        "ne": {
+          "x": 52,
+          "y": 52
+        }
+      },
+      "heavyHitReactions": [
+        "lantern-guard",
+        "sanctuary"
+      ]
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        95,
+        105,
+        115,
+        125,
+        0
+      ],
+      "playback": "hold-last",
+      "effect": {
+        "name": "collapse-spores",
+        "cueIndex": 3,
+        "anchor": "ground"
+      }
+    }
+  },
+  "effects": {
+    "collapse-spores": {
+      "file": "blightcap-brute-collapse-spores.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 42,
+        "height": 28
+      },
+      "frameMs": 56,
+      "origin": {
+        "x": 21,
+        "y": 22
+      },
+      "playback": "once"
+    },
+    "spore-impact": {
+      "file": "blightcap-brute-spore-impact.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 42,
+        "height": 28
+      },
+      "frameMs": 43,
+      "origin": {
+        "x": 21,
+        "y": 17
+      },
+      "playback": "once"
+    },
+    "mud-step": {
+      "file": "blightcap-brute-mud-step.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 30,
+        "height": 20
+      },
+      "frameMs": 44,
+      "origin": {
+        "x": 15,
+        "y": 14
+      },
+      "playback": "once"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "hardened-shelf-fungus",
+      "name": "Hardened Shelf Fungus",
+      "rarity": "common"
+    },
+    {
+      "itemId": "bog-slime-gland",
+      "name": "Bog Slime Gland",
+      "rarity": "uncommon"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "copperbound-grimoire",
+  "class": "aegis-sage",
+  "name": "Copperbound Grimoire",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "overlays": {
+    "attack": "attack-4dir.png",
+    "cast-hold": "cast-hold-4dir.png",
+    "cast-release": "cast-release-4dir.png",
+    "cast-windup": "cast-windup-4dir.png",
+    "death": "death-4dir.png",
+    "idle": "idle-4dir.png",
+    "walk": "walk-4dir.png"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "silvered-smallsword",
+  "name": "Silvered Smallsword",
+  "class": "fencer",
+  "frameSize": {
+    "width": 96,
+    "height": 96
+  },
+  "overlays": {
+    "idle": "idle-4dir.png",
+    "walk": "walk-4dir.png",
+    "attack": "attack-4dir.png",
+    "cast": "cast-4dir.png",
+    "piercing-lunge": "piercing-lunge-4dir.png",
+    "riposte": "riposte-4dir.png",
+    "en-garde": "en-garde-4dir.png",
+    "thousandfold-thrust": "thousandfold-thrust-4dir.png",
+    "death": "death-4dir.png"
+  }
+}

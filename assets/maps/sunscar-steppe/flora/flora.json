@@ -1,0 +1,57 @@
+{
+  "acacia-tree": {
+    "image": "acacia-tree.png",
+    "frameSize": {
+      "width": 96,
+      "height": 96
+    },
+    "groundAnchor": {
+      "x": 48,
+      "y": 82
+    }
+  },
+  "dry-thornbush": {
+    "image": "dry-thornbush.png",
+    "frameSize": {
+      "width": 40,
+      "height": 36
+    },
+    "groundAnchor": {
+      "x": 20,
+      "y": 27
+    }
+  },
+  "desert-agave": {
+    "image": "desert-agave.png",
+    "frameSize": {
+      "width": 36,
+      "height": 48
+    },
+    "groundAnchor": {
+      "x": 18,
+      "y": 39
+    }
+  },
+  "tall-savanna-grass": {
+    "image": "tall-savanna-grass.png",
+    "frameSize": {
+      "width": 32,
+      "height": 32
+    },
+    "groundAnchor": {
+      "x": 16,
+      "y": 26
+    }
+  },
+  "deadwood-stump": {
+    "image": "deadwood-stump.png",
+    "frameSize": {
+      "width": 40,
+      "height": 36
+    },
+    "groundAnchor": {
+      "x": 20,
+      "y": 27
+    }
+  }
+}

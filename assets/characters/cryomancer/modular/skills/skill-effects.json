@@ -1,0 +1,927 @@
+{
+  "character": "cryomancer",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "skills": {
+    "ice-shard": {
+      "clip": "ice-shard",
+      "effects": [
+        "ice-shard",
+        "ice-shard-impact"
+      ],
+      "timeline": [
+        {
+          "effect": "ice-shard",
+          "cue": "release"
+        },
+        {
+          "effect": "ice-shard-impact",
+          "cue": "contact"
+        }
+      ]
+    },
+    "frost-lance": {
+      "clip": "frost-lance",
+      "effects": [
+        "frost-lance-charge",
+        "frost-lance",
+        "frost-lance-impact"
+      ],
+      "timeline": [
+        {
+          "effect": "frost-lance-charge",
+          "cue": "windup"
+        },
+        {
+          "effect": "frost-lance",
+          "cue": "release"
+        },
+        {
+          "effect": "frost-lance-impact",
+          "cue": "release"
+        }
+      ]
+    },
+    "frozen-ground": {
+      "clip": "frozen-ground",
+      "effects": [
+        "frozen-ground-pulse",
+        "frozen-ground"
+      ],
+      "tickIntervalMs": 1000,
+      "footprintTiles": [
+        3,
+        3
+      ],
+      "timeline": [
+        {
+          "effect": "frozen-ground-pulse",
+          "cue": "release"
+        },
+        {
+          "effect": "frozen-ground",
+          "cue": "contact"
+        }
+      ]
+    },
+    "ice-prison": {
+      "clip": "ice-prison",
+      "effects": [
+        "ice-prison",
+        "ice-prison-break"
+      ],
+      "timeline": [
+        {
+          "effect": "ice-prison",
+          "cue": "release"
+        },
+        {
+          "effect": "ice-prison-break",
+          "cue": "status-expiry"
+        }
+      ]
+    },
+    "glacial-burst": {
+      "clip": "glacial-burst",
+      "effects": [
+        "glacial-crystal",
+        "glacial-burst"
+      ],
+      "timeline": [
+        {
+          "effect": "glacial-crystal",
+          "cue": "windup"
+        },
+        {
+          "effect": "glacial-burst",
+          "cue": "release"
+        }
+      ]
+    },
+    "frozen-heart": {
+      "clip": "frozen-heart",
+      "effects": [
+        "frozen-heart"
+      ],
+      "timeline": [
+        {
+          "effect": "frozen-heart",
+          "cue": "release"
+        }
+      ]
+    },
+    "permafrost": {
+      "clip": null,
+      "effects": [
+        "chill-stack",
+        "frostbitten"
+      ],
+      "timeline": [
+        {
+          "effect": "chill-stack",
+          "cue": "stack-gained"
+        },
+        {
+          "effect": "frostbitten",
+          "cue": "max-stacks"
+        }
+      ]
+    },
+    "cold-efficiency": {
+      "clip": null,
+      "effects": [
+        "cold-efficiency"
+      ],
+      "timeline": [
+        {
+          "effect": "cold-efficiency",
+          "cue": "resource-restored"
+        }
+      ]
+    },
+    "absolute-zero": {
+      "clip": "absolute-zero",
+      "effects": [
+        "absolute-zero",
+        "absolute-zero-tick"
+      ],
+      "tickIntervalMs": 1000,
+      "footprintTiles": [
+        5,
+        5
+      ],
+      "timeline": [
+        {
+          "effect": "absolute-zero",
+          "cue": "release"
+        },
+        {
+          "effect": "absolute-zero-tick",
+          "cue": "field-tick"
+        }
+      ]
+    },
+    "frost-slide": {
+      "clip": "frost-slide",
+      "effects": [
+        "frost-slide"
+      ],
+      "timeline": [
+        {
+          "effect": "frost-slide",
+          "cue": "release"
+        }
+      ]
+    }
+  },
+  "effects": {
+    "ice-shard": {
+      "file": "ice-shard.png",
+      "frameSize": {
+        "width": 46,
+        "height": 22
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 23,
+        "y": 11
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "ice-shard-impact": {
+      "file": "ice-shard-impact.png",
+      "frameSize": {
+        "width": 56,
+        "height": 46
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 28,
+        "y": 23
+      },
+      "attachTo": "target-chest",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47
+      ],
+      "lifetimeMs": 380
+    },
+    "frost-lance-charge": {
+      "file": "frost-lance-charge.png",
+      "frameSize": {
+        "width": 48,
+        "height": 44
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 24,
+        "y": 22
+      },
+      "attachTo": "equipment",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 360,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "frost-lance": {
+      "file": "frost-lance.png",
+      "frameSize": {
+        "width": 86,
+        "height": 28
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 43,
+        "y": 14
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "frost-lance-impact": {
+      "file": "frost-lance-impact.png",
+      "frameSize": {
+        "width": 64,
+        "height": 52
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 32,
+        "y": 26
+      },
+      "attachTo": "target-chest",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+      ],
+      "lifetimeMs": 420
+    },
+    "frozen-ground-pulse": {
+      "file": "frozen-ground-pulse.png",
+      "frameSize": {
+        "width": 44,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 22,
+        "y": 12
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "frozen-ground": {
+      "file": "frozen-ground.png",
+      "frameSize": {
+        "width": 192,
+        "height": 112
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 96,
+        "y": 56
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 5000,
+      "loopRange": [
+        5,
+        12
+      ],
+      "footprintTiles": [
+        3,
+        3
+      ]
+    },
+    "ice-prison": {
+      "file": "ice-prison.png",
+      "frameSize": {
+        "width": 68,
+        "height": 72
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 34,
+        "y": 64
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 1500,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "ice-prison-break": {
+      "file": "ice-prison-break.png",
+      "frameSize": {
+        "width": 68,
+        "height": 54
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 34,
+        "y": 27
+      },
+      "attachTo": "target-chest",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+      ],
+      "lifetimeMs": 420
+    },
+    "glacial-crystal": {
+      "file": "glacial-crystal.png",
+      "frameSize": {
+        "width": 54,
+        "height": 52
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 27,
+        "y": 26
+      },
+      "attachTo": "target-chest",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37
+      ],
+      "lifetimeMs": 300
+    },
+    "glacial-burst": {
+      "file": "glacial-burst.png",
+      "frameSize": {
+        "width": 138,
+        "height": 88
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 69,
+        "y": 56
+      },
+      "attachTo": "target-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+      ],
+      "lifetimeMs": 580
+    },
+    "frozen-heart": {
+      "file": "frozen-heart.png",
+      "frameSize": {
+        "width": 72,
+        "height": 72
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 36,
+        "y": 64
+      },
+      "attachTo": "caster-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 8000,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "chill-stack": {
+      "file": "chill-stack.png",
+      "frameSize": {
+        "width": 36,
+        "height": 28
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 18,
+        "y": 20
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 5000,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "frostbitten": {
+      "file": "frostbitten.png",
+      "frameSize": {
+        "width": 44,
+        "height": 42
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 22,
+        "y": 21
+      },
+      "attachTo": "target-head",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 400
+    },
+    "cold-efficiency": {
+      "file": "cold-efficiency.png",
+      "frameSize": {
+        "width": 34,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 17,
+        "y": 12
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "absolute-zero": {
+      "file": "absolute-zero.png",
+      "frameSize": {
+        "width": 320,
+        "height": 192
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 160,
+        "y": 96
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 8000,
+      "loopRange": [
+        5,
+        12
+      ],
+      "footprintTiles": [
+        5,
+        5
+      ]
+    },
+    "absolute-zero-tick": {
+      "file": "absolute-zero-tick.png",
+      "frameSize": {
+        "width": 72,
+        "height": 54
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 36,
+        "y": 46
+      },
+      "attachTo": "target-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "lifetimeMs": 360
+    },
+    "frost-slide": {
+      "file": "frost-slide.png",
+      "frameSize": {
+        "width": 96,
+        "height": 52
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 48,
+        "y": 33
+      },
+      "attachTo": "caster-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 400
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "image": "gilded-ledger-cleaver-coin-stun-halo.png",
+  "frameSize": {
+    "width": 54,
+    "height": 26
+  },
+  "columns": 10,
+  "playback": "loop",
+  "rows": [
+    {
+      "origin": {
+        "x": 27,
+        "y": 13
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 54,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 108,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 162,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 216,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 270,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 324,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 378,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 432,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        },
+        {
+          "x": 486,
+          "y": 0,
+          "durationMs": 1000,
+          "w": 54,
+          "h": 26
+        }
+      ]
+    }
+  ]
+}

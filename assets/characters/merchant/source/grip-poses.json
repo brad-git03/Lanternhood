@@ -1,0 +1,551 @@
+{
+  "se": {
+    "idle": [
+      {
+        "lead": [
+          38,
+          38
+        ],
+        "lower": [
+          31,
+          40
+        ]
+      }
+    ],
+    "walk": [
+      {
+        "lead": [
+          38,
+          38
+        ],
+        "lower": [
+          32,
+          40
+        ]
+      },
+      {
+        "lead": [
+          38,
+          38
+        ],
+        "lower": [
+          33,
+          40
+        ]
+      },
+      {
+        "lead": [
+          39,
+          39
+        ],
+        "lower": [
+          33,
+          42
+        ]
+      },
+      {
+        "lead": [
+          37,
+          38
+        ],
+        "lower": [
+          32,
+          40
+        ]
+      }
+    ],
+    "attack": [
+      {
+        "lead": [
+          23,
+          28
+        ],
+        "lower": [
+          27,
+          31
+        ]
+      },
+      {
+        "lead": [
+          27,
+          20
+        ],
+        "lower": [
+          30,
+          25
+        ]
+      },
+      {
+        "lead": [
+          42,
+          43
+        ],
+        "lower": [
+          37,
+          40
+        ]
+      },
+      {
+        "lead": [
+          41,
+          45
+        ],
+        "lower": [
+          36,
+          42
+        ]
+      },
+      {
+        "lead": [
+          42,
+          44
+        ],
+        "lower": [
+          37,
+          42
+        ]
+      },
+      {
+        "lead": [
+          38,
+          39
+        ],
+        "lower": [
+          32,
+          37
+        ]
+      },
+      {
+        "lead": [
+          41,
+          36
+        ],
+        "lower": [
+          35,
+          39
+        ]
+      }
+    ],
+    "appraise-weakness": [
+      {
+        "lead": [
+          39,
+          38
+        ],
+        "lower": [
+          30,
+          40
+        ]
+      },
+      {
+        "lead": [
+          30,
+          41
+        ],
+        "angle": -30,
+        "tag": [
+          41,
+          31
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          32,
+          40
+        ],
+        "angle": -30,
+        "tag": [
+          46,
+          34
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          33,
+          42
+        ],
+        "angle": -30,
+        "tag": [
+          44,
+          35
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          39,
+          39
+        ],
+        "lower": [
+          34,
+          42
+        ]
+      },
+      {
+        "lead": [
+          39,
+          39
+        ],
+        "lower": [
+          32,
+          42
+        ]
+      },
+      {
+        "lead": [
+          39,
+          37
+        ],
+        "lower": [
+          33,
+          41
+        ]
+      }
+    ],
+    "death": [
+      {
+        "lead": [
+          37,
+          36
+        ],
+        "lower": [
+          29,
+          38
+        ],
+        "behind": false
+      },
+      {
+        "lead": [
+          40,
+          41
+        ],
+        "lower": [
+          33,
+          43
+        ],
+        "behind": false
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          41,
+          42
+        ],
+        "angle": 103
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          40,
+          45
+        ],
+        "angle": 103
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          39,
+          46
+        ],
+        "angle": 91
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          39,
+          46
+        ],
+        "angle": 91
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          39,
+          46
+        ],
+        "angle": 91
+      }
+    ]
+  },
+  "ne": {
+    "idle": [
+      {
+        "lead": [
+          39,
+          37
+        ],
+        "lower": [
+          35,
+          41
+        ],
+        "behind": true
+      }
+    ],
+    "walk": [
+      {
+        "lead": [
+          40,
+          38
+        ],
+        "lower": [
+          36,
+          41
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          40,
+          37
+        ],
+        "lower": [
+          36,
+          40
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          40,
+          39
+        ],
+        "lower": [
+          35,
+          41
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          39,
+          38
+        ],
+        "lower": [
+          35,
+          41
+        ],
+        "behind": true
+      }
+    ],
+    "attack": [
+      {
+        "lead": [
+          40,
+          27
+        ],
+        "lower": [
+          42,
+          31
+        ]
+      },
+      {
+        "lead": [
+          36,
+          20
+        ],
+        "lower": [
+          40,
+          26
+        ]
+      },
+      {
+        "lead": [
+          43,
+          36
+        ],
+        "lower": [
+          39,
+          39
+        ]
+      },
+      {
+        "lead": [
+          43,
+          40
+        ],
+        "lower": [
+          39,
+          38
+        ]
+      },
+      {
+        "lead": [
+          43,
+          43
+        ],
+        "lower": [
+          39,
+          40
+        ]
+      },
+      {
+        "lead": [
+          43,
+          34
+        ],
+        "lower": [
+          39,
+          37
+        ]
+      },
+      {
+        "lead": [
+          43,
+          33
+        ],
+        "lower": [
+          39,
+          36
+        ]
+      }
+    ],
+    "appraise-weakness": [
+      {
+        "lead": [
+          40,
+          38
+        ],
+        "lower": [
+          37,
+          41
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          35,
+          41
+        ],
+        "angle": 26,
+        "tag": [
+          41,
+          31
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          35,
+          42
+        ],
+        "angle": 26,
+        "tag": [
+          46,
+          32
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          35,
+          41
+        ],
+        "angle": 26,
+        "tag": [
+          45,
+          34
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          41,
+          37
+        ],
+        "lower": [
+          37,
+          40
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          40,
+          38
+        ],
+        "lower": [
+          37,
+          41
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          43,
+          37
+        ],
+        "lower": [
+          39,
+          40
+        ],
+        "behind": true
+      }
+    ],
+    "death": [
+      {
+        "lead": [
+          38,
+          39
+        ],
+        "lower": [
+          34,
+          41
+        ],
+        "behind": true
+      },
+      {
+        "lead": [
+          40,
+          39
+        ],
+        "lower": [
+          36,
+          43
+        ],
+        "behind": true
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          41,
+          42
+        ],
+        "angle": 76
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          40,
+          45
+        ],
+        "angle": 88
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          39,
+          46
+        ],
+        "angle": 87
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          39,
+          46
+        ],
+        "angle": 87
+      },
+      {
+        "dropped": true,
+        "anchor": [
+          39,
+          46
+        ],
+        "angle": 87
+      }
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "id": "venomfang-twin-daggers",
+  "name": "Venomfang Twin-Daggers",
+  "class": "rogue",
+  "art": {
+    "main": "venomfang-twin-daggers.png",
+    "offhand": "venomfang-twin-daggers-offhand.png"
+  },
+  "effects": {
+    "venom-slash": {
+      "file": "venomfang-twin-daggers-venom-slash.png",
+      "metadata": "venomfang-twin-daggers-venom-slash.json",
+      "playback": "once"
+    },
+    "poison-tick": {
+      "file": "venomfang-twin-daggers-poison-tick.png",
+      "metadata": "venomfang-twin-daggers-poison-tick.json",
+      "playback": "once"
+    },
+    "twin-strike": {
+      "file": "venomfang-twin-daggers-twin-strike.png",
+      "metadata": "venomfang-twin-daggers-twin-strike.json",
+      "playback": "once"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Attacks apply stacking Poison."
+    ]
+  },
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 6,
+        "y": 14
+      },
+      "activeOrigin": {
+        "x": 5,
+        "y": 2
+      }
+    },
+    "offhand": {
+      "gripPivot": {
+        "x": 5,
+        "y": 12
+      },
+      "activeOrigin": {
+        "x": 5,
+        "y": 2
+      }
+    }
+  },
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 1,
+      "durationMs": [
+        0
+      ],
+      "playback": "hold",
+      "files": {
+        "combined": "rogue-hand-gear-idle-4dir.png",
+        "main": "rogue-hand-main-dagger-idle-4dir.png",
+        "offhand": "rogue-hand-off-dagger-idle-4dir.png"
+      }
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        90,
+        85,
+        90,
+        85
+      ],
+      "playback": "loop",
+      "files": {
+        "combined": "rogue-hand-gear-walk-4dir.png",
+        "main": "rogue-hand-main-dagger-walk-4dir.png",
+        "offhand": "rogue-hand-off-dagger-walk-4dir.png"
+      }
+    },
+    "death": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        75,
+        105,
+        105,
+        125,
+        0
+      ],
+      "playback": "hold-last",
+      "files": {
+        "combined": "rogue-hand-gear-death-4dir.png",
+        "main": "rogue-hand-main-dagger-death-4dir.png",
+        "offhand": "rogue-hand-off-dagger-death-4dir.png"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        55,
+        60,
+        45,
+        55,
+        65
+      ],
+      "playback": "once",
+      "impactIndex": 2,
+      "files": {
+        "combined": "rogue-hand-gear-attack-4dir.png",
+        "main": "rogue-hand-main-dagger-attack-4dir.png",
+        "offhand": "rogue-hand-off-dagger-attack-4dir.png"
+      }
+    },
+    "backstab": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        75,
+        85,
+        55,
+        75,
+        65
+      ],
+      "playback": "once",
+      "impactIndex": 2,
+      "files": {
+        "combined": "rogue-hand-gear-backstab-4dir.png",
+        "main": "rogue-hand-main-dagger-backstab-4dir.png",
+        "offhand": "rogue-hand-off-dagger-backstab-4dir.png"
+      }
+    },
+    "twin-strike": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        50,
+        50,
+        65,
+        75,
+        65,
+        55,
+        70
+      ],
+      "playback": "once",
+      "impactIndex": 2,
+      "impactIndices": [
+        2,
+        4
+      ],
+      "files": {
+        "combined": "rogue-hand-gear-twin-strike-4dir.png",
+        "main": "rogue-hand-main-dagger-twin-strike-4dir.png",
+        "offhand": "rogue-hand-off-dagger-twin-strike-4dir.png"
+      }
+    }
+  },
+  "icon": "assets/ui/items/venomfang-twin-daggers.png"
+}

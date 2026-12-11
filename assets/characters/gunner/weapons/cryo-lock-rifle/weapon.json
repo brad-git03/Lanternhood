@@ -1,0 +1,180 @@
+{
+  "id": "cryo-lock-rifle",
+  "name": "Cryo-Lock Rifle",
+  "class": "gunner",
+  "art": {
+    "main": "cryo-lock-rifle.png"
+  },
+  "effects": {
+    "frost-muzzle": {
+      "file": "cryo-lock-rifle-frost-muzzle.png",
+      "metadata": "cryo-lock-rifle-frost-muzzle.json",
+      "playback": "once"
+    },
+    "cryo-bolt": {
+      "file": "cryo-lock-rifle-cryo-bolt.png",
+      "metadata": "cryo-lock-rifle-cryo-bolt.json",
+      "playback": "loop"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Armor Piercing shots briefly Chill targets."
+    ]
+  },
+  "frameSize": {
+    "width": 64,
+    "height": 56
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 49
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "weaponFile": "gunner-carbine.png",
+    "handAndWeaponFile": "gunner-hand-carbine.png",
+    "restingFacing": "se",
+    "grips": {
+      "trigger": {
+        "x": 10,
+        "y": 6
+      },
+      "support": {
+        "x": 20,
+        "y": 6
+      },
+      "muzzle": {
+        "x": 30,
+        "y": 3
+      },
+      "lock": {
+        "x": 13,
+        "y": 3
+      }
+    }
+  },
+  "overlays": {
+    "idle": {
+      "durationMs": [
+        170,
+        140,
+        180,
+        140
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4,
+      "files": {
+        "main": "gunner-hand-carbine-idle-4dir.png"
+      }
+    },
+    "walk": {
+      "durationMs": [
+        80,
+        65,
+        72,
+        80,
+        65,
+        72
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6,
+      "files": {
+        "main": "gunner-hand-carbine-walk-4dir.png"
+      }
+    },
+    "attack": {
+      "durationMs": [
+        70,
+        90,
+        120,
+        48,
+        88,
+        96,
+        100
+      ],
+      "playback": "once",
+      "releaseIndex": 3,
+      "framesPerDirection": 7,
+      "files": {
+        "main": "gunner-hand-carbine-attack-4dir.png"
+      }
+    },
+    "buckshot": {
+      "durationMs": [
+        85,
+        105,
+        110,
+        52,
+        105,
+        105,
+        100
+      ],
+      "playback": "once",
+      "releaseIndex": 3,
+      "framesPerDirection": 7,
+      "files": {
+        "main": "gunner-hand-carbine-buckshot-4dir.png"
+      }
+    },
+    "armor-piercing": {
+      "durationMs": [
+        90,
+        125,
+        170,
+        50,
+        115,
+        107,
+        108
+      ],
+      "playback": "once",
+      "releaseIndex": 3,
+      "framesPerDirection": 7,
+      "files": {
+        "main": "gunner-hand-carbine-armor-piercing-4dir.png"
+      }
+    },
+    "quick-reload": {
+      "durationMs": [
+        75,
+        80,
+        85,
+        68,
+        90,
+        100
+      ],
+      "playback": "once",
+      "seatIndex": 3,
+      "framesPerDirection": 6,
+      "files": {
+        "main": "gunner-hand-carbine-quick-reload-4dir.png"
+      }
+    },
+    "death": {
+      "durationMs": [
+        78,
+        98,
+        105,
+        110,
+        115,
+        126,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 7,
+      "files": {
+        "main": "gunner-hand-carbine-death-4dir.png"
+      }
+    }
+  },
+  "restingArt": {
+    "main": "gunner-hand-carbine.png"
+  },
+  "icon": "assets/ui/items/cryo-lock-rifle.png"
+}

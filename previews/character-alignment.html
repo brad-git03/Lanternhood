@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character alignment · The Last Lantern</title>
+<style>
+  :root { color-scheme:dark; font:16px Georgia,serif; background:#161b23; color:#eee4d4; }
+  body { margin:0; }
+  main { max-width:1020px; margin:auto; padding:2rem 1rem; }
+  h1 { font-weight:normal; margin:.35rem 0 1.25rem; }
+  h2 { font-size:1.15rem; margin:0 0 .85rem; }
+  a { color:#e9c587; }
+  .editor { display:grid; grid-template-columns:minmax(0,1fr) 285px; gap:1rem; }
+  .panel { background:#202733; border:1px solid #384355; padding:1rem; border-radius:5px; }
+  .row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+  button,select,input { box-sizing:border-box; font:inherit; background:#2b3444; color:inherit; border:1px solid #536179; border-radius:3px; padding:.35rem .5rem; }
+  button,select { cursor:pointer; }
+  button:disabled,input:disabled,select:disabled { opacity:.55; cursor:default; }
+  input[type=number] { width:6rem; font-variant-numeric:tabular-nums; }
+  input[type=range] { min-width:90px; flex:1; accent-color:#e9c587; }
+  input[type=checkbox] { accent-color:#e9c587; }
+  canvas { width:100%; height:auto; display:block; image-rendering:pixelated; background:#293347; margin-top:.75rem; touch-action:none; cursor:crosshair; }
+  .field { display:flex; justify-content:space-between; align-items:center; gap:.7rem; margin:.65rem 0; }
+  .checks { display:grid; gap:.4rem; margin:1rem 0; }
+  .note, output { color:#bdc8d9; font-size:.88rem; font-family:system-ui,sans-serif; }
+  .actions { margin-top:1rem; }
+  #status { min-height:2lh; }
+  .primary { border-color:#b88e51; background:#644a29; }
+  @media(max-width:760px) { .editor { grid-template-columns:1fr; } main { padding:1rem; } }
+
+.library { margin-bottom:1rem; }
+.toolbar { margin-bottom:.7rem; }
+#status { min-height:1.3rem; }
+input[type=number] { width:5.4rem; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./weapon-generator.html">← Weapon editor</a>
+  <h1>Character equipment alignment</h1>
+  <div class="panel library row">
+    <label for="character">Character</label><select id="character"></select>
+    <label for="weapon">Weapon</label><select id="weapon"></select>
+    <button id="refresh" type="button">Refresh library</button>
+  </div>
+  <div class="editor">
+    <section class="panel" aria-label="Animation preview">
+      <div class="row">
+        <label for="clip">Clip</label><select id="clip"></select>
+        <label for="facing">Facing</label><select id="facing"></select>
+        <button id="play" type="button">Play</button>
+      </div>
+      <canvas id="preview" aria-label="Character preview. Drag the cyan grip or amber tip. Shift-click to set the pivot."></canvas>
+      <div class="row actions">
+        <button id="prev" type="button" aria-label="Previous frame">◀</button>
+        <label for="frame">Frame</label><input type="range" id="frame" min="1" value="1">
+        <output id="frame-number" for="frame"></output>
+        <button id="next" type="button" aria-label="Next frame">▶</button>
+      </div>
+      <p class="note">Drag the cyan grip to move the equipment. Drag the amber tip to rotate. Shift-click to place the rotation pivot.</p>
+    </section>
+    <section class="panel" aria-labelledby="controls">
+      <h2 id="controls">Equipment placement</h2>
+      <div class="field"><label for="hand">Layer to move</label><select id="hand"></select></div>
+      <div class="field"><label for="x">Horizontal offset (px)</label><input id="x" type="number" step="1"></div>
+      <div class="field"><label for="y">Vertical offset (px)</label><input id="y" type="number" step="1"></div>
+      <div class="field"><label for="angle">Rotation offset (°)</label><input id="angle" type="number" min="-180" max="180" step="1"></div>
+      <fieldset id="depth-controls" hidden>
+        <legend>Layer order · current frame</legend>
+        <div id="depth-fields"></div>
+      </fieldset>
+      <div class="checks">
+        <label><input id="mirror" type="checkbox" checked> Mirror edits to the opposite facing</label>
+        <label><input id="markers" type="checkbox" checked> Show grip and tip guides</label>
+      </div>
+      <button id="reset" type="button">Reset this layer and frame</button>
+      <div class="row actions">
+        <button id="export" class="primary" type="button">Export placements</button>
+        <button id="import" type="button">Import</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <button id="download" type="button">Download layer PNG</button>
+      </div>
+      <p id="compat" class="note"></p>
+      <p id="status" class="note" role="status" aria-live="polite">Loading character library…</p>
+    </section>
+  </div>
+</main>
+<script type="module" src="./character-alignment.js"></script>
+</body>
+</html>

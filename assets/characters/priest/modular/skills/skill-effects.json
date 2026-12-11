@@ -1,0 +1,102 @@
+{
+  "cast": {
+    "action": "cast",
+    "releaseIndex": 2
+  },
+  "mend": {
+    "name": "Mend",
+    "travelMs": 260,
+    "mote": {
+      "file": "priest-mend-mote.png",
+      "frameSize": {
+        "width": 22,
+        "height": 17
+      },
+      "frameCount": 4,
+      "frameMs": 65,
+      "origin": {
+        "x": 13,
+        "y": 8
+      }
+    },
+    "heal": {
+      "file": "priest-mend-heal.png",
+      "frameSize": {
+        "width": 55,
+        "height": 65
+      },
+      "frameCount": 6,
+      "frameMs": 95,
+      "origin": {
+        "x": 27,
+        "y": 54
+      }
+    }
+  },
+  "sanctuary": {
+    "name": "Sanctuary",
+    "holdMs": 1000,
+    "previewBlockMs": 540,
+    "blockFlashIndex": 3,
+    "fadeIndex": 4,
+    "shield": {
+      "file": "priest-sanctuary.png",
+      "frameSize": {
+        "width": 74,
+        "height": 88
+      },
+      "frameCount": 5,
+      "frameMs": 95,
+      "origin": {
+        "x": 34,
+        "y": 84
+      }
+    }
+  },
+  "radiant-bolt": {
+    "name": "Radiant Bolt",
+    "travelMs": 320,
+    "projectile": {
+      "file": "priest-radiant-bolt.png",
+      "frameSize": {
+        "width": 32,
+        "height": 20
+      },
+      "frameCount": 4,
+      "frameMs": 70,
+      "origin": {
+        "x": 23,
+        "y": 10
+      }
+    },
+    "targetMark": {
+      "startIndex": 1,
+      "heightAboveGroundPx": 86,
+      "impactIndex": 4,
+      "file": "priest-radiant-cross.png",
+      "frameSize": {
+        "width": 33,
+        "height": 33
+      },
+      "frameCount": 7,
+      "frameMs": 65,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "impact": {
+      "file": "priest-radiant-impact.png",
+      "frameSize": {
+        "width": 41,
+        "height": 41
+      },
+      "frameCount": 5,
+      "frameMs": 60,
+      "origin": {
+        "x": 20,
+        "y": 20
+      }
+    }
+  }
+}

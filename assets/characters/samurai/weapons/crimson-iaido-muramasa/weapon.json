@@ -1,0 +1,227 @@
+{
+  "id": "crimson-iaido-muramasa",
+  "name": "Crimson Iaido Muramasa",
+  "class": "samurai",
+  "art": {
+    "main": "crimson-iaido-muramasa.png",
+    "offhand": "crimson-iaido-muramasa-offhand.png"
+  },
+  "frameSize": {
+    "width": 128,
+    "height": 96
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 64,
+    "y": 66
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 4,
+        "y": 5
+      },
+      "activeOrigin": {
+        "x": 34,
+        "y": 2
+      }
+    },
+    "offhand": {
+      "gripPivot": {
+        "x": 4,
+        "y": 5
+      },
+      "activeOrigin": {
+        "x": 31,
+        "y": 2
+      }
+    }
+  },
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        220,
+        200,
+        200,
+        220
+      ],
+      "playback": "loop",
+      "files": {
+        "main": "idle-main-4dir.png",
+        "offhand": "idle-offhand-4dir.png"
+      }
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        82,
+        75,
+        62,
+        82,
+        75,
+        62
+      ],
+      "playback": "loop",
+      "files": {
+        "main": "walk-main-4dir.png",
+        "offhand": "walk-offhand-4dir.png"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 13,
+      "durationMs": [
+        90,
+        100,
+        60,
+        55,
+        72,
+        74,
+        100,
+        100,
+        60,
+        55,
+        72,
+        74,
+        100
+      ],
+      "playback": "once",
+      "files": {
+        "main": "attack-main-4dir.png",
+        "offhand": "attack-offhand-4dir.png"
+      }
+    },
+    "attack-main": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        90,
+        100,
+        60,
+        55,
+        72,
+        74,
+        100
+      ],
+      "playback": "once",
+      "files": {
+        "main": "attack-main-main-4dir.png",
+        "offhand": "attack-main-offhand-4dir.png"
+      }
+    },
+    "attack-off": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        90,
+        100,
+        60,
+        55,
+        72,
+        74,
+        100
+      ],
+      "playback": "once",
+      "files": {
+        "main": "attack-off-main-4dir.png",
+        "offhand": "attack-off-offhand-4dir.png"
+      }
+    },
+    "triple-slash": {
+      "framesPerDirection": 9,
+      "durationMs": [
+        80,
+        85,
+        55,
+        45,
+        55,
+        45,
+        55,
+        82,
+        110
+      ],
+      "playback": "once",
+      "files": {
+        "main": "triple-slash-main-4dir.png",
+        "offhand": "triple-slash-offhand-4dir.png"
+      }
+    },
+    "death-mark": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        95,
+        115,
+        70,
+        70,
+        90,
+        90,
+        90
+      ],
+      "playback": "once",
+      "files": {
+        "main": "death-mark-main-4dir.png",
+        "offhand": "death-mark-offhand-4dir.png"
+      }
+    },
+    "cast": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        115,
+        135,
+        350,
+        350,
+        350,
+        350,
+        350
+      ],
+      "playback": "once",
+      "files": {
+        "main": "cast-main-4dir.png",
+        "offhand": "cast-offhand-4dir.png"
+      }
+    },
+    "crimson-iaido": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        40,
+        60,
+        90,
+        90,
+        64,
+        105,
+        115
+      ],
+      "playback": "once",
+      "files": {
+        "main": "crimson-iaido-main-4dir.png",
+        "offhand": "crimson-iaido-offhand-4dir.png"
+      }
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        70,
+        85,
+        110,
+        110,
+        115,
+        0
+      ],
+      "playback": "hold-last",
+      "files": {
+        "main": "death-main-4dir.png",
+        "offhand": "death-offhand-4dir.png"
+      }
+    }
+  },
+  "effects": {
+    "crimson-iaido": {
+      "file": "crimson-iaido-muramasa-crimson-iaido.png",
+      "metadata": "crimson-iaido-muramasa-crimson-iaido.json",
+      "playback": "once"
+    }
+  }
+}

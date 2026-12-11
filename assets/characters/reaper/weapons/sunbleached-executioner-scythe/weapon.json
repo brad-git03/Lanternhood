@@ -1,0 +1,144 @@
+{
+  "id": "sunbleached-executioner-scythe",
+  "class": "reaper",
+  "name": "Sunbleached Executioner Scythe",
+  "art": {
+    "main": "sunbleached-executioner-scythe.png"
+  },
+  "frameSize": {
+    "width": 88,
+    "height": 88
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 44,
+    "y": 66
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 3,
+        "y": 18
+      }
+    }
+  },
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        240,
+        140,
+        210,
+        150
+      ],
+      "playback": "loop",
+      "files": {
+        "main": "idle-main-4dir.png"
+      }
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        80,
+        65,
+        72,
+        80,
+        65,
+        72
+      ],
+      "playback": "loop",
+      "files": {
+        "main": "walk-main-4dir.png"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        90,
+        85,
+        65,
+        100,
+        90,
+        95
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "files": {
+        "main": "attack-main-4dir.png"
+      }
+    },
+    "blood-harvest": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        105,
+        95,
+        100,
+        70,
+        105,
+        100,
+        110
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "files": {
+        "main": "blood-harvest-main-4dir.png"
+      }
+    },
+    "executioners-mark": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        110,
+        105,
+        120,
+        65,
+        105,
+        110,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "files": {
+        "main": "executioners-mark-main-4dir.png"
+      }
+    },
+    "cast": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        105,
+        110,
+        120,
+        85,
+        105,
+        95
+      ],
+      "playback": "once",
+      "releaseIndex": 3,
+      "effect": "cast-charge",
+      "files": {
+        "main": "cast-main-4dir.png"
+      }
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        90,
+        105,
+        100,
+        130,
+        0
+      ],
+      "playback": "hold-last",
+      "files": {
+        "main": "death-main-4dir.png"
+      }
+    }
+  },
+  "effects": {}
+}

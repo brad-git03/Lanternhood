@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weapon editor</title>
+  <link rel="stylesheet" href="./weapon-sheet-editor.css">
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #eadfcf; background: #171b22; }
+    [hidden] { display: none !important; }
+    main { max-width: 1040px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+    h1 { margin: 0 0 .3rem; font: 1.9rem Georgia, serif; }
+    h2 { margin: 1.6rem 0 .6rem; font: 1.1rem Georgia, serif; }
+    p.lead { color: #b9b1a4; margin: .2rem 0 1rem; max-width: 72ch; }
+    code { color: #ffd59a; }
+    kbd { font: .75rem ui-monospace, monospace; padding: 0 .3rem; border: 1px solid #59616d; border-radius: .2rem; color: #b9b1a4; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    button, select, input[type="text"] { font: inherit; padding: .4rem .7rem; background: #272e39; color: inherit; border: 1px solid #59616d; border-radius: .25rem; }
+    button, select { cursor: pointer; }
+    input[type="text"] { min-width: 0; flex: 1 1 12rem; }
+    button[aria-pressed="true"] { background: #3c4a5e; border-color: #a9d8ff; }
+    button.primary { background: #6a4a1f; border-color: #d39a4a; color: #fff1d8; font-weight: 600; }
+    button:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 2px solid #a9d8ff; outline-offset: 3px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: 1.5rem; margin-top: 1rem; align-items: start; }
+    @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    .panel { background: #1d232c; border: 1px solid #333b48; border-radius: .4rem; padding: .9rem; }
+    .panel h2 { margin-top: 0; }
+    .group { border-top: 1px solid #333b48; margin-top: .8rem; padding-top: .8rem; }
+    #editor { display: block; image-rendering: pixelated; cursor: crosshair; touch-action: none; max-width: 100%; height: auto; margin: .7rem 0; }
+    #color { width: 2.6rem; height: 2.2rem; padding: 0; border: 1px solid #59616d; background: none; cursor: pointer; }
+    #hex { font: .85rem ui-monospace, monospace; color: #b9b1a4; min-width: 4.5rem; }
+    #palette { display: grid; grid-template-columns: repeat(auto-fill, 1.35rem); gap: 3px; margin: .4rem 0 .7rem; max-width: 22rem; max-height: 6.2rem; overflow-y: auto; padding: 3px; }
+    #palette button { width: 1.35rem; height: 1.35rem; padding: 0; border: 1px solid #0b0d11; border-radius: 2px; }
+    #palette button[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; }
+    .meta, .note { font-size: .85rem; color: #b9b1a4; margin: .3rem 0; }
+    .ingame { font-size: .8rem; color: #9fe6a0; }
+    #dirty { font-size: .85rem; color: #ffc46b; }
+    #status { min-height: 1.4em; margin: .7rem 0 0; color: #a9d8ff; white-space: pre-wrap; }
+    #status.error { color: #ff9b8a; }
+    #warnings { font-size: .85rem; color: #ffc46b; white-space: pre-wrap; margin-top: .5rem; }
+    canvas.px { display: block; image-rendering: pixelated; background: #202733; border: 1px solid #333b48; max-width: 100%; height: auto; }
+    .sheet { margin-bottom: 1.1rem; overflow-x: auto; }
+    .sheet figcaption, .caption { font-size: .85rem; color: #b9b1a4; margin-top: .3rem; }
+    label.check { display: inline-flex; gap: .35rem; align-items: center; font-size: .9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Weapon editor</h1>
+  <p class="note"><a href="./character-alignment.html" style="color:#ffd59a">Align character equipment</a> · <a href="./samurai-alignment.html" style="color:#ffd59a">Samurai kit editor</a></p>
+  <nav class="row" aria-label="Weapon editing mode">
+    <button id="weapon-mode-sprite" type="button" aria-pressed="true" aria-controls="weapon-sprite-mode">Generate from one sprite</button>
+    <button id="weapon-mode-sheets" type="button" aria-pressed="false" aria-controls="weapon-sheet-mode">Draw on sheets</button>
+  </nav>
+  <div id="weapon-sprite-mode">
+  <p class="lead">Pick a class and a weapon, paint, and watch every animation update live.
+    <strong>Save as new weapon</strong> keeps your design under a name for later;
+    <strong>Use in game</strong> makes the class carry it. The cyan outline marks the grip,
+    the point the weapon rotates around; keep the hand there so the weapon stays in the character's hand.</p>
+
+  <div class="row">
+    <label for="kit">Class</label>
+    <select id="kit">
+      <option value="lantern-warden">Lantern Warden · sword</option>
+      <option value="crimson-knight">Crimson Knight · sword</option>
+      <option value="wizard">Wizard · wand</option>
+      <option value="priest">Priest · wand</option>
+      <option value="bard">Bard · lute</option>
+      <option value="rogue">Rogue · daggers</option>
+      <option value="miner">Miner · pickaxe</option>
+    </select>
+    <label for="weapon">Weapon</label>
+    <select id="weapon"></select>
+    <span id="slot-wrap" class="row" hidden>
+      <label for="slot">Hand</label>
+      <select id="slot"></select>
+    </span>
+    <label class="check"><input id="body" type="checkbox" checked> Show body in previews</label>
+  </div>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="edit-title">
+      <h2 id="edit-title">Paint</h2>
+      <div class="row" role="toolbar" aria-label="Tools">
+        <button type="button" data-tool="pencil" title="Pencil (B)">Pencil <kbd>B</kbd></button>
+        <button type="button" data-tool="eraser" title="Eraser (E)">Eraser <kbd>E</kbd></button>
+        <button type="button" data-tool="picker" title="Pick colour (I)">Pick <kbd>I</kbd></button>
+        <button type="button" data-tool="fill" title="Fill (G)">Fill <kbd>G</kbd></button>
+      </div>
+      <canvas id="editor" aria-label="Weapon pixels. Left click paints with the current tool, right click erases."></canvas>
+      <div class="row">
+        <input id="color" type="color" value="#c08040" aria-label="Paint colour">
+        <span id="hex">#c08040</span>
+        <button id="undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
+        <button id="redo" type="button" title="Redo (Ctrl+Y)">Redo</button>
+      </div>
+      <div class="caption">Colours in this weapon</div>
+      <div id="palette" role="group" aria-label="Colours in this weapon"></div>
+      <label id="lock-wrap" class="check"><input id="lock" type="checkbox" checked> Lock grip pixels</label>
+      <p id="meta" class="meta"></p>
+      <div class="row">
+        <button id="clear" type="button">Clear</button>
+        <button id="revert" type="button">Revert to saved</button>
+        <button id="original" type="button">Load original</button>
+      </div>
+
+      <div class="group">
+        <div class="row">
+          <label for="name">Name</label>
+          <input id="name" type="text" maxlength="40" autocomplete="off" placeholder="Name for a new weapon">
+        </div>
+        <div class="row" style="margin-top:.6rem">
+          <button id="save" class="primary" type="button">Save</button>
+          <button id="save-as" type="button">Save as new weapon</button>
+          <button id="use" type="button">Use in game</button>
+          <span id="dirty"></span>
+        </div>
+        <p id="save-note" class="note"></p>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="live-title">
+      <h2 id="live-title">Live preview</h2>
+      <canvas id="anim" class="px" width="576" height="144" aria-label="Animated preview in all four directions"></canvas>
+      <div class="row caption">
+        <label for="action">Animation</label>
+        <select id="action"></select>
+        <span>SE · SW · NW · NE</span>
+      </div>
+      <button id="sprite-equipped-preview" type="button" disabled>Preview equipped skills</button>
+      <p id="runtime-note" class="note" hidden>This class's weapon is rotated by the game itself, so in game it can reach past the
+        48 px frame and may sit up to a pixel differently from this preview. The saved sheets are a reference.</p>
+      <div id="warnings"></div>
+    </section>
+  </div>
+
+  <h2>Sheets (live)</h2>
+  <div id="sheets"></div>
+  </div>
+
+  <div id="weapon-sheet-mode" hidden>
+    <div class="row wse-sources">
+      <label>Character <select id="wse-character"><option value="imported">Imported sheets</option></select></label>
+      <label id="wse-reference-field" hidden>Weapon guide <select id="wse-reference"></select></label>
+      <label id="wse-combat-character-field" hidden>Combat character <select id="wse-combat-character"></select></label>
+    </div>
+    <details class="panel wse-import">
+      <summary>Attach spritesheets</summary>
+      <form id="wse-import">
+        <p class="note">Use PNG grids with frames across and directions down. Select multiple matching body and weapon sheets, or use only one layer. For a batch, use filenames such as <code>hero-body-walk-4dir.png</code> and <code>hero-hand-sword-walk-4dir.png</code>. Give a single animation a name to pair files with different names.</p>
+        <div class="row">
+          <label>Body PNGs <input id="wse-body-files" type="file" accept="image/png,.png" multiple></label>
+          <label>Weapon guide PNGs <input id="wse-guide-files" type="file" accept="image/png,.png" multiple></label>
+        </div>
+        <div class="row">
+          <label>Frame width <input id="wse-width" type="number" min="1" max="512" value="64" required></label>
+          <label>Frame height <input id="wse-height" type="number" min="1" max="512" value="56" required></label>
+          <label>Frames/sec <input id="wse-fps" type="number" min="1" max="60" value="10" required></label>
+          <label>Row order <input id="wse-rows" type="text" value="SE, SW, NW, NE" required></label>
+          <label>Animation name <input id="wse-import-name" type="text" placeholder="Optional for one animation"></label>
+          <button class="primary" type="submit">Import sheets</button>
+        </div>
+      </form>
+    </details>
+    <p id="wse-status" class="note" role="status"></p>
+    <div id="wse-workspace" hidden>
+      <div class="row">
+        <label>Animation <select id="wse-clip"></select></label>
+        <label>Direction <select id="wse-row"></select></label>
+        <span id="wse-size" class="meta"></span>
+      </div>
+      <div class="layout">
+        <section class="panel" aria-labelledby="wse-edit-title">
+          <h2 id="wse-edit-title">Paint weapon</h2>
+          <div class="row">
+            <button type="button" data-sheet-tool="pencil" aria-pressed="true">Pencil</button>
+            <button type="button" data-sheet-tool="eraser" aria-pressed="false">Eraser</button>
+            <button type="button" data-sheet-tool="picker" aria-pressed="false">Pick colour</button>
+            <input id="wse-color" type="color" value="#ffd59a" aria-label="Paint colour">
+            <label>Zoom <select id="wse-zoom"><option value="2">2×</option><option value="4">4×</option><option value="6" selected>6×</option><option value="8">8×</option><option value="12">12×</option></select></label>
+          </div>
+          <div class="wse-canvas-scroll">
+            <canvas id="wse-editor" class="wse-canvas" aria-label="Weapon drawing canvas"></canvas>
+          </div>
+          <div class="row">
+            <label class="check"><input id="wse-body" type="checkbox" checked> Body</label>
+            <label class="check"><input id="wse-guide" type="checkbox" checked> Weapon guide</label>
+            <label class="check"><input id="wse-onion" type="checkbox"> Previous drawing</label>
+            <label class="check"><input id="wse-grip" type="checkbox" checked> Grip marker</label>
+            <label class="check">Guide opacity <input id="wse-opacity" type="range" min="0" max="100" value="40"></label>
+          </div>
+          <div class="row group">
+            <button id="wse-undo" type="button">Undo</button>
+            <button id="wse-redo" type="button">Redo</button>
+            <button id="wse-copy" type="button">Copy frame</button>
+            <button id="wse-paste" type="button">Paste frame</button>
+            <button id="wse-clear" type="button">Clear frame</button>
+            <button id="wse-trace" type="button" title="Put the guide beneath your painted pixels in this frame">Copy guide into drawing</button>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="wse-preview-title">
+          <h2 id="wse-preview-title">Live preview</h2>
+          <canvas id="wse-preview" class="wse-canvas" aria-label="Animated character and weapon preview"></canvas>
+          <div class="row">
+            <button id="wse-prev" type="button" aria-label="Previous frame">◀</button>
+            <button id="wse-play" class="primary" type="button">Play</button>
+            <button id="wse-next" type="button" aria-label="Next frame">▶</button>
+            <span id="wse-position" class="meta"></span>
+          </div>
+          <div id="wse-frames" class="row wse-frames" role="group" aria-label="Animation frames"></div>
+          <button id="sheet-equipped-preview" type="button" disabled>Preview equipped skills</button>
+          <div class="group row">
+            <label for="wse-name">Weapon name</label>
+            <input id="wse-name" type="text" placeholder="New weapon">
+            <button id="wse-export" type="button">Download current PNG</button>
+          </div>
+          <p class="note">Drafts stay in this tab. Download each finished animation before closing it.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <dialog id="equipped-preview" class="panel" aria-labelledby="equipped-title">
+    <div class="row equipped-heading">
+      <h2 id="equipped-title">Equipped skill preview</h2>
+      <form method="dialog"><button type="submit" autofocus>Close</button></form>
+    </div>
+    <p id="equipped-name" class="note"></p>
+    <div id="equipped-stage" aria-label="Character demonstrating the selected skill"></div>
+    <div class="row">
+      <label for="equipped-skill">Skill</label>
+      <select id="equipped-skill" disabled></select>
+      <button id="equipped-pause" type="button" disabled>Pause</button>
+      <button id="equipped-replay" type="button" disabled>Replay</button>
+    </div>
+    <p id="equipped-status" class="note" role="status"></p>
+  </dialog>
+</main>
+<script type="module" src="./weapon-sheet-editor.js"></script>
+<script type="module">
+import { bindEquippedPreview, poseAction } from './equipped-weapon-preview.js';
+
+const $ = (id) => document.getElementById(id);
+const CELL = 48;
+const ZOOM = 3;
+const SESSION = (kit, weapon) => `weapon-editor:${kit}:${weapon}`;
+const PENDING = 'weapon-editor:pending';
+const MESSAGE = 'weapon-editor:message';
+const SELECTED_KIT = 'weapon-editor:class';
+const SELECTED_WEAPON = (kit) => `weapon-editor:weapon:${kit}`;
+
+const st = {
+  kit: 'bard', weaponId: 'default', slot: 'main', tool: 'pencil', color: [192, 128, 64],
+  desc: null, weaponList: [], inGame: 'default', weapons: {}, cuff: {}, gearCanvas: {}, warnings: [],
+};
+
+// ---------- small helpers ----------
+const bust = () => `?v=${Date.now()}`;
+const url = (rel) => `/${rel}`;
+function status(text, error = false) {
+  $('status').textContent = text;
+  $('status').className = error ? 'error' : '';
+}
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Could not load ${src.split('?')[0]}`));
+    img.src = src;
+  });
+}
+function imageData(img) {
+  const c = document.createElement('canvas');
+  c.width = img.width; c.height = img.height;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  return ctx.getImageData(0, 0, img.width, img.height);
+}
+const toB64 = (arr) => { let s = ''; for (let i = 0; i < arr.length; i += 8192) s += String.fromCharCode(...arr.subarray(i, i + 8192)); return btoa(s); };
+const fromB64 = (b64) => Uint8ClampedArray.from(atob(b64), (c) => c.charCodeAt(0));
+const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const hex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+const unhex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const isDirty = () => Object.values(st.weapons).some((v) => !same(v.pixels, v.saved));
+const currentEntry = () => st.weaponList.find((w) => w.id === st.weaponId);
+// Python's round(): halves go to the even neighbour.
+function pyRound(x) {
+  const f = Math.floor(x);
+  if (x - f === 0.5) return f % 2 === 0 ? f : f + 1;
+  return Math.round(x);
+}
+const r15 = (v) => Math.round(v * 1e15) / 1e15;
+
+// ---------- weapon placement, mirroring tools/generate_weapon_sheets.py (PIL NEAREST rotate) ----------
+function gripPixels(p) {
+  return [[p.x - 1, p.y + 1], [p.x - 1, p.y], [p.x, p.y], [p.x + 1, p.y], [p.x, p.y - 1]];
+}
+// Bard and Rogue art carries the stamped gripping hand around the pivot; other classes only
+// have a rotation point, which is marked but not locked.
+const markedPixels = (p) => (st.desc.prebaked ? gripPixels(p) : [[p.x, p.y]]);
+function drawGrip(cell, x, y) {
+  const put = (px, py, h) => {
+    if (px < 0 || py < 0 || px >= CELL || py >= CELL) return;
+    const [r, g, b] = unhex(h); const i = (py * CELL + px) * 4;
+    cell[i] = r; cell[i + 1] = g; cell[i + 2] = b; cell[i + 3] = 255;
+  };
+  put(x - 1, y + 1, '#563640');
+  for (let px = x - 1; px <= x + 1; px++) put(px, y, '#ad765e');
+  for (let px = x; px <= x + 1; px++) put(px, y, '#e3b899');
+  put(x, y - 1, '#f2c39e');
+}
+function transformedPoint(point, pivot, grip) {
+  let dx = point.x - pivot.x;
+  const dy = point.y - pivot.y;
+  if (grip.flipX) dx = -dx;
+  const a = grip.angleDegrees * Math.PI / 180;
+  return { x: grip.x + pyRound(dx * Math.cos(a) - dy * Math.sin(a)), y: grip.y + pyRound(dx * Math.sin(a) + dy * Math.cos(a)) };
+}
+function placeWeapon(weapon, grip, cuffAlpha, strumPoint, label) {
+  const cell = new Uint8ClampedArray(CELL * CELL * 4);
+  if (!grip.visible) return cell;
+  const { w, h, pixels, pivot } = weapon;
+  const pad = Math.max(80, 2 * (Math.max(w, h) + 8));
+  const center = pad >> 1;
+  const pidX = grip.flipX ? w - 1 - pivot.x : pivot.x;
+  const src = new Uint8ClampedArray(pad * pad * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const s = (y * w + (grip.flipX ? w - 1 - x : x)) * 4;
+      if (!pixels[s + 3]) continue;
+      src.set(pixels.subarray(s, s + 4), ((y + center - pivot.y) * pad + x + center - pidX) * 4);
+    }
+  }
+  // Inverse affine of Image.rotate(-angle, NEAREST, center=(c+.5, c+.5)).
+  const deg = ((-grip.angleDegrees % 360) + 360) % 360;
+  const t = -deg * Math.PI / 180;
+  const a = r15(Math.cos(t)), b = r15(Math.sin(t)), d = r15(-Math.sin(t)), e = r15(Math.cos(t));
+  const c0 = center + 0.5;
+  const c = a * -c0 + b * -c0 + c0, f = d * -c0 + e * -c0 + c0;
+  const offX = grip.x - center, offY = grip.y - center;
+  let outside = false;
+  const put = (x, y, si) => {
+    if (!src[si + 3]) return;
+    const cx = x + offX, cy = y + offY;
+    if (cx < 0 || cy < 0 || cx >= CELL || cy >= CELL) { outside = true; return; }
+    cell.set(src.subarray(si, si + 4), (cy * CELL + cx) * 4);
+  };
+  const coord = (v) => (v < 0 ? -1 : Math.trunc(v));
+  if (b === 0 && d === 0) {
+    // PIL ImagingScaleAffine (0° and 180°).
+    for (let y = 0; y < pad; y++) {
+      const yi = coord(f + e * 0.5 + e * y);
+      if (yi < 0 || yi >= pad) continue;
+      for (let x = 0; x < pad; x++) {
+        const xi = coord(c + a * 0.5 + a * x);
+        if (xi >= 0 && xi < pad) put(x, y, (yi * pad + xi) * 4);
+      }
+    }
+  } else {
+    // PIL affine_fixed (16.16 fixed point).
+    const FIX = (v) => Math.floor(v * 65536 + 0.5);
+    const a0 = FIX(a), a1 = FIX(b), a3 = FIX(d), a4 = FIX(e);
+    let a2 = FIX(c + a * 0.5 + b * 0.5), a5 = FIX(f + d * 0.5 + e * 0.5);
+    for (let y = 0; y < pad; y++) {
+      let xx = a2, yy = a5;
+      for (let x = 0; x < pad; x++) {
+        const xi = xx >> 16, yi = yy >> 16;
+        if (xi >= 0 && xi < pad && yi >= 0 && yi < pad) put(x, y, (yi * pad + xi) * 4);
+        xx += a0; yy += a3;
+      }
+      a2 += a1; a5 += a4;
+    }
+  }
+  if (outside && st.desc.prebaked) st.warnings.push(`${label}: pokes outside the 48 × 48 frame and is cut off`);
+  if (strumPoint) {
+    const p = transformedPoint(strumPoint, pivot, grip);
+    drawGrip(cell, p.x, p.y);
+  }
+  if (grip.behindBody) {
+    for (let i = 0; i < CELL * CELL; i++) if (cuffAlpha[i]) cell[i * 4 + 3] = 0;
+  }
+  return cell;
+}
+
+function composeSheets() {
+  const k = st.desc;
+  st.warnings = [];
+  const slots = Object.keys(k.slots);
+  for (const [action, n] of Object.entries(k.clips)) {
+    const sheet = new ImageData(n * CELL, CELL * k.rowOrder.length);
+    const cuff = st.cuff[action].data;
+    k.rowOrder.forEach((dir, r) => {
+      for (let i = 0; i < n; i++) {
+        const cuffAlpha = new Uint8Array(CELL * CELL);
+        for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) {
+          cuffAlpha[y * CELL + x] = cuff[(((r * CELL + y) * n * CELL) + i * CELL + x) * 4 + 3];
+        }
+        const layers = slots.map((slot) => {
+          const grip = k.grips[slot][dir][action][i];
+          const weapon = st.weapons[slot];
+          let strum = null;
+          if (k.strum && grip.visible && k.strum[dir][action][i]) {
+            strum = { x: weapon.origin.x, y: weapon.origin.y + k.strumBob[i] };
+          }
+          return placeWeapon(weapon, grip, cuffAlpha, strum, `${dir.toUpperCase()} ${action} frame ${i + 1}${slots.length > 1 ? ` (${slot})` : ''}`);
+        });
+        // Off-hand underneath, main hand on top.
+        for (const cell of layers.reverse()) {
+          for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) {
+            const s = (y * CELL + x) * 4;
+            if (!cell[s + 3]) continue;
+            sheet.data.set(cell.subarray(s, s + 4), (((r * CELL + y) * n * CELL) + i * CELL + x) * 4);
+          }
+        }
+      }
+    });
+    let c = st.gearCanvas[action];
+    if (!c) c = st.gearCanvas[action] = document.createElement('canvas');
+    c.width = sheet.width; c.height = sheet.height;
+    c.getContext('2d').putImageData(sheet, 0, 0);
+  }
+  $('warnings').textContent = st.warnings.length
+    ? `⚠ ${st.warnings.length} frame(s) cut off at the frame edge:\n${st.warnings.slice(0, 6).join('\n')}${st.warnings.length > 6 ? '\n…' : ''}`
+    : '';
+  drawSheets();
+}
+
+function drawSheets() {
+  const box = $('sheets');
+  box.replaceChildren();
+  const entry = currentEntry();
+  for (const action of Object.keys(st.desc.clips)) {
+    const gear = st.gearCanvas[action];
+    const c = document.createElement('canvas');
+    c.className = 'px';
+    c.width = gear.width * ZOOM; c.height = gear.height * ZOOM;
+    c.setAttribute('aria-label', `${action} sheet`);
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.scale(ZOOM, ZOOM);
+    if ($('body').checked) ctx.drawImage(st.cuff[action].img, 0, 0);
+    ctx.drawImage(gear, 0, 0);
+    const fig = document.createElement('figure');
+    fig.className = 'sheet';
+    const cap = document.createElement('figcaption');
+    cap.textContent = entry?.sheets ? entry.sheets[action] : `${action} (preview only: the game rotates this weapon itself)`;
+    fig.append(c, cap);
+    box.append(fig);
+  }
+}
+
+let composeQueued = false;
+function scheduleCompose() {
+  if (composeQueued) return;
+  composeQueued = true;
+  requestAnimationFrame(() => { composeQueued = false; composeSheets(); });
+}
+
+// ---------- editor ----------
+const weapon = () => st.weapons[st.slot];
+const zoomFor = (w) => Math.max(8, Math.min(20, Math.floor(360 / Math.max(w.w, w.h))));
+function locked(x, y) {
+  return st.desc.prebaked && $('lock').checked && gripPixels(weapon().pivot).some(([px, py]) => px === x && py === y);
+}
+let hover = null;
+function drawEditor() {
+  const w = weapon();
+  const z = zoomFor(w);
+  const c = $('editor');
+  if (c.width !== w.w * z || c.height !== w.h * z) { c.width = w.w * z; c.height = w.h * z; }
+  const ctx = c.getContext('2d');
+  for (let y = 0; y < w.h; y++) {
+    for (let x = 0; x < w.w; x++) {
+      const i = (y * w.w + x) * 4;
+      if (w.pixels[i + 3]) {
+        ctx.fillStyle = `rgb(${w.pixels[i]},${w.pixels[i + 1]},${w.pixels[i + 2]})`;
+        ctx.fillRect(x * z, y * z, z, z);
+      } else {
+        const h = z / 2;
+        ctx.fillStyle = '#2a303a'; ctx.fillRect(x * z, y * z, z, z);
+        ctx.fillStyle = '#353c48'; ctx.fillRect(x * z, y * z, h, h); ctx.fillRect(x * z + h, y * z + h, h, h);
+      }
+    }
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x < w.w; x++) { ctx.moveTo(x * z + .5, 0); ctx.lineTo(x * z + .5, c.height); }
+  for (let y = 1; y < w.h; y++) { ctx.moveTo(0, y * z + .5); ctx.lineTo(c.width, y * z + .5); }
+  ctx.stroke();
+  ctx.strokeStyle = '#4fe3ff'; ctx.lineWidth = 2;
+  for (const [x, y] of markedPixels(w.pivot)) ctx.strokeRect(x * z + 1, y * z + 1, z - 2, z - 2);
+  if (hover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(hover.x * z + .5, hover.y * z + .5, z - 1, z - 1); }
+  $('undo').disabled = !w.undo.length;
+  $('redo').disabled = !w.redo.length;
+  $('meta').textContent = `${w.w} × ${w.h} px · ${st.desc.prebaked ? 'grip' : 'rotation point (cyan) — keep the hand there'} at (${w.pivot.x}, ${w.pivot.y})`;
+  $('lock-wrap').hidden = !st.desc.prebaked;
+  updateSaveUi();
+}
+
+function updateSaveUi() {
+  const dirty = isDirty();
+  const isDefault = st.weaponId === 'default';
+  const entry = currentEntry();
+  $('dirty').textContent = dirty ? '● Unsaved changes' : '';
+  $('use').disabled = dirty || st.inGame === st.weaponId;
+  $('name').placeholder = isDefault ? 'Name for a new weapon' : 'Weapon name';
+  const inGame = st.inGame === st.weaponId;
+  $('save-note').textContent = isDefault
+    ? `Save writes the game's ${st.desc.label} weapon${st.desc.prebaked ? ' and rebuilds its sheets' : ''}. To keep a design, type a name and press Save as new weapon.`
+    : `Save updates “${entry?.name}”${inGame ? ', which is in game, so the game art updates too' : ''}. Save as new weapon makes a copy.`
+      + (dirty ? ' Save before using it in game.' : '');
+}
+
+function drawPalette() {
+  const colors = new Map();
+  for (const v of Object.values(st.weapons)) {
+    for (let i = 0; i < v.pixels.length; i += 4) {
+      if (v.pixels[i + 3]) colors.set(hex([v.pixels[i], v.pixels[i + 1], v.pixels[i + 2]]), [v.pixels[i], v.pixels[i + 1], v.pixels[i + 2]]);
+    }
+  }
+  const lum = ([r, g, b]) => 0.3 * r + 0.59 * g + 0.11 * b;
+  const list = [...colors.entries()].sort((p, q) => lum(p[1]) - lum(q[1])).slice(0, 96);
+  const current = hex(st.color);
+  $('palette').replaceChildren(...list.map(([h]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.style.background = h;
+    b.title = h;
+    b.setAttribute('aria-label', `Colour ${h}`);
+    b.setAttribute('aria-pressed', String(h === current));
+    b.addEventListener('click', () => setColor(unhex(h)));
+    return b;
+  }));
+}
+function setColor(rgb) {
+  st.color = rgb;
+  $('color').value = hex(rgb);
+  $('hex').textContent = hex(rgb);
+  for (const b of $('palette').children) b.setAttribute('aria-pressed', String(b.title === hex(rgb)));
+}
+function setTool(tool) {
+  st.tool = tool;
+  for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool));
+}
+
+function pushUndo() {
+  const w = weapon();
+  w.undo.push(w.pixels.slice());
+  if (w.undo.length > 200) w.undo.shift();
+  w.redo = [];
+}
+function changed() {
+  drawEditor();
+  drawPalette();
+  scheduleCompose();
+  persist();
+}
+function paint(x, y, erase) {
+  const w = weapon();
+  if (x < 0 || y < 0 || x >= w.w || y >= w.h || locked(x, y)) return;
+  w.pixels.set(erase ? [0, 0, 0, 0] : [...st.color, 255], (y * w.w + x) * 4);
+}
+function fill(x, y) {
+  const w = weapon();
+  const at = (px, py) => w.pixels.subarray((py * w.w + px) * 4, (py * w.w + px) * 4 + 4).join(',');
+  const target = at(x, y);
+  if (target === [...st.color, 255].join(',')) return;
+  const stack = [[x, y]];
+  const seen = new Set();
+  while (stack.length) {
+    const [px, py] = stack.pop();
+    const key = py * w.w + px;
+    if (px < 0 || py < 0 || px >= w.w || py >= w.h || seen.has(key) || at(px, py) !== target || locked(px, py)) continue;
+    seen.add(key);
+    paint(px, py, false);
+    stack.push([px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]);
+  }
+}
+
+let stroke = null;
+function cellAt(ev) {
+  const c = $('editor'); const r = c.getBoundingClientRect(); const w = weapon();
+  return { x: Math.floor((ev.clientX - r.left) / r.width * w.w), y: Math.floor((ev.clientY - r.top) / r.height * w.h) };
+}
+$('editor').addEventListener('contextmenu', (ev) => ev.preventDefault());
+$('editor').addEventListener('pointerdown', (ev) => {
+  const p = cellAt(ev);
+  const w = weapon();
+  const erase = ev.button === 2 || st.tool === 'eraser';
+  if (st.tool === 'picker' && ev.button !== 2) {
+    const i = (p.y * w.w + p.x) * 4;
+    if (w.pixels[i + 3]) setColor([w.pixels[i], w.pixels[i + 1], w.pixels[i + 2]]);
+    return;
+  }
+  pushUndo();
+  const before = w.undo[w.undo.length - 1];
+  if (st.tool === 'fill' && !erase) {
+    fill(p.x, p.y);
+    if (same(before, w.pixels)) w.undo.pop();
+    changed();
+    return;
+  }
+  $('editor').setPointerCapture(ev.pointerId);
+  stroke = { erase, last: p, before };
+  paint(p.x, p.y, erase);
+  changed();
+});
+$('editor').addEventListener('pointermove', (ev) => {
+  const p = cellAt(ev);
+  hover = p;
+  if (!stroke) { drawEditor(); return; }
+  // Bresenham line from the last cell so fast strokes stay connected.
+  let { x: x0, y: y0 } = stroke.last;
+  const dx = Math.abs(p.x - x0), dy = -Math.abs(p.y - y0), sx = x0 < p.x ? 1 : -1, sy = y0 < p.y ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    paint(x0, y0, stroke.erase);
+    if (x0 === p.x && y0 === p.y) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+  stroke.last = p;
+  changed();
+});
+const endStroke = () => {
+  if (!stroke) return;
+  const w = weapon();
+  if (same(stroke.before, w.pixels)) { w.undo.pop(); drawEditor(); }
+  stroke = null;
+};
+$('editor').addEventListener('pointerup', endStroke);
+$('editor').addEventListener('pointercancel', endStroke);
+$('editor').addEventListener('pointerleave', () => { hover = null; if (!stroke) drawEditor(); });
+
+function undo() {
+  const w = weapon();
+  if (!w.undo.length) return;
+  w.redo.push(w.pixels.slice());
+  w.pixels = w.undo.pop();
+  changed();
+}
+function redo() {
+  const w = weapon();
+  if (!w.redo.length) return;
+  w.undo.push(w.pixels.slice());
+  w.pixels = w.redo.pop();
+  changed();
+}
+$('undo').addEventListener('click', undo);
+$('redo').addEventListener('click', redo);
+document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$('color').addEventListener('input', () => setColor(unhex($('color').value)));
+$('lock').addEventListener('change', drawEditor);
+document.addEventListener('keydown', (ev) => {
+  if ($('weapon-sprite-mode').hidden || $('equipped-preview').open || ev.target.closest('input, select, textarea')) return;
+  const key = ev.key.toLowerCase();
+  if ((ev.ctrlKey || ev.metaKey) && key === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && key === 'y') { ev.preventDefault(); redo(); return; }
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const tool = { b: 'pencil', e: 'eraser', i: 'picker', g: 'fill' }[key];
+  if (tool) setTool(tool);
+});
+
+$('clear').addEventListener('click', () => {
+  const w = weapon();
+  pushUndo();
+  for (let y = 0; y < w.h; y++) for (let x = 0; x < w.w; x++) {
+    if (!locked(x, y)) w.pixels.set([0, 0, 0, 0], (y * w.w + x) * 4);
+  }
+  if (same(w.undo[w.undo.length - 1], w.pixels)) w.undo.pop();
+  changed();
+  status(st.desc.prebaked
+    ? 'Cleared. The locked grip pixels stay so the new design still sits in the hand. Undo brings it back.'
+    : 'Cleared. Draw the hand on the cyan rotation point so the weapon sits in the hand. Undo brings it back.');
+});
+$('revert').addEventListener('click', () => {
+  const w = weapon();
+  if (same(w.pixels, w.saved)) return;
+  pushUndo();
+  w.pixels = w.saved.slice();
+  changed();
+  status('Reverted to the saved file. Undo brings your edit back.');
+});
+$('original').addEventListener('click', async () => {
+  const w = weapon();
+  const file = st.desc.slots[st.slot].file.split('/').pop();
+  const candidates = [`assets/characters/${st.kit}/source/weapon-backups/${file}`, st.desc.slots[st.slot].file];
+  for (const rel of candidates) {
+    try {
+      const data = imageData(await loadImage(url(rel) + bust()));
+      if (data.width !== w.w || data.height !== w.h) continue;
+      pushUndo();
+      w.pixels = data.data.slice();
+      changed();
+      status(rel === candidates[0]
+        ? 'Loaded the original shipped art into the editor. Save to keep it here, or Undo.'
+        : 'Loaded the current in-game art into the editor (no edits to the shipped art yet). Undo brings yours back.');
+      return;
+    } catch { /* try the next one */ }
+  }
+  status('Could not load the original art.', true);
+});
+
+// ---------- session (survives reloads, including Vite's after a save) ----------
+let persistTimer = 0;
+function persistNow() {
+  clearTimeout(persistTimer);
+  const data = { slot: st.slot, color: hex(st.color), slots: {} };
+  for (const [slot, v] of Object.entries(st.weapons)) {
+    data.slots[slot] = { disk: toB64(v.saved), pixels: toB64(v.pixels), undo: v.undo.slice(-60).map(toB64), redo: v.redo.slice(-60).map(toB64) };
+  }
+  try { sessionStorage.setItem(SESSION(st.kit, st.weaponId), JSON.stringify(data)); } catch { /* storage full: skip */ }
+}
+function persist() {
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(persistNow, 150);
+}
+function restore() {
+  let data;
+  try { data = JSON.parse(sessionStorage.getItem(SESSION(st.kit, st.weaponId)) ?? 'null'); } catch { data = null; }
+  if (!data) return;
+  for (const [slot, saved] of Object.entries(data.slots ?? {})) {
+    const v = st.weapons[slot];
+    // Only restore if the file on disk is still the one this session started from.
+    if (!v || saved.disk !== toB64(v.saved)) continue;
+    v.pixels = fromB64(saved.pixels);
+    v.undo = saved.undo.map(fromB64);
+    v.redo = saved.redo.map(fromB64);
+  }
+  if (data.slot && st.weapons[data.slot]) st.slot = data.slot;
+  if (data.color) setColor(unhex(data.color));
+}
+
+// ---------- loading ----------
+async function fetchJson(path, options) {
+  const res = await fetch(path, options);
+  const data = await res.json().catch(() => ({ error: res.statusText }));
+  if (!res.ok && !('ok' in data)) throw new Error(data.error ?? res.statusText);
+  return data;
+}
+async function loadClass(kit, weaponId) {
+  $('sprite-equipped-preview').disabled = true;
+  if (st.desc) persistNow();
+  status('Loading…');
+  const info = await fetchJson(`/__tools/weapons?kit=${encodeURIComponent(kit)}`);
+  st.kit = kit;
+  st.desc = info.kit;
+  st.weaponList = info.weapons;
+  st.inGame = info.inGame;
+  st.cuff = {};
+  st.gearCanvas = {};
+  for (const [action, rel] of Object.entries(st.desc.bodySheets)) {
+    const img = await loadImage(url(rel) + bust());
+    st.cuff[action] = { img, data: imageData(img).data };
+  }
+  sessionStorage.setItem(SELECTED_KIT, kit);
+  $('kit').value = kit;
+  const keep = $('action').value;
+  $('action').replaceChildren(...Object.keys(st.desc.clips).map((a) => new Option(a, a)));
+  $('action').value = st.desc.clips[keep] ? keep : st.desc.clips.attack ? 'attack' : st.desc.clips.cast ? 'cast' : Object.keys(st.desc.clips)[0];
+  $('runtime-note').hidden = st.desc.prebaked;
+  const wanted = weaponId ?? sessionStorage.getItem(SELECTED_WEAPON(kit)) ?? 'default';
+  await loadWeapon(st.weaponList.some((w) => w.id === wanted) ? wanted : 'default', false);
+}
+async function loadWeapon(id, saveFirst = true) {
+  $('sprite-equipped-preview').disabled = true;
+  if (saveFirst) persistNow();
+  const entry = st.weaponList.find((w) => w.id === id);
+  st.weaponId = id;
+  sessionStorage.setItem(SELECTED_WEAPON(st.kit), id);
+  st.weapons = {};
+  for (const [slot, meta] of Object.entries(st.desc.slots)) {
+    const data = imageData(await loadImage(url(entry.art[slot]) + bust()));
+    st.weapons[slot] = {
+      w: data.width, h: data.height, pivot: meta.pivot, origin: meta.origin ?? meta.pivot,
+      pixels: data.data.slice(), saved: data.data.slice(), undo: [], redo: [],
+    };
+  }
+  st.slot = 'main';
+  restore();
+  $('weapon').replaceChildren(...st.weaponList.map((w) => new Option(
+    `${w.id === 'default' ? `Default · ${st.desc.slots.main.file.split('/').pop()}` : w.name}${w.id === st.inGame ? '  ✓ in game' : ''}`, w.id)));
+  $('weapon').value = id;
+  $('name').value = id === 'default' ? '' : entry.name;
+  const slots = Object.keys(st.weapons);
+  $('slot-wrap').hidden = slots.length < 2;
+  $('slot').replaceChildren(...slots.map((s) => new Option(st.desc.slots[s].label, s)));
+  $('slot').value = st.slot;
+  drawEditor();
+  drawPalette();
+  composeSheets();
+  $('sprite-equipped-preview').disabled = st.kit === 'miner';
+  status('');
+}
+
+// ---------- save, save as, use in game ----------
+async function pngB64(v) {
+  const c = document.createElement('canvas');
+  c.width = v.w; c.height = v.h;
+  c.getContext('2d').putImageData(new ImageData(v.pixels.slice(), v.w, v.h), 0, 0);
+  const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+  return toB64(new Uint8Array(await blob.arrayBuffer()));
+}
+function describe(result) {
+  if (!result.ok) return [`Failed: ${result.error}`, true];
+  const parts = [];
+  if (result.saved?.length) parts.push(`Saved ${result.saved.map((f) => f.split('/').pop()).join(', ')}.`);
+  if (result.written?.length) parts.push(`Wrote ${result.written.length} sheets.`);
+  if (result.inGame) parts.push(`In game: ${result.inGame === 'default' ? 'the default art' : `“${result.weaponName ?? result.weapon}”`}.`);
+  if (result.backups?.length) parts.push(`Original kept in ${result.backups.join(', ')}.`);
+  parts.push(...(result.notes ?? []));
+  if (result.warnings?.length) parts.push(`\n${result.warnings.length} frame(s) cut off at the frame edge.`);
+  return [parts.join(' '), Boolean(result.warnings?.length)];
+}
+const actionButtons = ['save', 'save-as', 'use'];
+async function submit(mode) {
+  const name = $('name').value.trim();
+  if (mode === 'save-as' && !name) {
+    status('Type a name for the new weapon first.', true);
+    $('name').focus();
+    return;
+  }
+  actionButtons.forEach((id) => ($(id).disabled = true));
+  status(mode === 'use' ? 'Putting it in game…' : 'Saving and generating…');
+  const op = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const from = st.weaponId;
+  try {
+    const slots = {};
+    if (mode !== 'use') {
+      for (const [slot, v] of Object.entries(st.weapons)) {
+        if (mode === 'save-as' || !same(v.pixels, v.saved)) slots[slot] = await pngB64(v);
+      }
+    }
+    // Vite may reload the page while the server writes in-game files: remember enough to finish after.
+    const previous = Object.fromEntries(Object.entries(st.weapons).map(([s, v]) => [s, v.saved]));
+    if (mode === 'save') for (const v of Object.values(st.weapons)) v.saved = v.pixels.slice();
+    persistNow();
+    sessionStorage.setItem(PENDING, JSON.stringify({ op, kit: st.kit, from, mode }));
+    const result = await fetchJson(`/__tools/weapons?kit=${encodeURIComponent(st.kit)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op, mode, weapon: from, name, slots }),
+    });
+    sessionStorage.removeItem(PENDING);
+    if (!result.ok && mode === 'save') {
+      for (const [s, v] of Object.entries(st.weapons)) v.saved = previous[s];
+      persistNow();
+    }
+    await finish(result, from, mode);
+  } catch (e) {
+    sessionStorage.removeItem(PENDING);
+    status(`Failed: ${e.message}`, true);
+  } finally {
+    actionButtons.forEach((id) => ($(id).disabled = false));
+    updateSaveUi();
+  }
+}
+async function finish(result, from, mode) {
+  if (result.ok) {
+    // The edits now live in the new weapon, so the weapon they came from starts clean.
+    if (mode === 'save-as') sessionStorage.removeItem(SESSION(result.kit, from));
+    if (result.weapon) sessionStorage.setItem(SELECTED_WEAPON(result.kit), result.weapon);
+  }
+  const message = describe(result);
+  // Vite reloads this page a moment after in-game sheets change; show the result again after that.
+  sessionStorage.setItem(MESSAGE, JSON.stringify({ at: Date.now(), message }));
+  if (result.ok) await loadClass(result.kit, result.weapon ?? from);
+  status(...message);
+}
+$('save').addEventListener('click', () => submit('save'));
+$('save-as').addEventListener('click', () => submit('save-as'));
+$('use').addEventListener('click', () => submit('use'));
+
+async function resumePending() {
+  let pending;
+  try { pending = JSON.parse(sessionStorage.getItem(PENDING) ?? 'null'); } catch { pending = null; }
+  if (!pending) {
+    let recent = null;
+    try { recent = JSON.parse(sessionStorage.getItem(MESSAGE) ?? 'null'); } catch { /* ignore */ }
+    sessionStorage.removeItem(MESSAGE);
+    if (recent && Date.now() - recent.at < 15000) status(...recent.message);
+    return;
+  }
+  status('Finishing save…');
+  for (let i = 0; i < 60; i++) {
+    const res = await fetch(`/__tools/weapons?op=${encodeURIComponent(pending.op)}`);
+    if (res.ok) {
+      sessionStorage.removeItem(PENDING);
+      await finish(await res.json(), pending.from, pending.mode);
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  sessionStorage.removeItem(PENDING);
+  status('The save result did not arrive. Check the files, then save again if needed.', true);
+}
+
+// ---------- animated preview ----------
+let frame = 0, elapsed = 0, last = performance.now();
+const DURATION = 110;
+function tick(now) {
+  requestAnimationFrame(tick);
+  if ($('weapon-sprite-mode').hidden) { last = now; return; }
+  const k = st.desc;
+  const action = $('action').value;
+  if (!k || !k.clips[action] || !st.gearCanvas[action]) return;
+  const n = k.clips[action];
+  elapsed += now - last; last = now;
+  if (frame >= n) frame = 0;
+  if (elapsed >= (n === 1 ? 500 : DURATION)) { elapsed = 0; frame = (frame + 1) % n; }
+  const c = $('anim');
+  const ctx = c.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingEnabled = false;
+  ctx.scale(ZOOM, ZOOM);
+  for (let row = 0; row < 4; row++) {
+    if ($('body').checked) ctx.drawImage(st.cuff[action].img, frame * CELL, row * CELL, CELL, CELL, row * CELL, 0, CELL, CELL);
+    ctx.drawImage(st.gearCanvas[action], frame * CELL, row * CELL, CELL, CELL, row * CELL, 0, CELL, CELL);
+  }
+}
+requestAnimationFrame(tick);
+$('action').addEventListener('change', () => { frame = 0; elapsed = 0; });
+$('body').addEventListener('change', drawSheets);
+$('slot').addEventListener('change', () => { st.slot = $('slot').value; drawEditor(); persist(); });
+$('kit').addEventListener('change', () => loadClass($('kit').value).catch((e) => status(e.message, true)));
+$('weapon').addEventListener('change', () => loadWeapon($('weapon').value).catch((e) => status(e.message, true)));
+
+// QA hook: compare the live preview with the sheets saved on disk (0 = identical).
+window.__weaponEditor = {
+  state: st,
+  async compareWithDisk() {
+    const entry = currentEntry();
+    if (!entry?.sheets) return null;
+    const out = {};
+    for (const [action, rel] of Object.entries(entry.sheets)) {
+      const img = await loadImage(url(rel) + bust());
+      const disk = imageData(img).data;
+      const live = st.gearCanvas[action].getContext('2d').getImageData(0, 0, img.width, img.height).data;
+      let diff = 0;
+      for (let i = 0; i < disk.length; i += 4) {
+        const da = disk[i + 3], la = live[i + 3];
+        if (da !== la || (da && (disk[i] !== live[i] || disk[i + 1] !== live[i + 1] || disk[i + 2] !== live[i + 2]))) diff++;
+      }
+      out[action] = diff;
+    }
+    return out;
+  },
+};
+
+setTool('pencil');
+bindEquippedPreview($('sprite-equipped-preview'), () => {
+  const desc = st.desc;
+  const sheets = st.gearCanvas;
+  return {
+    classId: st.kit,
+    label: `${desc.label} · ${currentEntry().name}`,
+    preferred: $('action').value,
+    weaponId: st.weaponId,
+    weaponFrame: (pose) => {
+      const action = poseAction(pose);
+      const name = action === 'attack' && !sheets.attack ? 'cast' : action;
+      const canvas = sheets[name];
+      if (!canvas || pose.index >= desc.clips[name]) return;
+      return { canvas, x: pose.index * CELL, y: desc.rowOrder.indexOf(pose.direction) * CELL };
+    },
+  };
+});
+loadClass(sessionStorage.getItem(SELECTED_KIT) ?? 'bard').then(resumePending).catch((e) => status(e.message, true));
+</script>
+</body>
+</html>

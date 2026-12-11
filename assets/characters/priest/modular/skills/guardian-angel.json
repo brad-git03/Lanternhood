@@ -1,0 +1,30 @@
+{
+  "guardian-wings": {
+    "file": "priest/modular/skills/guardian-wings.png",
+    "frameSize": {
+      "width": 136,
+      "height": 90
+    },
+    "origin": {
+      "x": 68,
+      "y": 57
+    },
+    "frames": 14,
+    "rows": 4,
+    "frameMs": 72
+  },
+  "guardian-feathers": {
+    "file": "priest/modular/skills/guardian-feathers.png",
+    "frameSize": {
+      "width": 122,
+      "height": 114
+    },
+    "origin": {
+      "x": 61,
+      "y": 90
+    },
+    "frames": 15,
+    "rows": 1,
+    "frameMs": 80
+  }
+}

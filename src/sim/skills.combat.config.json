@@ -1,0 +1,5614 @@
+{
+  "warden-tempered-strike": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.8,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "def": 2
+    }
+  },
+  "warden-sweeping-cut": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2,
+      "reachBonus": 0.3
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "def": 2
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 4,
+      "length": 4
+    }
+  },
+  "warden-lantern-guard": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "heavyHitOnly": true
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "def": 4
+    }
+  },
+  "wizard-firebolt": {
+    "damage": {
+      "base": 6,
+      "atkMul": 0,
+      "matkMul": 1.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 9,
+      "baseCastMs": 2000,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "wizard-storm-rain": {
+    "damage": {
+      "base": 2,
+      "atkMul": 0,
+      "matkMul": 0.38,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 2200,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 290,
+      "warningMs": 450
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "wizard-arcane-ward": {
+    "damage": {
+      "base": 5,
+      "atkMul": 0,
+      "matkMul": 0.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.5
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "priest-guardian-angel": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.5
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "priest-mend": {
+    "damage": {
+      "base": 6,
+      "atkMul": 0,
+      "matkMul": 1,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 9,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.6
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "travelMs": 260
+    },
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "int": 2
+    }
+  },
+  "priest-sanctuary": {
+    "damage": {
+      "base": 4,
+      "atkMul": 0,
+      "matkMul": 0.75,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "heavyHitOnly": true
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "priest-radiant-bolt": {
+    "damage": {
+      "base": 5,
+      "atkMul": 0,
+      "matkMul": 0.8,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 7,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "bard-sound-wave": {
+    "damage": {
+      "base": 2,
+      "atkMul": 0,
+      "matkMul": 0.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 7,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "bard-grand-symphony": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "bard-battle-song": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    }
+  },
+  "bard-discord": {
+    "damage": {
+      "base": 2,
+      "atkMul": 0,
+      "matkMul": 0.55,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 7,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "bard-inspiring-aura": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    }
+  },
+  "merchant-appraise-weakness": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "dex": 1.5
+    }
+  },
+  "merchant-coin-burst": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.35,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "dex": 1.5
+    }
+  },
+  "merchant-greed-is-good": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "bonusMarks": 2
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "dex": 1.5
+    }
+  },
+  "rogue-killing-intent": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "rogue-backstab": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.5,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 25
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "rogue-evasion": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "ninja-shuriken-fan": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.8,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 9,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 6,
+      "length": 6
+    }
+  },
+  "ninja-shadow-star": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.6,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 10,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "ninja-smoke-veil": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 1.35,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 1
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "brawler-flurry-of-blows": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.45,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "brawler-spinning-kick": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.2,
+      "length": 3.2
+    }
+  },
+  "brawler-counter-stance": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.1,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hitsPerTrigger": 3
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "crusader-enrage-call": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 4
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 5.5,
+      "length": 5.5
+    }
+  },
+  "crusader-judgement-smite": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.5,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "vit": 4
+    }
+  },
+  "crusader-bastion-of-faith": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.4
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 4
+    }
+  },
+  "gunner-buckshot-blast": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.15,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2.6,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 5.2,
+      "length": 5.2
+    }
+  },
+  "gunner-armor-piercing-round": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.55,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 12,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "gunner-quick-reload": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "shotsPerTrigger": 4
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "cooldownReductionMs": 1000
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "warden-moon-slice": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.15,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2.5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "def": 2
+    },
+    "spread": {
+      "shape": "cone",
+      "width": 4.4651427748729375,
+      "length": 2.5
+    }
+  },
+  "wizard-meteor-storm": {
+    "damage": {
+      "base": 3,
+      "atkMul": 0,
+      "matkMul": 0.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 2500,
+      "castMsPerLevel": 400
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 320,
+      "warningMs": 500
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "ninja-shuriken-sparks": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.85,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 10,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 5,
+      "length": 5
+    }
+  },
+  "gunner-bullet-rain": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.2,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3.5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    },
+    "spread": {
+      "shape": "cone",
+      "width": 6.251199884822113,
+      "length": 3.5
+    }
+  },
+  "brawler-charging-wave": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3.5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    },
+    "spread": {
+      "shape": "line",
+      "width": 2,
+      "length": 3.5
+    }
+  },
+  "bard-resonant-chord": {
+    "damage": {
+      "base": 2,
+      "atkMul": 0,
+      "matkMul": 0.45,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 5,
+      "length": 5
+    }
+  },
+  "merchant-greataxe-cleave": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.95,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2.5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "dex": 1.5
+    },
+    "spread": {
+      "shape": "cone",
+      "width": 4.4651427748729375,
+      "length": 2.5
+    }
+  },
+  "rogue-fan-of-knives": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.75,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 1.8,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.6,
+      "length": 3.6
+    }
+  },
+  "crusader-shield-slam": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.85,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 4
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.6,
+      "length": 3.6
+    }
+  },
+  "archer-volley": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.55,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "reaper-deaths-arrival": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.35,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3.5,
+    "critical": true,
+    "damageType": "physical",
+    "element": "shadow",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "spread": {
+      "shape": "circle",
+      "width": 3.6,
+      "length": 3.6
+    }
+  },
+  "reaper-blood-pact": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.65
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "reaper-blood-harvest": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.25,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2,
+      "reachBonus": 0.3
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "healShare": 0.3
+    },
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 3
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.6,
+      "length": 3.6
+    }
+  },
+  "reaper-crimson-eclipse": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.55,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 1
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 3
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 4,
+      "length": 4
+    }
+  },
+  "reaper-executioners-mark": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.35,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.5
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "executeAtkMul": 1.9
+    },
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 3
+    }
+  },
+  "reaper-grim-momentum": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "cooldownRefundMs": 700
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 3
+    }
+  },
+  "warden-lantern-flare": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.75,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "def": 2
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.6,
+      "length": 3.6
+    }
+  },
+  "warden-shielded-lunge": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.25,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "minRange": 1.3
+    },
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "def": 2
+    }
+  },
+  "warden-ember-resolve": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "hpFraction": 0.04,
+      "maxHpFraction": 0.1,
+      "mpRestore": 3
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "def": 2
+    }
+  },
+  "wizard-ignite": {
+    "damage": {
+      "base": 3,
+      "atkMul": 0,
+      "matkMul": 0.6,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 9,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "wizard-frost-nova": {
+    "damage": {
+      "base": 2,
+      "atkMul": 0,
+      "matkMul": 0.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "triggerRange": 1.6
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.6,
+      "length": 3.6
+    }
+  },
+  "wizard-arcane-conduit": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "shotsPerTrigger": 4
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "mpRestore": 6,
+      "maxMpRestore": 12
+    },
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "priest-purifying-light": {
+    "damage": {
+      "base": 4,
+      "atkMul": 0,
+      "matkMul": 0.6,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 9,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.75
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "int": 2
+    }
+  },
+  "priest-consecrated-nova": {
+    "damage": {
+      "base": 3,
+      "atkMul": 0,
+      "matkMul": 0.55,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 4,
+      "length": 4
+    }
+  },
+  "priest-devotion": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "mpRestore": 2,
+      "maxMpRestore": 5
+    },
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "bard-hymn-of-focus": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    }
+  },
+  "bard-lullaby": {
+    "damage": {
+      "base": 1,
+      "atkMul": 0,
+      "matkMul": 0.35,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 7,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    }
+  },
+  "bard-encore": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "shotsPerTrigger": 3
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "mpRestore": 5,
+      "cooldownReductionMs": 1000
+    },
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    }
+  },
+  "merchant-bribe-distract": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.75,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "dex": 1.5
+    }
+  },
+  "merchant-heavy-overhead": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.45,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "dex": 1.5
+    }
+  },
+  "merchant-war-chest": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "dex": 1.5
+    }
+  },
+  "rogue-venom-coating": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.65,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "rogue-shadow-step": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.55
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "rogue-lethality": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "mpRestore": 2,
+      "cooldownReductionMs": 300
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "ninja-kunai-barrage": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.75,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 11,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "ninja-caltrops": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.6,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "triggerRange": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.6,
+      "length": 3.6
+    }
+  },
+  "ninja-shadow-reflex": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "brawler-concussive-blow": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.5,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "brawler-iron-guard": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.65
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "brawler-combo-rhythm": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.35,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "shotsPerTrigger": 4
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "cooldownReductionMs": 600
+    },
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 3
+    }
+  },
+  "crusader-consecrated-ground": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.75,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "vit": 4
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 4,
+      "length": 4
+    }
+  },
+  "crusader-divine-intervention": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 9,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.45
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 4
+    }
+  },
+  "crusader-retribution": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.25,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "vit": 4
+    }
+  },
+  "gunner-incendiary-round": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.25,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 10,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "gunner-backstep-shot": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.95,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "triggerRange": 1.5
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 0.8
+    },
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "gunner-steady-aim": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "critChancePct": 8,
+      "maxCritChancePct": 16
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "archer-pinning-shot": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.9,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3.5,
+    "speed": {
+      "projectileSpeed": 10,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "archer-piercing-shot": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.25,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 12,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    },
+    "spread": {
+      "shape": "line",
+      "width": 0.8,
+      "length": 4.75
+    }
+  },
+  "archer-quickstep": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 1.35,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 1.15
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "archer-longbow-shot": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 10,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "archer-marked-prey": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.1,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 10,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "archer-eagle-eye": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "minDist": 3,
+      "bonusPct": 10,
+      "maxBonusPct": 20
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "dex": 1.5,
+      "luk": 1.5
+    }
+  },
+  "dragoon-skyward-leap": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.25,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3.5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 1
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "vit": 1.5
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.2,
+      "length": 3.2
+    }
+  },
+  "dragoon-dragon-fang": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.75,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2,
+    "critical": true,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "physicalDefenseBypassPct": 20
+    }
+  },
+  "dragoon-dragons-spirit": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "dragoon-piercing-skewer": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2.5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 1
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "vit": 1.5
+    },
+    "spread": {
+      "shape": "line",
+      "width": 1.3,
+      "length": 2.5
+    }
+  },
+  "dragoon-dragonrend-sweep": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.05,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2,
+      "reachBonus": 0.2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "vit": 1.5
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 4,
+      "length": 4
+    }
+  },
+  "dragoon-tailwind-stride": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "vit": 1.5
+    }
+  },
+  "dragoon-impale": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 25
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "minReachTiles": 1.5,
+      "maxReachTiles": 1.8
+    },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "str": 1.5,
+      "vit": 1.5
+    }
+  },
+  "samurai-blade-reversal": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.6,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2,
+    "critical": true,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "triggerWindowMs": 300
+    }
+  },
+  "samurai-scarlet-crescent": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.7,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "critical": true,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 12,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "bleedAtkPct": 10
+    }
+  },
+  "samurai-triple-slash": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.45,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 100,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "luk": 1.5,
+      "str": 1.5
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.6,
+      "length": 3.6
+    }
+  },
+  "samurai-death-mark": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.15,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 1.8,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 1
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "luk": 1.5,
+      "str": 1.5
+    }
+  },
+  "samurai-crimson-iaido": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.3,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2.8,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 1
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "luk": 1.5,
+      "str": 1.5
+    },
+    "spread": {
+      "shape": "line",
+      "width": 1.5,
+      "length": 2.8
+    }
+  },
+  "samurai-blade-rhythm": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "luk": 1.5,
+      "str": 1.5
+    }
+  },
+  "samurai-heartseeker": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 25
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {
+      "luk": 1.5,
+      "str": 1.5
+    }
+  },
+  "alchemist-flask-toss": {
+    "damage": {
+      "base": 2,
+      "atkMul": 0.4,
+      "matkMul": 0.8,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 6.5,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "alchemist-catalytic-reaction": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.4,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "critical": true,
+    "damageType": "magic",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 7.5,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "poisonedDamagePct": 30
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "alchemist-experimental-elixir": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "alchemist-miasma-pool": {
+    "damage": {
+      "base": 4,
+      "atkMul": 0,
+      "matkMul": 0.55,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 6.5,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 1
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "alchemist-tonic-toss": {
+    "damage": {
+      "base": 6,
+      "atkMul": 0,
+      "matkMul": 0.75,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 9,
+    "speed": {
+      "projectileSpeed": 7,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "allyHpBelow": 0.6
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    }
+  },
+  "alchemist-volatile-flask": {
+    "damage": {
+      "base": 1,
+      "atkMul": 0,
+      "matkMul": 0.55,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 6.8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 1
+    },
+    "multiHit": {
+      "intervalMs": 100,
+      "warningMs": 25
+    },
+    "extra": {
+      "armorBonusMul": 0.5
+    },
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    }
+  },
+  "alchemist-volatile-brew": {
+    "damage": {
+      "base": 4,
+      "atkMul": 0,
+      "matkMul": 0.9,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 3.2,
+      "length": 3.2
+    }
+  },
+  "alchemist-alchemical-haste": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "everySkillCasts": 3
+    },
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {
+      "int": 1,
+      "dex": 2
+    }
+  },
+  "warden-sword-swing": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "wizard-fireball": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "priest-fireball": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "merchant-axe-swing": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "rogue-dagger-slash": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "ninja-shuriken-throw": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "brawler-jab-cross": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "crusader-mace-strike": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "gunner-carbine-shot": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "reaper-scythe-sweep": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "dragoon-halberd-thrust": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "samurai-twin-katana": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "rogue-sonic-slash": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.36,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": true,
+    "damageType": "physical",
+    "element": "neutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 110,
+      "warningMs": 190
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1,
+      "blinkMs": 150,
+      "preferredEnemyMinAttackRange": 2
+    }
+  },
+  "alchemist-acid-juggling": {
+    "damage": {
+      "base": 3,
+      "atkMul": 0,
+      "matkMul": 0.6,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4.5,
+    "critical": false,
+    "damageType": "magic",
+    "element": "poison",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 220,
+      "warningMs": 220
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1,
+      "bounceFalloffPctPerHop": 10
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 6,
+      "length": 6
+    }
+  },
+  "brawler-final-fist": {
+    "damage": {
+      "base": 0,
+      "atkMul": 2.8,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "critical": true,
+    "damageType": "physical",
+    "element": "neutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 600
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    }
+  },
+  "merchant-power-swing": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.6,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 30
+    },
+    "range": 0,
+    "critical": true,
+    "damageType": "physical",
+    "element": "neutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 1500,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 180
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1,
+      "canTriggerOnBoss": 1
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 2.5,
+      "length": 2.5
+    }
+  },
+  "wizard-thunderstorm": {
+    "damage": {
+      "base": 2,
+      "atkMul": 0,
+      "matkMul": 0.45,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "critical": false,
+    "damageType": "magic",
+    "element": "wind",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 1500,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 500,
+      "warningMs": 500
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "ninja-shuriken-overthrow": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.35,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "critical": true,
+    "damageType": "physical",
+    "element": "neutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 500,
+      "warningMs": 750
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1,
+      "travelMs": 250
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "priest-renovatio": {
+    "damage": {
+      "base": 1,
+      "atkMul": 0,
+      "matkMul": 0.3,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "element": "holy",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 1000,
+      "warningMs": 1000
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1,
+      "undeadOnly": 1,
+      "damagePowerPerLevelPct": 0
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 4.5,
+      "length": 4.5
+    }
+  },
+  "samurai-samurai-will": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    }
+  },
+  "crusader-devotion": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    }
+  },
+  "dragoon-dragon-dash": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.4,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3,
+    "critical": true,
+    "damageType": "physical",
+    "element": "fire",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1,
+      "dashMs": 250,
+      "suppressImpale": 1
+    },
+    "spread": {
+      "shape": "line",
+      "width": 1,
+      "length": 3
+    }
+  },
+  "reaper-grims-reaper": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": "forcedNeutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    }
+  },
+  "gunner-lead-hail": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.18,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 7,
+    "critical": true,
+    "damageType": "physical",
+    "element": "neutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 250,
+      "warningMs": 250
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1,
+      "coneDotMin": 0.45,
+      "countsAsShot": 0,
+      "suppressSteadyAim": 1
+    },
+    "spread": {
+      "shape": "cone",
+      "width": 3.5,
+      "length": 7
+    }
+  },
+  "warden-sword-spin": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.15,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": true,
+    "damageType": "physical",
+    "element": "neutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 500,
+      "warningMs": 500
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 2.5,
+      "length": 2.5
+    }
+  },
+  "archer-sharpshoot": {
+    "damage": {
+      "base": 0,
+      "atkMul": 3.4,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 6,
+    "critical": true,
+    "damageType": "physical",
+    "element": "forcedNeutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 3000,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "travelMs": 180,
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    }
+  },
+  "aegis-sage-gold-dart": {
+    "damage": {
+      "base": 3,
+      "atkMul": 0,
+      "matkMul": 0.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 6,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "aegis-sage-arcane-downpour": {
+    "damage": {
+      "base": 1,
+      "atkMul": 0,
+      "matkMul": 0.22,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 1200,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 180,
+      "warningMs": 240
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "aegis-sage-runic-imprisonment": {
+    "damage": {
+      "base": 5,
+      "atkMul": 0,
+      "matkMul": 1.3,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 495,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "bindAtMs": 200,
+      "shatterAtMs": 1700
+    },
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "aegis-sage-arcane-enlightenment": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "aegis-sage-aegis-ward": {
+    "damage": {
+      "base": 6,
+      "atkMul": 0,
+      "matkMul": 0.8,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "speed": {
+      "projectileSpeed": 7,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {
+      "magicAttack": 2
+    }
+  },
+  "aegis-sage-arcane-wisdom": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "aegis-sage-mystic-resistance": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "aegis-sage-aether-recovery": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "aegis-sage-arcane-barrier": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 2
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "fencer-rapier-thrust": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "fencer-feinting-step": {
+    "range": null,
+    "damage": {
+      "base": 0,
+      "atkMul": 1.25,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "critical": true,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "stepTiles": 1.5,
+      "exposedBonusPct": 20
+    }
+  },
+  "fencer-piercing-lunge": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.5,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3.5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "minTargets": 1
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "luk": 1.5,
+      "str": 1.5
+    }
+  },
+  "fencer-riposte": {
+    "damage": {
+      "base": 0,
+      "atkMul": 2,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {
+      "luk": 1.5,
+      "str": 1.5
+    }
+  },
+  "fencer-en-garde": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "fencer-duelists-precision": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "fencer-masterful-parry": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "fencer-exploit-weakness": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "fencer-thousandfold-thrust": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.5,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": null,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 100,
+      "warningMs": 350
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {},
+    "element": null
+  },
+  "warden-iron-backslide": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "wizard-arcane-blink": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2.5
+    }
+  },
+  "priest-divine-passage": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2.5
+    }
+  },
+  "bard-harmonic-glide": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "merchant-fortune-roll": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "rogue-phantom-backstep": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "ninja-substitution-step": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2.5
+    }
+  },
+  "brawler-recoil-step": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "crusader-bastion-retreat": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "gunner-recoil-vault": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "archer-windstep": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "reaper-wraith-drift": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "dragoon-wyvern-vault": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "samurai-silent-retreat": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "alchemist-vapor-burst": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "aegis-sage-runic-shift": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2.5
+    }
+  },
+  "fencer-fleche-sidestep": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": null,
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {
+      "hpBelow": 0.35
+    },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "retreatTiles": 2
+    }
+  },
+  "druid-nature-bolt": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "druid-rejuvenation": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.6,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "druid-entangling-roots": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.2,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4.5,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1400,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "druid-bloom": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.3,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1600,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "druid-barkskin": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "druid-natures-blessing": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "druid-flourishing-life": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "druid-natural-recovery": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "druid-garden-of-eden": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.4,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 2200,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 5,
+      "length": 5
+    }
+  },
+  "druid-petal-drift": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "necromancer-soul-bolt": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "necromancer-raise-skeleton": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1400,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "necromancer-corpse-explosion": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.8,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1700,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "necromancer-soul-curse": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.85,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "necromancer-bone-prison": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.1,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4.5,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1400,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "necromancer-undead-empowerment": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "necromancer-soul-collector": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "necromancer-deaths-servant": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "necromancer-army-of-the-dead": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 2400,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "necromancer-spectral-passage": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "cryomancer-ice-shard": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "cryomancer-frost-lance": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.65,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1200,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "cryomancer-frozen-ground": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.3,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1800,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    }
+  },
+  "cryomancer-ice-prison": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.2,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4.5,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1400,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "cryomancer-glacial-burst": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.25,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 1600,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "cryomancer-frozen-heart": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "cryomancer-permafrost": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "cryomancer-cold-efficiency": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  },
+  "cryomancer-absolute-zero": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.55,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 2400,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "rectangle",
+      "width": 5,
+      "length": 5
+    }
+  },
+  "cryomancer-frost-slide": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "critical": false,
+    "damageType": "magic",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 8,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {}
+  }
+}

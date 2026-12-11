@@ -1,0 +1,512 @@
+{
+  "id": "fenwood-longbow",
+  "name": "Fenwood Longbow",
+  "class": "archer",
+  "equipmentType": "bow",
+  "bowType": "longbow",
+  "material": "Gnarled swamp wood with strands of glowing moss",
+  "art": {
+    "main": "fenwood-longbow.png"
+  },
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "overlays": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        240,
+        140,
+        220,
+        140
+      ],
+      "playback": "loop",
+      "file": "archer-hand-bow-idle-4dir.png"
+    },
+    "walk": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        105,
+        95,
+        105,
+        95
+      ],
+      "playback": "loop",
+      "file": "archer-hand-bow-walk-4dir.png"
+    },
+    "attack": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        90,
+        140,
+        240,
+        80,
+        140
+      ],
+      "playback": "once",
+      "file": "archer-hand-bow-attack-4dir.png"
+    },
+    "death": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        80,
+        120,
+        110,
+        130,
+        0
+      ],
+      "playback": "hold-last",
+      "file": "archer-hand-bow-death-4dir.png"
+    }
+  },
+  "equipment": {
+    "type": "bow",
+    "sheetPattern": "archer-hand-bow-{action}-4dir.png",
+    "includesGrippingHand": true,
+    "placement": {
+      "x": 0,
+      "y": 0
+    },
+    "equipping": "Draw the 48 × 48 cuff cell and matching hand-bow cell at the same origin. Use the weaponless body cell on its own when a bow is absent. The bow string deforms frame by frame. Use the separate arrow at the configured nock or launch point.",
+    "wrist": {
+      "se": {
+        "idle": [
+          {
+            "x": 32,
+            "y": 33
+          },
+          {
+            "x": 32,
+            "y": 33
+          },
+          {
+            "x": 33,
+            "y": 33
+          },
+          {
+            "x": 32,
+            "y": 33
+          }
+        ],
+        "walk": [
+          {
+            "x": 31,
+            "y": 35
+          },
+          {
+            "x": 30,
+            "y": 35
+          },
+          {
+            "x": 27,
+            "y": 35
+          },
+          {
+            "x": 31,
+            "y": 35
+          }
+        ],
+        "attack": [
+          {
+            "x": 31,
+            "y": 35
+          },
+          {
+            "x": 37,
+            "y": 29
+          },
+          {
+            "x": 38,
+            "y": 27
+          },
+          {
+            "x": 39,
+            "y": 28
+          },
+          {
+            "x": 31,
+            "y": 35
+          }
+        ],
+        "death": [
+          {
+            "x": 31,
+            "y": 35
+          },
+          {
+            "x": 36,
+            "y": 32
+          },
+          {
+            "x": 32,
+            "y": 39
+          },
+          {
+            "x": 32,
+            "y": 43
+          },
+          {
+            "x": 32,
+            "y": 43
+          }
+        ]
+      },
+      "sw": {
+        "idle": [
+          {
+            "x": 15,
+            "y": 33
+          },
+          {
+            "x": 15,
+            "y": 33
+          },
+          {
+            "x": 14,
+            "y": 33
+          },
+          {
+            "x": 15,
+            "y": 33
+          }
+        ],
+        "walk": [
+          {
+            "x": 16,
+            "y": 35
+          },
+          {
+            "x": 17,
+            "y": 35
+          },
+          {
+            "x": 20,
+            "y": 35
+          },
+          {
+            "x": 16,
+            "y": 35
+          }
+        ],
+        "attack": [
+          {
+            "x": 16,
+            "y": 35
+          },
+          {
+            "x": 10,
+            "y": 29
+          },
+          {
+            "x": 9,
+            "y": 27
+          },
+          {
+            "x": 8,
+            "y": 28
+          },
+          {
+            "x": 16,
+            "y": 35
+          }
+        ],
+        "death": [
+          {
+            "x": 16,
+            "y": 35
+          },
+          {
+            "x": 11,
+            "y": 32
+          },
+          {
+            "x": 15,
+            "y": 39
+          },
+          {
+            "x": 15,
+            "y": 43
+          },
+          {
+            "x": 15,
+            "y": 43
+          }
+        ]
+      },
+      "nw": {
+        "idle": [
+          {
+            "x": 15,
+            "y": 33
+          },
+          {
+            "x": 16,
+            "y": 33
+          },
+          {
+            "x": 15,
+            "y": 32
+          },
+          {
+            "x": 16,
+            "y": 33
+          }
+        ],
+        "walk": [
+          {
+            "x": 15,
+            "y": 34
+          },
+          {
+            "x": 16,
+            "y": 34
+          },
+          {
+            "x": 16,
+            "y": 34
+          },
+          {
+            "x": 16,
+            "y": 34
+          }
+        ],
+        "attack": [
+          {
+            "x": 16,
+            "y": 35
+          },
+          {
+            "x": 12,
+            "y": 26
+          },
+          {
+            "x": 11,
+            "y": 24
+          },
+          {
+            "x": 11,
+            "y": 25
+          },
+          {
+            "x": 16,
+            "y": 35
+          }
+        ],
+        "death": [
+          {
+            "x": 16,
+            "y": 35
+          },
+          {
+            "x": 14,
+            "y": 32
+          },
+          {
+            "x": 15,
+            "y": 38
+          },
+          {
+            "x": 14,
+            "y": 42
+          },
+          {
+            "x": 15,
+            "y": 43
+          }
+        ]
+      },
+      "ne": {
+        "idle": [
+          {
+            "x": 32,
+            "y": 33
+          },
+          {
+            "x": 31,
+            "y": 33
+          },
+          {
+            "x": 32,
+            "y": 32
+          },
+          {
+            "x": 31,
+            "y": 33
+          }
+        ],
+        "walk": [
+          {
+            "x": 32,
+            "y": 34
+          },
+          {
+            "x": 31,
+            "y": 34
+          },
+          {
+            "x": 31,
+            "y": 34
+          },
+          {
+            "x": 31,
+            "y": 34
+          }
+        ],
+        "attack": [
+          {
+            "x": 31,
+            "y": 35
+          },
+          {
+            "x": 35,
+            "y": 26
+          },
+          {
+            "x": 36,
+            "y": 24
+          },
+          {
+            "x": 36,
+            "y": 25
+          },
+          {
+            "x": 31,
+            "y": 35
+          }
+        ],
+        "death": [
+          {
+            "x": 31,
+            "y": 35
+          },
+          {
+            "x": 33,
+            "y": 32
+          },
+          {
+            "x": 32,
+            "y": 38
+          },
+          {
+            "x": 33,
+            "y": 42
+          },
+          {
+            "x": 32,
+            "y": 43
+          }
+        ]
+      }
+    }
+  },
+  "projectile": {
+    "file": "fenwood-longbow-arrow.png",
+    "frameSize": {
+      "width": 28,
+      "height": 12
+    },
+    "frameCount": 1,
+    "facing": "right",
+    "origin": {
+      "x": 13,
+      "y": 6
+    },
+    "nockPivot": {
+      "x": 4,
+      "y": 6
+    },
+    "drawIndex": 2,
+    "launchIndex": 3,
+    "spawnOnce": true,
+    "damageTrigger": "projectile-contact",
+    "sockets": {
+      "se": {
+        "nock": {
+          "x": 21,
+          "y": 26
+        },
+        "drawBow": {
+          "x": 35,
+          "y": 27
+        },
+        "launch": {
+          "x": 37,
+          "y": 27
+        }
+      },
+      "sw": {
+        "nock": {
+          "x": 26,
+          "y": 26
+        },
+        "drawBow": {
+          "x": 12,
+          "y": 27
+        },
+        "launch": {
+          "x": 10,
+          "y": 27
+        }
+      },
+      "nw": {
+        "nock": {
+          "x": 24,
+          "y": 24
+        },
+        "drawBow": {
+          "x": 12,
+          "y": 24
+        },
+        "launch": {
+          "x": 11,
+          "y": 25
+        }
+      },
+      "ne": {
+        "nock": {
+          "x": 23,
+          "y": 24
+        },
+        "drawBow": {
+          "x": 35,
+          "y": 24
+        },
+        "launch": {
+          "x": 36,
+          "y": 25
+        }
+      }
+    }
+  },
+  "effects": {
+    "trail": {
+      "file": "fenwood-longbow-trail.png",
+      "metadata": "fenwood-longbow-trail.json"
+    },
+    "impact": {
+      "file": "fenwood-longbow-impact.png",
+      "metadata": "fenwood-longbow-impact.json"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "onHit": {
+      "status": "poison",
+      "damagePerTick": 1,
+      "tickIntervalMs": 500,
+      "durationMs": 2000
+    }
+  },
+  "icon": "assets/ui/items/fenwood-longbow.png"
+}

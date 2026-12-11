@@ -1,0 +1,117 @@
+{
+  "frostveil-snow-capped-stone-wall": {
+    "image": "frostveil-snow-capped-stone-wall.png",
+    "frameSize": {
+      "width": 96,
+      "height": 80
+    },
+    "footprint": [
+      2,
+      1
+    ],
+    "groundAnchor": {
+      "x": 48,
+      "y": 56
+    },
+    "topCorner": [
+      32,
+      32
+    ],
+    "endAnchors": [
+      [
+        16,
+        40
+      ],
+      [
+        80,
+        72
+      ]
+    ]
+  },
+  "frostveil-town-gate": {
+    "image": "frostveil-town-gate.png",
+    "frameSize": {
+      "width": 192,
+      "height": 192
+    },
+    "footprint": [
+      4,
+      2
+    ],
+    "groundAnchor": {
+      "x": 96,
+      "y": 144
+    },
+    "topCorner": [
+      64,
+      96
+    ],
+    "pillarAnchors": [
+      [
+        48,
+        120
+      ],
+      [
+        144,
+        168
+      ]
+    ]
+  },
+  "frostveil-winter-market-stall": {
+    "image": "frostveil-winter-market-stall.png",
+    "frameSize": {
+      "width": 128,
+      "height": 112
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 80
+    },
+    "topCorner": [
+      64,
+      48
+    ]
+  },
+  "frostveil-frost-rimmed-stone-well": {
+    "image": "frostveil-frost-rimmed-stone-well.png",
+    "frameSize": {
+      "width": 128,
+      "height": 104
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 72
+    },
+    "topCorner": [
+      64,
+      40
+    ]
+  },
+  "frostveil-town-street-brazier": {
+    "image": "frostveil-town-street-brazier.png",
+    "frameSize": {
+      "width": 128,
+      "height": 128
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 64,
+      "y": 96
+    },
+    "topCorner": [
+      64,
+      64
+    ]
+  }
+}

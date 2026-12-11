@@ -1,0 +1,57 @@
+{
+  "id": "rogue",
+  "effects": {
+    "slash": {
+      "file": "rogue-slash.png",
+      "frameWidth": 56,
+      "frameHeight": 36,
+      "frameCount": 4,
+      "frameMs": 44,
+      "origin": {
+        "x": 28,
+        "y": 18
+      },
+      "space": "melee-overlay",
+      "playback": "once"
+    },
+    "backstab": {
+      "file": "rogue-backstab.png",
+      "frameWidth": 60,
+      "frameHeight": 32,
+      "frameCount": 5,
+      "frameMs": 40,
+      "origin": {
+        "x": 30,
+        "y": 16
+      },
+      "space": "melee-overlay",
+      "playback": "once"
+    },
+    "twin-strike": {
+      "file": "rogue-twin-strike.png",
+      "frameWidth": 56,
+      "frameHeight": 36,
+      "frameCount": 6,
+      "frameMs": 43,
+      "origin": {
+        "x": 28,
+        "y": 18
+      },
+      "space": "melee-overlay",
+      "playback": "once"
+    },
+    "evasion": {
+      "file": "rogue-evasion.png",
+      "frameWidth": 42,
+      "frameHeight": 26,
+      "frameCount": 5,
+      "frameMs": 80,
+      "origin": {
+        "x": 21,
+        "y": 13
+      },
+      "space": "self-overlay",
+      "playback": "once"
+    }
+  }
+}

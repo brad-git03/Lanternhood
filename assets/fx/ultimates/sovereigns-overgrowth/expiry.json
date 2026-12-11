@@ -1,0 +1,80 @@
+{
+  "image": "expiry.png",
+  "frameSize": {
+    "width": 216,
+    "height": 176
+  },
+  "columns": 4,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 108,
+        "y": 110
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 216,
+          "h": 176,
+          "durationMs": 60
+        },
+        {
+          "x": 216,
+          "y": 0,
+          "w": 216,
+          "h": 176,
+          "durationMs": 60
+        },
+        {
+          "x": 432,
+          "y": 0,
+          "w": 216,
+          "h": 176,
+          "durationMs": 60
+        },
+        {
+          "x": 648,
+          "y": 0,
+          "w": 216,
+          "h": 176,
+          "durationMs": 60
+        },
+        {
+          "x": 0,
+          "y": 176,
+          "w": 216,
+          "h": 176,
+          "durationMs": 60
+        },
+        {
+          "x": 216,
+          "y": 176,
+          "w": 216,
+          "h": 176,
+          "durationMs": 60
+        },
+        {
+          "x": 432,
+          "y": 176,
+          "w": 216,
+          "h": 176,
+          "durationMs": 60
+        },
+        {
+          "x": 648,
+          "y": 176,
+          "w": 216,
+          "h": 176,
+          "durationMs": 60
+        }
+      ]
+    }
+  ]
+}

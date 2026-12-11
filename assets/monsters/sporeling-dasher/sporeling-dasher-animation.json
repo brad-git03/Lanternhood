@@ -1,0 +1,179 @@
+{
+  "id": "sporeling-dasher",
+  "name": "Sporeling Dasher",
+  "combatRole": "fast-melee-skirmisher",
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 32,
+    "y": 60
+  },
+  "sheetPattern": "sporeling-dasher-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        190,
+        190,
+        190,
+        190
+      ],
+      "playback": "loop",
+      "effect": {
+        "name": "idle-spores",
+        "cueIndex": 1,
+        "offset": {
+          "x": 0,
+          "y": -27
+        }
+      }
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "playback": "loop",
+      "footfallFx": {
+        "name": "mud-step",
+        "cueIndices": [
+          0,
+          3
+        ],
+        "anchor": "ground"
+      }
+    },
+    "attack": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        85,
+        95,
+        75,
+        55,
+        110,
+        95
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "impactFx": "spore-impact",
+      "impactOrigins": {
+        "se": {
+          "x": 53,
+          "y": 43
+        },
+        "sw": {
+          "x": 10,
+          "y": 43
+        },
+        "nw": {
+          "x": 8,
+          "y": 41
+        },
+        "ne": {
+          "x": 55,
+          "y": 41
+        }
+      }
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        85,
+        95,
+        105,
+        115,
+        0
+      ],
+      "playback": "hold-last",
+      "effect": {
+        "name": "collapse-spores",
+        "cueIndex": 3,
+        "anchor": "ground"
+      }
+    }
+  },
+  "effects": {
+    "collapse-spores": {
+      "file": "sporeling-dasher-collapse-spores.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 42,
+        "height": 28
+      },
+      "frameMs": 56,
+      "origin": {
+        "x": 21,
+        "y": 22
+      },
+      "playback": "once"
+    },
+    "spore-impact": {
+      "file": "sporeling-dasher-spore-impact.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 42,
+        "height": 28
+      },
+      "frameMs": 43,
+      "origin": {
+        "x": 21,
+        "y": 17
+      },
+      "playback": "once"
+    },
+    "mud-step": {
+      "file": "sporeling-dasher-mud-step.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 30,
+        "height": 20
+      },
+      "frameMs": 44,
+      "origin": {
+        "x": 15,
+        "y": 14
+      },
+      "playback": "once"
+    },
+    "idle-spores": {
+      "file": "sporeling-dasher-idle-spores.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 30,
+        "height": 20
+      },
+      "frameMs": 50,
+      "origin": {
+        "x": 15,
+        "y": 13
+      },
+      "playback": "once"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "spotted-cap",
+      "name": "Spotted Cap",
+      "rarity": "common"
+    },
+    {
+      "itemId": "mycelium-tendril",
+      "name": "Mycelium Tendril",
+      "rarity": "uncommon"
+    }
+  ]
+}

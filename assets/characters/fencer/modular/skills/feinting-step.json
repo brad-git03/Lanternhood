@@ -1,0 +1,28 @@
+{
+  "afterimage": {
+    "file": "feint-afterimage.png",
+    "frameSize": {
+      "width": 112,
+      "height": 106
+    },
+    "origin": {
+      "x": 54,
+      "y": 74
+    },
+    "frames": 6,
+    "frameMs": 47
+  },
+  "thrust": {
+    "file": "feint-thrust.png",
+    "frameSize": {
+      "width": 174,
+      "height": 96
+    },
+    "origin": {
+      "x": 87,
+      "y": 48
+    },
+    "frames": 8,
+    "frameMs": 40
+  }
+}

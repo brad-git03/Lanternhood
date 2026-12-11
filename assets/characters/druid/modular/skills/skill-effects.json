@@ -1,0 +1,900 @@
+{
+  "character": "druid",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "skills": {
+    "nature-bolt": {
+      "clip": "nature-bolt",
+      "effects": [
+        "nature-bolt",
+        "nature-bolt-impact"
+      ],
+      "timeline": [
+        {
+          "effect": "nature-bolt",
+          "cue": "release"
+        },
+        {
+          "effect": "nature-bolt-impact",
+          "cue": "contact"
+        }
+      ]
+    },
+    "rejuvenation": {
+      "clip": "rejuvenation",
+      "effects": [
+        "rejuvenation-stream",
+        "rejuvenation-flower"
+      ],
+      "tickIntervalMs": 1000,
+      "timeline": [
+        {
+          "effect": "rejuvenation-stream",
+          "cue": "release"
+        },
+        {
+          "effect": "rejuvenation-flower",
+          "cue": "contact"
+        }
+      ]
+    },
+    "entangling-roots": {
+      "clip": "entangling-roots",
+      "effects": [
+        "roots-pulse",
+        "entangling-roots"
+      ],
+      "timeline": [
+        {
+          "effect": "roots-pulse",
+          "cue": "release"
+        },
+        {
+          "effect": "entangling-roots",
+          "cue": "contact"
+        }
+      ]
+    },
+    "bloom": {
+      "clip": "bloom",
+      "effects": [
+        "bloom-seed",
+        "bloom"
+      ],
+      "footprintTiles": [
+        3,
+        3
+      ],
+      "timeline": [
+        {
+          "effect": "bloom-seed",
+          "cue": "release"
+        },
+        {
+          "effect": "bloom",
+          "cue": "contact"
+        }
+      ]
+    },
+    "barkskin": {
+      "clip": "barkskin",
+      "effects": [
+        "barkskin",
+        "barkskin-chip"
+      ],
+      "timeline": [
+        {
+          "effect": "barkskin",
+          "cue": "release"
+        },
+        {
+          "effect": "barkskin-chip",
+          "cue": "buff-hit"
+        }
+      ]
+    },
+    "natures-blessing": {
+      "clip": "natures-blessing",
+      "effects": [
+        "natures-blessing"
+      ],
+      "timeline": [
+        {
+          "effect": "natures-blessing",
+          "cue": "release"
+        }
+      ]
+    },
+    "flourishing-life": {
+      "clip": null,
+      "effects": [
+        "growth-leaf",
+        "growth-consume"
+      ],
+      "timeline": [
+        {
+          "effect": "growth-leaf",
+          "cue": "stack-gained"
+        },
+        {
+          "effect": "growth-consume",
+          "cue": "stack-consumed"
+        }
+      ]
+    },
+    "natural-recovery": {
+      "clip": null,
+      "effects": [
+        "natural-recovery"
+      ],
+      "timeline": [
+        {
+          "effect": "natural-recovery",
+          "cue": "resource-restored"
+        }
+      ]
+    },
+    "garden-of-eden": {
+      "clip": "garden-of-eden",
+      "effects": [
+        "garden-of-eden",
+        "garden-heal-tick"
+      ],
+      "tickIntervalMs": 1000,
+      "footprintTiles": [
+        5,
+        5
+      ],
+      "timeline": [
+        {
+          "effect": "garden-of-eden",
+          "cue": "release"
+        },
+        {
+          "effect": "garden-heal-tick",
+          "cue": "field-tick"
+        }
+      ]
+    },
+    "petal-drift": {
+      "clip": "petal-drift",
+      "effects": [
+        "petal-drift"
+      ],
+      "timeline": [
+        {
+          "effect": "petal-drift",
+          "cue": "release"
+        }
+      ]
+    }
+  },
+  "effects": {
+    "nature-bolt": {
+      "file": "nature-bolt.png",
+      "frameSize": {
+        "width": 40,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 20,
+        "y": 12
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "nature-bolt-impact": {
+      "file": "nature-bolt-impact.png",
+      "frameSize": {
+        "width": 48,
+        "height": 40
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 24,
+        "y": 20
+      },
+      "attachTo": "target-chest",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "lifetimeMs": 360
+    },
+    "rejuvenation-stream": {
+      "file": "rejuvenation-stream.png",
+      "frameSize": {
+        "width": 60,
+        "height": 28
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 30,
+        "y": 14
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "rejuvenation-flower": {
+      "file": "rejuvenation-flower.png",
+      "frameSize": {
+        "width": 64,
+        "height": 48
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 32,
+        "y": 30
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 6000,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "roots-pulse": {
+      "file": "roots-pulse.png",
+      "frameSize": {
+        "width": 44,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 22,
+        "y": 12
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "entangling-roots": {
+      "file": "entangling-roots.png",
+      "frameSize": {
+        "width": 88,
+        "height": 64
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 44,
+        "y": 56
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 1500,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "bloom-seed": {
+      "file": "bloom-seed.png",
+      "frameSize": {
+        "width": 36,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 18,
+        "y": 12
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "bloom": {
+      "file": "bloom.png",
+      "frameSize": {
+        "width": 192,
+        "height": 128
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 96,
+        "y": 64
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 780,
+      "loopRange": [
+        5,
+        12
+      ],
+      "footprintTiles": [
+        3,
+        3
+      ]
+    },
+    "barkskin": {
+      "file": "barkskin.png",
+      "frameSize": {
+        "width": 60,
+        "height": 64
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 30,
+        "y": 32
+      },
+      "attachTo": "target-chest",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 5000,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "barkskin-chip": {
+      "file": "barkskin-chip.png",
+      "frameSize": {
+        "width": 48,
+        "height": 36
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 24,
+        "y": 18
+      },
+      "attachTo": "target-chest",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "lifetimeMs": 320
+    },
+    "natures-blessing": {
+      "file": "natures-blessing.png",
+      "frameSize": {
+        "width": 80,
+        "height": 68
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 40,
+        "y": 60
+      },
+      "attachTo": "caster-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 8000,
+      "loopRange": [
+        5,
+        12
+      ]
+    },
+    "growth-leaf": {
+      "file": "growth-leaf.png",
+      "frameSize": {
+        "width": 28,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 14,
+        "y": 12
+      },
+      "attachTo": "equipment",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ]
+    },
+    "growth-consume": {
+      "file": "growth-consume.png",
+      "frameSize": {
+        "width": 60,
+        "height": 44
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 30,
+        "y": 36
+      },
+      "attachTo": "target-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+      ],
+      "lifetimeMs": 420
+    },
+    "natural-recovery": {
+      "file": "natural-recovery.png",
+      "frameSize": {
+        "width": 36,
+        "height": 24
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 18,
+        "y": 12
+      },
+      "attachTo": "projectile",
+      "playback": "loop",
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 0,
+      "loopRange": [
+        0,
+        7
+      ],
+      "facing": "right",
+      "rotateToVelocity": true
+    },
+    "garden-of-eden": {
+      "file": "garden-of-eden.png",
+      "frameSize": {
+        "width": 320,
+        "height": 192
+      },
+      "columns": 19,
+      "frames": 19,
+      "origin": {
+        "x": 160,
+        "y": 96
+      },
+      "attachTo": "target-ground",
+      "playback": "loop",
+      "phaseFrames": {
+        "in": [
+          0,
+          4
+        ],
+        "loop": [
+          5,
+          12
+        ],
+        "out": [
+          13,
+          18
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 8000,
+      "loopRange": [
+        5,
+        12
+      ],
+      "footprintTiles": [
+        5,
+        5
+      ]
+    },
+    "garden-heal-tick": {
+      "file": "garden-heal-tick.png",
+      "frameSize": {
+        "width": 64,
+        "height": 52
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 32,
+        "y": 44
+      },
+      "attachTo": "target-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        57,
+        57,
+        57,
+        57,
+        57,
+        57,
+        57,
+        57
+      ],
+      "lifetimeMs": 460
+    },
+    "petal-drift": {
+      "file": "petal-drift.png",
+      "frameSize": {
+        "width": 96,
+        "height": 52
+      },
+      "columns": 8,
+      "frames": 8,
+      "origin": {
+        "x": 48,
+        "y": 33
+      },
+      "attachTo": "caster-ground",
+      "playback": "once",
+      "phaseFrames": {
+        "out": [
+          0,
+          7
+        ]
+      },
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 400
+    }
+  }
+}

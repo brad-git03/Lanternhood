@@ -1,0 +1,3337 @@
+import { lanternKey, preloadLanternClasses } from './assets';
+import { isLanternClass, LANTERN_KITS } from '../sim/class/lanternhood';
+import dummyIdle from '../../assets/monsters/training-dummy/training-dummy-idle.png';
+import { stepArenaBattle, type ArenaBattle } from '../sim/battleArena';
+import { BATTLE_ARENA_CENTER } from '../sim/battleArenaMap';
+import {
+  createDummyArena, createDummyTarget, createDummyTest, stepDummyTest,
+  TRAINING_DUMMY_ANIM, type DummyDuration, type DummyTest,
+} from '../sim/dummyTest';
+import { archerShotSockets } from '../sim/class/archer';
+import type { ActiveManuals } from '../sim/manuals';
+import { gunnerShotSockets } from '../sim/class/gunner';
+import { attachPiercingTrail, drawPiercingTrail, projectileArcPx, projectilePath, sageShotOrigin, type BarrelLead } from './projectilePath';
+import Phaser from 'phaser';
+import townTiles from '../../assets/maps/lanternhold/tileset-detail.png';
+import forestTiles from '../../assets/maps/gloamroot-forest/tileset-detail.png';
+import fieldsTiles from '../../assets/generated/fields/tileset.png';
+import fieldsPond from '../../assets/maps/water-features/woodland-pond.png';
+import steppeTiles from '../../assets/maps/sunscar-steppe/tileset.png';
+import steppeTownTiles from '../../assets/generated/steppe-town/tileset.png';
+import mirewoodTiles from '../../assets/maps/mirewood-fen/tileset.png';
+import mirewoodFlora from '../../assets/maps/mirewood-fen/flora/flora.json';
+import mirewoodLandmarks from '../../assets/maps/mirewood-fen/landmarks/landmarks.json';
+import frostveilTiles from '../../assets/maps/frostveil-tundra/tileset.png';
+import frostveilTownTiles from '../../assets/generated/frostveil-town/tileset.png';
+import frostveilLake from '../../assets/maps/frostveil-tundra/water/frozen-ice-lake.png';
+import frostveilBuildings from '../../assets/maps/frostveil-town/buildings/buildings.json';
+import { FROSTVEIL_TOWN_PLAZA } from '../sim/frostveilTown';
+import herbCropKit from '../../assets/gathering/resource-animation.json';
+import { STEPPE_TOWN_PLAZA } from '../sim/steppeTown';
+import steppeOasis from '../../assets/maps/sunscar-steppe/water/desert-oasis-pond.png';
+import steppeFlora from '../../assets/maps/sunscar-steppe/flora/flora.json';
+import steppeLandmarks from '../../assets/maps/sunscar-steppe/landmarks/landmarks.json';
+import oakFull from '../../assets/gathering/oak-tree/full.png';
+import { FIELDS_ENTRANCE, type FieldsMap } from '../sim/fields';
+import {
+  FIELDS_STEP_MS, createFieldsEncounter, stepFieldsEncounter, type FieldDropEvent, type FieldsEncounter,
+} from '../sim/fieldsEncounter';
+import {
+  collectBossRaidDrop,
+  createBossRaid,
+  startBossRaidFight,
+  stepBossRaid,
+  swapRaidPartySlots,
+  toggleRaidPartyMember,
+  type BossRaidState,
+  type RaidBossId,
+} from '../sim/bossRaid';
+import {
+  createGuildWar,
+  issueGuildWarMove,
+  startGuildWarFight,
+  stepGuildWar,
+  type GuildWarState,
+} from '../sim/guildWar';
+import { CRYSTAL_META, CRYSTAL_SHEETS, crystalSheetKey } from './assets';
+import { STEP_MS } from '../sim/encounter';
+import wizardWalk from '../../assets/characters/wizard/modular/wizard-body-walk-4dir.png';
+import priestWalk from '../../assets/characters/priest/modular/priest-body-walk-4dir.png';
+import bardWalk from '../../assets/generated/character-outlines/bard/modular/bard-body-walk-4dir.png';
+import rogueWalk from '../../assets/characters/rogue/modular/rogue-body-walk-4dir.png';
+import merchantWalk from '../../assets/generated/character-outlines/merchant/modular/merchant-body-walk-4dir.png';
+import archerWalk from '../../assets/characters/archer/archer-walk-4dir.png';
+import { CASTER_KITS, PROJECTILE, type BardSkillClip, type CasterId } from '../sim/class';
+import type { GripTable } from '../sim/animation';
+import { clipLengthMs, DIRECTIONS, frameAt, type Action } from '../sim/clips';
+import { queueManualSkill, syncSkillLoadout } from '../sim/encounter';
+import type { RogueSkillClip } from '../sim/class';
+import { ALCHEMIST_ANIM, FENCER_ANIM, SAMURAI_ANIM, SAMURAI_CLIP_META } from '../sim/class';
+import type { BrawlerSkillClip, CrusaderSkillClip, DragoonSkillClip, GunnerSkillClip, NinjaSkillClip, ReaperSkillClip } from '../sim/class';
+import { createHome, HOME_RALLY, type Home } from '../sim/home';
+import { FormationTrail } from '../sim/formation';
+import { FormationFollower, marchGoals } from '../sim/formationMarch';
+import { fitFormationPattern, type FormationCell } from '../sim/formationPattern';
+import {
+  RAID_STEP_MS, stepHomeRaid, type HomeRaidEncounter,
+} from '../sim/homeRaidEncounter';
+import { equippedActiveSkillsMap, type Progression } from '../sim/progression';
+import {
+  facingFromGridDelta, placeAmongRanked, project, screenDeltaToGrid, sortIsoDepths, type DepthEntry, type IsoBox, type IsoProjection,
+} from '../sim/iso';
+import {
+  advanceWalker, createWalker, FOREST_ENTRANCE,
+  generateMap, isWildMap, roamTown, routeWalker, TOWN_CENTER, type MapId, type MapTile, type OverworldMap,
+  type Walker,
+} from '../sim/overworld';
+import { cellCenter, cellKey, cellOf, type Cell } from '../sim/room';
+import { lotAt, TOWN_GATE, townWalkerGround, type WorkLot } from '../sim/town';
+import { GUILD_WAR_ZONES } from '../sim/guildWarMap';
+import { consumeBattleEvents, createBattleStatsForEncounter, type GuildWarBattleStats } from '../sim/guildWarStats';
+import { resolveTownLayout, townFeatureAt, type TownLayoutOverride } from '../sim/townBuilder';
+import { createTownWork, stepTownWork, syncTownRoster, type GoodsId, type TownWork, type WorkerBonus, type WorkerRest } from '../sim/townWork';
+import { TownView, type TownPreview } from './TownView';
+import { SiteWorkView } from './SiteWorkView';
+import { TownChatterView, type ChatSpeaker } from './TownChatterView';
+import { createChatter, isChatMap, isChatting, resetChatter, stepChatter, type ChatParticipant } from '../sim/townChatter';
+import { herbPlots, type HerbStage } from '../sim/siteWork';
+import type { RentedWorker } from '../sim/workers';
+import { createBuildingSprite, preloadBuildingArt, registerBuildingAnimations } from './buildingArt';
+import { ACTOR_SCALE, ActorView, SKILL_ICON_POPUP_OFFSET } from './ActorView';
+import {
+  ATTACK_ICONS, BARD_HAND_GEAR_SHEETS, BARD_SKILL_CUFF_SHEETS, bardHandGearKey, bardSkillCuffKey,
+  BURST_URL, casterSheetId, COPPER_SWORD, CRIMSON_SWORD, CRIMSON_SWORD_URL, FIREBALL_URLS, fireballKey,
+  GRAVE_MARK_URL, HERO_SKINS, ITEM_ICON_URLS, TROOP_IDLE_SPRITES, MERCHANT_APPRAISAL_TAG_KEY, MERCHANT_APPRAISAL_TAG_URL, MERCHANT_AXE_GOLD_GLOW_KEY,
+  MERCHANT_AXE_GOLD_GLOW_URL, MERCHANT_CUFF_SHEETS, MERCHANT_HAND_GEAR_SHEETS, merchantCuffKey,
+  merchantHandGearKey, MVP_URL, ROGUE_HAND_GEAR_SHEETS, ROGUE_SKILL_CUFF_SHEETS, rogueHandGearKey,
+  rogueSkillCuffKey, preloadActorSheets, preloadLootBeacons, LOOT_BEACONS, lootBeaconKey, beaconRarityForDrop, sheetKey, SKILL_ICONS, skillIconKey, SWORD_URL, WAND_URLS, WANDS,
+  NINJA_CUFF_SHEETS, NINJA_HAND_GEAR_SHEETS, ninjaCuffKey, ninjaHandGearKey,
+  BRAWLER_BODY_SHEETS, BRAWLER_BRACER_SHEETS, brawlerBodyKey, brawlerBracerKey,
+  CRUSADER_BODY_SHEETS, CRUSADER_MACE_SHEETS, CRUSADER_SHIELD_SHEETS, crusaderBodyKey, crusaderMaceKey, crusaderShieldKey,
+  GUNNER_BODY_SHEETS, GUNNER_CARBINE_SHEETS, gunnerBodyKey, gunnerCarbineKey,
+  REAPER_CUFF_SHEETS, REAPER_SCYTHE_SHEETS, reaperCuffKey, reaperCuffBaseKey, reaperScytheKey, preloadClassSkins,
+  DRAGOON_BODY_SHEETS, DRAGOON_HALBERD_SHEETS, dragoonBodyKey, dragoonHalberdKey,
+  preloadSamurai, preloadAlchemist, preloadAegisSage, preloadFencer, fencerBodyKey, aegisSageBodyKey, aegisSageGrimoireKey, alchemistBodyKey, samuraiBodyKey, samuraiMainKatanaKey, samuraiOffKatanaKey,
+} from './assets';
+import { HOME_PROJECTION, HomeView, homeWalkMap, type HomePreview } from './HomeView';
+import { CombatSfx } from './combatSfx';
+import { sound } from './audio';
+import { filterOverworldTexture, setOverworldMagFilter } from './overworldTextures';
+import { bakeGround, type GroundPiece } from './groundBaker';
+import { clampOverworldCenter, OverworldScenery } from './overworldScenery';
+import { setCanvasCursor, type GameCursorState } from './cursor';
+import { ViewCuller } from './viewCuller';
+import {
+  preloadSkillFx, resolveSkillProjectile, SkillFxView,
+} from './SkillFxView';
+import { skillFxScale } from './skillFxScales';
+
+const propUrls = import.meta.glob<string>('../../assets/maps/*/props-detail/*.png', { eager: true, import: 'default', query: '?url' });
+const steppePropUrls = import.meta.glob<string>('../../assets/maps/sunscar-steppe/{flora,landmarks}/*.png', { eager: true, import: 'default', query: '?url' });
+/** Sunscar Steppe props are placed by their manifest ground anchor (origin as a fraction of the frame). */
+const steppePropOrigins: Record<string, { x: number; y: number; shadow: number }> = Object.fromEntries(
+  Object.entries({ ...steppeFlora, ...steppeLandmarks }).map(([id, d]) => [id, {
+    x: d.groundAnchor.x / d.frameSize.width,
+    y: d.groundAnchor.y / d.frameSize.height,
+    // Shadow width scales with the art; grass tufts cast none.
+    shadow: id === 'tall-savanna-grass' ? 0 : Math.min(42, Math.round(d.frameSize.width * 0.6)),
+  }]),
+);
+const mirewoodPropUrls = import.meta.glob<string>('../../assets/maps/mirewood-fen/{flora,landmarks}/*.png', { eager: true, import: 'default', query: '?url' });
+/** Mirewood Fen scenery: origin at the manifest ground anchor, which is the footprint centre. */
+const sceneryOrigins: Record<string, { x: number; y: number }> = Object.fromEntries(
+  Object.entries({ ...mirewoodFlora, ...mirewoodLandmarks }).map(([id, d]) => [id, {
+    x: d.groundAnchor.x / d.frameSize.width, y: d.groundAnchor.y / d.frameSize.height,
+  }]),
+);
+/**
+ * Namespaced scenery (`<map folder>/<prop>`, e.g. `frostveil-tundra/stone-cairn`): several maps
+ * reuse prop names, so these load as `scenery-<folder>/<prop>`. Frostveil Town's buildings load
+ * their 5-frame idle strips and loop them; everything is anchored at its manifest ground anchor.
+ */
+const sceneryManifests = import.meta.glob<Record<string, { frameSize: { width: number; height: number }; groundAnchor: { x: number; y: number } }>>(
+  '../../assets/maps/{frostveil-tundra,frostveil-town}/{flora,landmarks,props,buildings}/*.json', { eager: true, import: 'default' },
+);
+const sceneryImages = import.meta.glob<string>('../../assets/maps/{frostveil-tundra,frostveil-town}/{flora,landmarks,props}/*.png', { eager: true, import: 'default', query: '?url' });
+const sceneryIdleStrips = import.meta.glob<string>('../../assets/maps/frostveil-town/buildings/*-idle.png', { eager: true, import: 'default', query: '?url' });
+const folderOf = (path: string) => path.split('/').slice(-3, -2)[0];
+for (const [path, manifest] of Object.entries(sceneryManifests)) {
+  for (const [id, d] of Object.entries(manifest)) {
+    sceneryOrigins[`${folderOf(path)}/${id}`] = { x: d.groundAnchor.x / d.frameSize.width, y: d.groundAnchor.y / d.frameSize.height };
+  }
+}
+const sceneryKey = (art: string) => (art.includes('/') ? `scenery-${art}` : `map-prop-${art}`);
+const terrainRows: Record<string, Partial<Record<MapTile['ground'], number>>> = {
+  town: { road: 0, grass: 1, earth: 2, moss: 1 },
+  forest: { road: 0, grass: 1, earth: 0, moss: 2 },
+  // Emberstead Fields: meadow grass, trail earth, forest floor (assets/generated/fields).
+  fields: { road: 1, grass: 0, earth: 1, moss: 2 },
+  // Sunscar Steppe: golden savanna, sandy trail, cracked red earth (assets/maps/sunscar-steppe).
+  steppe: { road: 1, grass: 0, earth: 1, moss: 2 },
+  // Steppe Town: steppe rows plus sandstone paving (assets/generated/steppe-town).
+  steppetown: { road: 3, grass: 0, earth: 1, moss: 2 },
+  // Mirewood Fen: damp moss (grass), muddy peat trail (earth), shallow bog (moss).
+  mirewood: { road: 1, grass: 0, earth: 1, moss: 2 },
+  // Frostveil Field: deep snowfield (grass), packed frost trail (earth), permafrost (moss).
+  frostveil: { road: 1, grass: 0, earth: 1, moss: 2 },
+  // Frostveil Town: the tundra rows plus frost-dusted cobble (road) and flagstone (plaza).
+  frostveiltown: { grass: 0, earth: 1, moss: 2, road: 3, plaza: 4 },
+};
+const mapBackground = { town: '#080a0e', forest: '#0d1718', fields: '#0c1410', steppe: '#17110a', steppetown: '#17110a', mirewood: '#08100d', frostveil: '#0c1218', frostveiltown: '#0c1218' };
+const panKeys: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-70, 0], ArrowRight: [70, 0], ArrowUp: [0, -70], ArrowDown: [0, 70],
+};
+export const MIN_OVERWORLD_ZOOM = 1;
+const MAX_ZOOM = 3;
+const ZOOM_STEPS = [MIN_OVERWORLD_ZOOM, 1.25, 1.5, 2, 2.5, 3] as const;
+
+import { AEGIS_SAGE_ANIM } from '../sim/class/aegisSage';
+
+interface WalkerView {
+  grimoire?: Phaser.GameObjects.Sprite;
+  walker: Walker;
+  view: Phaser.GameObjects.Container;
+  sprite: Phaser.GameObjects.Sprite;
+  sheet: string;
+  idleOffsetMs?: number;
+  katanas?: { main: Phaser.GameObjects.Sprite; off: Phaser.GameObjects.Sprite };
+  /** Off-duty townsfolk: the spot they return to after chatting. */
+  home?: Cell;
+}
+
+export class OverworldScene extends Phaser.Scene {
+  mapId: MapId | 'home' = 'home';
+  private seed = 0;
+  private owned: readonly string[] = [];
+  private map!: OverworldMap;
+  private homeMapRevision = 0;
+  private townMapRevision = 0;
+  private projection!: IsoProjection;
+  private landscape: Phaser.GameObjects.GameObject[] = [];
+  /** Herb plot sprites on Steppe Town and Frostveil Town, by cell, with the stage each shows. */
+  private herbSprites = new Map<string, { sprite: Phaser.GameObjects.Sprite; stage: HerbStage | null; phase: number }>();
+  /** Flat ground drawn into the baked chunks by drawLandscape. */
+  private ground: GroundPiece[] = [];
+  private culler!: ViewCuller;
+  private scenery!: OverworldScenery;
+  private crispZoom = false;
+  /** Static town/home depth order, reused until the static layout changes. */
+  private staticDepth?: { sig: string; ranks: number[] };
+  private people: WalkerView[] = [];
+  private townsfolk: WalkerView[] = [];
+  /** Ambient conversations among followers and townsfolk (visual only). */
+  private chatter = createChatter((Math.random() * 2 ** 32) >>> 0);
+  private chatterView!: TownChatterView;
+  private marchTrail?: FormationTrail;
+  private marchFollowers: FormationFollower[] = [];
+  private formationPattern: FormationCell[] = [];
+  private goal?: Phaser.GameObjects.Ellipse;
+  private drag?: { id: number; x: number; y: number; moved: boolean };
+  private initialized = false;
+  private overview = false;
+  private userZoom = 1;
+  private sharedTextureKeys?: Set<string>;
+  private renderScaleListener?: (scale: number) => void;
+  private notifiedRenderScale = 1;
+  private magnifiedFilters = false;
+  private zoomListener?: (zoom: number, overview: boolean) => void;
+  private followIdx: number | null = null;
+  private followListener?: (index: number | null) => void;
+  private home: Home = createHome();
+  private homeView!: HomeView;
+  private homeSelect?: (cell: Cell, pieceId?: number) => boolean;
+  private homeHover?: (cell: Cell | undefined, pieceId?: number) => void;
+  private homeKey?: (event: KeyboardEvent) => boolean;
+  private homePreview?: HomePreview;
+  private raid?: HomeRaidEncounter;
+  private raidViews = new Map<string, ActorView>();
+  private popupBounceSeq = 0;
+  private raidSkillFx: SkillFxView | null = null;
+  private raidFireballs = new Map<number, {
+    sprite: Phaser.GameObjects.Sprite;
+    from: { x: number; y: number };
+    frameMs: number;
+    frameCount: number;
+    barrel?: BarrelLead;
+  }>();
+  private raidConsumedEvents = 0;
+  /** Fight sounds for home raids, heard only while Home is on screen. */
+  private readonly raidSfx = new CombatSfx(() => this.mapId === 'home' && !this.sys.isSleeping());
+  private raidAccumulator = 0;
+  private raidOutcomeFired = false;
+  private raidTickListener?: (enc: HomeRaidEncounter) => void;
+  private raidOutcomeListener?: (enc: HomeRaidEncounter) => void;
+  // ---- Lanternhold: authored layout and working farmers ----
+  private townView!: TownView;
+  /** Rented workers drawn at Steppe Town and Frostveil Town sites (time-based gathering). */
+  private siteWorkView!: SiteWorkView;
+  private siteWorkers: RentedWorker[] = [];
+  private townOverride?: TownLayoutOverride;
+  private townBuilding = false;
+  private townSelect?: (cell: Cell, featureId?: number) => void;
+  private townHover?: (cell: Cell | undefined, featureId?: number) => void;
+  private townDragDrop?: (cell: Cell) => void;
+  private townCanDrag?: () => boolean;
+  private townKey?: (event: KeyboardEvent) => boolean;
+  private townPreview?: TownPreview;
+  private pieceDrag?: { id: number; startX: number; startY: number; moved: boolean; featureId: number };
+  private townWork: TownWork = createTownWork();
+  private townAssignments: Record<string, string | null> = {};
+  private townAccumulator = 0;
+  private townGoodsSeen = 0;
+  private townWorkReady = false;
+  private townRests: Record<string, WorkerRest> = {};
+  private townBonuses: Record<string, WorkerBonus> = {};
+  private townGoodsSaving = false;
+  private townSaveRetryAt = 0;
+  private townGoodsListener?: (
+    workerItems: Record<string, Partial<Record<GoodsId, number>>>,
+    rests: Record<string, WorkerRest>,
+  ) => Promise<void>;
+  private townWorkListener?: () => void;
+  private lotListener?: (lot: WorkLot | undefined) => void;
+  private toolShopListener?: () => void;
+  private blacksmithListener?: () => void;
+  private alchemyListener?: () => void;
+  private pendingBuildingAction: { cell: Cell; kind: 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house' } | null = null;
+  private interactiveStructures: { kind: 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'; at: Cell; w: number; h: number; sprite: Phaser.GameObjects.Sprite }[] = [];
+  private selectedLot?: WorkLot;
+  // ---- Active party & Emberstead Fields deployment ----
+  private activeParty: string[] = ['warden', 'wizard', 'priest'];
+  private fieldsEnc?: FieldsEncounter;
+  private fieldsSkillMode: 'auto' | 'manual' = 'auto';
+  getActiveManuals: () => ActiveManuals = () => ({});
+  private fieldsViews = new Map<string, ActorView>();
+  private fieldsSkillFx: SkillFxView | null = null;
+  private fieldsFireballs = new Map<number, {
+    sprite: Phaser.GameObjects.Sprite;
+    from: { x: number; y: number };
+    frameMs: number;
+    frameCount: number;
+    barrel?: BarrelLead;
+  }>();
+  private fieldsConsumedEvents = 0;
+  /** Fight sounds for the wild maps, heard only while that map is on screen. */
+  private readonly fieldsSfx = new CombatSfx(() => !!this.fieldsEnc && this.mapId === this.fieldsEnc.mapId && !this.sys.isSleeping());
+  private fieldsAccumulator = 0;
+  private fieldsLootDrops: Array<{
+    icon: Phaser.GameObjects.Image | null;
+    beacon: Phaser.GameObjects.Sprite | null;
+    t0: number;
+    from: { x: number; y: number };
+    targetId?: string;
+  }> = [];
+  private fieldsTickListener?: (enc: FieldsEncounter | undefined) => void;
+  private fieldsDropListeners: Array<(drops: FieldDropEvent[]) => void> = [];
+  private fieldsXpListeners: Array<(xp: number) => void> = [];
+
+  private dummyArena?: ReturnType<typeof createDummyArena>;
+  private dummyTargetView?: ActorView;
+  private dummyTest?: DummyTest;
+  private dummyAccumulator = 0;
+  private dummyTickListener?: (test: DummyTest | undefined) => void;
+  private battleArena?: ArenaBattle;
+  private battleArenaAccumulator = 0;
+  private battleArenaSpeed = 1;
+  private battleArenaPaused = false;
+  private battleArenaTick?: (battle: ArenaBattle) => void;
+  private bossRaid?: BossRaidState;
+  private bossRaidAccumulator = 0;
+  private arenaConsumedEvents = 0;
+  private arenaViews = new Map<string, ActorView>();
+  private arenaFireballs = new Map<number, {
+    sprite: Phaser.GameObjects.Sprite; from: { x: number; y: number }; frameMs: number; frameCount: number;
+    barrel?: BarrelLead;
+  }>();
+  private arenaSkillFx: SkillFxView | null = null;
+  private bossRaidAoeGfx?: Phaser.GameObjects.Graphics;
+  private bossRaidDrops = new Map<string, {
+    beacon: Phaser.GameObjects.Sprite | null;
+    icon: Phaser.GameObjects.Image | null;
+  }>();
+  private bossRaidRewardFired = false;
+  private readonly arenaSfx = new CombatSfx(() => !!(this.bossRaid || this.dummyTest || this.battleArena) && !this.sys.isSleeping());
+  private bossRaidTickListener?: (raid: BossRaidState | undefined) => void;
+  private bossRaidRewardListener?: (raid: BossRaidState) => void;
+
+  private guildWar?: GuildWarState;
+  private guildWarAccumulator = 0;
+  private guildWarConsumedEvents = 0;
+  private guildWarStats?: GuildWarBattleStats;
+  private guildWarViews = new Map<string, ActorView>();
+  private guildWarFireballs = new Map<number, {
+    sprite: Phaser.GameObjects.Sprite; from: { x: number; y: number }; frameMs: number; frameCount: number;
+    barrel?: BarrelLead;
+  }>();
+  private guildWarSkillFx: SkillFxView | null = null;
+  private guildWarCrystalSprite?: Phaser.GameObjects.Sprite;
+  private guildWarCrystalAura?: Phaser.GameObjects.Ellipse;
+  private guildWarOutcomeFired = false;
+  private readonly guildWarSfx = new CombatSfx(() => !!this.guildWar && !this.sys.isSleeping());
+  private guildWarTickListener?: (war: GuildWarState | undefined) => void;
+  private guildWarEndListener?: (war: GuildWarState) => void;
+
+  onFieldsDrops(fn: (drops: FieldDropEvent[]) => void): void {
+    this.fieldsDropListeners.push(fn);
+  }
+
+  onFieldsXp(fn: (xp: number) => void): void {
+    this.fieldsXpListeners.push(fn);
+  }
+
+  constructor() {
+    super('overworld');
+  }
+
+  preload(): void {
+    this.sharedTextureKeys ??= new Set(this.textures.getTextureKeys());
+    HomeView.preload(this.load);
+    TownView.preload(this.load);
+    SiteWorkView.preload(this);
+    preloadBuildingArt(this.load);
+    this.load.spritesheet('town-tiles', townTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.spritesheet('forest-tiles', forestTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.spritesheet(sheetKey(TRAINING_DUMMY_ANIM.id, 'idle'), dummyIdle, {
+      frameWidth: TRAINING_DUMMY_ANIM.frameSize.width, frameHeight: TRAINING_DUMMY_ANIM.frameSize.height,
+    });
+    this.load.spritesheet('fields-tiles', fieldsTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.image('fields-pond', fieldsPond);
+    this.load.spritesheet('steppe-tiles', steppeTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.image('steppe-oasis', steppeOasis);
+    this.load.spritesheet('steppetown-tiles', steppeTownTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.spritesheet('mirewood-tiles', mirewoodTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.spritesheet('frostveil-tiles', frostveilTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.spritesheet('frostveiltown-tiles', frostveilTownTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.image('frostveil-ice-lake', frostveilLake);
+    for (const [path, url] of Object.entries(sceneryImages)) {
+      this.load.image(sceneryKey(`${folderOf(path)}/${path.split('/').pop()!.replace('.png', '')}`), url);
+    }
+    for (const [id, d] of Object.entries(frostveilBuildings)) {
+      const url = sceneryIdleStrips[`../../assets/maps/frostveil-town/buildings/${d.idle.file}`];
+      if (url) this.load.spritesheet(sceneryKey(`frostveil-town/${id}`), url, { frameWidth: d.frameSize.width, frameHeight: d.frameSize.height });
+    }
+    for (const [path, url] of Object.entries(mirewoodPropUrls)) {
+      this.load.image(`map-prop-${path.split('/').pop()!.replace('.png', '')}`, url);
+    }
+    for (const [path, url] of Object.entries(steppePropUrls)) {
+      this.load.image(`map-prop-${path.split('/').pop()!.replace('.png', '')}`, url);
+    }
+    this.load.image('map-prop-oak', oakFull);
+    for (const [path, url] of Object.entries(propUrls)) {
+      const key = path.split('/').pop()!.replace('.png', '');
+      this.load.image(`map-prop-${key}`, url);
+    }
+    for (const [id, walk] of Object.entries({ wizard: wizardWalk, priest: priestWalk, bard: bardWalk, rogue: rogueWalk, merchant: merchantWalk, archer: archerWalk })) {
+      const size = id === 'merchant' ? 64 : 48;
+      const frame = { frameWidth: size, frameHeight: size };
+      this.load.spritesheet(sheetKey(id, 'idle'), TROOP_IDLE_SPRITES[id].url, frame);
+      this.load.spritesheet(sheetKey(id, 'walk'), walk, frame);
+    }
+    if (!this.textures.exists('crit-burst')) this.load.image('crit-burst', BURST_URL);
+    if (!this.textures.exists('mvp-burst')) this.load.image('mvp-burst', MVP_URL);
+    for (const [id, url] of Object.entries(ITEM_ICON_URLS)) {
+      const k = `item-${id}`;
+      if (!this.textures.exists(k)) this.load.image(k, url);
+    }
+    if (!this.textures.exists('item-grave-mark')) this.load.image('item-grave-mark', GRAVE_MARK_URL);
+    if (!this.textures.exists(COPPER_SWORD.textureKey)) this.load.image(COPPER_SWORD.textureKey, SWORD_URL);
+    if (!this.textures.exists(CRIMSON_SWORD.textureKey)) this.load.image(CRIMSON_SWORD.textureKey, CRIMSON_SWORD_URL);
+    preloadSkillFx(this);
+    preloadSamurai(this);
+    preloadAlchemist(this);
+    preloadFencer(this);
+    preloadLanternClasses(this);
+    preloadAegisSage(this);
+    preloadLootBeacons(this);
+    for (const icon of Object.values(ATTACK_ICONS)) {
+      if (icon && !this.textures.exists(icon.key)) this.load.image(icon.key, icon.url);
+    }
+    for (const [id, url] of Object.entries(SKILL_ICONS)) {
+      const k = skillIconKey(id);
+      if (!this.textures.exists(k)) this.load.image(k, url);
+    }
+    for (const id of Object.keys(CASTER_KITS) as CasterId[]) {
+      if (!this.textures.exists(WANDS[id].textureKey)) this.load.image(WANDS[id].textureKey, WAND_URLS[id]);
+      const p = CASTER_KITS[id].projectile;
+      const fk = fireballKey(id);
+      if (!this.textures.exists(fk)) this.load.spritesheet(fk, FIREBALL_URLS[id], { frameWidth: p.frameWidth, frameHeight: p.frameHeight });
+    }
+    preloadActorSheets(this);
+    for (const [clip, url] of Object.entries(BARD_SKILL_CUFF_SHEETS) as [BardSkillClip, string][]) {
+      const k = bardSkillCuffKey(clip);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+    }
+    for (const [action, url] of Object.entries(BARD_HAND_GEAR_SHEETS) as [Action | BardSkillClip, string][]) {
+      const k = bardHandGearKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+    }
+    for (const [action, url] of Object.entries(MERCHANT_CUFF_SHEETS) as [Action | 'appraise-weakness', string][]) {
+      const k = merchantCuffKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 64, frameHeight: 64 });
+    }
+    for (const [action, url] of Object.entries(MERCHANT_HAND_GEAR_SHEETS) as [Action | 'appraise-weakness', string][]) {
+      const k = merchantHandGearKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 64, frameHeight: 64 });
+    }
+    if (!this.textures.exists(MERCHANT_APPRAISAL_TAG_KEY)) this.load.spritesheet(MERCHANT_APPRAISAL_TAG_KEY, MERCHANT_APPRAISAL_TAG_URL, { frameWidth: 64, frameHeight: 64 });
+    if (!this.textures.exists(MERCHANT_AXE_GOLD_GLOW_KEY)) this.load.spritesheet(MERCHANT_AXE_GOLD_GLOW_KEY, MERCHANT_AXE_GOLD_GLOW_URL, { frameWidth: 64, frameHeight: 64 });
+    for (const [clip, url] of Object.entries(ROGUE_SKILL_CUFF_SHEETS) as [RogueSkillClip, string][]) {
+      const k = rogueSkillCuffKey(clip);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+    }
+    for (const [action, url] of Object.entries(ROGUE_HAND_GEAR_SHEETS) as [Action | RogueSkillClip, string][]) {
+      const k = rogueHandGearKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+    }
+    for (const [action, url] of Object.entries(NINJA_CUFF_SHEETS) as [Action | NinjaSkillClip, string][]) {
+      const k = ninjaCuffKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+    }
+    for (const [action, url] of Object.entries(NINJA_HAND_GEAR_SHEETS) as [Action | NinjaSkillClip, string][]) {
+      const k = ninjaHandGearKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+    }
+    for (const [action, url] of Object.entries(BRAWLER_BODY_SHEETS) as [Action | BrawlerSkillClip, string][]) {
+      const k = brawlerBodyKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+    }
+    for (const [action, url] of Object.entries(BRAWLER_BRACER_SHEETS) as [Action | BrawlerSkillClip, string][]) {
+      const k = brawlerBracerKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+    }
+    for (const [action, url] of Object.entries(CRUSADER_BODY_SHEETS) as [Action | CrusaderSkillClip, string][]) {
+      const k = crusaderBodyKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 64, frameHeight: 56 });
+    }
+    for (const [action, url] of Object.entries(CRUSADER_MACE_SHEETS) as [Action | CrusaderSkillClip, string][]) {
+      const k = crusaderMaceKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 64, frameHeight: 56 });
+    }
+    for (const [action, url] of Object.entries(CRUSADER_SHIELD_SHEETS) as [Action | CrusaderSkillClip, string][]) {
+      const k = crusaderShieldKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 64, frameHeight: 56 });
+    }
+    for (const [action, url] of Object.entries(GUNNER_BODY_SHEETS) as [Action | GunnerSkillClip, string][]) {
+      const k = gunnerBodyKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 64, frameHeight: 56 });
+    }
+    for (const [action, url] of Object.entries(GUNNER_CARBINE_SHEETS) as [Action | GunnerSkillClip, string][]) {
+      const k = gunnerCarbineKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 64, frameHeight: 56 });
+    }
+    for (const [action, url] of Object.entries(REAPER_CUFF_SHEETS) as [Action | ReaperSkillClip, string][]) {
+      const k = reaperCuffBaseKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 88, frameHeight: 88 });
+    }
+    preloadClassSkins(this, 'reaper', 88, 88);
+    for (const [action, url] of Object.entries(REAPER_SCYTHE_SHEETS) as [Action | ReaperSkillClip, string][]) {
+      const k = reaperScytheKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 88, frameHeight: 88 });
+    }
+    for (const [action, url] of Object.entries(DRAGOON_BODY_SHEETS) as [Action | DragoonSkillClip, string][]) {
+      const k = dragoonBodyKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 112, frameHeight: 96 });
+    }
+    for (const [action, url] of Object.entries(DRAGOON_HALBERD_SHEETS) as [Action | DragoonSkillClip, string][]) {
+      const k = dragoonHalberdKey(action);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 112, frameHeight: 96 });
+    }
+    for (const c of ['cyan', 'purple'] as const) {
+      const k = crystalSheetKey(c);
+      if (!this.textures.exists(k)) this.load.spritesheet(k, CRYSTAL_SHEETS[c], { frameWidth: 48, frameHeight: 48 });
+    }
+  }
+
+  create(): void {
+    for (const key of this.textures.getTextureKeys()) {
+      if (!this.sharedTextureKeys?.has(key)) filterOverworldTexture(this.textures, key);
+    }
+    this.events.on(Phaser.Scenes.Events.WAKE, this.applyCameraZoom, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.WAKE, this.applyCameraZoom, this);
+      this.scenery.clear();
+    });
+    registerBuildingAnimations(this);
+    this.homeView = new HomeView(this);
+    this.townView = new TownView(this);
+    this.siteWorkView = new SiteWorkView(this);
+    this.chatterView = new TownChatterView(this);
+    this.initialized = true;
+    this.cameras.main.setRoundPixels(true);
+    this.culler = new ViewCuller(this.cameras.main);
+    this.scenery = new OverworldScenery(this, this.cameras.main);
+    this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => this.culler.update());
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (!p.primaryDown && !p.wasTouch) return;
+      if (this.mapId === 'town' && this.townBuilding && this.townCanDrag?.()) {
+        const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+        const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
+        const fid = this.townView.pickFeature(wp.x, wp.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
+        if (fid !== undefined) {
+          this.pieceDrag = { id: p.id, startX: p.x, startY: p.y, moved: false, featureId: fid };
+          this.townSelect?.(c, fid);
+          setCanvasCursor(this.game.canvas, 'pressed');
+          return;
+        }
+      }
+      this.drag = { id: p.id, x: p.x, y: p.y, moved: false };
+      setCanvasCursor(this.game.canvas, 'pressed');
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (this.pieceDrag?.id === p.id && p.isDown) {
+        const dist = Math.hypot(p.x - this.pieceDrag.startX, p.y - this.pieceDrag.startY);
+        if (dist >= 6) this.pieceDrag.moved = true;
+        if (this.pieceDrag.moved) setCanvasCursor(this.game.canvas, 'pan');
+        if (this.pieceDrag.moved && this.townHover) {
+          const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+          const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
+          this.townHover(c, this.pieceDrag.featureId);
+        }
+        return;
+      }
+      if (this.drag?.id === p.id && p.isDown) {
+        const dx = p.x - this.drag.x;
+        const dy = p.y - this.drag.y;
+        if (!this.drag.moved && Math.hypot(dx, dy) < 6) return;
+        this.drag = { id: p.id, x: p.x, y: p.y, moved: true };
+        setCanvasCursor(this.game.canvas, 'pan');
+        if (this.followIdx !== null) this.setFollowTarget(null);
+        this.pan(-dx, -dy);
+        return;
+      }
+      if (!p.isDown && this.mapId === 'home' && this.homeHover) {
+        const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+        const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
+        this.homeHover(c, this.homeView.pickPiece(wp.x, wp.y));
+      } else if (!p.isDown && this.mapId === 'town' && this.townBuilding && this.townHover) {
+        const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+        const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
+        const fid = this.townView.pickFeature(wp.x, wp.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
+        this.townHover(c, fid);
+      }
+      if (!p.isDown) {
+        setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
+      }
+    });
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (this.pieceDrag?.id === p.id) {
+        const moved = this.pieceDrag.moved;
+        this.pieceDrag = undefined;
+        if (moved && this.townDragDrop) {
+          const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+          const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
+          this.townDragDrop(c);
+        }
+        setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
+        return;
+      }
+      if (this.drag?.id === p.id && !this.drag.moved) this.pick(p.x, p.y);
+      this.drag = undefined;
+      setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
+    });
+    this.input.on('pointerupoutside', () => {
+      this.drag = undefined;
+      this.pieceDrag = undefined;
+      setCanvasCursor(this.game.canvas, 'default');
+      if (this.mapId === 'home') this.homeHover?.(undefined, undefined);
+      if (this.mapId === 'town' && this.townBuilding) this.townHover?.(undefined, undefined);
+    });
+    this.input.on('gameout', () => {
+      setCanvasCursor(this.game.canvas, 'default');
+      if (this.mapId === 'home') this.homeHover?.(undefined, undefined);
+      if (this.mapId === 'town' && this.townBuilding) this.townHover?.(undefined, undefined);
+    });
+    this.input.on('wheel', (p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
+      if (!this.initialized || dy === 0) return;
+      if (this.followIdx !== null) this.zoomBy(dy < 0 ? 1 : -1);
+      else this.zoomBy(dy < 0 ? 1 : -1, p.x, p.y);
+    });
+    this.events.on(Phaser.Scenes.Events.SLEEP, () => {
+      this.drag = undefined;
+      this.pieceDrag = undefined;
+      setCanvasCursor(this.game.canvas, 'default');
+    });
+    this.buildMap();
+  }
+
+  /** Farmer assignments from the save. Applied live to the working farmers. */
+  setTownAssignments(
+    assignments: Record<string, string | null>,
+    rests: Record<string, WorkerRest>,
+    bonuses: Record<string, WorkerBonus> = {},
+  ): void {
+    this.townAssignments = { ...assignments };
+    this.townRests = rests;
+    this.townBonuses = { ...bonuses };
+    syncTownRoster(this.townWork, assignments, rests);
+  }
+
+  /** Every rented worker from the save; those on Steppe Town / Frostveil Town sites are drawn working there. */
+  setSiteWorkers(workers: readonly RentedWorker[]): void {
+    this.siteWorkers = [...workers];
+  }
+
+  /** Harvested goods, reported once each per worker as they bring them in. */
+  onTownGoods(
+    fn: (
+      workerItems: Record<string, Partial<Record<GoodsId, number>>>,
+      rests: Record<string, WorkerRest>,
+    ) => Promise<void>,
+  ): void {
+    this.townGoodsListener = fn;
+  }
+
+  onTownWork(fn: () => void): void {
+    this.townWorkListener = fn;
+  }
+
+  onLotSelected(fn: (lot: WorkLot | undefined) => void): void {
+    this.lotListener = fn;
+  }
+
+  onToolShop(fn: () => void): void {
+    this.toolShopListener = fn;
+  }
+
+  onBlacksmith(fn: () => void): void {
+    this.blacksmithListener = fn;
+  }
+
+  onAlchemy(fn: () => void): void {
+    this.alchemyListener = fn;
+  }
+
+  selectLot(lot: WorkLot | undefined): void {
+    this.selectedLot = lot;
+    if (this.initialized && this.mapId === 'town') this.townView.highlightLot(lot, this.projection);
+  }
+
+  focusWorkLot(lot: WorkLot): void {
+    this.selectLot(lot);
+    if (!this.initialized || this.mapId !== 'town') return;
+    this.setFollowTarget(null);
+    const point = project(this.projection, { gx: (lot.min.gx + lot.max.gx + 1) / 2, gy: (lot.min.gy + lot.max.gy + 1) / 2 });
+    this.centerCamera(point.x, point.y);
+  }
+
+  get workState(): TownWork {
+    return this.townWork;
+  }
+
+
+
+  setMap(id: MapId | 'home', seed: number, owned: readonly string[]): void {
+    const wasBattleArena = !!this.battleArena;
+    this.clearBattleArena();
+    const wasDummyArena = !!this.dummyArena;
+    if (wasDummyArena) this.clearDummyArena();
+    const wasBossRaid = !!this.bossRaid;
+    if (wasBossRaid) this.clearBossRaid();
+    const wasGuildWar = !!this.guildWar;
+    if (wasGuildWar) this.clearGuildWar();
+    const rebuild = wasBattleArena || wasDummyArena || wasBossRaid || wasGuildWar || this.mapId !== id || this.seed !== seed;
+    const reveal = owned.length !== this.owned.length || owned.some((d) => !this.owned.includes(d));
+    this.mapId = id;
+    this.seed = seed;
+    this.owned = owned;
+    if (!this.initialized) return;
+    if (rebuild) this.buildMap();
+    else if (reveal && id === 'town') this.drawLandscape();
+  }
+
+  setHome(home: Home): void {
+    const changed = JSON.stringify(this.home) !== JSON.stringify(home);
+    if (changed && JSON.stringify([this.home.lots, this.home.pieces]) !== JSON.stringify([home.lots, home.pieces])) {
+      this.homeMapRevision++;
+    }
+    this.home = home;
+    if (changed && this.initialized && this.mapId === 'home') this.drawHome();
+  }
+
+  setTownOverride(override?: TownLayoutOverride): void {
+    const changed = JSON.stringify(this.townOverride) !== JSON.stringify(override);
+    this.townOverride = override;
+    if (changed) this.townMapRevision++;
+    if (!changed || !this.initialized || this.mapId !== 'town') return;
+    this.map = generateMap('town', this.seed, resolveTownLayout(this.townOverride));
+    this.drawLandscape();
+    this.drawScenery();
+    this.scenery.update(this.projection);
+    if (this.map.town) {
+      this.townView.draw(this.map.town, this.projection);
+      this.townView.skipWorkEvents(this.townWork.events.length);
+      for (const o of this.townView.staticObjects) this.culler.add(o);
+      this.townView.highlightLot(this.selectedLot, this.projection);
+      this.townView.setPreview(this.townPreview);
+    }
+  }
+
+  setTownBuilding(active: boolean): void {
+    this.townBuilding = active;
+    if (!active) {
+      this.pieceDrag = undefined;
+      this.previewTown(undefined);
+    }
+  }
+
+  onTownInput(
+    select: (cell: Cell, featureId?: number) => void,
+    key: (e: KeyboardEvent) => boolean,
+    hover?: (cell: Cell | undefined, featureId?: number) => void,
+    dragDrop?: (cell: Cell) => void,
+    canDrag?: () => boolean,
+  ): void {
+    this.townSelect = select;
+    this.townKey = key;
+    this.townHover = hover;
+    this.townDragDrop = dragDrop;
+    this.townCanDrag = canDrag;
+  }
+
+  previewTown(preview?: TownPreview): void {
+    this.townPreview = preview;
+    if (this.initialized && this.mapId === 'town') this.townView.setPreview(preview);
+  }
+
+  onHomeInput(
+    select: (cell: Cell, pieceId?: number) => boolean,
+    key: (e: KeyboardEvent) => boolean,
+    hover?: (cell: Cell | undefined, pieceId?: number) => void,
+  ): void {
+    this.homeSelect = select;
+    this.homeKey = key;
+    this.homeHover = hover;
+  }
+
+  previewHome(preview?: HomePreview): void {
+    this.homePreview = preview;
+    if (this.initialized && this.mapId === 'home') this.homeView.setPreview(preview);
+  }
+
+  focusHomeCell(cell: Cell): void {
+    if (!this.initialized || this.mapId !== 'home') return;
+    const { x, y } = project(this.projection, cellCenter(cell.gx, cell.gy));
+    const camera = this.cameras.main;
+    const cx = camera.scrollX + camera.width / 2;
+    const cy = camera.scrollY + camera.height / 2;
+    if (Math.abs(x - cx) * camera.zoom > camera.width / 2 - 48 ||
+        Math.abs(y - cy) * camera.zoom > camera.height / 2 - 48) this.centerCamera(x, y);
+  }
+
+
+
+  setActiveParty(party: readonly string[], pattern?: readonly FormationCell[]): void {
+    const next = party.length > 0 ? [...party] : ['warden'];
+    const changed = next.length !== this.activeParty.length || next.some((id, i) => id !== this.activeParty[i]);
+    this.activeParty = next;
+    this.formationPattern = fitFormationPattern(pattern, next.length - 1);
+    if (!changed || !this.initialized || this.dummyArena || this.battleArena) return;
+    if (!isWildMap(this.mapId)) {
+      const start = this.mapId === 'home' ? HOME_RALLY : this.partyStart();
+      this.spawnOverworldParty(start, this.people[0]?.walker, this.marchTrail);
+      this.sortSceneDepths();
+    }
+  }
+
+  get activeFields(): FieldsEncounter | undefined {
+    return this.fieldsEnc;
+  }
+
+  /** Apply saved skill levels and Active Skill Hotkeys to the live wilds party and a running dummy test. */
+  syncSkillLoadout(p: Progression): void {
+    const hotkeys = equippedActiveSkillsMap(p);
+    if (this.fieldsEnc) syncSkillLoadout(this.fieldsEnc.encounter, p.skillLevels, hotkeys);
+    if (this.dummyTest?.running) syncSkillLoadout(this.dummyTest.encounter, p.skillLevels, hotkeys);
+  }
+
+  /** Update equipped weapon visuals on any active overworld/raid hero actors. */
+  syncEquippedWeapons(p: Progression): void {
+    for (const enc of [this.fieldsEnc?.encounter, this.raid?.encounter]) {
+      if (!enc) continue;
+      for (const actor of enc.actors) {
+        if (actor.team !== 'hero') continue;
+        const baseId = actor.id.replace(/-\d+$/, '');
+        actor.equippedWeaponId = p.equipped[actor.id]?.weapon ?? p.equipped[baseId]?.weapon ?? null;
+      }
+    }
+    this.syncFieldsViews();
+    this.syncRaidViews();
+  }
+
+  onDummyTestTick(fn: (test: DummyTest | undefined) => void): void {
+    this.dummyTickListener = fn;
+  }
+
+  enterDummyArena(seed: number): void {
+    this.clearBattleArena();
+    this.clearDummyArena();
+    this.clearBossRaid();
+    this.clearGuildWar();
+    this.clearFieldsParty();
+    this.dummyArena = createDummyArena(seed);
+    this.mapId = this.dummyArena.biome;
+    this.setFollowTarget(null);
+    this.buildMap();
+    this.prepareDummyTest();
+  }
+
+  prepareDummyTest(): void {
+    if (!this.dummyArena) return;
+    this.clearArenaCombatViews();
+    this.dummyTargetView?.destroy();
+    this.dummyTest = undefined;
+    this.dummyAccumulator = 0;
+    const target = createDummyTarget(this.dummyArena);
+    this.dummyTargetView = new ActorView(this, target, null, null, target.anim.id, 1, false);
+    this.dummyTargetView.sync(target, this.projection, false, 0, false);
+    this.dummyTargetView.container.setDepth(project(this.projection, target.pos).y + 1);
+    this.dummyTickListener?.(undefined);
+  }
+
+  startDummyTest(p: Progression, lineup: readonly string[], durationMs: DummyDuration): boolean {
+    if (!this.dummyArena || this.dummyTest?.running) return false;
+    const test = createDummyTest(p, this.dummyArena, lineup, durationMs);
+    if (!test) return false;
+    this.clearArenaCombatViews();
+    this.dummyTargetView?.destroy();
+    this.dummyTargetView = undefined;
+    this.dummyTest = test;
+    this.dummyAccumulator = 0;
+    this.syncArenaViews();
+    this.setupArenaSkillFx();
+    this.dummyTickListener?.(test);
+    return true;
+  }
+
+  stopDummyTest(): void {
+    if (!this.dummyTest?.running) return;
+    this.dummyTest.running = false;
+    this.dummyTickListener?.(this.dummyTest);
+  }
+
+  private clearDummyArena(): void {
+    if (!this.dummyArena) return;
+    this.clearArenaCombatViews();
+    this.dummyTargetView?.destroy();
+    this.dummyTargetView = undefined;
+    this.dummyArena = undefined;
+    this.dummyTest = undefined;
+    this.dummyAccumulator = 0;
+    this.dummyTickListener?.(undefined);
+  }
+
+  enterBattleArena(battle: ArenaBattle, paused = false): void {
+    const sameMap = this.battleArena?.mapSeed === battle.mapSeed;
+    this.clearBattleArena();
+    this.clearDummyArena();
+    this.clearBossRaid();
+    this.clearGuildWar();
+    this.clearFieldsParty();
+    this.stopChatter();
+    this.battleArena = battle;
+    this.mapId = battle.map.id;
+    this.setFollowTarget(null);
+    this.battleArenaPaused = paused;
+    this.battleArenaAccumulator = 0;
+    if (!sameMap) this.buildMap();
+    this.setupArenaSkillFx();
+    this.syncArenaViews();
+    this.battleArenaTick?.(battle);
+  }
+
+  private clearBattleArena(): void {
+    if (!this.battleArena) return;
+    this.clearArenaCombatViews();
+    this.battleArena = undefined;
+    this.battleArenaAccumulator = 0;
+  }
+
+  onBattleArenaTick(listener: (battle: ArenaBattle) => void): void {
+    this.battleArenaTick = listener;
+  }
+
+  getBattleArenaMapSeed(): number | undefined {
+    return this.battleArena?.mapSeed;
+  }
+
+  setBattleArenaPaused(paused: boolean): void {
+    this.battleArenaPaused = paused;
+  }
+
+  setBattleArenaSpeed(speed: number): void {
+    this.battleArenaSpeed = speed;
+  }
+
+  stepBattleArena(): void {
+    if (!this.battleArena || this.battleArena.result) return;
+    this.battleArenaPaused = true;
+    stepArenaBattle(this.battleArena);
+    this.syncBattleArena();
+  }
+
+  private syncBattleArena(): void {
+    const battle = this.battleArena;
+    if (!battle) return;
+    this.drainArenaEvents();
+    this.syncArenaViews();
+    if (battle.result) {
+      for (const { sprite } of this.arenaFireballs.values()) sprite.destroy();
+      this.arenaFireballs.clear();
+    }
+    this.battleArenaTick?.(battle);
+  }
+
+  private setupArenaSkillFx(): void {
+    this.arenaSkillFx = new SkillFxView(
+      this,
+      (id) => this.arenaViews.get(id)?.spellOrigin ?? null,
+      (x, y, text, color) => this.spawnFloatingText(x, y, text, color),
+      0.5,
+      { stormCircleDepth: -89, wizardImpactScale: 1 },
+    );
+  }
+
+  onBossRaidTick(fn: (raid: BossRaidState | undefined) => void): void {
+    this.bossRaidTickListener = fn;
+  }
+
+  onBossRaidReward(fn: (raid: BossRaidState) => void): void {
+    this.bossRaidRewardListener = fn;
+  }
+
+  getBossRaid(): BossRaidState | undefined {
+    return this.bossRaid;
+  }
+
+  enterBossRaid(bossId: RaidBossId, p: Progression, opts?: { seed?: number; runId?: string }): BossRaidState {
+    this.clearBattleArena();
+    this.clearDummyArena();
+    this.clearBossRaid();
+    this.clearFieldsParty();
+    this.stopChatter();
+    const raid = createBossRaid(bossId, p, opts);
+    this.bossRaid = raid;
+    this.mapId = raid.arena.biome;
+    this.bossRaidAccumulator = 0;
+    this.arenaConsumedEvents = 0;
+    this.bossRaidRewardFired = false;
+    this.arenaSfx.reset();
+    if (this.initialized) {
+      this.buildMap();
+      this.setupArenaSkillFx();
+      this.syncArenaViews();
+    }
+    this.bossRaidTickListener?.(this.bossRaid);
+    return raid;
+  }
+
+  beginBossRaidFight(): boolean {
+    if (!this.bossRaid) return false;
+    const ok = startBossRaidFight(this.bossRaid);
+    if (ok) this.bossRaidTickListener?.(this.bossRaid);
+    return ok;
+  }
+
+  swapBossRaidSlots(indexA: number, indexB: number): boolean {
+    if (!this.bossRaid) return false;
+    const ok = swapRaidPartySlots(this.bossRaid, indexA, indexB);
+    if (ok) {
+      for (const v of this.arenaViews.values()) v.destroy();
+      this.arenaViews.clear();
+      this.syncArenaViews();
+      this.bossRaidTickListener?.(this.bossRaid);
+    }
+    return ok;
+  }
+
+  toggleBossRaidTroop(troopId: string): boolean {
+    if (!this.bossRaid) return false;
+    const ok = toggleRaidPartyMember(this.bossRaid, troopId);
+    if (ok) {
+      for (const v of this.arenaViews.values()) v.destroy();
+      this.arenaViews.clear();
+      this.syncArenaViews();
+      this.bossRaidTickListener?.(this.bossRaid);
+    }
+    return ok;
+  }
+
+  private clearArenaCombatViews(): void {
+    for (const v of this.arenaViews.values()) v.destroy();
+    this.arenaViews.clear();
+    for (const f of this.arenaFireballs.values()) f.sprite.destroy();
+    this.arenaFireballs.clear();
+    this.arenaSkillFx?.destroy();
+    this.arenaSkillFx = null;
+    this.arenaConsumedEvents = 0;
+    this.arenaSfx.reset();
+  }
+
+  clearBossRaid(): void {
+    if (this.bossRaid) this.clearArenaCombatViews();
+    for (const d of this.bossRaidDrops.values()) {
+      d.beacon?.destroy();
+      d.icon?.destroy();
+    }
+    this.bossRaidDrops.clear();
+    this.bossRaidAoeGfx?.destroy();
+    this.bossRaidAoeGfx = undefined;
+    this.bossRaid = undefined;
+    this.bossRaidAccumulator = 0;
+    this.bossRaidRewardFired = false;
+    this.bossRaidTickListener?.(undefined);
+  }
+
+  onGuildWarTick(fn: (war: GuildWarState | undefined) => void): void {
+    this.guildWarTickListener = fn;
+  }
+
+  onGuildWarEnd(fn: (war: GuildWarState) => void): void {
+    this.guildWarEndListener = fn;
+  }
+
+  getGuildWar(): GuildWarState | undefined {
+    return this.guildWar;
+  }
+
+  /** Per-troop damage and K/D/A for the current war; reset by each `enterGuildWar`. */
+  getGuildWarStats(): GuildWarBattleStats | undefined {
+    return this.guildWarStats;
+  }
+
+  enterGuildWar(tier: number, p: Progression, opts?: { seed?: number; warId?: string }): GuildWarState {
+    this.clearBattleArena();
+    this.clearDummyArena();
+    this.clearGuildWar();
+    this.clearBossRaid();
+    this.clearFieldsParty();
+    this.stopChatter();
+    const war = createGuildWar(tier, p, opts);
+    this.guildWar = war;
+    this.guildWarStats = createBattleStatsForEncounter(war.encounter);
+    this.mapId = 'fields';
+    this.guildWarAccumulator = 0;
+    this.guildWarConsumedEvents = 0;
+    this.guildWarOutcomeFired = false;
+    this.guildWarSfx.reset();
+    if (this.initialized) {
+      this.buildMap();
+      this.guildWarSkillFx = new SkillFxView(
+        this,
+        (id) => this.guildWarViews.get(id)?.spellOrigin ?? null,
+        (x, y, text, color) => this.spawnFloatingText(x, y, text, color),
+        0.5,
+        { stormCircleDepth: -89, wizardImpactScale: 1 },
+      );
+      this.syncGuildWarViews();
+      this.updateGuildWarCrystal();
+    }
+    this.guildWarTickListener?.(this.guildWar);
+    return war;
+  }
+
+  beginGuildWarFight(): boolean {
+    if (!this.guildWar) return false;
+    const ok = startGuildWarFight(this.guildWar);
+    if (ok) this.guildWarTickListener?.(this.guildWar);
+    return ok;
+  }
+
+  clearGuildWar(): void {
+    for (const v of this.guildWarViews.values()) v.destroy();
+    this.guildWarViews.clear();
+    for (const f of this.guildWarFireballs.values()) f.sprite.destroy();
+    this.guildWarFireballs.clear();
+    this.guildWarSkillFx?.destroy();
+    this.guildWarSkillFx = null;
+    this.guildWarCrystalSprite?.destroy();
+    this.guildWarCrystalSprite = undefined;
+    this.guildWarCrystalAura?.destroy();
+    this.guildWarCrystalAura = undefined;
+    this.guildWar = undefined;
+    this.guildWarStats = undefined;
+    this.guildWarAccumulator = 0;
+    this.guildWarConsumedEvents = 0;
+    this.guildWarOutcomeFired = false;
+    this.guildWarSfx.reset();
+    this.guildWarTickListener?.(undefined);
+  }
+
+  onFieldsTick(fn: (enc: FieldsEncounter | undefined) => void): void {
+    this.fieldsTickListener = fn;
+  }
+
+  deployFieldsParty(p: Progression): void {
+    if (!isWildMap(this.mapId)) return;
+    this.clearFieldsParty();
+    const enc = createFieldsEncounter(p, this.map as FieldsMap, this.seed || 1,
+      crypto.getRandomValues(new Uint32Array(1))[0]);
+    enc.encounter.skillMode = this.fieldsSkillMode;
+    this.fieldsEnc = enc;
+    this.fieldsAccumulator = 0;
+    this.fieldsConsumedEvents = 0;
+    this.fieldsSfx.reset();
+    this.fieldsSkillFx = new SkillFxView(
+      this,
+      (id) => this.fieldsViews.get(id)?.spellOrigin ?? null,
+      (x, y, text, color) => this.spawnFloatingText(x, y, text, color),
+      0.5,
+      { stormCircleDepth: -89, wizardImpactScale: 1 },
+    );
+    this.syncFieldsViews();
+    this.fieldsTickListener?.(this.fieldsEnc);
+  }
+
+  clearFieldsParty(): void {
+    for (const v of this.fieldsViews.values()) v.destroy();
+    this.fieldsViews.clear();
+    for (const f of this.fieldsFireballs.values()) f.sprite.destroy();
+    this.fieldsFireballs.clear();
+    for (const d of this.fieldsLootDrops) {
+      d.beacon?.destroy();
+      d.icon?.destroy();
+    }
+    this.fieldsLootDrops = [];
+    this.fieldsSkillFx?.destroy();
+    this.fieldsSkillFx = null;
+    this.fieldsEnc = undefined;
+    this.fieldsAccumulator = 0;
+    this.fieldsConsumedEvents = 0;
+    this.fieldsSfx.reset();
+    this.fieldsTickListener?.(undefined);
+  }
+
+  setFieldsSkillMode(mode: 'auto' | 'manual'): void {
+    this.fieldsSkillMode = mode;
+    if (!this.fieldsEnc) return;
+    this.fieldsEnc.encounter.skillMode = mode;
+    this.fieldsTickListener?.(this.fieldsEnc);
+  }
+
+  queueFieldsSkill(actorId: string, skillId: string): boolean {
+    if (!this.fieldsEnc) return false;
+    const ok = queueManualSkill(this.fieldsEnc.encounter, actorId, skillId);
+    if (ok) this.fieldsTickListener?.(this.fieldsEnc);
+    return ok;
+  }
+
+  get zoom(): number {
+    return this.overview ? MIN_OVERWORLD_ZOOM : this.userZoom;
+  }
+
+  onZoomChange(fn: (zoom: number, overview: boolean) => void): void {
+    this.zoomListener = fn;
+  }
+
+  setZoom(zoom: number, anchorX?: number, anchorY?: number): void {
+    const next = Phaser.Math.Clamp(Math.round(zoom * 100) / 100, MIN_OVERWORLD_ZOOM, MAX_ZOOM);
+    this.overview = false;
+    if (this.initialized) {
+      const camera = this.cameras.main;
+      camera.preRender();
+      const before = anchorX !== undefined && anchorY !== undefined ? camera.getWorldPoint(anchorX, anchorY) : null;
+      const oldScale = this.renderScale;
+      this.userZoom = next;
+      this.applyCameraZoom();
+      if (before && anchorX !== undefined && anchorY !== undefined) {
+        // The anchor is in canvas pixels, and the canvas resolution may have just changed.
+        const s = this.renderScale / oldScale;
+        camera.preRender(); // getWorldPoint reads the matrix, which otherwise updates at the next render.
+        const after = camera.getWorldPoint(anchorX * s, anchorY * s);
+        this.clampScroll(camera.scrollX + (before.x - after.x), camera.scrollY + (before.y - after.y));
+      }
+    } else {
+      this.userZoom = next;
+    }
+    this.zoomListener?.(this.zoom, this.overview);
+  }
+
+  zoomBy(direction: 1 | -1, anchorX?: number, anchorY?: number): void {
+    const current = this.zoom;
+    const next = direction > 0
+      ? ZOOM_STEPS.find((s) => s > current + 0.01) ?? MAX_ZOOM
+      : [...ZOOM_STEPS].reverse().find((s) => s < current - 0.01) ?? MIN_OVERWORLD_ZOOM;
+    if (next !== current) this.setZoom(next, anchorX, anchorY);
+  }
+
+  resetZoom(): void {
+    this.setZoom(1);
+  }
+
+  get followIndex(): number | null {
+    return this.followIdx;
+  }
+
+  getMinimapState() {
+    if (!this.initialized || !this.map || this.sys.isSleeping()) return;
+    const { map, bossRaid, guildWar } = this;
+    const enc = this.battleArena?.encounter ?? this.dummyTest?.encounter ?? bossRaid?.encounter ?? guildWar?.encounter ??
+      (this.mapId === 'home' ? this.raid?.encounter : undefined) ?? this.fieldsEnc?.encounter;
+    const actors = enc?.actors.filter((actor) => actor.hp > 0 && actor.state !== 'gone' && actor.id !== 'crystal-seal');
+    const leader = enc ? actors?.find((actor) => actor.team === 'hero')?.pos : this.people[0]?.walker.pos;
+    const entrance = (this.battleArena ? BATTLE_ARENA_CENTER : undefined) ?? this.dummyArena?.troopSlots[0] ?? bossRaid?.arena.troopSlots[0] ?? (guildWar ? GUILD_WAR_ZONES.playerSpawns[0] :
+      this.mapId === 'home' ? HOME_RALLY : this.mapId === 'town' ? TOWN_GATE : this.mapId === 'forest' ? FOREST_ENTRANCE :
+        (map as FieldsMap).entrance ?? this.partyStart());
+    const camera = this.cameras.main;
+    const cx = camera.scrollX + camera.width / 2;
+    const cy = camera.scrollY + camera.height / 2;
+    const dx = camera.width / (2 * camera.zoom);
+    const dy = camera.height / (2 * camera.zoom);
+    const toGrid = (x: number, y: number) =>
+      screenDeltaToGrid(this.projection, x - this.projection.originX, y - this.projection.originY);
+    const followed = this.getFollowWorldPos();
+    const key = this.battleArena ? `battlearena:${this.battleArena.mapSeed}` : this.dummyArena ? 'dummytest' : bossRaid ? `bossraid:${map.id}:${bossRaid.encounter.seed}` :
+      guildWar ? `guildwar:${guildWar.tier}:${guildWar.encounter.seed}` :
+        `${map.id}:${this.seed}:${map.id === 'home' ? this.homeMapRevision : map.id === 'town' ? this.townMapRevision : 0}`;
+    return {
+      key, map, entrance, leader, actors,
+      home: map.id === 'home' ? this.home : undefined,
+      guildWar: !!guildWar,
+      crystal: guildWar?.crystal,
+      cameraCenter: toGrid(cx, cy),
+      followed: followed ? toGrid(followed.x, followed.y) : undefined,
+      cameraCorners: [
+        toGrid(cx - dx, cy - dy), toGrid(cx + dx, cy - dy),
+        toGrid(cx + dx, cy + dy), toGrid(cx - dx, cy + dy),
+      ],
+    };
+  }
+
+  panFromMinimap(cell: Cell): void {
+    if (!this.initialized || this.sys.isSleeping()) return;
+    if (this.followIdx !== null) this.setFollowTarget(null);
+    const point = project(this.projection, cellCenter(cell.gx, cell.gy));
+    this.centerCamera(point.x, point.y);
+  }
+
+  onFollowChange(fn: (index: number | null) => void): void {
+    this.followListener = fn;
+  }
+
+  setFollowTarget(index: number | null): void {
+    this.followIdx = index;
+    if (index !== null) {
+      this.overview = false;
+      if (this.initialized) {
+        this.applyCameraZoom();
+        const pos = this.getFollowWorldPos();
+        if (pos) this.centerCamera(pos.x, pos.y - 24);
+      }
+      this.zoomListener?.(this.zoom, this.overview);
+    }
+    this.followListener?.(this.followIdx);
+  }
+
+  private getFollowWorldPos(): { x: number; y: number } | null {
+    if (this.followIdx === null) return null;
+    if (this.raid) {
+      const heroes = this.raid.encounter.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone');
+      const actor = heroes[this.followIdx];
+      return actor ? project(this.projection, actor.pos) : null;
+    }
+    const arenaEncounter = this.dummyTest?.encounter ?? this.bossRaid?.encounter;
+    if (arenaEncounter) {
+      const heroes = arenaEncounter.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone');
+      const actor = heroes[this.followIdx];
+      return actor ? project(this.projection, actor.pos) : null;
+    }
+    if (this.guildWar) {
+      const heroes = this.guildWar.encounter.actors.filter((a) => !a.summon && a.team === 'hero' && a.id !== 'crystal-seal' && a.state !== 'gone');
+      const actor = heroes[this.followIdx];
+      return actor ? project(this.projection, actor.pos) : null;
+    }
+    if (isWildMap(this.mapId) && this.fieldsEnc) {
+      const heroes = this.fieldsEnc.encounter.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone');
+      const actor = heroes[this.followIdx];
+      return actor ? project(this.projection, actor.pos) : null;
+    }
+    const person = this.people[this.followIdx];
+    if (!person) return null;
+    const pos = this.mapId === 'town' ? townWalkerGround(person.walker.pos) : person.walker.pos;
+    return project(this.projection, pos);
+  }
+
+  private stepFollowCamera(dt: number): void {
+    if (this.followIdx === null || this.overview || !this.initialized) return;
+    const target = this.getFollowWorldPos();
+    if (!target) return;
+    const camera = this.cameras.main;
+    const tx = target.x - camera.width / 2;
+    const ty = target.y - 24 - camera.height / 2;
+    const t = 1 - Math.exp(-12 * dt / 1000);
+    this.clampScroll(
+      Phaser.Math.Linear(camera.scrollX, tx, t),
+      Phaser.Math.Linear(camera.scrollY, ty, t),
+    );
+  }
+
+  setOverview(overview: boolean): void {
+    this.overview = overview;
+    if (overview && this.followIdx !== null) {
+      this.followIdx = null;
+      this.followListener?.(null);
+    }
+    this.recenter();
+    this.zoomListener?.(this.zoom, this.overview);
+  }
+
+  recenter(): void {
+    if (!this.initialized) return;
+    this.applyCameraZoom();
+    if (!this.overview && this.followIdx !== null) {
+      const target = this.getFollowWorldPos();
+      if (target) {
+        this.centerCamera(target.x, target.y - 24);
+        this.zoomListener?.(this.zoom, this.overview);
+        return;
+      }
+    }
+    const c = this.overview ? { gx: this.map.size / 2, gy: this.map.size / 2 } :
+      this.battleArena ? BATTLE_ARENA_CENTER :
+      this.guildWar ? this.guildWar.crystal.pos :
+      this.dummyArena ? cellCenter(this.dummyArena.bossSpawn.gx, this.dummyArena.bossSpawn.gy) :
+      this.bossRaid ? cellCenter(14, 15) :
+      this.mapId === 'town' ? cellCenter(TOWN_CENTER.gx, TOWN_CENTER.gy) :
+      this.mapId === 'steppetown' ? cellCenter(STEPPE_TOWN_PLAZA.gx, STEPPE_TOWN_PLAZA.gy) :
+      this.mapId === 'frostveiltown' ? cellCenter(FROSTVEIL_TOWN_PLAZA.gx, FROSTVEIL_TOWN_PLAZA.gy) :
+        this.mapId === 'home' ? cellCenter(HOME_RALLY.gx, HOME_RALLY.gy) :
+          this.people[0]?.walker.pos ?? cellCenter((this.map as FieldsMap).entrance?.gx ?? FIELDS_ENTRANCE.gx, (this.map as FieldsMap).entrance?.gy ?? FIELDS_ENTRANCE.gy);
+    const { x, y } = project(this.projection, c);
+    const atForestGate = !this.overview && this.mapId === 'forest' && cellOf(c).gy === FOREST_ENTRANCE.gy;
+    const offsetY = this.overview ? -48 : atForestGate ? 60 : this.mapId === 'home' ? -50 : -28;
+    this.centerCamera(x - (atForestGate ? 85 : 0), y + offsetY);
+    this.zoomListener?.(this.zoom, this.overview);
+  }
+
+  resize(width: number, height: number): void {
+    if (!this.initialized || !this.map) return;
+    const camera = this.cameras.main;
+    const x = camera.scrollX + camera.width / 2;
+    const y = camera.scrollY + camera.height / 2;
+    camera.setSize(width, height);
+    this.applyCameraZoom();
+    if (this.overview) this.recenter();
+    else this.centerCamera(x, y);
+  }
+
+  handleKey(e: KeyboardEvent): void {
+    if (this.mapId === 'home' && this.homeKey?.(e)) return;
+    if (this.mapId === 'town' && this.townBuilding && this.townKey?.(e)) return;
+    if (!this.initialized) return;
+    if (e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      this.zoomBy(1);
+      return;
+    }
+    if (e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      this.zoomBy(-1);
+      return;
+    }
+    if (e.key === '0') {
+      e.preventDefault();
+      this.resetZoom();
+      return;
+    }
+    const dir = panKeys[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    if (this.followIdx !== null) this.setFollowTarget(null);
+    this.pan(dir[0] * this.renderScale, dir[1] * this.renderScale);
+  }
+
+  onRaidTick(fn: (enc: HomeRaidEncounter) => void): void {
+    this.raidTickListener = fn;
+  }
+
+  onRaidOutcome(fn: (enc: HomeRaidEncounter) => void): void {
+    this.raidOutcomeListener = fn;
+  }
+
+  get activeRaid(): HomeRaidEncounter | undefined {
+    return this.raid;
+  }
+
+  startHomeRaid(enc: HomeRaidEncounter): void {
+    this.clearHomeRaid();
+    this.raid = enc;
+    this.raidAccumulator = 0;
+    this.raidOutcomeFired = false;
+    this.raidConsumedEvents = 0;
+    this.raidSfx.reset();
+    this.raidSkillFx = new SkillFxView(
+      this,
+      (id) => this.raidViews.get(id)?.spellOrigin ?? null,
+      (x, y, text, color) => this.spawnFloatingText(x, y, text, color),
+      0.5,
+      { stormCircleDepth: -89, wizardImpactScale: 1 },
+    );
+    for (const person of this.people) person.view.setVisible(false);
+    this.syncRaidViews();
+  }
+
+  clearHomeRaid(): void {
+    for (const rv of this.raidViews.values()) rv.destroy();
+    this.raidViews.clear();
+    for (const f of this.raidFireballs.values()) f.sprite.destroy();
+    this.raidFireballs.clear();
+    this.raidSkillFx?.destroy();
+    this.raidSkillFx = null;
+    this.raid = undefined;
+    this.raidAccumulator = 0;
+    this.raidConsumedEvents = 0;
+    this.raidSfx.reset();
+    this.raidOutcomeFired = false;
+    for (const person of this.people) person.view.setVisible(true);
+  }
+
+  stepRaidOnce(): void {
+    if (!this.raid) return;
+    stepHomeRaid(this.raid, RAID_STEP_MS);
+    this.drainRaidEvents();
+    this.syncRaidViews();
+    this.raidTickListener?.(this.raid);
+    if (this.raid.outcome && !this.raidOutcomeFired) {
+      this.raidOutcomeFired = true;
+      this.raidOutcomeListener?.(this.raid);
+    }
+  }
+
+  update(_time: number, delta: number): void {
+    const dt = Math.min(delta, 70);
+    if (this.battleArena) {
+      if (!this.battleArenaPaused && !this.battleArena.result) {
+        this.battleArenaAccumulator += dt * this.battleArenaSpeed;
+        let stepped = false;
+        while (this.battleArenaAccumulator >= STEP_MS && !this.battleArena.result) {
+          this.battleArenaAccumulator -= STEP_MS;
+          stepArenaBattle(this.battleArena);
+          stepped = true;
+        }
+        if (stepped) this.syncBattleArena();
+      }
+      return;
+    }
+    if (this.dummyArena) {
+      const test = this.dummyTest;
+      if (test?.running) {
+        this.dummyAccumulator += dt;
+        while (this.dummyAccumulator >= STEP_MS && test.running) {
+          this.dummyAccumulator -= STEP_MS;
+          stepDummyTest(test);
+        }
+        this.arenaSfx.reset();
+        this.arenaConsumedEvents = 0;
+        this.drainArenaEvents();
+        this.syncArenaViews();
+        // The damage totals and view have both consumed this frame's events.
+        test.encounter.events.length = 0;
+        test.consumedEvents = 0;
+        this.dummyTickListener?.(test);
+      }
+      this.stepFollowCamera(dt);
+      return;
+    }
+    if (this.raid) {
+      this.raidAccumulator += dt;
+      while (this.raidAccumulator >= RAID_STEP_MS && !this.raid.outcome) {
+        this.raidAccumulator -= RAID_STEP_MS;
+        stepHomeRaid(this.raid, RAID_STEP_MS);
+      }
+      this.drainRaidEvents();
+      this.syncRaidViews();
+      this.raidTickListener?.(this.raid);
+      if (this.raid.outcome && !this.raidOutcomeFired) {
+        this.raidOutcomeFired = true;
+        this.raidOutcomeListener?.(this.raid);
+      }
+      this.stepFollowCamera(dt);
+      return;
+    }
+    if (this.bossRaid) {
+      const manuals = this.getActiveManuals();
+      this.bossRaidAccumulator += dt;
+      while (this.bossRaidAccumulator >= STEP_MS) {
+        this.bossRaidAccumulator -= STEP_MS;
+        stepBossRaid(this.bossRaid, STEP_MS, manuals.drop?.tier);
+      }
+      this.drainArenaEvents();
+      this.syncArenaViews();
+      this.drawBossRaidAoes();
+      this.syncBossRaidDrops();
+      if (this.bossRaid.phase === 'victory' && !this.bossRaidRewardFired) {
+        this.bossRaidRewardFired = true;
+        this.bossRaidRewardListener?.(this.bossRaid);
+      }
+      this.bossRaidTickListener?.(this.bossRaid);
+      this.stepFollowCamera(dt);
+      return;
+    }
+    if (this.guildWar) {
+      this.guildWarAccumulator += dt;
+      while (this.guildWarAccumulator >= STEP_MS) {
+        this.guildWarAccumulator -= STEP_MS;
+        stepGuildWar(this.guildWar, STEP_MS);
+      }
+      this.drainGuildWarEvents();
+      this.syncGuildWarViews();
+      this.updateGuildWarCrystal();
+      if ((this.guildWar.phase === 'victory' || this.guildWar.phase === 'defeat') && !this.guildWarOutcomeFired) {
+        this.guildWarOutcomeFired = true;
+        this.guildWarEndListener?.(this.guildWar);
+      }
+      this.guildWarTickListener?.(this.guildWar);
+      this.stepFollowCamera(dt);
+      return;
+    }
+    if (isWildMap(this.mapId) && this.fieldsEnc) {
+      const manuals = this.getActiveManuals();
+      this.fieldsAccumulator += dt;
+      while (this.fieldsAccumulator >= FIELDS_STEP_MS) {
+        this.fieldsAccumulator -= FIELDS_STEP_MS;
+        stepFieldsEncounter(this.fieldsEnc, FIELDS_STEP_MS, manuals);
+      }
+      this.drainFieldsEvents();
+      this.syncFieldsViews();
+      this.fieldsTickListener?.(this.fieldsEnc);
+      this.stepFollowCamera(dt);
+      return;
+    }
+    if (this.mapId === 'town' && this.map.town) {
+      // Farmers work on a fixed 60 Hz clock.
+      this.townAccumulator += dt;
+      while (this.townAccumulator >= 1000 / 60) {
+        this.townAccumulator -= 1000 / 60;
+        stepTownWork(this.townWork, 1000 / 60, this.map.town, Date.now(), this.townBonuses);
+      }
+      this.townView.sync(this.townWork, this.map.town, this.projection);
+      this.reportTownGoods();
+      this.townWorkListener?.();
+    }
+    if (this.mapId === 'steppetown' || this.mapId === 'frostveiltown') {
+      const now = Date.now();
+      this.siteWorkView.sync(this.map, this.projection, this.siteWorkers, now);
+      this.syncHerbPlots(now);
+    }
+    const inTown = this.mapId === 'town' || this.mapId === 'steppetown' || this.mapId === 'frostveiltown' || this.mapId === 'home';
+    const leader = this.people[0]?.walker;
+    const trail = this.marchTrail;
+    if (leader && trail) advanceWalker(leader, dt, (pos) => trail.record(pos, this.people.length - 1));
+    const blocked = (cell: Cell) => this.map.props.has(cellKey(cell));
+    const goals = !inTown && leader && trail
+      ? marchGoals(trail, leader.pos, leader.facing, this.formationPattern, this.map.grid, blocked, leader.route[0])
+      : [];
+    const chatting = isChatMap(this.mapId) ? this.chatParticipants() : undefined;
+    if (chatting) {
+      stepChatter(this.chatter, {
+        mapId: this.mapId, map: this.map, participants: chatting.participants,
+        obstacles: leader ? [leader.pos, ...(leader.route.length ? [leader.route[leader.route.length - 1]] : [])] : [],
+        enabled: !this.bossRaid && !this.guildWar,
+      }, dt);
+    }
+    for (const [i, person] of this.people.entries()) {
+      if (i > 0) {
+        if (inTown) {
+          if (!chatting || !isChatting(this.chatter, `party-${i}`)) roamTown(person.walker, this.map, [], Math.random, dt);
+        } else if (goals[i - 1] && leader) {
+          const walker = person.walker;
+          const pos = this.marchFollowers[i - 1].step(walker.pos, goals[i - 1], leader.pace * 1.3 * dt / 1000, this.map.grid, blocked);
+          const dx = pos.gx - walker.pos.gx;
+          const dy = pos.gy - walker.pos.gy;
+          const moving = Math.hypot(dx, dy) > 1e-8;
+          walker.facing = facingFromGridDelta(dx, dy, walker.facing);
+          walker.pos = pos;
+          walker.walkMs = moving ? walker.walkMs + dt : 0;
+        }
+      }
+      this.drawPerson(person);
+    }
+    for (const person of this.townsfolk) this.drawPerson(person);
+    this.sortSceneDepths();
+    if (chatting) {
+      this.chatterView.sync(this.chatter, this.chatSpeakers(chatting.views), this.map, this.projection, dt, !this.sys.isSleeping());
+    }
+    if (this.people[0] && !this.people[0].walker.route.length) {
+      this.goal?.setVisible(false);
+      if (this.pendingBuildingAction) {
+        const at = cellOf(this.people[0].walker.pos);
+        const pending = this.pendingBuildingAction;
+        this.pendingBuildingAction = null;
+        if (at.gx === pending.cell.gx && at.gy === pending.cell.gy) {
+          this.people[0].walker.facing = 'nw';
+          this.drawPerson(this.people[0]);
+          this.triggerBuildingListener(pending.kind);
+        }
+      }
+    }
+    this.stepFollowCamera(dt);
+  }
+
+  /**
+   * Canvas pixels per screen pixel. Above 1×, the camera renders at the next whole-number zoom
+   * with NEAREST sampling and main.ts shows the larger canvas shrunk to the stage with smooth
+   * scaling. Every art pixel stays the same size, so 1.25×, 1.5× and 2.5× look as crisp as 2×
+   * and 3×, with only a soft edge between pixels instead of blur or uneven pixel widths.
+   */
+  get renderScale(): number {
+    const zoom = this.zoom;
+    return this.crispZoom && zoom > 1 ? Math.ceil(zoom - 1e-6) / zoom : 1;
+  }
+
+  /** Settings: sharp pixels at in-between zooms (larger canvas) or direct rendering (faster). */
+  setCrispZoom(crisp: boolean): void {
+    if (crisp === this.crispZoom) return;
+    this.crispZoom = crisp;
+    if (this.initialized && !this.sys.isSleeping()) this.applyCameraZoom();
+  }
+
+  onRenderScaleChange(fn: (scale: number) => void): void {
+    this.renderScaleListener = fn;
+  }
+
+  private applyCameraZoom(): void {
+    const zoom = this.zoom;
+    const scale = this.renderScale;
+    if (scale !== this.notifiedRenderScale) {
+      this.notifiedRenderScale = scale;
+      // Resizes the canvas and camera, which calls back here with the scale already settled.
+      this.renderScaleListener?.(scale);
+    }
+    const camera = this.cameras.main;
+    camera.setZoom(zoom * scale);
+    this.clampScroll(camera.scrollX, camera.scrollY);
+    const magnified = zoom > 1;
+    if (magnified !== this.magnifiedFilters && !this.sys.isSleeping()) {
+      for (const key of this.textures.getTextureKeys()) {
+        if (!this.sharedTextureKeys?.has(key)) setOverworldMagFilter(this.textures, key, magnified);
+      }
+      this.magnifiedFilters = magnified;
+    }
+  }
+
+  private clampScroll(scrollX: number, scrollY: number): void {
+    const camera = this.cameras.main;
+    const center = clampOverworldCenter(this.projection, this.map.size,
+      scrollX + camera.width / 2, scrollY + camera.height / 2);
+    camera.setScroll(
+      center.x - camera.width / 2,
+      center.y - camera.height / 2,
+    );
+    this.scenery.update(this.projection);
+  }
+
+  private centerCamera(x: number, y: number): void {
+    const camera = this.cameras.main;
+    this.clampScroll(x - camera.width / 2, y - camera.height / 2);
+  }
+
+  private pan(dx: number, dy: number): void {
+    const camera = this.cameras.main;
+    this.clampScroll(camera.scrollX + dx / camera.zoom, camera.scrollY + dy / camera.zoom);
+  }
+
+  private resolveCursorAt(x: number, y: number): GameCursorState {
+    if (this.drag?.moved || this.pieceDrag?.moved) return 'pan';
+    if (this.drag || this.pieceDrag) return 'pressed';
+    if (!this.initialized) return 'default';
+
+    const p = this.cameras.main.getWorldPoint(x, y);
+    const enemySets: Array<[readonly { id: string; team: string; hp: number }[], Map<string, ActorView>]> = [];
+    if (this.fieldsEnc) enemySets.push([this.fieldsEnc.encounter.actors, this.fieldsViews]);
+    if (this.raid) enemySets.push([this.raid.encounter.actors, this.raidViews]);
+    if (this.bossRaid) enemySets.push([this.bossRaid.encounter.actors, this.arenaViews]);
+    if (this.guildWar) enemySets.push([this.guildWar.encounter.actors, this.guildWarViews]);
+    for (const [actors, views] of enemySets) {
+      for (const actor of actors) {
+        if (actor.team === 'crypt' && actor.hp > 0 && views.get(actor.id)?.containsWorldPoint(p.x, p.y)) {
+          return 'attack';
+        }
+      }
+    }
+
+    if (this.bossRaid) {
+      for (const drop of this.bossRaid.drops) {
+        if (!drop.collected && this.bossRaidDrops.get(drop.dropId)?.icon?.getBounds().contains(p.x, p.y)) {
+          return 'hover';
+        }
+      }
+    }
+
+    const c = cellOf(screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY));
+    if (this.mapId === 'town') {
+      const fid = this.townView.pickFeature(p.x, p.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
+      if (this.townBuilding) {
+        if (fid !== undefined) return 'hover';
+      } else {
+        const feat = fid ? this.map.town?.features.find((f) => f.id === fid) : undefined;
+        if (feat?.kind === 'tool-shop' || feat?.kind === 'blacksmith-forgery' || feat?.kind === 'alchemy-house') {
+          return 'hover';
+        }
+        if (lotAt(c)) return 'hover';
+      }
+    } else if (this.mapId === 'steppetown' && this.interactiveStructures.length > 0) {
+      const hit = this.interactiveStructures.some((s) =>
+        s.sprite.getBounds().contains(p.x, p.y)
+        || (c.gx >= s.at.gx && c.gx < s.at.gx + s.w && c.gy >= s.at.gy && c.gy < s.at.gy + s.h));
+      if (hit) return 'hover';
+    } else if (this.mapId === 'home' && !this.raid && this.homeView.pickPiece(p.x, p.y) !== undefined) {
+      return 'hover';
+    }
+
+    return 'default';
+  }
+
+  private pick(x: number, y: number): void {
+    if (this.battleArena) return;
+    const p = this.cameras.main.getWorldPoint(x, y);
+    const c = cellOf(screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY));
+    if (this.guildWar) {
+      if (this.guildWar.phase === 'fighting' && issueGuildWarMove(this.guildWar, cellCenter(c.gx, c.gy))) {
+        const pt = project(this.projection, cellCenter(c.gx, c.gy));
+        this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
+        this.goal.setPosition(pt.x, pt.y).setVisible(true);
+      }
+      return;
+    }
+    if (this.mapId === 'home' && (this.raid || this.homeSelect?.(c, this.homeView.pickPiece(p.x, p.y)))) return;
+    if (this.mapId === 'town' && this.townBuilding) {
+      this.pendingBuildingAction = null;
+      const fid = this.townView.pickFeature(p.x, p.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
+      this.townSelect?.(c, fid);
+    } else if (this.mapId === 'town') {
+      const fid = this.townView.pickFeature(p.x, p.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
+      const feat = fid ? this.map.town?.features.find((f) => f.id === fid) : undefined;
+      if ((feat?.kind === 'tool-shop' || feat?.kind === 'blacksmith-forgery' || feat?.kind === 'alchemy-house') && this.people[0]) {
+        this.approachBuilding(feat.kind, feat.at, feat.w, feat.h, true);
+        return;
+      }
+      this.pendingBuildingAction = null;
+      if (lotAt(c)) {
+        // Tap a work lot to manage its farmers.
+        this.lotListener?.(lotAt(c));
+      } else if (this.people[0] && routeWalker(this.people[0].walker, this.map, c, [])) {
+        const ground = cellCenter(c.gx, c.gy);
+        const pt = project(this.projection, townWalkerGround(ground));
+        this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
+        this.goal.setPosition(pt.x, pt.y).setVisible(true);
+      }
+    } else if (this.mapId === 'steppetown' && this.interactiveStructures.length > 0 && this.people[0]) {
+      const hit = this.interactiveStructures.find((s) =>
+        s.sprite.getBounds().contains(p.x, p.y)
+        || (c.gx >= s.at.gx && c.gx < s.at.gx + s.w && c.gy >= s.at.gy && c.gy < s.at.gy + s.h));
+      if (hit) {
+        this.approachBuilding(hit.kind, hit.at, hit.w, hit.h, false);
+        return;
+      }
+      this.pendingBuildingAction = null;
+      if (routeWalker(this.people[0].walker, this.map, c, [])) {
+        const ground = cellCenter(c.gx, c.gy);
+        const pt = project(this.projection, ground);
+        this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
+        this.goal.setPosition(pt.x, pt.y).setVisible(true);
+      }
+    } else if (this.people[0] && routeWalker(this.people[0].walker, this.map, c, [])) {
+      this.pendingBuildingAction = null;
+      const ground = cellCenter(c.gx, c.gy);
+      const pt = project(this.projection, ground);
+      this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
+      this.goal.setPosition(pt.x, pt.y).setVisible(true);
+    }
+  }
+
+  private triggerBuildingListener(kind: 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'): void {
+    if (kind === 'tool-shop') this.toolShopListener?.();
+    else if (kind === 'blacksmith-forgery') this.blacksmithListener?.();
+    else this.alchemyListener?.();
+  }
+
+  private approachBuilding(
+    kind: 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house',
+    at: Cell, w: number, h: number, useTownGround: boolean,
+  ): void {
+    const person = this.people[0];
+    if (!person) return;
+    const candidates: Cell[] = [
+      { gx: at.gx + w, gy: at.gy + 2 },
+      { gx: at.gx + w, gy: at.gy + 1 },
+      { gx: at.gx + w, gy: at.gy + 3 },
+      { gx: at.gx + w, gy: at.gy },
+      { gx: at.gx + 2, gy: at.gy + h },
+      { gx: at.gx + 1, gy: at.gy + h },
+      { gx: at.gx + 3, gy: at.gy + h },
+      { gx: at.gx, gy: at.gy + h },
+    ];
+    const leader = person.walker;
+    const here = cellOf(leader.pos);
+    const already = candidates.find((t) => t.gx === here.gx && t.gy === here.gy);
+    if (already) {
+      this.pendingBuildingAction = null;
+      leader.route = [];
+      leader.facing = 'nw';
+      this.drawPerson(person);
+      this.triggerBuildingListener(kind);
+      return;
+    }
+    for (const target of candidates) {
+      if (routeWalker(leader, this.map, target, [])) {
+        this.pendingBuildingAction = { cell: target, kind };
+        const ground = cellCenter(target.gx, target.gy);
+        const pt = project(this.projection, useTownGround ? townWalkerGround(ground) : ground);
+        this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
+        this.goal.setPosition(pt.x, pt.y).setVisible(true);
+        return;
+      }
+    }
+  }
+
+  private sheetForTroopId(id: string): string {
+    const base = id.replace(/-\d+$/, '');
+    if (base === 'warden') return 'lantern-warden';
+    if (base === 'wizard' || base === 'pyromancer') return 'wizard';
+    if (base === 'priest' || base === 'cleric') return 'priest';
+    if (base === 'bard') return 'bard';
+    if (base === 'rogue') return 'rogue';
+    if (base === 'merchant') return 'merchant';
+    if (base === 'ninja') return 'ninja';
+    if (base === 'brawler') return 'brawler';
+    if (base === 'crusader') return 'crusader';
+    if (base === 'gunner') return 'gunner';
+    if (base === 'archer') return 'archer';
+    return 'crimson-knight';
+  }
+
+  /** Where the party appears on maps they walk around (not the wilds). */
+  private partyStart(): Cell {
+    return this.mapId === 'town' ? TOWN_CENTER : this.mapId === 'steppetown' ? STEPPE_TOWN_PLAZA
+      : this.mapId === 'frostveiltown' ? FROSTVEIL_TOWN_PLAZA : FOREST_ENTRANCE;
+  }
+
+  private spawnOverworldParty(start: Cell, leader = createWalker(start, 3), trail = new FormationTrail(leader.pos)): void {
+    for (const person of this.people) person.view.destroy();
+    this.people = [];
+    this.clearTownsfolk();
+    this.marchTrail = trail;
+    this.marchFollowers = this.activeParty.slice(1).map(() => new FormationFollower());
+    const inTown = this.mapId === 'town' || this.mapId === 'steppetown' || this.mapId === 'frostveiltown' || this.mapId === 'home';
+    for (let i = 0; i < this.activeParty.length; i++) {
+      const sheet = this.sheetForTroopId(this.activeParty[i]);
+      const walker = i === 0
+        ? leader
+        : { ...leader, pos: trail.position(i), pace: inTown ? 1.8 : leader.pace, route: [], walkMs: 0, restMs: Math.random() * 1200 };
+      const person = this.makePerson(sheet, walker, i === 0);
+      person.view.setVisible(!this.raid || this.mapId !== 'home');
+      this.people.push(person);
+    }
+    this.spawnTownsfolk(start);
+  }
+
+  private clearTownsfolk(): void {
+    this.stopChatter();
+    for (const person of this.townsfolk) person.view.destroy();
+    this.townsfolk = [];
+  }
+
+  /** End all town chatter, bubbles and showcases (map change, raid, guild war, party change). */
+  private stopChatter(): void {
+    resetChatter(this.chatter);
+    this.chatterView?.clear();
+  }
+
+  private chatClass(sheet: string): string {
+    return sheet === 'lantern-warden' || sheet === 'crimson-knight' ? 'warden' : sheet;
+  }
+
+  /** Followers (not the player-controlled leader) and off-duty townsfolk, by chatter id. */
+  private chatParticipants(): { participants: ChatParticipant[]; views: Map<string, WalkerView> } {
+    const participants: ChatParticipant[] = [];
+    const views = new Map<string, WalkerView>();
+    this.people.slice(1).forEach((person, i) => {
+      const id = `party-${i + 1}`;
+      participants.push({ id, classId: this.chatClass(person.sheet), walker: person.walker });
+      views.set(id, person);
+    });
+    this.townsfolk.forEach((person, i) => {
+      const id = `folk-${i}`;
+      participants.push({ id, classId: this.chatClass(person.sheet), walker: person.walker, home: person.home });
+      views.set(id, person);
+    });
+    return { participants, views };
+  }
+
+  private chatSpeakers(views: Map<string, WalkerView>): Map<string, ChatSpeaker> {
+    const out = new Map<string, ChatSpeaker>();
+    for (const [id, person] of views) {
+      const { view, sprite } = person;
+      out.set(id, {
+        x: view.x, y: view.y, headY: view.y - sprite.displayHeight * sprite.originY + 16,
+        pos: person.walker.pos, view, classId: this.chatClass(person.sheet), crimson: person.sheet === 'crimson-knight',
+      });
+    }
+    return out;
+  }
+
+  /** Place off-duty characters around town plazas/streets so every character's idle animation plays in town. */
+  private spawnTownsfolk(center: Cell): void {
+    this.clearTownsfolk();
+    if (this.bossRaid || this.guildWar) return;
+    if (this.mapId !== 'town' && this.mapId !== 'steppetown' && this.mapId !== 'frostveiltown') return;
+
+    const activeSheets = new Set(this.activeParty.map((id) => this.sheetForTroopId(id)));
+    const benchSheets = Object.keys(TROOP_IDLE_SPRITES)
+      .map((id) => this.sheetForTroopId(id))
+      .filter((sheet) => !activeSheets.has(sheet));
+    if (benchSheets.length === 0) return;
+
+    const candidates = this.map.tiles
+      .filter((t) => (t.ground === 'road' || t.ground === 'plaza') && !this.map.props.has(cellKey(t)))
+      .map((t) => ({ cell: t, dist: Math.abs(t.gx - center.gx) + Math.abs(t.gy - center.gy) }))
+      .filter((x) => x.dist >= 2 && x.dist <= 12)
+      .sort((a, b) => a.dist - b.dist || a.cell.gy - b.cell.gy || a.cell.gx - b.cell.gx);
+
+    const chosen: Cell[] = [];
+    for (const { cell } of candidates) {
+      if (chosen.length >= benchSheets.length) break;
+      if (chosen.every((c) => Math.abs(c.gx - cell.gx) + Math.abs(c.gy - cell.gy) >= 2)) {
+        chosen.push(cell);
+      }
+    }
+    if (chosen.length < benchSheets.length) {
+      for (const { cell } of candidates) {
+        if (chosen.length >= benchSheets.length) break;
+        if (!chosen.some((c) => c.gx === cell.gx && c.gy === cell.gy)) chosen.push(cell);
+      }
+    }
+
+    for (let i = 0; i < Math.min(benchSheets.length, chosen.length); i++) {
+      const walker = createWalker(chosen[i], 0);
+      walker.facing = i % 2 === 0 ? 'se' : 'sw';
+      const person = this.makePerson(benchSheets[i], walker, false);
+      person.idleOffsetMs = i * 173;
+      person.home = { ...chosen[i] };
+      this.drawPerson(person);
+      this.townsfolk.push(person);
+    }
+  }
+
+  private buildMap(): void {
+    // A deployment belongs to one wild map; leaving it withdraws the party.
+    if (this.fieldsEnc && this.fieldsEnc.mapId !== this.mapId) {
+      this.clearFieldsParty();
+    }
+    this.stopChatter();
+    if (this.mapId === 'home') {
+      this.projection = HOME_PROJECTION;
+      this.cameras.main.setBackgroundColor('#0a1014').setSize(this.scale.width, this.scale.height);
+      this.drawHome();
+      this.drawScenery();
+      this.recenter();
+      return;
+    }
+    this.homeView.clear();
+    this.townView.clear();
+    this.siteWorkView.clear();
+    this.map = this.battleArena?.map ?? this.dummyArena ?? (this.guildWar
+      ? this.guildWar.map
+      : this.bossRaid
+        ? this.bossRaid.arena
+        : generateMap(this.mapId, this.seed, this.mapId === 'town' ? resolveTownLayout(this.townOverride) : undefined));
+    this.projection = { originX: this.map.size * 32, originY: 0, halfW: 32, halfH: 16 };
+    this.cameras.main.setBackgroundColor(mapBackground[this.mapId]);
+    this.cameras.main.setSize(this.scale.width, this.scale.height);
+    this.drawScenery();
+    this.drawLandscape();
+    if (this.dummyArena || this.bossRaid || this.guildWar || this.battleArena) {
+      for (const person of this.people) person.view.destroy();
+      this.people = [];
+      this.clearTownsfolk();
+      this.goal?.destroy();
+      this.goal = undefined;
+      this.recenter();
+      this.sortSceneDepths();
+      return;
+    }
+    if (this.map.town) {
+      this.townView.draw(this.map.town, this.projection);
+      for (const o of this.townView.staticObjects) this.culler.add(o);
+      this.townView.highlightLot(this.selectedLot, this.projection);
+      this.townView.setPreview(this.townPreview);
+      if (!this.townWorkReady) {
+        const nowMs = Date.now();
+        this.townWork = createTownWork(this.townAssignments, this.map.town, {
+          rests: this.townRests, nowMs, seed: (this.seed ^ nowMs) >>> 0, roster: Object.keys(this.townAssignments),
+        });
+        this.townWorkReady = true;
+      }
+      this.townView.skipWorkEvents(this.townWork.events.length);
+      this.townAccumulator = 0;
+    }
+    for (const person of this.people) person.view.destroy();
+    this.people = [];
+    this.clearTownsfolk();
+    this.goal?.destroy();
+    this.goal = this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72).setVisible(false);
+    if (!isWildMap(this.mapId)) {
+      this.spawnOverworldParty(this.partyStart());
+    }
+    this.recenter();
+    this.sortSceneDepths();
+  }
+
+  private drawHome(): void {
+    for (const obj of this.landscape) obj.destroy();
+    this.landscape = [];
+    this.map = homeWalkMap(this.home);
+    this.homeView.draw(this.home, this.seed);
+    this.homeView.setPreview(this.homePreview);
+    this.goal?.setVisible(false);
+    this.spawnOverworldParty(HOME_RALLY);
+    this.sortSceneDepths();
+  }
+
+  private drawScenery(): void {
+    this.scenery.setMap(this.map, this.seed, terrainRows[this.mapId] ?? {}, (id) => ({
+      key: sceneryKey(id), origin: sceneryOrigins[id] ?? steppePropOrigins[id],
+    }));
+  }
+
+  private syncRaidViews(): void {
+    if (!this.raid) return;
+    const onHome = this.mapId === 'home';
+    const enc = this.raid.encounter;
+    const wardenSkin = HERO_SKINS[0];
+    const guardSkin = HERO_SKINS[1];
+
+    const liveRaidIds = new Set(enc.actors.map((a) => a.id));
+    for (const [id, view] of this.raidViews) {
+      if (!liveRaidIds.has(id)) {
+        view.destroy();
+        this.raidViews.delete(id);
+      }
+    }
+    for (const actor of enc.actors) {
+      let view = this.raidViews.get(actor.id);
+      if (!view) {
+        const raidScale = 1;
+        view = actor.id === 'warden'
+          ? new ActorView(this, actor, wardenSkin.grips as GripTable, wardenSkin.weapon, wardenSkin.sheetId, raidScale)
+          : actor.bard
+            ? new ActorView(this, actor, null, null, 'bard-cuff', raidScale)
+            : actor.merchant
+              ? new ActorView(this, actor, null, null, 'merchant-cuff', raidScale)
+              : actor.rogue
+                ? new ActorView(this, actor, null, null, 'rogue-cuff', raidScale)
+                : (actor.ninja || actor.brawler || actor.crusader || actor.gunner || actor.reaper || actor.dragoon || actor.fencer || actor.samurai || actor.alchemist || actor.anim.id === 'aegis-sage' || isLanternClass(actor.anim.id) || actor.summon || actor.archer)
+                  ? new ActorView(this, actor, null, null, actor.anim.id, raidScale)
+                  : actor.caster
+                    ? new ActorView(this, actor, CASTER_KITS[actor.caster].grips as GripTable, WANDS[actor.caster], casterSheetId(actor.caster), raidScale)
+                    : !actor.monster
+                      ? new ActorView(this, actor, guardSkin.grips as GripTable, guardSkin.weapon, guardSkin.sheetId, raidScale)
+                      : new ActorView(this, actor, null, null, actor.anim.id, raidScale);
+        this.raidViews.set(actor.id, view);
+      }
+      view.container.setVisible(onHome && actor.state !== 'gone');
+      if (onHome) {
+        view.sync(actor, this.projection, false, enc.timeMs, !this.raid.outcome);
+      }
+    }
+    if (onHome) {
+      this.updateRaidFireballs();
+      this.raidSkillFx?.sync(enc);
+      this.sortSceneDepths();
+    }
+  }
+
+  private updateRaidFireballs(): void {
+    if (!this.raid) return;
+    const enc = this.raid.encounter;
+    for (const p of enc.projectiles) {
+      const f = this.raidFireballs.get(p.id);
+      const target = enc.actors.find((a) => a.id === p.target);
+      const endpoint = p.pierce?.end ?? target?.pos;
+      if (!f || !endpoint) continue;
+      const remaining = Math.max(0, Math.hypot(endpoint.gx - p.pos.gx, endpoint.gy - p.pos.gy) - (p.pierce ? 0 : PROJECTILE.hitRadius));
+      const k = p.travelled + remaining > 0 ? p.travelled / (p.travelled + remaining) : 1;
+      const tg = project(this.projection, endpoint);
+      const to = { x: tg.x, y: tg.y - 20 };
+      const { x, y, angle } = projectilePath(f.from, to, k, f.barrel, projectileArcPx(p.visual, this.projection.halfW));
+      if (p.pierce) drawPiercingTrail(f.sprite, f.from, to, k, f.barrel);
+      f.sprite.setPosition(Math.round(x), Math.round(y))
+        .setRotation(angle)
+        .setFrame(Math.floor(enc.timeMs / f.frameMs) % f.frameCount);
+    }
+  }
+
+  private drainRaidEvents(): void {
+    if (!this.raid) return;
+    const enc = this.raid.encounter;
+    const onHome = this.mapId === 'home';
+    this.raidSfx.sync(enc);
+
+    for (; this.raidConsumedEvents < enc.events.length; this.raidConsumedEvents++) {
+      const ev = enc.events[this.raidConsumedEvents];
+      if (ev.type === 'cast-release' && onHome) {
+        const p = enc.projectiles.find((x) => x.id === ev.projectileId);
+        if (!p) continue;
+        const shot = ev.archerShot ? archerShotSockets(ev.archerShot, this.projection, 1)
+          : ev.gunnerShot && gunnerShotSockets(ev.gunnerShot, this.projection, 1);
+        const from = shot?.muzzle ?? sageShotOrigin(ev.sageShot, this.projection, 1) ?? this.raidViews.get(ev.caster)?.spellOrigin
+          ?? project(this.projection, enc.actors.find((a) => a.id === ev.caster)!.pos);
+        const barrel = shot && (ev.archerShot || ev.gunnerShot?.facing === 'nw' || ev.gunnerShot?.facing === 'ne')
+          ? { angle: shot.angle, length: 10 } : undefined;
+        const skillProj = resolveSkillProjectile(p.visual, p.weaponId, this.textures);
+        const casterKind = p.kind === 'wizard' || p.kind === 'priest' ? p.kind : 'wizard';
+        const baseProj = CASTER_KITS[casterKind].projectile;
+        const fx = skillProj ? {
+          key: skillProj.fx.key,
+          w: skillProj.fx.frameSize.width,
+          h: skillProj.fx.frameSize.height,
+          frameCount: skillProj.fx.frameCount,
+          frameMs: skillProj.fx.frameMs,
+          origin: skillProj.fx.origin,
+        } : {
+          key: fireballKey(casterKind),
+          w: baseProj.frameWidth,
+          h: baseProj.frameHeight,
+          frameCount: baseProj.frameCount,
+          frameMs: baseProj.frameMs,
+          origin: baseProj.origin,
+        };
+        // Skill projectile scales are authored for the 2x crypt; overworld actors draw at 1x.
+        const scale = (skillProj ? skillProj.scale / ACTOR_SCALE : 1) * skillFxScale(ev.skillId ?? p.skillId);
+        const sprite = this.add.sprite(Math.round(from.x), Math.round(from.y), fx.key, 0)
+          .setOrigin(fx.origin.x / fx.w, fx.origin.y / fx.h)
+          .setScale(scale).setDepth(5000);
+        if (p.pierce) attachPiercingTrail(sprite);
+        this.raidFireballs.set(p.id, { sprite, from: { ...from }, frameMs: fx.frameMs, frameCount: fx.frameCount, barrel });
+      } else if (ev.type === 'projectile-expire') {
+        this.raidFireballs.get(ev.projectileId)?.sprite.destroy();
+        this.raidFireballs.delete(ev.projectileId);
+      } else if (ev.type === 'hit') {
+        if (ev.projectileId !== undefined && !enc.projectiles.some((p) => p.id === ev.projectileId && p.pierce)) {
+          this.raidFireballs.get(ev.projectileId)?.sprite.destroy();
+          this.raidFireballs.delete(ev.projectileId);
+        }
+        if (!onHome || (ev.hpLost === 0 && ev.blocked)) continue;
+        const target = enc.actors.find((a) => a.id === ev.target);
+        if (target) {
+          this.triggerHitReactionFor(this.raidViews, enc, ev);
+          const p = project(this.projection, target.pos);
+          const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
+          const y = p.y - 28 - iconOffset;
+          if (ev.critical) {
+            this.spawnCritPopup(p.x, y, `-${ev.hpLost}`);
+          } else if (ev.elementPct === 0) {
+            this.spawnFloatingText(p.x, y, 'Immune', '#b8c0cc');
+          } else {
+            const color = target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
+            this.spawnDamagePopup(p.x, y, `-${ev.hpLost}`, color);
+          }
+        }
+      }
+    }
+
+    if (this.raid.hallEvents.length > 0) {
+      const hallEvents = this.raid.hallEvents.splice(0, this.raid.hallEvents.length);
+      if (onHome) {
+        for (const ev of hallEvents) {
+          if (ev.type === 'hall-hit') {
+            sound.play('raid_hall-hit');
+            const p = project(this.projection, this.raid.townHall.pos);
+            this.spawnFloatingText(p.x, p.y - 56, `-${ev.hpLost}`, '#ff6b6b');
+          } else if (ev.type === 'hall-regen') {
+            sound.play('raid_hall-regen');
+            const p = project(this.projection, this.raid.townHall.pos);
+            this.spawnFloatingText(p.x, p.y - 62, 'Town Hall Restored!', '#7ce39c');
+          }
+        }
+      }
+    }
+  }
+
+  private syncFieldsViews(): void {
+    if (!this.fieldsEnc) return;
+    const onFields = this.mapId === this.fieldsEnc.mapId;
+    const enc = this.fieldsEnc.encounter;
+    const wardenSkin = HERO_SKINS[0];
+    const guardSkin = HERO_SKINS[1];
+
+    while (this.fieldsEnc.removedActorIds.length > 0) {
+      const id = this.fieldsEnc.removedActorIds.pop()!;
+      this.fieldsViews.get(id)?.destroy();
+      this.fieldsViews.delete(id);
+    }
+
+    for (const actor of enc.actors) {
+      let view = this.fieldsViews.get(actor.id);
+      if (!view) {
+        const fieldScale = 1;
+        view = actor.id === 'warden'
+          ? new ActorView(this, actor, wardenSkin.grips as GripTable, wardenSkin.weapon, wardenSkin.sheetId, fieldScale)
+          : actor.bard
+            ? new ActorView(this, actor, null, null, 'bard-cuff', fieldScale)
+            : actor.merchant
+              ? new ActorView(this, actor, null, null, 'merchant-cuff', fieldScale)
+              : actor.rogue
+                ? new ActorView(this, actor, null, null, 'rogue-cuff', fieldScale)
+                : (actor.ninja || actor.brawler || actor.crusader || actor.gunner || actor.reaper || actor.dragoon || actor.fencer || actor.samurai || actor.alchemist || actor.anim.id === 'aegis-sage' || isLanternClass(actor.anim.id) || actor.summon || actor.archer)
+                  ? new ActorView(this, actor, null, null, actor.anim.id, fieldScale)
+                  : actor.caster
+                  ? new ActorView(this, actor, CASTER_KITS[actor.caster].grips as GripTable, WANDS[actor.caster], casterSheetId(actor.caster), fieldScale)
+                  : actor.team === 'hero'
+                    ? new ActorView(this, actor, guardSkin.grips as GripTable, guardSkin.weapon, guardSkin.sheetId, fieldScale)
+                    : new ActorView(this, actor, null, null, actor.anim.id, fieldScale);
+        this.fieldsViews.set(actor.id, view);
+      }
+      view.container.setVisible(onFields && actor.state !== 'gone');
+      if (onFields) {
+        view.sync(actor, this.projection, false, enc.timeMs, true);
+        const g = project(this.projection, actor.pos);
+        setDepthIfChanged(view.container, actor.state === 'dead' ? g.y - 3 : g.y + 1);
+        // Large maps hold ~100 monsters; skip drawing the ones off screen (bosses reach ~150 px).
+        this.culler.setCulled(view.container, !this.culler.inView(g.x, g.y, 200));
+      }
+    }
+    if (onFields) {
+      this.updateFieldsFireballs();
+      this.updateFieldsLootDrops();
+      this.fieldsSkillFx?.sync(enc);
+    }
+  }
+
+  private updateFieldsFireballs(): void {
+    if (!this.fieldsEnc) return;
+    const enc = this.fieldsEnc.encounter;
+    for (const p of enc.projectiles) {
+      const f = this.fieldsFireballs.get(p.id);
+      const target = enc.actors.find((a) => a.id === p.target);
+      const endpoint = p.pierce?.end ?? target?.pos;
+      if (!f || !endpoint) continue;
+      const remaining = Math.max(0, Math.hypot(endpoint.gx - p.pos.gx, endpoint.gy - p.pos.gy) - (p.pierce ? 0 : PROJECTILE.hitRadius));
+      const k = p.travelled + remaining > 0 ? p.travelled / (p.travelled + remaining) : 1;
+      const tg = project(this.projection, endpoint);
+      const to = { x: tg.x, y: tg.y - 20 };
+      const { x, y, angle } = projectilePath(f.from, to, k, f.barrel, projectileArcPx(p.visual, this.projection.halfW));
+      if (p.pierce) drawPiercingTrail(f.sprite, f.from, to, k, f.barrel);
+      f.sprite.setPosition(Math.round(x), Math.round(y))
+        .setRotation(angle)
+        .setFrame(Math.floor(enc.timeMs / f.frameMs) % f.frameCount);
+    }
+  }
+
+  private drainFieldsEvents(): void {
+    if (!this.fieldsEnc) return;
+    const enc = this.fieldsEnc.encounter;
+    const onFields = this.mapId === this.fieldsEnc.mapId;
+    this.fieldsSfx.sync(enc);
+
+    for (; this.fieldsConsumedEvents < enc.events.length; this.fieldsConsumedEvents++) {
+      const ev = enc.events[this.fieldsConsumedEvents];
+      if (ev.type === 'cast-release' && onFields) {
+        const p = enc.projectiles.find((x) => x.id === ev.projectileId);
+        if (!p) continue;
+        const shot = ev.archerShot ? archerShotSockets(ev.archerShot, this.projection, 1)
+          : ev.gunnerShot && gunnerShotSockets(ev.gunnerShot, this.projection, 1);
+        const from = shot?.muzzle ?? sageShotOrigin(ev.sageShot, this.projection, 1) ?? this.fieldsViews.get(ev.caster)?.spellOrigin
+          ?? project(this.projection, enc.actors.find((a) => a.id === ev.caster)!.pos);
+        const barrel = shot && (ev.archerShot || ev.gunnerShot?.facing === 'nw' || ev.gunnerShot?.facing === 'ne')
+          ? { angle: shot.angle, length: 10 } : undefined;
+        const skillProj = resolveSkillProjectile(p.visual, p.weaponId, this.textures);
+        const casterKind = p.kind === 'wizard' || p.kind === 'priest' ? p.kind : 'wizard';
+        const baseProj = CASTER_KITS[casterKind].projectile;
+        const fx = skillProj ? {
+          key: skillProj.fx.key,
+          w: skillProj.fx.frameSize.width,
+          h: skillProj.fx.frameSize.height,
+          frameCount: skillProj.fx.frameCount,
+          frameMs: skillProj.fx.frameMs,
+          origin: skillProj.fx.origin,
+        } : {
+          key: fireballKey(casterKind),
+          w: baseProj.frameWidth,
+          h: baseProj.frameHeight,
+          frameCount: baseProj.frameCount,
+          frameMs: baseProj.frameMs,
+          origin: baseProj.origin,
+        };
+        // Skill projectile scales are authored for the 2x crypt; overworld actors draw at 1x.
+        const scale = (skillProj ? skillProj.scale / ACTOR_SCALE : 1) * skillFxScale(ev.skillId ?? p.skillId);
+        const sprite = this.add.sprite(Math.round(from.x), Math.round(from.y), fx.key, 0)
+          .setOrigin(fx.origin.x / fx.w, fx.origin.y / fx.h)
+          .setScale(scale).setDepth(5000);
+        if (p.pierce) attachPiercingTrail(sprite);
+        this.fieldsFireballs.set(p.id, { sprite, from: { ...from }, frameMs: fx.frameMs, frameCount: fx.frameCount, barrel });
+      } else if (ev.type === 'projectile-expire') {
+        this.fieldsFireballs.get(ev.projectileId)?.sprite.destroy();
+        this.fieldsFireballs.delete(ev.projectileId);
+      } else if (ev.type === 'hit') {
+        if (ev.projectileId !== undefined && !enc.projectiles.some((p) => p.id === ev.projectileId && p.pierce)) {
+          this.fieldsFireballs.get(ev.projectileId)?.sprite.destroy();
+          this.fieldsFireballs.delete(ev.projectileId);
+        }
+        if (!onFields || (ev.hpLost === 0 && ev.blocked)) continue;
+        const target = enc.actors.find((a) => a.id === ev.target);
+        if (target) {
+          this.triggerHitReactionFor(this.fieldsViews, enc, ev);
+          const p = project(this.projection, target.pos);
+          const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
+          const y = p.y - 28 - iconOffset;
+          if (ev.critical) {
+            this.spawnCritPopup(p.x, y, `-${ev.hpLost}`);
+          } else if (ev.elementPct === 0) {
+            this.spawnFloatingText(p.x, y, 'Immune', '#b8c0cc');
+          } else {
+            const color = target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
+            this.spawnDamagePopup(p.x, y, `-${ev.hpLost}`, color);
+          }
+        }
+      }
+    }
+
+    if (this.fieldsEnc.pendingDrops.length > 0) {
+      const dropped = this.fieldsEnc.pendingDrops.splice(0, this.fieldsEnc.pendingDrops.length);
+      for (const fn of this.fieldsDropListeners) fn(dropped);
+      if (onFields) {
+        for (const d of dropped) this.spawnLootPopups(d);
+      }
+    }
+
+    if (this.fieldsEnc.pendingXp > 0) {
+      const xp = this.fieldsEnc.pendingXp;
+      this.fieldsEnc.pendingXp = 0;
+      for (const fn of this.fieldsXpListeners) fn(xp);
+    }
+
+    if (this.fieldsEnc.pendingBossDefeats.length > 0) {
+      this.fieldsEnc.pendingBossDefeats.splice(0, this.fieldsEnc.pendingBossDefeats.length);
+      if (onFields) {
+        for (const a of enc.actors) {
+          if (a.team === 'hero' && a.hp > 0 && a.state !== 'dead') {
+            const p = project(this.projection, a.pos);
+            this.spawnMvpPopup(p.x, p.y - 46);
+          }
+        }
+      }
+    }
+  }
+
+  private spawnMvpPopup(x: number, y: number): void {
+    if (!this.textures.exists('mvp-burst')) return;
+    const w = 44;
+    const h = Math.round(w * (66 / 87));
+    const img = this.add.image(Math.round(x), Math.round(y), 'mvp-burst')
+      .setDisplaySize(w, h)
+      .setOrigin(0.5, 1)
+      .setDepth(5100)
+      .setScale(0.6);
+    this.tweens.add({
+      targets: img,
+      scaleX: w / 87,
+      scaleY: h / 66,
+      duration: 180,
+      ease: 'Back.easeOut',
+    });
+    this.tweens.add({
+      targets: img,
+      y: Math.round(y) - 24,
+      alpha: 0,
+      delay: 350,
+      duration: 1200,
+      ease: 'Cubic.easeOut',
+      onComplete: () => img.destroy(),
+    });
+  }
+
+  private triggerHitReactionFor(
+    views: Map<string, ActorView>,
+    enc: { actors: readonly { id: string; pos: { gx: number; gy: number } }[] },
+    ev: { t: number; target: string; attacker?: string; hpLost: number; critical?: boolean },
+  ): void {
+    if (ev.hpLost <= 0) return;
+    const view = views.get(ev.target);
+    const target = enc.actors.find((a) => a.id === ev.target);
+    if (!view || !target) return;
+    const tg = project(this.projection, target.pos);
+    const attacker = ev.attacker ? enc.actors.find((a) => a.id === ev.attacker) : undefined;
+    const ag = attacker ? project(this.projection, attacker.pos) : null;
+    view.triggerHitReaction(ev.t, ag ? tg.x - ag.x : 0, ag ? tg.y - ag.y : 0, Boolean(ev.critical));
+  }
+
+  private animateBouncyPopup(
+    obj: Phaser.GameObjects.Text | Phaser.GameObjects.Container,
+    x0: number,
+    y0: number,
+    critical: boolean,
+  ): void {
+    const seq = this.popupBounceSeq++;
+    const dir = seq % 2 === 0 ? 1 : -1;
+    const spread = 18 + ((seq * 11) % 14);
+    const vx = dir * (critical ? spread * 1.15 : spread);
+    const vy = critical ? -105 : -82;
+    const gravity = 240;
+    const punch = critical ? 1.4 : 1.22;
+    const duration = critical ? 900 : 850;
+    const holdMs = 200;
+    const fadeMs = duration - holdMs;
+    this.tweens.addCounter({
+      from: 0,
+      to: duration,
+      duration,
+      onUpdate: (tw) => {
+        if (!obj.scene) return;
+        const ageMs = tw.getValue() ?? 0;
+        const sec = ageMs / 1000;
+        const bx = x0 + vx * sec;
+        const by = y0 + vy * sec + 0.5 * gravity * sec * sec;
+        const popT = Math.min(1, ageMs / 140);
+        const scale = popT < 0.45
+          ? 0.78 + (punch - 0.78) * (popT / 0.45)
+          : punch - (punch - 1) * ((popT - 0.45) / 0.55);
+        const fade = Math.max(0, ageMs - holdMs) / fadeMs;
+        obj.setPosition(Math.round(bx), Math.round(by)).setScale(scale).setAlpha(Math.max(0, 1 - fade));
+      },
+      onComplete: () => obj.destroy(),
+    });
+  }
+
+  private spawnDamagePopup(x: number, y: number, value: string, color: string): void {
+    const label = this.add.text(Math.round(x), Math.round(y), value, {
+      fontFamily: 'Georgia, serif',
+      fontSize: '14px',
+      fontStyle: 'bold',
+      color,
+      stroke: '#090b12',
+      strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(5000);
+    this.animateBouncyPopup(label, Math.round(x), Math.round(y), false);
+  }
+
+  private spawnCritPopup(x: number, y: number, value: string): void {
+    const style = (size: number, color: string): Phaser.Types.GameObjects.Text.TextStyle => ({
+      fontFamily: 'Georgia, serif',
+      fontSize: `${size}px`,
+      fontStyle: 'bold',
+      color,
+      stroke: '#090b12',
+      strokeThickness: 3,
+    });
+    const num = this.add.text(0, 0, value, style(16, '#fff4dc')).setOrigin(0.5, 0.5);
+    const crit = this.add.text(0, 0, 'CRIT', style(9, '#fff4dc')).setOrigin(0.5, 1);
+    const groupW = Math.max(num.width, crit.width);
+    const burstW = Math.max(40, Math.ceil((groupW + 10) / 0.6));
+    const burstH = Math.round(burstW * (60 / 70));
+    const cy = -Math.round(burstH / 2);
+    const burst = this.add.image(0, cy, 'crit-burst').setDisplaySize(burstW, burstH).setOrigin(0.5, 0.5);
+    num.setPosition(0, cy + 4);
+    crit.setPosition(0, Math.round(cy + 4 - num.height / 2 + 4));
+    const box = this.add.container(Math.round(x), Math.round(y), [burst, num, crit]).setDepth(5000);
+    this.animateBouncyPopup(box, Math.round(x), Math.round(y), true);
+  }
+
+  private spawnLootPopups(ev: FieldDropEvent): void {
+    const enc = this.fieldsEnc?.encounter;
+    if (!enc) return;
+    const p = project(this.projection, ev.pos);
+    const spread = 18;
+    ev.drops.forEach((drop, idx) => {
+      const offsetX = ev.drops.length > 1 ? (idx - (ev.drops.length - 1) / 2) * spread : 0;
+      const offsetY = ev.drops.length > 1 && idx % 2 === 1 ? 4 : 0;
+      const gx = p.x + offsetX;
+      const gy = p.y + offsetY;
+      const itemY = gy + (LOOT_BEACONS.itemAnchor.y - LOOT_BEACONS.groundAnchor.y);
+      const bKey = lootBeaconKey(beaconRarityForDrop(drop.rarity));
+      const beacon = this.textures.exists(bKey)
+        ? this.add.sprite(Math.round(gx), Math.round(gy), bKey, 0)
+          .setOrigin(
+            LOOT_BEACONS.groundAnchor.x / LOOT_BEACONS.frameWidth,
+            LOOT_BEACONS.groundAnchor.y / LOOT_BEACONS.frameHeight,
+          )
+          .setDepth(4998)
+        : null;
+      const texKey = `item-${drop.itemId}`;
+      const icon = this.textures.exists(texKey)
+        ? this.add.image(Math.round(gx), Math.round(itemY), texKey)
+          .setDisplaySize(16, 16)
+          .setOrigin(0.5, 0.5)
+          .setDepth(4999)
+        : null;
+      this.fieldsLootDrops.push({ icon, beacon, t0: enc.timeMs, from: { x: gx, y: itemY } });
+    });
+  }
+
+  private updateFieldsLootDrops(): void {
+    const enc = this.fieldsEnc?.encounter;
+    if (!enc || this.fieldsLootDrops.length === 0) return;
+    const FLOOR_WAIT_MS = 1500;
+    const COLLECT_FLIGHT_MS = 400;
+    const now = enc.timeMs;
+    this.fieldsLootDrops = this.fieldsLootDrops.filter((d) => {
+      const age = now - d.t0;
+      if (age < FLOOR_WAIT_MS) {
+        if (d.beacon) {
+          d.beacon.setFrame(Math.floor(age / LOOT_BEACONS.frameMs) % LOOT_BEACONS.frameCount);
+        }
+        return true;
+      }
+      if (d.beacon) {
+        d.beacon.destroy();
+        d.beacon = null;
+      }
+      if (!d.icon) return false;
+      const k = Math.min(1, (age - FLOOR_WAIT_MS) / COLLECT_FLIGHT_MS);
+      if (k >= 1) {
+        d.icon.destroy();
+        return false;
+      }
+      let target = d.targetId ? enc.actors.find((a) => a.id === d.targetId) : undefined;
+      if (!target) {
+        let bestDist = Infinity;
+        for (const a of enc.actors) {
+          if (a.team !== 'hero' || a.hp <= 0 || a.state === 'dead') continue;
+          const ap = project(this.projection, a.pos);
+          const dist = Math.hypot(ap.x - d.from.x, ap.y - d.from.y);
+          if (dist < bestDist) { bestDist = dist; target = a; }
+        }
+        target ??= enc.actors.find((a) => a.team === 'hero');
+        d.targetId = target?.id;
+      }
+      const tp = target ? project(this.projection, target.pos) : d.from;
+      const toY = tp.y - 20;
+      const x = d.from.x + (tp.x - d.from.x) * k;
+      const y = d.from.y + (toY - d.from.y) * k - Math.sin(Math.PI * k) * 24;
+      const size = Math.round(16 * (1 - 0.35 * k));
+      d.icon.setPosition(Math.round(x), Math.round(y)).setDisplaySize(size, size);
+      return true;
+    });
+  }
+
+  private spawnFloatingText(x: number, y: number, text: string, color: string): void {
+    const label = this.add.text(Math.round(x), Math.round(y), text, {
+      fontFamily: 'Georgia, serif',
+      fontSize: '14px',
+      fontStyle: 'bold',
+      color,
+      stroke: '#090b12',
+      strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(5000);
+    this.tweens.add({
+      targets: label,
+      y: y - 22,
+      alpha: 0,
+      duration: 850,
+      ease: 'Cubic.easeOut',
+      onComplete: () => label.destroy(),
+    });
+  }
+
+  private overworldSpriteKey(sheet: string, action: 'idle' | 'walk'): string {
+    if (sheet === 'archer') return sheetKey('archer-cuff', action);
+    if (sheet === 'ninja') return ninjaCuffKey(action);
+    if (sheet === 'brawler') return brawlerBodyKey(action);
+    if (sheet === 'crusader') return crusaderBodyKey(action);
+    if (sheet === 'gunner') return gunnerBodyKey(action);
+    if (sheet === 'reaper') return reaperCuffKey(action);
+    if (sheet === 'dragoon') return dragoonBodyKey(action);
+    if (sheet === 'samurai') return samuraiBodyKey(action);
+    if (sheet === 'aegis-sage') return aegisSageBodyKey(action);
+    if (sheet === 'alchemist') return alchemistBodyKey(action);
+    if (sheet === 'fencer') return fencerBodyKey(action);
+    if (isLanternClass(sheet)) return lanternKey(sheet, 'body', action);
+    return sheetKey(sheet, action);
+  }
+
+  private makePerson(sheet: string, walker: Walker, player: boolean): WalkerView {
+    const shadow = this.add.ellipse(0, -1, 17, 7, 0x090912, 0.4);
+    if (player) shadow.setStrokeStyle(1, 0xe4ba71, 0.9);
+    const key = this.overworldSpriteKey(sheet, 'idle');
+    const originY = sheet === 'merchant' ? 54 / 64 : (sheet === 'crusader' || sheet === 'gunner') ? 49 / 56 : sheet === 'reaper' ? 66 / 88 : sheet === 'dragoon' ? 72 / 96 : sheet === 'samurai' ? SAMURAI_ANIM.groundAnchor.y / SAMURAI_ANIM.frameSize.height
+      : sheet === 'aegis-sage' ? AEGIS_SAGE_ANIM.groundAnchor.y / AEGIS_SAGE_ANIM.frameSize.height
+      : sheet === 'alchemist' ? ALCHEMIST_ANIM.groundAnchor.y / ALCHEMIST_ANIM.frameSize.height
+      : isLanternClass(sheet) ? LANTERN_KITS[sheet].anim.groundAnchor.y / LANTERN_KITS[sheet].anim.frameSize.height
+      : sheet === 'fencer' ? FENCER_ANIM.groundAnchor.y / FENCER_ANIM.frameSize.height : 45 / 48;
+    const sprite = this.add.sprite(0, 0, key, 0).setOrigin(0.5, originY);
+    const view = this.add.container(0, 0, [shadow, sprite]);
+    const person: WalkerView = { walker, view, sprite, sheet };
+    if (sheet === 'aegis-sage' || isLanternClass(sheet)) {
+      const equipment = isLanternClass(sheet) ? lanternKey(sheet, 'equipment', 'idle') : aegisSageGrimoireKey('idle');
+      person.grimoire = this.add.sprite(0, 0, equipment, 0).setOrigin(0.5, originY);
+      view.add(person.grimoire);
+    }
+    if (sheet === 'samurai') {
+      const main = this.add.sprite(0, 0, samuraiMainKatanaKey('idle'), 0).setOrigin(0.5, originY);
+      const off = this.add.sprite(0, 0, samuraiOffKatanaKey('idle'), 0).setOrigin(0.5, originY);
+      view.add([main, off]);
+      person.katanas = { main, off };
+    }
+    this.drawPerson(person);
+    return person;
+  }
+
+  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, grimoire }: WalkerView): void {
+    const p = project(this.projection, this.mapId === 'town' ? townWalkerGround(walker.pos) : walker.pos);
+    const row = DIRECTIONS.indexOf(walker.facing);
+    const walking = walker.walkMs > 0;
+    const walkFrames = sheet === 'ninja' || sheet === 'brawler' || sheet === 'crusader' || sheet === 'gunner' || sheet === 'reaper' || sheet === 'dragoon' || sheet === 'alchemist' || sheet === 'fencer' ? 6 : 4;
+    const idle = TROOP_IDLE_SPRITES[sheet === 'lantern-warden' || sheet === 'crimson-knight' ? 'warden' : sheet]?.clip;
+    const frame = walking
+      ? row * walkFrames + Math.floor(walker.walkMs / 100) % walkFrames
+      : idle ? row * idle.framesPerDirection + frameAt(idle, this.time.now + (idleOffsetMs ?? 0)) : row;
+    const action = walking ? 'walk' : 'idle';
+    if (grimoire && isLanternClass(sheet)) {
+      const { anim } = LANTERN_KITS[sheet];
+      const clip = anim.clips[action];
+      const frameId = anim.rowOrder.indexOf(walker.facing) * clip.framesPerDirection
+        + frameAt(clip, walking ? walker.walkMs : this.time.now + (idleOffsetMs ?? 0));
+      sprite.setTexture(lanternKey(sheet, 'body', action), frameId);
+      grimoire.setTexture(lanternKey(sheet, 'equipment', action), frameId);
+    } else if (grimoire) {
+      const clip = AEGIS_SAGE_ANIM.clips[action];
+      const sageFrame = AEGIS_SAGE_ANIM.rowOrder.indexOf(walker.facing) * clip.framesPerDirection
+        + frameAt(clip, walking ? walker.walkMs : this.time.now);
+      sprite.setTexture(aegisSageBodyKey(action), sageFrame);
+      grimoire.setTexture(aegisSageGrimoireKey(action), sageFrame);
+    } else if (katanas) {
+      const clip = SAMURAI_ANIM.clips[action];
+      const index = frameAt(clip, walking ? walker.walkMs : this.time.now + (idleOffsetMs ?? 0));
+      const samuraiFrame = SAMURAI_ANIM.rowOrder.indexOf(walker.facing) * clip.framesPerDirection + index;
+      sprite.setTexture(samuraiBodyKey(action), samuraiFrame);
+      katanas.main.setTexture(samuraiMainKatanaKey(action), samuraiFrame);
+      katanas.off.setTexture(samuraiOffKatanaKey(action), samuraiFrame);
+      const topHand = SAMURAI_CLIP_META[action].sockets[walker.facing][index].drawOrder[1];
+      view.bringToTop(topHand === 'main' ? katanas.main : katanas.off);
+    } else {
+      sprite.setTexture(this.overworldSpriteKey(sheet, action), frame);
+    }
+    view.setPosition(Math.round(p.x), Math.round(p.y));
+    // Home and Lanternhold order people in sortSceneDepths.
+    if (this.mapId !== 'home' && this.mapId !== 'town') setDepthIfChanged(view, p.y + 1);
+  }
+
+  private sortSceneDepths(): void {
+    if (this.mapId !== 'home' && this.mapId !== 'town') return;
+    const entries: DepthEntry[] = this.mapId === 'home' ? this.homeView.getDepthEntries() : this.townView.getDepthEntries();
+    if (this.raid && this.mapId === 'home') {
+      for (const actor of this.raid.encounter.actors) {
+        if (actor.state === 'gone') continue;
+        const view = this.raidViews.get(actor.id);
+        if (!view) continue;
+        const g = project(this.projection, actor.pos);
+        const tieY = actor.state === 'dead' ? g.y - 3 : g.y;
+        entries.push({
+          obj: view.container,
+          dynamic: true,
+          box: {
+            minGx: actor.pos.gx - 0.15, maxGx: actor.pos.gx + 0.15,
+            minGy: actor.pos.gy - 0.15, maxGy: actor.pos.gy + 0.15,
+            tieY,
+          },
+        });
+      }
+    } else {
+      for (const person of [...this.people, ...this.townsfolk]) {
+        const pos = this.mapId === 'town' ? townWalkerGround(person.walker.pos) : person.walker.pos;
+        const p = project(this.projection, pos);
+        entries.push({
+          obj: person.view,
+          dynamic: true,
+          box: {
+            minGx: person.walker.pos.gx - 0.15, maxGx: person.walker.pos.gx + 0.15,
+            minGy: person.walker.pos.gy - 0.15, maxGy: person.walker.pos.gy + 0.15,
+            tieY: p.y + 1,
+          },
+        });
+      }
+    }
+    // The full topological sort is O(n²) over every building, fence and crop. Statics never
+    // move, so sort them once per layout and only slot the few moving entries in each frame.
+    const statics: IsoBox[] = [];
+    const staticObjs: DepthEntry['obj'][] = [];
+    let sig = 0;
+    for (const e of entries) {
+      if (e.dynamic) continue;
+      const b = e.box;
+      statics.push(b);
+      staticObjs.push(e.obj);
+      sig = (sig * 31 + b.minGx * 7 + b.maxGx * 13 + b.minGy * 17 + b.maxGy * 19 + b.tieY) % 1e9;
+    }
+    const key = `${this.mapId}:${statics.length}:${sig}`;
+    if (this.staticDepth?.sig !== key) this.staticDepth = { sig: key, ranks: sortIsoDepths(statics) };
+    const { ranks } = this.staticDepth;
+    for (let i = 0; i < staticObjs.length; i++) setDepthIfChanged(staticObjs[i], ranks[i]);
+    for (const e of entries) {
+      if (e.dynamic) setDepthIfChanged(e.obj, placeAmongRanked(e.box, statics, ranks));
+    }
+  }
+
+  private drawLandscape(): void {
+    for (const object of this.landscape) object.destroy();
+    this.landscape = [];
+    this.herbSprites.clear();
+    this.interactiveStructures = [];
+    this.culler.clear();
+    if (this.mapId === 'home') return;
+    // Flat ground is baked into chunks in depth order: tiles (-100), ponds (-96), shadows (-90).
+    const tiles: GroundPiece[] = [];
+    const ponds: GroundPiece[] = [];
+    this.ground = [];
+    const tileKey = `${this.mapId}-tiles`;
+    const rows = terrainRows[this.mapId] ?? {};
+    for (const tile of this.map.tiles) {
+      // Lanternhold is fully open; the river art covers its own cells.
+      if (this.map.town?.waterArt.has(cellKey(tile))) continue;
+      const { x, y } = project(this.projection, cellCenter(tile.gx, tile.gy));
+      tiles.push({ kind: 'frame', key: tileKey, frame: (rows[tile.ground] ?? 0) * 4 + tile.variant, x: x - 32, y: y - 16, width: 64, height: 32 });
+      const anchored = tile.prop ? steppePropOrigins[tile.prop] : undefined;
+      if (tile.prop && anchored) {
+        if (anchored.shadow) this.groundShadow(x, y + 1, anchored.shadow, Math.round(anchored.shadow * 0.4), 0x1a0c04);
+        this.landscape.push(this.add.image(x, y, `map-prop-${tile.prop}`)
+          .setOrigin(anchored.x, anchored.y).setFlipX(tile.flipped).setDepth(y));
+      } else if (tile.prop) {
+        this.groundShadow(x, y + 1, 42, 17, 0x090b12);
+        // The oak art has 8 px of empty space below its roots.
+        const lift = tile.prop === 'oak' ? 15 : 7;
+        this.landscape.push(this.add.image(x, y + lift, `map-prop-${tile.prop}`)
+          .setOrigin(0.5, 1).setFlipX(tile.flipped).setDepth(y));
+      }
+    }
+    // Multi-cell scenery (Emberstead Fields' ponds, Sunscar Steppe's oases), painted on the ground.
+    for (const f of this.map.features ?? []) {
+      const c = project(this.projection, { gx: f.at.gx + f.w / 2, gy: f.at.gy + f.h / 2 });
+      if (f.kind === 'ice-lake') {
+        // Ice lakes may be scaled (the Frostveil Town pond), so they are drawn rather than baked.
+        this.landscape.push(this.add.image(Math.round(c.x), Math.round(c.y), 'frostveil-ice-lake')
+          .setOrigin(0.5, 0.5).setScale(f.scale ?? 1).setDepth(-96));
+        continue;
+      }
+      const key = f.kind === 'oasis' ? 'steppe-oasis' : 'fields-pond';
+      const { width, height } = this.textures.getFrame(key);
+      ponds.push({ kind: 'frame', key, x: Math.round(c.x) - width / 2, y: Math.round(c.y) - height / 2, width, height });
+    }
+    this.drawStructures();
+    this.landscape.push(...bakeGround(this, [...tiles, ...ponds, ...this.ground], -100, this.magnifiedFilters));
+    this.ground = [];
+    for (const object of this.landscape) this.culler.add(object);
+    // Lanternhold no longer has locked districts.
+  }
+
+  /** A soft contact shadow, baked into the ground chunks. */
+  private groundShadow(x: number, y: number, width: number, height: number, color: number): void {
+    this.ground.push({ kind: 'ellipse', x, y, width, height, color, alpha: 0.25 });
+  }
+
+  /** Show each herb plot's current stage (or hide it as bare soil), swaying within that stage's row. */
+  private syncHerbPlots(nowMs: number): void {
+    if (!this.herbSprites.size) return;
+    const herb = herbCropKit['herb-crop'];
+    const rows = herb.rowOrder as string[];
+    const stages = herbPlots(this.siteWorkers, this.map, nowMs);
+    for (const [key, plot] of this.herbSprites) {
+      const stage = stages.get(key) ?? null;
+      if (stage === plot.stage) continue;
+      plot.stage = stage;
+      if (!stage) { plot.sprite.stop().setVisible(false); continue; }
+      const first = rows.indexOf(stage) * herb.framesPerState;
+      const anim = `steppe-crop-${stage}`;
+      if (!this.anims.exists(anim)) {
+        this.anims.create({
+          key: anim, repeat: -1,
+          frames: herb.durationMs.map((duration, i) => ({ key: 'town-herb', frame: first + i, duration })),
+        });
+      }
+      plot.sprite.setVisible(true).play(anim).anims.setProgress(plot.phase);
+    }
+  }
+
+  /** Steppe Town's enlarged buildings, fences, stalls, wells, crops and farm names. */
+  private drawStructures(): void {
+    const herb = herbCropKit['herb-crop'];
+    for (const s of this.map.structures ?? []) {
+      const scale = s.scale ?? 1;
+      const center = project(this.projection, { gx: s.at.gx + s.w / 2, gy: s.at.gy + s.h / 2 });
+      const cx = Math.round(center.x);
+      const cy = Math.round(center.y);
+      const building = createBuildingSprite(this, s.kind, cx, cy, scale, false);
+      if (building) {
+        // A faint sun-bleached tint settles the Emberstead stonework into the steppe palette.
+        this.landscape.push(building.setFlipX(!!s.flipped).setTint(0xfff1dc)
+          .setDepth(center.y + (s.w + s.h) * this.projection.halfH / 2));
+        if (s.kind === 'tool-shop' || s.kind === 'blacksmith-forgery' || s.kind === 'alchemy-house') {
+          this.interactiveStructures.push({ kind: s.kind, at: s.at, w: s.w, h: s.h, sprite: building });
+        }
+        continue;
+      }
+      switch (s.kind) {
+        case 'wood-fence': case 'stone-fence':
+          this.landscape.push(this.add.image(cx, cy + 9, `home-${s.kind}${s.facing === 1 ? '-turn' : ''}`)
+            .setOrigin(0.5, 1).setScale(scale).setDepth(center.y + 9));
+          break;
+        case 'stall': case 'well':
+          this.groundShadow(cx, cy + 1, 42 * scale, 17 * scale, 0x1a0c04);
+          this.landscape.push(this.add.image(cx, cy + 7, `map-prop-${s.kind}`)
+            .setOrigin(0.5, 1).setFlipX(!!s.flipped).setScale(scale).setDepth(center.y + 7));
+          break;
+        case 'crop': {
+          // Herb plots start bare: they are sown and grow only while a rented farmer works the
+          // field (`syncHerbPlots`). The crop's authored stage is unused.
+          const crop = this.add.sprite(cx, cy + 4, 'town-herb', 0)
+            .setOrigin(herb.groundAnchor.x / herb.frameSize.width, herb.groundAnchor.y / herb.frameSize.height)
+            .setScale(scale).setDepth(center.y).setVisible(false);
+          this.herbSprites.set(cellKey(s.at), { sprite: crop, stage: null, phase: ((s.at.gx * 97 + s.at.gy * 53) % 100) / 100 });
+          this.landscape.push(crop);
+          break;
+        }
+        case 'scenery': {
+          const origin = s.art ? sceneryOrigins[s.art] : undefined;
+          if (!origin) break;
+          // Boardwalks are a walking surface: above the bog tiles, beneath everyone on them.
+          const walk = s.art === 'wooden-swamp-boardwalk';
+          const key = sceneryKey(s.art!);
+          const art = this.add.sprite(cx, cy, key, 0)
+            .setOrigin(origin.x, origin.y).setFlipX(!!s.flipped).setScale(scale)
+            .setDepth(walk ? -94 : center.y);
+          // Frostveil buildings loop their 5-frame idle strips (smoke, lanterns, banners).
+          const idle = s.art!.startsWith('frostveil-town/')
+            ? frostveilBuildings[s.art!.slice('frostveil-town/'.length) as keyof typeof frostveilBuildings]?.idle : undefined;
+          if (idle) {
+            if (!this.anims.exists(key)) {
+              this.anims.create({ key, repeat: -1, frames: idle.durationMs.map((duration, frame) => ({ key, frame, duration })) });
+            }
+            art.play(key).anims.setProgress(((s.at.gx * 37 + s.at.gy * 11) % 100) / 100);
+          }
+          this.landscape.push(art);
+          break;
+        }
+        case 'oak': {
+          // A full-grown oak from the gathering kit (first frame of its full row).
+          const oak = herbCropKit['oak-tree'];
+          const frame = (oak.rowOrder as string[]).indexOf('full') * 4;
+          this.groundShadow(cx, cy + 4, 46, 18, 0x090b12);
+          this.landscape.push(this.add.sprite(cx, cy + 6, 'town-oak', frame)
+            .setOrigin(oak.groundAnchor.x / 96, oak.groundAnchor.y / 96).setDepth(center.y + 6));
+          break;
+        }
+        default: break;
+      }
+    }
+    for (const label of this.map.labels ?? []) {
+      const c = project(this.projection, label.at);
+      this.landscape.push(this.add.text(Math.round(c.x), Math.round(c.y), label.text, {
+        fontFamily: 'Georgia, serif', fontSize: '15px', color: '#f1d9a8', stroke: '#08090d', strokeThickness: 3,
+      }).setOrigin(0.5, 1).setDepth(50_000));
+    }
+  }
+
+  private reportTownGoods(): void {
+    if (!this.townGoodsListener || this.townGoodsSaving || Date.now() < this.townSaveRetryAt) return;
+    const workerItems: Record<string, Partial<Record<GoodsId, number>>> = {};
+    const rests: Record<string, WorkerRest> = {};
+    const ev = this.townWork.events;
+    const end = ev.length;
+    for (let i = this.townGoodsSeen; i < end; i++) {
+      const e = ev[i];
+      if (e.type === 'goods') {
+        const bucket = (workerItems[e.workerId] ??= {});
+        bucket[e.item] = (bucket[e.item] ?? 0) + 1;
+      } else if (e.type === 'rest') {
+        rests[e.workerId] = e.rest;
+      }
+    }
+    if (Object.keys(workerItems).length === 0 && Object.keys(rests).length === 0) {
+      this.townGoodsSeen = end;
+      return;
+    }
+    this.townGoodsSaving = true;
+    void this.townGoodsListener(workerItems, rests)
+      .then(() => { this.townGoodsSeen = end; })
+      .catch(() => { this.townSaveRetryAt = Date.now() + 1000; })
+      .finally(() => { this.townGoodsSaving = false; });
+  }
+
+  private syncArenaViews(): void {
+    const enc = this.battleArena?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
+    if (!enc) return;
+    const wardenSkin = HERO_SKINS[0];
+    const guardSkin = HERO_SKINS[1];
+    const liveArenaIds = new Set(enc.actors.map((a) => a.id));
+    for (const [id, view] of this.arenaViews) {
+      if (!liveArenaIds.has(id)) {
+        view.destroy();
+        this.arenaViews.delete(id);
+      }
+    }
+    for (const actor of enc.actors) {
+      const fighter = this.battleArena?.fighters.find((entry) => entry.actor === actor);
+      let view = this.arenaViews.get(actor.id);
+      if (!view) {
+        const scale = 1;
+        view = actor.trainingDummy
+          ? new ActorView(this, actor, null, null, actor.anim.id, scale, false)
+          : actor.id === 'warden' || (this.battleArena && actor.anim.id === 'lantern-warden')
+          ? new ActorView(this, actor, wardenSkin.grips as GripTable, wardenSkin.weapon, wardenSkin.sheetId, scale)
+          : actor.bard
+            ? new ActorView(this, actor, null, null, 'bard-cuff', scale)
+            : actor.merchant
+              ? new ActorView(this, actor, null, null, 'merchant-cuff', scale)
+              : actor.rogue
+                ? new ActorView(this, actor, null, null, 'rogue-cuff', scale)
+                : (actor.ninja || actor.brawler || actor.crusader || actor.gunner || actor.reaper || actor.dragoon || actor.fencer || actor.samurai || actor.alchemist || actor.anim.id === 'aegis-sage' || isLanternClass(actor.anim.id) || actor.summon || actor.archer)
+                  ? new ActorView(this, actor, null, null, actor.anim.id, scale)
+                  : actor.caster
+                    ? new ActorView(this, actor, CASTER_KITS[actor.caster].grips as GripTable, WANDS[actor.caster], casterSheetId(actor.caster), scale)
+                    : actor.team === 'hero'
+                      ? new ActorView(this, actor, guardSkin.grips as GripTable, guardSkin.weapon, guardSkin.sheetId, scale)
+                      : new ActorView(this, actor, null, null, actor.anim.id, scale);
+        if (fighter) view.showActiveHotkeys(actor, fighter.activeSkills);
+        this.arenaViews.set(actor.id, view);
+      }
+      view.container.setVisible(actor.state !== 'gone');
+      const pose = this.battleArena?.result && actor.state === 'dead'
+        ? { ...actor, stateMs: clipLengthMs(actor.anim.clips.death) } : actor;
+      const side = fighter?.side;
+      view.sync(pose, this.projection, false, enc.timeMs, true, side === 'A' ? 0xefb16d : side === 'B' ? 0x8ecaf0 : undefined);
+      const g = project(this.projection, actor.pos);
+      setDepthIfChanged(view.container, actor.state === 'dead' ? g.y - 3 : g.y + 1);
+    }
+    this.updateArenaFireballs();
+    this.arenaSkillFx?.sync(enc, !!this.dummyTest);
+  }
+
+  private updateArenaFireballs(): void {
+    const enc = this.battleArena?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
+    if (!enc) return;
+    if (this.dummyTest) {
+      for (const [id, { sprite }] of this.arenaFireballs) {
+        if (enc.projectiles.some((p) => p.id === id)) continue;
+        sprite.destroy();
+        this.arenaFireballs.delete(id);
+      }
+    }
+    for (const p of enc.projectiles) {
+      const f = this.arenaFireballs.get(p.id);
+      const target = enc.actors.find((a) => a.id === p.target);
+      const endpoint = p.pierce?.end ?? target?.pos;
+      if (!f || !endpoint) continue;
+      const remaining = Math.max(0, Math.hypot(endpoint.gx - p.pos.gx, endpoint.gy - p.pos.gy) - (p.pierce ? 0 : PROJECTILE.hitRadius));
+      const k = p.travelled + remaining > 0 ? p.travelled / (p.travelled + remaining) : 1;
+      const tg = project(this.projection, endpoint);
+      const to = { x: tg.x, y: tg.y - 20 };
+      const { x, y, angle } = projectilePath(f.from, to, k, f.barrel, projectileArcPx(p.visual, this.projection.halfW));
+      if (p.pierce) drawPiercingTrail(f.sprite, f.from, to, k, f.barrel);
+      f.sprite.setPosition(Math.round(x), Math.round(y))
+        .setRotation(angle)
+        .setFrame(Math.floor(enc.timeMs / f.frameMs) % f.frameCount);
+    }
+  }
+
+  private drainArenaEvents(): void {
+    const enc = this.battleArena?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
+    if (!enc) return;
+    this.arenaSfx.sync(enc);
+    for (; this.arenaConsumedEvents < enc.events.length; this.arenaConsumedEvents++) {
+      const ev = enc.events[this.arenaConsumedEvents];
+      if (ev.type === 'cast-release') {
+        const p = enc.projectiles.find((x) => x.id === ev.projectileId);
+        if (!p) continue;
+        const shot = ev.archerShot ? archerShotSockets(ev.archerShot, this.projection, 1)
+          : ev.gunnerShot && gunnerShotSockets(ev.gunnerShot, this.projection, 1);
+        const from = shot?.muzzle ?? sageShotOrigin(ev.sageShot, this.projection, 1) ?? this.arenaViews.get(ev.caster)?.spellOrigin
+          ?? project(this.projection, enc.actors.find((a) => a.id === ev.caster)!.pos);
+        const barrel = shot && (ev.archerShot || ev.gunnerShot?.facing === 'nw' || ev.gunnerShot?.facing === 'ne')
+          ? { angle: shot.angle, length: 10 } : undefined;
+        const skillProj = resolveSkillProjectile(p.visual, p.weaponId, this.textures);
+        const casterKind = p.kind === 'wizard' || p.kind === 'priest' ? p.kind : 'wizard';
+        const baseProj = CASTER_KITS[casterKind].projectile;
+        const fx = skillProj ? {
+          key: skillProj.fx.key,
+          w: skillProj.fx.frameSize.width,
+          h: skillProj.fx.frameSize.height,
+          frameCount: skillProj.fx.frameCount,
+          frameMs: skillProj.fx.frameMs,
+          origin: skillProj.fx.origin,
+        } : {
+          key: fireballKey(casterKind),
+          w: baseProj.frameWidth,
+          h: baseProj.frameHeight,
+          frameCount: baseProj.frameCount,
+          frameMs: baseProj.frameMs,
+          origin: baseProj.origin,
+        };
+        // Skill projectile scales are authored for the 2x crypt; overworld actors draw at 1x.
+        const scale = (skillProj ? skillProj.scale / ACTOR_SCALE : 1) * skillFxScale(ev.skillId ?? p.skillId);
+        const sprite = this.add.sprite(Math.round(from.x), Math.round(from.y), fx.key, 0)
+          .setOrigin(fx.origin.x / fx.w, fx.origin.y / fx.h)
+          .setScale(scale).setDepth(5000);
+        if (p.pierce) attachPiercingTrail(sprite);
+        this.arenaFireballs.set(p.id, { sprite, from: { ...from }, frameMs: fx.frameMs, frameCount: fx.frameCount, barrel });
+      } else if (ev.type === 'projectile-expire') {
+        this.arenaFireballs.get(ev.projectileId)?.sprite.destroy();
+        this.arenaFireballs.delete(ev.projectileId);
+      } else if (ev.type === 'hit') {
+        if (ev.projectileId !== undefined && !enc.projectiles.some((p) => p.id === ev.projectileId && p.pierce)) {
+          this.arenaFireballs.get(ev.projectileId)?.sprite.destroy();
+          this.arenaFireballs.delete(ev.projectileId);
+        }
+        if (ev.hpLost === 0 && ev.blocked) continue;
+        const target = enc.actors.find((a) => a.id === ev.target);
+        if (!target) continue;
+        this.triggerHitReactionFor(this.arenaViews, enc, ev);
+        const g = project(this.projection, target.pos);
+        const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
+        const y = this.battleArena ? g.y - target.anim.groundAnchor.y - 30 : g.y - 28 - iconOffset;
+        if (ev.critical) {
+          this.spawnCritPopup(g.x, y, `-${ev.hpLost}`);
+        } else if (ev.elementPct === 0) {
+          this.spawnFloatingText(g.x, y, 'Immune', '#b8c0cc');
+        } else {
+          const color = target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
+          this.spawnDamagePopup(g.x, y, `-${ev.hpLost}`, color);
+        }
+      }
+    }
+  }
+
+  private drawBossRaidAoes(): void {
+    if (!this.bossRaid) return;
+    if (!this.bossRaidAoeGfx) {
+      this.bossRaidAoeGfx = this.add.graphics().setDepth(-50);
+    }
+    const g = this.bossRaidAoeGfx;
+    g.clear();
+    for (const aoe of this.bossRaid.activeAoes) {
+      const c = project(this.projection, aoe.center);
+      const rx = aoe.radius * this.projection.halfW;
+      const ry = aoe.radius * this.projection.halfH;
+      const progress = 1 - Math.max(0, Math.min(1, aoe.remainingMs / aoe.totalMs));
+      g.lineStyle(2, 0xff5e57, 0.9);
+      g.fillStyle(0xff4757, 0.16 + 0.18 * progress);
+      g.fillEllipse(c.x, c.y, rx * 2, ry * 2);
+      g.strokeEllipse(c.x, c.y, rx * 2, ry * 2);
+      g.fillStyle(0xff6b81, 0.25);
+      g.fillEllipse(c.x, c.y, rx * 2 * progress, ry * 2 * progress);
+    }
+  }
+
+  private syncBossRaidDrops(): void {
+    if (!this.bossRaid || (this.bossRaid.phase !== 'shower' && this.bossRaid.phase !== 'victory')) return;
+    const raid = this.bossRaid;
+    const arcMs = 450;
+    const t = Math.min(1, raid.showerElapsedMs / arcMs);
+
+    for (const drop of raid.drops) {
+      let entry = this.bossRaidDrops.get(drop.dropId);
+      if (!entry && !drop.collected) {
+        const toPt = project(this.projection, drop.to);
+        const bKey = lootBeaconKey(beaconRarityForDrop(drop.rarity));
+        const beacon = this.textures.exists(bKey)
+          ? this.add.sprite(Math.round(toPt.x), Math.round(toPt.y), bKey, 0)
+            .setOrigin(
+              LOOT_BEACONS.groundAnchor.x / LOOT_BEACONS.frameWidth,
+              LOOT_BEACONS.groundAnchor.y / LOOT_BEACONS.frameHeight,
+            )
+            .setDepth(4998)
+          : null;
+        const texKey = `item-${drop.itemId}`;
+        const icon = this.textures.exists(texKey)
+          ? this.add.image(Math.round(toPt.x), Math.round(toPt.y), texKey)
+            .setDisplaySize(18, 18)
+            .setOrigin(0.5, 0.5)
+            .setDepth(4999)
+            .setInteractive({ useHandCursor: true })
+          : null;
+        icon?.on('pointerdown', () => {
+          collectBossRaidDrop(raid, drop.dropId);
+          this.syncBossRaidDrops();
+          this.bossRaidTickListener?.(raid);
+        });
+        entry = { beacon, icon };
+        this.bossRaidDrops.set(drop.dropId, entry);
+      }
+
+      if (!entry) continue;
+      if (drop.collected) {
+        entry.beacon?.destroy();
+        entry.icon?.destroy();
+        this.bossRaidDrops.delete(drop.dropId);
+        continue;
+      }
+
+      const fromPt = project(this.projection, drop.from);
+      const toPt = project(this.projection, drop.to);
+      const curX = fromPt.x + (toPt.x - fromPt.x) * t;
+      const arcLift = Math.sin(Math.PI * t) * 38;
+      const itemOffset = LOOT_BEACONS.itemAnchor.y - LOOT_BEACONS.groundAnchor.y;
+      const curY = fromPt.y + (toPt.y - fromPt.y) * t - arcLift + itemOffset * t;
+
+      entry.icon?.setPosition(Math.round(curX), Math.round(curY));
+      if (entry.beacon) {
+        entry.beacon.setVisible(t >= 0.85);
+        entry.beacon.setFrame(Math.floor(raid.showerElapsedMs / LOOT_BEACONS.frameMs) % LOOT_BEACONS.frameCount);
+      }
+    }
+  }
+
+  private updateGuildWarCrystal(): void {
+    if (!this.guildWar) return;
+    const { owner, pos } = this.guildWar.crystal;
+    const pt = project(this.projection, pos);
+    const sheet = owner === 'enemy' ? crystalSheetKey('purple') : crystalSheetKey('cyan');
+    if (!this.guildWarCrystalAura) {
+      this.guildWarCrystalAura = this.add.ellipse(pt.x, pt.y + 2, 130, 65, 0x9aa4b2, 0.14)
+        .setStrokeStyle(1.5, 0x9aa4b2, 0.55)
+        .setDepth(-85);
+    }
+    const auraColor = owner === 'player' ? 0x4deeea : owner === 'enemy' ? 0xff4d6d : 0x9aa4b2;
+    this.guildWarCrystalAura.setPosition(pt.x, pt.y + 2).setFillStyle(auraColor, 0.16).setStrokeStyle(1.5, auraColor, 0.65);
+
+    if (!this.guildWarCrystalSprite) {
+      this.guildWarCrystalSprite = this.add.sprite(pt.x, pt.y, sheet, 0)
+        .setOrigin(CRYSTAL_META.groundAnchor.x / 48, CRYSTAL_META.groundAnchor.y / 48)
+        .setScale(2.5);
+    }
+    if (this.guildWarCrystalSprite.texture.key !== sheet) {
+      this.guildWarCrystalSprite.setTexture(sheet, 0);
+    }
+    const frameDuration = typeof CRYSTAL_META.durationMs === 'number' ? CRYSTAL_META.durationMs : 1200;
+    const frameIdx = Math.floor(this.guildWar.encounter.timeMs / (frameDuration / CRYSTAL_META.framesPerState)) % CRYSTAL_META.framesPerState;
+    this.guildWarCrystalSprite
+      .setPosition(pt.x, pt.y)
+      .setFrame(frameIdx)
+      .setTint(owner === 'neutral' ? 0xb4bec8 : owner === 'player' ? 0xffffff : 0xff9bb0)
+      .setDepth(pt.y + 2);
+  }
+
+  private syncGuildWarViews(): void {
+    if (!this.guildWar) return;
+    const enc = this.guildWar.encounter;
+    const wardenSkin = HERO_SKINS[0];
+    const guardSkin = HERO_SKINS[1];
+    const liveGwIds = new Set(enc.actors.map((a) => a.id));
+    for (const [id, view] of this.guildWarViews) {
+      if (!liveGwIds.has(id)) {
+        view.destroy();
+        this.guildWarViews.delete(id);
+      }
+    }
+    for (const actor of enc.actors) {
+      if (actor.id === 'crystal-seal') continue;
+      let view = this.guildWarViews.get(actor.id);
+      if (!view) {
+        const scale = actor.boss ? 1.15 : 1;
+        const baseId = actor.id.replace(/^enemy-/, '').replace(/-\d+$/, '');
+        view = baseId === 'warden'
+          ? new ActorView(this, actor, wardenSkin.grips as GripTable, wardenSkin.weapon, wardenSkin.sheetId, scale)
+          : actor.bard
+            ? new ActorView(this, actor, null, null, 'bard-cuff', scale)
+            : actor.merchant
+              ? new ActorView(this, actor, null, null, 'merchant-cuff', scale)
+              : actor.rogue
+                ? new ActorView(this, actor, null, null, 'rogue-cuff', scale)
+                : (actor.ninja || actor.brawler || actor.crusader || actor.gunner || actor.reaper || actor.dragoon || actor.fencer || actor.samurai || actor.alchemist || actor.anim.id === 'aegis-sage' || isLanternClass(actor.anim.id) || actor.summon || actor.archer)
+                  ? new ActorView(this, actor, null, null, actor.anim.id, scale)
+                  : actor.caster
+                    ? new ActorView(this, actor, CASTER_KITS[actor.caster].grips as GripTable, WANDS[actor.caster], casterSheetId(actor.caster), scale)
+                    : actor.team === 'hero'
+                      ? new ActorView(this, actor, guardSkin.grips as GripTable, guardSkin.weapon, guardSkin.sheetId, scale)
+                      : new ActorView(this, actor, null, null, actor.anim.id, scale);
+        this.guildWarViews.set(actor.id, view);
+      }
+      view.container.setVisible(actor.state !== 'gone');
+      view.sync(actor, this.projection, false, enc.timeMs, true);
+      const g = project(this.projection, actor.pos);
+      setDepthIfChanged(view.container, actor.state === 'dead' ? g.y - 3 : g.y + 1);
+    }
+    this.updateGuildWarFireballs();
+    this.guildWarSkillFx?.sync(enc);
+  }
+
+  private updateGuildWarFireballs(): void {
+    if (!this.guildWar) return;
+    const enc = this.guildWar.encounter;
+    for (const p of enc.projectiles) {
+      const f = this.guildWarFireballs.get(p.id);
+      const target = enc.actors.find((a) => a.id === p.target);
+      const endpoint = p.pierce?.end ?? target?.pos;
+      if (!f || !endpoint) continue;
+      const remaining = Math.max(0, Math.hypot(endpoint.gx - p.pos.gx, endpoint.gy - p.pos.gy) - (p.pierce ? 0 : PROJECTILE.hitRadius));
+      const k = p.travelled + remaining > 0 ? p.travelled / (p.travelled + remaining) : 1;
+      const tg = project(this.projection, endpoint);
+      const to = { x: tg.x, y: tg.y - 20 };
+      const { x, y, angle } = projectilePath(f.from, to, k, f.barrel, projectileArcPx(p.visual, this.projection.halfW));
+      if (p.pierce) drawPiercingTrail(f.sprite, f.from, to, k, f.barrel);
+      f.sprite.setPosition(Math.round(x), Math.round(y))
+        .setRotation(angle)
+        .setFrame(Math.floor(enc.timeMs / f.frameMs) % f.frameCount);
+    }
+  }
+
+  private drainGuildWarEvents(): void {
+    if (!this.guildWar) return;
+    const enc = this.guildWar.encounter;
+    this.guildWarSfx.sync(enc);
+    if (this.guildWarStats) consumeBattleEvents(this.guildWarStats, enc.events);
+    for (; this.guildWarConsumedEvents < enc.events.length; this.guildWarConsumedEvents++) {
+      const ev = enc.events[this.guildWarConsumedEvents];
+      if (ev.type === 'cast-release') {
+        const p = enc.projectiles.find((x) => x.id === ev.projectileId);
+        if (!p) continue;
+        const shot = ev.archerShot ? archerShotSockets(ev.archerShot, this.projection, 1)
+          : ev.gunnerShot && gunnerShotSockets(ev.gunnerShot, this.projection, 1);
+        const from = shot?.muzzle ?? sageShotOrigin(ev.sageShot, this.projection, 1) ?? this.guildWarViews.get(ev.caster)?.spellOrigin
+          ?? project(this.projection, enc.actors.find((a) => a.id === ev.caster)!.pos);
+        const barrel = shot && (ev.archerShot || ev.gunnerShot?.facing === 'nw' || ev.gunnerShot?.facing === 'ne')
+          ? { angle: shot.angle, length: 10 } : undefined;
+        const skillProj = resolveSkillProjectile(p.visual, p.weaponId, this.textures);
+        const casterKind = p.kind === 'wizard' || p.kind === 'priest' ? p.kind : 'wizard';
+        const baseProj = CASTER_KITS[casterKind].projectile;
+        const fx = skillProj ? {
+          key: skillProj.fx.key,
+          w: skillProj.fx.frameSize.width,
+          h: skillProj.fx.frameSize.height,
+          frameCount: skillProj.fx.frameCount,
+          frameMs: skillProj.fx.frameMs,
+          origin: skillProj.fx.origin,
+        } : {
+          key: fireballKey(casterKind),
+          w: baseProj.frameWidth,
+          h: baseProj.frameHeight,
+          frameCount: baseProj.frameCount,
+          frameMs: baseProj.frameMs,
+          origin: baseProj.origin,
+        };
+        // Skill projectile scales are authored for the 2x crypt; overworld actors draw at 1x.
+        const scale = (skillProj ? skillProj.scale / ACTOR_SCALE : 1) * skillFxScale(ev.skillId ?? p.skillId);
+        const sprite = this.add.sprite(Math.round(from.x), Math.round(from.y), fx.key, 0)
+          .setOrigin(fx.origin.x / fx.w, fx.origin.y / fx.h)
+          .setScale(scale).setDepth(5000);
+        if (p.pierce) attachPiercingTrail(sprite);
+        this.guildWarFireballs.set(p.id, { sprite, from: { ...from }, frameMs: fx.frameMs, frameCount: fx.frameCount, barrel });
+      } else if (ev.type === 'projectile-expire') {
+        this.guildWarFireballs.get(ev.projectileId)?.sprite.destroy();
+        this.guildWarFireballs.delete(ev.projectileId);
+      } else if (ev.type === 'hit') {
+        if (ev.projectileId !== undefined && !enc.projectiles.some((p) => p.id === ev.projectileId && p.pierce)) {
+          this.guildWarFireballs.get(ev.projectileId)?.sprite.destroy();
+          this.guildWarFireballs.delete(ev.projectileId);
+        }
+        if (ev.hpLost === 0 && ev.blocked) continue;
+        const target = enc.actors.find((a) => a.id === ev.target);
+        if (!target) continue;
+        this.triggerHitReactionFor(this.guildWarViews, enc, ev);
+        const g = project(this.projection, target.pos);
+        const y = g.y - (target.id === 'crystal-seal' ? 54 : 28);
+        if (ev.critical) {
+          this.spawnCritPopup(g.x, y, `-${ev.hpLost}`);
+        } else if (ev.elementPct === 0) {
+          this.spawnFloatingText(g.x, y, 'Immune', '#b8c0cc');
+        } else {
+          const color = target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
+          this.spawnDamagePopup(g.x, y, `-${ev.hpLost}`, color);
+        }
+      }
+    }
+  }
+}
+
+/** setDepth always queues a display-list re-sort; skip it when nothing changed. */
+function setDepthIfChanged(obj: { depth: number; setDepth(depth: number): unknown }, depth: number): void {
+  if (obj.depth !== depth) obj.setDepth(depth);
+}

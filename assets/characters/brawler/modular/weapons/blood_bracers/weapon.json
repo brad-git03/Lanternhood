@@ -1,0 +1,192 @@
+{
+  "id": "blood_bracers",
+  "name": "Blood Bracers",
+  "classId": "brawler",
+  "equipmentType": "bracers",
+  "art": {
+    "file": "blood-bracers-hand.png",
+    "frameSize": {
+      "width": 12,
+      "height": 10
+    },
+    "wristPivot": {
+      "x": 4,
+      "y": 5
+    },
+    "includesWrappedHand": true
+  },
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "overlaySheetPattern": "blood-bracers-{action}-4dir.png",
+  "overlays": {
+    "idle": {
+      "file": "blood-bracers-idle-4dir.png",
+      "framesPerDirection": 4,
+      "durationMs": [
+        135,
+        110,
+        100,
+        130
+      ],
+      "playback": "loop",
+      "impactIndices": []
+    },
+    "walk": {
+      "file": "blood-bracers-walk-4dir.png",
+      "framesPerDirection": 6,
+      "durationMs": [
+        75,
+        65,
+        70,
+        75,
+        65,
+        70
+      ],
+      "playback": "loop",
+      "impactIndices": []
+    },
+    "attack": {
+      "file": "blood-bracers-attack-4dir.png",
+      "framesPerDirection": 6,
+      "durationMs": [
+        55,
+        50,
+        55,
+        50,
+        75,
+        80
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1,
+        3
+      ]
+    },
+    "flurry": {
+      "file": "blood-bracers-flurry-4dir.png",
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        45,
+        55,
+        45,
+        58,
+        52,
+        72,
+        80
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1,
+        3,
+        5
+      ]
+    },
+    "spinning-kick": {
+      "file": "blood-bracers-spinning-kick-4dir.png",
+      "framesPerDirection": 7,
+      "durationMs": [
+        70,
+        75,
+        85,
+        65,
+        80,
+        85,
+        90
+      ],
+      "playback": "once",
+      "impactIndices": [
+        3
+      ]
+    },
+    "counter": {
+      "file": "blood-bracers-counter-4dir.png",
+      "framesPerDirection": 4,
+      "durationMs": [
+        45,
+        55,
+        72,
+        85
+      ],
+      "playback": "once",
+      "impactIndices": [
+        1
+      ]
+    },
+    "death": {
+      "file": "blood-bracers-death-4dir.png",
+      "framesPerDirection": 7,
+      "durationMs": [
+        75,
+        95,
+        100,
+        110,
+        115,
+        125,
+        0
+      ],
+      "playback": "hold-last",
+      "impactIndices": []
+    }
+  },
+  "effects": {
+    "impact": {
+      "file": "blood-bracers-impact.png",
+      "metadata": "blood-bracers-impact.json",
+      "frameSize": {
+        "width": 40,
+        "height": 32
+      },
+      "origin": {
+        "x": 20,
+        "y": 17
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        45,
+        55,
+        65,
+        80,
+        105
+      ],
+      "playback": "once",
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ]
+    },
+    "punch-impact-se": {
+      "file": "../../../weapons/blood-bracers/blood-bracers-punch-impact-se.png",
+      "metadata": "../../../weapons/blood-bracers/blood-bracers-punch-impact-se.json",
+      "playback": "once"
+    },
+    "punch-impact-ne": {
+      "file": "../../../weapons/blood-bracers/blood-bracers-punch-impact-ne.png",
+      "metadata": "../../../weapons/blood-bracers/blood-bracers-punch-impact-ne.json",
+      "playback": "once"
+    },
+    "flurry-impact-se": {
+      "file": "../../../weapons/blood-bracers/blood-bracers-flurry-impact-se.png",
+      "metadata": "../../../weapons/blood-bracers/blood-bracers-flurry-impact-se.json"
+    },
+    "flurry-impact-ne": {
+      "file": "../../../weapons/blood-bracers/blood-bracers-flurry-impact-ne.png",
+      "metadata": "../../../weapons/blood-bracers/blood-bracers-flurry-impact-ne.json"
+    }
+  },
+  "icon": "assets/ui/items/blood-bracers.png"
+}

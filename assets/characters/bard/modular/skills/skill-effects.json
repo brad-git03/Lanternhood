@@ -1,0 +1,72 @@
+{
+  "id": "bard",
+  "effects": {
+    "sound-wave": {
+      "file": "bard-sound-wave.png",
+      "frameWidth": 30,
+      "frameHeight": 20,
+      "frameCount": 4,
+      "frameMs": 60,
+      "origin": {
+        "x": 15,
+        "y": 10
+      },
+      "space": "projectile",
+      "playback": "loop",
+      "facing": "right"
+    },
+    "discord": {
+      "file": "bard-discord.png",
+      "frameWidth": 30,
+      "frameHeight": 20,
+      "frameCount": 4,
+      "frameMs": 60,
+      "origin": {
+        "x": 15,
+        "y": 10
+      },
+      "space": "projectile",
+      "playback": "loop",
+      "facing": "right"
+    },
+    "battle-song": {
+      "file": "bard-battle-song.png",
+      "frameWidth": 80,
+      "frameHeight": 46,
+      "frameCount": 6,
+      "frameMs": 75,
+      "origin": {
+        "x": 40,
+        "y": 23
+      },
+      "space": "target-overlay",
+      "playback": "once"
+    },
+    "discord-debuff": {
+      "file": "bard-discord-debuff.png",
+      "frameWidth": 44,
+      "frameHeight": 26,
+      "frameCount": 5,
+      "frameMs": 70,
+      "origin": {
+        "x": 22,
+        "y": 13
+      },
+      "space": "target-overlay",
+      "playback": "once"
+    },
+    "inspiring-aura": {
+      "file": "bard-inspiring-aura.png",
+      "frameWidth": 42,
+      "frameHeight": 26,
+      "frameCount": 5,
+      "frameMs": 85,
+      "origin": {
+        "x": 21,
+        "y": 13
+      },
+      "space": "target-overlay",
+      "playback": "once"
+    }
+  }
+}

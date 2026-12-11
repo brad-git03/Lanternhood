@@ -1,0 +1,47 @@
+{
+  "image": "cinderheart-rod-firebolt.png",
+  "frameSize": {
+    "width": 32,
+    "height": 18
+  },
+  "columns": 4,
+  "playback": "loop",
+  "rows": [
+    {
+      "origin": {
+        "x": 23,
+        "y": 9
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 65,
+          "w": 32,
+          "h": 18
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "durationMs": 65,
+          "w": 32,
+          "h": 18
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "durationMs": 65,
+          "w": 32,
+          "h": 18
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "durationMs": 65,
+          "w": 32,
+          "h": 18
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "image": "sunpetal-scepter-mend-heal.png",
+  "frameSize": {
+    "width": 55,
+    "height": 65
+  },
+  "columns": 6,
+  "playback": "once",
+  "rows": [
+    {
+      "origin": {
+        "x": 27,
+        "y": 54
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 95,
+          "w": 55,
+          "h": 65
+        },
+        {
+          "x": 55,
+          "y": 0,
+          "durationMs": 95,
+          "w": 55,
+          "h": 65
+        },
+        {
+          "x": 110,
+          "y": 0,
+          "durationMs": 95,
+          "w": 55,
+          "h": 65
+        },
+        {
+          "x": 165,
+          "y": 0,
+          "durationMs": 95,
+          "w": 55,
+          "h": 65
+        },
+        {
+          "x": 220,
+          "y": 0,
+          "durationMs": 95,
+          "w": 55,
+          "h": 65
+        },
+        {
+          "x": 275,
+          "y": 0,
+          "durationMs": 95,
+          "w": 55,
+          "h": 65
+        }
+      ]
+    }
+  ]
+}

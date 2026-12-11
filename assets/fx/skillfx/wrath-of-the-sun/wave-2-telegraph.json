@@ -1,0 +1,80 @@
+{
+  "image": "wave-2-telegraph.png",
+  "frameSize": {
+    "width": 384,
+    "height": 270
+  },
+  "columns": 4,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 192,
+        "y": 169
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 384,
+          "h": 270,
+          "durationMs": 125
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 384,
+          "h": 270,
+          "durationMs": 125
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 384,
+          "h": 270,
+          "durationMs": 125
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 384,
+          "h": 270,
+          "durationMs": 125
+        },
+        {
+          "x": 0,
+          "y": 270,
+          "w": 384,
+          "h": 270,
+          "durationMs": 125
+        },
+        {
+          "x": 384,
+          "y": 270,
+          "w": 384,
+          "h": 270,
+          "durationMs": 125
+        },
+        {
+          "x": 768,
+          "y": 270,
+          "w": 384,
+          "h": 270,
+          "durationMs": 125
+        },
+        {
+          "x": 1152,
+          "y": 270,
+          "w": 384,
+          "h": 270,
+          "durationMs": 125
+        }
+      ]
+    }
+  ]
+}

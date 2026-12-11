@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import {
+  advanceWalker, createWalker, ensureWalkerWalkable, FOREST_ENTRANCE, FOREST_SIZE, generateMap, roamTown, routeWalker, TOWN_CENTER, TOWN_SIZE,
+} from './overworld';
+import { placeAmongRanked, sortIsoDepths } from './iso';
+import { buyTownDistrict, createProgression, normalizeProgression } from './progression';
+import { cellKey, cellOf } from './room';
+
+describe('procedural maps', () => {
+  it('Lanternhold is one authored layout, the same for every world seed', () => {
+    const a = generateMap('town', 209);
+    expect(a.tiles).toHaveLength(TOWN_SIZE * TOWN_SIZE);
+    expect(a.tiles).toEqual(generateMap('town', 413).tiles);
+  });
+
+  it('keeps a layout stable for its seed and changes terrain and props for another seed', () => {
+    for (const [kind, size] of [['forest', FOREST_SIZE]] as const) {
+      const first = generateMap(kind, 209);
+      const second = generateMap(kind, 413);
+      expect(first.tiles).toHaveLength(size * size);
+      expect(first).toEqual(generateMap(kind, 209));
+      expect(first.tiles.map((tile) => tile.ground)).not.toEqual(second.tiles.map((tile) => tile.ground));
+      expect(first.props).not.toEqual(second.props);
+    }
+  });
+
+  it('generates a continuous walkable trail from the forest entrance to its far end', () => {
+    for (const seed of [0, 1, 209, 0xffffffff]) {
+      const map = generateMap('forest', seed);
+      const exit = map.tiles.find((tile) => tile.gy === FOREST_SIZE - 1 && tile.ground === 'earth')!;
+      const hero = createWalker(FOREST_ENTRANCE, 3);
+      expect(routeWalker(hero, map, exit, [])).toBe(true);
+      expect(hero.route.every((point) => !map.props.has(cellKey(cellOf(point))))).toBe(true);
+      advanceWalker(hero, 60_000);
+      expect(cellOf(hero.pos)).toEqual({ gx: exit.gx, gy: exit.gy });
+    }
+  });
+
+  it('every street in Lanternhold is open without buying districts', () => {
+    const map = generateMap('town', 209);
+    const troop = createWalker(TOWN_CENTER, 2);
+    const goal = { gx: 7, gy: 3 }; // the far end of the west lane
+    expect(routeWalker(troop, map, goal, [])).toBe(true);
+    advanceWalker(troop, 30_000);
+    expect(cellOf(troop.pos)).toEqual(goal);
+    expect(routeWalker(troop, map, { gx: 9, gy: 3 }, [])).toBe(false); // a cottage
+  });
+});
+
+describe('district purchases', () => {
+  it('rejects invalid, isolated, unaffordable, and repeat purchases and preserves legacy saves', () => {
+    const older = normalizeProgression({ marks: 30, playerName: 'Azel' });
+    expect(older).toMatchObject({ worldSeed: null, townDistricts: [], marks: 30, playerName: 'Azel' });
+    expect(buyTownDistrict(older, 'unknown')).toMatchObject({ reason: 'unknown-district' });
+    expect(buyTownDistrict(older, 'old-gate')).toMatchObject({ reason: 'district-not-adjacent' });
+    expect(buyTownDistrict(createProgression(), 'trade-row')).toMatchObject({ reason: 'insufficient-marks' });
+    const purchase = buyTownDistrict(older, 'trade-row');
+    if (!purchase.ok) throw new Error(purchase.reason);
+    expect(purchase.state).toMatchObject({ marks: 20, townDistricts: ['trade-row'] });
+    expect(buyTownDistrict(purchase.state, 'trade-row')).toMatchObject({ reason: 'already-owned' });
+    expect(buyTownDistrict(purchase.state, 'old-gate')).toMatchObject({
+      ok: true, state: { marks: 0, townDistricts: ['trade-row', 'old-gate'] },
+    });
+  });
+});
+
+describe('isometric depth sorting & walker obstacle safety', () => {
+  it('sorts characters in front of a multi-tile building above it and characters behind it below it', () => {
+    // Town Hall at (7, 6) with size 3x2 -> gx: 7..10, gy: 6..8
+    const hall = { minGx: 7, maxGx: 10, minGy: 6, maxGy: 8, tieY: 288 };
+    // Priest standing on flagstone in front of doorway at (8.5, 8.5) -> tieY = 273 (< 288!)
+    const priestInFront = { minGx: 8.35, maxGx: 8.65, minGy: 8.35, maxGy: 8.65, tieY: 273 };
+    // Wizard standing behind-left at (6.5, 7.5)
+    const wizardBehind = { minGx: 6.35, maxGx: 6.65, minGy: 7.35, maxGy: 7.65, tieY: 225 };
+    // Warden standing front-right at (10.5, 6.5) -> tieY = 273 (< 288!)
+    const wardenFrontRight = { minGx: 10.35, maxGx: 10.65, minGy: 6.35, maxGy: 6.65, tieY: 273 };
+
+    const ranks = sortIsoDepths([hall, priestInFront, wizardBehind, wardenFrontRight]);
+    expect(ranks[2]).toBeLessThan(ranks[0]); // wizardBehind < hall
+    expect(ranks[1]).toBeGreaterThan(ranks[0]); // priestInFront > hall
+    expect(ranks[3]).toBeGreaterThan(ranks[0]); // wardenFrontRight > hall
+  });
+
+  it('slots moving walkers among cached static ranks the same way as a full sort', () => {
+    const hall = { minGx: 7, maxGx: 10, minGy: 6, maxGy: 8, tieY: 288 };
+    const well = { minGx: 12, maxGx: 13, minGy: 9, maxGy: 10, tieY: 352 };
+    const cottage = { minGx: 3, maxGx: 5, minGy: 3, maxGy: 5, tieY: 160 };
+    const statics = [hall, well, cottage];
+    const ranks = sortIsoDepths(statics);
+    const walkers = [
+      { minGx: 8.35, maxGx: 8.65, minGy: 8.35, maxGy: 8.65, tieY: 273 }, // in front of the hall
+      { minGx: 6.35, maxGx: 6.65, minGy: 7.35, maxGy: 7.65, tieY: 225 }, // behind the hall
+      { minGx: 10.35, maxGx: 10.65, minGy: 6.35, maxGy: 6.65, tieY: 273 }, // front-right of the hall
+      { minGx: 11.35, maxGx: 11.65, minGy: 9.35, maxGy: 9.65, tieY: 337 }, // behind the well
+      { minGx: 13.35, maxGx: 13.65, minGy: 10.35, maxGy: 10.65, tieY: 385 }, // in front of the well
+    ];
+    for (const walker of walkers) {
+      const full = sortIsoDepths([...statics, walker]);
+      const depth = placeAmongRanked(walker, statics, ranks);
+      statics.forEach((_, i) => {
+        expect(depth > ranks[i]).toBe(full[3] > full[i]);
+      });
+    }
+  });
+
+  it('relocates a walker out of a blocked cell and clears blocked routes', () => {
+    const map = generateMap('town', 209);
+    const walker = createWalker({ gx: 21, gy: 3 }, 2); // inside Town Hall footprint
+    walker.route = [{ gx: 21.5, gy: 3.5 }, { gx: 20.5, gy: 3.5 }];
+    ensureWalkerWalkable(walker, map);
+    expect(walker.route).toEqual([]);
+    expect(map.props.has(cellKey(cellOf(walker.pos)))).toBe(false);
+  });
+
+  it('resets walkMs to 0 immediately when a town walker finishes its route so idle plays during rest', () => {
+    const map = generateMap('town', 209);
+    const walker = createWalker(TOWN_CENTER, 2);
+    walker.restMs = 0;
+    roamTown(walker, map, [], () => 0.5, 16);
+    expect(walker.route.length).toBeGreaterThan(0);
+    expect(walker.restMs).toBeGreaterThanOrEqual(1000);
+    // Advance until route completes.
+    for (let i = 0; i < 600 && walker.route.length > 0; i++) {
+      roamTown(walker, map, [], () => 0.5, 16);
+    }
+    expect(walker.route).toEqual([]);
+    expect(walker.walkMs).toBe(0);
+    // During rest, walkMs stays 0 so idle animation plays instead of a frozen walk frame.
+    roamTown(walker, map, [], () => 0.5, 16);
+    expect(walker.walkMs).toBe(0);
+    expect(walker.route).toEqual([]);
+  });
+});

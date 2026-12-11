@@ -1,0 +1,120 @@
+{
+  "id": "frost-stringed-harp",
+  "name": "Frost-Stringed Harp",
+  "class": "bard",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "art": {
+    "main": "frost-stringed-harp.png"
+  },
+  "overlays": {
+    "idle": {
+      "files": {
+        "combined": "idle-combined-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        230,
+        125,
+        190,
+        125
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "files": {
+        "combined": "walk-combined-4dir.png"
+      },
+      "framesPerDirection": 4,
+      "durationMs": [
+        90,
+        85,
+        90,
+        85
+      ],
+      "playback": "loop"
+    },
+    "death": {
+      "files": {
+        "combined": "death-combined-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        75,
+        105,
+        105,
+        125,
+        0
+      ],
+      "playback": "hold-last"
+    },
+    "attack": {
+      "files": {
+        "combined": "attack-combined-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        100,
+        110,
+        65,
+        100,
+        75
+      ],
+      "playback": "once"
+    },
+    "battle-song": {
+      "files": {
+        "combined": "battle-song-combined-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        90,
+        105,
+        100,
+        90,
+        100,
+        85
+      ],
+      "playback": "once"
+    },
+    "discord": {
+      "files": {
+        "combined": "discord-combined-4dir.png"
+      },
+      "framesPerDirection": 5,
+      "durationMs": [
+        85,
+        95,
+        80,
+        85,
+        75
+      ],
+      "playback": "once"
+    }
+  },
+  "sockets": {
+    "main": {
+      "gripPivot": {
+        "x": 6,
+        "y": 9
+      },
+      "activeOrigin": {
+        "x": 6,
+        "y": 16
+      }
+    }
+  },
+  "effects": {}
+}

@@ -1,0 +1,47 @@
+{
+  "image": "crimson-crescent-star-fan-release.png",
+  "frameSize": {
+    "width": 28,
+    "height": 24
+  },
+  "columns": 4,
+  "playback": "once",
+  "rows": [
+    {
+      "origin": {
+        "x": 5,
+        "y": 12
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 45,
+          "w": 28,
+          "h": 24
+        },
+        {
+          "x": 28,
+          "y": 0,
+          "durationMs": 45,
+          "w": 28,
+          "h": 24
+        },
+        {
+          "x": 56,
+          "y": 0,
+          "durationMs": 45,
+          "w": 28,
+          "h": 24
+        },
+        {
+          "x": 84,
+          "y": 0,
+          "durationMs": 45,
+          "w": 28,
+          "h": 24
+        }
+      ]
+    }
+  ]
+}

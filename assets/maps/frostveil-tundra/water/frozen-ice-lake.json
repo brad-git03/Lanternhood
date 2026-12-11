@@ -1,0 +1,45 @@
+{
+  "image": "frozen-ice-lake.png",
+  "imageSize": {
+    "width": 768,
+    "height": 400
+  },
+  "footprint": [
+    12,
+    12
+  ],
+  "topCorner": [
+    384,
+    16
+  ],
+  "groundAnchor": {
+    "x": 384,
+    "y": 208
+  },
+  "water": [
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      4,
+      5
+    ]
+  ]
+}

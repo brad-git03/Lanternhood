@@ -1,0 +1,59 @@
+{
+  "id": "training",
+  "name": "Training Facility",
+  "pixelsPerWorldPixel": 2,
+  "frameSize": {
+    "width": 320,
+    "height": 304
+  },
+  "groundAnchor": {
+    "x": 160,
+    "y": 224
+  },
+  "footprint": {
+    "widthTiles": 2,
+    "heightTiles": 2,
+    "origin": "minimum-grid-corner",
+    "centerOffset": {
+      "gx": 1.0,
+      "gy": 1.0
+    },
+    "cells": [
+      {
+        "gx": 0,
+        "gy": 0
+      },
+      {
+        "gx": 0,
+        "gy": 1
+      },
+      {
+        "gx": 1,
+        "gy": 0
+      },
+      {
+        "gx": 1,
+        "gy": 1
+      }
+    ],
+    "referenceTilePixels": {
+      "width": 64,
+      "height": 32
+    }
+  },
+  "idle": {
+    "file": "training-idle.png",
+    "framesPerRow": 5,
+    "durationMs": [
+      260,
+      110,
+      160,
+      100,
+      190
+    ],
+    "playback": "loop",
+    "animatedElements": [
+      "lantern-light"
+    ]
+  }
+}

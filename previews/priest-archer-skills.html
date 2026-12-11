@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Priest and Archer skill preview</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #eadfcf; background: #171b22; }
+    main { max-width: 887px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font: 2rem Georgia, serif; margin: 0 0 1rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+    button, select { font: inherit; padding: .45rem .65rem; background: #272e39; color: inherit; border: 1px solid #59616d; border-radius: .25rem; }
+    :focus-visible { outline: 2px solid #a9d8ff; outline-offset: 3px; }
+    canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; background: #202733; }
+    #phase { margin: .9rem 0; color: #eabe83; }
+    .timeline { display: flex; gap: .7rem; align-items: center; margin-top: .9rem; }
+    input { flex: 1; min-width: 0; accent-color: #eabe83; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Priest and Archer skill preview</h1>
+  <div class="controls">
+    <label for="skill">Skill</label>
+    <select id="skill">
+      <optgroup label="Priest">
+        <option value="mend">Mend</option>
+        <option value="sanctuary">Sanctuary</option>
+        <option value="radiant-bolt">Radiant Bolt</option>
+      </optgroup>
+      <optgroup label="Archer">
+        <option value="pinning-shot">Pinning Shot</option>
+        <option value="piercing-shot" selected>Piercing Shot</option>
+        <option value="quickstep">Quickstep</option>
+      </optgroup>
+    </select>
+    <label for="facing">Facing</label>
+    <select id="facing"><option>SE</option><option>SW</option><option>NW</option><option>NE</option></select>
+    <label for="weapon">Archer weapon</label>
+    <select id="weapon"><option value="skill">By skill</option><option value="none">None</option>
+      <option value="field-bow">Field Bow</option><option value="ironwood-bow">Ironwood Bow</option>
+      <option value="fenwood-longbow">Fenwood Longbow</option><option value="sunscar-hornbow">Sunscar Hornbow</option></select>
+    <button id="replay" type="button">Replay</button>
+    <button id="play" type="button">Pause</button>
+  </div>
+  <p id="phase">Loading sprites…</p>
+  <canvas width="887" height="444" aria-label="Skill playback in the crypt"></canvas>
+  <label class="timeline">Timeline <input id="timeline" type="range" min="0" max="2000" value="0" step="1"></label>
+</main>
+<script type="module" src="./priest-archer-skills.js"></script>
+</body>
+</html>

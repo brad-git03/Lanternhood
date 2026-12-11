@@ -1,0 +1,75 @@
+{
+  "id": "frostbite-gladius",
+  "name": "Frostbite Gladius",
+  "class": "lantern-warden",
+  "equipmentType": "short-sword",
+  "art": {
+    "main": "frostbite-gladius.png"
+  },
+  "icon": "assets/ui/items/frostbite-gladius.png",
+  "weaponTemplate": {
+    "width": 24,
+    "height": 16,
+    "pivot": {
+      "x": 5,
+      "y": 8
+    },
+    "tipDirection": "right"
+  },
+  "effects": {
+    "cold-impact": {
+      "file": "frostbite-gladius-cold-impact.png",
+      "metadata": "frostbite-gladius-cold-impact.json"
+    },
+    "chill-mist": {
+      "file": "frostbite-gladius-chill-mist.png",
+      "metadata": "frostbite-gladius-chill-mist.json"
+    }
+  },
+  "gameplay": {
+    "status": "proposed",
+    "effects": [
+      "Hits briefly Chill the target, slowing attack and movement speed."
+    ]
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "overlays": {
+    "idle": {
+      "file": "frostbite-gladius-idle-4dir.png",
+      "framesPerDirection": 1
+    },
+    "walk": {
+      "file": "frostbite-gladius-walk-4dir.png",
+      "framesPerDirection": 4
+    },
+    "attack": {
+      "file": "frostbite-gladius-attack-4dir.png",
+      "framesPerDirection": 5
+    },
+    "death": {
+      "file": "frostbite-gladius-death-4dir.png",
+      "framesPerDirection": 5
+    },
+    "tempered-strike": {
+      "file": "frostbite-gladius-tempered-strike-4dir.png",
+      "framesPerDirection": 7
+    },
+    "lantern-guard": {
+      "file": "frostbite-gladius-lantern-guard-4dir.png",
+      "framesPerDirection": 6
+    },
+    "sweeping-cut": {
+      "file": "frostbite-gladius-sweeping-cut-4dir.png",
+      "framesPerDirection": 7
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "id": "guild-hall",
+  "name": "Guild Hall",
+  "facing": "sw",
+  "frameSize": {
+    "width": 256,
+    "height": 272
+  },
+  "groundAnchor": {
+    "x": 128,
+    "y": 200
+  },
+  "footprint": {
+    "widthTiles": 3,
+    "heightTiles": 4,
+    "origin": "minimum-grid-corner",
+    "centerOffset": {
+      "gx": 1.5,
+      "gy": 2.0
+    },
+    "cells": [
+      {
+        "gx": 0,
+        "gy": 0
+      },
+      {
+        "gx": 0,
+        "gy": 1
+      },
+      {
+        "gx": 0,
+        "gy": 2
+      },
+      {
+        "gx": 0,
+        "gy": 3
+      },
+      {
+        "gx": 1,
+        "gy": 0
+      },
+      {
+        "gx": 1,
+        "gy": 1
+      },
+      {
+        "gx": 1,
+        "gy": 2
+      },
+      {
+        "gx": 1,
+        "gy": 3
+      },
+      {
+        "gx": 2,
+        "gy": 0
+      },
+      {
+        "gx": 2,
+        "gy": 1
+      },
+      {
+        "gx": 2,
+        "gy": 2
+      },
+      {
+        "gx": 2,
+        "gy": 3
+      }
+    ],
+    "referenceTilePixels": {
+      "width": 64,
+      "height": 32
+    }
+  },
+  "entrance": {
+    "spriteSocket": {
+      "x": 64,
+      "y": 224
+    },
+    "approachCell": {
+      "gx": 1,
+      "gy": 4
+    },
+    "facing": "sw"
+  },
+  "idle": {
+    "file": "guild-hall-idle.png",
+    "framesPerRow": 5,
+    "durationMs": [
+      260,
+      110,
+      160,
+      100,
+      190
+    ],
+    "playback": "loop",
+    "animatedElements": [
+      "lantern-light"
+    ]
+  }
+}

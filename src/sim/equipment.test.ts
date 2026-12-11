@@ -1,0 +1,175 @@
+import { describe, expect, it } from 'vitest';
+import { CHARACTERS, type CharacterId } from './characters';
+import { EQUIP_RARITIES, EQUIPMENT, EQUIPMENT_BY_ID } from './equipment';
+import { MONSTERS } from './monsters';
+import {
+  availableEquipCount,
+  createProgression,
+  equipItem,
+  normalizeProgression,
+  resetCustomEquipStats,
+  setCustomEquipStats,
+  unequipItem,
+} from './progression';
+import { deriveStats, GUNNER_TROOP, WARDEN_TROOP } from './troops';
+
+describe('troop equipment system', () => {
+  it('equips compatible items, tracks spare inventory, and rejects ammo on melee troops', () => {
+    const p = createProgression();
+    // Copper Shortsword starts with 2 in starter bag
+    expect(availableEquipCount(p, 'copper-shortsword')).toBe(2);
+
+    const eqWarden = equipItem(p, 'warden', 'weapon', 'copper-shortsword');
+    expect(eqWarden.ok).toBe(true);
+    if (!eqWarden.ok) return;
+    expect(availableEquipCount(eqWarden.state, 'copper-shortsword')).toBe(1);
+
+    // Ammo is rejected for Warden (melee)
+    const badAmmo = equipItem(eqWarden.state, 'warden', 'ammo', 'silver-bolts');
+    expect(badAmmo).toEqual({ ok: false, reason: 'incompatible-slot-or-troop' });
+
+    // Ammo is accepted for Gunner (ember-shells is allowed for both gunner and archer, qty 1)
+    const goodAmmo = equipItem(eqWarden.state, 'gunner', 'ammo', 'ember-shells');
+    expect(goodAmmo.ok).toBe(true);
+    if (!goodAmmo.ok) return;
+
+    // Cannot equip a second Ember Shells when only 1 is owned
+    const noSpare = equipItem(goodAmmo.state, 'archer', 'ammo', 'ember-shells');
+    expect(noSpare).toEqual({ ok: false, reason: 'none-available' });
+  });
+
+  it('supports 2 accessory slots and unequipping', () => {
+    let p = createProgression();
+    const r1 = equipItem(p, 'warden', 'accessory1', 'ruby-ring');
+    expect(r1.ok).toBe(true);
+    if (!r1.ok) return;
+    p = r1.state;
+
+    const r2 = equipItem(p, 'warden', 'accessory2', 'lantern-charm');
+    expect(r2.ok).toBe(true);
+    if (!r2.ok) return;
+    p = r2.state;
+
+    const stats = deriveStats(WARDEN_TROOP, p.attributes, p.equipped.warden, p.customEquipStats);
+    const base = deriveStats(WARDEN_TROOP, p.attributes);
+    expect(stats.critChancePct).toBe(base.critChancePct + 6);
+    expect(stats.attackSpeedPct).toBe(base.attackSpeedPct + 10);
+
+    const un = unequipItem(p, 'warden', 'accessory1');
+    expect(un.ok).toBe(true);
+    if (!un.ok) return;
+    expect(un.state.equipped.warden?.accessory1).toBeUndefined();
+    expect(availableEquipCount(un.state, 'ruby-ring')).toBe(2);
+  });
+
+  it('applies custom equipment stat overrides and resets cleanly', () => {
+    let p = createProgression();
+    const eq = equipItem(p, 'gunner', 'weapon', 'brass-carbine');
+    expect(eq.ok).toBe(true);
+    if (!eq.ok) return;
+    p = eq.state;
+
+    const custom = setCustomEquipStats(p, 'brass-carbine', { damage: 25, critChancePct: 30 });
+    expect(custom.ok).toBe(true);
+    if (!custom.ok) return;
+    p = custom.state;
+
+    const withCustom = deriveStats(GUNNER_TROOP, p.attributes, p.equipped.gunner, p.customEquipStats);
+    const base = deriveStats(GUNNER_TROOP, p.attributes);
+    expect(withCustom.damage).toBe(base.damage + 25);
+    expect(withCustom.critChancePct).toBe(base.critChancePct + 30);
+
+    const reset = resetCustomEquipStats(p, 'brass-carbine');
+    expect(reset.ok).toBe(true);
+    if (!reset.ok) return;
+    const restored = deriveStats(GUNNER_TROOP, reset.state.attributes, reset.state.equipped.gunner, reset.state.customEquipStats);
+    expect(restored.damage).toBe(base.damage + 6);
+  });
+
+  it('normalizes older saves without equipped or customEquipStats', () => {
+    const migrated = normalizeProgression({ marks: 50, level: 2 });
+    expect(migrated.equipped).toEqual({});
+    expect(migrated.customEquipStats).toEqual({});
+    expect(migrated.items['iron-cap']).toBeGreaterThan(0);
+  });
+
+  it('wires all 57 class base items with icons and rare monster drops', () => {
+    const baseItemIds = [
+      'apprentice-lantern-hood', 'riveted-leather-brigandine', 'copper-shortsword', 'scuffed-iron-greaves', 'tin-wick-charm',
+      'cloth-apprentice-hat', 'linen-scholar-robe', 'ashwood-wand', 'soft-felt-slippers', 'glass-ember-ring',
+      'hemp-acolyte-cowl', 'white-linen-vestment', 'birch-prayer-staff', 'woven-cloth-sandals', 'brass-rosary-bead',
+      'feathered-felt-cap', 'dyed-traveler-tunic', 'pinewood-lute', 'buckled-stage-boots', 'copper-tuning-fork',
+      'wool-peddler-cap', 'padded-apron-coat', 'iron-scale-mace', 'sturdy-cobbler-boots', 'tarnished-coin-pendant',
+      'darkened-cloth-hood', 'stitched-leather-jerkin', 'iron-parrying-dagger', 'soft-sole-boots', 'lead-weighted-die',
+      'linen-shinobi-mask', 'charcoal-wrap-gi', 'steel-kunai', 'split-toe-tabi', 'hemp-smoke-pouch',
+      'cloth-headband', 'sleeveless-hide-vest', 'wrapped-knuckle-wraps', 'strapped-shin-guards', 'iron-grip-band',
+      'open-face-iron-helm', 'chainmail-hauberk', 'templar-broadsword', 'steel-sabatons', 'bronze-cross-medallion',
+      'brass-rimmed-goggles', 'oiled-trench-coat', 'flintlock-pistol', 'lead-shot-pouch', 'iron-toed-jackboots', 'brass-powder-horn',
+      'forest-hood', 'boiled-leather-vest', 'yew-shortbow', 'fletched-wood-arrows', 'quiet-stalker-boots', 'leather-archer-bracer',
+    ];
+
+    const allMonsterDrops = Object.values(MONSTERS).flatMap((m) => m.drops);
+    for (const id of baseItemIds) {
+      expect(EQUIPMENT_BY_ID[id], `missing equipment def for ${id}`).toBeDefined();
+
+      const matchingDrops = allMonsterDrops.filter((d) => d.itemId === id);
+      expect(matchingDrops.length, `missing monster drop for ${id}`).toBeGreaterThan(0);
+      for (const drop of matchingDrops) {
+        expect(drop.dropRate).toBeLessThanOrEqual(0.03);
+        expect(['uncommon', 'rare', 'epic']).toContain(drop.rarity);
+      }
+    }
+  });
+
+  it('wires all 22 new class weapons with matching item icons and supports admin equip', () => {
+    const newWeaponIds = [
+      'fenwood-longbow', 'sunscar-hornbow',
+      'gilded-oasis-lute', 'hollowbone-lute',
+      'blood-bracers', 'rimeclaw-wraps',
+      'dawnbreaker-mace-aegis', 'permafrost-morning-star-bulwark',
+      'brassfire-carbine', 'cryo-lock-rifle',
+      'emberglass-blade', 'frostbite-gladius',
+      'gilded-ledger-cleaver', 'ironwood-woodsman-axe',
+      'crimson-crescent-star', 'gloomspore-kunai-star',
+      'mirebloom-staff-wand', 'sunpetal-scepter',
+      'frostglass-shivs', 'venomfang-twin-daggers',
+      'cinderheart-rod', 'glacial-spire-wand',
+    ];
+    for (const id of newWeaponIds) {
+      const def = EQUIPMENT_BY_ID[id];
+      expect(def, `missing equipment def for ${id}`).toBeDefined();
+      expect(def.kind).toBe('weapon');
+    }
+
+    const p = createProgression();
+    // Non-admin cannot equip an unowned weapon.
+    expect(equipItem(p, 'warden', 'weapon', 'emberglass-blade').ok).toBe(false);
+    // Admin can equip any weapon for a character (and even cross-class).
+    const adminWarden = equipItem(p, 'warden', 'weapon', 'emberglass-blade', { admin: true });
+    expect(adminWarden.ok).toBe(true);
+    if (adminWarden.ok) {
+      expect(adminWarden.state.equipped.warden?.weapon).toBe('emberglass-blade');
+      const crossClass = equipItem(adminWarden.state, 'wizard', 'weapon', 'emberglass-blade', { admin: true });
+      expect(crossClass.ok).toBe(true);
+    }
+  });
+
+  it('assigns valid rarities and at least 6 class-specific weapons per character', () => {
+    for (const item of EQUIPMENT) {
+      expect(EQUIP_RARITIES).toContain(item.rarity);
+    }
+
+    const characterIds = Object.keys(CHARACTERS) as CharacterId[];
+    for (const cid of characterIds) {
+      const classWeapons = EQUIPMENT.filter(
+        (item) => item.kind === 'weapon' && item.allowedTroops?.includes(cid),
+      );
+      expect(classWeapons.length, `${cid} weapon count`).toBeGreaterThanOrEqual(6);
+      const rarities = new Set(classWeapons.map((w) => w.rarity));
+      expect(rarities.has('common'), `${cid} missing common weapon`).toBe(true);
+      expect(rarities.has('rare'), `${cid} missing rare weapon`).toBe(true);
+      expect(rarities.has('legendary'), `${cid} missing legendary weapon`).toBe(true);
+      expect(rarities.has('mythic'), `${cid} missing mythic weapon`).toBe(true);
+    }
+  });
+});

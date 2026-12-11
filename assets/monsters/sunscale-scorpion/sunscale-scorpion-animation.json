@@ -1,0 +1,121 @@
+{
+  "id": "sunscale-scorpion",
+  "name": "Sunscale Scorpion",
+  "combatRole": "armored-bruiser",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "sunscale-scorpion-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        210,
+        210,
+        210,
+        210
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        100,
+        115,
+        120,
+        60,
+        120,
+        110,
+        95
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "impactOrigins": {
+        "se": {
+          "x": 39,
+          "y": 36
+        },
+        "sw": {
+          "x": 8,
+          "y": 36
+        },
+        "nw": {
+          "x": 6,
+          "y": 37
+        },
+        "ne": {
+          "x": 41,
+          "y": 37
+        }
+      },
+      "impactFx": "venom-flash",
+      "heavyHitReactions": [
+        "lantern-guard",
+        "sanctuary"
+      ]
+    },
+    "death": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        80,
+        95,
+        105,
+        115,
+        125,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "effects": {
+    "venom-flash": {
+      "file": "sunscale-scorpion-venom-flash.png",
+      "frames": 5,
+      "frameSize": {
+        "width": 28,
+        "height": 26
+      },
+      "frameMs": 45,
+      "origin": {
+        "x": 14,
+        "y": 13
+      },
+      "playback": "once"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "cracked-chitin-plate",
+      "name": "Cracked Chitin Plate",
+      "rarity": "common"
+    },
+    {
+      "itemId": "venomous-stinger",
+      "name": "Venomous Stinger",
+      "rarity": "uncommon"
+    }
+  ]
+}

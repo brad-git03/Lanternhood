@@ -1,0 +1,342 @@
+{
+  "warden": {
+    "id": "warden-iron-backslide",
+    "name": "Iron Backslide",
+    "mode": "slide",
+    "theme": "lantern",
+    "palette": [
+      "#53303b",
+      "#a85942",
+      "#e78b43",
+      "#ffc16a",
+      "#fff0b5"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "wizard": {
+    "id": "wizard-arcane-blink",
+    "name": "Arcane Blink",
+    "mode": "teleport",
+    "theme": "arcane",
+    "palette": [
+      "#312459",
+      "#5a4c9d",
+      "#6984ed",
+      "#9bd5ff",
+      "#edf6ff"
+    ],
+    "distance": 2.5,
+    "windup": 115,
+    "travel": 110,
+    "recovery": 75
+  },
+  "priest": {
+    "id": "priest-divine-passage",
+    "name": "Divine Passage",
+    "mode": "teleport",
+    "theme": "holy",
+    "palette": [
+      "#513a55",
+      "#9b7163",
+      "#d7aa62",
+      "#ffe1a0",
+      "#fffaec"
+    ],
+    "distance": 2.5,
+    "windup": 115,
+    "travel": 110,
+    "recovery": 75
+  },
+  "bard": {
+    "id": "bard-harmonic-glide",
+    "name": "Harmonic Glide",
+    "mode": "glide",
+    "theme": "notes",
+    "palette": [
+      "#4c345e",
+      "#925da6",
+      "#e494d1",
+      "#8de2ed",
+      "#ffe6a5"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "merchant": {
+    "id": "merchant-fortune-roll",
+    "name": "Fortune Roll",
+    "mode": "roll",
+    "theme": "coins",
+    "palette": [
+      "#483134",
+      "#806050",
+      "#ba8351",
+      "#e9ac51",
+      "#ffe9a0"
+    ],
+    "distance": 2,
+    "windup": 105,
+    "travel": 235,
+    "recovery": 125
+  },
+  "rogue": {
+    "id": "rogue-phantom-backstep",
+    "name": "Phantom Backstep",
+    "mode": "dash",
+    "theme": "shadow",
+    "palette": [
+      "#242331",
+      "#3b4050",
+      "#3c7764",
+      "#71df99",
+      "#c6ffce"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "ninja": {
+    "id": "ninja-substitution-step",
+    "name": "Substitution Step",
+    "mode": "teleport",
+    "theme": "log",
+    "palette": [
+      "#2b314a",
+      "#515c78",
+      "#8b9db6",
+      "#c4d2da",
+      "#f3f6fa"
+    ],
+    "distance": 2.5,
+    "windup": 115,
+    "travel": 110,
+    "recovery": 75
+  },
+  "brawler": {
+    "id": "brawler-recoil-step",
+    "name": "Recoil Step",
+    "mode": "dash",
+    "theme": "stomp",
+    "palette": [
+      "#5d3c48",
+      "#a16a62",
+      "#ef8b50",
+      "#ffce6a",
+      "#fff9d9"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "crusader": {
+    "id": "crusader-bastion-retreat",
+    "name": "Bastion Retreat",
+    "mode": "slide",
+    "theme": "shield",
+    "palette": [
+      "#484052",
+      "#8c7963",
+      "#bf9d63",
+      "#edd69d",
+      "#ffffde"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "gunner": {
+    "id": "gunner-recoil-vault",
+    "name": "Recoil Vault",
+    "mode": "vault",
+    "theme": "muzzle",
+    "palette": [
+      "#393541",
+      "#73616a",
+      "#c88a63",
+      "#f4a54f",
+      "#fff0cb"
+    ],
+    "distance": 2,
+    "windup": 105,
+    "travel": 260,
+    "recovery": 125
+  },
+  "archer": {
+    "id": "archer-windstep",
+    "name": "Windstep",
+    "mode": "vault",
+    "theme": "leaves",
+    "palette": [
+      "#34474b",
+      "#537858",
+      "#78ae75",
+      "#c3e5ab",
+      "#f4ffec"
+    ],
+    "distance": 2,
+    "windup": 105,
+    "travel": 260,
+    "recovery": 125
+  },
+  "reaper": {
+    "id": "reaper-wraith-drift",
+    "name": "Wraith Drift",
+    "mode": "dash",
+    "theme": "wraith",
+    "palette": [
+      "#291d35",
+      "#573147",
+      "#903957",
+      "#e85c75",
+      "#ffd0ca"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "dragoon": {
+    "id": "dragoon-wyvern-vault",
+    "name": "Wyvern Vault",
+    "mode": "vault",
+    "theme": "wyvern",
+    "palette": [
+      "#273950",
+      "#45679b",
+      "#79a6cf",
+      "#b1dcf9",
+      "#f5fcff"
+    ],
+    "distance": 2,
+    "windup": 105,
+    "travel": 260,
+    "recovery": 125
+  },
+  "samurai": {
+    "id": "samurai-silent-retreat",
+    "name": "Silent Retreat",
+    "mode": "dash",
+    "theme": "petals",
+    "palette": [
+      "#483446",
+      "#78505f",
+      "#bd6573",
+      "#e6a7a9",
+      "#fff1e6"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "alchemist": {
+    "id": "alchemist-vapor-burst",
+    "name": "Vapor Burst",
+    "mode": "slide",
+    "theme": "bubbles",
+    "palette": [
+      "#364433",
+      "#626943",
+      "#97b34c",
+      "#d8e068",
+      "#fbffe3"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "aegis-sage": {
+    "id": "aegis-sage-runic-shift",
+    "name": "Runic Shift",
+    "mode": "teleport",
+    "theme": "runes",
+    "palette": [
+      "#3b2c58",
+      "#78599e",
+      "#be8ebc",
+      "#edc774",
+      "#fff5d3"
+    ],
+    "distance": 2.5,
+    "windup": 115,
+    "travel": 110,
+    "recovery": 75
+  },
+  "fencer": {
+    "id": "fencer-fleche-sidestep",
+    "name": "Fleche Sidestep",
+    "mode": "diagonal",
+    "theme": "rapier",
+    "palette": [
+      "#344256",
+      "#586995",
+      "#7eacd3",
+      "#c7e1ef",
+      "#f6fcff"
+    ],
+    "distance": 2,
+    "windup": 90,
+    "travel": 200,
+    "recovery": 75
+  },
+  "druid": {
+    "id": "druid-petal-drift",
+    "name": "Petal Drift",
+    "mode": "glide",
+    "theme": "petals",
+    "palette": [
+      "#33553a",
+      "#80ba55",
+      "#d6e9ac",
+      "#fff4da",
+      "#ce8ead"
+    ],
+    "distance": 2,
+    "windup": 100,
+    "travel": 200,
+    "recovery": 100
+  },
+  "necromancer": {
+    "id": "necromancer-spectral-passage",
+    "name": "Spectral Passage",
+    "mode": "dash",
+    "theme": "spectral",
+    "palette": [
+      "#382450",
+      "#7953a2",
+      "#b58ce0",
+      "#ece5ff",
+      "#d2c8b4"
+    ],
+    "distance": 2,
+    "windup": 100,
+    "travel": 200,
+    "recovery": 100
+  },
+  "cryomancer": {
+    "id": "cryomancer-frost-slide",
+    "name": "Frost Slide",
+    "mode": "slide",
+    "theme": "frost",
+    "palette": [
+      "#2d557d",
+      "#579ece",
+      "#a2dcf5",
+      "#ecfcff",
+      "#e4e9f0"
+    ],
+    "distance": 2,
+    "windup": 100,
+    "travel": 200,
+    "recovery": 100
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "image": "hollowbone-lute-discord.png",
+  "frameSize": {
+    "width": 30,
+    "height": 20
+  },
+  "columns": 4,
+  "playback": "loop",
+  "rows": [
+    {
+      "origin": {
+        "x": 15,
+        "y": 10
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "durationMs": 60,
+          "w": 30,
+          "h": 20
+        },
+        {
+          "x": 30,
+          "y": 0,
+          "durationMs": 60,
+          "w": 30,
+          "h": 20
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "durationMs": 60,
+          "w": 30,
+          "h": 20
+        },
+        {
+          "x": 90,
+          "y": 0,
+          "durationMs": 60,
+          "w": 30,
+          "h": 20
+        }
+      ]
+    }
+  ]
+}

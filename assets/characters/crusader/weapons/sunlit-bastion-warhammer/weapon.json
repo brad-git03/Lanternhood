@@ -1,0 +1,39 @@
+{
+  "id": "sunlit-bastion-warhammer",
+  "class": "crusader",
+  "name": "Sunlit Bastion Warhammer",
+  "frameSize": {
+    "width": 64,
+    "height": 56
+  },
+  "overlays": {
+    "idle": {
+      "main": "mace-idle-4dir.png",
+      "offhand": "shield-idle-4dir.png"
+    },
+    "walk": {
+      "main": "mace-walk-4dir.png",
+      "offhand": "shield-walk-4dir.png"
+    },
+    "attack": {
+      "main": "mace-attack-4dir.png",
+      "offhand": "shield-attack-4dir.png"
+    },
+    "enrage-call": {
+      "main": "mace-enrage-call-4dir.png",
+      "offhand": "shield-enrage-call-4dir.png"
+    },
+    "judgement-smite": {
+      "main": "mace-judgement-smite-4dir.png",
+      "offhand": "shield-judgement-smite-4dir.png"
+    },
+    "bastion-of-faith": {
+      "main": "mace-bastion-of-faith-4dir.png",
+      "offhand": "shield-bastion-of-faith-4dir.png"
+    },
+    "death": {
+      "main": "mace-death-4dir.png",
+      "offhand": "shield-death-4dir.png"
+    }
+  }
+}

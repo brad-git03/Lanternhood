@@ -1,0 +1,59 @@
+{
+  "image": "frostglass-shivs-critical-shatter.png",
+  "frameSize": {
+    "width": 62,
+    "height": 53
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 31,
+        "y": 40
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 62,
+          "h": 53,
+          "durationMs": 55
+        },
+        {
+          "x": 62,
+          "y": 0,
+          "w": 62,
+          "h": 53,
+          "durationMs": 60
+        },
+        {
+          "x": 124,
+          "y": 0,
+          "w": 62,
+          "h": 53,
+          "durationMs": 70
+        },
+        {
+          "x": 186,
+          "y": 0,
+          "w": 62,
+          "h": 53,
+          "durationMs": 90
+        },
+        {
+          "x": 248,
+          "y": 0,
+          "w": 62,
+          "h": 53,
+          "durationMs": 115
+        }
+      ]
+    }
+  ]
+}

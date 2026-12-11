@@ -1,0 +1,100 @@
+{
+  "effects": {
+    "golden-spiral": {
+      "file": "bard-grand-symphony/golden-spiral.png",
+      "frameSize": {
+        "width": 254,
+        "height": 176
+      },
+      "pivot": {
+        "x": 127,
+        "y": 114
+      },
+      "frames": 12,
+      "columns": 12,
+      "durationMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "layer": "above",
+      "anchor": "cast-center",
+      "playback": "once",
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ]
+    },
+    "prismatic-waves": {
+      "file": "bard-grand-symphony/prismatic-waves.png",
+      "frameSize": {
+        "width": 436,
+        "height": 224
+      },
+      "pivot": {
+        "x": 218,
+        "y": 112
+      },
+      "frames": 16,
+      "columns": 8,
+      "durationMs": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+      ],
+      "layer": "below",
+      "anchor": "cast-ground",
+      "playback": "loop"
+    },
+    "ally-emblem": {
+      "file": "bard-grand-symphony/ally-emblem.png",
+      "frameSize": {
+        "width": 36,
+        "height": 38
+      },
+      "pivot": {
+        "x": 18,
+        "y": 18
+      },
+      "frames": 8,
+      "columns": 8,
+      "durationMs": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+      ],
+      "layer": "above",
+      "anchor": "ally-head",
+      "playback": "loop"
+    }
+  }
+}

@@ -1,0 +1,609 @@
+import { SAGE } from './aegisSageCombat';
+// Node-based skill tree layout and progressive preview stat formatting.
+// Pure simulation module (no Phaser or DOM).
+import type { CombatStats } from './characters';
+import { getSkillCombatConfig, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, type SkillScalingStat, type StatusEffectType } from './combatSkills';
+import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
+import { RETREAT_BY_ID } from './emergencyRetreats';
+import { devotionLinkCount, grimReaperBonus, isUltimate, samuraiWillStats, ultimateDurationMs } from './ultimateCombat';
+import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, isSkillEnabled, SKILL_BY_ID, skillHitCount, skillPowerPct, skillsForTroop, type SkillDef } from './skills';
+
+export interface SkillTreeNode {
+  id: string;
+  skillId?: string;
+  parentId: string | null;
+  tier: number;
+  /** Column index in a 3-column tree grid (0 = left, 1 = center, 2 = right). */
+  col: number;
+  isPlaceholder?: boolean;
+  placeholderLabel?: string;
+}
+
+export type SkillTypeLabel = 'DPS' | 'Buff' | 'Debuff';
+
+export interface SkillPreviewInfo {
+  skillId: string;
+  name: string;
+  description: string;
+  effectPerLevel: string;
+  kind: SkillDef['kind'];
+  typeLabel: SkillTypeLabel;
+  level: number;
+  maxLevel: number;
+  powerPct: number;
+  powerBonusPct: number;
+  nextPowerDeltaPct: number | null;
+  statusEffect: string | null;
+  statusNextDeltaPct: number | null;
+  damage: string | null;
+  damageCurrent: string | null;
+  damageNextDelta: number | null;
+  aoe: string;
+  range: string;
+  critical: string;
+  cooldown: string;
+  mpCost: string;
+  duration: string | null;
+  /** Skill element, or null when the skill deals no damage. */
+  element: SkillElement | null;
+  elementLabel: string | null;
+  /** Element a Neutral skill takes from the troop's weapon or ammo, if any. */
+  endowedElement: Element | null;
+  ultimate?: readonly (readonly [string, string])[];
+  /** "How it scales" rows: the formulas behind the numbers above, with this troop's values plugged in. */
+  formula: readonly (readonly [string, string])[];
+}
+
+const STATUS_LABELS: Record<StatusEffectType, string> = {
+  none: 'None',
+  partyBuff: 'Party Buff',
+  offenseBuff: 'Physical Damage & Critical Chance Up',
+  stun: 'Stun',
+  bind: 'Bind',
+  enlightenment: 'MATK Up & Mana Cost Down',
+  bleed: 'Bleed',
+  weakness: 'Weakness',
+  discord: 'Discord',
+  taunt: 'Taunt',
+  knockback: 'Knockback',
+  shield: 'Shield',
+  damageReduction: 'Damage Reduction',
+  attackCastBuff: 'ATK & Cast Speed Up',
+  evasion: 'Evasion Up',
+  blind: 'Blind',
+  burn: 'Burn',
+  chill: 'Chill',
+  freeze: 'Freeze',
+  slow: 'Slow',
+  poison: 'Poison',
+  defenseShred: 'Corrode',
+  healingField: 'Healing Field',
+  damageRedirect: 'Damage Redirect',
+  lifeSiphon: 'Life Siphon',
+  rootedChannel: 'Rooted Channel',
+  damageField: 'Damage Field',
+};
+
+function formatDurationMs(ms: number): string {
+  const sec = ms / 1000;
+  return `${Number(sec.toFixed(2))}s`;
+}
+
+/** Build a branching 3-column skill tree for `troopId` using `prereq` links when present. */
+export function buildTroopSkillTree(troopId: string): SkillTreeNode[] {
+  const nodes = buildStandardSkillTree(troopId);
+  const ultimate = skillsForTroop(troopId).find((skill) => skill.enabled && skill.ultimate);
+  const parent = nodes.find((node) => node.skillId === ultimate?.prereq?.skillId);
+  if (!ultimate || !parent) return nodes;
+  const tier = 1 + Math.max(...nodes.filter((node) => !node.isPlaceholder).map((node) => node.tier));
+  for (const node of nodes) if (node.isPlaceholder) node.tier = tier + 1;
+  return [...nodes, {id:ultimate.id,skillId:ultimate.id,parentId:parent.id,tier,col:parent.col}];
+}
+
+function buildStandardSkillTree(troopId: string): SkillTreeNode[] {
+  const enabled = skillsForTroop(troopId).filter((s) => !s.ultimate && isSkillEnabled(s.id));
+  const basic = enabled.find((s) => s.kind === 'basic');
+  const retreat = enabled.find((s) => isEmergencyRetreatSkill(s.id));
+  const others = enabled.filter((s) => !isInnateSkill(s));
+
+  const nodes: SkillTreeNode[] = [];
+  const rootId = basic ? basic.id : `${troopId}-root`;
+
+  if (basic) {
+    nodes.push({ id: basic.id, skillId: basic.id, parentId: null, tier: 0, col: 1 });
+  }
+  if (retreat) {
+    nodes.push({ id: retreat.id, skillId: retreat.id, parentId: null, tier: 0, col: 0 });
+  }
+
+  const hasPrereqs = others.some((s) => Boolean(s.prereq));
+  if (hasPrereqs) {
+    const enabledIds = new Set(enabled.map((s) => s.id));
+    const tierOf = new Map<string, number>();
+    if (basic) tierOf.set(basic.id, 0);
+
+    const resolveTier = (s: SkillDef, seen = new Set<string>()): number => {
+      if (tierOf.has(s.id)) return tierOf.get(s.id)!;
+      if (seen.has(s.id)) return 1;
+      seen.add(s.id);
+      const pid = s.prereq?.skillId;
+      const parent = pid && enabledIds.has(pid) ? SKILL_BY_ID[pid] : undefined;
+      const t = parent ? resolveTier(parent, seen) + 1 : 1;
+      tierOf.set(s.id, t);
+      return t;
+    };
+    for (const s of others) resolveTier(s);
+
+    const tier1 = others.filter((s) => tierOf.get(s.id) === 1);
+    const colOf = new Map<string, number>();
+    if (basic) colOf.set(basic.id, 1);
+    tier1.forEach((s, idx) => colOf.set(s.id, idx === 0 ? 0 : 2));
+
+    const resolveCol = (s: SkillDef, seen = new Set<string>()): number => {
+      if (colOf.has(s.id)) return colOf.get(s.id)!;
+      if (seen.has(s.id)) return 1;
+      seen.add(s.id);
+      const pid = s.prereq?.skillId;
+      const parent = pid && enabledIds.has(pid) ? SKILL_BY_ID[pid] : undefined;
+      const c = parent ? resolveCol(parent, seen) : 1;
+      colOf.set(s.id, c);
+      return c;
+    };
+
+    // Place nodes ordered by tier, spreading siblings in the same tier+branch across cols 0/1/2.
+    const sorted = [...others].sort((a, b) => (tierOf.get(a.id) ?? 1) - (tierOf.get(b.id) ?? 1));
+    const usedCell = new Set<string>();
+    for (const s of sorted) {
+      let t = tierOf.get(s.id) ?? 1;
+      let c = resolveCol(s);
+      // Siblings that share a tier and branch spread to the free columns; when the
+      // whole tier is full, the node drops a tier so no two skills share a cell.
+      while (usedCell.has(`${t}:${c}`)) {
+        const free = [c, 1, c === 0 ? 2 : 0, c === 2 ? 0 : 2].find((col) => !usedCell.has(`${t}:${col}`));
+        if (free === undefined) t++;
+        else c = free;
+      }
+      tierOf.set(s.id, t);
+      usedCell.add(`${t}:${c}`);
+      const pid = s.prereq?.skillId;
+      nodes.push({
+        id: s.id,
+        skillId: s.id,
+        parentId: pid && enabledIds.has(pid) ? pid : (basic ? rootId : null),
+        tier: t,
+        col: c,
+      });
+    }
+
+    const maxTier = nodes.reduce((m, n) => Math.max(m, n.tier), 0);
+    const leftParent = nodes.find((n) => n.tier === maxTier && n.col === 0)?.id ?? nodes[nodes.length - 1]?.id ?? rootId;
+    const rightParent = nodes.find((n) => n.tier === maxTier && n.col === 2)?.id ?? nodes[nodes.length - 1]?.id ?? rootId;
+    nodes.push(
+      { id: `${troopId}-placeholder-1`, parentId: leftParent, tier: maxTier + 1, col: 0, isPlaceholder: true, placeholderLabel: 'Coming Soon' },
+      { id: `${troopId}-placeholder-2`, parentId: rightParent, tier: maxTier + 1, col: 2, isPlaceholder: true, placeholderLabel: 'Coming Soon' },
+    );
+    return nodes;
+  }
+
+  // Fallback for troops without prereqs: first two branch left/right, remaining below.
+  const tier1 = others.slice(0, 2);
+  const tier1Cols = tier1.length === 1 ? [1] : [0, 2];
+  tier1.forEach((skill, idx) => {
+    nodes.push({
+      id: skill.id,
+      skillId: skill.id,
+      parentId: basic ? rootId : null,
+      tier: 1,
+      col: tier1Cols[idx],
+    });
+  });
+
+  // Remaining skills fill rows of two under their branch (left, right), one row per tier,
+  // so a third or fourth extra skill gets its own cell instead of sharing one.
+  const tier2 = others.slice(2);
+  const lastInCol = new Map<number, string>(nodes.filter((n) => n.tier === 1).map((n) => [n.col, n.id]));
+  tier2.forEach((skill, idx) => {
+    const row = Math.floor(idx / 2);
+    const rowSize = Math.min(2, tier2.length - row * 2);
+    const col = rowSize === 1 ? 1 : idx % 2 === 0 ? 0 : 2;
+    const parentId = lastInCol.get(col) ?? lastInCol.get(0) ?? tier1[0]?.id ?? (basic ? rootId : null);
+    nodes.push({ id: skill.id, skillId: skill.id, parentId, tier: 2 + row, col });
+    lastInCol.set(col, skill.id);
+  });
+
+  const nextTier = nodes.reduce((m, n) => Math.max(m, n.tier), 0) + 1;
+  const leftParent = lastInCol.get(0) ?? lastInCol.get(1) ?? (basic ? rootId : null);
+  const rightParent = lastInCol.get(2) ?? lastInCol.get(1) ?? lastInCol.get(0) ?? (basic ? rootId : null);
+
+  nodes.push(
+    {
+      id: `${troopId}-placeholder-1`,
+      parentId: leftParent,
+      tier: nextTier,
+      col: 0,
+      isPlaceholder: true,
+      placeholderLabel: 'Coming Soon',
+    },
+    {
+      id: `${troopId}-placeholder-2`,
+      parentId: rightParent,
+      tier: nextTier,
+      col: 2,
+      isPlaceholder: true,
+      placeholderLabel: 'Coming Soon',
+    },
+  );
+
+  return nodes;
+}
+
+export function getParentSkillId(nodes: readonly SkillTreeNode[], skillId: string): string | undefined {
+  const node = nodes.find((n) => n.skillId === skillId);
+  if (!node?.parentId) return undefined;
+  return nodes.find((n) => n.id === node.parentId)?.skillId;
+}
+
+export function getChildSkillIds(nodes: readonly SkillTreeNode[], skillId: string): string[] {
+  const node = nodes.find((n) => n.skillId === skillId);
+  if (!node) return [];
+  return nodes
+    .filter((n) => n.parentId === node.id && typeof n.skillId === 'string')
+    .map((n) => n.skillId!);
+}
+
+const SCALING_LABELS: Record<SkillScalingStat, string> = {
+  str: 'STR', vit: 'VIT', dex: 'DEX', int: 'INT', luk: 'LUK',
+  def: 'DEF', maxHp: 'Max HP above base', magicAttack: 'MATK above base',
+};
+
+const fmt = (n: number) => String(Number(n.toFixed(2)));
+
+/** Shields and damage reduction store a share (0.2); everything else stores percent points (20). */
+const statusPercent = (value: number) => (value > 0 && value < 1 ? value * 100 : value);
+
+/** Modifier keys that cap the status value itself (other max* keys cap side stats such as crit). */
+const VALUE_CAP_KEYS = ['maxPct', 'maxReduction', 'maxReductionPct', 'maxSlow', 'maxShieldFraction', 'maxBonusPct'];
+
+/** The ceiling combat applies to a status value, in the same percent units as `statusPercent`. */
+function statusValueCap(skillId: string): number | null {
+  const status = getSkillCombatConfig(skillId)?.statusEffect;
+  if (!status) return null;
+  const key = VALUE_CAP_KEYS.find((k) => typeof status.modifiers?.[k] === 'number');
+  const own = key ? statusPercent(status.modifiers[key] as number) : null;
+  // Party-wide ceilings from SKILL_CAPS apply on top of a skill's own maximum.
+  const shared = status.type === 'freeze' ? SKILL_CAPS.freezeChancePct
+    : status.type === 'shield' ? SKILL_CAPS.shieldMaxHpPct
+    : status.type === 'weakness' ? SKILL_CAPS.weaknessPct
+    : status.type === 'discord' ? SKILL_CAPS.discordPct
+    : skillId === 'bard-battle-song' ? SKILL_CAPS.partyHastePct
+    : null;
+  if (own === null) return shared;
+  return shared === null ? own : Math.min(own, shared);
+}
+
+/** Shown value of a power-scaled status, after its cap. */
+function scaledStatus(skillId: string, value: number, powerPct: number, buildPower: number): number {
+  const scaled = Math.round(statusPercent(value) * (powerPct / 100) * buildPower);
+  const cap = statusValueCap(skillId);
+  return cap === null ? scaled : Math.min(Math.round(cap), scaled);
+}
+
+/** Ultimates whose levels change a rule of their own instead of scaling power (see their effectPerLevel). */
+const CUSTOM_LEVEL_RULE = new Set(['samurai-samurai-will', 'crusader-devotion', 'reaper-grims-reaper']);
+
+interface FormulaInput {
+  skillId: string;
+  def: SkillDef;
+  stats: CombatStats;
+  level: number;
+  powerPct: number;
+  nextPower: number | null;
+  buildPower: number;
+  ultimate: boolean;
+  /** Status value the preview shows, or null when it has none or uses custom text. */
+  statusValue: number | null;
+}
+
+/** Rows for the collapsed "How it scales" section. Uses the same inputs as the numbers they explain. */
+const LIMITED_TARGET_SKILLS = new Set(['bard-resonant-chord', 'rogue-fan-of-knives', 'ninja-shuriken-fan', 'gunner-buckshot-blast']);
+
+function damageHitLabel(id: string, level: number): string {
+  const count = skillHitCount(id, level);
+  if (id === 'samurai-crimson-iaido' && count > 1) return ` total across ${count} hits`;
+  if (LIMITED_TARGET_SKILLS.has(id)) return ` per target · up to ${count}`;
+  return count > 1 ? ` × ${count} hits` : '';
+}
+
+function skillFormula(input: FormulaInput): [string, string][] {
+  const { skillId, def, stats, level, powerPct, nextPower, buildPower, ultimate, statusValue } = input;
+  const combat = getSkillCombatConfig(skillId);
+  const rows: [string, string][] = [];
+  const build = ultimate ? 1 : buildPower;
+  const powerTerm = `${fmt(powerPct)}%`;
+  const buildTerm = build !== 1 ? ` × ${fmt(build)}` : '';
+
+  const d = combat?.damage;
+  if (d && skillId !== SAGE.ward && (d.base > 0 || d.atkMul > 0 || d.matkMul > 0)) {
+    const terms: string[] = [];
+    if (d.base > 0) terms.push(fmt(d.base));
+    if (d.atkMul > 0) terms.push(`ATK ${fmt(stats.damage)} × ${fmt(d.atkMul)}`);
+    if (d.matkMul > 0) terms.push(`MATK ${fmt(stats.magicAttack)} × ${fmt(d.matkMul)}`);
+    const raw = (d.base + stats.damage * d.atkMul + stats.magicAttack * d.matkMul) * powerPct / 100 * build;
+    const result = ultimate ? fmt(raw) : String(Math.max(1, Math.round(raw)));
+    const hits = ultimate ? '' : damageHitLabel(skillId, level);
+    rows.push(['Damage', `(${terms.join(' + ')}) × ${powerTerm}${buildTerm} = ${result}${hits}`]);
+  } else if (def.kind === 'basic') {
+    const caster = stats.magicAttack > stats.damage;
+    rows.push(['Damage', caster
+      ? `3 + MATK ${fmt(stats.magicAttack)} × 0.5 = ${Math.round(3 + stats.magicAttack * 0.5)}`
+      : `ATK ${fmt(stats.damage)}`]);
+  }
+
+  if (statusValue !== null && combat) {
+    const v = statusPercent(combat.statusEffect.value);
+    const raw = v * powerPct / 100 * build;
+    const cap = statusValueCap(skillId);
+    const capped = cap !== null && Math.round(raw) > Math.round(cap);
+    rows.push(['Effect', `${fmt(v)}% × ${powerTerm}${buildTerm} = ${capped ? `${Math.round(raw)}% → capped at ` : ''}${statusValue}%${!capped && cap !== null ? ` · cap ${fmt(cap)}%` : ''}`]);
+  }
+
+  if (def.kind === 'basic') {
+    rows.push(['Level power', 'Basic attacks stay at 100%']);
+  } else if (CUSTOM_LEVEL_RULE.has(skillId)) {
+    rows.push(['Per level', def.effectPerLevel]);
+  } else {
+    const step = skillPowerPct(2, skillId) - 100;
+    const next = nextPower !== null ? ` · Next Lv ${level + 1} → ${fmt(nextPower)}% (+${fmt(nextPower - powerPct)}%)` : ' · Max level';
+    rows.push(['Level power', `100% + ${fmt(step)}% per level after Lv 1 → Lv ${level} = ${powerTerm}${next}`]);
+  }
+
+  if (!ultimate && def.kind !== 'basic') {
+    const terms = skillBuildTerms(skillId, stats).filter((t) => t.weight > 0);
+    rows.push(['Build bonus', terms.length
+      ? `${terms.map((t) => `${fmt(t.weight)}% per ${SCALING_LABELS[t.stat]} (${fmt(t.value)})`).join(' + ')} = +${fmt((buildPower - 1) * 100)}%`
+      : 'None · this skill does not scale with attributes']);
+  }
+
+  if (rows.some(([label]) => label === 'Damage')) rows.push(['Not included', 'Critical hits, element, enemy DEF and MDEF, buffs and debuffs']);
+  return rows;
+}
+
+function computeRawDamage(
+  base: number,
+  atkMul: number,
+  matkMul: number,
+  stats: CombatStats,
+  powerPct: number,
+): number {
+  const scaled = (base + stats.damage * atkMul + stats.magicAttack * matkMul) * (powerPct / 100);
+  return Math.max(1, Math.round(scaled));
+}
+
+export function ultimateDetails(id: string, level: number, stats: CombatStats): SkillPreviewInfo['ultimate'] {
+  const matk = stats.magicAttack * skillPowerPct(level, id) / 100;
+  if (id === 'druid-garden-of-eden') return [
+    ['Healing', Math.round(.4 * matk) + ' base HP per second for 8 s'],
+    ['Area', '5 × 5 tiles · 10% allied damage reduction'],
+  ];
+  if (id === 'necromancer-army-of-the-dead') return [
+    ['Summons', 'Three Skeleton Warriors for 10 s · four units total'],
+    ['Skeleton stats', '20% owner Max HP · 30% owner MATK per attack'],
+    ['Soul Fragments', '+4% summon damage per consumed fragment'],
+  ];
+  if (id === 'cryomancer-absolute-zero') return [
+    ['Damage', Math.round(.55 * matk) + ' base damage per second for 8 s'],
+    ['Area', '5 × 5 tiles · one Chill per tick · freezes regular enemies after 3 s inside'],
+  ];
+  if (id === SAGE.barrier) {
+    const status = getSkillCombatConfig(id)!.statusEffect;
+    const bossPct = Math.min(status.modifiers.maxPct, status.value * skillPowerPct(level, id) / 100);
+    return [['Area damage', `Blocks 100% from regular enemies and ${bossPct}% from bosses and mini-bosses`],
+      ['Protection', 'Starts at 0.4 s · ends at 5 s · prevents area stuns and freezes'],
+      ['Trigger', 'At least two allies in an enemy area telegraph']];
+  }
+  if (!isUltimate(id)) return;
+  const c = getSkillCombatConfig(id)!;
+  const s = c.statusEffect, m = s.modifiers;
+  const power = skillPowerPct(level,id)/100;
+  const count = skillHitCount(id, level);
+  const seconds = (ms: number) => `${Number((ms/1000).toFixed(2))} s`;
+  const amount = (n: number) => String(Number(n.toFixed(2)));
+  const d = (c.damage.base + c.damage.atkMul*stats.damage + c.damage.matkMul*stats.magicAttack)*power;
+  const tick = `${amount(d)} per tick · ${count} ticks · every ${seconds(c.multiHit.intervalMs)}`;
+  switch (id) {
+    case 'rogue-sonic-slash': return [['Damage',`${amount(d)} × ${count} slashes · every ${seconds(c.multiHit.intervalMs)}`],['Bleed',`${amount(s.value*power)}/s for 3 s`],['Target','Lowest-HP ranged enemy in range, or current target']];
+    case 'alchemist-acid-juggling': return [['Damage',`${amount(d)} on first impact · up to ${count} impacts, −10% each bounce`],['Bounce','3 tiles · 0.22 s per hop'],['Corrode',`−${s.value}% DEF for ${seconds(s.durationMs)}, refreshes`]];
+    case 'brawler-final-fist': return [['Damage',amount(d) + damageHitLabel(id, level)],['Telegraph',seconds(c.multiHit.warningMs)],['Regular enemies',`${seconds(s.durationMs)} stun · ${m.knockbackTiles} tile knockback`]];
+    case 'merchant-power-swing': return [['Damage',`${amount(d)}${damageHitLabel(id, level)} per enemy · +${c.damage.critDamageBonusPct} pp crit damage`],['Trigger','2 enemies or a boss in the swing'],['Stun',`${seconds(s.durationMs)} on regular enemies`]];
+    case 'wizard-thunderstorm': return [['Damage',tick],['Cast',`${seconds(c.speed.baseCastMs)} base, reduced by Cast Speed`],['Shock',`${s.value}% per tick · ${seconds(s.durationMs)} stun on regular enemies`]];
+    case 'ninja-shuriken-overthrow': return [['Damage',tick],['Chill',`${s.value*100}% slow · lingers ${seconds(s.durationMs)}`]];
+    case 'priest-renovatio': return [['Heal',`Per ally each second · ${amount(Math.min(s.value*power,m.maxHpHealCapPct))}% Max HP + ${amount(m.healMatkMul*stats.magicAttack*power)}`],['Undead',`${amount(c.damage.base+c.damage.matkMul*stats.magicAttack)} Holy damage each second`],['Pulses',String(count)]];
+    case 'bard-grand-symphony': return [
+      ['Target', 'All living allies, including the Bard'],
+      ['Damage', `+${s.value}% physical and magic damage`],
+      ['Protection', `${m.damageReductionPct}% damage reduction`],
+      ['Mana', `+${m.manaPerTick} MP every ${seconds(s.tickMs)}`],
+    ];
+    case 'samurai-samurai-will': {
+      const will = samuraiWillStats(level);
+      return [['Buff',`+${will.haste}% Attack Speed · +${will.crit} pp Critical Chance`],['Drawback',`+${will.taken}% damage taken before Devotion`]];
+    }
+    case 'crusader-devotion': return [['Links',`${devotionLinkCount(level)} lowest-HP allies within ${c.range} tiles`],['Redirect',`${s.value}% after ally defenses · bypasses the Crusader's defenses`],['Break',`Below ${m.breakBelowHpPct}% caster HP, out of range, or death`]];
+    case 'dragoon-dragon-dash': return [['Damage',`${amount(d)}${damageHitLabel(id, level)} per enemy · Impale excluded`],['Dash',`${c.range} tiles, stops at walls`],['Knockback',`${s.value} tile sideways on regular enemies`]];
+    case 'reaper-grims-reaper': return [['Bonus',`${s.value+(level-1)*m.bonusCurrentHpPerLevelPct}% current HP · ${amount(grimReaperBonus(stats.maxHp,stats.damage,level))} at full HP`],['Limit',`Once per damaging attack or cast · capped at ${m.bonusAtkCapMul} × ATK · Forced Neutral`],['Drain',`${m.drainCurrentHpPct}% current HP, stops at ${m.drainFloorMaxHpPct}% Max HP`]];
+    case 'gunner-lead-hail': return [['Damage',tick],['Channel','Rooted · interrupted by stun'],['Shots','No Quick Reload or Steady Aim credit']];
+    case 'archer-sharpshoot': return [['Damage', amount(d) + damageHitLabel(id, level) + ' · Neutral physical damage'],
+      ['Cast', seconds(c.speed.baseCastMs) + ' fixed'], ['Target', 'One enemy within ' + c.range + ' tiles']];
+    case 'warden-sword-spin': return [['Damage',tick],['Area','Follows the Warden']];
+  }
+}
+
+/** Compute live progressive skill preview fields from config + current troop stats. */
+export function computeSkillPreviewStats(
+  skillId: string,
+  level: number,
+  stats: CombatStats,
+): SkillPreviewInfo | null {
+  const def = SKILL_BY_ID[skillId];
+  if (!def) return null;
+
+  const combat = getSkillCombatConfig(skillId);
+  const effectiveLevel = Math.max(1, Math.min(def.maxLevel, level));
+  const powerPct = skillPowerPct(effectiveLevel, skillId);
+  const buildPower = skillBuildMultiplier(skillId, stats);
+  const powerBonusPct = Math.max(0, powerPct - 100);
+  const canUpgrade = effectiveLevel < def.maxLevel && def.kind !== 'basic';
+  const nextPower = canUpgrade ? skillPowerPct(effectiveLevel + 1, skillId) : null;
+  const nextPowerDeltaPct = nextPower !== null ? nextPower - powerPct : null;
+  const ultimate = ultimateDetails(skillId,effectiveLevel,stats);
+
+  const typeLabel: SkillTypeLabel =
+    def.category === 'buff' ? 'Buff' : def.category === 'debuff' ? 'Debuff' : 'DPS';
+
+  // Status effect
+  let statusEffect: string | null = null;
+  let statusNextDeltaPct: number | null = null;
+  let statusValue: number | null = null;
+  if (!ultimate && combat && combat.statusEffect.type !== 'none') {
+    const label = STATUS_LABELS[combat.statusEffect.type] ?? combat.statusEffect.type;
+    const parts: string[] = [label];
+    if (combat.statusEffect.value > 0) {
+      const scaledVal = scaledStatus(skillId, combat.statusEffect.value, powerPct, buildPower);
+      parts.push(`${scaledVal}%`);
+      statusValue = scaledVal;
+      if (nextPower !== null) {
+        const nextScaledVal = scaledStatus(skillId, combat.statusEffect.value, nextPower, buildPower);
+        if (nextScaledVal !== scaledVal) statusNextDeltaPct = nextScaledVal - scaledVal;
+      }
+    }
+    if (combat.statusEffect.durationMs > 0) {
+      parts.push(formatDurationMs(combat.statusEffect.durationMs));
+    }
+    statusEffect = parts.join(' · ');
+  }
+
+  const retreat = RETREAT_BY_ID[skillId];
+  if (retreat) {
+    statusEffect = `Reposition up to ${retreat.distance} tiles`;
+  } else if (skillId === 'priest-guardian-angel') {
+    statusEffect = '20% less damage taken · +15% healing received · 5s';
+    statusValue = null;
+  } else if (skillId === 'rogue-killing-intent') {
+    statusEffect = '+20% attack speed · +15 pp critical chance · +15 pp critical damage · 6s';
+    statusValue = null;
+  } else if (combat && skillId === 'fencer-feinting-step') {
+    const status = combat.statusEffect;
+    statusEffect = `+${status.value} pp evasion · ${formatDurationMs(status.durationMs)} · +${combat.extra.exposedBonusPct}% damage against Exposed enemies`;
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (combat && skillId === 'alchemist-experimental-elixir') {
+    const effect = combat.statusEffect;
+    statusEffect = `+${effect.value}% MATK · −${effect.modifiers.manaCostPct}% MP cost · +${effect.modifiers.healingPct}% healing · ${formatDurationMs(effect.durationMs)}`;
+    statusValue = null;
+  } else if (combat && skillId === 'alchemist-catalytic-reaction') {
+    statusEffect = `+${combat.extra.poisonedDamagePct}% damage against poisoned targets · refreshes Poison`;
+  } else if (combat && skillId === 'samurai-blade-reversal') {
+    statusEffect = `Reduces the triggering melee hit by ${combat.statusEffect.value}%`;
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (combat && skillId === 'samurai-scarlet-crescent') {
+    statusEffect = `Bleed · ${combat.extra.bleedAtkPct}% ATK per second · ${formatDurationMs(combat.durationMs)}`;
+  }
+
+  if (combat && def.troopId === 'aegis-sage') {
+    const status = combat.statusEffect;
+    const modifiers = status.modifiers;
+    const scaled = (base: number, cap: number) => Number(Math.min(cap, base * powerPct / 100).toFixed(1));
+    const details: Record<string, string> = {
+      [SAGE.imprisonment]: `Bind ${formatDurationMs(Math.min(modifiers.maxBindMs, status.durationMs * powerPct / 100))} · 25% boss slow for 2s`,
+      [SAGE.enlightenment]: `+${scaled(status.value, modifiers.maxMatkPct)}% MATK · −${scaled(modifiers.manaCostPct, modifiers.maxManaCostPct)}% mana cost · 8s`,
+      [SAGE.ward]: 'Strongest shield applies · capped at 30% max HP',
+      [SAGE.wisdom]: `+${scaled(status.value, modifiers.maxPct)}% magic damage every third offensive release`,
+      [SAGE.resistance]: `−${scaled(status.value, modifiers.maxPct)}% area damage taken`,
+      [SAGE.recovery]: `Restores ${scaled(status.value, modifiers.maxPct)}% max MP on an offensive kill, once per cast`,
+    };
+    statusEffect = details[skillId] ?? statusEffect;
+    statusNextDeltaPct = null;
+    if (details[skillId]) statusValue = null;
+  }
+
+  // Damage
+  let damage: string | null = null;
+  let damageCurrent: string | null = null;
+  let damageNextDelta: number | null = null;
+  if (skillId !== SAGE.ward && combat && (combat.damage.base > 0 || combat.damage.atkMul > 0 || combat.damage.matkMul > 0)) {
+    const dmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, stats, powerPct * buildPower);
+    const hitCount = damageHitLabel(skillId, effectiveLevel);
+    damageCurrent = `${dmg}${hitCount}`;
+    if (nextPower !== null) {
+      const nextDmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, stats, nextPower * buildPower);
+      damage = `${dmg}${hitCount} (Next Lv: ${nextDmg}${damageHitLabel(skillId, effectiveLevel + 1)})`;
+      damageNextDelta = nextDmg - dmg;
+    } else {
+      damage = `${dmg}${hitCount}`;
+    }
+  } else if (def.kind === 'basic') {
+    const isCaster = stats.magicAttack > stats.damage;
+    const baseBasic = isCaster ? Math.round(3 + stats.magicAttack * 0.5) : stats.damage;
+    damage = `${baseBasic}${damageHitLabel(skillId, effectiveLevel)}`;
+    damageCurrent = damage;
+  }
+
+  // AoE
+  const spread = combat?.spread;
+  const aoe = skillId === 'alchemist-acid-juggling' ? '3-tile bounce radius'
+    : spread ? `${Number(spread.width.toFixed(2))} × ${Number(spread.length.toFixed(2))} tiles` : 'Single target';
+  const rangeTiles = combat?.range ?? stats.range;
+  const range = rangeTiles === 0 ? 'Self' : `${rangeTiles} tiles`;
+  const critical = damage === null ? '—' : combat?.critical ? 'Enabled' : 'Disabled';
+
+  // Cooldown & MP Cost
+  const cooldown = formatSkillCooldown(def);
+  const mpCost = `${def.manaCost} MP`;
+
+  // Duration (shown if Buff or Debuff)
+  let duration: string | null = null;
+  if (typeLabel === 'Buff' || typeLabel === 'Debuff') {
+    const durMs = (combat?.durationMs ?? 0) > 0 ? combat!.durationMs : (combat?.statusEffect.durationMs ?? 0);
+    duration = durMs > 0 ? formatDurationMs(durMs) : (def.kind === 'passive' ? 'Passive' : 'Instant');
+  }
+  if (isUltimate(skillId)) {
+    const durationMs = ultimateDurationMs(skillId,effectiveLevel);
+    duration = durationMs > 0 ? formatDurationMs(durationMs) : null;
+  }
+
+  return {
+    skillId: def.id,
+    name: def.name,
+    description: def.description,
+    effectPerLevel: def.effectPerLevel,
+    kind: def.kind,
+    typeLabel,
+    level,
+    maxLevel: def.maxLevel,
+    powerPct,
+    powerBonusPct,
+    nextPowerDeltaPct,
+    statusEffect,
+    statusNextDeltaPct,
+    damage: ultimate ? null : damage,
+    damageCurrent: ultimate ? null : damageCurrent,
+    damageNextDelta: ultimate ? null : damageNextDelta,
+    aoe,
+    range,
+    critical,
+    cooldown,
+    mpCost,
+    duration,
+    element: damage === null ? null : def.element,
+    elementLabel: damage === null ? null : ELEMENT_LABELS[def.element],
+    endowedElement: damage !== null && def.element === 'neutral' && stats.weaponElement
+      ? resolveAttackElement(def.element, stats.weaponElement)
+      : null,
+    ultimate,
+    formula: skillFormula({
+      skillId, def, stats, level: effectiveLevel, powerPct, nextPower, buildPower,
+      ultimate: !!ultimate, statusValue,
+    }),
+  };
+}

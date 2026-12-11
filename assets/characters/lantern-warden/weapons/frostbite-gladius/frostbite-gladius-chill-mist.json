@@ -1,0 +1,59 @@
+{
+  "image": "frostbite-gladius-chill-mist.png",
+  "frameSize": {
+    "width": 56,
+    "height": 48
+  },
+  "columns": 5,
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "rows": [
+    {
+      "direction": null,
+      "origin": {
+        "x": 28,
+        "y": 33
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 56,
+          "h": 48,
+          "durationMs": 55
+        },
+        {
+          "x": 56,
+          "y": 0,
+          "w": 56,
+          "h": 48,
+          "durationMs": 65
+        },
+        {
+          "x": 112,
+          "y": 0,
+          "w": 56,
+          "h": 48,
+          "durationMs": 75
+        },
+        {
+          "x": 168,
+          "y": 0,
+          "w": 56,
+          "h": 48,
+          "durationMs": 90
+        },
+        {
+          "x": 224,
+          "y": 0,
+          "w": 56,
+          "h": 48,
+          "durationMs": 110
+        }
+      ]
+    }
+  ]
+}

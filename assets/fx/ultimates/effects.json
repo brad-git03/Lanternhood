@@ -1,0 +1,1973 @@
+{
+  "source": "PIXELFX painter with authored Ultimate effects",
+  "referenceTile": {
+    "width": 64,
+    "height": 32
+  },
+  "frameIndex": "zero-based",
+  "clock": "simulation",
+  "filtering": "nearest",
+  "cuesAreVisualOnly": true,
+  "layout": "row-major sprite-sheet cells",
+  "layers": {
+    "above": "above-actors",
+    "below": "below-actors",
+    "groundY": "sort by instance ground Y"
+  },
+  "skills": {
+    "rogue-sonic-slash": {
+      "effects": {
+        "dash-afterimage": {
+          "file": "rogue-sonic-slash/dash-afterimage.png",
+          "frameSize": {
+            "width": 144,
+            "height": 104
+          },
+          "frames": 5,
+          "columns": 5,
+          "durationMs": [
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "dash-path",
+          "pivot": {
+            "x": 72,
+            "y": 65
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "crescent-atlas": {
+          "file": "rogue-sonic-slash/crescent-atlas.png",
+          "frameSize": {
+            "width": 136,
+            "height": 112
+          },
+          "frames": 9,
+          "columns": 9,
+          "durationMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40
+          ],
+          "playback": "indexed",
+          "layer": "above",
+          "anchor": "target-torso",
+          "pivot": {
+            "x": 68,
+            "y": 57
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 1,
+          "frameSequences": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              6,
+              7,
+              8
+            ]
+          ]
+        },
+        "finisher": {
+          "file": "rogue-sonic-slash/finisher.png",
+          "frameSize": {
+            "width": 176,
+            "height": 128
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            45,
+            55,
+            65,
+            80,
+            95,
+            115,
+            135,
+            155
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "target-torso",
+          "pivot": {
+            "x": 88,
+            "y": 72
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 0,
+          "cue": "slash-9-and-bleed-application"
+        },
+        "bleed-drip": {
+          "file": "rogue-sonic-slash/bleed-drip.png",
+          "frameSize": {
+            "width": 24,
+            "height": 32
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            80,
+            80,
+            80,
+            80
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "target-torso",
+          "pivot": {
+            "x": 12,
+            "y": 10
+          },
+          "cue": "bleed-tick-visual"
+        }
+      },
+      "timeline": {
+        "blinkMs": 150,
+        "hitOffsetsMs": [
+          190,
+          300,
+          410,
+          520,
+          630,
+          740,
+          850,
+          960,
+          1070
+        ]
+      }
+    },
+    "alchemist-acid-juggling": {
+      "effects": {
+        "flask": {
+          "file": "alchemist-acid-juggling/flask.png",
+          "frameSize": {
+            "width": 32,
+            "height": 32
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            55,
+            55,
+            55,
+            55
+          ],
+          "playback": "loop",
+          "layer": "above",
+          "anchor": "flask-projectile",
+          "pivot": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "hop-trail": {
+          "file": "alchemist-acid-juggling/hop-trail.png",
+          "frameSize": {
+            "width": 32,
+            "height": 12
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            55,
+            55,
+            55,
+            55
+          ],
+          "playback": "loop",
+          "layer": "above",
+          "anchor": "hop-path",
+          "pivot": {
+            "x": 16,
+            "y": 6
+          }
+        },
+        "acid-splash": {
+          "file": "alchemist-acid-juggling/acid-splash.png",
+          "frameSize": {
+            "width": 64,
+            "height": 48
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "target-ground",
+          "pivot": {
+            "x": 32,
+            "y": 31
+          },
+          "hitFrame": 1,
+          "cue": "impact-and-corrode"
+        },
+        "acid-stain": {
+          "file": "alchemist-acid-juggling/acid-stain.png",
+          "frameSize": {
+            "width": 64,
+            "height": 32
+          },
+          "frames": 3,
+          "columns": 3,
+          "durationMs": [
+            120,
+            120,
+            120
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "target-ground",
+          "pivot": {
+            "x": 32,
+            "y": 15
+          },
+          "keepMs": 1000
+        }
+      },
+      "timeline": {
+        "hopMs": 220,
+        "peakPx": 24,
+        "maxImpacts": 5
+      }
+    },
+    "brawler-final-fist": {
+      "effects": {
+        "ground-shadow": {
+          "file": "brawler-final-fist/ground-shadow.png",
+          "frameSize": {
+            "width": 96,
+            "height": 56
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            75,
+            75,
+            75,
+            75,
+            75,
+            75,
+            75,
+            75
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "caster-feet",
+          "pivot": {
+            "x": 48,
+            "y": 29
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "cast-flare": {
+          "file": "brawler-final-fist/cast-flare.png",
+          "frameSize": {
+            "width": 64,
+            "height": 64
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            75,
+            75,
+            75,
+            75,
+            75,
+            75,
+            75,
+            75
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "brawler-fist",
+          "pivot": {
+            "x": 32,
+            "y": 32
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "spirit-fist": {
+          "file": "brawler-final-fist/spirit-fist.png",
+          "frameSize": {
+            "width": 296,
+            "height": 192
+          },
+          "frames": 7,
+          "columns": 7,
+          "durationMs": [
+            35,
+            40,
+            55,
+            65,
+            80,
+            95,
+            120
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "brawler-launch-fist",
+          "pivot": {
+            "x": 148,
+            "y": 96
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 0
+        },
+        "ground-slam": {
+          "file": "brawler-final-fist/ground-slam.png",
+          "frameSize": {
+            "width": 168,
+            "height": 112
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            45,
+            55,
+            70,
+            85,
+            105,
+            125,
+            145,
+            165
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "target-ground",
+          "pivot": {
+            "x": 84,
+            "y": 63
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 0
+        }
+      },
+      "timeline": {
+        "telegraphMs": 600,
+        "fistStartMs": 600,
+        "impactMs": 600
+      }
+    },
+    "merchant-power-swing": {
+      "effects": {
+        "greataxe-spin": {
+          "file": "merchant-power-swing/greataxe-spin.png",
+          "frameSize": {
+            "width": 192,
+            "height": 144
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            60,
+            60,
+            60,
+            45,
+            55,
+            70,
+            90,
+            115
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "caster-feet",
+          "pivot": {
+            "x": 96,
+            "y": 104
+          },
+          "hitFrame": 3,
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "coin-crack": {
+          "file": "merchant-power-swing/coin-crack.png",
+          "frameSize": {
+            "width": 160,
+            "height": 112
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            45,
+            55,
+            70,
+            85,
+            100,
+            115,
+            135,
+            155
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "caster-feet",
+          "pivot": {
+            "x": 80,
+            "y": 68
+          },
+          "hitFrame": 0,
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "stun-stars": {
+          "file": "merchant-power-swing/stun-stars.png",
+          "frameSize": {
+            "width": 32,
+            "height": 24
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "loop",
+          "layer": "above",
+          "anchor": "target-head",
+          "pivot": {
+            "x": 16,
+            "y": 12
+          },
+          "cue": "stun"
+        }
+      },
+      "timeline": {
+        "impactMs": 180,
+        "spinMs": 300,
+        "radiusTiles": 1.25
+      }
+    },
+    "wizard-thunderstorm": {
+      "effects": {
+        "ground-runes": {
+          "file": "wizard-thunderstorm/ground-runes.png",
+          "frameSize": {
+            "width": 208,
+            "height": 120
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90,
+            90
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 104,
+            "y": 60
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "cloud-ring": {
+          "file": "wizard-thunderstorm/cloud-ring.png",
+          "frameSize": {
+            "width": 184,
+            "height": 120
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            85,
+            85,
+            85,
+            85,
+            85,
+            85,
+            85,
+            85
+          ],
+          "playback": "loop",
+          "layer": "above",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 92,
+            "y": 67
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "lightning-bolt": {
+          "file": "wizard-thunderstorm/lightning-bolt.png",
+          "frameSize": {
+            "width": 96,
+            "height": 112
+          },
+          "frames": 5,
+          "columns": 5,
+          "durationMs": [
+            40,
+            45,
+            55,
+            70,
+            90
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "strike-cell",
+          "pivot": {
+            "x": 48,
+            "y": 93
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 1,
+          "leadMs": 40
+        },
+        "scorch-spark": {
+          "file": "wizard-thunderstorm/scorch-spark.png",
+          "frameSize": {
+            "width": 72,
+            "height": 56
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            45,
+            60,
+            70,
+            85,
+            95,
+            120
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "impact-cell",
+          "pivot": {
+            "x": 36,
+            "y": 29
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 0
+        },
+        "field-pulse": {
+          "file": "wizard-thunderstorm/field-pulse.png",
+          "frameSize": {
+            "width": 200,
+            "height": 128
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            45,
+            55,
+            65,
+            75,
+            90,
+            105
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 100,
+            "y": 64
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 0
+        },
+        "cloud-dissipate": {
+          "file": "wizard-thunderstorm/cloud-dissipate.png",
+          "frameSize": {
+            "width": 184,
+            "height": 128
+          },
+          "frames": 7,
+          "columns": 7,
+          "durationMs": [
+            55,
+            65,
+            80,
+            95,
+            115,
+            135,
+            150
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 92,
+            "y": 79
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        }
+      },
+      "timeline": {
+        "fieldTiles": [
+          3,
+          3
+        ],
+        "intervalMs": 500,
+        "firstTickMs": 500
+      }
+    },
+    "ninja-shuriken-overthrow": {
+      "effects": {
+        "steel-shuriken": {
+          "file": "ninja-shuriken-overthrow/steel-shuriken.png",
+          "frameSize": {
+            "width": 96,
+            "height": 96
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40
+          ],
+          "playback": "loop",
+          "layer": "above",
+          "anchor": "shuriken-projectile",
+          "pivot": {
+            "x": 48,
+            "y": 48
+          },
+          "launchScale": 0.4
+        },
+        "blade-shadow": {
+          "file": "ninja-shuriken-overthrow/blade-shadow.png",
+          "frameSize": {
+            "width": 96,
+            "height": 48
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            80,
+            80,
+            80,
+            80
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "projectile-ground",
+          "pivot": {
+            "x": 48,
+            "y": 24
+          }
+        },
+        "grinding-sparks": {
+          "file": "ninja-shuriken-overthrow/grinding-sparks.png",
+          "frameSize": {
+            "width": 48,
+            "height": 48
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            50,
+            50,
+            50,
+            50
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "damaged-target",
+          "pivot": {
+            "x": 23,
+            "y": 25
+          },
+          "sourceEffect": "PIXELFX impacts/hit-spark",
+          "hitFrame": 0
+        }
+      },
+      "timeline": {
+        "travelMs": 250,
+        "intervalMs": 500,
+        "fieldTiles": [
+          3,
+          3
+        ],
+        "endReturnMs": 250
+      }
+    },
+    "priest-renovatio": {
+      "effects": {
+        "tree-growth": {
+          "file": "priest-renovatio/tree-growth.png",
+          "frameSize": {
+            "width": 192,
+            "height": 208
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "once",
+          "layer": "groundY",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 96,
+            "y": 157
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "tree-sway": {
+          "file": "priest-renovatio/tree-sway.png",
+          "frameSize": {
+            "width": 192,
+            "height": 208
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "loop",
+          "layer": "groundY",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 96,
+            "y": 157
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "tree-wither": {
+          "file": "priest-renovatio/tree-wither.png",
+          "frameSize": {
+            "width": 192,
+            "height": 208
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            60,
+            75,
+            95,
+            120,
+            145,
+            175
+          ],
+          "playback": "once",
+          "layer": "groundY",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 96,
+            "y": 157
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "ground-halo": {
+          "file": "priest-renovatio/ground-halo.png",
+          "frameSize": {
+            "width": 224,
+            "height": 128
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 112,
+            "y": 64
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "radiusTiles": 2.25
+        },
+        "healing-pulse": {
+          "file": "priest-renovatio/healing-pulse.png",
+          "frameSize": {
+            "width": 224,
+            "height": 128
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            45,
+            55,
+            65,
+            80,
+            95,
+            110
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "field-center",
+          "pivot": {
+            "x": 112,
+            "y": 64
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 0
+        },
+        "healing-mote": {
+          "file": "priest-renovatio/healing-mote.png",
+          "frameSize": {
+            "width": 72,
+            "height": 72
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            55,
+            65,
+            75,
+            90,
+            110,
+            130
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "healed-target",
+          "pivot": {
+            "x": 36,
+            "y": 59
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "cueFrame": 0,
+          "cue": "healing-tick"
+        },
+        "undead-flare": {
+          "file": "priest-renovatio/undead-flare.png",
+          "frameSize": {
+            "width": 72,
+            "height": 72
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            45,
+            55,
+            70,
+            85,
+            105,
+            125
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "damaged-target",
+          "pivot": {
+            "x": 36,
+            "y": 59
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 0,
+          "cue": "holy-damage-tick"
+        }
+      },
+      "timeline": {
+        "growthMs": 600,
+        "fieldMs": 10000,
+        "intervalMs": 1000,
+        "witherMs": 670
+      }
+    },
+    "samurai-samurai-will": {
+      "effects": {
+        "crimson-activation": {
+          "file": "samurai-samurai-will/crimson-activation.png",
+          "frameSize": {
+            "width": 96,
+            "height": 96
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "caster-feet",
+          "pivot": {
+            "x": 48,
+            "y": 67
+          },
+          "cueFrame": 0,
+          "cue": "apply-buff"
+        },
+        "eyes-and-katana": {
+          "file": "samurai-samurai-will/eyes-and-katana.png",
+          "frameSize": {
+            "width": 64,
+            "height": 64
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "caster-pose",
+          "pivot": {
+            "x": 32,
+            "y": 51
+          },
+          "eyeGlintFrame": 1,
+          "weaponSheenFrames": [
+            2,
+            3,
+            4
+          ]
+        },
+        "aura-loop": {
+          "file": "samurai-samurai-will/aura-loop.png",
+          "frameSize": {
+            "width": 96,
+            "height": 96
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "caster-feet",
+          "pivot": {
+            "x": 48,
+            "y": 66
+          },
+          "bodyOutlinePx": 1,
+          "bodyOutlineColor": "#b3475d"
+        },
+        "cracked-shield": {
+          "file": "samurai-samurai-will/cracked-shield.png",
+          "frameSize": {
+            "width": 24,
+            "height": 24
+          },
+          "frames": 1,
+          "columns": 1,
+          "durationMs": [
+            8000
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "skill-icon-tray",
+          "pivot": {
+            "x": 12,
+            "y": 12
+          }
+        }
+      },
+      "timeline": {
+        "durationMs": 8000,
+        "applyMs": 0
+      }
+    },
+    "crusader-devotion": {
+      "effects": {
+        "gold-chain": {
+          "file": "crusader-devotion/gold-chain.png",
+          "frameSize": {
+            "width": 32,
+            "height": 16
+          },
+          "frames": 3,
+          "columns": 3,
+          "durationMs": [
+            90,
+            90,
+            90
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "link-segment",
+          "pivot": {
+            "x": 16,
+            "y": 8
+          },
+          "repeatAlongLink": true,
+          "segmentSpacingPx": 29,
+          "allowHorizontalEdges": true
+        },
+        "holy-sigil": {
+          "file": "crusader-devotion/holy-sigil.png",
+          "frameSize": {
+            "width": 24,
+            "height": 24
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "loop",
+          "layer": "above",
+          "anchor": "linked-ally-head",
+          "pivot": {
+            "x": 12,
+            "y": 13
+          }
+        },
+        "transfer-pulse": {
+          "file": "crusader-devotion/transfer-pulse.png",
+          "frameSize": {
+            "width": 24,
+            "height": 24
+          },
+          "frames": 3,
+          "columns": 3,
+          "durationMs": [
+            50,
+            50,
+            50
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "chain-travel",
+          "pivot": {
+            "x": 12,
+            "y": 12
+          },
+          "cueFrame": 0,
+          "cue": "damage-redirect"
+        },
+        "chain-break": {
+          "file": "crusader-devotion/chain-break.png",
+          "frameSize": {
+            "width": 48,
+            "height": 48
+          },
+          "frames": 5,
+          "columns": 5,
+          "durationMs": [
+            50,
+            50,
+            50,
+            50,
+            50
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "link-midpoint",
+          "pivot": {
+            "x": 24,
+            "y": 24
+          },
+          "cue": "link-broken"
+        }
+      },
+      "timeline": {
+        "durationMs": 20000,
+        "transferPulseMs": 150
+      }
+    },
+    "dragoon-dragon-dash": {
+      "effects": {
+        "spectral-dragon": {
+          "file": "dragoon-dragon-dash/spectral-dragon.png",
+          "frameSize": {
+            "width": 208,
+            "height": 144
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            50
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "dragoon-motion",
+          "pivot": {
+            "x": 104,
+            "y": 102
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "fire-streak": {
+          "file": "dragoon-dragon-dash/fire-streak.png",
+          "frameSize": {
+            "width": 144,
+            "height": 88
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            45,
+            60,
+            75,
+            95,
+            120,
+            155,
+            170,
+            180
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "dash-path-segment",
+          "pivot": {
+            "x": 72,
+            "y": 48
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "flame-impact": {
+          "file": "dragoon-dragon-dash/flame-impact.png",
+          "frameSize": {
+            "width": 96,
+            "height": 96
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            40,
+            45,
+            60,
+            75,
+            95,
+            125,
+            145,
+            155
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "enemy-first-contact",
+          "pivot": {
+            "x": 48,
+            "y": 61
+          },
+          "hitFrame": 0,
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "landing-embers": {
+          "file": "dragoon-dragon-dash/landing-embers.png",
+          "frameSize": {
+            "width": 112,
+            "height": 88
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            50,
+            65,
+            80,
+            100,
+            120,
+            140,
+            165,
+            180
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "landing-or-knockback-end",
+          "pivot": {
+            "x": 56,
+            "y": 49
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        }
+      },
+      "timeline": {
+        "dashMs": 250,
+        "pathTiles": [
+          3,
+          1
+        ],
+        "hit": "first-swept-contact-per-enemy"
+      }
+    },
+    "reaper-grims-reaper": {
+      "effects": {
+        "ghost-scythe": {
+          "file": "reaper-grims-reaper/ghost-scythe.png",
+          "frameSize": {
+            "width": 96,
+            "height": 96
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "caster-back",
+          "pivot": {
+            "x": 48,
+            "y": 72
+          }
+        },
+        "blood-mist": {
+          "file": "reaper-grims-reaper/blood-mist.png",
+          "frameSize": {
+            "width": 96,
+            "height": 96
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "caster-chest-to-blade",
+          "pivot": {
+            "x": 48,
+            "y": 72
+          },
+          "cueFrame": 0,
+          "cue": "apply-buff",
+          "bladeGlowColor": "#ba3c53",
+          "bladeGlowModulatedBy": "current-hp-share"
+        },
+        "foot-smoke": {
+          "file": "reaper-grims-reaper/foot-smoke.png",
+          "frameSize": {
+            "width": 96,
+            "height": 48
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "caster-feet",
+          "pivot": {
+            "x": 48,
+            "y": 30
+          },
+          "tintAtHpFloor": "#9a9ba3"
+        },
+        "windup-ribbon": {
+          "file": "reaper-grims-reaper/windup-ribbon.png",
+          "frameSize": {
+            "width": 64,
+            "height": 64
+          },
+          "frames": 5,
+          "columns": 5,
+          "durationMs": [
+            40,
+            40,
+            40,
+            40,
+            40
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "chest-to-blade",
+          "pivot": {
+            "x": 31,
+            "y": 47
+          }
+        },
+        "blood-slash": {
+          "file": "reaper-grims-reaper/blood-slash.png",
+          "frameSize": {
+            "width": 64,
+            "height": 64
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            50,
+            50,
+            50,
+            50
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "triggering-target",
+          "pivot": {
+            "x": 31,
+            "y": 32
+          },
+          "hitFrame": 0
+        },
+        "drain-drip": {
+          "file": "reaper-grims-reaper/drain-drip.png",
+          "frameSize": {
+            "width": 24,
+            "height": 32
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            50,
+            50,
+            50,
+            50
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "self-drain-number",
+          "pivot": {
+            "x": 12,
+            "y": 21
+          },
+          "cue": "self-drain"
+        }
+      },
+      "timeline": {
+        "durationMs": 15000,
+        "windupRibbonMs": 200,
+        "drainFloorHpPct": 20
+      }
+    },
+    "gunner-lead-hail": {
+      "effects": {
+        "muzzle-flash": {
+          "file": "gunner-lead-hail/muzzle-flash.png",
+          "frameSize": {
+            "width": 32,
+            "height": 32
+          },
+          "frames": 2,
+          "columns": 2,
+          "durationMs": [
+            60,
+            60
+          ],
+          "playback": "loop",
+          "layer": "above",
+          "anchor": "muzzle-socket",
+          "pivot": {
+            "x": 10,
+            "y": 16
+          },
+          "recoilPx": 1
+        },
+        "brass-casing": {
+          "file": "gunner-lead-hail/brass-casing.png",
+          "frameSize": {
+            "width": 24,
+            "height": 24
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            50,
+            50,
+            50,
+            50
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "ejector-socket",
+          "pivot": {
+            "x": 7,
+            "y": 12
+          }
+        },
+        "cone-tint": {
+          "file": "gunner-lead-hail/cone-tint.png",
+          "frameSize": {
+            "width": 384,
+            "height": 192
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            120,
+            120,
+            120,
+            120
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "gunner-feet",
+          "pivot": {
+            "x": 72,
+            "y": 14
+          },
+          "direction": "southeast (+gx); mirror or reproject for other facings"
+        },
+        "tracer": {
+          "file": "gunner-lead-hail/tracer.png",
+          "frameSize": {
+            "width": 64,
+            "height": 24
+          },
+          "frames": 2,
+          "columns": 2,
+          "durationMs": [
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "cone-ray-segment",
+          "pivot": {
+            "x": 4,
+            "y": 12
+          }
+        },
+        "dirt-sparks": {
+          "file": "gunner-lead-hail/dirt-sparks.png",
+          "frameSize": {
+            "width": 48,
+            "height": 32
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            50,
+            50,
+            50,
+            50
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "tick-impact-cell",
+          "pivot": {
+            "x": 24,
+            "y": 21
+          },
+          "hitFrame": 0
+        },
+        "muzzle-smoke": {
+          "file": "gunner-lead-hail/muzzle-smoke.png",
+          "frameSize": {
+            "width": 32,
+            "height": 48
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            60,
+            60,
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "muzzle-socket",
+          "pivot": {
+            "x": 12,
+            "y": 34
+          }
+        }
+      },
+      "timeline": {
+        "channelMs": 3000,
+        "tickMs": 250,
+        "coneTiles": [
+          3.5,
+          7
+        ],
+        "coneDotMin": 0.45
+      }
+    },
+    "warden-sword-spin": {
+      "effects": {
+        "copper-sword": {
+          "file": "warden-sword-spin/copper-sword.png",
+          "frameSize": {
+            "width": 24,
+            "height": 16
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "loop",
+          "layer": "groundY",
+          "anchor": "each-blade-ground-position",
+          "pivot": {
+            "x": 12,
+            "y": 8
+          },
+          "sourceArt": "assets/characters/lantern-warden/modular/copper-short-sword.png"
+        },
+        "amber-orbit-trail": {
+          "file": "warden-sword-spin/amber-orbit-trail.png",
+          "frameSize": {
+            "width": 96,
+            "height": 48
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "orbit-segment",
+          "pivot": {
+            "x": 48,
+            "y": 24
+          },
+          "segment": true
+        },
+        "cut-spark": {
+          "file": "warden-sword-spin/cut-spark.png",
+          "frameSize": {
+            "width": 32,
+            "height": 32
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            50,
+            50,
+            50,
+            50
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "damaged-target",
+          "pivot": {
+            "x": 15,
+            "y": 18
+          },
+          "sourceEffect": "PIXELFX impacts/hit-spark",
+          "hitFrame": 0
+        },
+        "orbit-fade": {
+          "file": "warden-sword-spin/orbit-fade.png",
+          "frameSize": {
+            "width": 24,
+            "height": 16
+          },
+          "frames": 5,
+          "columns": 5,
+          "durationMs": [
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "groundY",
+          "anchor": "each-blade-ground-position",
+          "pivot": {
+            "x": 12,
+            "y": 8
+          },
+          "cue": "spin-end"
+        },
+        "trail-fade": {
+          "file": "warden-sword-spin/trail-fade.png",
+          "frameSize": {
+            "width": 96,
+            "height": 48
+          },
+          "frames": 5,
+          "columns": 5,
+          "durationMs": [
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "playback": "once",
+          "layer": "below",
+          "anchor": "orbit-segment",
+          "pivot": {
+            "x": 48,
+            "y": 24
+          },
+          "cue": "spin-end"
+        }
+      },
+      "timeline": {
+        "orbitMs": 800,
+        "blades": 4,
+        "tickMs": 500,
+        "durationMs": 10000,
+        "radiusTiles": 1.25
+      }
+    },
+    "archer-sharpshoot": {
+      "effects": {
+        "bow-charge": {
+          "file": "archer-sharpshoot/bow-charge.png",
+          "frameSize": {
+            "width": 112,
+            "height": 88
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "caster-feet",
+          "pivot": {
+            "x": 56,
+            "y": 52
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "target-lock": {
+          "file": "archer-sharpshoot/target-lock.png",
+          "frameSize": {
+            "width": 112,
+            "height": 80
+          },
+          "frames": 8,
+          "columns": 8,
+          "durationMs": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "playback": "loop",
+          "layer": "below",
+          "anchor": "target-feet",
+          "pivot": {
+            "x": 56,
+            "y": 42
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "release-shock": {
+          "file": "archer-sharpshoot/release-shock.png",
+          "frameSize": {
+            "width": 112,
+            "height": 112
+          },
+          "frames": 6,
+          "columns": 6,
+          "durationMs": [
+            40,
+            45,
+            55,
+            65,
+            80,
+            100
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "bow-socket",
+          "pivot": {
+            "x": 56,
+            "y": 55
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "aimed-arrow": {
+          "file": "archer-sharpshoot/aimed-arrow.png",
+          "frameSize": {
+            "width": 152,
+            "height": 104
+          },
+          "frames": 4,
+          "columns": 4,
+          "durationMs": [
+            45,
+            45,
+            45,
+            45
+          ],
+          "playback": "loop",
+          "layer": "above",
+          "anchor": "projectile",
+          "pivot": {
+            "x": 76,
+            "y": 54
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ]
+        },
+        "impact-star": {
+          "file": "archer-sharpshoot/impact-star.png",
+          "frameSize": {
+            "width": 144,
+            "height": 128
+          },
+          "frames": 7,
+          "columns": 7,
+          "durationMs": [
+            45,
+            55,
+            65,
+            80,
+            100,
+            125,
+            150
+          ],
+          "playback": "once",
+          "layer": "above",
+          "anchor": "target-torso",
+          "pivot": {
+            "x": 72,
+            "y": 63
+          },
+          "directionOrder": [
+            "se",
+            "sw",
+            "nw",
+            "ne"
+          ],
+          "hitFrame": 0
+        }
+      },
+      "timeline": {
+        "castMs": 3000,
+        "cooldownMs": 20000,
+        "travelMs": 180,
+        "element": "neutral",
+        "target": "single"
+      }
+    }
+  }
+}
