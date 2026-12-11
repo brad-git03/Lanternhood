@@ -4531,12 +4531,16 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   max-width: none;
   max-height: calc(100dvh - 24px);
   padding: 0;
-  overflow: auto;
+  overflow: hidden;
   color: var(--text);
   background: var(--panel-3);
   border: 1px solid #705641;
   border-radius: 12px;
   box-shadow: 0 20px 72px #000c;
+}
+.world-map-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 .world-map-dialog::backdrop { background: #08090de0; }
 .world-map-header,
@@ -4548,6 +4552,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   gap: 8px;
 }
 .world-map-header {
+  flex: none;
   justify-content: space-between;
   flex-wrap: wrap;
   padding: 12px 16px;
@@ -4584,14 +4589,39 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   background: var(--amber);
   border-color: var(--amber);
 }
-.world-map-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 24%); }
-.world-map-content { min-width: 0; }
+.world-map-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 28%);
+}
+.world-map-content {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.world-atlas-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.world-atlas-view[hidden],
+.world-map-list[hidden] {
+  display: none;
+}
 .world-map-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
   aspect-ratio: 3 / 2;
+  display: flex;
   overflow: hidden;
   background: #0e2541;
   user-select: none;
+  touch-action: none;
 }
 .world-map-viewport.is-zoomed {
   overflow: auto;
@@ -4599,9 +4629,14 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   scrollbar-width: none;
   cursor: grab;
 }
+.world-map-viewport.is-zoomed::-webkit-scrollbar { display: none; }
 .world-map-viewport.is-dragging,
 .world-map-viewport.is-dragging .world-map-region { cursor: grabbing; }
-.world-map-art { position: relative; }
+.world-map-art {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
 .world-map-art img {
   display: block;
   width: 100%;
@@ -4700,6 +4735,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
 .world-map-label-here { display: none; color: #fff0b1; }
 .world-map-label[data-current] .world-map-label-here { display: block; margin-top: 2px; }
 .world-map-tools {
+  flex: none;
   padding: 8px 12px;
   border-top: 1px solid var(--line);
   background: var(--panel-2);
@@ -4707,8 +4743,12 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
 .world-map-tools button[aria-disabled="true"] { opacity: .5; cursor: default; }
 .world-map-scale { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 .world-map-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
   gap: 8px;
   padding: 12px;
 }
@@ -4733,8 +4773,10 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   padding: 18px;
+  min-height: 0;
+  overflow-y: auto;
   border-left: 1px solid var(--line);
   background: var(--panel-2);
 }
@@ -4744,6 +4786,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   font: 600 clamp(19px, 2.3vw, 27px)/1.12 Georgia, serif;
 }
 .world-map-detail p { margin: 0; color: var(--muted); }
+.world-map-travel { width: 100%; }
 .world-map-travel:enabled {
   color: #281c15;
   background: var(--amber);
@@ -4754,22 +4797,372 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
 .world-map-travel:enabled:focus-visible { outline-color: #3f2c21; }
 .world-map-travel:disabled { color: var(--muted); cursor: default; }
 
+/* Monster roster icon boxes inside World Map detail panel */
+.world-map-monsters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.world-map-monsters[hidden] { display: none; }
+.world-map-monsters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.world-map-monsters-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.world-map-monster-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.world-map-monster-box {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 4px;
+  background: #141219;
+  border: 1.5px solid #4c4054;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+.world-map-monster-box:hover {
+  border-color: var(--amber-bar);
+  transform: translateY(-1px);
+}
+.world-map-monster-box[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: #221b22;
+  box-shadow: 0 0 0 1px rgba(244, 199, 126, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.world-map-monster-box.is-boss {
+  background: linear-gradient(180deg, #2a1419 0%, #170d12 100%);
+  border-color: #d95c48;
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 110, 0.32);
+}
+.world-map-monster-box.is-boss:hover {
+  border-color: #ffbd69;
+}
+.world-map-monster-box.is-boss[aria-pressed="true"] {
+  border-color: #ffd07a;
+  box-shadow: 0 0 0 1px rgba(255, 196, 102, 0.5), 0 0 10px rgba(217, 76, 61, 0.45);
+}
+.world-map-monster-sprite {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.world-map-boss-badge {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e04f3e 0%, #99241b 100%);
+  border: 1px solid #ffd07a;
+  color: #fff6dc;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  pointer-events: none;
+}
+.world-map-monster-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  padding: 5px 8px;
+  background: #17141c;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.world-map-monster-name {
+  font-weight: 650;
+  color: var(--text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.world-map-monster-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.world-map-boss-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(217, 76, 61, 0.25);
+  border: 1px solid #e06a56;
+  color: #ffd38c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* Mobile portrait full-screen (non-rotated narrow screens) */
 @media (max-width: 680px) {
-  .world-map-dialog { width: calc(100vw - 16px); }
-  .world-map-body { grid-template-columns: minmax(0, 1fr); }
-  .world-map-header { padding: 8px 10px; }
-  .world-map-header button, .world-map-tools button, .world-map-travel { min-height: 44px; }
+  .world-map-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100dvw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .world-map-header {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+  }
+  .world-map-header h2 {
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .world-map-header h2 span { display: none; }
+  .world-map-header-actions,
+  .world-map-switch { gap: 4px; }
+  .world-map-header button {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .world-map-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .world-map-content {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .world-map-viewport {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  .world-map-tools {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 4;
+    padding: 4px 6px;
+    gap: 4px;
+    border: 1px solid #705641;
+    border-radius: 8px;
+    background: rgba(18, 15, 20, 0.86);
+    backdrop-filter: blur(4px);
+  }
+  .world-map-tools button {
+    min-height: 30px;
+    min-width: 30px;
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  .world-map-scale {
+    margin-left: 2px;
+    font-size: 11px;
+  }
+  .world-map-list {
+    flex: 1 1 0;
+    max-height: none;
+    padding: 8px;
+    gap: 6px;
+  }
+  .world-map-row {
+    min-height: 46px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
   .world-map-detail {
+    flex: none;
+    justify-content: flex-start;
+    overflow: hidden;
     border-left: 0;
     border-top: 1px solid var(--line);
-    gap: 10px;
-    padding: 12px;
+    gap: 7px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .world-map-detail h3 {
+    margin: 2px 0 2px;
+    font-size: 18px;
+  }
+  .world-map-detail p {
+    font-size: 12px;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .world-map-travel {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .world-map-monsters {
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .world-map-monster-grid {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+  .world-map-monster-grid::-webkit-scrollbar { display: none; }
+  .world-map-monster-box {
+    width: 44px;
+    height: 44px;
+  }
+  .world-map-monster-info {
+    min-height: 24px;
+    padding: 4px 7px;
+    font-size: 11px;
   }
   .world-map-label:not([data-selected], [data-current]) { display: none; }
   .world-map-label[data-current]:not([data-selected]) .world-map-label-name { display: none; }
   .world-map-label[data-current]:not([data-selected]) .world-map-label-here { margin-top: 0; }
   .world-map-label { width: max-content; max-width: 105px; white-space: normal; text-align: center; }
-  .world-map-list { max-height: 42dvh; overflow: auto; }
+}
+
+/* Mobile landscape full-screen (native landscape OR forced portrait-landscape rotation) */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .world-map-dialog[open] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .world-map-header {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 5px 10px;
+  }
+  .world-map-header h2 { font-size: 15px; white-space: nowrap; }
+  .world-map-header button {
+    min-height: 30px;
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+  .world-map-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(215px, 34%);
+    overflow: hidden;
+  }
+  .world-map-content {
+    flex: auto;
+    min-height: 0;
+  }
+  .world-map-viewport {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  .world-map-tools {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 4;
+    padding: 3px 6px;
+    gap: 4px;
+    border: 1px solid #705641;
+    border-radius: 8px;
+    background: rgba(18, 15, 20, 0.86);
+    backdrop-filter: blur(4px);
+  }
+  .world-map-tools button {
+    min-height: 28px;
+    min-width: 28px;
+    padding: 2px 7px;
+    font-size: 12px;
+  }
+  .world-map-scale { margin-left: 2px; font-size: 11px; }
+  .world-map-detail {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    justify-content: flex-start;
+    overflow: hidden;
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  .world-map-detail h3 { margin: 2px 0 3px; font-size: 17px; }
+  .world-map-detail p {
+    font-size: 11.5px;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .world-map-travel { min-height: 32px; padding: 5px 10px; font-size: 12px; }
+  .world-map-monsters { gap: 5px; padding-top: 6px; }
+  .world-map-monster-grid {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+  .world-map-monster-grid::-webkit-scrollbar { display: none; }
+  .world-map-monster-box { width: 40px; height: 40px; }
+  .world-map-monster-info { min-height: 24px; padding: 3px 6px; font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .world-map-dialog[open] {
+    position: fixed;
+    inset: 0;
+    width: 100dvw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .world-map-dialog[open] {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    width: 100dvh;
+    height: 100dvw;
+    max-width: 100dvh;
+    max-height: 100dvw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
 }
 
 /* Boss Raid HUD, Prep Bar & Modals */

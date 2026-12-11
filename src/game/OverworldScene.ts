@@ -227,6 +227,8 @@ export class OverworldScene extends Phaser.Scene {
   private formationPattern: FormationCell[] = [];
   private goal?: Phaser.GameObjects.Ellipse;
   private drag?: { id: number; x: number; y: number; moved: boolean };
+  private touchPointers = new Map<number, { x: number; y: number }>();
+  private pinch?: { startDist: number; startZoom: number; lastMidX: number; lastMidY: number };
   private initialized = false;
   private overview = false;
   private userZoom = 1;
@@ -561,7 +563,40 @@ export class OverworldScene extends Phaser.Scene {
     this.culler = new ViewCuller(this.cameras.main);
     this.scenery = new OverworldScenery(this, this.cameras.main);
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => this.culler.update());
+    // Enable a second touch pointer so two-finger pinch-to-zoom works on mobile
+    // (including forced portrait-landscape mode via main.ts transformPointer).
+    if (this.input.manager.pointers.length < 3) {
+      this.input.addPointer(1);
+    }
+
+    const toStage = (p: Phaser.Input.Pointer) => {
+      const rs = Math.max(1, this.renderScale);
+      return { x: p.x / rs, y: p.y / rs };
+    };
+    const pinchMetrics = () => {
+      if (this.touchPointers.size < 2) return undefined;
+      const [a, b] = [...this.touchPointers.values()];
+      return {
+        dist: Math.hypot(b.x - a.x, b.y - a.y),
+        midX: (a.x + b.x) / 2,
+        midY: (a.y + b.y) / 2,
+      };
+    };
+
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (p.wasTouch) {
+        this.touchPointers.set(p.id, toStage(p));
+        if (this.touchPointers.size >= 2) {
+          this.drag = undefined;
+          this.pieceDrag = undefined;
+          const m = pinchMetrics();
+          if (m && m.dist > 4) {
+            this.pinch = { startDist: m.dist, startZoom: this.zoom, lastMidX: m.midX, lastMidY: m.midY };
+          }
+          setCanvasCursor(this.game.canvas, 'default');
+          return;
+        }
+      }
       if (!p.primaryDown && !p.wasTouch) return;
       if (this.mapId === 'town' && this.townBuilding && this.townCanDrag?.()) {
         const wp = this.cameras.main.getWorldPoint(p.x, p.y);
@@ -578,6 +613,29 @@ export class OverworldScene extends Phaser.Scene {
       setCanvasCursor(this.game.canvas, 'pressed');
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (p.wasTouch && this.touchPointers.has(p.id)) {
+        this.touchPointers.set(p.id, toStage(p));
+        if (this.pinch && this.touchPointers.size >= 2) {
+          if (!this.initialized) return;
+          const m = pinchMetrics();
+          if (!m || m.dist <= 4) return;
+          const panStageDx = m.midX - this.pinch.lastMidX;
+          const panStageDy = m.midY - this.pinch.lastMidY;
+          this.pinch.lastMidX = m.midX;
+          this.pinch.lastMidY = m.midY;
+          const targetZoom = this.pinch.startZoom * (m.dist / this.pinch.startDist);
+          if (this.followIdx !== null) {
+            this.setZoom(targetZoom);
+          } else {
+            const rs = Math.max(1, this.renderScale);
+            this.setZoom(targetZoom, m.midX * rs, m.midY * rs);
+            const nextRs = Math.max(1, this.renderScale);
+            this.pan(-panStageDx * nextRs, -panStageDy * nextRs);
+          }
+          return;
+        }
+      }
+      if (this.pinch) return;
       if (this.pieceDrag?.id === p.id && p.isDown) {
         const dist = Math.hypot(p.x - this.pieceDrag.startX, p.y - this.pieceDrag.startY);
         if (dist >= 6) this.pieceDrag.moved = true;
@@ -614,6 +672,16 @@ export class OverworldScene extends Phaser.Scene {
       }
     });
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (p.wasTouch) {
+        this.touchPointers.delete(p.id);
+        if (this.pinch && this.touchPointers.size < 2) {
+          this.pinch = undefined;
+          this.drag = undefined;
+          this.pieceDrag = undefined;
+          setCanvasCursor(this.game.canvas, 'default');
+          return;
+        }
+      }
       if (this.pieceDrag?.id === p.id) {
         const moved = this.pieceDrag.moved;
         this.pieceDrag = undefined;
@@ -629,7 +697,9 @@ export class OverworldScene extends Phaser.Scene {
       this.drag = undefined;
       setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
     });
-    this.input.on('pointerupoutside', () => {
+    this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => {
+      if (p?.wasTouch) this.touchPointers.delete(p.id);
+      if (this.touchPointers.size < 2) this.pinch = undefined;
       this.drag = undefined;
       this.pieceDrag = undefined;
       setCanvasCursor(this.game.canvas, 'default');
@@ -647,6 +717,8 @@ export class OverworldScene extends Phaser.Scene {
       else this.zoomBy(dy < 0 ? 1 : -1, p.x, p.y);
     });
     this.events.on(Phaser.Scenes.Events.SLEEP, () => {
+      this.touchPointers.clear();
+      this.pinch = undefined;
       this.drag = undefined;
       this.pieceDrag = undefined;
       setCanvasCursor(this.game.canvas, 'default');

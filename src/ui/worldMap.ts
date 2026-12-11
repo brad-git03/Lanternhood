@@ -1,7 +1,11 @@
 import atlasArt from '../../assets/ui/world-map/world-1.png?url';
-import { DUNGEON_NAME } from '../sim/dungeon';
+import { DUNGEON_NAME, LEVELS } from '../sim/dungeon';
+import type { Element } from '../sim/elements';
 import { HOME_NAME } from '../sim/home';
+import mapsConfigJson from '../sim/maps.config.json';
+import { MONSTERS, type MonsterKind } from '../sim/monsters';
 import { MAP_NAMES } from '../sim/overworld';
+import { elementPillHtml } from './elementPill';
 import type { Location } from './overworld';
 
 const kindLabels = { home: 'Home', town: 'Town', wilds: 'Outdoor area', dungeon: 'Dungeon' };
@@ -12,6 +16,112 @@ type Destination = {
   outline: string;
   description: string;
 };
+
+type RosterEntry = {
+  key: string;
+  kind: MonsterKind;
+  name: string;
+  element: Element;
+  isBoss: boolean;
+};
+
+type RawMapRoster = {
+  monsters?: { kind: MonsterKind }[];
+  bosses?: { kind: MonsterKind }[];
+};
+
+const MAPS_CONFIG = mapsConfigJson as Record<string, RawMapRoster>;
+
+const idleSheets = import.meta.glob<string>('../../assets/monsters/*/*-idle-4dir.png', {
+  eager: true, import: 'default', query: '?url',
+});
+const spriteCache = new Map<string, HTMLImageElement>();
+
+function idleSheetUrl(kind: MonsterKind): string | undefined {
+  const folder = kind === 'skeleton' ? 'crypt-skeleton'
+    : kind === 'bat' ? 'bat-familiar'
+      : kind;
+  const stem = folder === 'two-headed-serpent' ? 'serpent' : folder;
+  return idleSheets[`../../assets/monsters/${folder}/${stem}-idle-4dir.png`];
+}
+
+function drawMonsterSprite(canvas: HTMLCanvasElement, kind: MonsterKind): void {
+  const def = MONSTERS[kind];
+  const { width, height } = def.anim.frameSize;
+  canvas.width = width;
+  canvas.height = height;
+  const url = idleSheetUrl(kind);
+  if (!url) return;
+
+  const paint = (img: HTMLImageElement) => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height, 0, 0, width, height);
+  };
+
+  let img = spriteCache.get(url);
+  if (!img) {
+    img = new Image();
+    img.src = url;
+    spriteCache.set(url, img);
+  }
+  if (img.complete && img.naturalWidth > 0) {
+    paint(img);
+  } else {
+    img.addEventListener('load', () => paint(img!), { once: true });
+  }
+}
+
+function getLocationRoster(id: AtlasLocation): RosterEntry[] {
+  if (id === 'crypt') {
+    const regularKinds: MonsterKind[] = ['skeleton', 'zombie', 'slime', 'bat'];
+    const mvp = LEVELS[LEVELS.length - 1].boss;
+    const entries: RosterEntry[] = regularKinds.map((kind) => ({
+      key: `crypt:${kind}`,
+      kind,
+      name: MONSTERS[kind].name,
+      element: MONSTERS[kind].base.element ?? 'neutral',
+      isBoss: false,
+    }));
+    entries.push({
+      key: `crypt:boss:${mvp.kind}`,
+      kind: mvp.kind,
+      name: mvp.name,
+      element: MONSTERS[mvp.kind].base.element ?? 'neutral',
+      isBoss: true,
+    });
+    return entries;
+  }
+
+  const cfg = MAPS_CONFIG[id];
+  if (!cfg) return [];
+  const entries: RosterEntry[] = [];
+  const seen = new Set<string>();
+  for (const m of cfg.monsters ?? []) {
+    if (!MONSTERS[m.kind] || seen.has(m.kind)) continue;
+    seen.add(m.kind);
+    entries.push({
+      key: `${id}:${m.kind}`,
+      kind: m.kind,
+      name: MONSTERS[m.kind].name,
+      element: MONSTERS[m.kind].base.element ?? 'neutral',
+      isBoss: false,
+    });
+  }
+  for (const b of cfg.bosses ?? []) {
+    if (!MONSTERS[b.kind]) continue;
+    entries.push({
+      key: `${id}:boss:${b.kind}`,
+      kind: b.kind,
+      name: MONSTERS[b.kind].name,
+      element: MONSTERS[b.kind].base.element ?? 'neutral',
+      isBoss: true,
+    });
+  }
+  return entries;
+}
 
 // Labels use percentages. Outlines trace the original 1536 × 1024 artwork.
 const worldOne = {
@@ -76,7 +186,14 @@ const destinations = (Object.keys(worldOne.destinations) as AtlasLocation[]).map
   name: id === 'home' ? HOME_NAME : id === 'crypt' ? DUNGEON_NAME : MAP_NAMES[id],
   ...worldOne.destinations[id],
 }));
-const zoomLevels = [1, 1.5, 2, 3];
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
+const ZOOM_STEPS = [1, 1.5, 2, 3] as const;
+const ART_ASPECT = 1536 / 1024;
+const forcedPortraitLandscape = window.matchMedia(
+  '(orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
+);
 
 export function mountWorldMap(
   root: HTMLElement,
@@ -102,7 +219,7 @@ export function mountWorldMap(
     </header>
     <div class="world-map-body">
       <div class="world-map-content">
-        <div id="world-atlas-view">
+        <div id="world-atlas-view" class="world-atlas-view">
           <div class="world-map-viewport" role="group" aria-label="World 1 atlas" tabindex="0">
             <div class="world-map-art">
               <img src="${worldOne.art}" width="1536" height="1024" draggable="false" loading="lazy" alt="">
@@ -151,6 +268,13 @@ export function mountWorldMap(
           <p></p>
         </div>
         <button type="button" class="world-map-travel"></button>
+        <section class="world-map-monsters" aria-label="Area monsters" hidden>
+          <div class="world-map-monsters-head">
+            <span class="world-map-monsters-label">Monsters</span>
+          </div>
+          <div class="world-map-monster-grid" role="group" aria-label="Monsters in this area"></div>
+          <div class="world-map-monster-info" aria-live="polite"></div>
+        </section>
       </aside>
     </div>`;
   root.append(dialog);
@@ -173,6 +297,9 @@ export function mountWorldMap(
   const kind = find('.world-map-kind');
   const title = find('.world-map-detail h3');
   const description = find('.world-map-detail p');
+  const monstersSection = find<HTMLElement>('.world-map-monsters');
+  const monsterGrid = find<HTMLElement>('.world-map-monster-grid');
+  const monsterInfo = find<HTMLElement>('.world-map-monster-info');
   const regions = [...dialog.querySelectorAll<SVGPathElement>('.world-map-region')];
   const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('.world-map-row'), ...regions];
   const labels = [...dialog.querySelectorAll<HTMLElement>('[data-label-for]')];
@@ -183,8 +310,100 @@ export function mountWorldMap(
   };
   let selected = defaultSelection();
   let shownLocation: Location | undefined;
-  let zoomIndex = 0;
-  let drag: { id: number; x: number; y: number; left: number; top: number } | undefined;
+  let selectedMonsterKey: string | undefined;
+  let currentRoster: RosterEntry[] = [];
+  let zoom = MIN_ZOOM;
+
+  const activePointers = new Map<number, { clientX: number; clientY: number; pointerType: string }>();
+  let drag: { id: number; localX: number; localY: number; left: number; top: number; moved: boolean } | undefined;
+  let pinch: { startDist: number; startZoom: number; lastMidX: number; lastMidY: number } | undefined;
+  let suppressClick = false;
+  let lastTap: { time: number; x: number; y: number } | undefined;
+
+  function toViewportLocal(clientX: number, clientY: number): { x: number; y: number } {
+    const rect = viewport.getBoundingClientRect();
+    if (forcedPortraitLandscape.matches) {
+      return {
+        x: clientY - rect.top,
+        y: rect.right - clientX,
+      };
+    }
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top,
+    };
+  }
+
+  function fittedArtWidth(): number {
+    const vw = viewport.clientWidth;
+    const vh = viewport.clientHeight;
+    if (vw <= 0 || vh <= 0) return 0;
+    return Math.min(vw, vh * ART_ASPECT);
+  }
+
+  function renderMonsterInfo(): void {
+    const active = currentRoster.find((m) => m.key === selectedMonsterKey) ?? currentRoster[0];
+    if (!active) {
+      monsterInfo.innerHTML = '';
+      return;
+    }
+    selectedMonsterKey = active.key;
+    for (const btn of monsterGrid.querySelectorAll<HTMLButtonElement>('.world-map-monster-box')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.monsterKey === active.key));
+    }
+    const bossTag = active.isBoss ? '<span class="world-map-boss-pill">BOSS</span>' : '';
+    monsterInfo.innerHTML = `
+      <span class="world-map-monster-name">${active.name}</span>
+      <span class="world-map-monster-tags">${bossTag}${elementPillHtml(active.element)}</span>`;
+  }
+
+  function renderMonsters(id: AtlasLocation): void {
+    currentRoster = getLocationRoster(id);
+    if (currentRoster.length === 0) {
+      monstersSection.hidden = true;
+      monsterGrid.replaceChildren();
+      monsterInfo.innerHTML = '';
+      selectedMonsterKey = undefined;
+      return;
+    }
+    monstersSection.hidden = false;
+    const defaultEntry = currentRoster.find((m) => m.isBoss) ?? currentRoster[0];
+    if (!currentRoster.some((m) => m.key === selectedMonsterKey)) {
+      selectedMonsterKey = defaultEntry.key;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const entry of currentRoster) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = entry.isBoss ? 'world-map-monster-box is-boss' : 'world-map-monster-box';
+      btn.dataset.monsterKey = entry.key;
+      btn.setAttribute('aria-label', entry.isBoss ? `${entry.name} (Boss)` : entry.name);
+      btn.title = entry.isBoss ? `${entry.name} · Boss` : entry.name;
+      btn.setAttribute('aria-pressed', String(entry.key === selectedMonsterKey));
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'world-map-monster-sprite';
+      canvas.setAttribute('aria-hidden', 'true');
+      drawMonsterSprite(canvas, entry.kind);
+      btn.append(canvas);
+
+      if (entry.isBoss) {
+        const badge = document.createElement('span');
+        badge.className = 'world-map-boss-badge';
+        badge.textContent = 'BOSS';
+        btn.append(badge);
+      }
+
+      btn.addEventListener('click', () => {
+        selectedMonsterKey = entry.key;
+        renderMonsterInfo();
+      });
+      fragment.append(btn);
+    }
+    monsterGrid.replaceChildren(fragment);
+    renderMonsterInfo();
+  }
 
   function renderSelection(): void {
     const destination = destinations.find(({ id }) => id === selected)!;
@@ -205,6 +424,7 @@ export function mountWorldMap(
     description.textContent = destination.description;
     travel.disabled = destination.id === current;
     travel.textContent = travel.disabled ? 'Currently here' : `Travel to ${destination.name}`;
+    renderMonsters(destination.id);
   }
 
   function showView(view: 'map' | 'list'): void {
@@ -213,59 +433,205 @@ export function mountWorldMap(
     listToggle.setAttribute('aria-pressed', String(!showMap));
     mapView.hidden = !showMap;
     listView.hidden = showMap;
+    if (showMap) {
+      requestAnimationFrame(() => applyZoomLayout(zoom));
+    }
   }
 
-  function setZoom(index: number): void {
-    const centerX = (viewport.scrollLeft + viewport.clientWidth / 2) / Math.max(1, art.offsetWidth);
-    const centerY = (viewport.scrollTop + viewport.clientHeight / 2) / Math.max(1, art.offsetHeight);
-    zoomIndex = index;
-    const zoom = zoomLevels[index];
-    art.style.width = `${zoom * 100}%`;
-    viewport.classList.toggle('is-zoomed', index > 0);
-    viewport.scrollLeft = index ? centerX * art.offsetWidth - viewport.clientWidth / 2 : 0;
-    viewport.scrollTop = index ? centerY * art.offsetHeight - viewport.clientHeight / 2 : 0;
-    zoomOut.setAttribute('aria-disabled', String(index === 0));
-    zoomIn.setAttribute('aria-disabled', String(index === zoomLevels.length - 1));
-    fit.setAttribute('aria-disabled', String(index === 0));
-    scale.value = `${zoom * 100}%`;
+  function applyZoomLayout(nextZoom: number, anchorX?: number, anchorY?: number): void {
+    const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(nextZoom * 100) / 100));
+    const baseW = fittedArtWidth();
+    const prevW = Math.max(1, art.offsetWidth);
+    const prevH = Math.max(1, art.offsetHeight);
+    const ax = anchorX ?? viewport.clientWidth / 2;
+    const ay = anchorY ?? viewport.clientHeight / 2;
+    const relX = (viewport.scrollLeft + ax) / prevW;
+    const relY = (viewport.scrollTop + ay) / prevH;
+
+    zoom = clamped;
+    if (baseW > 0) {
+      art.style.width = `${Math.round(baseW * zoom * 100) / 100}px`;
+    } else {
+      art.style.width = `${zoom * 100}%`;
+    }
+
+    const zoomed = zoom > MIN_ZOOM + 0.005;
+    viewport.classList.toggle('is-zoomed', zoomed);
+    if (zoomed) {
+      const nextW = art.offsetWidth;
+      const nextH = art.offsetHeight;
+      viewport.scrollLeft = Math.max(0, relX * nextW - ax);
+      viewport.scrollTop = Math.max(0, relY * nextH - ay);
+    } else {
+      viewport.scrollLeft = 0;
+      viewport.scrollTop = 0;
+    }
+
+    zoomOut.setAttribute('aria-disabled', String(zoom <= MIN_ZOOM + 0.005));
+    zoomIn.setAttribute('aria-disabled', String(zoom >= MAX_ZOOM - 0.005));
+    fit.setAttribute('aria-disabled', String(zoom <= MIN_ZOOM + 0.005));
+    scale.value = `${Math.round(zoom * 100)}%`;
+  }
+
+  function stepZoom(direction: 1 | -1): void {
+    const next = direction > 0
+      ? ZOOM_STEPS.find((s) => s > zoom + 0.05) ?? MAX_ZOOM
+      : [...ZOOM_STEPS].reverse().find((s) => s < zoom - 0.05) ?? MIN_ZOOM;
+    applyZoomLayout(next);
+  }
+
+  function getPinchMetrics(): { dist: number; midX: number; midY: number } | undefined {
+    if (activePointers.size < 2) return undefined;
+    const [a, b] = [...activePointers.values()];
+    const la = toViewportLocal(a.clientX, a.clientY);
+    const lb = toViewportLocal(b.clientX, b.clientY);
+    return {
+      dist: Math.hypot(lb.x - la.x, lb.y - la.y),
+      midX: (la.x + lb.x) / 2,
+      midY: (la.y + lb.y) / 2,
+    };
+  }
+
+  function endDrag(): void {
+    drag = undefined;
+    viewport.classList.remove('is-dragging');
   }
 
   viewport.addEventListener('pointerdown', (event) => {
-    if (!zoomIndex || event.pointerType !== 'mouse' || event.button !== 0) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    activePointers.set(event.pointerId, {
+      clientX: event.clientX,
+      clientY: event.clientY,
+      pointerType: event.pointerType,
+    });
+
+    if (activePointers.size === 2) {
+      endDrag();
+      const m = getPinchMetrics();
+      if (m && m.dist > 4) {
+        pinch = { startDist: m.dist, startZoom: zoom, lastMidX: m.midX, lastMidY: m.midY };
+        suppressClick = true;
+      }
+      return;
+    }
+
+    if (activePointers.size === 1 && zoom > MIN_ZOOM + 0.005) {
+      const local = toViewportLocal(event.clientX, event.clientY);
+      drag = {
+        id: event.pointerId,
+        localX: local.x,
+        localY: local.y,
+        left: viewport.scrollLeft,
+        top: viewport.scrollTop,
+        moved: false,
+      };
+    }
   });
+
   viewport.addEventListener('pointermove', (event) => {
+    const tracked = activePointers.get(event.pointerId);
+    if (tracked) {
+      tracked.clientX = event.clientX;
+      tracked.clientY = event.clientY;
+    }
+
+    if (pinch && activePointers.size >= 2) {
+      const m = getPinchMetrics();
+      if (!m || m.dist <= 4) return;
+      const panDx = m.midX - pinch.lastMidX;
+      const panDy = m.midY - pinch.lastMidY;
+      pinch.lastMidX = m.midX;
+      pinch.lastMidY = m.midY;
+      const targetZoom = pinch.startZoom * (m.dist / pinch.startDist);
+      applyZoomLayout(targetZoom, m.midX, m.midY);
+      if (zoom > MIN_ZOOM + 0.005) {
+        viewport.scrollLeft = Math.max(0, viewport.scrollLeft - panDx);
+        viewport.scrollTop = Math.max(0, viewport.scrollTop - panDy);
+      }
+      return;
+    }
+
     if (!drag || event.pointerId !== drag.id) return;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    if (!viewport.hasPointerCapture(event.pointerId)) {
+    const local = toViewportLocal(event.clientX, event.clientY);
+    const dx = local.x - drag.localX;
+    const dy = local.y - drag.localY;
+    if (!drag.moved) {
       if (Math.hypot(dx, dy) < 5) return;
-      viewport.setPointerCapture(event.pointerId);
+      drag.moved = true;
+      suppressClick = true;
+      if (!viewport.hasPointerCapture(event.pointerId)) {
+        try { viewport.setPointerCapture(event.pointerId); } catch { /* synthetic events */ }
+      }
       viewport.classList.add('is-dragging');
     }
     viewport.scrollLeft = drag.left - dx;
     viewport.scrollTop = drag.top - dy;
   });
-  function endDrag(): void {
-    drag = undefined;
-    viewport.classList.remove('is-dragging');
+
+  function onPointerRelease(event: PointerEvent): void {
+    const wasTouch = activePointers.get(event.pointerId)?.pointerType === 'touch';
+    const wasDragging = drag?.id === event.pointerId && drag.moved;
+    const wasPinching = Boolean(pinch);
+    activePointers.delete(event.pointerId);
+
+    if (activePointers.size < 2) {
+      pinch = undefined;
+    }
+    if (drag?.id === event.pointerId) {
+      endDrag();
+    }
+
+    // Double-tap on touch toggles between 100% Fit and 200% zoom at the tap point.
+    if (wasTouch && !wasDragging && !wasPinching && activePointers.size === 0 && event.type === 'pointerup') {
+      const now = performance.now();
+      const local = toViewportLocal(event.clientX, event.clientY);
+      if (lastTap && now - lastTap.time < 300 && Math.hypot(local.x - lastTap.x, local.y - lastTap.y) < 28) {
+        lastTap = undefined;
+        suppressClick = true;
+        applyZoomLayout(zoom > MIN_ZOOM + 0.1 ? MIN_ZOOM : 2, local.x, local.y);
+      } else {
+        lastTap = { time: now, x: local.x, y: local.y };
+      }
+    }
   }
-  viewport.addEventListener('pointerleave', () => {
-    if (drag && !viewport.hasPointerCapture(drag.id)) endDrag();
+
+  viewport.addEventListener('pointerup', onPointerRelease);
+  viewport.addEventListener('pointercancel', onPointerRelease);
+  viewport.addEventListener('lostpointercapture', () => {
+    if (drag) endDrag();
   });
-  viewport.addEventListener('pointerup', endDrag);
-  viewport.addEventListener('pointercancel', endDrag);
-  viewport.addEventListener('lostpointercapture', endDrag);
+  viewport.addEventListener('click', (event) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    event.stopPropagation();
+    event.preventDefault();
+  }, true);
+
+  // Wheel zoom on desktop over the atlas viewport
+  viewport.addEventListener('wheel', (event) => {
+    if (event.deltaY === 0) return;
+    event.preventDefault();
+    const local = toViewportLocal(event.clientX, event.clientY);
+    const next = event.deltaY < 0
+      ? ZOOM_STEPS.find((s) => s > zoom + 0.05) ?? MAX_ZOOM
+      : [...ZOOM_STEPS].reverse().find((s) => s < zoom - 0.05) ?? MIN_ZOOM;
+    applyZoomLayout(next, local.x, local.y);
+  }, { passive: false });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      if (dialog.open && !mapView.hidden) {
+        applyZoomLayout(zoom);
+      }
+    }).observe(viewport);
+  }
 
   mapToggle.addEventListener('click', () => showView('map'));
   listToggle.addEventListener('click', () => showView('list'));
-  zoomIn.addEventListener('click', () => {
-    if (zoomIndex < zoomLevels.length - 1) setZoom(zoomIndex + 1);
-  });
-  zoomOut.addEventListener('click', () => {
-    if (zoomIndex > 0) setZoom(zoomIndex - 1);
-  });
-  fit.addEventListener('click', () => setZoom(0));
+  zoomIn.addEventListener('click', () => stepZoom(1));
+  zoomOut.addEventListener('click', () => stepZoom(-1));
+  fit.addEventListener('click', () => applyZoomLayout(MIN_ZOOM));
+
   function selectLocation(id: AtlasLocation): void {
     selected = id;
     renderSelection();
@@ -290,8 +656,13 @@ export function mountWorldMap(
     showView('map');
     renderSelection();
     highlightArt.setAttribute('href', worldOne.art);
+    activePointers.clear();
+    pinch = undefined;
+    drag = undefined;
+    suppressClick = false;
     dialog.showModal();
-    setZoom(0);
+    applyZoomLayout(MIN_ZOOM);
+    requestAnimationFrame(() => applyZoomLayout(MIN_ZOOM));
   }
   opener.addEventListener('click', open);
   find('#travel-close').addEventListener('click', () => dialog.close());
