@@ -6,6 +6,8 @@ import { monsterEditor } from './tools/vite-monster-editor.mjs';
 import { weaponSheetGenerator } from './tools/vite-weapon-generator.mjs';
 import { characterAlignmentLibrary } from './tools/vite-character-alignment.mjs';
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 const appVersion = pkg.version ?? '0.1.0';
 const buildDate = new Date().toISOString().slice(0, 10);
 
@@ -101,5 +103,6 @@ export default defineConfig({
         ],
       },
     }),
+    cloudflare()
   ],
 });
