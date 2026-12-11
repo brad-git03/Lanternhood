@@ -13,13 +13,102 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #090b12;
+        color: #eee8db;
+        font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+      }
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 24px;
+        text-align: center;
+        background: #090b12;
+        color: #eee8db;
+      }
+      #boot-splash h1 {
+        margin: 0;
+        font: 600 22px/1.2 Georgia, serif;
+        color: #efc883;
+      }
+      #boot-splash p {
+        margin: 0;
+        max-width: 340px;
+        font-size: 13px;
+        color: #b7afac;
+      }
+      #boot-splash button {
+        margin-top: 8px;
+        padding: 10px 16px;
+        border: 1px solid #efc883;
+        border-radius: 6px;
+        background: #efc883;
+        color: #271a13;
+        font: 700 13px/1 ui-sans-serif, system-ui, sans-serif;
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
+    <div id="boot-splash" role="status" aria-live="polite">
+      <h1>The Last Lantern</h1>
+      <p id="boot-splash-msg">Loading game…</p>
+      <button id="boot-splash-retry" type="button" hidden>Reload &amp; Clear Cache</button>
+    </div>
     <div id="app">
       <header id="world-hud"></header>
       <header id="hud" hidden></header>
       <main id="stage"><div id="game"></div></main>
     </div>
+    <script>
+      (function () {
+        var shown = false;
+        function showBootError(detail) {
+          if (window.__APP_BOOTED__ || shown) return;
+          shown = true;
+          var msg = document.getElementById('boot-splash-msg');
+          var btn = document.getElementById('boot-splash-retry');
+          if (msg) msg.textContent = 'Failed to start (' + (detail || 'network or cache error') + '). Tap below to refresh.';
+          if (btn) {
+            btn.hidden = false;
+            btn.onclick = function () {
+              btn.disabled = true;
+              btn.textContent = 'Clearing cache…';
+              var clearSw = ('serviceWorker' in navigator)
+                ? navigator.serviceWorker.getRegistrations().then(function (regs) {
+                    return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                  })
+                : Promise.resolve();
+              var clearCaches = ('caches' in window)
+                ? caches.keys().then(function (keys) {
+                    return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                  })
+                : Promise.resolve();
+              Promise.all([clearSw, clearCaches]).finally(function () {
+                location.replace(location.pathname + '?r=' + Date.now());
+              });
+            };
+          }
+        }
+        window.addEventListener('error', function (e) {
+          var detail = e && e.message ? e.message : (e && e.target && e.target.src ? 'asset load failed' : 'script error');
+          showBootError(detail);
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'startup error';
+          showBootError(reason);
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

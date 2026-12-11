@@ -15,9 +15,12 @@ import { seedFromString } from '../sim/rng';
 import { currentTroopCount, troopLimit } from '../sim/shop';
 import './summon.css';
 
-const backgrounds = import.meta.glob<string>(['../../assets/ui/loading/maps/*.png', '../../assets/ui/gacha/*'], { eager: true, query: '?url', import: 'default' });
+const backgrounds = import.meta.glob<string>(['../../assets/ui/loading/maps/*.webp', '../../assets/ui/gacha/*'], { eager: true, query: '?url', import: 'default' });
 const beacons = import.meta.glob<string>('../../assets/ui/loot-beacons/loot-beacon-*.png', { eager: true, query: '?url', import: 'default' });
-const backgroundUrl = (b: GachaBanner) => backgrounds[`../../assets/${b.background}`] ?? '';
+const backgroundUrl = (b: GachaBanner) =>
+  backgrounds[`../../assets/${b.background.replace(/\.png$/, '.webp')}`]
+  ?? backgrounds[`../../assets/${b.background}`]
+  ?? '';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** The tier a banner's featured figure belongs to. */

@@ -53,6 +53,8 @@ const mapLoading = mountMapLoading();
 let markHomeReady: () => void;
 const firstMapReady = new Promise<void>((resolve) => { markHomeReady = resolve; });
 const homeLoading = mapLoading.show('home', LOCATION_NAMES.home, () => firstMapReady);
+(window as Window & { __APP_BOOTED__?: boolean }).__APP_BOOTED__ = true;
+document.getElementById('boot-splash')?.remove();
 
 function autoZoom(): number {
   const compact = location === 'crypt' && compactCryptLayout.matches;

@@ -1,4 +1,4 @@
-import atlasArt from '../../assets/ui/world-map/world-1.png?url';
+import atlasArt from '../../assets/ui/world-map/world-1.webp?url';
 import { DUNGEON_NAME, LEVELS } from '../sim/dungeon';
 import type { Element } from '../sim/elements';
 import { HOME_NAME } from '../sim/home';

@@ -3,10 +3,11 @@ import barFill from '../../assets/ui/loading/bar/bar-fill.png?no-inline';
 import barFrame from '../../assets/ui/loading/bar/bar-frame.png?no-inline';
 import type { Location } from './overworld';
 
-const artwork = import.meta.glob<string>('../../assets/ui/loading/maps/*.png', {
+const artwork = import.meta.glob<string>('../../assets/ui/loading/maps/*.webp', {
   eager: true, query: '?url&no-inline', import: 'default',
 });
 const MIN_DURATION_MS = 1000;
+const ART_DECODE_TIMEOUT_MS = 2500;
 const FADE_MS = 240;
 
 const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
@@ -48,8 +49,11 @@ export function mountMapLoading() {
       title.textContent = name;
       updateProgress(0);
       art.hidden = true;
-      art.src = artwork[`../../assets/ui/loading/maps/${where === 'dummytest' ? 'fields' : where === 'battlearena' ? 'guildwar' : where}.png`];
-      const artReady = art.decode().then(() => { art.hidden = false; }, () => {});
+      art.src = artwork[`../../assets/ui/loading/maps/${where === 'dummytest' ? 'fields' : where === 'battlearena' ? 'guildwar' : where}.webp`];
+      const artReady = Promise.race([
+        art.decode().then(() => { art.hidden = false; }, () => {}),
+        new Promise<void>((resolve) => window.setTimeout(resolve, ART_DECODE_TIMEOUT_MS)),
+      ]);
       dialog.showModal();
       try {
         // A frame between the callbacks paints the overlay before synchronous map construction.

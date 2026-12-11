@@ -18,6 +18,7 @@ export default defineConfig({
     __BUILD_DATE__: JSON.stringify(buildDate),
   },
   build: {
+    assetsInlineLimit: 0,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -31,7 +32,7 @@ export default defineConfig({
     characterAlignmentLibrary(),
     monsterEditor(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: [
         'icons/favicon-32.png',
         'icons/apple-touch-icon.png',
@@ -71,6 +72,9 @@ export default defineConfig({
         // Precache app shell only; keep ~90 MB of hashed game assets out of install precache.
         globPatterns: ['**/*.{js,css,html,webmanifest}'],
         maximumFileSizeToCacheInBytes: 7 * 1024 * 1024,
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
             urlPattern: /\/assets\/.*\.(?:png|jpg|jpeg|webp|svg|mp3|ogg|wav|json)$/i,
