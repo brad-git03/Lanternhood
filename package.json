@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:android": "tsc --noEmit && vite build --mode capacitor",
+    "cap:sync": "npm run build:android && npx cap sync android",
     "deploy": "npm run build && wrangler deploy",
     "preview": "npm run build && wrangler dev",
     "test": "vitest run",
@@ -13,9 +15,13 @@
     "icons": "python tools/build_pwa_icons.py"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
     "phaser": "^3.90.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^8.6.3",
     "@cloudflare/vite-plugin": "^1.72.1",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",

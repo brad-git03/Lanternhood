@@ -9,3 +9,8 @@ Thumbs.db
 !.dev.vars.example
 .env*
 !.env.example
+
+# Android release signing keys (never commit)
+*.jks
+*.keystore
+android-signing/

@@ -11,7 +11,10 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 const appVersion = pkg.version ?? '0.1.0';
 const buildDate = new Date().toISOString().slice(0, 10);
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const isCapacitor = mode === 'capacitor';
+
+  return {
   base: '/',
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
@@ -31,82 +34,99 @@ export default defineConfig({
     weaponSheetGenerator(),
     characterAlignmentLibrary(),
     monsterEditor(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: [
-        'icons/favicon-32.png',
-        'icons/apple-touch-icon.png',
-      ],
-      manifest: {
-        name: 'The Last Lantern',
-        short_name: 'Last Lantern',
-        description: 'Crypt combat, town building, and dungeon expedition RPG.',
-        theme_color: '#090b12',
-        background_color: '#090b12',
-        display: 'standalone',
-        orientation: 'any',
-        scope: '/',
-        start_url: '/',
-        icons: [
+    ...(isCapacitor
+      ? [
           {
-            src: '/icons/icon-192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: '/icons/icon-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: '/icons/icon-512-maskable.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-      },
-      workbox: {
-        // Precache app shell only; keep ~90 MB of hashed game assets out of install precache.
-        globPatterns: ['**/*.{js,css,html,webmanifest}'],
-        maximumFileSizeToCacheInBytes: 7 * 1024 * 1024,
-        skipWaiting: true,
-        clientsClaim: true,
-        cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          {
-            urlPattern: /\/assets\/.*\.(?:png|jpg|jpeg|webp|svg|mp3|ogg|wav|json)$/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'game-assets-cache',
-              expiration: {
-                maxEntries: 2000,
-                maxAgeSeconds: 30 * 24 * 60 * 60,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
+            name: 'stub-pwa-register-for-capacitor',
+            resolveId(id: string) {
+              if (id === 'virtual:pwa-register') return '\0virtual:pwa-register';
+            },
+            load(id: string) {
+              if (id === '\0virtual:pwa-register') {
+                return 'export function registerSW() { return () => Promise.resolve(); }';
+              }
             },
           },
-          {
-            urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 365 * 24 * 60 * 60,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
+        ]
+      : [
+          VitePWA({
+            registerType: 'autoUpdate',
+            includeAssets: [
+              'icons/favicon-32.png',
+              'icons/apple-touch-icon.png',
+            ],
+            manifest: {
+              name: 'The Last Lantern',
+              short_name: 'Last Lantern',
+              description: 'Crypt combat, town building, and dungeon expedition RPG.',
+              theme_color: '#090b12',
+              background_color: '#090b12',
+              display: 'standalone',
+              orientation: 'any',
+              scope: '/',
+              start_url: '/',
+              icons: [
+                {
+                  src: '/icons/icon-192.png',
+                  sizes: '192x192',
+                  type: 'image/png',
+                  purpose: 'any',
+                },
+                {
+                  src: '/icons/icon-512.png',
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'any',
+                },
+                {
+                  src: '/icons/icon-512-maskable.png',
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'maskable',
+                },
+              ],
             },
-          },
-        ],
-      },
-    }),
-    cloudflare()
+            workbox: {
+              // Precache app shell only; keep ~90 MB of hashed game assets out of install precache.
+              globPatterns: ['**/*.{js,css,html,webmanifest}'],
+              maximumFileSizeToCacheInBytes: 7 * 1024 * 1024,
+              skipWaiting: true,
+              clientsClaim: true,
+              cleanupOutdatedCaches: true,
+              runtimeCaching: [
+                {
+                  urlPattern: /\/assets\/.*\.(?:png|jpg|jpeg|webp|svg|mp3|ogg|wav|json)$/i,
+                  handler: 'CacheFirst',
+                  options: {
+                    cacheName: 'game-assets-cache',
+                    expiration: {
+                      maxEntries: 2000,
+                      maxAgeSeconds: 30 * 24 * 60 * 60,
+                    },
+                    cacheableResponse: {
+                      statuses: [0, 200],
+                    },
+                  },
+                },
+                {
+                  urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
+                  handler: 'CacheFirst',
+                  options: {
+                    cacheName: 'google-fonts-cache',
+                    expiration: {
+                      maxEntries: 10,
+                      maxAgeSeconds: 365 * 24 * 60 * 60,
+                    },
+                    cacheableResponse: {
+                      statuses: [0, 200],
+                    },
+                  },
+                },
+              ],
+            },
+          }),
+          cloudflare(),
+        ]),
   ],
+  };
 });

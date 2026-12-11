@@ -29,10 +29,12 @@ import { mountGuildWarUi, type GuildWarUiHandle } from './ui/guildWarUi';
 import { mountCardReveal } from './ui/monsterCards';
 import { installUiSounds, musicFor } from './ui/uiSounds';
 import { mountPwaUpdateBanner } from './ui/pwaUpdate';
+import { initNativeAndroid } from './ui/nativeAndroid';
 import { showLoginScreen } from './ui/loginScreen';
 import { sound } from './game/audio';
 
 mountPwaUpdateBanner();
+initNativeAndroid();
 
 const { width, height } = CRYPT_ROOM.world;
 const stage = document.getElementById('stage')!;
