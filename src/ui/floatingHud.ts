@@ -86,9 +86,18 @@ export function mountFloatingHud({
       </div>
     </section>
 
-    <button id="floating-hud-collapse-btn" class="dock-icon-btn mobile-only-dock-btn floating-hud-collapse-btn" type="button" aria-label="Hide top menu" aria-expanded="true" title="Hide menu">«</button>
-
-    <nav class="floating-nav-dock" aria-label="Game menu">
+    <div class="mobile-menu-scrim" hidden></div>
+    <nav class="mobile-quick-dock" aria-label="Quick actions" hidden>
+      <button id="mobile-menu-toggle" class="dock-icon-btn" type="button" aria-expanded="false" aria-controls="floating-game-menu">
+        <span class="mobile-menu-symbol" aria-hidden="true"></span>
+        <span class="mobile-dock-label">Menu</span>
+      </button>
+    </nav>
+    <nav id="floating-game-menu" class="floating-nav-dock" aria-label="Game menu">
+      <div class="mobile-menu-header">
+        <strong>Game Menu</strong>
+        <button id="mobile-menu-close" type="button" aria-label="Close game menu">×</button>
+      </div>
       <button id="floating-home-btn" class="dock-icon-btn" type="button" aria-label="Home" data-tooltip="Home">
         <img src="${MENU_ICON_URLS.home}" width="28" height="28" alt="">
       </button>
@@ -249,15 +258,56 @@ export function mountFloatingHud({
 
   const homeBtn = $<HTMLButtonElement>('floating-home-btn');
   const mapBtn = $<HTMLButtonElement>('floating-map-btn');
-  const hudCollapseBtn = $<HTMLButtonElement>('floating-hud-collapse-btn');
-  hudCollapseBtn.addEventListener('click', () => {
-    const collapsed = appRoot.classList.toggle('is-mobile-hud-collapsed');
-    hudCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
-    hudCollapseBtn.textContent = collapsed ? '»' : '«';
-    hudCollapseBtn.title = collapsed ? 'Show menu' : 'Hide menu';
-    hudCollapseBtn.setAttribute('aria-label', collapsed ? 'Show top menu' : 'Hide top menu');
-    window.dispatchEvent(new Event('resize'));
-  });
+  const gameMenu = $('floating-game-menu');
+  const quickDock = bar.querySelector<HTMLElement>('.mobile-quick-dock')!;
+  const menuScrim = bar.querySelector<HTMLElement>('.mobile-menu-scrim')!;
+  const menuToggle = $<HTMLButtonElement>('mobile-menu-toggle');
+  const menuClose = $<HTMLButtonElement>('mobile-menu-close');
+  const menuButtons = [...gameMenu.querySelectorAll<HTMLButtonElement>('.dock-icon-btn')];
+  const quickButtons = [mapBtn, $<HTMLButtonElement>('floating-troops-btn'), $<HTMLButtonElement>('floating-bag-btn')];
+  const mobileLayout = matchMedia('(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px) and (pointer: coarse)');
+
+  for (const button of menuButtons) {
+    const label = document.createElement('span');
+    label.className = 'mobile-dock-label';
+    label.textContent = button.dataset.tooltip ?? '';
+    label.setAttribute('aria-hidden', 'true');
+    button.append(label);
+  }
+
+  function setMenuOpen(open: boolean, restoreFocus = false): void {
+    menuToggle.setAttribute('aria-expanded', String(open));
+    gameMenu.hidden = mobileLayout.matches && !open;
+    menuScrim.hidden = !open;
+    if (open) menuClose.focus({ preventScroll: true });
+    else if (restoreFocus) menuToggle.focus({ preventScroll: true });
+  }
+
+  function syncMenuLayout(): void {
+    quickDock.hidden = !mobileLayout.matches;
+    if (mobileLayout.matches) menuToggle.before(...quickButtons);
+    else gameMenu.append(...menuButtons);
+    setMenuOpen(false);
+  }
+  mobileLayout.addEventListener('change', syncMenuLayout);
+  syncMenuLayout();
+  menuToggle.addEventListener('click', () => setMenuOpen(gameMenu.hidden, true));
+  menuClose.addEventListener('click', () => setMenuOpen(false, true));
+  menuScrim.addEventListener('click', () => setMenuOpen(false, true));
+  bar.addEventListener('click', (event) => {
+    if (menuScrim.hidden || !(event.target instanceof Element)) return;
+    const action = event.target.closest<HTMLButtonElement>('.dock-icon-btn');
+    if (action && action !== menuToggle && (gameMenu.contains(action) || quickDock.contains(action))) {
+      setMenuOpen(false, gameMenu.contains(action));
+    }
+  }, true);
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menuScrim.hidden) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setMenuOpen(false, true);
+  }, true);
+
   mountEnchantModal(appRoot, store, $<HTMLButtonElement>('floating-enchant-btn'));
   const statusBtn = $<HTMLButtonElement>('floating-status-btn');
   const settingsBtn = $<HTMLButtonElement>('floating-settings-btn');
@@ -269,6 +319,7 @@ export function mountFloatingHud({
     fullscreenBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     fullscreenBtn.setAttribute('aria-label', active ? 'Exit Fullscreen' : 'Fullscreen');
     fullscreenBtn.dataset.tooltip = active ? 'Exit Fullscreen' : 'Fullscreen';
+    fullscreenBtn.querySelector('.mobile-dock-label')!.textContent = fullscreenBtn.dataset.tooltip;
   };
   document.addEventListener('fullscreenchange', syncFullscreenBtn);
   document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);

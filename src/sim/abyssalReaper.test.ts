@@ -12,6 +12,7 @@ import {
   soulHarvestCells,
 } from './abyssalReaper';
 import { createBossRaid, RAID_BOSSES, startBossRaidFight, stepBossRaid } from './bossRaid';
+import { clipLengthMs, impactTimeMs, type ClipDef } from './clips';
 import { startVharokSkill, STEP_MS, stepEncounter } from './encounter';
 import { MONSTERS } from './monsters';
 import { createProgression } from './progression';
@@ -32,10 +33,20 @@ describe('Vharok — The Abyssal Reaper', () => {
   it('registers abyssal-reaper in MONSTERS and RAID_BOSSES with shadow element', () => {
     expect(MONSTERS['abyssal-reaper']).toBeDefined();
     expect(MONSTERS['abyssal-reaper'].base.element).toBe('shadow');
-    expect(MONSTERS['abyssal-reaper'].anim.frameSize).toEqual({ width: 144, height: 144 });
+    expect(MONSTERS['abyssal-reaper'].anim.frameSize).toEqual({ width: 200, height: 186 });
     const raidDef = RAID_BOSSES.find((b) => b.id === 'abyssal-reaper');
     expect(raidDef).toBeDefined();
     expect(raidDef!.name).toBe('Vharok, the Abyssal Reaper');
+  });
+
+  it('aligns both basic attack animations to the raid impact and recovery clock', () => {
+    const clips = MONSTERS['abyssal-reaper'].anim.clips as Record<string, ClipDef>;
+    for (const clip of [clips.attack, clips['attack-hook']]) {
+      expect(impactTimeMs(clip)).toBe(420);
+      expect(clipLengthMs(clip)).toBe(830);
+    }
+    expect(impactTimeMs(clips.cast)).toBe(660);
+    expect(clipLengthMs(clips['phase-transition'])).toBe(VHAROK_TUNING.phaseTransitionDurationMs);
   });
 
   it('computes accurate tile masks for S1-S5 and the 7x7 Eclipse of the Damned pattern', () => {

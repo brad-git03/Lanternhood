@@ -3,12 +3,12 @@
   "name": "Vharok, the Abyssal Reaper",
   "footprintTiles": 2,
   "frameSize": {
-    "width": 144,
-    "height": 144
+    "width": 200,
+    "height": 186
   },
   "groundAnchor": {
-    "x": 72,
-    "y": 132
+    "x": 100,
+    "y": 156
   },
   "rowOrder": [
     "se",
@@ -19,113 +19,99 @@
   "sheetPattern": "abyssal-reaper-{action}-4dir.png",
   "clips": {
     "idle": {
-      "framesPerDirection": 8,
+      "framesPerDirection": 3,
       "durationMs": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
+        270,
+        210,
+        320
       ],
       "playback": "loop"
     },
     "walk": {
-      "framesPerDirection": 8,
+      "framesPerDirection": 4,
       "durationMs": [
-        84,
-        84,
-        84,
-        84,
-        84,
-        84,
-        84,
-        84
+        148,
+        174,
+        174,
+        176
       ],
       "playback": "loop"
     },
     "hurt": {
-      "framesPerDirection": 5,
+      "framesPerDirection": 2,
       "durationMs": [
-        84,
-        84,
-        84,
-        84,
-        84
+        90,
+        85
       ],
       "playback": "once"
     },
     "attack": {
       "framesPerDirection": 8,
       "durationMs": [
-        100,
-        100,
-        110,
-        110,
-        105,
-        105,
-        100,
-        100
+        50,
+        82,
+        198,
+        90,
+        90,
+        103,
+        127,
+        90
       ],
       "playback": "once",
       "impactIndex": 4
     },
     "attack-hook": {
-      "framesPerDirection": 8,
+      "framesPerDirection": 7,
       "durationMs": [
+        95,
+        135,
+        190,
+        80,
+        95,
         110,
-        115,
-        120,
-        125,
-        125,
-        135,
-        135,
-        135
+        125
       ],
       "playback": "once",
-      "impactIndex": 4
+      "impactIndex": 3
     },
     "cast": {
       "framesPerDirection": 8,
       "durationMs": [
-        125,
-        125,
-        135,
-        145,
-        130,
+        100,
         140,
-        130,
-        130
+        180,
+        240,
+        95,
+        100,
+        105,
+        100
       ],
       "playback": "once",
-      "impactIndex": 5
+      "impactIndex": 4
     },
     "phase-transition": {
       "framesPerDirection": 8,
       "durationMs": [
-        220,
-        240,
-        240,
-        260,
+        180,
+        200,
         280,
-        280,
-        240,
-        240
+        250,
+        170,
+        180,
+        320,
+        420
       ],
       "playback": "once"
     },
     "death": {
-      "framesPerDirection": 8,
+      "framesPerDirection": 7,
       "durationMs": [
-        260,
-        280,
-        300,
+        110,
+        210,
         320,
-        320,
-        340,
-        340,
+        180,
+        140,
+        1200,
         0
       ],
       "playback": "hold-last"

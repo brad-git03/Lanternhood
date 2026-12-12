@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { LATEST_APK_DOWNLOAD_URL } from './apkUpdate';
 import './loginScreen.css';
 import LOGIN_BG_URL from '../../assets/ui/login-bg.webp';
 import WARDEN_IDLE_URL from '../../assets/characters/lantern-warden/modular/lantern-warden-body-idle-4dir.png';
@@ -63,7 +64,6 @@ const RANDOM_NAMES = [
   'Rowan', 'Isolde', 'Cinder', 'Thane', 'Mira', 'Orin',
 ];
 
-const ANDROID_APK_URL = 'https://github.com/brad-git03/Lanternhood/releases/latest/download/the-last-lantern.apk';
 
 const IDLE_ROW_SW = DIRECTIONS.indexOf('sw');
 
@@ -196,7 +196,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
           <footer class="login-footer">
             <span>v${escapeHtml(appVersion)} · Local Guest Mode</span>
             ${Capacitor.isNativePlatform() ? '' : `
-              <a class="login-apk-link" href="${ANDROID_APK_URL}" target="_blank" rel="noopener noreferrer">
+              <a class="login-apk-link" href="${LATEST_APK_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer">
                 Download Android APK
               </a>
             `}

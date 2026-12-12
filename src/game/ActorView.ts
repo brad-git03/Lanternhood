@@ -12,6 +12,7 @@ import { GUARDIAN_ANGEL_WINGS, KILLING_INTENT_DAGGERS, DRAGOON_SPIRIT_WINGS, SAM
 import { skillFxScale } from './skillFxScales';
 import Phaser from 'phaser';
 import { resolveGrip, resolvePose, type Grip, type GripTable, type PoseFrame } from '../sim/animation';
+import { clipLengthMs, frameAt, type ClipDef } from '../sim/clips';
 import type { Combatant } from '../sim/encounter';
 import { project, type IsoProjection } from '../sim/iso';
 import {
@@ -742,15 +743,25 @@ export class ActorView {
     if (!react) return;
     const elapsed = now - react.atMs;
     const flashMs = react.critical ? 105 : 90;
-    const reactMs = react.critical ? 175 : 140;
+    // Use the authored flinch while idle. Attacks and movement keep their own poses.
+    const isVharok = actor.monster === 'abyssal-reaper';
+    const hurtClip = isVharok && this.lastPose?.action === 'idle'
+      ? (actor.anim.clips as Record<string, ClipDef | undefined>).hurt
+      : undefined;
+    const reactMs = hurtClip ? clipLengthMs(hurtClip) : react.critical ? 175 : 140;
     if (elapsed < 0 || elapsed >= reactMs) {
       this.hitReaction = null;
+      return;
+    }
+    if (hurtClip) {
+      const row = actor.anim.rowOrder.indexOf(actor.facing);
+      this.body.setTexture(sheetKey(this.sheetId, 'hurt'), row * hurtClip.framesPerDirection + frameAt(hurtClip, elapsed));
       return;
     }
     const t = elapsed / reactMs;
     const amp = Math.sin(t * Math.PI) * (1 - t * 0.45);
     const bossScale = actor.boss || (actor.anim.footprintTiles ?? 1) > 1 ? 0.45 : 1;
-    const squash = (react.critical ? 0.16 : 0.12) * bossScale * amp;
+    const squash = isVharok ? 0 : (react.critical ? 0.16 : 0.12) * bossScale * amp;
     const knockPx = (react.critical ? 5 : 3.5) * bossScale * Math.min(1, this.scale / ACTOR_SCALE) * amp;
     const ox = react.dirX * knockPx;
     const oy = react.dirY * knockPx;

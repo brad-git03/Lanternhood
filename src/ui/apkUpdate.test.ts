@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNewerVersion, isVersionSnoozed, parseSemver, snoozeVersion } from './apkUpdate';
+import { getApkUpdate, isNewerVersion, isVersionSnoozed, LATEST_APK_DOWNLOAD_URL, parseSemver, snoozeVersion } from './apkUpdate';
 
 function makeMemoryStorage(): Pick<Storage, 'getItem' | 'setItem'> {
   const map = new Map<string, string>();
@@ -45,5 +45,28 @@ describe('apkUpdate snooze logic', () => {
 
     // After 24 hours, the same version prompts again.
     expect(isVersionSnoozed('0.2.0', t0 + 24 * 60 * 60 * 1000, storage)).toBe(false);
+  });
+});
+
+describe('APK release selection', () => {
+  const release = {
+    tag_name: 'v0.2.3',
+    assets: [{ name: 'the-last-lantern.apk', state: 'uploaded' }],
+  };
+
+  it('offers a newer APK and links to the matching release tag', () => {
+    expect(getApkUpdate(release, 'v0.2.2')).toEqual({
+      currentVersion: '0.2.2',
+      latestVersion: '0.2.3',
+      downloadUrl: LATEST_APK_DOWNLOAD_URL.replace('/latest/download/', '/download/v0.2.3/'),
+    });
+  });
+
+  it('ignores the installed version and releases without a ready APK', () => {
+    expect(getApkUpdate(release, '0.2.3')).toBeNull();
+    expect(getApkUpdate({ ...release, draft: true }, '0.2.2')).toBeNull();
+    expect(getApkUpdate({ ...release, prerelease: true }, '0.2.2')).toBeNull();
+    expect(getApkUpdate({ ...release, assets: [] }, '0.2.2')).toBeNull();
+    expect(getApkUpdate({ ...release, assets: [{ name: 'the-last-lantern.apk', state: 'open' }] }, '0.2.2')).toBeNull();
   });
 });
