@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/icons/favicon-32.png">
+  <title>Vharok reference preview · The Last Lantern</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #e9e6e1; background: #11141a; }
+    body { margin: 0 auto; max-width: 800px; padding: 2rem 1rem; }
+    h1 { margin: 0 0 .5rem; font-size: 1.8rem; }
+    h2 { margin: 0 0 .4rem; font-size: 1rem; }
+    p { color: #b9c0c3; }
+    section { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; }
+    label { display: grid; gap: .3rem; font-size: .9rem; }
+    select, button, input { font: inherit; }
+    select, button { padding: .42rem .6rem; }
+    #stages { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+    figure { margin: 0; min-width: 0; }
+    canvas { background: #0d1718; display: block; width: min(100%, 368px); border: 1px solid #323b42; image-rendering: pixelated; }
+    figcaption { margin-top: .4rem; font-size: .875rem; color: #b9c0c3; font-variant-numeric: tabular-nums; }
+    a { color: #a4dcd7; }
+    details { margin-top: 1rem; }
+    details section { margin-top: .6rem; }
+  </style>
+</head>
+<body>
+  <h1>Vharok art comparison</h1>
+  <p>Abyssal Sanctum floor at the raid’s 1× actor scale.</p>
+  <section aria-label="Animation controls">
+    <label>Motion
+      <select id="motion">
+        <option value="idle">Idle</option>
+        <option value="walk">Walk</option>
+        <option value="attack">Attack</option>
+        <option value="death">Death</option>
+      </select>
+    </label>
+    <label>View
+      <select id="direction">
+        <option value="nw">11 o’clock</option>
+        <option value="sw">7 o’clock</option>
+        <option value="se" selected>5 o’clock</option>
+        <option value="ne">1 o’clock</option>
+      </select>
+    </label>
+    <label>Scale
+      <select id="scale"><option value="1">1× raid size</option><option value="2">2× detail</option></select>
+    </label>
+    <button id="pause" type="button">Pause</button>
+    <button id="step" type="button">Step</button>
+    <button id="replay" type="button">Replay</button>
+  </section>
+  <div id="stages">
+    <figure>
+      <h2>Original Baphomet</h2>
+      <canvas id="reference" width="368" height="336" aria-label="Original Baphomet sprite"></canvas>
+      <figcaption id="reference-frame"></figcaption>
+    </figure>
+    <figure>
+      <h2>Current Abyssal Reaper</h2>
+      <canvas id="current" width="368" height="336" aria-label="Current Abyssal Reaper sprite"></canvas>
+      <figcaption id="current-frame"></figcaption>
+    </figure>
+  </div>
+  <p id="status" role="status">Loading the local reference…</p>
+  <a id="raid" href="/?vharokReference=1" hidden>Use the original sprite in the local Vharok raid</a>
+  <details id="files">
+    <summary>Open another local copy</summary>
+    <section>
+      <label>SPR file <input id="spr" type="file" accept=".spr"></label>
+      <label>ACT file <input id="act" type="file" accept=".act"></label>
+    </section>
+  </details>
+  <script type="module" src="./vharok-reference-view.ts"></script>
+</body>
+</html>

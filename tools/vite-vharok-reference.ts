@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { Plugin } from 'vite';
 
-export function vharokReference() {
+export function vharokReference(): Plugin {
   return {
     name: 'vharok-local-reference',
     apply: 'serve',
@@ -12,7 +13,7 @@ export function vharokReference() {
         const file = /^\/__tools\/vharok-reference\/(baphomet\.(?:act|spr))$/.exec(req.url ?? '')?.[1];
         if (!file) return next();
         const ip = req.socket.remoteAddress;
-        if (req.method !== 'GET' || !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) {
+        if (req.method !== 'GET' || !ip || !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) {
           res.writeHead(403).end();
           return;
         }

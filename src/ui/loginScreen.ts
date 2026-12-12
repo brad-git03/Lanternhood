@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { LATEST_APK_DOWNLOAD_URL } from './apkUpdate';
 import './loginScreen.css';
 import LOGIN_BG_URL from '../../assets/ui/login-bg.webp';
+import LOGIN_BG_VIDEO_URL from '../../assets/ui/login-bg.mp4';
 import WARDEN_IDLE_URL from '../../assets/characters/lantern-warden/modular/lantern-warden-body-idle-4dir.png';
 import WIZARD_IDLE_URL from '../../assets/characters/wizard/modular/wizard-body-idle-4dir.png';
 import PRIEST_IDLE_URL from '../../assets/characters/priest/modular/priest-body-idle-4dir.png';
@@ -87,28 +88,12 @@ function starterStatsSummary(id: StarterHeroId): { hp: number; atkLabel: string;
   };
 }
 
-function firefliesMarkup(): string {
-  // Deterministic pseudo-random scatter so the looping pixel embers look organic.
-  const count = 20;
-  let html = '';
-  for (let i = 0; i < count; i++) {
-    const left = ((i * 37 + 11) % 94) + 3;
-    const bottom = ((i * 23 + 7) % 58) + 4;
-    const size = i % 3 === 0 ? 4 : i % 2 === 0 ? 3 : 2;
-    const dur = (5.5 + (i % 7) * 1.15).toFixed(2);
-    const delay = (-((i * 1.37) % 8)).toFixed(2);
-    const drift = ((i % 5) - 2) * 16;
-    html += `<span class="login-ember" style="--x:${left}%;--y:${bottom}%;--sz:${size}px;--dur:${dur}s;--delay:${delay}s;--drift:${drift}px"></span>`;
-  }
-  return html;
-}
-
 function spriteSpanMarkup(sheetUrl: string, extraClass = ''): string {
   return `<span class="starter-idle-sprite ${extraClass}" aria-hidden="true" style="--sheet:url('${sheetUrl}');--frames:4;--row:${IDLE_ROW_SW};--duration:720ms"></span>`;
 }
 
 /**
- * Displays the full-screen Login Screen (with looping HD WebP animated background)
+ * Displays the full-screen login with a looping video background
  * and resolves once the player either continues as a returning guest or completes
  * first-time guest onboarding (Character Carousel + Name Setup).
  */
@@ -131,12 +116,8 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
       const leadCard = STARTER_CARDS.find((c) => c.id === leadId) ?? STARTER_CARDS[0];
 
       root.innerHTML = `
-        <div class="login-bg-stage" aria-hidden="true">
-          <div class="login-bg-image" style="background-image:url('${LOGIN_BG_URL}')"></div>
-          <div class="login-bg-glow"></div>
-          <div class="login-bg-mist login-bg-mist-a"></div>
-          <div class="login-bg-mist login-bg-mist-b"></div>
-          <div class="login-bg-embers">${firefliesMarkup()}</div>
+        <div class="login-bg-stage" aria-hidden="true" style="background-image:url('${LOGIN_BG_URL}')">
+          <video class="login-bg-video" muted loop playsinline disablepictureinpicture></video>
           <div class="login-bg-vignette"></div>
         </div>
 
@@ -206,10 +187,30 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
 
       const statusEl = root.querySelector<HTMLElement>('#login-status')!;
       const importFile = root.querySelector<HTMLInputElement>('#login-import-file')!;
+      const video = root.querySelector<HTMLVideoElement>('.login-bg-video')!;
+      video.muted = true;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const syncBackgroundVideo = () => {
+        if (reducedMotion.matches) {
+          video.classList.remove('is-playing');
+          video.pause();
+          return;
+        }
+        if (!video.hasAttribute('src')) video.src = LOGIN_BG_VIDEO_URL;
+        void video.play().catch(() => video.classList.remove('is-playing'));
+      };
+      video.addEventListener('playing', () => {
+        video.classList.toggle('is-playing', !reducedMotion.matches && !video.paused);
+      });
+      video.addEventListener('error', () => video.classList.remove('is-playing'));
+      reducedMotion.addEventListener('change', syncBackgroundVideo);
 
       const finishToHome = () => {
         root.classList.add('is-leaving');
         window.setTimeout(() => {
+          reducedMotion.removeEventListener('change', syncBackgroundVideo);
+          video.pause();
           root.remove();
           resolve();
         }, 280);
@@ -260,10 +261,12 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
           statusEl.dataset.tone = 'error';
         }
       });
+
+      document.body.appendChild(root);
+      syncBackgroundVideo();
     };
 
     renderScreen();
-    document.body.appendChild(root);
   });
 }
 

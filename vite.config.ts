@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { monsterEditor } from './tools/vite-monster-editor.mjs';
 import { weaponSheetGenerator } from './tools/vite-weapon-generator.mjs';
 import { characterAlignmentLibrary } from './tools/vite-character-alignment.mjs';
+import { vharokReference } from './tools/vite-vharok-reference';
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -34,6 +35,7 @@ export default defineConfig(({ mode }) => {
     weaponSheetGenerator(),
     characterAlignmentLibrary(),
     monsterEditor(),
+    vharokReference(),
     ...(isCapacitor
       ? [
           {

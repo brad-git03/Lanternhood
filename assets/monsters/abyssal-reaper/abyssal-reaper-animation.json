@@ -19,11 +19,13 @@
   "sheetPattern": "abyssal-reaper-{action}-4dir.png",
   "clips": {
     "idle": {
-      "framesPerDirection": 3,
+      "framesPerDirection": 5,
       "durationMs": [
-        270,
-        210,
-        320
+        190,
+        150,
+        180,
+        150,
+        130
       ],
       "playback": "loop"
     },
@@ -48,14 +50,14 @@
     "attack": {
       "framesPerDirection": 8,
       "durationMs": [
-        50,
-        82,
-        198,
-        90,
-        90,
-        103,
-        127,
-        90
+        60,
+        80,
+        210,
+        70,
+        110,
+        120,
+        110,
+        70
       ],
       "playback": "once",
       "impactIndex": 4
@@ -63,28 +65,27 @@
     "attack-hook": {
       "framesPerDirection": 7,
       "durationMs": [
-        95,
-        135,
-        190,
         80,
-        95,
-        110,
-        125
+        190,
+        150,
+        78,
+        94,
+        138,
+        100
       ],
       "playback": "once",
       "impactIndex": 3
     },
     "cast": {
-      "framesPerDirection": 8,
+      "framesPerDirection": 7,
       "durationMs": [
+        70,
         100,
-        140,
-        180,
-        240,
-        95,
-        100,
-        105,
-        100
+        150,
+        340,
+        112,
+        128,
+        160
       ],
       "playback": "once",
       "impactIndex": 4
@@ -92,26 +93,25 @@
     "phase-transition": {
       "framesPerDirection": 8,
       "durationMs": [
+        140,
         180,
         200,
-        280,
-        250,
-        170,
-        180,
-        320,
-        420
+        460,
+        160,
+        240,
+        220,
+        400
       ],
       "playback": "once"
     },
     "death": {
-      "framesPerDirection": 7,
+      "framesPerDirection": 6,
       "durationMs": [
-        110,
-        210,
-        320,
-        180,
-        140,
-        1200,
+        112,
+        208,
+        220,
+        176,
+        1444,
         0
       ],
       "playback": "hold-last"

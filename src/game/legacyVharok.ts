@@ -2,8 +2,6 @@ import type { Action, Direction } from '../sim/clips';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_PIXELS = 4 * 1024 * 1024;
-export const REFERENCE_FRAME_SIZE = { width: 200, height: 186 };
-export const REFERENCE_GROUND = { x: 100, y: 156 };
 const ACT_GROUND_Y = 16;
 // The source has eight slots per action. The game uses the four diagonal slots.
 const directionalSlot: Record<Direction, number> = { sw: 1, nw: 3, ne: 5, se: 7 };

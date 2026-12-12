@@ -16,44 +16,51 @@ GROUND = (100, 156)
 ROWS = ('se', 'sw', 'nw', 'ne')
 CLOCK_ORDER = {'nw': '11', 'sw': '7', 'se': '5', 'ne': '1'}
 MOTION = ('idle', 'inhale', 'exhale', 'stride', 'pass', 'plant')
-ACTION = ('guard', 'wind', 'contact', 'follow', 'recoil', 'kneel')
+ACTION = ('wind', 'contact', 'follow', 'channel', 'release', 'recoil')
 
 # Ground registrations in the source atlases. The body stays at the same
 # pixel scale through anticipation, contact, and recovery.
 MOTION_PIVOTS = {
-    'se': ((262, 455), (747, 455), (1230, 455), (252, 960), (751, 961), (1227, 960)),
-    'ne': ((253, 450), (752, 450), (1253, 450), (246, 946), (737, 946), (1237, 952)),
+    'se': ((254, 476), (767, 476), (1279, 476), (249, 991), (761, 991), (1270, 994)),
+    'ne': ((226, 485), (734, 485), (1234, 486), (231, 990), (739, 992), (1242, 993)),
 }
 ACTION_PIVOTS = {
-    'se': ((282, 485), (724, 479), (1210, 449), (219, 931), (765, 949), (1259, 945)),
-    'ne': ((227, 468), (710, 455), (1186, 456), (164, 972), (761, 969), (1240, 961)),
+    'se': ((232, 444), (700, 440), (1212, 440), (232, 985), (702, 985), (1234, 986)),
+    'ne': ((213, 452), (666, 441), (1175, 443), (216, 981), (682, 982), (1238, 981)),
 }
+DEATH_CELS = ('stagger', 'fall', 'fallen')
+DEATH_PIVOTS = {
+    'se': ((386, 683), (1014, 682), (1785, 678)),
+    'ne': ((334, 679), (1002, 680), (1735, 672)),
+}
+REAR_ACTION_REGIONS = ((0, 0, 457, 490), (457, 0, 988, 490), (988, 0, 1536, 490),
+                       (0, 490, 450, 1024), (450, 490, 1024, 1024), (1024, 490, 1536, 1024))
 
 # Windup lengths match the simulation's existing cue times. Holds and pose
 # changes supply the rhythm of each clip.
 CLIPS = {
-    'idle': ('loop', None, [('idle', 270), ('inhale', 210), ('exhale', 320)]),
+    'idle': ('loop', None, [('idle', 190), ('inhale', 150), ('exhale', 180), ('inhale', 150), ('idle', 130)]),
     'walk': ('loop', None, [('stride', 148), ('pass', 174), ('plant', 174), ('exhale', 176)]),
     'hurt': ('once', None, [('recoil', 90), ('idle', 85)]),
     'attack': ('once', 4, [
-        ('idle', 50), ('guard', 82), ('wind', 198), ('arc', 90),
-        ('contact', 90), ('follow', 103), ('recover', 127), ('idle', 90),
+        ('idle', 60), ('recover', 80), ('wind', 210), ('arc', 70),
+        ('contact', 110), ('follow', 120), ('recover', 110), ('idle', 70),
     ]),
     'attack-hook': ('once', 3, [
-        ('guard', 95), ('contact', 135), ('follow', 190),
-        ('arc', 80), ('wind', 95), ('recover', 110), ('idle', 125),
+        ('idle', 80), ('follow', 190), ('contact', 150),
+        ('arc', 78), ('wind', 94), ('recover', 138), ('idle', 100),
     ]),
     'cast': ('once', 4, [
-        ('idle', 100), ('guard', 140), ('recoil', 180), ('wind', 240),
-        ('contact', 95), ('follow', 100), ('guard', 105), ('idle', 100),
+        ('idle', 70), ('recover', 100), ('wind', 150), ('channel', 340),
+        ('release', 112), ('recover', 128), ('idle', 160),
     ]),
     'phase-transition': ('once', None, [
-        ('idle', 180), ('recoil', 200), ('follow', 280), ('wind', 250),
-        ('contact', 170), ('follow', 180), ('guard', 320), ('idle', 420),
+        ('idle', 140), ('recoil', 180), ('wind', 200), ('channel', 460),
+        ('release', 160), ('follow', 240), ('recover', 220), ('idle', 400),
     ]),
     'death': ('hold-last', None, [
-        ('idle', 110), ('recoil', 210), ('kneel', 320), ('slump', 180),
-        ('land', 140), ('fallen', 1200), ('fallen', 0),
+        ('idle', 112), ('recoil', 208), ('stagger', 220), ('fall', 176),
+        ('fallen', 1444), ('fallen', 0),
     ]),
 }
 
@@ -64,7 +71,7 @@ def crisp(image, cutoff):
     return image
 
 
-def register(image, region, pivot, scale, mirror=False):
+def register(image, region, pivot, scale):
     """Crop and uniformly sample a source drawing without deforming it."""
     cell = crisp(image.crop(region), 105)
     bounds = cell.getbbox()
@@ -77,9 +84,6 @@ def register(image, region, pivot, scale, mirror=False):
     sampled = crisp(sampled, 112)
     dx = round((x0 + left - pivot[0]) * scale)
     dy = round((y0 + top - pivot[1]) * scale)
-    if mirror:
-        sampled = sampled.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-        dx = -dx - sampled.width
     x, y = (GROUND[0] + dx, GROUND[1] + dy)
     if x < 2 or y < 2 or x + sampled.width > SIZE[0] - 2 or y + sampled.height > SIZE[1] - 2:
         raise ValueError(f'Cel {region} with pivot {pivot} overflows the frame: {(x, y, sampled.size)}')
@@ -88,60 +92,54 @@ def register(image, region, pivot, scale, mirror=False):
     return out
 
 
-def atlas(style, view, names, pivots, scale):
+def atlas(style, view, names, pivots, scale, regions=None):
     source = Image.open(KIT / f'source/vharok-cels-{style}-{view}.png')
-    row_split = 524 if style == 'action' else 512
-    cels = {}
-    for index, (name, pivot) in enumerate(zip(names, pivots, strict=True)):
-        row, column = divmod(index, 3)
-        region = (column * 512, row_split if row else 0, (column + 1) * 512, 1024 if row else row_split)
-        cels[name] = register(source, region, pivot, scale)
-    return cels
+    if regions is None:
+        row_split = source.height // 2
+        regions = [(column * source.width // 3, row_split if row else 0,
+                    (column + 1) * source.width // 3, source.height if row else row_split)
+                   for row in range(2) for column in range(3)]
+    return {name: register(source, region, pivot, scale)
+            for name, region, pivot in zip(names, regions, pivots, strict=True)}
 
 
 def dropped_weapon():
     source = crisp(Image.open(KIT / 'source/vharok-scythe.png'), 118)
     weapon = source.crop(source.getbbox())
-    return crisp(weapon.resize((round(weapon.width * .07), round(weapon.height * .07)),
+    return crisp(weapon.resize((round(weapon.width * .08), round(weapon.height * .08)),
                                Image.Resampling.BOX), 112)
 
 
-def add_dropped_weapon(body, weapon, frame):
+def add_dropped_weapon(body, weapon, frame, behind):
     # The discarded prop only translates and rotates as it falls.
-    angles = {'kneel': -4, 'slump': -22, 'land': -38, 'fallen': -38}
-    bottoms = {'kneel': 157, 'slump': 174, 'land': 177, 'fallen': 177}
-    offsets = {'kneel': 10, 'slump': 16, 'land': 21, 'fallen': 21}
+    angles = {'stagger': -4, 'fall': -21, 'fallen': -38}
+    bottoms = {'stagger': 154, 'fall': 170, 'fallen': 177}
+    offsets = {'stagger': 14, 'fall': 24, 'fallen': 31}
     pole = weapon.rotate(angles[frame], expand=True, resample=Image.Resampling.NEAREST)
     pole = pole.crop(pole.getbbox())
-    out = body.copy()
-    out.alpha_composite(pole, (GROUND[0] + offsets[frame] - pole.width // 2,
-                               bottoms[frame] - pole.height))
-    return out
+    prop = Image.new('RGBA', SIZE)
+    prop.paste(pole, (GROUND[0] + offsets[frame] - pole.width // 2, bottoms[frame] - pole.height))
+    return Image.alpha_composite(prop, body) if behind else Image.alpha_composite(body, prop)
 
 
 def load_cels():
     cels = {}
     sweep = Image.open(KIT / 'source/vharok-cels-sweep.png')
-    collapse = Image.open(KIT / 'source/vharok-cels-collapse.png')
-    corpse = Image.open(KIT / 'source/vharok-fallen.png')
     pole = dropped_weapon()
+    death_regions = ((0, 0, 665, 724), (665, 0, 1365, 724), (1365, 0, 2172, 724))
     for view in ('se', 'ne'):
         body = atlas('motion', view, MOTION, MOTION_PIVOTS[view], .261)
-        body.update(atlas('action', view, ACTION, ACTION_PIVOTS[view], .251))
+        regions = REAR_ACTION_REGIONS if view == 'ne' else None
+        body.update(atlas('action', view, ACTION, ACTION_PIVOTS[view], .265, regions))
+        body.update(atlas('death', view, DEATH_CELS, DEATH_PIVOTS[view], .148, death_regions))
         if view == 'se':
-            body['arc'] = register(sweep, (0, 0, 656, 599), (263, 510), .228)
-            body['recover'] = register(sweep, (656, 0, 1312, 599), (920, 520), .228)
-            body['slump'] = register(collapse, (0, 0, 631, 623), (397, 502), .216)
-            body['land'] = register(collapse, (631, 0, 1263, 623), (1035, 502), .210)
-            body['fallen'] = register(corpse, (0, 0, 631, 623), (406, 489), .205)
+            body['arc'] = register(sweep, (0, 0, 768, 512), (318, 452), .232)
+            body['recover'] = register(sweep, (768, 0, 1536, 512), (1076, 453), .232)
         else:
-            body['arc'] = register(sweep, (0, 599, 656, 1199), (241, 1120), .228)
-            body['recover'] = register(sweep, (656, 599, 1312, 1199), (922, 1125), .228)
-            body['slump'] = register(collapse, (0, 623, 631, 1246), (289, 1104), .216, mirror=True)
-            body['land'] = register(collapse, (631, 623, 1263, 1246), (945, 1104), .210)
-            body['fallen'] = register(corpse, (631, 623, 1263, 1246), (947, 1119), .205)
-        for frame in ('kneel', 'slump', 'land', 'fallen'):
-            body[frame] = add_dropped_weapon(body[frame], pole, frame)
+            body['arc'] = register(sweep, (0, 512, 768, 1024), (319, 973), .232)
+            body['recover'] = register(sweep, (768, 512, 1536, 1024), (1078, 975), .232)
+        for frame in DEATH_CELS:
+            body[frame] = add_dropped_weapon(body[frame], pole, frame, behind=view == 'ne')
         cels[view] = body
     # Use matching left counterparts for the front and rear animation sets.
     for left, right in (('sw', 'se'), ('nw', 'ne')):

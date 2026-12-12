@@ -37,6 +37,7 @@ import { WARDEN_SKILL_CLIPS, WARDEN_SKILL_GRIPS, WARDEN_SKILL_META } from '../si
 import { WARDEN_SHIELD_KEY, wardenSkillBodyKey, wardenSkillFxKey } from './SkillFxView';
 import { SKILL_ICON_SIZE, SkillIconView } from './SkillIconView';
 import { getWeaponEffect, resolveWeaponOverlayKey } from './weaponAssets';
+import type { LegacyVharok } from './legacyVharok';
 
 /** Integer scale from native sheet pixels to world pixels. */
 export const ACTOR_SCALE = 2;
@@ -79,6 +80,7 @@ export class ActorView {
   private dragoonSpiritWings?: Phaser.GameObjects.Sprite;
   private grimTint = false;
   private hitReaction: { atMs: number; dirX: number; dirY: number; critical: boolean } | null = null;
+  private legacyVharok?: LegacyVharok;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -115,6 +117,12 @@ export class ActorView {
     this.hpBar.setVisible(showCombatUi);
     this.debug = scene.add.graphics();
     this.container = scene.add.container(0, 0, [this.shadow, this.body, this.hpBar, this.debug]);
+    if (import.meta.env.DEV && actor.monster === 'abyssal-reaper'
+        && new URLSearchParams(location.search).get('vharokReference') === '1') {
+      void import('./legacyVharok').then(({ loadLocalLegacyVharok }) => loadLocalLegacyVharok()).then((reference) => {
+        if (this.body.active) this.legacyVharok = reference;
+      }).catch((error: unknown) => console.warn('Unable to load the local Vharok reference.', error));
+    }
     const skill = showCombatUi && actor.team === 'hero' ? ATTACK_ICONS[actor.id] ?? ATTACK_ICONS[anim.id] : undefined;
     const iconScale = Math.min(1, this.scale / ACTOR_SCALE);
     this.skillIcon = skill ? new SkillIconView(scene, skill.key, actor, iconScale) : null;
@@ -331,6 +339,7 @@ export class ActorView {
     } else {
       this.body.setTexture(sheetKey(this.sheetId, pose.vharokAction ?? (pose.serpentCast || pose.kharokCast || pose.regentCast ? 'cast' : pose.action)), pose.frame);
     }
+    if (this.legacyVharok) this.drawLegacyVharok(this.legacyVharok, actor, pose);
     this.syncSkillFx(actor, pose, ax, ay, now);
 
     const troopClass = actor.id.replace(/-\d+$/, '');
@@ -737,6 +746,26 @@ export class ActorView {
     }
   }
 
+  private drawLegacyVharok(reference: LegacyVharok, actor: Combatant, pose: PoseFrame): void {
+    const { action, direction } = pose;
+    let elapsed = action === 'walk' ? actor.walkMs : actor.stateMs;
+    if (action === 'attack' && actor.attack) {
+      const clip = reference.clip(action, direction);
+      elapsed = actor.attack.elapsedMs / Math.max(1, actor.attack.lengthMs) * clip.frames.length * clip.intervalMs;
+    }
+    const index = reference.frameAt(action, direction, elapsed);
+    const key = `local-vharok-reference-${action}-${direction}-${index}`;
+    if (!this.scene.textures.exists(key)) {
+      const canvas = document.createElement('canvas');
+      const { frameSize, groundAnchor } = actor.anim;
+      canvas.width = frameSize.width;
+      canvas.height = frameSize.height;
+      reference.draw(canvas.getContext('2d')!, action, direction, index, groundAnchor.x, groundAnchor.y);
+      this.scene.textures.addCanvas(key, canvas);
+    }
+    this.body.setTexture(key);
+  }
+
   /** Split-second blinding white flash + subtle squash/stretch + visual-only knockback on hit. */
   private syncHitReaction(actor: Combatant, now: number): void {
     const react = this.hitReaction;
@@ -745,7 +774,7 @@ export class ActorView {
     const flashMs = react.critical ? 105 : 90;
     // Use the authored flinch while idle. Attacks and movement keep their own poses.
     const isVharok = actor.monster === 'abyssal-reaper';
-    const hurtClip = isVharok && this.lastPose?.action === 'idle'
+    const hurtClip = isVharok && !this.legacyVharok && this.lastPose?.action === 'idle'
       ? (actor.anim.clips as Record<string, ClipDef | undefined>).hurt
       : undefined;
     const reactMs = hurtClip ? clipLengthMs(hurtClip) : react.critical ? 175 : 140;
