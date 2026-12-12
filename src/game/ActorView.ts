@@ -251,7 +251,7 @@ export class ActorView {
   }
 
   sync(actor: Combatant, proj: IsoProjection, showDebug: boolean, now: number, fighting: boolean, hpColor?: number): void {
-    for (const restore of this.retreatPoseRestores) restore();
+    for (let i = this.retreatPoseRestores.length - 1; i >= 0; i--) this.retreatPoseRestores[i]();
     this.retreatPoseRestores.length = 0;
     const pose = resolvePose(actor, now);
     const ground = project(proj, pose.releaseOrigin ?? actor.pos);
