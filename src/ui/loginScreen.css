@@ -903,8 +903,4 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .login-bg-video {
-    display: none;
-  }
-}
+

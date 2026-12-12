@@ -117,7 +117,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
 
       root.innerHTML = `
         <div class="login-bg-stage" aria-hidden="true" style="background-image:url('${LOGIN_BG_URL}')">
-          <video class="login-bg-video" muted loop playsinline disablepictureinpicture></video>
+          <video class="login-bg-video" src="${LOGIN_BG_VIDEO_URL}" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
           <div class="login-bg-vignette"></div>
         </div>
 
@@ -189,27 +189,17 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
       const importFile = root.querySelector<HTMLInputElement>('#login-import-file')!;
       const video = root.querySelector<HTMLVideoElement>('.login-bg-video')!;
       video.muted = true;
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-      const syncBackgroundVideo = () => {
-        if (reducedMotion.matches) {
-          video.classList.remove('is-playing');
-          video.pause();
-          return;
-        }
-        if (!video.hasAttribute('src')) video.src = LOGIN_BG_VIDEO_URL;
+      const playBackgroundVideo = () => {
         void video.play().catch(() => video.classList.remove('is-playing'));
       };
       video.addEventListener('playing', () => {
-        video.classList.toggle('is-playing', !reducedMotion.matches && !video.paused);
+        video.classList.toggle('is-playing', !video.paused);
       });
       video.addEventListener('error', () => video.classList.remove('is-playing'));
-      reducedMotion.addEventListener('change', syncBackgroundVideo);
 
       const finishToHome = () => {
         root.classList.add('is-leaving');
         window.setTimeout(() => {
-          reducedMotion.removeEventListener('change', syncBackgroundVideo);
           video.pause();
           root.remove();
           resolve();
@@ -263,7 +253,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
       });
 
       document.body.appendChild(root);
-      syncBackgroundVideo();
+      playBackgroundVideo();
     };
 
     renderScreen();
