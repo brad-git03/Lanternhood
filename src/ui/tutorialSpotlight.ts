@@ -6,6 +6,7 @@
 import type { ProgressionStore } from '../game/save';
 import { evaluateRankTasks } from '../sim/adventurerRank';
 import { isFeatureUnlocked } from '../sim/featureGates';
+import { countClaimableMilestones } from '../sim/monsterAlbum';
 import { markContextualSpotlightSeen, setTutorialCompleted } from '../sim/progression';
 import type { Location } from './overworld';
 
@@ -545,6 +546,46 @@ export function mountTutorialSpotlight({
     const p = store.state;
     const seen = p.seenContextualSpotlights ?? [];
     if (seen.includes(SKIP_ALL_FLAG)) return null;
+
+    // Contextual Spotlight 0: Extended Chapter I — Monster Album Unlocked (alongside Emberstead Fields)
+    if (isFeatureUnlocked('monsterAlbum', p) && !seen.includes('ch1-monster-codex')) {
+      const albumOpen = isDialogOpen('monster-album');
+      if (albumOpen) {
+        const claimSel = findFirstVisible([
+          '#monster-album [data-album-claim]:not(:disabled)',
+          '#monster-album .ma-claim-all-btn:not(:disabled)',
+        ]);
+        if (claimSel) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'CHAPTER I · MONSTER ALBUM',
+            title: 'Claim Kill Milestone & Album EXP',
+            body: 'Click Claim to earn Album EXP, Grave Marks, and Crystals while unlocking permanent party-wide bonuses!',
+            selector: claimSel,
+            contextualId: 'ch1-monster-codex',
+          };
+        }
+        return {
+          mode: 'banner',
+          stepLabel: 'CHAPTER I · MONSTER ALBUM',
+          title: 'Track Bestiary Kills & Collect Monster Cards',
+          body: 'Defeat monsters across every zone to discover Bestiary entries, claim Album EXP for permanent party-wide bonuses (starting at Lv. 2: +25 HP), and collect rare Monster Cards.',
+          contextualId: 'ch1-monster-codex',
+        };
+      }
+      const hasClaimable = countClaimableMilestones(p.monsterAlbum) > 0;
+      const albumBtnSel = findFirstVisible(['#floating-monster-album-btn', '#mobile-menu-toggle']);
+      return {
+        mode: 'spotlight',
+        stepLabel: 'CHAPTER I · EXTENDED GUIDE',
+        title: hasClaimable ? 'Monster Album Reward Ready!' : 'Monster Album Unlocked!',
+        body: hasClaimable
+          ? 'Open the Monster Album to claim your kill milestone rewards and raise your Album Level!'
+          : 'Open the Monster Album to inspect monsters, track kill milestones, raise your Album Level, and collect Monster Cards.',
+        selector: albumBtnSel,
+        contextualId: 'ch1-monster-codex',
+      };
+    }
 
     // Contextual Spotlight 1: Shop Unlocked (mid-Chapter I after Step 1-3, once Slot 2 opens)
     if (isFeatureUnlocked('shop', p) && p.adventurerRank >= 5 && p.activeParty.length < 2 && !seen.includes('ch2-shop-recruit')) {

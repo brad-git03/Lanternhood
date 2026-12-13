@@ -21,6 +21,7 @@ import {
 } from './equipment';
 import { applyEnchantStats } from './enchanting';
 import { applyMonsterAlbumStats } from './monsterAlbum';
+import { applyMonsterCodexStats } from './monsterCodex';
 import type { Attribute, Progression } from './progression';
 
 export type { Role } from './characters';
@@ -196,7 +197,7 @@ export function deriveStats(
   equipped?: Partial<Record<EquipSlot, string>>,
   customEquipStats?: Readonly<Record<string, EquipStats>>,
   itemTemper?: Readonly<Record<string, number>>,
-  bonuses?: Partial<Pick<Progression, 'activeElixir' | 'activeTonic' | 'weaponEnchants' | 'monsterAlbum'>>,
+  bonuses?: Partial<Pick<Progression, 'activeElixir' | 'activeTonic' | 'weaponEnchants' | 'monsterAlbum' | 'monsterCodex'>>,
   level: number = 1,
 ): CombatStats {
   const b = troop.base;
@@ -274,6 +275,7 @@ export function deriveStats(
   }
 
   if (bonuses?.monsterAlbum) applyMonsterAlbumStats(stats, bonuses.monsterAlbum, troop.id, equipped);
+  if (bonuses?.monsterCodex) applyMonsterCodexStats(stats, bonuses.monsterCodex);
 
   stats.maxHp = Math.max(1, Math.round(stats.maxHp));
   stats.damage = Math.max(0, Math.round(stats.damage));

@@ -20,7 +20,8 @@ import { startLiveConfigSync } from './auth/liveConfig';
 import { isVerifiedAdmin, onAdminAccessChange, refreshVerifiedAdmin, setVerifiedAdmin } from './ui/admin';
 import { mountQuestTracker } from './ui/questTracker';
 import { mountTutorialSpotlight } from './ui/tutorialSpotlight';
-import { collectMonsterCards } from './sim/monsterAlbum';
+import { collectMonsterCards, diffBestiaryProgress, recordMonsterKills } from './sim/monsterAlbum';
+import { recordCodexWildKills } from './sim/monsterCodex';
 import { syncFieldCardLoadout, type FieldDropEvent } from './sim/fieldsEncounter';
 import { CRYPT_ROOM } from './sim/room';
 import { DUNGEON_NAME } from './sim/dungeon';
@@ -40,7 +41,7 @@ import { mountBattleArena } from './ui/battleArenaUi';
 import type { ArenaBattle } from './sim/battleArena';
 import { mountBossRaidUi, type BossRaidUiHandle } from './ui/bossRaidUi';
 import { mountGuildWarUi, type GuildWarUiHandle } from './ui/guildWarUi';
-import { mountCardReveal } from './ui/monsterCards';
+import { mountAlbumNotifications } from './ui/monsterCards';
 import { mountEquipLootBubble, type EquipLootBubbleHandle } from './ui/equipLootBubble';
 import { installUiSounds, musicFor } from './ui/uiSounds';
 import { clearPwaCachesAndReload, mountPwaUpdateBanner } from './ui/pwaUpdate';
@@ -345,7 +346,8 @@ game.events.once(Phaser.Core.Events.READY, () => {
     world.setCrispZoom(store.state.crispZoom);
     world.setHome(store.state.home);
     world.setMap('home', store.state.worldSeed ?? 0, store.state.townDistricts);
-    const revealCard = mountCardReveal(document.getElementById('app')!);
+    const notifyAlbum = mountAlbumNotifications(document.getElementById('app')!);
+    expedition.onAlbumEvents = notifyAlbum;
     const equipLootBubble = mountEquipLootBubble(document.getElementById('app')!, store, () => {
       floatingHud.refresh();
     });
@@ -382,14 +384,35 @@ game.events.once(Phaser.Core.Events.READY, () => {
       else if (pendingDrops.length) void bankFieldDrops();
     }
     world.onFieldsDrops((events) => {
+      const seenUnlocked = new Set(store.state.monsterAlbum.unlocked);
+      const cardEvents: Array<{ id: import('./sim/monsterCards').MonsterCardId; isNew: boolean }> = [];
       for (const event of events) {
-        if (event.card) revealCard(event.card);
+        if (event.card) {
+          const isNew = !seenUnlocked.has(event.card);
+          seenUnlocked.add(event.card);
+          cardEvents.push({ id: event.card, isNew });
+        }
+      }
+      if (cardEvents.length) {
+        notifyAlbum({ newlyDiscovered: [], newlyReachedMilestones: [], cards: cardEvents });
       }
       pendingDrops.push(...events);
       void bankFieldDrops();
     });
-    world.onFieldsKills(({ mapId, stage, kills, bossDefeated }) => {
-      void store.commit((p) => recordFieldKill(p, mapId, stage ?? 1, kills, bossDefeated));
+    world.onFieldsKills(({ mapId, stage, kills, monsterKills, bossDefeated }) => {
+      const beforeAlbum = store.state.monsterAlbum;
+      void store.commit((p) => {
+        const afterField = recordFieldKill(p, mapId, stage ?? 1, kills, bossDefeated);
+        let next = afterField.ok ? afterField.state : p;
+        next = recordCodexWildKills(next, mapId, monsterKills).state;
+        return recordMonsterKills(next, monsterKills);
+      }).then((res) => {
+        if (!res.ok) return;
+        const diff = diffBestiaryProgress(beforeAlbum, res.state.monsterAlbum);
+        if (diff.newlyDiscovered.length || diff.newlyReachedMilestones.length) {
+          notifyAlbum({ ...diff, cards: [] });
+        }
+      });
     });
     const handleElementalAdvantageHit = () => {
       if (store.state.journalFlags?.elementalAdvantageHit) return;
@@ -441,6 +464,15 @@ game.events.once(Phaser.Core.Events.READY, () => {
         void travel(stageMatch[1] as 'fields' | 'steppe' | 'mirewood' | 'frostveil', Number(stageMatch[2]) as 1 | 2 | 3 | 4 | 5);
       } else if (target === 'tutorial') void travel('tutorial');
       else if (target === 'market') window.dispatchEvent(new CustomEvent('lantern:open-tool-shop'));
+      else if (target === 'deploy-party') {
+        if (isPartyEditLocked(location)) {
+          void travel('home').then(() => {
+            document.querySelector<HTMLButtonElement>('#floating-troops-btn')?.click();
+          });
+        } else {
+          document.querySelector<HTMLButtonElement>('#floating-troops-btn')?.click();
+        }
+      }
       else if (target === 'town') void travel('town');
       else if (target === 'steppetown') void travel('steppetown');
       else if (target === 'frostveiltown') void travel('frostveiltown');
@@ -486,7 +518,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
     mountShop(store, manualClock, isPartyLocked);
     const summon = mountSummon(store, isPartyLocked);
     raidController = mountRaidUi(world, store, () => location, () => travel('home'));
-    bossRaidUi = mountBossRaidUi(document.getElementById('app')!, world, store, travel, enterBossArena);
+    bossRaidUi = mountBossRaidUi(document.getElementById('app')!, world, store, travel, enterBossArena, notifyAlbum);
     guildWarUi = mountGuildWarUi(document.getElementById('app')!, world, store, travel, enterGuildWar);
     if (window.__lantern) Object.assign(window.__lantern, { summon, raid: raidController, travel, enterBossArena, enterGuildWar, equipLootBubble });
     mountHud(hud, {

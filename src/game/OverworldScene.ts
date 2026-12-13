@@ -320,7 +320,13 @@ export class OverworldScene extends Phaser.Scene {
   private fieldsTickListener?: (enc: FieldsEncounter | undefined) => void;
   private fieldsDropListeners: Array<(drops: FieldDropEvent[]) => void> = [];
   private fieldsXpListeners: Array<(xp: number) => void> = [];
-  private fieldsKillListeners: Array<(info: { mapId: import('../sim/overworld').WildMapId; stage: FieldStage | null; kills: number; bossDefeated: boolean }) => void> = [];
+  private fieldsKillListeners: Array<(info: {
+    mapId: import('../sim/overworld').WildMapId;
+    stage: FieldStage | null;
+    kills: number;
+    monsterKills: Partial<Record<import('../sim/monsters').MonsterKind, number>>;
+    bossDefeated: boolean;
+  }) => void> = [];
 
   private dummyArena?: ReturnType<typeof createDummyArena>;
   private dummyTargetView?: ActorView;
@@ -377,7 +383,13 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   onFieldsKills(
-    fn: (info: { mapId: import('../sim/overworld').WildMapId; stage: FieldStage | null; kills: number; bossDefeated: boolean }) => void,
+    fn: (info: {
+      mapId: import('../sim/overworld').WildMapId;
+      stage: FieldStage | null;
+      kills: number;
+      monsterKills: Partial<Record<import('../sim/monsters').MonsterKind, number>>;
+      bossDefeated: boolean;
+    }) => void,
   ): void {
     this.fieldsKillListeners.push(fn);
   }
@@ -2430,12 +2442,15 @@ export class OverworldScene extends Phaser.Scene {
     const hadBossDefeat = this.fieldsEnc.pendingBossDefeats.length > 0;
     if (this.fieldsEnc.pendingKills > 0 || hadBossDefeat) {
       const kills = this.fieldsEnc.pendingKills;
+      const monsterKills = this.fieldsEnc.pendingMonsterKills;
       this.fieldsEnc.pendingKills = 0;
+      this.fieldsEnc.pendingMonsterKills = {};
       for (const fn of this.fieldsKillListeners) {
         fn({
           mapId: this.fieldsEnc.mapId,
           stage: this.fieldsEnc.stage,
           kills,
+          monsterKills,
           bossDefeated: hadBossDefeat,
         });
       }

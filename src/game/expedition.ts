@@ -11,9 +11,14 @@ import { SAGE } from '../sim/aegisSageCombat';
 import { SETUPS, type EncounterSetup } from '../sim/encounter';
 import { homeRecruits } from '../sim/home';
 import { createMining, deployMiners, type Crystals } from '../sim/mining';
+import {
+  collectMonsterCards, diffBestiaryProgress, recordMonsterKills,
+} from '../sim/monsterAlbum';
+import { BOSS_RAID_CARD_DROP_CHANCE, CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
+import type { MonsterKind } from '../sim/monsters';
 import { addPartyCombatXp, claimLevelClear, claimMiningReward, equippedActiveSkillsMap, getTroopProgress } from '../sim/progression';
 import { boostedCombatXp, type ActiveManuals } from '../sim/manuals';
-import { seedFromString } from '../sim/rng';
+import { nextRandom, seedFromString } from '../sim/rng';
 import {
   ARCHER_TROOP, BARD_TROOP, BRAWLER_TROOP, CRUSADER_TROOP, deriveStats, GUNNER_TROOP, MERCHANT_TROOP,
   NINJA_TROOP, PRIEST_TROOP, REAPER_TROOP, DRAGOON_TROOP, SAMURAI_TROOP, ALCHEMIST_TROOP, AEGIS_SAGE_TROOP, FENCER_TROOP, ROGUE_TROOP, WARDEN_TROOP, WIZARD_TROOP,
@@ -63,6 +68,12 @@ export class Expedition {
   private awardedKillIds = new Set<string>();
   /** Set by the HUD: opens the level selector (for example on first entering the Crypt). */
   onSelectorRequest: (() => void) | null = null;
+  /** Optional hook for Bestiary discoveries, milestones, and card drops during Crypt runs. */
+  onAlbumEvents: ((evt: {
+    newlyDiscovered: MonsterCardId[];
+    newlyReachedMilestones: Array<{ monsterId: MonsterCardId; kills: number }>;
+    cards: Array<{ id: MonsterCardId; isNew: boolean }>;
+  }) => void) | null = null;
   private listeners: (() => void)[] = [];
 
   constructor(private readonly scene: CryptScene, private readonly store: ProgressionStore) {
@@ -112,6 +123,7 @@ export class Expedition {
         activeElixir: s.activeElixir,
         activeTonic: s.activeTonic,
         monsterAlbum: { ...s.monsterAlbum, sockets: {} },
+        monsterCodex: s.monsterCodex,
       },
       prog.level);
   }
@@ -332,18 +344,46 @@ export class Expedition {
 
     if (this.phase === 'fighting') {
       let killXp = 0;
+      const monsterKills: Partial<Record<MonsterKind, number>> = {};
+      const droppedCards: MonsterCardId[] = [];
       const lvl = this.level ?? 1;
-      const expTier = this.getActiveManuals().exp?.tier;
+      const manuals = this.getActiveManuals();
+      const expTier = manuals.exp?.tier;
+      const dropMult = 1 + (manuals.drop?.tier ?? 0) / 100;
       for (const a of enc.actors) {
         if (a.team === 'crypt' && a.state === 'dead' && !this.awardedKillIds.has(a.id)) {
           this.awardedKillIds.add(a.id);
           killXp += boostedCombatXp((a.boss ? 25 : 8) * lvl, expTier);
+          if (a.monster) {
+            monsterKills[a.monster] = (monsterKills[a.monster] ?? 0) + 1;
+            const cardDef = getMonsterCard(a.monster);
+            if (cardDef) {
+              const rate = a.boss === 'mvp' ? BOSS_RAID_CARD_DROP_CHANCE : CARD_DROP_CHANCE[cardDef.rarity];
+              const roll = nextRandom(seedFromString(`${this.runId}:card:${a.id}`)).value;
+              if (roll < rate * dropMult) droppedCards.push(cardDef.monsterId);
+            }
+          }
         }
       }
-      if (killXp > 0) {
+      if (killXp > 0 || Object.keys(monsterKills).length > 0 || droppedCards.length > 0) {
+        const beforeAlbum = this.store.state.monsterAlbum;
+        const cardEvents = droppedCards.map((id) => ({ id, isNew: !beforeAlbum.unlocked.includes(id) }));
         void this.store.commit((p) => {
           const partyIds = p.activeParty.length > 0 ? p.activeParty : ['warden', 'wizard', 'priest'];
-          return { ok: true, state: addPartyCombatXp(p, partyIds, killXp).state };
+          let next = killXp > 0 ? addPartyCombatXp(p, partyIds, killXp).state : p;
+          if (Object.keys(monsterKills).length > 0) {
+            next = recordMonsterKills(next, monsterKills).state;
+          }
+          if (droppedCards.length > 0) {
+            next = collectMonsterCards(next, droppedCards).state;
+          }
+          return { ok: true, state: next };
+        }).then((res) => {
+          if (!res.ok) return;
+          const diff = diffBestiaryProgress(beforeAlbum, res.state.monsterAlbum);
+          if (diff.newlyDiscovered.length || diff.newlyReachedMilestones.length || cardEvents.length) {
+            this.onAlbumEvents?.({ ...diff, cards: cardEvents });
+          }
         });
       }
     }

@@ -25,8 +25,9 @@ export function troopCombatPower(
   customEquipStats?: Progression['customEquipStats'],
   monsterAlbum?: Progression['monsterAlbum'],
   level: number = 1,
+  monsterCodex?: Progression['monsterCodex'],
 ): number {
-  return combatStatsPower(deriveStats(troop, attrs, equipped, customEquipStats, undefined, { monsterAlbum }, level));
+  return combatStatsPower(deriveStats(troop, attrs, equipped, customEquipStats, undefined, { monsterAlbum, monsterCodex }, level));
 }
 
 export function combatStatsPower(s: CombatStats): number {
@@ -48,7 +49,7 @@ export function combatStatsPower(s: CombatStats): number {
 export function combatPowerBreakdown(p: Progression): CombatPowerBreakdown {
   const partyStatsCp = PARTY.reduce((sum, troop) => {
     const prog = getTroopProgress(p, troop.id);
-    return sum + troopCombatPower(troop, prog.attributes, p.equipped[troop.id], p.customEquipStats, p.monsterAlbum, prog.level);
+    return sum + troopCombatPower(troop, prog.attributes, p.equipped[troop.id], p.customEquipStats, p.monsterAlbum, prog.level, p.monsterCodex);
   }, 0);
   const levelCp = PARTY.reduce(
     (sum, troop) => sum + Math.max(0, getTroopProgress(p, troop.id).level - 1) * LEVEL_CP_STEP,

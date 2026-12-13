@@ -1,6 +1,8 @@
 # Monster Cards
 
-Each defeat rolls independently in its listed Wild Field zone. Rare monsters drop at **2%**, epic monsters at **1.5%**, and legendary field bosses at **5%**. The first copy also activates the permanent Monster Album bonus. The first copy can be socketed, fused or dismantled like any other copy.
+> **Note:** The Monster Album has been expanded into a full 22-monster Bestiary & Card Collection binder (decoupled from equipment socketing in the UI for now). See [MONSTER_ALBUM.md](MONSTER_ALBUM.md) for the current Album spec, Zone Mastery bonuses, Kill Milestones, and `1★→3★` Codex scaling. This file remains the reference for card socket passives and illustration prompts.
+
+Each defeat rolls independently in its listed zone. Normal/Wild kills use rare RO-style drop rates (`0.175%` rare, `0.075%` epic, `0.05%` legendary), while Crypt MVP and Boss Raid fights use elevated boss rates (`5%`). The first copy also activates the permanent Monster Album Codex bonus. Copies can be fused (`1★ → 2★ → 3★`) or dismantled into crystals.
 
 The numbers are initial balance values. HP, DMG, MATK and DEF are flat. ASPD, CSPD, crit chance and crit damage on sockets are percentage points. Move is in tiles per second and range is in tiles. Recovery is in milliseconds. Each signature passive has the same power at all three ranks.
 

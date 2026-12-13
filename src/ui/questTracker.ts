@@ -393,7 +393,10 @@ export function mountQuestTracker({
     if (feature && !isFeatureUnlocked(feature, store.state)) {
       return `<span class="rj-lock-note">${featureLockTooltip(feature)}</span>`;
     }
-    return `<button type="button" class="rj-task-btn${primary ? ' highlight' : ''}" data-go-target="${t.def.goTarget}">${t.def.goLabel}</button>`;
+    const resolvedGo = t.def.resolveGo
+      ? t.def.resolveGo(store.state)
+      : { target: t.def.goTarget, label: t.def.goLabel };
+    return `<button type="button" class="rj-task-btn${primary ? ' highlight' : ''}" data-go-target="${resolvedGo.target}">${resolvedGo.label}</button>`;
   }
 
   function objectiveProgress(t: EvaluatedTask): string {
@@ -608,11 +611,14 @@ export function mountQuestTracker({
       barFillEl.style.width = `${pct}%`;
       rewardEl.innerHTML = formatRewardHtml(active.def);
       tracker.classList.toggle('is-claimable', active.canClaim);
+      const resolvedGo = active.def.resolveGo
+        ? active.def.resolveGo(p)
+        : { target: active.def.goTarget, label: active.def.goLabel };
       actionBtn.classList.toggle('is-claim', active.canClaim);
-      actionBtn.textContent = active.canClaim ? 'Claim Reward' : active.def.goLabel;
+      actionBtn.textContent = active.canClaim ? 'Claim Reward' : resolvedGo.label;
       actionBtn.dataset.taskId = active.def.id;
       actionBtn.dataset.canClaim = String(active.canClaim);
-      actionBtn.dataset.goTarget = active.def.goTarget;
+      actionBtn.dataset.goTarget = resolvedGo.target;
     }
 
     if (failedClaimTaskId) {

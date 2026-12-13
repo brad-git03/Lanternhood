@@ -231,7 +231,7 @@ function buildRaidEncounter(
     ROSTER[0],
     wardenProg.attributes,
     progression.equipped.warden,
-    progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum },
+    progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum, monsterCodex: progression.monsterCodex },
     wardenProg.level,
   );
 
@@ -240,7 +240,7 @@ function buildRaidEncounter(
     const def = ROSTER.find((t) => t.id === baseId) ?? ROSTER[0];
     const eq = progression.equipped[baseId];
     const prog = getTroopProgress(progression, baseId);
-    const derived = deriveStats(def, prog.attributes, eq, progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum }, prog.level);
+    const derived = deriveStats(def, prog.attributes, eq, progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum, monsterCodex: progression.monsterCodex }, prog.level);
     const slot = slots[idx % slots.length];
     const pos = cellCenter(slot.gx, slot.gy);
 

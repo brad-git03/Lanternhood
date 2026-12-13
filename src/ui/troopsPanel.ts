@@ -146,7 +146,8 @@ export const troopsPanelMarkup = `
           <!-- TAB 1: PARTY & FORMATION (+ INTEGRATED PRESETS) -->
           <section id="troops-panel-party" class="troops-panel troops-content" role="tabpanel" aria-labelledby="troops-tab-party" data-panel="party">
             <div id="troops-party-lock-banner" class="troops-lock-banner" role="status" hidden>
-              Party, formation, and loading presets are locked here. Return to Home or a Town to edit your party.
+              <span>Party, formation, and loading presets are locked here. Return to Home or a Town to edit your party.</span>
+              <button id="troops-return-home" type="button" class="troops-return-home-btn">Return Home</button>
             </div>
             <section class="troops-card troops-presets-strip" aria-label="Saved party and formation presets">
               <div class="presets-strip-row">
@@ -613,6 +614,15 @@ export function mountTroopsPanel(
         </div>`;
       });
 
+      const openSlots: string[] = [];
+      for (let slotNum = Math.max(2, p.activeParty.length + 1); slotNum <= limit; slotNum++) {
+        openSlots.push(`<div class="party-open-slot" aria-label="Party Slot ${slotNum} open">
+          <span class="troop-open-icon" aria-hidden="true">+</span>
+          <strong>Slot ${slotNum} Open</strong>
+          <span class="troop-open-hint">${locked ? 'Return Home to deploy' : 'Click a Reserve hero'}</span>
+        </div>`);
+      }
+
       const lockedSlots: string[] = [];
       for (let slotNum = limit + 1; slotNum <= MAX_ACTIVE_PARTY; slotNum++) {
         const reqRank = rankRequiredForSlot(slotNum);
@@ -623,7 +633,7 @@ export function mountTroopsPanel(
         </div>`);
       }
 
-      get('troops-roster').innerHTML = (followerRows.join('') || '<p class="party-empty-hint">Click any hero in Reserve Roster to add a follower.</p>') + lockedSlots.join('');
+      get('troops-roster').innerHTML = followerRows.join('') + openSlots.join('') + lockedSlots.join('');
       partySignature = signature;
     }
 
@@ -1251,6 +1261,11 @@ export function mountTroopsPanel(
     }
     const button = targetEl.closest<HTMLButtonElement>('button');
     if (!button || button.disabled || busy) return;
+    if (button.id === 'troops-return-home') {
+      document.querySelector<HTMLButtonElement>('#floating-home-btn')?.click();
+      window.setTimeout(() => render(), 80);
+      return;
+    }
     const {
       tab, stripParty, stripKit, position, rowPos, rowMove, reserve, roleFilter,
       presetCard, preset, presetUi, box, template,

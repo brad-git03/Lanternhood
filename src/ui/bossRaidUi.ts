@@ -9,6 +9,9 @@ import {
   type RaidBossId,
 } from '../sim/bossRaid';
 import { claimBossRaidReward } from '../sim/progression';
+import { collectMonsterCards, diffBestiaryProgress, recordMonsterKills } from '../sim/monsterAlbum';
+import { BOSS_RAID_CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
+import { nextRandom, seedFromString } from '../sim/rng';
 import { ROSTER } from '../sim/troops';
 import type { Location } from './overworld';
 
@@ -23,6 +26,11 @@ export function mountBossRaidUi(
   store: ProgressionStore,
   onTravel: (loc: Location) => void,
   onEnterBossArena: (bossId: RaidBossId) => void,
+  onAlbumEvents?: (evt: {
+    newlyDiscovered: MonsterCardId[];
+    newlyReachedMilestones: Array<{ monsterId: MonsterCardId; kills: number }>;
+    cards: Array<{ id: MonsterCardId; isNew: boolean }>;
+  }) => void,
 ): BossRaidUiHandle {
   // 1. Top Boss HP Bar HUD
   const hud = document.createElement('section');
@@ -269,7 +277,26 @@ export function mountBossRaidUi(
     if (raid.rewardClaimed) return;
     raid.rewardClaimed = true;
     const reward = buildBossRaidReward(raid);
-    void store.commit((p) => claimBossRaidReward(p, raid.runId, reward));
+    const bossId = raid.bossDef.id;
+    const cardDef = getMonsterCard(bossId);
+    const droppedCard = cardDef && nextRandom(seedFromString(`${raid.runId}:card:${bossId}`)).value < BOSS_RAID_CARD_DROP_CHANCE
+      ? cardDef.monsterId
+      : null;
+    const beforeAlbum = store.state.monsterAlbum;
+    const cardEvents = droppedCard ? [{ id: droppedCard, isNew: !beforeAlbum.unlocked.includes(droppedCard) }] : [];
+    void store.commit((p) => {
+      const base = claimBossRaidReward(p, raid.runId, reward);
+      let next = base.ok ? base.state : p;
+      next = recordMonsterKills(next, { [bossId]: 1 }).state;
+      if (droppedCard) next = collectMonsterCards(next, [droppedCard]).state;
+      return { ok: true, state: next };
+    }).then((res) => {
+      if (!res.ok) return;
+      const diff = diffBestiaryProgress(beforeAlbum, res.state.monsterAlbum);
+      if (diff.newlyDiscovered.length || diff.newlyReachedMilestones.length || cardEvents.length) {
+        onAlbumEvents?.({ ...diff, cards: cardEvents });
+      }
+    });
   });
 
   world.onBossRaidTick((raid) => {

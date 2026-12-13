@@ -146,6 +146,7 @@ export function adventurerRankFromXp(totalXp: number, floorRank = 1): RankXpStat
 export type TaskGoTarget =
   | 'tutorial'
   | 'market'
+  | 'deploy-party'
   | 'fields-01'
   | 'fields-02'
   | 'fields-03'
@@ -209,6 +210,8 @@ export interface RankTaskDef {
   description: string;
   goTarget: TaskGoTarget;
   goLabel: string;
+  /** Optional dynamic CTA override based on current Progression (e.g. Deploy Hero when Reserve already has heroes). */
+  resolveGo?: (p: Progression) => { target: TaskGoTarget; label: string };
   reward: RankTaskReward;
   /** Optional unlock note shown alongside the reward. */
   unlockNote?: string;
@@ -231,6 +234,20 @@ export interface AdventurerRankDef {
 export function starterWeaponForHero(heroId: StarterHeroId | null): string {
   if (heroId === 'wizard' || heroId === 'priest') return 'ember-staff';
   return 'copper-shortsword';
+}
+
+function ownedTroopTotal(p: Progression): number {
+  const hired = Object.values(p.hiredTroops ?? {}).reduce((sum, n) => sum + Math.max(0, Math.floor(n ?? 0)), 0);
+  if (p.rosterOwnershipV2) {
+    return (p.starterHeroId ? 1 : 0) + hired;
+  }
+  return Math.max(p.activeParty.length, 3 + hired);
+}
+
+function partyDeployOrShopGo(needed: number): (p: Progression) => { target: TaskGoTarget; label: string } {
+  return (p) => (ownedTroopTotal(p) >= needed
+    ? { target: 'deploy-party', label: 'Deploy Hero' }
+    : { target: 'shop', label: 'Open Shop' });
 }
 
 function hasAnyWeaponEquipped(p: Progression): boolean {
@@ -328,7 +345,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
     title: 'Emberstead & Lanternhold',
     chapter: 'Chapter I · Emberstead & Lanternhold',
     summary: 'Begin in Tutorial Field, open Lanternhold Town, clear Emberstead 01–04, and slay the Two-Headed Serpent in Stage 05.',
-    unlocksText: ['Emberstead Fields & Lanternhold (1-3)', 'Party Slot 2 (Rank 5 at 1-6)', 'The Crypt, Gloamroot & Monster Album (1-10)'],
+    unlocksText: ['Emberstead Fields, Lanternhold & Monster Album (1-3)', 'Party Slot 2 (Rank 5 at 1-6)', 'The Crypt & Gloamroot Forest (1-10)'],
     tasks: [
       {
         id: 'r1-hunt-fields-01',
@@ -399,7 +416,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         id: 'c1-visit-town',
         kind: 'chapter',
         rank: 1,
-        stepCode: '1-4',
+        stepCode: '1-6',
         title: 'Visit Lanternhold Town',
         description: 'Travel to Lanternhold Town to explore the Blacksmith and Tool Shop.',
         goTarget: 'town',
@@ -415,7 +432,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         id: 'c1-fields-01',
         kind: 'chapter',
         rank: 1,
-        stepCode: '1-5',
+        stepCode: '1-7',
         title: 'Patrol Emberstead 01',
         description: 'Clear Emberstead Fields Stage 01.',
         goTarget: 'fields-01',
@@ -427,7 +444,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         id: 'c1-fields-02',
         kind: 'chapter',
         rank: 1,
-        stepCode: '1-6',
+        stepCode: '1-8',
         title: 'Push into Emberstead 02',
         description: 'Clear Emberstead Fields Stage 02 to reach Rank 5 and unlock Party Slot 2.',
         goTarget: 'fields-02',
@@ -440,11 +457,12 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         id: 'c1-recruit-second',
         kind: 'chapter',
         rank: 1,
-        stepCode: '1-7',
-        title: 'Recruit a 2nd Hero',
-        description: 'Hire or summon a companion and deploy 2 active heroes in your party.',
+        stepCode: '1-9',
+        title: 'Deploy a 2nd Hero',
+        description: 'Return Home/Town and deploy a 2nd hero into Party Slot 2 (hire one in Shop if needed).',
         goTarget: 'shop',
         goLabel: 'Open Shop',
+        resolveGo: partyDeployOrShopGo(2),
         reward: { marks: 20, rankXp: 40 },
         progress: (p) => ({ current: Math.min(2, p.activeParty.length), target: 2 }),
       },
@@ -452,7 +470,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         id: 'c1-fields-03',
         kind: 'chapter',
         rank: 1,
-        stepCode: '1-8',
+        stepCode: '1-10',
         title: 'Clear Emberstead 03',
         description: 'Clear Emberstead Fields Stage 03.',
         goTarget: 'fields-03',
@@ -464,7 +482,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         id: 'c1-fields-04',
         kind: 'chapter',
         rank: 1,
-        stepCode: '1-9',
+        stepCode: '1-11',
         title: 'Clear Emberstead 04',
         description: 'Clear Emberstead Fields Stage 04 to open the boss clearing.',
         goTarget: 'fields-04',
@@ -476,13 +494,13 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         id: 'c1-fields-05',
         kind: 'chapter',
         rank: 1,
-        stepCode: '1-10',
+        stepCode: '1-12',
         title: 'Slay the Two-Headed Serpent',
         description: 'Clear Emberstead Fields Stage 05 and defeat the Two-Headed Serpent.',
         goTarget: 'fields-05',
         goLabel: 'Go to Fields 05',
         reward: { marks: 50, rankXp: 60 },
-        unlockNote: 'The Crypt, Gloamroot Forest & Monster Album',
+        unlockNote: 'The Crypt & Gloamroot Forest',
         progress: (p) => ({ current: (p.fieldStagesCleared?.fields ?? 0) >= 5 ? 1 : 0, target: 1 }),
       },
     ],
@@ -634,6 +652,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         description: 'Use your new Rank 10 slot to deploy 3 active heroes in your party.',
         goTarget: 'shop',
         goLabel: 'Open Shop',
+        resolveGo: partyDeployOrShopGo(3),
         reward: { marks: 35, rankXp: 180 },
         progress: (p) => ({ current: Math.min(3, p.activeParty.length), target: 3 }),
       },
@@ -765,6 +784,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         description: 'Use your Rank 15 slot to deploy 4 active heroes in your party.',
         goTarget: 'shop',
         goLabel: 'Open Shop',
+        resolveGo: partyDeployOrShopGo(4),
         reward: { marks: 40, rankXp: 180 },
         progress: (p) => ({ current: Math.min(4, p.activeParty.length), target: 4 }),
       },

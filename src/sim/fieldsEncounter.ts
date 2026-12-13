@@ -73,6 +73,8 @@ export interface FieldsEncounter {
   pendingXp: number;
   /** Number of monsters defeated since last drain (used for Field Stage hunt progress). */
   pendingKills: number;
+  /** Per-monster-kind kills since last drain (used for Bestiary tracking). */
+  pendingMonsterKills: Partial<Record<MonsterKind, number>>;
   /** Boss names defeated this tick, drained by the view to show MVP popups. */
   pendingBossDefeats: string[];
   /** Monster IDs whose drops have already been rolled on death. */
@@ -97,11 +99,12 @@ function rand(fe: { rngState: number }): number {
 
 function cardLoadout(p: Progression): string {
   const { unlocked, sockets } = p.monsterAlbum;
-  if (!unlocked.length) return '';
+  const codexXp = p.monsterCodex?.xp ?? 0;
+  if (!unlocked.length && codexXp === 0) return '';
   const gear = Object.entries(sockets).map(([troop, slots]) => [
     troop, Object.keys(slots).map((slot) => p.equipped[troop]?.[slot as keyof typeof slots] ?? null),
   ]);
-  return JSON.stringify([unlocked, sockets, gear]);
+  return JSON.stringify([unlocked, sockets, gear, codexXp]);
 }
 
 export function syncFieldCardLoadout(fe: FieldsEncounter, p: Progression): void {
@@ -298,6 +301,7 @@ export function createFieldsEncounter(
     pendingDrops: [],
     pendingXp: 0,
     pendingKills: 0,
+    pendingMonsterKills: {},
     pendingBossDefeats: [],
     lootedMonsterIds: new Set(),
     roamPauseMs: 400,
@@ -503,6 +507,7 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       const rawXp = Math.round((isBoss ? 60 : 12) * (scale?.xpScale ?? 1));
       fe.pendingXp += applyExpRate(boostedCombatXp(rawXp, manuals.exp?.tier), devCfg);
       fe.pendingKills += 1;
+      fe.pendingMonsterKills[a.monster] = (fe.pendingMonsterKills[a.monster] ?? 0) + 1;
       if (isBoss) {
         fe.pendingBossDefeats.push(a.name);
       }

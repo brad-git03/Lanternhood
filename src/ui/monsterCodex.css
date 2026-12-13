@@ -1,0 +1,949 @@
+/* Monster Codex modal — dark gilded bestiary matching The Last Lantern HUD */
+dialog.monster-codex-dialog {
+  width: min(980px, calc(100vw - 24px));
+  max-height: min(88vh, 760px);
+  padding: 0;
+  border: 1px solid rgba(232, 193, 112, 0.42);
+  border-radius: 14px;
+  background: radial-gradient(circle at top, #1f1a24 0%, #121016 70%);
+  color: #f3ead7;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 230, 170, 0.16);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+dialog.monster-codex-dialog::backdrop {
+  background: rgba(6, 5, 10, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+dialog.monster-codex-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.mcx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid rgba(232, 193, 112, 0.22);
+  background: linear-gradient(180deg, rgba(232, 193, 112, 0.11), rgba(232, 193, 112, 0.02));
+}
+
+.mcx-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mcx-title-group h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: #f7dc9b;
+}
+
+.mcx-unlocked-pill {
+  font-size: 0.78rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(232, 193, 112, 0.14);
+  border: 1px solid rgba(232, 193, 112, 0.3);
+  color: #ebd096;
+}
+
+.mcx-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcx-btn {
+  appearance: none;
+  border: 1px solid rgba(232, 193, 112, 0.35);
+  background: rgba(34, 29, 41, 0.92);
+  color: #f3ead7;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.mcx-btn:hover:not(:disabled) {
+  background: rgba(54, 44, 65, 0.96);
+  border-color: rgba(247, 214, 134, 0.65);
+}
+
+.mcx-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mcx-btn-claim {
+  background: linear-gradient(180deg, #d79c35, #a96d18);
+  border-color: #f6d483;
+  color: #1a1207;
+  box-shadow: 0 0 12px rgba(235, 179, 68, 0.32);
+}
+
+.mcx-btn-claim:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e7ae45, #be7c1e);
+  border-color: #ffe5a3;
+}
+
+.mcx-btn-close {
+  padding: 6px 10px;
+}
+
+/* Codex Level & Party Bonus Banner */
+.mcx-level-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 12px 18px;
+  background: rgba(16, 13, 21, 0.82);
+  border-bottom: 1px solid rgba(232, 193, 112, 0.16);
+}
+
+.mcx-level-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 260px;
+}
+
+.mcx-level-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(232, 193, 112, 0.22), rgba(145, 96, 26, 0.25));
+  border: 1px solid rgba(232, 193, 112, 0.55);
+}
+
+.mcx-level-badge span {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #e4c37d;
+}
+
+.mcx-level-badge strong {
+  font-size: 1.15rem;
+  color: #fff2cf;
+  line-height: 1.1;
+}
+
+.mcx-xp-wrap {
+  flex: 1;
+  min-width: 150px;
+}
+
+.mcx-xp-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: #d6cbb5;
+  margin-bottom: 5px;
+}
+
+.mcx-xp-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(232, 193, 112, 0.2);
+  overflow: hidden;
+}
+
+.mcx-xp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c98926, #f5cf74);
+  transition: width 220ms ease;
+}
+
+.mcx-bonuses-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex: 1 1 260px;
+}
+
+.mcx-bonuses-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #b7aa93;
+}
+
+.mcx-bonus-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.mcx-bonus-chip {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(74, 158, 108, 0.16);
+  border: 1px solid rgba(114, 212, 152, 0.35);
+  color: #a9f0c4;
+}
+
+.mcx-bonus-chip.is-empty {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #afa492;
+  font-weight: 500;
+}
+
+/* Collapsible Level Rewards Drawer */
+.mcx-rewards-drawer {
+  flex-shrink: 0;
+  padding: 12px 18px;
+  background: rgba(11, 9, 15, 0.92);
+  border-bottom: 1px solid rgba(232, 193, 112, 0.18);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.mcx-rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px;
+}
+
+.mcx-reward-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.74rem;
+}
+
+.mcx-reward-row.is-reached {
+  background: rgba(74, 158, 108, 0.13);
+  border-color: rgba(114, 212, 152, 0.34);
+  color: #c5f5d7;
+}
+
+.mcx-reward-row.is-next {
+  border-color: rgba(245, 207, 116, 0.55);
+  background: rgba(232, 193, 112, 0.08);
+}
+
+.mcx-reward-lv {
+  font-weight: 700;
+  color: #f3d285;
+}
+
+.mcx-reward-xp {
+  font-size: 0.66rem;
+  color: #9e9383;
+}
+
+/* Map Filter Tabs */
+.mcx-map-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 10px 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid rgba(232, 193, 112, 0.15);
+  background: rgba(20, 17, 26, 0.7);
+}
+
+.mcx-map-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 193, 112, 0.22);
+  background: rgba(29, 24, 37, 0.8);
+  color: #d7ccb8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mcx-map-tab:hover {
+  border-color: rgba(232, 193, 112, 0.5);
+  color: #fff2d4;
+}
+
+.mcx-map-tab.is-active {
+  background: linear-gradient(180deg, rgba(232, 193, 112, 0.24), rgba(168, 117, 36, 0.2));
+  border-color: #f0c975;
+  color: #fff4d6;
+}
+
+.mcx-tab-count {
+  font-size: 0.72rem;
+  opacity: 0.82;
+}
+
+.mcx-tab-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e25141;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* Main 2-column content */
+.mcx-body {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.05fr) minmax(300px, 1.35fr);
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mcx-grid-pane {
+  padding: 14px;
+  overflow-y: auto;
+  border-right: 1px solid rgba(232, 193, 112, 0.14);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  align-content: start;
+  gap: 10px;
+}
+
+.mcx-monster-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 193, 112, 0.2);
+  background: rgba(27, 23, 34, 0.85);
+  color: #efe4ce;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 120ms ease, background 120ms ease, transform 100ms ease;
+}
+
+.mcx-monster-tile:hover {
+  border-color: rgba(242, 205, 126, 0.55);
+  background: rgba(39, 33, 49, 0.92);
+}
+
+.mcx-monster-tile.is-selected {
+  border-color: #f6d483;
+  background: linear-gradient(180deg, rgba(232, 193, 112, 0.18), rgba(33, 27, 42, 0.96));
+  box-shadow: 0 0 0 1px rgba(246, 212, 131, 0.4);
+}
+
+.mcx-monster-tile.is-boss {
+  border-color: rgba(235, 152, 78, 0.42);
+}
+
+.mcx-sprite-box {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.35));
+  overflow: hidden;
+}
+
+.mcx-sprite-canvas {
+  max-width: 58px;
+  max-height: 58px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.mcx-sprite-canvas.is-silhouette {
+  filter: brightness(0) drop-shadow(0 0 3px rgba(170, 150, 210, 0.35));
+  opacity: 0.78;
+}
+
+.mcx-tile-name {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #f3e8d2;
+}
+
+.mcx-tile-name.is-locked {
+  color: #8c8279;
+  letter-spacing: 0.1em;
+}
+
+.mcx-tile-kills {
+  font-size: 0.68rem;
+  color: #b4a995;
+}
+
+.mcx-boss-tag {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(212, 92, 46, 0.9);
+  color: #fff3dd;
+}
+
+.mcx-claim-pip {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #f0b53e;
+  color: #1b1206;
+  box-shadow: 0 0 8px rgba(240, 181, 62, 0.65);
+}
+
+/* Detail Pane */
+.mcx-detail-pane {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mcx-detail-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(232, 193, 112, 0.18);
+}
+
+.mcx-detail-sprite-wrap {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: radial-gradient(circle, rgba(232, 193, 112, 0.12), rgba(8, 7, 12, 0.72));
+  border: 1px solid rgba(232, 193, 112, 0.24);
+}
+
+.mcx-detail-sprite-wrap .mcx-sprite-canvas {
+  max-width: 78px;
+  max-height: 78px;
+}
+
+.mcx-detail-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.mcx-detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mcx-detail-title-row h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #f9e0a2;
+}
+
+.mcx-detail-sub {
+  margin: 4px 0 6px;
+  font-size: 0.78rem;
+  color: #bfb39c;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mcx-kill-total {
+  font-size: 0.84rem;
+  color: #f1e6d2;
+}
+
+.mcx-kill-total strong {
+  color: #f7cf75;
+}
+
+/* Milestones Section */
+.mcx-section-title {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d6b673;
+}
+
+.mcx-milestones-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mcx-milestone-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(25, 21, 32, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mcx-milestone-row.is-claimable {
+  border-color: rgba(245, 200, 96, 0.65);
+  background: rgba(232, 180, 72, 0.1);
+}
+
+.mcx-milestone-row.is-claimed {
+  opacity: 0.72;
+  border-color: rgba(114, 212, 152, 0.25);
+}
+
+.mcx-milestone-info {
+  min-width: 0;
+}
+
+.mcx-milestone-goal {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #f2e8d4;
+  margin-bottom: 4px;
+}
+
+.mcx-milestone-progress-text {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #b7aa96;
+}
+
+.mcx-mini-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.mcx-mini-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b87e28, #f2c86c);
+}
+
+.mcx-milestone-row.is-claimed .mcx-mini-fill {
+  background: #67c58d;
+}
+
+.mcx-exp-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f4d382;
+  white-space: nowrap;
+}
+
+.mcx-claimed-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #82dfa8;
+  padding: 4px 8px;
+}
+
+.mcx-locked-tag {
+  font-size: 0.72rem;
+  color: #8d847b;
+  padding: 4px 8px;
+}
+
+/* Stats & Drops */
+.mcx-locked-callout {
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px dashed rgba(232, 193, 112, 0.28);
+  background: rgba(18, 15, 24, 0.65);
+  color: #aea291;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.mcx-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+
+.mcx-stat-card {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mcx-stat-card span {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  color: #a99d8b;
+}
+
+.mcx-stat-card strong {
+  font-size: 0.86rem;
+  color: #f5ebd7;
+}
+
+.mcx-drops-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mcx-drop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.75rem;
+  color: #ede2ce;
+}
+
+.mcx-drop-chip img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+
+.mcx-drop-chip.is-uncommon { border-color: rgba(98, 199, 134, 0.45); }
+.mcx-drop-chip.is-rare { border-color: rgba(105, 169, 245, 0.5); }
+.mcx-drop-chip.is-epic { border-color: rgba(192, 122, 245, 0.55); }
+
+.mcx-drop-rate {
+  font-size: 0.68rem;
+  color: #b4a794;
+}
+
+.mcx-status-bar {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 7px 18px;
+  font-size: 0.76rem;
+  color: #9be4b7;
+  background: rgba(12, 10, 16, 0.9);
+  border-top: 1px solid rgba(232, 193, 112, 0.14);
+  min-height: 28px;
+}
+
+@media (max-width: 720px) {
+  dialog.monster-codex-dialog {
+    width: calc(100vw - 12px);
+    max-width: 100vw;
+    max-height: 94dvh;
+    border-radius: 12px;
+  }
+
+  .mcx-header {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .mcx-title-group {
+    gap: 6px;
+    flex: 1 1 auto;
+  }
+
+  .mcx-title-group h2 {
+    font-size: 1rem;
+  }
+
+  .mcx-unlocked-pill {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+  }
+
+  .mcx-header-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .mcx-header-actions .mcx-btn {
+    flex: 1 1 auto;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .mcx-header-actions .mcx-btn-close {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+  }
+
+  .mcx-level-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .mcx-level-left {
+    flex: 1 1 100%;
+    gap: 10px;
+  }
+
+  .mcx-level-badge {
+    min-width: 54px;
+    padding: 5px 8px;
+  }
+
+  .mcx-level-badge strong {
+    font-size: 1rem;
+  }
+
+  .mcx-xp-head {
+    font-size: 0.72rem;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .mcx-bonuses-wrap {
+    flex: 1 1 100%;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .mcx-bonus-chips {
+    justify-content: flex-start;
+    gap: 5px;
+  }
+
+  .mcx-bonus-chip {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+  }
+
+  .mcx-rewards-drawer {
+    padding: 10px 12px;
+    max-height: 150px;
+  }
+
+  .mcx-rewards-grid {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .mcx-map-tabs {
+    padding: 8px 12px;
+    gap: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .mcx-map-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mcx-map-tab {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  /* Single clean layout on mobile: horizontal monster strip + vertically scrollable detail pane */
+  .mcx-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mcx-grid-pane {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-right: none;
+    border-bottom: 1px solid rgba(232, 193, 112, 0.16);
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .mcx-grid-pane::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mcx-monster-tile {
+    flex: 0 0 96px;
+    padding: 8px 6px 7px;
+    gap: 4px;
+  }
+
+  .mcx-sprite-box {
+    width: 52px;
+    height: 52px;
+  }
+
+  .mcx-sprite-canvas {
+    max-width: 46px;
+    max-height: 46px;
+  }
+
+  .mcx-tile-name {
+    font-size: 0.7rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mcx-tile-kills {
+    font-size: 0.64rem;
+  }
+
+  .mcx-detail-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .mcx-detail-hero {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .mcx-detail-sprite-wrap {
+    width: 68px;
+    height: 68px;
+    flex: 0 0 68px;
+  }
+
+  .mcx-detail-sprite-wrap .mcx-sprite-canvas {
+    max-width: 60px;
+    max-height: 60px;
+  }
+
+  .mcx-detail-title-row h3 {
+    font-size: 0.96rem;
+  }
+
+  .mcx-detail-sub {
+    font-size: 0.73rem;
+  }
+
+  .mcx-kill-total {
+    font-size: 0.78rem;
+  }
+
+  .mcx-milestone-row {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 6px 10px;
+    padding: 8px 10px;
+  }
+
+  .mcx-milestone-info {
+    grid-column: 1 / -1;
+  }
+
+  .mcx-exp-badge {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .mcx-milestone-row .mcx-btn,
+  .mcx-milestone-row .mcx-claimed-tag,
+  .mcx-milestone-row .mcx-locked-tag {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .mcx-milestone-row .mcx-btn {
+    min-height: 32px;
+    padding: 5px 12px;
+  }
+
+  .mcx-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mcx-status-bar {
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    min-height: 24px;
+  }
+}
+
+@media (max-height: 520px) {
+  dialog.monster-codex-dialog {
+    max-height: 96dvh;
+  }
+  .mcx-header {
+    padding: 8px 12px;
+  }
+  .mcx-level-bar {
+    padding: 6px 12px;
+    gap: 8px;
+  }
+  .mcx-map-tabs {
+    padding: 6px 12px;
+  }
+}

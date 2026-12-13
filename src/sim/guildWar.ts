@@ -259,7 +259,7 @@ export function createGuildWar(
     heroTroop,
     heroProg.attributes,
     progression.equipped[heroTroop.id],
-    progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum },
+    progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum, monsterCodex: progression.monsterCodex },
     heroProg.level,
   );
   const troopStats: Record<string, CombatStats> = {};
@@ -270,7 +270,7 @@ export function createGuildWar(
       t,
       tProg.attributes,
       progression.equipped[t.id],
-      progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum },
+      progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum, monsterCodex: progression.monsterCodex },
       tProg.level,
     );
     const w = progression.equipped[t.id]?.weapon;

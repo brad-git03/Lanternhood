@@ -17,6 +17,7 @@ import { RECRUIT_KIT } from './troops';
 import { CHARACTERS, type CharacterId } from './characters';
 import { normalizeEnchantDraft, normalizeWeaponEnchants, type AffixPair, type EnchantDraft } from './enchanting';
 import { createMonsterAlbum, normalizeMonsterAlbum, type MonsterAlbumSave } from './monsterAlbum';
+import { createMonsterCodex, normalizeMonsterCodex, type MonsterCodexSave } from './monsterCodex';
 import {
   adventurerRankFromXp,
   bountyMarksReward,
@@ -73,6 +74,7 @@ export type StarterHeroId = (typeof STARTER_HERO_IDS)[number];
 
 export interface Progression {
   monsterAlbum: MonsterAlbumSave;
+  monsterCodex: MonsterCodexSave;
   version: 1;
   /** True once the player has completed first-time guest onboarding (character + name). */
   onboarded: boolean;
@@ -592,6 +594,7 @@ export function createProgression(): Progression {
     weaponEnchants: {},
     enchantDraft: null,
     monsterAlbum: createMonsterAlbum(),
+    monsterCodex: createMonsterCodex(),
     forgePity: {},
     activeElixir: null,
     activeTonic: null,
@@ -1582,7 +1585,19 @@ export function normalizeProgression(raw: unknown): Progression {
     itemTemper: normalizeIntRecord(r.itemTemper, 0, 5),
     weaponEnchants: normalizeWeaponEnchants(r.weaponEnchants, ownedItems),
     enchantDraft: normalizeEnchantDraft(r.enchantDraft, ownedItems),
-    monsterAlbum: normalizeMonsterAlbum(r.monsterAlbum),
+    ...(() => {
+      const monsterCodex = normalizeMonsterCodex(r.monsterCodex);
+      const monsterAlbum = normalizeMonsterAlbum(r.monsterAlbum);
+      // Merge any legacy Monster Codex kills into the unified Monster Album.
+      for (const [id, count] of Object.entries(monsterCodex.kills)) {
+        if (!count || count <= 0) continue;
+        const key = id as keyof typeof monsterAlbum.kills;
+        if ((monsterAlbum.kills[key] ?? 0) < count) {
+          monsterAlbum.kills[key] = count;
+        }
+      }
+      return { monsterAlbum, monsterCodex };
+    })(),
     forgePity: normalizeIntRecord(r.forgePity, 0, 100),
     activeElixir: typeof r.activeElixir === 'string' && r.activeElixir ? r.activeElixir : null,
     activeTonic: typeof r.activeTonic === 'string' && r.activeTonic ? r.activeTonic : null,

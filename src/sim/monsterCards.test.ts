@@ -4,10 +4,24 @@ import { generateFields } from './fields';
 import { createFieldsEncounter, stepFieldsEncounter, syncFieldCardLoadout } from './fieldsEncounter';
 import { getMapConfig } from './maps';
 import {
-  availableCardCount, collectMonsterCards, dismantleMonsterCard, fuseMonsterCards, socketMonsterCard,
+  availableCardCount,
+  claimAllMonsterMilestones,
+  claimMonsterMilestone,
+  collectMonsterCards,
+  computeAlbumCodexTotals,
+  countClaimableMilestones,
+  diffBestiaryProgress,
+  dismantleMonsterCard,
+  fuseMonsterCards,
+  getCardHighestRank,
+  getZoneMasteryProgress,
+  isMonsterDiscovered,
+  normalizeMonsterAlbum,
+  recordMonsterKills,
+  socketMonsterCard,
 } from './monsterAlbum';
-import { CARD_DROP_CHANCE, MONSTER_CARDS } from './monsterCards';
-import { rollMonsterDrops } from './monsters';
+import { ALBUM_ZONES, CARD_DROP_CHANCE, MONSTER_CARDS, getZoneCards } from './monsterCards';
+import { MONSTERS, rollMonsterDrops } from './monsters';
 import { createProgression, normalizeProgression, unequipItem, type Applied, type Rejection } from './progression';
 import { nextRandom } from './rng';
 import { WARDEN_TROOP, deriveStats } from './troops';
@@ -17,17 +31,21 @@ function saved(result: Applied | Rejection) {
   return result.state;
 }
 
-describe('Monster Cards', () => {
-  it('matches each card to a configured monster in its wild zone', () => {
-    expect(new Set(MONSTER_CARDS.map((card) => card.monsterId)).size).toBe(17);
+describe('Monster Album & Cards', () => {
+  it('covers all 22 configured monsters across 5 zones and matches wild zone spawns', () => {
+    expect(new Set(MONSTER_CARDS.map((card) => card.monsterId)).size).toBe(22);
+    expect(ALBUM_ZONES).toHaveLength(5);
     for (const card of MONSTER_CARDS) {
+      expect(MONSTERS[card.monsterId]).toBeDefined();
+      expect(card.lore.length).toBeGreaterThan(10);
+      if (card.zone === 'crypt') continue;
       const zone = getMapConfig(card.zone);
       const spawns = card.rarity === 'legendary' ? zone.bosses : zone.monsters;
       expect(spawns.some((spawn) => spawn.kind === card.monsterId)).toBe(true);
     }
   });
 
-  it('rolls a card-only drop once when a field monster dies and uses an independent stream', () => {
+  it('rolls a card-only drop once when a field monster dies and tracks per-monster kills', () => {
     const fe = createFieldsEncounter(createProgression(), generateFields(42), 42);
     const skeleton = fe.encounter.actors.find((actor) => actor.monster === 'skeleton')!;
     fe.encounter.actors = [fe.encounter.actors[0], skeleton];
@@ -40,10 +58,55 @@ describe('Monster Cards', () => {
     skeleton.hp = 0;
     stepFieldsEncounter(fe);
     expect(fe.pendingDrops).toEqual([expect.objectContaining({ monsterKind: 'skeleton', card: 'skeleton', drops: [] })]);
+    expect(fe.pendingMonsterKills).toEqual({ skeleton: 1 });
     const after = fe.cardRngState;
     stepFieldsEncounter(fe);
     expect(fe.pendingDrops).toHaveLength(1);
     expect(fe.cardRngState).toBe(after);
+  });
+
+  it('tracks Bestiary discovery, kill milestones, and bulk claiming', () => {
+    let p = createProgression();
+    expect(isMonsterDiscovered(p.monsterAlbum, 'earthlime')).toBe(false);
+    const before = p.monsterAlbum;
+    p = saved(recordMonsterKills(p, { earthlime: 10, 'hollow-regent': 1 }));
+    expect(isMonsterDiscovered(p.monsterAlbum, 'earthlime')).toBe(true);
+    expect(isMonsterDiscovered(p.monsterAlbum, 'hollow-regent')).toBe(true);
+
+    const diff = diffBestiaryProgress(before, p.monsterAlbum);
+    expect(diff.newlyDiscovered).toEqual(expect.arrayContaining(['earthlime', 'hollow-regent']));
+    expect(diff.newlyReachedMilestones).toEqual(expect.arrayContaining([
+      { monsterId: 'earthlime', kills: 10 },
+      { monsterId: 'hollow-regent', kills: 1 },
+    ]));
+    expect(countClaimableMilestones(p.monsterAlbum)).toBe(2);
+
+    // Unreached milestone is rejected
+    expect(claimMonsterMilestone(p, 'earthlime', 50).ok).toBe(false);
+
+    // Claim individual milestone (credits Marks, Crystals, and Album/Codex EXP)
+    const marksBefore = p.marks;
+    p = saved(claimMonsterMilestone(p, 'earthlime', 10));
+    expect(p.marks).toBe(marksBefore + 15);
+    expect(p.materials.cyanCrystal).toBe(1);
+    expect(p.monsterCodex.xp).toBe(50);
+    expect(claimMonsterMilestone(p, 'earthlime', 10).ok).toBe(false);
+
+    // Claim remaining via Claim All
+    p = saved(claimAllMonsterMilestones(p));
+    expect(p.marks).toBe(marksBefore + 15 + 25);
+    expect(p.materials.cyanCrystal).toBe(3);
+    expect(p.monsterCodex.xp).toBe(200);
+    expect(countClaimableMilestones(p.monsterAlbum)).toBe(0);
+    expect(claimAllMonsterMilestones(p).ok).toBe(false);
+
+    // Legacy Monster Codex kills migrate into unified Monster Album kills
+    const migrated = normalizeProgression({
+      ...p,
+      monsterAlbum: { ...p.monsterAlbum, kills: {} },
+      monsterCodex: { kills: { treant: 42 }, claimedMilestones: {}, xp: 200 },
+    });
+    expect(migrated.monsterAlbum.kills.treant).toBe(42);
   });
 
   it('reserves copies per troop and gear slot and suppresses empty-slot stats in live fields', () => {
@@ -69,18 +132,53 @@ describe('Monster Cards', () => {
     expect(availableCardCount(p.monsterAlbum, copy)).toBe(1);
   });
 
-  it('uses only spare cards for fusion, saves crystals atomically and preserves the Codex at zero copies', () => {
+  it('persists permanent highestRank after fusion and scales Codex bonus even at zero copies', () => {
     const copy = { monsterId: 'skarr', rank: 1 } as const;
     let p = saved(collectMonsterCards(createProgression(), Array(9).fill('skarr')));
     expect(p.monsterAlbum.unlocked).toEqual(['skarr']);
-    for (let i = 0; i < 3; i++) p = saved(fuseMonsterCards(p, copy));
-    p = saved(fuseMonsterCards(p, { ...copy, rank: 2 }));
-    expect(fuseMonsterCards(p, { ...copy, rank: 3 }).ok).toBe(false);
-    p = normalizeProgression(saved(dismantleMonsterCard(p, { ...copy, rank: 3 })));
-    expect(p.monsterAlbum).toEqual({ unlocked: ['skarr'], counts: {}, sockets: {} });
-    expect(p.materials).toEqual({ cyanCrystal: 18, purpleCrystal: 9 });
+    expect(getCardHighestRank(p.monsterAlbum, 'skarr')).toBe(1);
+
+    // 1★ Skarr gives -2% recovery
     expect(deriveStats(WARDEN_TROOP, p.attributes, undefined, undefined, undefined, p).recoveryMs)
       .toBe(Math.round(WARDEN_TROOP.base.recoveryMs * 0.98));
+
+    for (let i = 0; i < 3; i++) p = saved(fuseMonsterCards(p, copy));
+    expect(getCardHighestRank(p.monsterAlbum, 'skarr')).toBe(2);
+    // 2★ Skarr gives -3% recovery (2 * 1.5)
+    expect(deriveStats(WARDEN_TROOP, p.attributes, undefined, undefined, undefined, p).recoveryMs)
+      .toBe(Math.round(WARDEN_TROOP.base.recoveryMs * 0.97));
+
+    p = saved(fuseMonsterCards(p, { ...copy, rank: 2 }));
+    expect(getCardHighestRank(p.monsterAlbum, 'skarr')).toBe(3);
+    expect(fuseMonsterCards(p, { ...copy, rank: 3 }).ok).toBe(false);
+
+    // Dismantling the 3★ copy keeps highestRank: 3 and -4% recovery permanently
+    p = normalizeProgression(saved(dismantleMonsterCard(p, { ...copy, rank: 3 })));
+    expect(p.monsterAlbum).toEqual({
+      unlocked: ['skarr'],
+      highestRank: { skarr: 3 },
+      counts: {},
+      kills: {},
+      claimedMilestones: {},
+      sockets: {},
+    });
+    expect(p.materials).toEqual({ cyanCrystal: 18, purpleCrystal: 9 });
+    expect(deriveStats(WARDEN_TROOP, p.attributes, undefined, undefined, undefined, p).recoveryMs)
+      .toBe(Math.round(WARDEN_TROOP.base.recoveryMs * 0.96));
+  });
+
+  it('activates Zone Mastery bonus when all cards in a zone are collected and normalizes legacy saves', () => {
+    const legacy = normalizeMonsterAlbum({ unlocked: ['earthlime'], counts: { earthlime: { 2: 1 } }, sockets: {} });
+    expect(legacy.highestRank.earthlime).toBe(2);
+    expect(legacy.kills).toEqual({});
+
+    let p = createProgression();
+    const fieldsIds = getZoneCards('fields').map((c) => c.monsterId);
+    p = saved(collectMonsterCards(p, fieldsIds));
+    expect(getZoneMasteryProgress(p.monsterAlbum, 'fields').complete).toBe(true);
+    const totals = computeAlbumCodexTotals(p.monsterAlbum);
+    // Fields cards: Earthlime (+1% HP), Earthliar (+1% HP), Treant (+1% HP) + Fields Zone Mastery (+3% HP) = +6% maxHp
+    expect(totals.get('maxHp')).toBe(6);
   });
 
   it('applies Grave Edge before flat armor in the fixed-step combat resolver', () => {

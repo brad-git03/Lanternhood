@@ -11,6 +11,7 @@ export type DockFeatureId =
   | 'shop'
   | 'summon'
   | 'workers'
+  | 'monsterCodex'
   | 'monsterAlbum'
   | 'raids'
   | 'dummyTest'
@@ -95,21 +96,30 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     requiresTaskId: 'r1-level-and-point',
     unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Lanternhold Town',
   },
+  {
+    id: 'monsterAlbum',
+    label: 'Monster Album',
+    category: 'dock',
+    unlockRank: 1,
+    requiresTaskId: 'r1-level-and-point',
+    unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Monster Album',
+  },
+  {
+    id: 'monsterCodex',
+    label: 'Monster Album',
+    category: 'dock',
+    unlockRank: 1,
+    requiresTaskId: 'r1-level-and-point',
+    unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Monster Album',
+  },
 
-  // Chapter 2 — The Crypt, Gloamroot Forest & Monster Album (after Emberstead 05 boss)
+  // Chapter 2 — The Crypt & Gloamroot Forest (after Emberstead 05 boss)
   {
     id: 'crypt',
     label: 'The Crypt',
     category: 'map',
     unlockRank: 2,
     unlockRequirement: 'Defeat the Two-Headed Serpent in Emberstead Fields 05 (Chapter I) to unlock The Crypt',
-  },
-  {
-    id: 'monsterAlbum',
-    label: 'Monster Album',
-    category: 'dock',
-    unlockRank: 2,
-    unlockRequirement: 'Complete Chapter I · Emberstead & Lanternhold to unlock Monster Album',
   },
   {
     id: 'forest',

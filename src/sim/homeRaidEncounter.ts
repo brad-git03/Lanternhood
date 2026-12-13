@@ -81,9 +81,9 @@ export function createHomeRaidEncounter(p: Progression, plan: RaidPlan, seed: nu
   const wardenProg = getTroopProgress(p, 'warden');
   const wizardProg = getTroopProgress(p, 'wizard');
   const priestProg = getTroopProgress(p, 'priest');
-  const heroStats = deriveStats(WARDEN_TROOP, wardenProg.attributes, p.equipped.warden, p.customEquipStats, undefined, { weaponEnchants: p.weaponEnchants, monsterAlbum: p.monsterAlbum }, wardenProg.level);
-  const wizardStats = deriveStats(WIZARD_TROOP, wizardProg.attributes, p.equipped.wizard, p.customEquipStats, undefined, { weaponEnchants: p.weaponEnchants, monsterAlbum: p.monsterAlbum }, wizardProg.level);
-  const priestStats = deriveStats(PRIEST_TROOP, priestProg.attributes, p.equipped.priest, p.customEquipStats, undefined, { weaponEnchants: p.weaponEnchants, monsterAlbum: p.monsterAlbum }, priestProg.level);
+  const heroStats = deriveStats(WARDEN_TROOP, wardenProg.attributes, p.equipped.warden, p.customEquipStats, undefined, { weaponEnchants: p.weaponEnchants, monsterAlbum: p.monsterAlbum, monsterCodex: p.monsterCodex }, wardenProg.level);
+  const wizardStats = deriveStats(WIZARD_TROOP, wizardProg.attributes, p.equipped.wizard, p.customEquipStats, undefined, { weaponEnchants: p.weaponEnchants, monsterAlbum: p.monsterAlbum, monsterCodex: p.monsterCodex }, wizardProg.level);
+  const priestStats = deriveStats(PRIEST_TROOP, priestProg.attributes, p.equipped.priest, p.customEquipStats, undefined, { weaponEnchants: p.weaponEnchants, monsterAlbum: p.monsterAlbum, monsterCodex: p.monsterCodex }, priestProg.level);
 
   const rallyNeighbors: Cell[] = [
     HOME_RALLY,

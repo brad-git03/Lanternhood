@@ -17,6 +17,7 @@ import type { Location } from './overworld';
 import { mountWorldMap } from './worldMap';
 import { mountMinimap } from './minimap';
 import { mountMonsterAlbum } from './monsterCards';
+import { countClaimableMilestones } from '../sim/monsterAlbum';
 import { isSupabaseConfigured, signOutAccount, type AuthAccount } from '../auth/authService';
 import { cloudSync, uploadCloudSave } from '../auth/cloudSave';
 import { openAuthModal } from './authModals';
@@ -165,7 +166,7 @@ export function mountFloatingHud({
             <img src="${getItemIconUrl('verdant-rune-stone')}" width="28" height="28" alt="">
           </button>
           <button id="floating-monster-album-btn" class="dock-icon-btn" type="button" aria-label="Monster Album" data-tooltip="Monster Album" aria-haspopup="dialog" aria-controls="monster-album">
-            <span class="monster-dock-icon" aria-hidden="true">✦</span>
+            <span class="dock-journal-glyph" aria-hidden="true">📖</span>
           </button>
           <button id="floating-status-btn" class="dock-icon-btn" type="button" aria-label="Status" data-tooltip="Status" aria-haspopup="dialog">
             <img src="${MENU_ICON_URLS.status}" width="28" height="28" alt="">
@@ -539,11 +540,12 @@ export function mountFloatingHud({
     const claimableTotal = countClaimableJournalTasks(p).total;
     journalBadge.textContent = String(claimableTotal);
     journalBadge.hidden = claimableTotal === 0;
+    const albumClaimable = countClaimableMilestones(p.monsterAlbum);
     const hasEquipUpgrade = summarizeUnseenEquipUpgrades(p).hasAny;
     const troopsUpgradeDot = bar.querySelector<HTMLElement>('#floating-troops-upgrade-dot');
     const mobileMenuUpgradeDot = bar.querySelector<HTMLElement>('#mobile-menu-upgrade-dot');
     if (troopsUpgradeDot) troopsUpgradeDot.hidden = !hasEquipUpgrade;
-    if (mobileMenuUpgradeDot) mobileMenuUpgradeDot.hidden = !hasEquipUpgrade;
+    if (mobileMenuUpgradeDot) mobileMenuUpgradeDot.hidden = !hasEquipUpgrade && albumClaimable === 0;
     marksEl.textContent = String(p.marks);
     cpEl.textContent = `CP ${combatPowerBreakdown(p).total}`;
 
