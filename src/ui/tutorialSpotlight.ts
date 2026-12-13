@@ -294,9 +294,21 @@ export function mountTutorialSpotlight({
           return {
             mode: 'spotlight',
             stepLabel: 'STEP 3 OF 5 · LEARN A SKILL',
-            title: 'Learn Your First Skill',
-            body: 'Click + to learn this skill! Active skills automatically equip into Hotkey Slot 1 for combat.',
+            title: 'Click + to Learn Skill',
+            body: 'Click + to spend your Skill Point! Active skills automatically equip into Hotkey Slot 1 for combat.',
             selector: skillPlusSel,
+          };
+        }
+        const availNodeSel = findFirstVisible([
+          '#troops-panel-skills .skill-node.is-available .skill-node-btn',
+        ]);
+        if (availNodeSel) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 3 OF 5 · PICK A SKILL',
+            title: 'Select an Available Skill',
+            body: 'Click this available skill in the Skill Tree to preview it and reveal its + button.',
+            selector: availNodeSel,
           };
         }
         return {
@@ -368,7 +380,8 @@ export function mountTutorialSpotlight({
           };
         }
         const itemSel = findFirstVisible([
-          '#ts-sell-grid button:not(:disabled)',
+          '#ts-sell-grid .ts-sell-card[data-sell-id="rich-loam"]',
+          '#ts-sell-grid .ts-sell-card',
           '#ts-select-all:not(:disabled)',
         ]);
         if (itemSel) {
