@@ -15,11 +15,12 @@ import {
 import { getItemMeta } from '../sim/monsters';
 import type { GoodsId } from '../sim/townWork';
 import type { ModalHandle } from './blacksmithModal';
+import { UI_ICONS } from './icons';
 import './craftModals.css';
 
 type AlchemyTab = 'brew' | 'transmute';
 
-const FLASK_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v5.5L5 17a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-8.5V3"/><path d="M7.5 14h9"/></svg>`;
+const FLASK_SVG = UI_ICONS.flask;
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

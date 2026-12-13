@@ -18,6 +18,10 @@ import type { Location } from './overworld';
 import { mountWorldMap } from './worldMap';
 import { mountMinimap } from './minimap';
 import { mountMonsterAlbum } from './monsterCards';
+import { isSupabaseConfigured, signOutAccount, type AuthAccount } from '../auth/authService';
+import { cloudSync, uploadCloudSave } from '../auth/cloudSave';
+import { openAuthModal } from './authModals';
+import { UI_ICONS } from './icons';
 
 export interface FloatingHudOptions {
   appRoot: HTMLElement;
@@ -32,6 +36,8 @@ export interface FloatingHudOptions {
   onOpenDevPanel?: () => void;
   onOpenJournal?: () => void;
   onReplayTutorial?: () => void;
+  getAccount?: () => AuthAccount | null;
+  onAccountChange?: (account: AuthAccount | null) => void;
 }
 
 export interface FloatingHudHandle {
@@ -52,6 +58,8 @@ export function mountFloatingHud({
   onOpenDevPanel,
   onOpenJournal,
   onReplayTutorial,
+  getAccount,
+  onAccountChange,
 }: FloatingHudOptions): FloatingHudHandle {
   const bar = document.createElement('div');
   bar.id = 'floating-top-hud';
@@ -176,9 +184,7 @@ export function mountFloatingHud({
             <span class="dev-dock-icon" aria-hidden="true">DEV</span>
           </button>
           <button id="floating-fullscreen-btn" class="dock-icon-btn mobile-only-dock-btn" type="button" aria-label="Fullscreen" data-tooltip="Fullscreen" aria-pressed="false">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
-              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
-            </svg>
+            ${UI_ICONS.fullscreen}
           </button>
         </div>
       </section>
@@ -252,6 +258,16 @@ export function mountFloatingHud({
               <span>Mute All Sound</span>
               <input id="settings-sound-muted" type="checkbox">
             </label>
+          </fieldset>
+          <fieldset class="settings-sound settings-save-data" id="settings-account-section">
+            <legend>Account &amp; Cloud Sync</legend>
+            <p class="settings-save-note" id="settings-account-summary">Local Guest Mode</p>
+            <div class="settings-save-actions" id="settings-account-actions">
+              <button id="settings-sync-now" type="button" class="settings-mini-btn" hidden>Sync Cloud Save</button>
+              <button id="settings-sign-out" type="button" class="settings-mini-btn settings-danger-btn" hidden>Sign Out</button>
+              <button id="settings-sign-in" type="button" class="settings-mini-btn" hidden>Sign In</button>
+              <button id="settings-sign-up" type="button" class="settings-mini-btn" hidden>Create Account</button>
+            </div>
           </fieldset>
           <fieldset class="settings-sound settings-save-data">
             <legend>Beginner Guide &amp; Save Data</legend>
@@ -695,7 +711,92 @@ export function mountFloatingHud({
   const importSaveBtn = $<HTMLButtonElement>('settings-import-save');
   const resetSaveBtn = $<HTMLButtonElement>('settings-reset-save');
   const importFileInput = $<HTMLInputElement>('settings-import-file');
+  const accountSummaryEl = $('settings-account-summary');
+  const syncNowBtn = $<HTMLButtonElement>('settings-sync-now');
+  const signOutBtn = $<HTMLButtonElement>('settings-sign-out');
+  const signInBtn = $<HTMLButtonElement>('settings-sign-in');
+  const signUpBtn = $<HTMLButtonElement>('settings-sign-up');
   const versionEl = $('settings-version');
+
+  const refreshAccountSection = () => {
+    const account = getAccount?.() ?? null;
+    const authReady = isSupabaseConfigured();
+    if (account) {
+      const syncState = cloudSync.state;
+      const syncSuffix = syncState.status === 'syncing'
+        ? ' · Syncing…'
+        : syncState.status === 'error'
+          ? ' · Sync error'
+          : syncState.lastSyncedAt
+            ? ` · Synced ${new Date(syncState.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+            : ' · Cloud Sync active';
+      accountSummaryEl.textContent = `Signed in as @${account.username} (${account.email})${syncSuffix}`;
+      syncNowBtn.hidden = false;
+      signOutBtn.hidden = false;
+      signInBtn.hidden = true;
+      signUpBtn.hidden = true;
+    } else if (authReady) {
+      accountSummaryEl.textContent = 'Playing as Local Guest. Sign in or create an account to back up your save to the cloud.';
+      syncNowBtn.hidden = true;
+      signOutBtn.hidden = true;
+      signInBtn.hidden = false;
+      signUpBtn.hidden = false;
+    } else {
+      accountSummaryEl.textContent = 'Playing in Local Guest Mode (cloud accounts not configured on this build).';
+      syncNowBtn.hidden = true;
+      signOutBtn.hidden = true;
+      signInBtn.hidden = true;
+      signUpBtn.hidden = true;
+    }
+  };
+
+  cloudSync.onStatusChange(() => refreshAccountSection());
+  refreshAccountSection();
+
+  syncNowBtn.addEventListener('click', async () => {
+    syncNowBtn.disabled = true;
+    const res = await cloudSync.syncNow();
+    syncNowBtn.disabled = false;
+    if (res.ok) {
+      settingsStatus.textContent = 'Cloud save synced.';
+      settingsStatus.className = 'save-state credited';
+    } else {
+      settingsStatus.textContent = `Cloud sync failed: ${res.error}`;
+      settingsStatus.className = 'save-state failed';
+    }
+    refreshAccountSection();
+  });
+
+  signOutBtn.addEventListener('click', async () => {
+    if (!window.confirm('Sign out of your account? Your progress will be synced first and you will return to the login screen.')) {
+      return;
+    }
+    signOutBtn.disabled = true;
+    await cloudSync.syncNow();
+    await signOutAccount();
+    cloudSync.stop();
+    onAccountChange?.(null);
+    settingsStatus.textContent = 'Signed out. Returning to login…';
+    settingsStatus.className = 'save-state credited';
+    window.setTimeout(() => window.location.reload(), 350);
+  });
+
+  const openInGameAuth = (initialView: 'signin' | 'signup') => {
+    openAuthModal({
+      host: appRoot,
+      initialView,
+      onSignedIn: async (account) => {
+        onAccountChange?.(account);
+        cloudSync.start(account.userId, store);
+        await uploadCloudSave(account.userId, store.state);
+        refreshAccountSection();
+        settingsStatus.textContent = `Signed in as @${account.username} and synced your save!`;
+        settingsStatus.className = 'save-state credited';
+      },
+    });
+  };
+  signInBtn.addEventListener('click', () => openInGameAuth('signin'));
+  signUpBtn.addEventListener('click', () => openInGameAuth('signup'));
   const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.1.0';
   const buildDate = typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'dev';
   versionEl.textContent = `The Last Lantern v${appVersion} · ${buildDate}`;

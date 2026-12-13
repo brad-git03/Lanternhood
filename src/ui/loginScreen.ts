@@ -7,6 +7,20 @@ import WARDEN_IDLE_URL from '../../assets/characters/lantern-warden/modular/lant
 import WIZARD_IDLE_URL from '../../assets/characters/wizard/modular/wizard-body-idle-4dir.png';
 import PRIEST_IDLE_URL from '../../assets/characters/priest/modular/priest-body-idle-4dir.png';
 import ROGUE_IDLE_URL from '../../assets/characters/rogue/modular/rogue-body-idle-4dir.png';
+import {
+  getCurrentAccount,
+  handleAuthUrlCallback,
+  isSupabaseConfigured,
+  signOutAccount,
+  type AuthAccount,
+} from '../auth/authService';
+import {
+  cloudSync,
+  fetchCloudSave,
+  savesSubstantiallyDiffer,
+  summarizeSave,
+  uploadCloudSave,
+} from '../auth/cloudSave';
 import type { ProgressionStore } from '../game/save';
 import { DIRECTIONS } from '../sim/clips';
 import {
@@ -15,6 +29,7 @@ import {
   type StarterHeroId,
 } from '../sim/progression';
 import { deriveStats, ROSTER } from '../sim/troops';
+import { openAuthModal, openSaveConflictModal } from './authModals';
 
 interface StarterCardDef {
   id: StarterHeroId;
@@ -65,7 +80,6 @@ const RANDOM_NAMES = [
   'Rowan', 'Isolde', 'Cinder', 'Thane', 'Mira', 'Orin',
 ];
 
-
 const IDLE_ROW_SW = DIRECTIONS.indexOf('sw');
 
 function escapeHtml(text: string): string {
@@ -93,21 +107,120 @@ function spriteSpanMarkup(sheetUrl: string, extraClass = ''): string {
 }
 
 /**
- * Displays the full-screen login with a looping video background
- * and resolves once the player either continues as a returning guest or completes
- * first-time guest onboarding (Character Carousel + Name Setup).
+ * Displays the full-screen login with a looping video background, supporting
+ * Supabase email/username accounts (Sign Up, Email Verification, Sign In,
+ * Password Reset, Cloud Save Sync) alongside Local Guest Mode.
+ * Resolves with the signed-in AuthAccount, or null when playing as a Local Guest.
  */
-export function showLoginScreen(store: ProgressionStore): Promise<void> {
-  return new Promise<void>((resolve) => {
+export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | null> {
+  return new Promise<AuthAccount | null>((resolve) => {
     const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.1.0';
     const root = document.createElement('section');
     root.id = 'login-screen';
     root.className = 'login-screen';
     root.setAttribute('aria-label', 'The Last Lantern Sign In');
 
+    let activeAccount: AuthAccount | null = null;
+    let topBanner: { text: string; tone: 'ok' | 'error' } | null = null;
+    let mounted = false;
+
+    const finishToHome = (account: AuthAccount | null) => {
+      if (account) {
+        cloudSync.start(account.userId, store);
+      } else {
+        cloudSync.stop();
+      }
+      const video = root.querySelector<HTMLVideoElement>('.login-bg-video');
+      root.classList.add('is-leaving');
+      window.setTimeout(() => {
+        video?.pause();
+        root.remove();
+        resolve(account);
+      }, 280);
+    };
+
+    const enterWithAccount = async (account: AuthAccount, statusEl?: HTMLElement) => {
+      if (statusEl) {
+        statusEl.textContent = 'Checking cloud save…';
+        statusEl.dataset.tone = '';
+      }
+
+      const cloudRes = await fetchCloudSave(account.userId);
+      if (!cloudRes.ok) {
+        if (statusEl) {
+          statusEl.textContent = `Could not reach cloud saves (${cloudRes.error}). Continuing with local save.`;
+          statusEl.dataset.tone = 'error';
+        }
+        if (store.state.onboarded) {
+          finishToHome(account);
+        } else {
+          openOnboardingModal(store, root, () => finishToHome(account), {
+            defaultName: account.username,
+            accountLabel: `synced to @${account.username}`,
+          });
+        }
+        return;
+      }
+
+      const cloudRecord = cloudRes.record;
+      const localState = store.state;
+
+      if (cloudRecord) {
+        if (savesSubstantiallyDiffer(localState, cloudRecord.data)) {
+          const choice = await openSaveConflictModal({
+            host: root,
+            mode: 'conflict',
+            username: account.username,
+            local: summarizeSave(localState),
+            cloud: summarizeSave(cloudRecord.data, cloudRecord.updatedAt),
+          });
+          if (choice === 'cloud') {
+            await store.commit(() => ({ ok: true, state: cloudRecord.data }));
+          } else {
+            await uploadCloudSave(account.userId, store.state);
+          }
+        } else {
+          await store.commit(() => ({ ok: true, state: cloudRecord.data }));
+        }
+        finishToHome(account);
+        return;
+      }
+
+      // No cloud save exists yet for this account.
+      if (localState.onboarded) {
+        const choice = await openSaveConflictModal({
+          host: root,
+          mode: 'link-guest',
+          username: account.username,
+          local: summarizeSave(localState),
+        });
+        if (choice === 'local') {
+          await uploadCloudSave(account.userId, store.state);
+          finishToHome(account);
+          return;
+        }
+        // Start fresh for this new account.
+        await store.reset();
+      }
+
+      openOnboardingModal(
+        store,
+        root,
+        async () => {
+          await uploadCloudSave(account.userId, store.state);
+          finishToHome(account);
+        },
+        {
+          defaultName: account.username,
+          accountLabel: `synced to @${account.username}`,
+        },
+      );
+    };
+
     const renderScreen = () => {
       const state = store.state;
-      const isReturning = Boolean(state.onboarded);
+      const isReturningGuest = Boolean(state.onboarded);
+      const authReady = isSupabaseConfigured();
       const leadId = (STARTER_HERO_IDS as readonly string[]).includes(state.starterHeroId ?? '')
         ? (state.starterHeroId as StarterHeroId)
         : (STARTER_HERO_IDS as readonly string[]).includes(state.activeParty[0] ?? '')
@@ -129,33 +242,71 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
           </header>
 
           <div class="login-panel" role="region" aria-label="Sign in options">
-            ${isReturning ? `
-              <div class="login-returning-banner">
+            ${topBanner ? `
+              <div class="login-verified-banner" data-tone="${topBanner.tone}" role="status">
+                ${escapeHtml(topBanner.text)}
+              </div>
+            ` : ''}
+
+            ${activeAccount ? `
+              <div class="login-returning-banner is-cloud">
                 <div class="login-returning-sprite">${spriteSpanMarkup(leadCard.idleSheet, 'is-playing is-compact')}</div>
                 <div class="login-returning-meta">
-                  <span class="login-returning-tag">LOCAL GUEST SAVE</span>
-                  <strong class="login-returning-name">${escapeHtml(state.playerName)}</strong>
-                  <span class="login-returning-uid">UID #${escapeHtml(state.playerUid)}</span>
+                  <span class="login-returning-tag is-cloud">VERIFIED ACCOUNT · CLOUD SYNC</span>
+                  <strong class="login-returning-name">@${escapeHtml(activeAccount.username)}</strong>
+                  <span class="login-returning-uid">${escapeHtml(activeAccount.email)}</span>
                 </div>
               </div>
-              <button id="login-continue-btn" type="button" class="login-btn login-btn-primary">
-                <span>Continue as ${escapeHtml(state.playerName)}</span>
+              <button id="login-account-continue-btn" type="button" class="login-btn login-btn-primary">
+                <span>Continue as @${escapeHtml(activeAccount.username)}</span>
               </button>
               <div class="login-secondary-row">
-                <button id="login-new-guest-btn" type="button" class="login-btn login-btn-ghost">New Guest</button>
+                <button id="login-signout-btn" type="button" class="login-btn login-btn-ghost">Sign Out</button>
                 <button id="login-import-btn" type="button" class="login-btn login-btn-ghost">Import Save</button>
               </div>
             ` : `
-              <button id="login-guest-btn" type="button" class="login-btn login-btn-primary">
-                <span>Play Game as Guest</span>
-              </button>
-              <p class="login-local-note">Progress saves locally on this device so you can pick up right where you left off.</p>
-              <div class="login-secondary-row">
-                <button id="login-import-btn" type="button" class="login-btn login-btn-ghost">Import Save Backup</button>
-              </div>
+              ${authReady ? `
+                <div class="login-account-row">
+                  <button id="login-signin-btn" type="button" class="login-btn login-btn-primary">
+                    <span>Sign In</span>
+                  </button>
+                  <button id="login-signup-btn" type="button" class="login-btn login-btn-ghost">
+                    <span>Create Account</span>
+                  </button>
+                </div>
+                <p class="login-local-note">Create an account with email verification to back up your progress to the cloud.</p>
+              ` : ''}
+
+              <div class="login-divider" aria-hidden="true"><span>${authReady ? 'OR PLAY AS GUEST' : 'LOCAL GUEST MODE'}</span></div>
+
+              ${isReturningGuest ? `
+                <div class="login-returning-banner">
+                  <div class="login-returning-sprite">${spriteSpanMarkup(leadCard.idleSheet, 'is-playing is-compact')}</div>
+                  <div class="login-returning-meta">
+                    <span class="login-returning-tag">LOCAL GUEST SAVE</span>
+                    <strong class="login-returning-name">${escapeHtml(state.playerName)}</strong>
+                    <span class="login-returning-uid">UID #${escapeHtml(state.playerUid)}</span>
+                  </div>
+                </div>
+                <button id="login-continue-btn" type="button" class="login-btn ${authReady ? 'login-btn-ghost' : 'login-btn-primary'}">
+                  <span>Continue as ${escapeHtml(state.playerName)}</span>
+                </button>
+                <div class="login-secondary-row">
+                  <button id="login-new-guest-btn" type="button" class="login-btn login-btn-ghost">New Guest</button>
+                  <button id="login-import-btn" type="button" class="login-btn login-btn-ghost">Import Save</button>
+                </div>
+              ` : `
+                <button id="login-guest-btn" type="button" class="login-btn ${authReady ? 'login-btn-ghost' : 'login-btn-primary'}">
+                  <span>Play Game as Guest</span>
+                </button>
+                <p class="login-local-note">Guest progress saves locally on this device. You can link it to an account anytime.</p>
+                <div class="login-secondary-row">
+                  <button id="login-import-btn" type="button" class="login-btn login-btn-ghost">Import Save Backup</button>
+                </div>
+              `}
             `}
 
-            <div class="login-divider" aria-hidden="true"><span>OR SIGN IN WITH</span></div>
+            <div class="login-divider" aria-hidden="true"><span>SOCIAL SIGN IN</span></div>
 
             <div class="login-oauth-row">
               <button type="button" class="login-btn login-btn-oauth" disabled title="Google OAuth sign-in is coming soon">
@@ -175,7 +326,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
           </div>
 
           <footer class="login-footer">
-            <span>v${escapeHtml(appVersion)} · Local Guest Mode</span>
+            <span>v${escapeHtml(appVersion)} · ${activeAccount ? `Signed in as @${escapeHtml(activeAccount.username)}` : (authReady ? 'Cloud & Guest Mode' : 'Local Guest Mode')}</span>
             ${Capacitor.isNativePlatform() ? '' : `
               <a class="login-apk-link" href="${LATEST_APK_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer">
                 Download Android APK
@@ -197,21 +348,53 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
       });
       video.addEventListener('error', () => video.classList.remove('is-playing'));
 
-      const finishToHome = () => {
-        root.classList.add('is-leaving');
-        window.setTimeout(() => {
-          video.pause();
-          root.remove();
-          resolve();
-        }, 280);
-      };
+      root.querySelector<HTMLButtonElement>('#login-account-continue-btn')?.addEventListener('click', () => {
+        if (!activeAccount) return;
+        void enterWithAccount(activeAccount, statusEl);
+      });
+
+      root.querySelector<HTMLButtonElement>('#login-signout-btn')?.addEventListener('click', async () => {
+        statusEl.textContent = 'Signing out…';
+        statusEl.dataset.tone = '';
+        await signOutAccount();
+        cloudSync.stop();
+        activeAccount = null;
+        topBanner = { text: 'Signed out. Your local save remains on this device.', tone: 'ok' };
+        renderScreen();
+      });
+
+      root.querySelector<HTMLButtonElement>('#login-signin-btn')?.addEventListener('click', () => {
+        openAuthModal({
+          host: root,
+          initialView: 'signin',
+          onSignedIn: (account) => {
+            activeAccount = account;
+            topBanner = null;
+            renderScreen();
+            void enterWithAccount(account, root.querySelector<HTMLElement>('#login-status') ?? undefined);
+          },
+        });
+      });
+
+      root.querySelector<HTMLButtonElement>('#login-signup-btn')?.addEventListener('click', () => {
+        openAuthModal({
+          host: root,
+          initialView: 'signup',
+          onSignedIn: (account) => {
+            activeAccount = account;
+            topBanner = null;
+            renderScreen();
+            void enterWithAccount(account, root.querySelector<HTMLElement>('#login-status') ?? undefined);
+          },
+        });
+      });
 
       root.querySelector<HTMLButtonElement>('#login-continue-btn')?.addEventListener('click', () => {
-        finishToHome();
+        finishToHome(null);
       });
 
       root.querySelector<HTMLButtonElement>('#login-guest-btn')?.addEventListener('click', () => {
-        openOnboardingModal(store, root, finishToHome);
+        openOnboardingModal(store, root, () => finishToHome(null));
       });
 
       root.querySelector<HTMLButtonElement>('#login-new-guest-btn')?.addEventListener('click', async () => {
@@ -220,7 +403,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
         }
         try {
           await store.reset();
-          openOnboardingModal(store, root, finishToHome);
+          openOnboardingModal(store, root, () => finishToHome(null));
         } catch {
           statusEl.textContent = 'Could not reset local save.';
           statusEl.dataset.tone = 'error';
@@ -239,9 +422,12 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
           const text = await file.text();
           const res = await store.importJson(text);
           if (res.ok) {
+            if (activeAccount) {
+              await uploadCloudSave(activeAccount.userId, store.state);
+            }
             statusEl.textContent = 'Save imported! Entering Lanternhold…';
             statusEl.dataset.tone = 'ok';
-            window.setTimeout(finishToHome, 320);
+            window.setTimeout(() => finishToHome(activeAccount), 320);
           } else {
             statusEl.textContent = res.error;
             statusEl.dataset.tone = 'error';
@@ -252,18 +438,54 @@ export function showLoginScreen(store: ProgressionStore): Promise<void> {
         }
       });
 
-      document.body.appendChild(root);
+      if (!mounted) {
+        document.body.appendChild(root);
+        mounted = true;
+      }
       playBackgroundVideo();
     };
 
-    renderScreen();
+    const boot = async () => {
+      const callback = await handleAuthUrlCallback();
+      if (callback.kind === 'verified') {
+        activeAccount = callback.account;
+        topBanner = { text: callback.message, tone: 'ok' };
+      } else if (callback.kind === 'error') {
+        activeAccount = await getCurrentAccount();
+        topBanner = { text: callback.message, tone: 'error' };
+      } else {
+        activeAccount = await getCurrentAccount();
+      }
+
+      renderScreen();
+
+      if (callback.kind === 'recovery') {
+        openAuthModal({
+          host: root,
+          initialView: 'reset-password',
+          initialBanner: { text: 'Enter a new password for your account below.', tone: 'ok' },
+          onSignedIn: (account) => {
+            activeAccount = account;
+            renderScreen();
+          },
+          onPasswordUpdated: async () => {
+            activeAccount = await getCurrentAccount();
+            topBanner = { text: 'Password updated! You can now continue into Lanternhold.', tone: 'ok' };
+            renderScreen();
+          },
+        });
+      }
+    };
+
+    void boot();
   });
 }
 
 function openOnboardingModal(
   store: ProgressionStore,
   host: HTMLElement,
-  onComplete: () => void,
+  onComplete: () => void | Promise<void>,
+  options?: { defaultName?: string; accountLabel?: string },
 ): void {
   const existing = document.getElementById('guest-onboarding-modal') as HTMLDialogElement | null;
   if (existing) existing.remove();
@@ -271,6 +493,8 @@ function openOnboardingModal(
   let selectedIdx = 0;
   let step: 1 | 2 = 1;
   let touchStartX: number | null = null;
+  const initialName = (options?.defaultName ?? '').trim().slice(0, 24);
+  const saveHintLabel = options?.accountLabel ?? 'saved locally as Guest';
 
   const dialog = document.createElement('dialog');
   dialog.id = 'guest-onboarding-modal';
@@ -347,10 +571,11 @@ function openOnboardingModal(
                 maxlength="24"
                 autocomplete="nickname"
                 placeholder="Enter your name…"
+                value="${escapeHtml(initialName)}"
               >
               <button id="onboarding-random-name" type="button" class="onboarding-dice-btn" title="Roll a random fantasy name" aria-label="Random name">🎲</button>
             </div>
-            <span class="name-setup-hint"><span id="onboarding-name-count">0</span> / 24 characters · saved locally as Guest</span>
+            <span class="name-setup-hint"><span id="onboarding-name-count">${initialName.length}</span> / 24 characters · ${escapeHtml(saveHintLabel)}</span>
           </label>
           <p id="onboarding-error" class="onboarding-error" role="alert"></p>
         </section>
@@ -533,9 +758,9 @@ function openOnboardingModal(
       }
       dialog.close();
       dialog.remove();
-      onComplete();
+      await onComplete();
     } catch {
-      errorEl.textContent = 'Could not save your guest profile. Please try again.';
+      errorEl.textContent = 'Could not save your profile. Please try again.';
       nextBtn.disabled = false;
     }
   });

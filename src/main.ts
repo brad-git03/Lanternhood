@@ -206,7 +206,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
   scene.events.once(Phaser.Scenes.Events.CREATE, async () => {
     game.scene.sleep('crypt');
     await store.load();
-    await showLoginScreen(store);
+    let activeAccount = await showLoginScreen(store);
     const homeLoading = mapLoading.show('home', LOCATION_NAMES.home, () => firstMapReady);
     setEquippedSkins(store.state.skins.equipped);
     let prevProg = store.state;
@@ -455,6 +455,8 @@ game.events.once(Phaser.Core.Events.READY, () => {
       onOpenDevPanel: () => devControlPanel.open(),
       onOpenJournal: () => questTracker?.openJournal(),
       onReplayTutorial: () => tutorialSpotlight?.resetWelcome(),
+      getAccount: () => activeAccount,
+      onAccountChange: (next) => { activeAccount = next; },
     });
     const handleGoTarget = (target: TaskGoTarget) => {
       const stageMatch = /^(fields|steppe|mirewood|frostveil)-0([1-5])$/.exec(target);

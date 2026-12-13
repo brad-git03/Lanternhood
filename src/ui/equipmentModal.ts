@@ -64,17 +64,18 @@ import { summarizeUnseenEquipUpgrades, type UnseenUpgradeSummary } from '../sim/
 import { deriveStats, ROSTER, type TroopDef } from '../sim/troops';
 import { isAdminMode, isDevToolsEnabled, onAdminModeChange, setAdminMode } from './admin';
 import { elementPillHtml } from './elementPill';
+import { UI_ICONS } from './icons';
 
 // The shared canvas leaves room for long weapons while keeping sprite pixels the same size.
 const EQUIPMENT_PREVIEW = { size: 288, scale: 3, groundY: 240 };
 
 const KIND_ICONS: Record<EquipKind, string> = {
-  helm: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a7 7 0 0 1 14 0v4H5v-4Z"/><path d="M9 17v-3h6v3"/><path d="M12 6v4"/></svg>`,
-  armor: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l4 2 4-2 4 3-2 4v9H6v-9L4 7l4-3Z"/><path d="M12 6v14"/></svg>`,
-  weapon: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19.5 4.5 19.5 9.5 10 19l-5-5 9.5-9.5Z"/><path d="M5 19l3-3"/><path d="M7 13l4 4"/></svg>`,
-  ammo: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5"/><path d="M14 5h5v5"/><path d="M4 15l3 1 1 3"/><path d="M9 11l4 4"/></svg>`,
-  boots: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h6v8l5 2v5H6V4Z"/><path d="M6 16h12"/></svg>`,
-  accessory: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="5.5"/><path d="M9 8.5 12 4l3 4.5"/></svg>`,
+  helm: UI_ICONS.equipHelm,
+  armor: UI_ICONS.equipArmor,
+  weapon: UI_ICONS.equipWeapon,
+  ammo: UI_ICONS.equipAmmo,
+  boots: UI_ICONS.equipBoots,
+  accessory: UI_ICONS.equipAccessory,
 };
 
 const ITEM_COLORS: Record<EquipKind, string> = {

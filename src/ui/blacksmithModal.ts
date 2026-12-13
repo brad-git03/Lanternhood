@@ -19,6 +19,7 @@ import { EQUIPMENT_BY_ID, formatEquipStats, type EquipKind } from '../sim/equipm
 import { getItemMeta } from '../sim/monsters';
 import { availableEquipCount } from '../sim/progression';
 import type { GoodsId } from '../sim/townWork';
+import { UI_ICONS } from './icons';
 import './craftModals.css';
 
 type BlacksmithTab = 'forge' | 'upgrade' | 'salvage';
@@ -44,7 +45,7 @@ const EQUIPMENT_KIND_ART: Record<EquipKind, string> = {
   accessory: 'tin-wick-charm',
 };
 
-const ANVIL_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-2 4H7L4 9Z"/><path d="M9 13v4l-2 3h10l-2-3v-4"/><path d="M2 9h2"/></svg>`;
+const ANVIL_SVG = UI_ICONS.anvil;
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

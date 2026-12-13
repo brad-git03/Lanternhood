@@ -8,6 +8,7 @@ import { getItemMeta } from '../sim/monsters';
 import { setRaidsDisabled, toggleFavoriteItem } from '../sim/progression';
 import { raidSafeRemainingMs } from '../sim/raids';
 import { activePartyLimit } from '../sim/shop';
+import { UI_ICONS } from './icons';
 import { mountTroopsPanel, troopsPanelMarkup } from './troopsPanel';
 import './inventory.css';
 import './troopsPanel.css';
@@ -48,7 +49,7 @@ const EQUIPMENT_KIND_ART: Record<EquipKind, string> = {
   accessory: 'tin-wick-charm',
 };
 
-const RAIDS_SVG = `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5L4 5v4.8c0 4 2.6 6.8 6 7.7 3.4-.9 6-3.7 6-7.7V5l-6-2.5z"/><path d="M7.5 10l1.8 1.8L12.8 8.2"/></svg>`;
+const RAIDS_SVG = UI_ICONS.raidShield;
 
 export function mountBagAndLogs(
   store: ProgressionStore,

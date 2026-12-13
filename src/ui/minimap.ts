@@ -7,6 +7,7 @@ import { cellCenter, type RoomDef } from '../sim/room';
 import type { Location } from './overworld';
 import { gridToMinimap, minimapCell, minimapProjection, type MinimapMode } from './minimapProjection';
 import { createMinimapTerrain, type MinimapPoi } from './minimapTerrain';
+import { UI_ICONS } from './icons';
 
 const icons: Record<MinimapPoi['icon'], string> = {
   hammer: 'M2 2h5v2H5v4H3V4H2z',
@@ -18,10 +19,10 @@ const icons: Record<MinimapPoi['icon'], string> = {
 };
 
 const names = { ...MAP_NAMES, home: HOME_NAME, bossraid: 'Boss Raid', guildwar: 'Guild War', dummytest: 'Dummy Test', battlearena: 'Battle Arena' };
-const fitIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/><circle cx="8" cy="8" r="1.4"/></svg>';
-const radarIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M8 1v4m0 6v4M1 8h4m6 0h4"/></svg>';
-const minusIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8"/></svg>';
-const plusIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8M8 4v8"/></svg>';
+const fitIcon = UI_ICONS.minimapFit;
+const radarIcon = UI_ICONS.minimapRadar;
+const minusIcon = UI_ICONS.minimapMinus;
+const plusIcon = UI_ICONS.minimapPlus;
 
 export function mountMinimap(
   root: HTMLElement,
