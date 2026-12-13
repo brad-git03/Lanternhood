@@ -463,6 +463,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
       if (stageMatch) {
         void travel(stageMatch[1] as 'fields' | 'steppe' | 'mirewood' | 'frostveil', Number(stageMatch[2]) as 1 | 2 | 3 | 4 | 5);
       } else if (target === 'tutorial') void travel('tutorial');
+      else if (target === 'market') window.dispatchEvent(new CustomEvent('lantern:open-tool-shop'));
       else if (target === 'town') void travel('town');
       else if (target === 'steppetown') void travel('steppetown');
       else if (target === 'frostveiltown') void travel('frostveiltown');

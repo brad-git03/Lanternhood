@@ -145,6 +145,7 @@ export function adventurerRankFromXp(totalXp: number, floorRank = 1): RankXpStat
 
 export type TaskGoTarget =
   | 'tutorial'
+  | 'market'
   | 'fields-01'
   | 'fields-02'
   | 'fields-03'
@@ -188,6 +189,8 @@ export interface RankTaskReward {
   rankXp: number;
   /** Optional guaranteed starter weapon (resolved per starter hero class if `'starter-weapon'`). */
   itemId?: string | 'starter-weapon';
+  /** Optional extra guaranteed items (e.g. starter monster drops for the Market tutorial). */
+  extraItems?: Readonly<Record<string, number>>;
   /** Optional crystal rewards (e.g. early skill upgrade crystals). */
   cyanCrystals?: number;
   purpleCrystals?: number;
@@ -234,23 +237,20 @@ function hasAnyWeaponEquipped(p: Progression): boolean {
   return Object.values(p.equipped).some((slots) => Boolean(slots?.weapon));
 }
 
-function hasLevel2AndSpentPoint(p: Progression): { current: number; target: number } {
+function hasLearnedAnySkill(p: Progression): boolean {
+  if (p.journalFlags?.skillUpgraded) return true;
+  return Object.values(p.skillLevels).some((lvl) => lvl >= 1);
+}
+
+function hasLevel2AndStatPoint(p: Progression): { current: number; target: number } {
   let reachedLv2 = false;
-  let spentAny = false;
+  let spentStat = false;
   for (const prog of Object.values(p.troopProgress)) {
     if (prog.level >= 2) reachedLv2 = true;
     const totalAttrs = Object.values(prog.attributes).reduce((sum, n) => sum + n, 0);
-    if (totalAttrs > 0) spentAny = true;
+    if (totalAttrs > 0) spentStat = true;
   }
-  if (!spentAny) {
-    for (const rank of Object.values(p.skillLevels)) {
-      if (rank >= 1) {
-        spentAny = true;
-        break;
-      }
-    }
-  }
-  return { current: (reachedLv2 ? 1 : 0) + (spentAny ? 1 : 0), target: 2 };
+  return { current: (reachedLv2 ? 1 : 0) + (spentStat ? 1 : 0), target: 2 };
 }
 
 function maxHeroLevel(p: Progression): number {
@@ -285,7 +285,6 @@ function hasWorkerDelivery(p: Progression): boolean {
 }
 
 function hasUpgradedSkill(p: Progression): boolean {
-  if (p.journalFlags?.skillUpgraded) return true;
   return Object.values(p.skillLevels).some((lvl) => lvl >= 2);
 }
 
@@ -340,7 +339,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         description: 'Travel to Tutorial Field and defeat 5 monsters.',
         goTarget: 'tutorial',
         goLabel: 'Go to Tutorial Field',
-        reward: { marks: 25, rankXp: 80, itemId: 'starter-weapon' },
+        reward: { marks: 25, rankXp: 50, itemId: 'starter-weapon', extraItems: { 'rich-loam': 2 } },
         progress: (p) => {
           const cleared = (p.fieldStagesCleared?.tutorial ?? 0) >= 1 || (p.fieldStagesCleared?.fields ?? 0) >= 1;
           const kills = (p.fieldStageKills?.['tutorial:1'] ?? 0) + (p.fieldStageKills?.['fields:1'] ?? 0);
@@ -356,21 +355,45 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         description: 'Open Troops or Bag and equip a weapon on your starter hero.',
         goTarget: 'troops',
         goLabel: 'Open Troops',
-        reward: { marks: 15, rankXp: 80 },
+        reward: { marks: 15, rankXp: 45 },
         progress: (p) => ({ current: hasAnyWeaponEquipped(p) ? 1 : 0, target: 1 }),
+      },
+      {
+        id: 'r1-learn-skill',
+        kind: 'chapter',
+        rank: 1,
+        stepCode: '1-3',
+        title: 'Learn Your First Skill',
+        description: 'Open Troops → Skills and spend your Skill Point to learn an active skill.',
+        goTarget: 'troops',
+        goLabel: 'Open Skills',
+        reward: { marks: 15, rankXp: 45 },
+        progress: (p) => ({ current: hasLearnedAnySkill(p) ? 1 : 0, target: 1 }),
+      },
+      {
+        id: 'r1-sell-market',
+        kind: 'chapter',
+        rank: 1,
+        stepCode: '1-4',
+        title: 'Sell Loot at the Market',
+        description: 'Open the Tool Shop Market, switch to Sell, and sell a monster drop for Grave Marks.',
+        goTarget: 'market',
+        goLabel: 'Open Market',
+        reward: { marks: 15, rankXp: 45 },
+        progress: (p) => ({ current: p.journalFlags?.soldDropInMarket ? 1 : 0, target: 1 }),
       },
       {
         id: 'r1-level-and-point',
         kind: 'chapter',
         rank: 1,
-        stepCode: '1-3',
+        stepCode: '1-5',
         title: 'A Little Stronger',
-        description: 'Reach Hero Level 2 in combat, then spend a Stat or Skill point.',
+        description: 'Reach Hero Level 2 in Tutorial Field, then spend a Stat point in Troops → Stats.',
         goTarget: 'troops',
         goLabel: 'Upgrade Hero',
-        reward: { marks: 30, rankXp: 80 },
+        reward: { marks: 30, rankXp: 55 },
         unlockNote: 'Emberstead Fields, Shop, Summon & Lanternhold Town',
-        progress: hasLevel2AndSpentPoint,
+        progress: hasLevel2AndStatPoint,
       },
       {
         id: 'c1-visit-town',
@@ -1047,7 +1070,7 @@ export const JOURNAL_ACHIEVEMENTS: readonly RankTaskDef[] = [
     kind: 'achievement',
     rank: 0,
     title: 'A Skill of Your Own',
-    description: 'Upgrade any troop skill once.',
+    description: 'Upgrade any troop skill to Level 2.',
     goTarget: 'troops',
     goLabel: 'Open Troops',
     reward: { marks: 15, rankXp: 45 },

@@ -280,6 +280,9 @@ export function sellToolShopItems(
       town: soldGoods ? { ...p.town, goods: nextGoods } : p.town,
       weaponEnchants: normalizeWeaponEnchants(p.weaponEnchants, nextItems),
       enchantDraft: normalizeEnchantDraft(p.enchantDraft, nextItems),
+      journalFlags: p.journalFlags?.soldDropInMarket
+        ? p.journalFlags
+        : { ...p.journalFlags, soldDropInMarket: true },
     },
   };
 }

@@ -56,7 +56,9 @@ import {
   setActiveTitle,
   setAdventurerRank,
   spendPoint,
+  upgradeSkill,
 } from './progression';
+import { sellToolShopItems } from './toolShop';
 
 describe('devConfig', () => {
   beforeEach(() => {
@@ -199,6 +201,7 @@ describe('adventurerRank & progression', () => {
     if (!c1.ok) return;
     p = c1.state;
     expect(p.marks).toBe(25);
+    expect(p.items['rich-loam']).toBeGreaterThanOrEqual(2);
     // Duplicate claim rejected
     expect(claimRankTask(p, 'r1-hunt-fields-01').ok).toBe(false);
 
@@ -213,7 +216,31 @@ describe('adventurerRank & progression', () => {
     p = c2.state;
     expect(p.marks).toBe(40);
 
-    // Task 3: Reach Level 2 & spend a point
+    // Task 3: Learn Your First Skill (using starter Skill Point)
+    const learned = upgradeSkill(p, 'warden-tempered-strike');
+    expect(learned.ok).toBe(true);
+    if (!learned.ok) return;
+    p = learned.state;
+    const c3 = claimRankTask(p, 'r1-learn-skill');
+    expect(c3.ok).toBe(true);
+    if (!c3.ok) return;
+    p = c3.state;
+    expect(p.marks).toBe(55);
+
+    // Task 4: Sell Loot at the Market
+    const sold = sellToolShopItems(p, { 'rich-loam': 1 });
+    expect(sold.ok).toBe(true);
+    if (!sold.ok) return;
+    p = sold.state;
+    expect(p.journalFlags.soldDropInMarket).toBe(true);
+    const marksAfterSale = p.marks;
+    const c4 = claimRankTask(p, 'r1-sell-market');
+    expect(c4.ok).toBe(true);
+    if (!c4.ok) return;
+    p = c4.state;
+    expect(p.marks).toBe(marksAfterSale + 15);
+
+    // Task 5: Reach Level 2 & spend a Stat point
     p = {
       ...p,
       troopProgress: {
@@ -226,12 +253,12 @@ describe('adventurerRank & progression', () => {
     if (!spent.ok) return;
     p = spent.state;
 
-    const c3 = claimRankTask(p, 'r1-level-and-point');
-    expect(c3.ok).toBe(true);
-    if (!c3.ok) return;
-    p = c3.state;
-    expect(p.marks).toBe(70);
-    // Steps 1-1..1-3 complete onboarding (Rank 3, 240 XP) and unlock Emberstead/Shop/Town inside Chapter 1
+    const c5 = claimRankTask(p, 'r1-level-and-point');
+    expect(c5.ok).toBe(true);
+    if (!c5.ok) return;
+    p = c5.state;
+    expect(p.marks).toBe(marksAfterSale + 45);
+    // Steps 1-1..1-5 complete onboarding (Rank 3, 240 XP) and unlock Emberstead/Shop/Town inside Chapter 1
     expect(p.journalChapter).toBe(1);
     expect(p.adventurerRankXp).toBe(240);
     expect(p.adventurerRank).toBe(3);
@@ -240,9 +267,10 @@ describe('adventurerRank & progression', () => {
     expect(isFeatureUnlocked('shop', p)).toBe(true);
   });
 
-  it('balances 5-chapter (50-step) Rank XP so Rank 10 lands at Chapter 2 end and Achievements cannot overshoot early', () => {
+  it('balances 5-chapter Rank XP so Rank 10 lands at Chapter 2 end and Achievements cannot overshoot early', () => {
     expect(JOURNAL_CHAPTERS).toHaveLength(5);
-    for (const ch of JOURNAL_CHAPTERS) {
+    expect(JOURNAL_CHAPTERS[0].tasks).toHaveLength(12);
+    for (const ch of JOURNAL_CHAPTERS.slice(1)) {
       expect(ch.tasks).toHaveLength(10);
     }
     const chTotals = JOURNAL_CHAPTERS.map((c) => c.tasks.reduce((s, t) => s + t.reward.rankXp, 0));

@@ -2,24 +2,28 @@
 
 Design handoff for a guided achievement track from the first Emberstead hunt through Frostveil and Guild War. Reward amounts and regional gate changes below are proposed unless marked as existing.
 
-## Existing starting point
+## Existing implementation
 
-- [Adventurer ranks](src/sim/adventurerRank.ts) define the current chapters, task requirements and rewards.
-- [Tutorial spotlight](src/ui/tutorialSpotlight.ts) guides the first three Rank 1 tasks. [Quest tracker](src/ui/questTracker.ts) shows tasks and provides navigation actions.
-- [Map configuration](src/sim/maps.config.json) defines the regional bosses. Emberstead Fields, Sunscar Steppe, Mirewood Fen and Frostveil Field each have five stages in the proposed route.
+- [Adventurer ranks & Journal](src/sim/adventurerRank.ts) define the chapters, Crypt milestones, optional achievements, Daily Bounties, and the Adventurer Rank EXP ladder.
+- [Tutorial Field](src/sim/tutorialField.ts) generates a compact 24 × 24 Emberstead-style beginner clearing (`tutorial`, single-stage, no boss) with 7 super-weak Earthlimes & Earthliars (35% HP, 30% ATK, 1.5× XP) so solo Level 1 starters can safely complete the opening hunt and reach Level 2.
+- [Tutorial spotlight](src/ui/tutorialSpotlight.ts) guides the 5 opening Chapter I tasks with a top-layer 4-panel dimmed scrim (works both on the outer HUD and inside native `<dialog>` modals like World Map, Troops, Skills, and Tool Shop Market), plus short contextual unlock spotlights for Shop and The Crypt.
+- [Quest tracker & Journal modal](src/ui/questTracker.ts) displays the active objective, Rank EXP bar, and a tabbed **Adventurer’s Journal** modal (`Chapters` / `Crypt Milestones` / `Achievements`) with claimable badges, selectable earned Titles, and retryable reward saves.
+- [Map configuration](src/sim/maps.config.json) defines `tutorial` and the regional wild maps (`fields`, `steppe`, `mirewood`, `frostveil`).
 - [Combat and UI reference](COMBAT_AND_UI.md) and [dungeon progression reference](Dungeon_progression.md) cover related systems.
 
-## Chapter I · A Light in the Dark
+## Chapter I · Beginner Guide (5-step dimmed spotlight)
 
-Keep the existing three tutorial tasks and their rewards. After each completed task, show the next action in the tracker.
+The opening five steps of Chapter I total **240 Adventurer Rank EXP** and walk a fresh player click-by-click through combat, gear, skills, selling loot, and stat allocation:
 
-| Task | Completion condition | Existing task reward |
-| --- | --- | --- |
-| First Hunt | Defeat five monsters in Emberstead Fields 01. | 25 Grave Marks and a weapon for the chosen starter hero. |
-| Armed and Ready | Equip a weapon through Troops or Bag. | 15 Grave Marks. |
-| A Little Stronger | Reach hero Level 2 and spend a stat or skill point. | 30 Grave Marks. |
+| Step | Task | Completion condition | Task reward |
+| --- | --- | --- | --- |
+| 1-1 | First Hunt | Defeat 5 monsters in **Tutorial Field**. | 25 Grave Marks, +50 Rank XP, starter weapon, and 2× Rich Loam (guaranteed sellable drop). |
+| 1-2 | Armed and Ready | Equip a weapon in **Troops → Equipment** (or Bag). | 15 Grave Marks, +45 Rank XP. |
+| 1-3 | Learn Your First Skill | Spend your starter Skill Point in **Troops → Skills** (auto-equips to Hotkey Slot 1). | 15 Grave Marks, +45 Rank XP. |
+| 1-4 | Sell Loot at the Market | Open the **Tool Shop Market**, switch to **Sell**, and sell a monster drop for Grave Marks. | 15 Grave Marks, +45 Rank XP. |
+| 1-5 | A Little Stronger | Reach Hero Level 2 in **Tutorial Field** and spend a Stat point in **Troops → Stats**. | 30 Grave Marks, +55 Rank XP. |
 
-Completing the chapter opens Shop & Summon, Lanternhold Town, and Emberstead Fields 02–03. The weapon reward gives the player an item for the second tutorial step, and the total of 70 Grave Marks helps fund a companion for Chapter II.
+Claiming Step 1-5 (`r1-level-and-point`) finishes the beginner spotlight and unlocks **Emberstead Fields**, **Shop & Summon**, and **Lanternhold Town**. **Tutorial Field** remains accessible on the World Map near Emberstead for low-level farming and tutorial replay. **Skip Tutorial** dismisses all spotlights while leaving all tasks, rewards, and unlocks available in the Journal; **Replay Tutorial** is available in Settings, the Journal header, and the Dev Control Panel.
 
 ## Main chapters
 
@@ -50,7 +54,7 @@ Show a task once its activity is available. These goals award one-time rewards a
 | --- | --- | --- |
 | First Delivery | Assign a worker and collect their first batch of materials. | 10 Grave Marks. |
 | Down in the Dark | Deploy a miner after a Crypt victory and finish the mining expedition. | Enough Cyan and Purple crystals for one early skill upgrade. |
-| A Skill of Your Own | Upgrade any troop skill once. | 15 Grave Marks. |
+| A Skill of Your Own | Upgrade any troop skill to Level 2. | 15 Grave Marks, +Rank XP. |
 | The Right Element | Land a hit that receives a positive elemental damage multiplier above 100%. | 15 Grave Marks. |
 | Light at the Gate | Successfully defend the Town Hall from a home raid. | 25 Grave Marks. |
 | Raid Breaker | Win a Boss Raid. | Raid Breaker title. |

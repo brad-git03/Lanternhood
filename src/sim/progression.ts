@@ -204,6 +204,7 @@ export interface JournalFlags {
   workerDelivered?: boolean;
   bossRaidWon?: boolean;
   skillUpgraded?: boolean;
+  soldDropInMarket?: boolean;
 }
 
 export const GOODS: readonly GoodsId[] = ['redHerb', 'blueHerb', 'woodLog', 'oakLog', 'salmon', 'goldSalmon'];
@@ -1618,6 +1619,7 @@ export function normalizeProgression(raw: unknown): Progression {
         ...(rawFlags.workerDelivered === true ? { workerDelivered: true } : {}),
         ...(rawFlags.bossRaidWon === true ? { bossRaidWon: true } : {}),
         ...(rawFlags.skillUpgraded === true ? { skillUpgraded: true } : {}),
+        ...(rawFlags.soldDropInMarket === true ? { soldDropInMarket: true } : {}),
       };
       return {
         adventurerRank: xpStatus.rank,
@@ -1796,6 +1798,12 @@ export function claimRankTask(
       ? starterWeaponForHero(p.starterHeroId)
       : task.reward.itemId;
     items[resolvedItem] = (items[resolvedItem] ?? 0) + 1;
+  }
+  if (task.reward.extraItems) {
+    for (const [extraId, rawQty] of Object.entries(task.reward.extraItems)) {
+      const qty = Math.max(0, Math.floor(rawQty));
+      if (extraId && qty > 0) items[extraId] = (items[extraId] ?? 0) + qty;
+    }
   }
   const cyanDelta = Math.max(0, Math.floor(task.reward.cyanCrystals ?? 0));
   const purpleDelta = Math.max(0, Math.floor(task.reward.purpleCrystals ?? 0));

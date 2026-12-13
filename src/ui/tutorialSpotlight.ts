@@ -104,48 +104,51 @@ export function mountTutorialSpotlight({
     if (p.tutorialCompleted || p.journalChapter > 1) return null;
 
     const tasks = evaluateRankTasks(p, 1);
-    const t1 = tasks[0]; // First Hunt: 5 monsters in Emberstead Fields 01
-    const t2 = tasks[1]; // Armed and Ready: Equip weapon
-    const t3 = tasks[2]; // A Little Stronger: Level 2 & spend point
-    if (!t1 || !t2 || !t3) return null;
+    const t1 = tasks.find((t) => t.def.id === 'r1-hunt-fields-01');
+    const t2 = tasks.find((t) => t.def.id === 'r1-equip-weapon');
+    const t3 = tasks.find((t) => t.def.id === 'r1-learn-skill');
+    const t4 = tasks.find((t) => t.def.id === 'r1-sell-market');
+    const t5 = tasks.find((t) => t.def.id === 'r1-level-and-point');
+    if (!t1 || !t2 || !t3 || !t4 || !t5) return null;
 
     const loc = getLocation();
     const mapOpen = isDialogOpen('travel-modal');
     const troopsOpen = isDialogOpen('troops-modal');
+    const marketOpen = isDialogOpen('tool-shop-modal');
 
-    if (!dismissedWelcome && t1.current === 0 && !t1.claimed && loc === 'home' && !mapOpen && !troopsOpen) {
+    if (!dismissedWelcome && t1.current === 0 && !t1.claimed && loc === 'home' && !mapOpen && !troopsOpen && !marketOpen) {
       return {
         mode: 'welcome',
-        stepLabel: 'CHAPTER I · A LIGHT IN THE DARK',
+        stepLabel: 'CHAPTER I · BEGINNER GUIDE',
         title: `Welcome, ${p.playerName}!`,
-        body: 'Monsters are gathering beyond Emberstead. Follow these 3 guided steps to win your first hunt, equip a weapon, and unlock Shop & Lanternhold Town.',
+        body: 'Monsters are gathering beyond Emberstead. Follow these 5 quick steps to win your first hunt, equip a weapon, learn a skill, sell loot at the Market, and level up!',
       };
     }
 
-    // Task 1: First Hunt (Clear Emberstead Fields 01)
+    // Task 1: First Hunt (Tutorial Field)
     if (!t1.claimed) {
       if (t1.canClaim) {
         if (mapOpen) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 1 OF 3 · CLAIM REWARD',
+            stepLabel: 'STEP 1 OF 5 · CLAIM REWARD',
             title: 'Close World Map',
-            body: 'First Hunt complete! Close the map so you can claim your starter weapon reward.',
+            body: 'First Hunt complete! Close the map so you can claim your starter weapon and loot reward.',
             selector: '#travel-modal .world-map-close',
           };
         }
         return {
           mode: 'spotlight',
-          stepLabel: 'STEP 1 OF 3 · CLAIM REWARD',
+          stepLabel: 'STEP 1 OF 5 · CLAIM REWARD',
           title: 'First Hunt Complete!',
-          body: 'Click Claim Reward to collect your guaranteed starter weapon, Grave Marks, and Adventurer Rank EXP.',
+          body: 'Click Claim Reward to collect your guaranteed starter weapon, monster drops, Grave Marks, and Rank EXP.',
           selector: '#quest-tracker-action',
         };
       }
       if (loc === 'tutorial' || loc === 'fields') {
         return {
           mode: 'banner',
-          stepLabel: 'STEP 1 OF 3 · FIRST HUNT',
+          stepLabel: 'STEP 1 OF 5 · FIRST HUNT',
           title: `Defeat Monsters in Tutorial Field (${t1.current} / ${t1.target})`,
           body: 'Your hero moves and fights automatically! Watch them battle these starter monsters until 5 are defeated.',
         };
@@ -156,7 +159,7 @@ export function mountTutorialSpotlight({
         if (selectedTutorial && travelBtn && !travelBtn.disabled) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 1 OF 3 · ENTER TUTORIAL FIELD',
+            stepLabel: 'STEP 1 OF 5 · ENTER TUTORIAL FIELD',
             title: 'Travel to Tutorial Field',
             body: 'Tutorial Field is a small, gentle meadow made for beginners. Click Travel to start your first hunt!',
             selector: '#travel-modal .world-map-travel',
@@ -169,7 +172,7 @@ export function mountTutorialSpotlight({
         if (pickTutorialSel) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 1 OF 3 · SELECT TUTORIAL FIELD',
+            stepLabel: 'STEP 1 OF 5 · SELECT TUTORIAL FIELD',
             title: 'Select Tutorial Field',
             body: 'Click Tutorial Field near Emberstead on the map.',
             selector: pickTutorialSel,
@@ -177,14 +180,14 @@ export function mountTutorialSpotlight({
         }
         return {
           mode: 'banner',
-          stepLabel: 'STEP 1 OF 3 · PICK TUTORIAL FIELD',
+          stepLabel: 'STEP 1 OF 5 · PICK TUTORIAL FIELD',
           title: 'Select Tutorial Field',
           body: 'Click Tutorial Field on the map, then click Travel to Tutorial Field.',
         };
       }
       return {
         mode: 'spotlight',
-        stepLabel: 'STEP 1 OF 3 · WORLD MAP',
+        stepLabel: 'STEP 1 OF 5 · WORLD MAP',
         title: 'Open the World Map',
         body: 'Click the Map icon to travel to Tutorial Field.',
         selector: '#floating-map-btn',
@@ -197,7 +200,7 @@ export function mountTutorialSpotlight({
         if (troopsOpen) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 2 OF 3 · WEAPON EQUIPPED',
+            stepLabel: 'STEP 2 OF 5 · WEAPON EQUIPPED',
             title: 'Close Troops Panel',
             body: 'Your starter weapon is equipped! Close this panel to claim your reward.',
             selector: '#troops-close',
@@ -205,7 +208,7 @@ export function mountTutorialSpotlight({
         }
         return {
           mode: 'spotlight',
-          stepLabel: 'STEP 2 OF 3 · CLAIM REWARD',
+          stepLabel: 'STEP 2 OF 5 · CLAIM REWARD',
           title: 'Weapon Equipped!',
           body: 'Click Claim Reward to collect your Grave Marks and Adventurer Rank EXP.',
           selector: '#quest-tracker-action',
@@ -217,7 +220,7 @@ export function mountTutorialSpotlight({
         if (!onEquipTab) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 2 OF 3 · EQUIPMENT TAB',
+            stepLabel: 'STEP 2 OF 5 · EQUIPMENT TAB',
             title: 'Open Equipment Tab',
             body: 'Click Equipment to view your hero’s gear and starter weapon.',
             selector: '#troops-tab-equipment',
@@ -230,7 +233,7 @@ export function mountTutorialSpotlight({
         if (weaponBtnSel) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 2 OF 3 · EQUIP WEAPON',
+            stepLabel: 'STEP 2 OF 5 · EQUIP WEAPON',
             title: 'Equip Your Starter Weapon',
             body: 'Click your new starter weapon in the bag to equip it onto your hero.',
             selector: weaponBtnSel,
@@ -238,37 +241,178 @@ export function mountTutorialSpotlight({
         }
         return {
           mode: 'banner',
-          stepLabel: 'STEP 2 OF 3 · EQUIP WEAPON',
+          stepLabel: 'STEP 2 OF 5 · EQUIP WEAPON',
           title: 'Equip Your Starter Weapon',
           body: 'Select the Weapon slot and click your starter weapon to equip it.',
         };
       }
       return {
         mode: 'spotlight',
-        stepLabel: 'STEP 2 OF 3 · OPEN TROOPS',
+        stepLabel: 'STEP 2 OF 5 · OPEN TROOPS',
         title: 'Open Troops to Equip Weapon',
         body: 'Click the Troops icon to open your hero panel and equip your new weapon.',
         selector: '#floating-troops-btn',
       };
     }
 
-    // Task 3: A Little Stronger (Reach Level 2 & Spend a Stat or Skill Point)
+    // Task 3: Learn Your First Skill
     if (!t3.claimed) {
       if (t3.canClaim) {
         if (troopsOpen) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 3 OF 3 · POINT SPENT',
+            stepLabel: 'STEP 3 OF 5 · SKILL LEARNED',
             title: 'Close Troops Panel',
-            body: 'Awesome! Close this panel to claim your final Chapter I reward and unlock Shop & Lanternhold Town.',
+            body: 'Your new skill is learned and auto-equipped to Hotkey Slot 1! Close this panel to claim your reward.',
             selector: '#troops-close',
           };
         }
         return {
           mode: 'spotlight',
-          stepLabel: 'STEP 3 OF 3 · COMPLETE CHAPTER I',
-          title: 'Ready for Chapter II!',
-          body: 'Claim your final Chapter I reward to reach Rank 2 and unlock Shop, Summon & Lanternhold Town!',
+          stepLabel: 'STEP 3 OF 5 · CLAIM REWARD',
+          title: 'Skill Learned!',
+          body: 'Click Claim Reward to collect your Grave Marks and Adventurer Rank EXP.',
+          selector: '#quest-tracker-action',
+        };
+      }
+      if (troopsOpen) {
+        const skillsTab = document.getElementById('troops-tab-skills');
+        const onSkillsTab = skillsTab?.getAttribute('aria-selected') === 'true';
+        if (!onSkillsTab) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 3 OF 5 · SKILLS TAB',
+            title: 'Open Skills Tab',
+            body: 'Click Skills to open your hero’s Skill Tree and spend your starter Skill Point.',
+            selector: '#troops-tab-skills',
+          };
+        }
+        const skillPlusSel = findFirstVisible([
+          '#troops-panel-skills [data-skill-plus]:not(:disabled)',
+        ]);
+        if (skillPlusSel) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 3 OF 5 · LEARN A SKILL',
+            title: 'Learn Your First Skill',
+            body: 'Click + to learn this skill! Active skills automatically equip into Hotkey Slot 1 for combat.',
+            selector: skillPlusSel,
+          };
+        }
+        return {
+          mode: 'banner',
+          stepLabel: 'STEP 3 OF 5 · LEARN A SKILL',
+          title: 'Spend Your Skill Point',
+          body: 'Click + on any available skill in the Skill Tree to unlock it.',
+        };
+      }
+      return {
+        mode: 'spotlight',
+        stepLabel: 'STEP 3 OF 5 · LEARN A SKILL',
+        title: 'Open Troops to Add a Skill',
+        body: 'Your hero starts with 1 Skill Point! Click Troops to open the Skill Tree and learn your first skill.',
+        selector: '#floating-troops-btn',
+      };
+    }
+
+    // Task 4: Sell Loot at the Market (Tool Shop)
+    if (!t4.claimed) {
+      if (t4.canClaim) {
+        if (marketOpen) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 4 OF 5 · LOOT SOLD',
+            title: 'Exit Market',
+            body: 'Nice trade! Exit the Tool Shop Market so you can claim your reward.',
+            selector: '#ts-btn-exit',
+          };
+        }
+        return {
+          mode: 'spotlight',
+          stepLabel: 'STEP 4 OF 5 · CLAIM REWARD',
+          title: 'First Sale Complete!',
+          body: 'Click Claim Reward to collect your Grave Marks and Adventurer Rank EXP.',
+          selector: '#quest-tracker-action',
+        };
+      }
+      if (marketOpen) {
+        const sellTab = document.getElementById('ts-tab-sell');
+        const onSellTab = sellTab?.getAttribute('aria-selected') === 'true';
+        if (!onSellTab) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 4 OF 5 · SELL TAB',
+            title: 'Switch to the Sell Tab',
+            body: 'Click Sell to view your monster drops and extra items you can trade for Grave Marks.',
+            selector: '#ts-tab-sell',
+          };
+        }
+        const confirmBar = document.getElementById('ts-confirm-bar');
+        if (confirmBar && !confirmBar.hidden && isElementVisible(document.getElementById('ts-confirm-sell'))) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 4 OF 5 · CONFIRM SALE',
+            title: 'Confirm Selling Loot',
+            body: 'Click Confirm Sell to trade your selected monster drops for Grave Marks!',
+            selector: '#ts-confirm-sell',
+          };
+        }
+        const sellBtn = document.getElementById('ts-sell-trigger') as HTMLButtonElement | null;
+        if (sellBtn && !sellBtn.disabled && isElementVisible(sellBtn)) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 4 OF 5 · SELL ITEMS',
+            title: 'Sell Selected Drops',
+            body: 'Click Sell to cash in your selected loot for Grave Marks.',
+            selector: '#ts-sell-trigger',
+          };
+        }
+        const itemSel = findFirstVisible([
+          '#ts-sell-grid button:not(:disabled)',
+          '#ts-select-all:not(:disabled)',
+        ]);
+        if (itemSel) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 4 OF 5 · PICK DROPS',
+            title: 'Select a Monster Drop',
+            body: 'Click a monster drop (like Rich Loam) to select it for sale. Equipped gear is always safe.',
+            selector: itemSel,
+          };
+        }
+        return {
+          mode: 'banner',
+          stepLabel: 'STEP 4 OF 5 · SELL LOOT',
+          title: 'Sell a Monster Drop',
+          body: 'Select any monster drop in the Sell tab and click Sell to earn Grave Marks.',
+        };
+      }
+      return {
+        mode: 'spotlight',
+        stepLabel: 'STEP 4 OF 5 · OPEN MARKET',
+        title: 'Open the Tool Shop Market',
+        body: 'Click Open Market in your objective tracker (or visit the Tool Shop in Emberstead) to sell monster drops for Grave Marks.',
+        selector: '#quest-tracker-action',
+      };
+    }
+
+    // Task 5: A Little Stronger (Reach Level 2 & Spend a Stat Point)
+    if (!t5.claimed) {
+      if (t5.canClaim) {
+        if (troopsOpen) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 5 OF 5 · POINT SPENT',
+            title: 'Close Troops Panel',
+            body: 'Awesome! Close this panel to claim your final tutorial reward and unlock Emberstead Fields, Shop & Lanternhold Town.',
+            selector: '#troops-close',
+          };
+        }
+        return {
+          mode: 'spotlight',
+          stepLabel: 'STEP 5 OF 5 · TUTORIAL COMPLETE',
+          title: 'Unlock Emberstead & Shop!',
+          body: 'Claim your final tutorial reward to unlock Emberstead Fields, Shop, Summon & Lanternhold Town!',
           selector: '#quest-tracker-action',
         };
       }
@@ -277,9 +421,9 @@ export function mountTutorialSpotlight({
         if (loc === 'tutorial' || loc === 'fields') {
           return {
             mode: 'banner',
-            stepLabel: 'STEP 3 OF 3 · LEVEL UP',
+            stepLabel: 'STEP 5 OF 5 · LEVEL UP',
             title: 'Reach Hero Level 2',
-            body: 'Keep fighting in Tutorial Field until your hero reaches Level 2!',
+            body: 'Watch your hero cast their new skill in Tutorial Field until they reach Level 2!',
           };
         }
         if (mapOpen) {
@@ -288,9 +432,9 @@ export function mountTutorialSpotlight({
           if (selectedTutorial && travelBtn && !travelBtn.disabled) {
             return {
               mode: 'spotlight',
-              stepLabel: 'STEP 3 OF 3 · LEVEL UP',
+              stepLabel: 'STEP 5 OF 5 · LEVEL UP',
               title: 'Return to Tutorial Field',
-              body: 'Click Travel to defeat a few more starter monsters and reach Hero Level 2.',
+              body: 'Click Travel to defeat a few more starter monsters with your new skill and reach Hero Level 2.',
               selector: '#travel-modal .world-map-travel',
             };
           }
@@ -301,7 +445,7 @@ export function mountTutorialSpotlight({
           if (pickTutorialSel) {
             return {
               mode: 'spotlight',
-              stepLabel: 'STEP 3 OF 3 · SELECT TUTORIAL FIELD',
+              stepLabel: 'STEP 5 OF 5 · SELECT TUTORIAL FIELD',
               title: 'Select Tutorial Field',
               body: 'Select Tutorial Field to continue fighting for Level 2.',
               selector: pickTutorialSel,
@@ -310,7 +454,7 @@ export function mountTutorialSpotlight({
         }
         return {
           mode: 'spotlight',
-          stepLabel: 'STEP 3 OF 3 · LEVEL UP',
+          stepLabel: 'STEP 5 OF 5 · LEVEL UP',
           title: 'Return to Tutorial Field',
           body: 'Open the World Map and fight a few more monsters in Tutorial Field to reach Hero Level 2.',
           selector: '#floating-map-btn',
@@ -323,7 +467,7 @@ export function mountTutorialSpotlight({
         if (!onStatsTab) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 3 OF 3 · STATS TAB',
+            stepLabel: 'STEP 5 OF 5 · STATS TAB',
             title: 'Open Stats Tab',
             body: 'Click Stats to allocate your newly earned stat points.',
             selector: '#troops-tab-stats',
@@ -333,9 +477,9 @@ export function mountTutorialSpotlight({
         if (saveBtn && !saveBtn.disabled && isElementVisible(saveBtn)) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 3 OF 3 · CONFIRM STATS',
+            stepLabel: 'STEP 5 OF 5 · CONFIRM STATS',
             title: 'Save Stat Allocation',
-            body: 'Click Save to lock in your stat point and complete Chapter I’s final task!',
+            body: 'Click Save to lock in your stat point and finish the beginner guide!',
             selector: '#troops-panel-stats [data-attribute-save]',
           };
         }
@@ -347,7 +491,7 @@ export function mountTutorialSpotlight({
         if (plusSel) {
           return {
             mode: 'spotlight',
-            stepLabel: 'STEP 3 OF 3 · ALLOCATE STAT',
+            stepLabel: 'STEP 5 OF 5 · ALLOCATE STAT',
             title: 'Spend a Stat Point',
             body: `Click + next to ${primaryAttr.toUpperCase()} (or any attribute) to boost your hero, then click Save.`,
             selector: plusSel,
@@ -355,14 +499,14 @@ export function mountTutorialSpotlight({
         }
         return {
           mode: 'banner',
-          stepLabel: 'STEP 3 OF 3 · SPEND A POINT',
-          title: 'Spend a Stat or Skill Point',
-          body: 'Allocate at least 1 Stat point and click Save (or unlock a Skill) to finish Chapter I.',
+          stepLabel: 'STEP 5 OF 5 · SPEND A STAT POINT',
+          title: 'Spend a Stat Point',
+          body: 'Allocate at least 1 Stat point and click Save to finish the beginner guide.',
         };
       }
       return {
         mode: 'spotlight',
-        stepLabel: 'STEP 3 OF 3 · GROW STRONGER',
+        stepLabel: 'STEP 5 OF 5 · GROW STRONGER',
         title: 'Spend Your Level-Up Point',
         body: 'Level 2 reached! Open Troops to spend a Stat or Skill point on your hero.',
         selector: '#floating-troops-btn',

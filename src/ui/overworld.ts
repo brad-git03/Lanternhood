@@ -63,6 +63,7 @@ export function mountOverworld(
   const blacksmithModal = mountBlacksmithModal(root.parentElement ?? document.body, store, () => render());
   const alchemyModal = mountAlchemyModal(root.parentElement ?? document.body, store, () => render());
   scene.onToolShop(() => toolShopModal.open());
+  window.addEventListener('lantern:open-tool-shop', () => toolShopModal.open());
   scene.onBlacksmith(() => blacksmithModal.open());
   scene.onAlchemy(() => {
     if (!isFeatureUnlocked('alchemy', store.state)) return;
