@@ -92,20 +92,32 @@ export default defineConfig(({ mode }) => {
               ],
             },
             workbox: {
-              // Precache app shell only; keep ~90 MB of hashed game assets out of install precache.
-              globPatterns: ['**/*.{js,css,html,webmanifest}'],
+              // Precache JS/CSS/manifest only; serve HTML NetworkFirst so deploys never boot a stale shell.
+              globPatterns: ['**/*.{js,css,webmanifest}'],
+              navigateFallback: null,
               maximumFileSizeToCacheInBytes: 7 * 1024 * 1024,
               skipWaiting: true,
               clientsClaim: true,
               cleanupOutdatedCaches: true,
               runtimeCaching: [
                 {
+                  urlPattern: ({ request }) => request.mode === 'navigate',
+                  handler: 'NetworkFirst',
+                  options: {
+                    cacheName: 'app-shell-nav',
+                    networkTimeoutSeconds: 4,
+                    cacheableResponse: {
+                      statuses: [200],
+                    },
+                  },
+                },
+                {
                   urlPattern: /\/assets\/.*\.(?:png|jpg|jpeg|webp|svg|mp3|ogg|wav|json)$/i,
                   handler: 'CacheFirst',
                   options: {
-                    cacheName: 'game-assets-cache',
+                    cacheName: 'game-assets-cache-v2',
                     expiration: {
-                      maxEntries: 2000,
+                      maxEntries: 5000,
                       maxAgeSeconds: 30 * 24 * 60 * 60,
                     },
                     cacheableResponse: {

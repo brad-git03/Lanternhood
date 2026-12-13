@@ -42,7 +42,7 @@ import { mountGuildWarUi, type GuildWarUiHandle } from './ui/guildWarUi';
 import { mountCardReveal } from './ui/monsterCards';
 import { mountEquipLootBubble, type EquipLootBubbleHandle } from './ui/equipLootBubble';
 import { installUiSounds, musicFor } from './ui/uiSounds';
-import { mountPwaUpdateBanner } from './ui/pwaUpdate';
+import { clearPwaCachesAndReload, mountPwaUpdateBanner } from './ui/pwaUpdate';
 import { initNativeAndroid } from './ui/nativeAndroid';
 import { showLoginScreen } from './ui/loginScreen';
 import { sound } from './game/audio';
@@ -67,7 +67,19 @@ const LOCATION_NAMES: Record<Location, string> = {
   ...MAP_NAMES, home: 'Home', crypt: DUNGEON_NAME, bossraid: 'Boss Raid', guildwar: 'Guild War', dummytest: 'Dummy Test',
   battlearena: 'Battle Arena',
 };
-const mapLoading = mountMapLoading();
+let staleRecoveryTriggered = false;
+const recoverStaleAssets = async () => {
+  if (staleRecoveryTriggered) return;
+  staleRecoveryTriggered = true;
+  const reloaded = await clearPwaCachesAndReload();
+  if (!reloaded) {
+    mapLoading.showRetry(
+      'Game assets failed to load (possible stale cache after update). Tap below to refresh.',
+      () => void clearPwaCachesAndReload(true),
+    );
+  }
+};
+const mapLoading = mountMapLoading(() => void recoverStaleAssets());
 let markHomeReady: () => void;
 const firstMapReady = new Promise<void>((resolve) => { markHomeReady = resolve; });
 (window as Window & { __APP_BOOTED__?: boolean }).__APP_BOOTED__ = true;
@@ -518,7 +530,17 @@ game.events.once(Phaser.Core.Events.READY, () => {
     forcedPortraitLandscape.addEventListener('change', () => window.setTimeout(resize, 60));
     compactCryptLayout.addEventListener('change', () => window.setTimeout(resize, 60));
     window.addEventListener('orientationchange', () => window.setTimeout(resize, 100));
+    let bootLoadErrors = 0;
+    const onBootLoadError = () => {
+      if (ready) return;
+      bootLoadErrors++;
+      if (bootLoadErrors >= 3) void recoverStaleAssets();
+    };
+    world.events.once(Phaser.Scenes.Events.START, () => {
+      world.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onBootLoadError);
+    });
     world.events.once(Phaser.Scenes.Events.CREATE, () => {
+      world.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onBootLoadError);
       ready = true;
       floatingHud.refresh();
       questTracker?.refresh();

@@ -12,7 +12,7 @@ const FADE_MS = 240;
 
 const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 
-export function mountMapLoading() {
+export function mountMapLoading(onAssetError?: () => void) {
   const dialog = document.createElement('dialog');
   dialog.className = 'map-loading';
   dialog.setAttribute('aria-labelledby', 'map-loading-title');
@@ -26,6 +26,8 @@ export function mountMapLoading() {
         <img src="${barFrame}" alt="">
       </div>
       <span class="map-loading-percent" aria-hidden="true">0%</span>
+      <p class="map-loading-error" hidden></p>
+      <button class="map-loading-retry" type="button" hidden>Reload &amp; Clear Cache</button>
     </div>`;
   document.body.append(dialog);
   dialog.addEventListener('cancel', (event) => event.preventDefault());
@@ -34,7 +36,18 @@ export function mountMapLoading() {
   const title = dialog.querySelector('h1')!;
   const bar = dialog.querySelector<HTMLElement>('.map-loading-bar')!;
   const percent = dialog.querySelector('.map-loading-percent')!;
-  const barReady = Promise.all(Array.from(bar.querySelectorAll('img'), (image) => image.decode().catch(() => {})));
+  const errorMsg = dialog.querySelector<HTMLElement>('.map-loading-error')!;
+  const retryBtn = dialog.querySelector<HTMLButtonElement>('.map-loading-retry')!;
+  let notifiedBarError = false;
+  const barImages = Array.from(bar.querySelectorAll('img'));
+  for (const image of barImages) {
+    image.addEventListener('error', () => {
+      if (notifiedBarError) return;
+      notifiedBarError = true;
+      onAssetError?.();
+    });
+  }
+  const barReady = Promise.all(barImages.map((image) => image.decode().catch(() => {})));
 
   function updateProgress(value: number): void {
     if (bar.getAttribute('aria-valuenow') === String(value)) return;
@@ -45,8 +58,22 @@ export function mountMapLoading() {
 
   return {
     get active() { return dialog.open; },
+    showRetry(message: string, onRetry: () => void): void {
+      errorMsg.textContent = message;
+      errorMsg.hidden = false;
+      retryBtn.hidden = false;
+      retryBtn.disabled = false;
+      retryBtn.textContent = 'Reload & Clear Cache';
+      retryBtn.onclick = () => {
+        retryBtn.disabled = true;
+        retryBtn.textContent = 'Clearing cache…';
+        onRetry();
+      };
+    },
     async show(where: Location, name: string, prepare: () => Promise<void>): Promise<void> {
       title.textContent = name;
+      errorMsg.hidden = true;
+      retryBtn.hidden = true;
       updateProgress(0);
       art.hidden = true;
       art.src = artwork[`../../assets/ui/loading/maps/${where === 'dummytest' || where === 'tutorial' ? 'fields' : where === 'battlearena' ? 'guildwar' : where}.webp`];
