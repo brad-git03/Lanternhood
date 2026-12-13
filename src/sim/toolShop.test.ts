@@ -78,4 +78,27 @@ describe('toolShop', () => {
     expect(sold.state.items['iron-cap']).toBe(1);
     expect(sold.state.items['bone-shard']).toBe(1);
   });
+
+  it('sells surplus town goods from workers for Grave Marks', () => {
+    const base = createProgression();
+    const p = {
+      ...base,
+      marks: 5,
+      town: {
+        ...base.town,
+        goods: { ...base.town.goods, redHerb: 10, goldSalmon: 4 },
+      },
+    };
+    const sellable = getSellableItems(p);
+    expect(sellable.find((i) => i.itemId === 'goods:redHerb')?.sellableQty).toBe(10);
+    expect(sellable.find((i) => i.itemId === 'goods:goldSalmon')?.unitPrice).toBe(3);
+
+    const sold = sellToolShopItems(p, { 'goods:redHerb': 6, 'goods:goldSalmon': 2 });
+    expect(sold.ok).toBe(true);
+    if (!sold.ok) return;
+    expect(sold.totalMarks).toBe(6 * 1 + 2 * 3);
+    expect(sold.state.marks).toBe(5 + 12);
+    expect(sold.state.town.goods.redHerb).toBe(4);
+    expect(sold.state.town.goods.goldSalmon).toBe(2);
+  });
 });

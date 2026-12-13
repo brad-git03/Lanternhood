@@ -54,7 +54,7 @@ import type { ClipDef } from './clips';
 import { WARDEN_ANIM } from './class';
 import { DIRECTIONS, clipLengthMs, impactTimeMs, strikeTimings, type ActorAnimDef, type Direction } from './clips';
 import { facingFromGridDelta, facingFromScreenDelta, project, type GridPoint } from './iso';
-import { findPath } from './pathing';
+import { findPath, walkSegmentClear } from './pathing';
 import { nextRandom } from './rng';
 import { affixBonuses, affixProc, ENCHANT_PROCS, type AffixId } from './enchanting';
 import { SERPENT_COMBAT, SERPENT_KIT, type SerpentElement } from './serpent';
@@ -520,6 +520,8 @@ export interface PendingVolatileHits {
 export interface Encounter {
   lantern?: LanternEncounter;
   arenaDuel?: boolean;
+  /** Reachable combat targets picked this step, tracked only in wild encounters. */
+  fieldTargets?: Map<Combatant, Combatant>;
   ultimates?: UltimateCast[];
   limitSkillsToBasicRange?: boolean;
   room: RoomDef;
@@ -1122,6 +1124,21 @@ export function syncSkillLoadout(
     enc.actors.find((a) => a.id === actorId)?.skillStates?.some((s) => s.skillId === skillId) ?? false;
   enc.queuedSkills = enc.queuedSkills.filter((q) => live(q.actorId, q.skillId));
   return changed;
+}
+
+/** Restore full HP and SP (MP) on living hero combatants matching `troopIds` when they level up. */
+export function restoreActorsOnLevelUp(enc: Encounter, troopIds: readonly string[]): string[] {
+  if (troopIds.length === 0) return [];
+  const ids = new Set(troopIds);
+  const restored: string[] = [];
+  for (const actor of enc.actors) {
+    if (actor.team !== 'hero' || actor.summon || !ids.has(actor.id)) continue;
+    if (actor.hp <= 0 || actor.state === 'dead' || actor.state === 'gone') continue;
+    actor.hp = actor.stats.maxHp;
+    if (actor.stats.maxMp !== undefined) actor.mp = actor.stats.maxMp;
+    restored.push(actor.id);
+  }
+  return restored;
 }
 
 function buildEncounter(setup: EncounterSetup, opts: EncounterOptions): Encounter {
@@ -4885,10 +4902,12 @@ function kill(enc: Encounter, actor: Combatant, attacker?: Combatant): void {
   }
 }
 
-/** Body radius in grid tiles used for soft cross-team separation and edge-to-edge melee reach. */
+/** Body radius in grid tiles used for separation and edge-to-edge melee reach. */
 const NORMAL_BODY_RADIUS = 0.25;
 const SUMMON_BODY_RADIUS = 0.175;
 const BOSS_BODY_RADIUS = 0.35;
+/** Center-to-center spacing for two allies in a wild encounter. */
+const FIELD_ALLY_SPACING = 0.25;
 const MELEE_REACH_BUFFER = 0.22;
 const CROWD_BLOCKED_MS = 350;
 const CROWD_COMPRESS_FACTOR = 0.62;
@@ -4900,6 +4919,10 @@ export function bodyRadius(actor: Combatant): number {
   if (actor.summon) return SUMMON_BODY_RADIUS;
   if (actor.boss) return BOSS_BODY_RADIUS;
   return NORMAL_BODY_RADIUS;
+}
+
+function areFieldAllies(enc: Encounter, a: Combatant, b: Combatant): boolean {
+  return enc.fieldTargets !== undefined && a.team === 'hero' && b.team === 'hero';
 }
 
 /**
@@ -4968,9 +4991,10 @@ function resolveActorSeparation(enc: Encounter, dt: number, caughtByVoid?: Set<C
       if (skipSeparation(b, caughtByVoid)) continue;
       const wb = pushWeight(b, enc.timeMs);
       if (wa === Infinity && wb === Infinity) continue;
-      const rb = bodyRadius(b);
-      let minSep = ra + rb;
-      if (a.team === b.team && ((a.blockedMs ?? 0) >= CROWD_BLOCKED_MS || (b.blockedMs ?? 0) >= CROWD_BLOCKED_MS)) {
+      const fieldAllies = areFieldAllies(enc, a, b);
+      let minSep = fieldAllies ? FIELD_ALLY_SPACING : ra + bodyRadius(b);
+      if (!fieldAllies && a.team === b.team
+          && ((a.blockedMs ?? 0) >= CROWD_BLOCKED_MS || (b.blockedMs ?? 0) >= CROWD_BLOCKED_MS)) {
         minSep *= CROWD_COMPRESS_FACTOR;
       }
       const dx = a.pos.gx - b.pos.gx;
@@ -5014,11 +5038,12 @@ function steerAroundCrowd(
     const dy = other.pos.gy - actor.pos.gy;
     const ahead = dx * ux + dy * uy;
     if (ahead <= 0) continue;
-    const minClear = ra + bodyRadius(other);
+    const fieldAllies = areFieldAllies(enc, actor, other);
+    const minClear = fieldAllies ? FIELD_ALLY_SPACING : ra + bodyRadius(other);
     const lookAhead = minClear + 0.55;
     if (ahead > lookAhead) continue;
     const lateral = Math.abs(-dx * uy + dy * ux);
-    if (lateral < minClear + 0.14) {
+    if (lateral < minClear + (fieldAllies ? 0 : 0.14)) {
       blockingAhead = true;
       const od = Math.hypot(dx, dy);
       if (od < closestBlockerDist) closestBlockerDist = od;
@@ -5114,6 +5139,97 @@ function lineClear(room: RoomDef, from: GridPoint, to: GridPoint, footprint?: nu
     if (!canStand(room, point, footprint)) return false;
   }
   return true;
+}
+
+interface FieldChaseRoute {
+  targetPos: GridPoint;
+  startCell: string;
+  retryAt: number;
+  waypoints: GridPoint[] | null;
+}
+
+const fieldChaseRoutes = new WeakMap<Combatant, WeakMap<Combatant, FieldChaseRoute>>();
+const fieldDetours = new WeakMap<Combatant, { target: Combatant; targetPos: GridPoint }>();
+
+function fieldChaseGoal(enc: Encounter, actor: Combatant, target: Combatant, gap: number) {
+  const reach = effectiveAttackRange(actor, target);
+  const footprint = actor.anim.footprintTiles;
+  const floor = (cell: ReturnType<typeof cellOf>) => isFloor(enc.room, cell);
+  const canStrikeFrom = (pos: GridPoint) =>
+    dist(pos, target.pos) <= reach && lineClear(enc.room, pos, target.pos);
+  if (canStrikeFrom(actor.pos)) return { target, goal: target.pos, routed: false };
+  if (gap > reach && lineClear(enc.room, actor.pos, target.pos)) {
+    const t = 1 - reach * 0.95 / gap;
+    const approach = {
+      gx: actor.pos.gx + (target.pos.gx - actor.pos.gx) * t,
+      gy: actor.pos.gy + (target.pos.gy - actor.pos.gy) * t,
+    };
+    if (walkSegmentClear(actor.pos, approach, floor, footprint)) return { target, goal: approach, routed: false };
+  }
+
+  let routes = fieldChaseRoutes.get(actor);
+  if (!routes) fieldChaseRoutes.set(actor, routes = new WeakMap());
+  const start = cellOf(actor.pos);
+  const startKey = cellKey(start);
+  const cached = routes.get(target);
+  if (cached && dist(cached.targetPos, target.pos) < 0.5) {
+    if (!cached.waypoints && cached.startCell === startKey && enc.timeMs < cached.retryAt) return null;
+    if (cached.waypoints) {
+      while (cached.waypoints[0] && dist(actor.pos, cached.waypoints[0]) < 0.04) cached.waypoints.shift();
+      const next = cached.waypoints[0];
+      if (next && dist(actor.pos, next) < 1.5 && walkSegmentClear(actor.pos, next, floor, footprint)) {
+        return { target, goal: next, routed: true };
+      }
+    }
+  }
+
+  // Finish at any reachable attack position. The target's own cell may be too
+  // narrow for the chaser or on the far side of a tree.
+  const center = cellCenter(start.gx, start.gy);
+  const waypoints = findPath(enc.room, start,
+    (cell) => {
+      const pos = cellCenter(cell.gx, cell.gy);
+      return canStand(enc.room, pos, footprint) && canStrikeFrom(pos);
+    },
+    (cell) => !canStand(enc.room, cellCenter(cell.gx, cell.gy), footprint),
+    CHASE_PATH_NODES,
+  );
+  if (waypoints && (!waypoints[0] || !walkSegmentClear(actor.pos, waypoints[0], floor, footprint))) {
+    waypoints.unshift(center);
+  }
+  const first = waypoints?.[0];
+  const route = first && walkSegmentClear(actor.pos, first, floor, footprint) ? waypoints : null;
+  routes.set(target, { targetPos: { ...target.pos }, startCell: startKey, retryAt: enc.timeMs + 500, waypoints: route });
+  return route && first ? { target, goal: first, routed: true } : null;
+}
+
+function pickFieldEngagement(enc: Encounter, actor: Combatant, taunter: Combatant | null | undefined) {
+  // A route can briefly carry the chaser outside its detection radius. Hold the
+  // target through that turn unless it moves away from where it was spotted.
+  const detour = fieldDetours.get(actor);
+  const following = detour && dist(detour.targetPos, detour.target.pos) < 1.25 ? detour.target : null;
+  const candidates: { target: Combatant; gap: number }[] = [];
+  for (const target of enc.actors) {
+    if (target.hp <= 0 || !living(target) || !canAttack(actor, target)) continue;
+    const gap = dist(actor.pos, target.pos);
+    if (target === taunter || target === following
+        || gap <= Math.max(actor.stats.aggroRange, effectiveAttackRange(actor, target))) {
+      candidates.push({ target, gap });
+    }
+  }
+  candidates.sort((a, b) => Number(b.target === taunter) - Number(a.target === taunter) || a.gap - b.gap);
+  for (const { target, gap } of candidates) {
+    const engagement = fieldChaseGoal(enc, actor, target, gap);
+    if (!engagement) continue;
+    if (engagement.routed && target !== following) {
+      fieldDetours.set(actor, { target, targetPos: { ...target.pos } });
+    } else if (!engagement.routed && (target !== following || gap <= actor.stats.aggroRange)) {
+      fieldDetours.delete(actor);
+    }
+    return engagement;
+  }
+  fieldDetours.delete(actor);
+  return null;
 }
 
 function startBloodPact(enc: Encounter, actor: Combatant): void {
@@ -6005,8 +6121,10 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
   const taunter = actor.taunt && enc.timeMs <= actor.taunt.untilMs
     ? enc.actors.find((a) => a.id === actor.taunt!.targetId && living(a))
     : null;
-  let target = taunter ?? nearestEnemy(enc, actor);
-  if (target && !taunter && actor.stats.range <= 2.2 && (actor.blockedMs ?? 0) >= CROWD_BLOCKED_MS) {
+  const fieldEngagement = enc.fieldTargets ? pickFieldEngagement(enc, actor, taunter) : null;
+  let target = enc.fieldTargets ? fieldEngagement?.target ?? null : taunter ?? nearestEnemy(enc, actor);
+  if (fieldEngagement) enc.fieldTargets?.set(actor, fieldEngagement.target);
+  if (!enc.fieldTargets && target && !taunter && actor.stats.range <= 2.2 && (actor.blockedMs ?? 0) >= CROWD_BLOCKED_MS) {
     const alt = pickUnblockedTarget(enc, actor, target);
     if (alt) {
       target = alt;
@@ -6025,12 +6143,11 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
     return;
   }
 
-  if (!target) { setState(actor, 'idle'); return; }
-  if (actor.reaper && actor.cooldownMs <= 0 && enc.winner === null && enc.waveClearedAt === null
+  if (target && actor.reaper && actor.cooldownMs <= 0 && enc.winner === null && enc.waveClearedAt === null
     && tryDeathArrival(enc, actor)) return;
 
   // Ninja Smoke Veil: retreat 1 tile opposite facing when an enemy closes in.
-  if (actor.ninja && actor.cooldownMs <= 0 && skillReady(actor, 'ninja-smoke-veil')
+  if (target && actor.ninja && actor.cooldownMs <= 0 && skillReady(actor, 'ninja-smoke-veil')
     && dist(actor.pos, target.pos) <= SKILL_TUNING.smokeVeil.triggerRange) {
     const dx = actor.pos.gx - target.pos.gx;
     const dy = actor.pos.gy - target.pos.gy;
@@ -6053,7 +6170,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
   }
 
   // Mend doesn't wait for an enemy in range: heal a struggling ally as soon as it's ready.
-  if (actor.caster === 'priest' && actor.cooldownMs <= 0 && skillReady(actor, 'priest-mend')) {
+  if ((target || enc.fieldTargets) && actor.caster === 'priest' && actor.cooldownMs <= 0 && skillReady(actor, 'priest-mend')) {
     if (actor.team === 'hero' && enc.skillMode === 'manual') {
       const ally = lowestHpHero(enc) ?? actor;
       if (withinSkillRange(actor, ally, 'priest-mend') && consumeQueuedSkill(enc, actor, 'priest-mend')) {
@@ -6071,6 +6188,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
     }
   }
 
+  if (!target) { setState(actor, 'idle'); return; }
   const d = dist(actor.pos, target.pos);
   const quickstep = ARCHER_RULES.quickstep;
   if (actor.archer && d > 0 && d <= quickstep.triggerRange && skillReady(actor, 'archer-quickstep')) {
@@ -6126,7 +6244,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
     return;
   }
   const reach = effectiveAttackRange(actor, target);
-  if (d > reach) {
+  if (d > reach || fieldEngagement?.routed) {
     const scarlet = 'samurai-scarlet-crescent';
     if (actor.samurai && actor.cooldownMs <= 0 && d <= actor.stats.aggroRange
       && withinSkillRange(actor, target, scarlet) && skillReady(actor, scarlet) && lineClear(enc.room, actor.pos, target.pos)
@@ -6144,8 +6262,8 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
       startAttack(enc, actor, target, iaido);
       return;
     }
-    if (d > actor.stats.aggroRange) { actor.blockedMs = 0; setState(actor, 'idle'); return; }
-    if (!enc.limitSkillsToBasicRange && actor.cooldownMs <= 0) {
+    if (!fieldEngagement && d > actor.stats.aggroRange) { actor.blockedMs = 0; setState(actor, 'idle'); return; }
+    if (d > reach && !enc.limitSkillsToBasicRange && actor.cooldownMs <= 0) {
       const choice = chooseSkill(enc, actor, target, true);
       if (choice.skillId) {
         actor.blockedMs = 0;
@@ -6157,10 +6275,11 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
     const slow = actor.archerSlow && actor.archerSlow.untilMs > enc.timeMs ? actor.archerSlow.factor : 1;
     const chill = actor.boss ? chillMultiplier(actor, enc.timeMs) : 1;
     if (lanternRooted(actor, enc.timeMs) || (actor.rootUntilMs && enc.timeMs < actor.rootUntilMs)) { setState(actor, 'idle'); return; }
-    const step = Math.min((actor.stats.moveSpeed * Math.min(slow * chill, lanternChill(actor, enc.timeMs)) * combatDt) / 1000, d - reach * 0.9);
+    const speedStep = (actor.stats.moveSpeed * Math.min(slow * chill, lanternChill(actor, enc.timeMs)) * combatDt) / 1000;
+    const step = fieldEngagement ? speedStep : Math.min(speedStep, d - reach * 0.9);
     const footprint = actor.anim.footprintTiles;
-    let moveGoal: GridPoint = target.pos;
-    if (footprint !== undefined) {
+    let moveGoal: GridPoint = fieldEngagement?.goal ?? target.pos;
+    if (!fieldEngagement && footprint !== undefined) {
       const toward = 1 - reach * 0.95 / d;
       moveGoal = {
         gx: actor.pos.gx + (target.pos.gx - actor.pos.gx) * toward,
@@ -6181,7 +6300,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
             : cellCenter(currentCell.gx, currentCell.gy);
         }
       }
-    } else if (!lineClear(enc.room, actor.pos, target.pos)) {
+    } else if (!fieldEngagement && !lineClear(enc.room, actor.pos, target.pos)) {
       // Chases are local (within aggro range), so a bounded search is enough.
       const path = findPath(enc.room, cellOf(actor.pos), cellOf(target.pos), undefined, CHASE_PATH_NODES);
       if (path && path.length > 0) moveGoal = path[0];
@@ -6189,14 +6308,17 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = 
     const gd = dist(actor.pos, moveGoal);
     let ux = gd > 1e-9 ? (moveGoal.gx - actor.pos.gx) / gd : 0;
     let uy = gd > 1e-9 ? (moveGoal.gy - actor.pos.gy) / gd : 0;
-    let crowdBlocked = false;
-    if (actor.stats.range <= 2.2 && gd > 1e-6) {
-      const steered = steerAroundCrowd(enc, actor, target, ux, uy, footprint);
-      ux = steered.ux;
-      uy = steered.uy;
-      crowdBlocked = steered.blocked;
-    }
     const moveStep = Math.min(step, gd);
+    let crowdBlocked = false;
+    if (!fieldEngagement?.routed && actor.stats.range <= 2.2 && gd > 1e-6) {
+      const steered = steerAroundCrowd(enc, actor, target, ux, uy, footprint);
+      crowdBlocked = steered.blocked;
+      const slide = { gx: actor.pos.gx + steered.ux * moveStep, gy: actor.pos.gy + steered.uy * moveStep };
+      if (!fieldEngagement || walkSegmentClear(actor.pos, slide, (cell) => isFloor(enc.room, cell), footprint)) {
+        ux = steered.ux;
+        uy = steered.uy;
+      }
+    }
     const p = enc.room.projection;
     // Facing comes from the projected (screen-space) movement vector.
     const sx = (ux - uy) * p.halfW;
@@ -6287,6 +6409,7 @@ export function attackCycleMs(actor: Combatant): number {
 /** Advance the encounter by one fixed step. */
 export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidSlamWarnings): void {
   enc.timeMs += dt;
+  enc.fieldTargets?.clear();
   const caughtByVoid = stepVoidSingularity(enc, dt);
   for (const actor of enc.actors) {
     stepActor(enc, actor, dt, caughtByVoid?.has(actor), raid);

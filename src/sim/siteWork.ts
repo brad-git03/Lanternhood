@@ -105,8 +105,8 @@ export function siteLanes(map: OverworldMap, siteId: string): SiteLane[] {
       lanes = FROSTWOOD_OAKS.map((t) => [{ pos: center({ gx: t.gx, gy: t.gy + 1 }), facing: 'ne' as Direction, target: t }]);
       break;
     case 'steppe-oasis': {
-      // The palm park inside the wall: the oasis closest to the plaza.
-      const oasis = map.features?.find((f) => f.kind === 'oasis' && f.at.gx === 27 && f.at.gy === 13);
+      // The palm park inside the wall.
+      const oasis = map.features?.find((f) => f.kind === 'oasis' && f.at.gx === 33 && f.at.gy === 14);
       if (oasis) lanes = shoreLanes(map, oasis);
       break;
     }

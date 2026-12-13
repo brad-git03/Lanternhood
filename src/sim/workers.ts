@@ -1,11 +1,11 @@
-// Rented workers: contracts, unique traits, work sites across maps, and time-based gathering.
-// Lanternhold's lots are worked live by the on-map simulation (townWork.ts) while the town is
-// on screen. Every other site gathers on elapsed real time, so it also catches up offline.
-// Prices, durations, intervals, capacity and trait values are provisional balance defaults.
+// Rented workers: tiered non-renewable contracts, unique traits, map-gated specialized work sites,
+// and unified real-time/offline gathering across all towns and The Crypt.
+import { isFeatureUnlocked } from './featureGates';
 import { nextRandom, seedFromString } from './rng';
 import type { GoodsId, WorkerBonus } from './townWork';
 
 export type WorkerKind = 'farmer' | 'fisherman' | 'miner';
+export type ContractTier = 'short' | 'standard' | 'fullday';
 export type WorkMaterial = GoodsId | 'cyanCrystal' | 'purpleCrystal';
 export const WORK_MATERIALS: readonly WorkMaterial[] = [
   'redHerb', 'blueHerb', 'woodLog', 'oakLog', 'salmon', 'goldSalmon', 'cyanCrystal', 'purpleCrystal',
@@ -14,23 +14,65 @@ export const WORK_MATERIALS: readonly WorkMaterial[] = [
 export const WORKER_KINDS: readonly WorkerKind[] = ['farmer', 'fisherman', 'miner'];
 export const WORKER_KIND_LABELS: Record<WorkerKind, string> = { farmer: 'Farmer', fisherman: 'Fisherman', miner: 'Miner' };
 
-/** Maximum workers under contract at once. */
-export const WORKER_CAPACITY = 5;
-/** Items a worker carries before walking them to the town storage house (matches Lanternhold). */
+export const CONTRACT_TIERS: readonly ContractTier[] = ['short', 'standard', 'fullday'];
+export const CONTRACT_TIER_LABELS: Record<ContractTier, string> = {
+  short: '2h Shift',
+  standard: '8h Shift',
+  fullday: '24h Shift',
+};
+
+/** Base worker capacity at Chapter III, scaling +2 per newly unlocked town up to 8. */
+export const BASE_WORKER_CAPACITY = 4;
+export const MAX_WORKER_CAPACITY = 8;
+/** Kept for backwards compatibility; use `workerCapacity(p)` for dynamic scaling. */
+export const WORKER_CAPACITY = BASE_WORKER_CAPACITY;
+/** Items a worker carries before walking them to the town storage house. */
 export const CARRY_LIMIT = 3;
-/** Maps whose time-based sites deliver to a storage house (Lanternhold's live lots do it in `townWork`). */
-export const STORAGE_MAPS: ReadonlySet<string> = new Set(['steppetown', 'frostveiltown']);
+/** Maps whose sites deliver loads to a town storage house. */
+export const STORAGE_MAPS: ReadonlySet<string> = new Set(['town', 'steppetown', 'frostveiltown']);
 /** Chance a newly rented worker arrives with a unique trait. */
 export const TRAIT_CHANCE = 0.2;
-/** Free starter contracts given to new and migrated saves. */
+/** Free starter contracts granted when Workers unlocks at Chapter III. */
 export const STARTER_CONTRACT_MS = 24 * 60 * 60_000;
 
-export interface RentalOffer { kind: WorkerKind; price: number; durationMs: number; gathers: string }
-export const RENTAL_OFFERS: Record<WorkerKind, RentalOffer> = {
-  farmer: { kind: 'farmer', price: 20, durationMs: 2 * 60 * 60_000, gathers: 'Herbs & Logs' },
-  fisherman: { kind: 'fisherman', price: 24, durationMs: 2 * 60 * 60_000, gathers: 'Salmon' },
-  miner: { kind: 'miner', price: 40, durationMs: 2 * 60 * 60_000, gathers: 'Crystals' },
+export interface RentalOffer {
+  kind: WorkerKind;
+  tier: ContractTier;
+  price: number;
+  durationMs: number;
+  gathers: string;
+  discountLabel?: string;
+}
+
+/** Tiered non-renewable contracts with better value per Grave Mark on longer shifts. */
+export const TIERED_RENTAL_OFFERS: Record<WorkerKind, Record<ContractTier, RentalOffer>> = {
+  farmer: {
+    short: { kind: 'farmer', tier: 'short', price: 20, durationMs: 2 * 60 * 60_000, gathers: 'Herbs & Logs' },
+    standard: { kind: 'farmer', tier: 'standard', price: 60, durationMs: 8 * 60 * 60_000, gathers: 'Herbs & Logs', discountLabel: 'Save 25%' },
+    fullday: { kind: 'farmer', tier: 'fullday', price: 144, durationMs: 24 * 60 * 60_000, gathers: 'Herbs & Logs', discountLabel: 'Save 40%' },
+  },
+  fisherman: {
+    short: { kind: 'fisherman', tier: 'short', price: 24, durationMs: 2 * 60 * 60_000, gathers: 'Salmon' },
+    standard: { kind: 'fisherman', tier: 'standard', price: 72, durationMs: 8 * 60 * 60_000, gathers: 'Salmon', discountLabel: 'Save 25%' },
+    fullday: { kind: 'fisherman', tier: 'fullday', price: 172, durationMs: 24 * 60 * 60_000, gathers: 'Salmon', discountLabel: 'Save 40%' },
+  },
+  miner: {
+    short: { kind: 'miner', tier: 'short', price: 40, durationMs: 2 * 60 * 60_000, gathers: 'Crystals' },
+    standard: { kind: 'miner', tier: 'standard', price: 120, durationMs: 8 * 60 * 60_000, gathers: 'Crystals', discountLabel: 'Save 25%' },
+    fullday: { kind: 'miner', tier: 'fullday', price: 288, durationMs: 24 * 60 * 60_000, gathers: 'Crystals', discountLabel: 'Save 40%' },
+  },
 };
+
+/** Default (short 2h) rental offer per worker kind. */
+export const RENTAL_OFFERS: Record<WorkerKind, RentalOffer> = {
+  farmer: TIERED_RENTAL_OFFERS.farmer.short,
+  fisherman: TIERED_RENTAL_OFFERS.fisherman.short,
+  miner: TIERED_RENTAL_OFFERS.miner.short,
+};
+
+export function rentalOffer(kind: WorkerKind, tier: ContractTier = 'short'): RentalOffer {
+  return TIERED_RENTAL_OFFERS[kind][tier];
+}
 
 export interface WorkerTrait {
   id: string;
@@ -54,9 +96,9 @@ export const TRAIT_BY_ID: Readonly<Record<string, WorkerTrait>> = Object.fromEnt
 export type WorkMapId = 'town' | 'steppetown' | 'frostveiltown' | 'crypt';
 export interface WorkMap { id: WorkMapId; name: string; unlockHint?: string }
 export const WORK_MAPS: readonly WorkMap[] = [
-  { id: 'town', name: 'Lanternhold' },
-  { id: 'steppetown', name: 'Steppe Town' },
-  { id: 'frostveiltown', name: 'Frostveil Town' },
+  { id: 'town', name: 'Lanternhold', unlockHint: 'Unlock Lanternhold (Chapter II)' },
+  { id: 'steppetown', name: 'Steppe Town', unlockHint: 'Unlock Steppe Town (Chapter IV)' },
+  { id: 'frostveiltown', name: 'Frostveil Town', unlockHint: 'Unlock Frostveil Town (Chapter VI)' },
   { id: 'crypt', name: 'The Crypt', unlockHint: 'Clear Crypt Level 1' },
 ];
 
@@ -66,28 +108,75 @@ export interface WorkSite {
   mapId: WorkMapId;
   name: string;
   kind: SiteKind;
-  /** Lanternhold lots are worked by the live town simulation instead of elapsed time. */
+  /** Lanternhold sites also animate on the town map, while gathering on the unified real-time clock. */
   live?: boolean;
-  /** Time-based sites: ms per gathered item before speed bonuses. */
+  /** Real-time ms per gathered item before speed bonuses. */
   intervalMs: number;
+  /** Repeating output pattern that differentiates this site's specialty. */
+  pattern: readonly WorkMaterial[];
+  /** Concise player-facing specialty label for UI pickers. */
+  specialty: string;
 }
 
 export const SITE_WORKER: Record<SiteKind, WorkerKind> = { crop: 'farmer', wood: 'farmer', fish: 'fisherman', ore: 'miner' };
 
 export const WORK_SITES: readonly WorkSite[] = [
-  { id: 'herb-field', mapId: 'town', name: 'Herb Field', kind: 'crop', live: true, intervalMs: 90_000 },
-  { id: 'oak-grove', mapId: 'town', name: 'Oak Grove', kind: 'wood', live: true, intervalMs: 75_000 },
-  { id: 'river-bank', mapId: 'town', name: 'River Bank', kind: 'fish', live: true, intervalMs: 60_000 },
-  { id: 'steppe-sunroot', mapId: 'steppetown', name: 'Sunroot Field', kind: 'crop', intervalMs: 90_000 },
-  { id: 'steppe-saffron', mapId: 'steppetown', name: 'Saffron Field', kind: 'crop', intervalMs: 90_000 },
-  { id: 'steppe-terraces', mapId: 'steppetown', name: 'East Terraces', kind: 'crop', intervalMs: 90_000 },
-  { id: 'steppe-oasis', mapId: 'steppetown', name: 'Palm Oasis', kind: 'fish', intervalMs: 60_000 },
-  { id: 'steppe-quarry', mapId: 'steppetown', name: 'Sunstone Quarry', kind: 'ore', intervalMs: 150_000 },
-  { id: 'frost-herb', mapId: 'frostveiltown', name: 'Frostherb Field', kind: 'crop', intervalMs: 90_000 },
-  { id: 'frost-grove', mapId: 'frostveiltown', name: 'Frostwood Grove', kind: 'wood', intervalMs: 75_000 },
-  { id: 'frost-pond', mapId: 'frostveiltown', name: 'Frozen Pond', kind: 'fish', intervalMs: 60_000 },
-  { id: 'frost-quarry', mapId: 'frostveiltown', name: 'Rimestone Quarry', kind: 'ore', intervalMs: 150_000 },
-  { id: 'crypt-vein', mapId: 'crypt', name: 'Grave-Iron Vein', kind: 'ore', intervalMs: 120_000 },
+  // Lanternhold (Chapter II baseline)
+  {
+    id: 'herb-field', mapId: 'town', name: 'Herb Field', kind: 'crop', intervalMs: 360_000,
+    pattern: ['redHerb', 'blueHerb'], specialty: 'Balanced Red & Blue Herbs',
+  },
+  {
+    id: 'oak-grove', mapId: 'town', name: 'Oak Grove', kind: 'wood', intervalMs: 360_000,
+    pattern: ['woodLog', 'oakLog'], specialty: 'Balanced Wood & Oak Logs',
+  },
+  {
+    id: 'river-bank', mapId: 'town', name: 'River Bank', kind: 'fish', intervalMs: 300_000,
+    pattern: ['salmon', 'salmon', 'salmon', 'goldSalmon'], specialty: 'Mostly Salmon (25% Gold)',
+  },
+  // Steppe Town (Chapter IV mid-tier: faster & specialized)
+  {
+    id: 'steppe-sunroot', mapId: 'steppetown', name: 'Sunroot Field', kind: 'crop', intervalMs: 300_000,
+    pattern: ['redHerb', 'redHerb', 'redHerb', 'blueHerb'], specialty: '75% Red Herbs',
+  },
+  {
+    id: 'steppe-saffron', mapId: 'steppetown', name: 'Saffron Field', kind: 'crop', intervalMs: 300_000,
+    pattern: ['blueHerb', 'blueHerb', 'blueHerb', 'redHerb'], specialty: '75% Blue Herbs',
+  },
+  {
+    id: 'steppe-terraces', mapId: 'steppetown', name: 'East Terraces', kind: 'crop', intervalMs: 270_000,
+    pattern: ['redHerb', 'blueHerb'], specialty: 'Fast balanced Herbs',
+  },
+  {
+    id: 'steppe-oasis', mapId: 'steppetown', name: 'Palm Oasis', kind: 'fish', intervalMs: 240_000,
+    pattern: ['salmon', 'salmon', 'goldSalmon'], specialty: '33% Gold Salmon',
+  },
+  {
+    id: 'steppe-quarry', mapId: 'steppetown', name: 'Sunstone Quarry', kind: 'ore', intervalMs: 240_000,
+    pattern: ['cyanCrystal', 'cyanCrystal', 'cyanCrystal', 'purpleCrystal'], specialty: '75% Cyan Crystals',
+  },
+  // Frostveil Town (Chapter VI high-tier: fastest town & rarest ratios)
+  {
+    id: 'frost-herb', mapId: 'frostveiltown', name: 'Frostherb Field', kind: 'crop', intervalMs: 240_000,
+    pattern: ['blueHerb', 'blueHerb', 'redHerb'], specialty: '67% Blue Herbs',
+  },
+  {
+    id: 'frost-grove', mapId: 'frostveiltown', name: 'Frostwood Grove', kind: 'wood', intervalMs: 240_000,
+    pattern: ['oakLog', 'oakLog', 'oakLog', 'woodLog'], specialty: '75% Oak Logs',
+  },
+  {
+    id: 'frost-pond', mapId: 'frostveiltown', name: 'Frozen Pond', kind: 'fish', intervalMs: 210_000,
+    pattern: ['salmon', 'goldSalmon'], specialty: '50% Gold Salmon',
+  },
+  {
+    id: 'frost-quarry', mapId: 'frostveiltown', name: 'Rimestone Quarry', kind: 'ore', intervalMs: 210_000,
+    pattern: ['purpleCrystal', 'purpleCrystal', 'purpleCrystal', 'cyanCrystal'], specialty: '75% Purple Crystals',
+  },
+  // The Crypt (Chapter III + Level 1 clear: fastest crystals)
+  {
+    id: 'crypt-vein', mapId: 'crypt', name: 'Crystal Vein', kind: 'ore', intervalMs: 180_000,
+    pattern: ['cyanCrystal', 'purpleCrystal'], specialty: 'Fastest Cyan & Purple Crystals',
+  },
 ];
 export const SITE_BY_ID: Readonly<Record<string, WorkSite>> = Object.fromEntries(WORK_SITES.map((s) => [s.id, s]));
 
@@ -100,9 +189,9 @@ export interface RentedWorker {
   traitId: string | null;
   mapId: WorkMapId;
   siteId: string | null;
-  /** When the worker started at its current time-based site. */
+  /** When the worker started at its current work site. */
   siteSinceMs: number;
-  /** Items already produced at the current site (time-based sites only). */
+  /** Items already produced at the current site. */
   produced: number;
   /** Contract ended; kept only until its unclaimed materials are claimed. */
   departed: boolean;
@@ -115,16 +204,40 @@ const NAMES = ['Bram', 'Odile', 'Tamsin', 'Ewan', 'Marta', 'Pell', 'Roan', 'Isol
 export interface WorkerSaveView {
   marks: number;
   cryptHighestCleared: number;
+  journalChapter?: number;
+  adventurerRank?: number;
+  claimedRankTasks?: readonly string[];
   town: {
     workers: Record<string, RentedWorker>;
     workerSeq: number;
     pendingGoods: Record<string, Partial<Record<WorkMaterial, number>>>;
     pendingStartedAtMs: number | null;
+    starterCrewGranted?: boolean;
   };
 }
 
-export function isMapUnlocked(p: Pick<WorkerSaveView, 'cryptHighestCleared'>, mapId: WorkMapId): boolean {
-  return mapId !== 'crypt' || p.cryptHighestCleared >= 1;
+export type WorkerUnlockView = Pick<WorkerSaveView, 'cryptHighestCleared' | 'journalChapter' | 'adventurerRank' | 'claimedRankTasks'>;
+
+export function isMapUnlocked(p: WorkerUnlockView, mapId: WorkMapId): boolean {
+  const chapter = p.journalChapter ?? p.adventurerRank ?? 1;
+  const ctx = {
+    journalChapter: chapter,
+    cryptHighestCleared: p.cryptHighestCleared,
+    claimedRankTasks: [...(p.claimedRankTasks ?? [])],
+    adventurerRank: p.adventurerRank ?? chapter,
+  };
+  if (mapId === 'crypt') {
+    return p.cryptHighestCleared >= 1 && isFeatureUnlocked('crypt', ctx);
+  }
+  return isFeatureUnlocked(mapId, ctx);
+}
+
+/** Dynamic worker slot cap: 4 base, +2 for Steppe Town, +2 for Frostveil Town (max 8). */
+export function workerCapacity(p: WorkerUnlockView): number {
+  let cap = BASE_WORKER_CAPACITY;
+  if (isMapUnlocked(p, 'steppetown')) cap += 2;
+  if (isMapUnlocked(p, 'frostveiltown')) cap += 2;
+  return Math.min(MAX_WORKER_CAPACITY, cap);
 }
 
 export function mapsForKind(kind: WorkerKind): WorkMap[] {
@@ -137,6 +250,26 @@ export function sitesFor(kind: WorkerKind, mapId: WorkMapId): WorkSite[] {
 
 export function defaultMapFor(kind: WorkerKind): WorkMapId {
   return mapsForKind(kind)[0]?.id ?? 'town';
+}
+
+/** Pick the fastest unlocked work site for a newly hired worker (or null if none unlocked). */
+export function bestUnlockedSiteFor(p: WorkerUnlockView, kind: WorkerKind): WorkSite | null {
+  const candidates = WORK_SITES.filter((s) => SITE_WORKER[s.kind] === kind && isMapUnlocked(p, s.mapId));
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => a.intervalMs - b.intervalMs);
+  return candidates[0];
+}
+
+/** Expected items per hour for a site, optionally factoring in a worker's trait bonuses. */
+export function siteRatePerHour(site: WorkSite, bonus?: WorkerBonus): number {
+  const speedMul = 1 + (bonus?.speedPct ?? 0) / 100;
+  const yieldMul = 1 + (bonus?.yieldPct ?? 0) / 100;
+  return (3_600_000 / site.intervalMs) * speedMul * yieldMul;
+}
+
+/** Estimated total items gathered over a contract duration at a site. */
+export function estimateContractOutput(site: WorkSite, durationMs: number, bonus?: WorkerBonus): number {
+  return Math.floor(siteRatePerHour(site, bonus) * (durationMs / 3_600_000));
 }
 
 export function workerBonus(w: Pick<RentedWorker, 'traitId'>): WorkerBonus {
@@ -154,6 +287,7 @@ export function workerKindOf(id: string): WorkerKind {
 
 export function createWorker(
   kind: WorkerKind, seq: number, nowMs: number, durationMs: number, traitId: string | null, name?: string,
+  mapId?: WorkMapId, siteId: string | null = null,
 ): RentedWorker {
   return {
     id: `${kind}-${seq}`,
@@ -162,20 +296,20 @@ export function createWorker(
     hiredAtMs: nowMs,
     expiresAtMs: nowMs + durationMs,
     traitId,
-    mapId: defaultMapFor(kind),
-    siteId: null,
+    mapId: mapId ?? defaultMapFor(kind),
+    siteId,
     siteSinceMs: nowMs,
     produced: 0,
     departed: false,
   };
 }
 
-/** The free starter crew: two farmers and a fisherman in Lanternhold. */
+/** The free 24-hour starter crew granted when Workers unlocks: 2 farmers + 1 fisherman already assigned in Lanternhold. */
 export function starterCrew(nowMs: number): RentedWorker[] {
   return [
-    createWorker('farmer', 1, nowMs, STARTER_CONTRACT_MS, null, 'Bram'),
-    createWorker('farmer', 2, nowMs, STARTER_CONTRACT_MS, null, 'Odile'),
-    { ...createWorker('fisherman', 1, nowMs, STARTER_CONTRACT_MS, null, 'Ewan') },
+    createWorker('farmer', 1, nowMs, STARTER_CONTRACT_MS, null, 'Bram', 'town', 'herb-field'),
+    createWorker('farmer', 2, nowMs, STARTER_CONTRACT_MS, null, 'Odile', 'town', 'oak-grove'),
+    createWorker('fisherman', 1, nowMs, STARTER_CONTRACT_MS, null, 'Ewan', 'town', 'river-bank'),
   ];
 }
 
@@ -188,16 +322,20 @@ export function rollTrait(kind: WorkerKind, chanceRoll: number, pickRoll: number
 
 type Result<T> = { ok: true; state: T; worker?: RentedWorker } | { ok: false; reason: string };
 
-/** Rent a worker: debit Grave Marks, add the contract and roll its trait. */
+/** Rent a worker: debit Grave Marks, auto-assign to best unlocked site, and roll its trait. */
 export function rentWorker<T extends WorkerSaveView>(
-  p: T, kind: WorkerKind, nowMs: number, rolls: [number, number],
+  p: T, kind: WorkerKind, nowMs: number, rolls: [number, number], tier: ContractTier = 'short',
 ): Result<T> {
-  const offer = RENTAL_OFFERS[kind];
+  const offer = TIERED_RENTAL_OFFERS[kind]?.[tier];
   if (!offer) return { ok: false, reason: 'unknown-offer' };
-  if (activeWorkers(p.town.workers).length >= WORKER_CAPACITY) return { ok: false, reason: 'worker-limit-reached' };
+  if (activeWorkers(p.town.workers).length >= workerCapacity(p)) return { ok: false, reason: 'worker-limit-reached' };
   if (p.marks < offer.price) return { ok: false, reason: 'insufficient-marks' };
   const seq = p.town.workerSeq;
-  const worker = createWorker(kind, seq, nowMs, offer.durationMs, rollTrait(kind, rolls[0], rolls[1]));
+  const best = bestUnlockedSiteFor(p, kind);
+  const worker = createWorker(
+    kind, seq, nowMs, offer.durationMs, rollTrait(kind, rolls[0], rolls[1]),
+    undefined, best?.mapId ?? defaultMapFor(kind), best?.id ?? null,
+  );
   return {
     ok: true,
     worker,
@@ -246,28 +384,23 @@ export function fireWorker<T extends WorkerSaveView>(p: T, id: string): Result<T
   };
 }
 
-/** The item a time-based site yields for its n-th gather (0-based). */
+/** The item a site yields for its n-th gather (0-based), following the site's specialty pattern. */
 export function siteItem(site: WorkSite, n: number): WorkMaterial {
-  switch (site.kind) {
-    case 'crop': return n % 2 ? 'blueHerb' : 'redHerb';
-    case 'wood': return n % 2 ? 'oakLog' : 'woodLog';
-    case 'fish': return n % 4 === 3 ? 'goldSalmon' : 'salmon';
-    case 'ore': return n % 2 ? 'purpleCrystal' : 'cyanCrystal';
-  }
+  return site.pattern[n % site.pattern.length];
 }
 
 /** Whether a site's gatherers carry loads to a storage house before they count. */
-export const usesStorage = (site: WorkSite) => !site.live && STORAGE_MAPS.has(site.mapId);
+export const usesStorage = (site: WorkSite) => STORAGE_MAPS.has(site.mapId);
 
 /**
- * Items a time-based worker has earned by `nowMs`, capped at the contract end. Each item takes
+ * Items a worker has earned by `nowMs`, capped at the contract end. Each item takes
  * one interval. At a town with a storage house, items count once a full load of `CARRY_LIMIT`
  * is stored (one load every `CARRY_LIMIT` intervals); when the contract ends, the load still
  * being carried counts too.
  */
 export function itemsDue(w: RentedWorker, nowMs: number): number {
   const site = w.siteId ? SITE_BY_ID[w.siteId] : undefined;
-  if (!site || site.live || w.departed) return 0;
+  if (!site || w.departed) return 0;
   const end = Math.min(nowMs, w.expiresAtMs);
   const worked = Math.max(0, end - w.siteSinceMs);
   const interval = site.intervalMs / (1 + workerBonus(w).speedPct / 100);
@@ -278,18 +411,18 @@ export function itemsDue(w: RentedWorker, nowMs: number): number {
   return Math.max(0, counted - w.produced);
 }
 
-/** Progress (0..1) toward a time-based worker's next item, or next stored load at a storage town. */
+/** Progress (0..1) toward a worker's next item, or next stored load at a storage town. */
 export function nextItemProgress(w: RentedWorker, nowMs: number): number {
   const site = w.siteId ? SITE_BY_ID[w.siteId] : undefined;
-  if (!site || site.live || w.departed) return 0;
+  if (!site || w.departed) return 0;
   const interval = (site.intervalMs / (1 + workerBonus(w).speedPct / 100)) * (usesStorage(site) ? CARRY_LIMIT : 1);
   const worked = Math.max(0, Math.min(nowMs, w.expiresAtMs) - w.siteSinceMs);
   return (worked % interval) / interval;
 }
 
 /**
- * Advance time-based gathering and end expired contracts. Returns `changed: false` when nothing
- * is due, so callers can skip saving. Deterministic for a given save and `nowMs`.
+ * Advance unified real-time/offline gathering and end expired contracts. Returns `changed: false`
+ * when nothing is due, so callers can skip saving. Deterministic for a given save and `nowMs`.
  */
 export function tickWorkers<T extends WorkerSaveView>(p: T, nowMs: number): { changed: boolean; state: T; expired: RentedWorker[] } {
   let changed = false;
@@ -338,12 +471,12 @@ export function tickWorkers<T extends WorkerSaveView>(p: T, nowMs: number): { ch
   return { changed, expired, state: { ...p, town: { ...p.town, workers, pendingGoods, pendingStartedAtMs } } };
 }
 
-/** Lanternhold assignments for the live simulation: every active worker based in Lanternhold. */
+/** Lanternhold visual assignments: every active worker assigned to a Lanternhold lot. */
 export function liveAssignments(workers: Record<string, RentedWorker>): Record<string, string | null> {
   const out: Record<string, string | null> = {};
   for (const w of activeWorkers(workers)) {
     if (w.mapId !== 'town' || w.kind === 'miner') continue;
-    out[w.id] = w.siteId && SITE_BY_ID[w.siteId]?.live ? w.siteId : null;
+    out[w.id] = w.siteId && SITE_BY_ID[w.siteId]?.mapId === 'town' ? w.siteId : null;
   }
   return out;
 }

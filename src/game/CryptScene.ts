@@ -6,7 +6,7 @@ import { setCanvasCursor, type GameCursorState } from './cursor';
 import Phaser from 'phaser';
 import type { GripTable } from '../sim/animation';
 import {
-  createEncounter, queueManualSkill, setSkillMode as setEncSkillMode, syncSkillLoadout, SETUPS, STEP_MS, stepEncounter,
+  createEncounter, queueManualSkill, restoreActorsOnLevelUp, setSkillMode as setEncSkillMode, syncSkillLoadout, SETUPS, STEP_MS, stepEncounter,
   type Encounter, type EncounterOptions, type EncounterSetup,
 } from '../sim/encounter';
 import { project } from '../sim/iso';
@@ -92,6 +92,8 @@ export class CryptScene extends Phaser.Scene {
   }>();
   /** Class skill effects (heals, shields, storms, impacts). */
   private skillFx: SkillFxView | null = null;
+  /** Fires when a player hero lands a hit with elemental multiplier > 100%. */
+  onElementalAdvantageHit?: () => void;
 
   constructor() {
     super('crypt');
@@ -305,9 +307,22 @@ export class CryptScene extends Phaser.Scene {
     return this.popups.map((p) => p.label);
   }
 
+  /** Restore full HP/SP and trigger the level-up FX on matching hero views in the crypt. */
+  playLevelUp(troopIds: readonly string[]): void {
+    if (this.encounter && restoreActorsOnLevelUp(this.encounter, troopIds).length > 0) {
+      this.syncViews();
+      this.notify();
+    }
+    for (const id of troopIds) {
+      this.views.get(id)?.playLevelUp();
+    }
+  }
+
   update(_time: number, delta: number): void {
+    const clampedDelta = Math.min(delta, MAX_FRAME_MS);
+    for (const view of this.views.values()) view.stepLevelUp(clampedDelta);
     if (this.paused) return;
-    this.accumulator += Math.min(delta, MAX_FRAME_MS) * this.speed;
+    this.accumulator += clampedDelta * this.speed;
     let stepped = false;
     while (this.accumulator >= STEP_MS) {
       this.accumulator -= STEP_MS;
@@ -443,6 +458,9 @@ export class CryptScene extends Phaser.Scene {
       const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET : 0;
       const y = Math.round(ground.y) + POPUP_HEAD_OFFSET - iconOffset;
       const immune = e.elementPct === 0;
+      if (target.team !== 'hero' && (e.elementPct ?? 100) > 100) {
+        this.onElementalAdvantageHit?.();
+      }
       const value = immune ? 'Immune' : `${MINUS}${e.hpLost}`;
       const color = immune ? '#b8c0cc' : target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
       const seq = this.popupBounceSeq++;

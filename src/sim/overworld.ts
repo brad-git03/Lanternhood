@@ -4,6 +4,7 @@ import { findPath } from './pathing';
 import { nextRandom, seedFromString } from './rng';
 import { cellCenter, cellKey, cellOf, inBounds, type Cell, type RoomDef } from './room';
 import { generateFields } from './fields';
+import { generateTutorialField } from './tutorialField';
 import { generateSteppe } from './steppe';
 import { buildSteppeTown } from './steppeTown';
 import { generateMirewood } from './mirewood';
@@ -12,13 +13,13 @@ import { buildFrostveilTown } from './frostveilTown';
 import { TOWN, TOWN_PLAZA, TOWN_SIZE as LANTERNHOLD_SIZE, type TownLayout } from './town';
 
 export const MAP_NAMES = {
-  town: 'Lanternhold', forest: 'Gloamroot Forest', fields: 'Emberstead Fields', steppe: 'Sunscar Steppe',
+  town: 'Lanternhold', forest: 'Gloamroot Forest', tutorial: 'Tutorial Field', fields: 'Emberstead Fields', steppe: 'Sunscar Steppe',
   steppetown: 'Steppe Town', mirewood: 'Mirewood Fen',
   frostveil: 'Frostveil Field', frostveiltown: 'Frostveil Town',
 } as const;
 export type MapId = keyof typeof MAP_NAMES;
 /** Open wilderness maps where the active party deploys and fights roaming monsters. */
-export const WILD_MAPS = ['fields', 'steppe', 'mirewood', 'frostveil'] as const;
+export const WILD_MAPS = ['tutorial', 'fields', 'steppe', 'mirewood', 'frostveil'] as const;
 export type WildMapId = (typeof WILD_MAPS)[number];
 export const isWildMap = (id: string): id is WildMapId => (WILD_MAPS as readonly string[]).includes(id);
 /** Locations where changing the active party or formation is locked. */
@@ -167,6 +168,7 @@ function forestTrails(seed: number): Set<string> {
 
 export function generateMap(id: MapId, worldSeed: number, townLayout?: TownLayout): OverworldMap {
   if (id === 'town') return townMap(townLayout);
+  if (id === 'tutorial') return generateTutorialField(worldSeed);
   if (id === 'fields') return generateFields(worldSeed);
   if (id === 'steppe') return generateSteppe(worldSeed);
   if (id === 'steppetown') return buildSteppeTown();

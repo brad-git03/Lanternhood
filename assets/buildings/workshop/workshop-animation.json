@@ -1,14 +1,14 @@
 {
   "id": "workshop",
   "name": "Production Workshop",
-  "pixelsPerWorldPixel": 2,
+  "pixelsPerWorldPixel": 1,
   "frameSize": {
-    "width": 320,
-    "height": 332
+    "width": 151,
+    "height": 170
   },
   "groundAnchor": {
-    "x": 160,
-    "y": 252
+    "x": 75,
+    "y": 134
   },
   "footprint": {
     "widthTiles": 2,

@@ -256,7 +256,8 @@ export function activatePotion(p: Progression, potionId: string): Applied<{ poti
 export interface TransmuteRecipe {
   id: string;
   name: string;
-  inputItemId: string;
+  inputItemId?: string;
+  inputGoodsId?: GoodsId;
   inputQty: number;
   marks: number;
   outputType: 'cyanCrystal' | 'purpleCrystal' | 'item';
@@ -305,6 +306,46 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     outputId: 'bog-slime-gland',
     outputQty: 1,
   },
+  {
+    id: 'tx-herb-cyan',
+    name: 'Distill Herb Essence',
+    inputGoodsId: 'redHerb',
+    inputQty: 10,
+    marks: 2,
+    outputType: 'cyanCrystal',
+    outputId: 'cyanCrystal',
+    outputQty: 2,
+  },
+  {
+    id: 'tx-blue-purple',
+    name: 'Condense Mana Blossom',
+    inputGoodsId: 'blueHerb',
+    inputQty: 8,
+    marks: 3,
+    outputType: 'purpleCrystal',
+    outputId: 'purpleCrystal',
+    outputQty: 2,
+  },
+  {
+    id: 'tx-oak-cyan',
+    name: 'Char Oak Resin',
+    inputGoodsId: 'oakLog',
+    inputQty: 8,
+    marks: 2,
+    outputType: 'cyanCrystal',
+    outputId: 'cyanCrystal',
+    outputQty: 2,
+  },
+  {
+    id: 'tx-gold-salmon-purple',
+    name: 'Extract Golden Oil',
+    inputGoodsId: 'goldSalmon',
+    inputQty: 4,
+    marks: 3,
+    outputType: 'purpleCrystal',
+    outputId: 'purpleCrystal',
+    outputQty: 2,
+  },
 ];
 
 export function transmuteMaterial(p: Progression, recipeId: string, batch = 1): Applied | Rejection {
@@ -313,14 +354,23 @@ export function transmuteMaterial(p: Progression, recipeId: string, batch = 1): 
   const count = Math.floor(batch);
   if (count <= 0) return { ok: false, reason: 'invalid-quantity' };
   if (p.marks < recipe.marks * count) return { ok: false, reason: 'insufficient-marks' };
-  if ((p.items[recipe.inputItemId] ?? 0) < recipe.inputQty * count) {
-    return { ok: false, reason: 'insufficient-materials' };
-  }
 
   const nextItems = { ...p.items };
-  const rem = nextItems[recipe.inputItemId] - recipe.inputQty * count;
-  if (rem <= 0) delete nextItems[recipe.inputItemId];
-  else nextItems[recipe.inputItemId] = rem;
+  const nextGoods = { ...p.town.goods };
+  let usedGoods = false;
+  if (recipe.inputGoodsId) {
+    const have = nextGoods[recipe.inputGoodsId] ?? 0;
+    if (have < recipe.inputQty * count) return { ok: false, reason: 'insufficient-materials' };
+    nextGoods[recipe.inputGoodsId] = have - recipe.inputQty * count;
+    usedGoods = true;
+  } else if (recipe.inputItemId) {
+    if ((p.items[recipe.inputItemId] ?? 0) < recipe.inputQty * count) {
+      return { ok: false, reason: 'insufficient-materials' };
+    }
+    const rem = nextItems[recipe.inputItemId] - recipe.inputQty * count;
+    if (rem <= 0) delete nextItems[recipe.inputItemId];
+    else nextItems[recipe.inputItemId] = rem;
+  }
 
   const nextMats = { ...p.materials };
   if (recipe.outputType === 'cyanCrystal') nextMats.cyanCrystal += recipe.outputQty * count;
@@ -334,6 +384,7 @@ export function transmuteMaterial(p: Progression, recipeId: string, batch = 1): 
       marks: p.marks - recipe.marks * count,
       materials: nextMats,
       items: nextItems,
+      town: usedGoods ? { ...p.town, goods: nextGoods } : p.town,
     },
   };
 }

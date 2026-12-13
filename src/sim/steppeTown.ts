@@ -7,9 +7,10 @@ import oasis from '../../assets/maps/sunscar-steppe/water/desert-oasis-pond.json
 import { cellKey, type Cell } from './room';
 import type { MapFeature, MapStructure, MapTile, OverworldMap, StructureKind } from './overworld';
 import { STEPPE_BLOCKING_PROPS } from './steppe';
+import { applySavedOverworldLayout, getSavedTownLayout } from './townOverride';
 
 export const STEPPE_TOWN_SIZE = 48;
-export const STEPPE_TOWN_PLAZA: Cell = { gx: 22, gy: 24 };
+export const STEPPE_TOWN_PLAZA: Cell = { gx: 22, gy: 23 };
 /** The stone wall's corners; the town's lanes and blocks sit inside. */
 const WALL_MIN = 6;
 const WALL_MAX = 39;
@@ -45,7 +46,7 @@ export const STEPPE_TOWN_FARMS: FarmLot[] = [
  * The storage house (4 × 4, entrance on its south-east face). Workers stand at `door` to unload,
  * matching the art's entrance socket (`approachCell` scaled to the enlarged footprint).
  */
-export const STEPPE_TOWN_STORAGE = { at: { gx: 14, gy: 25 } as Cell, door: { gx: 18, gy: 26 } as Cell };
+export const STEPPE_TOWN_STORAGE = { at: { gx: 15, gy: 29 } as Cell, door: { gx: 19, gy: 30 } as Cell };
 
 /** A sandstone quarry on the open steppe west of the wall, worked by rented miners. */
 export const STEPPE_TOWN_QUARRY = {
@@ -63,7 +64,7 @@ export interface SteppeTownMap extends OverworldMap {
   farms: FarmLot[];
 }
 
-export function buildSteppeTown(): SteppeTownMap {
+export function buildSteppeTown(opts?: { ignoreOverride?: boolean }): SteppeTownMap {
   const N = STEPPE_TOWN_SIZE;
   const inside = (gx: number, gy: number) => gx >= 0 && gy >= 0 && gx < N && gy < N;
   const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -116,23 +117,32 @@ export function buildSteppeTown(): SteppeTownMap {
   // ---- Streets: a paved avenue and cross street through the gates, lanes, and the plaza.
   paint('earth', 22, 0, 23, N - 1);               // caravan trail beyond the gates
   paint('earth', 0, 22, N - 1, 23);
-  paint('road', 22, WALL_MIN, 23, WALL_MAX);      // the avenue
-  paint('road', WALL_MIN, 22, WALL_MAX, 23);      // the cross street
-  paint('road', 19, 19, 26, 26);                  // market plaza
-  for (const l of [12, 33]) {
-    paint('road', l, WALL_MIN + 1, l, WALL_MAX - 1);
-    paint('road', WALL_MIN + 1, l, WALL_MAX - 1, l);
-  }
+  paint('earth', 16, 1, 29, 4);                   // Caravan Court forecourt north of N gate
+  reserve(16, 1, 29, 4);
+  paint('road', 21, WALL_MIN + 1, 24, WALL_MAX - 1); // main N-S avenue inside the wall
+  paint('road', 22, WALL_MIN, 23, WALL_MAX);      // N and S gate thresholds
+  paint('road', WALL_MIN + 1, 21, WALL_MAX - 1, 24); // main W-E cross street inside the wall
+  paint('road', WALL_MIN, 22, WALL_MAX, 23);      // W and E gate thresholds
+  paint('road', 16, 17, 29, 28);                  // market plaza
+  paint('road', 13, WALL_MIN + 1, 14, WALL_MAX - 1); // west local lane
+  paint('road', 31, WALL_MIN + 1, 32, WALL_MAX - 1); // east local lane
+  paint('road', 15, 15, 29, 16);                  // north plaza cross lane
+  paint('road', 15, 33, 30, 33);                  // south service cross lane
+  paint('earth', 19, 29, 20, 32);                 // storage house hand-in yard
+  reserve(19, 29, 20, 32);
+  paint('earth', 3, 24, 3, 26);                   // path from Sunstone Quarry to W gate road
+  reserve(3, 24, 3, 26);
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) if (ground[gy][gx] === 'road') reserved.add(cellKey({ gx, gy }));
   reserve(22, 0, 23, N - 1);
   reserve(0, 22, N - 1, 23);
 
   // ---- Oases: a palm park inside the town, three more on the open steppe.
-  addOasis(27, 13);
+  addOasis(33, 14);
   addOasis(40, 27);
   addOasis(40, 40);
   addOasis(0, 8);
-  paint('grass', 26, 12, 32, 18);
+  paint('grass', 33, 13, 38, 20);
+  reserve(33, 13, 38, 20);
 
   // ---- Quarry: sandstone boulders on cracked earth, kept clear of scrub.
   {
@@ -153,42 +163,44 @@ export function buildSteppeTown(): SteppeTownMap {
   fenceRun('stone-fence', { gx: WALL_MIN, gy: WALL_MIN + 1 }, { gx: WALL_MIN, gy: WALL_MAX - 1 }, gates.map((gy) => ({ gx: WALL_MIN, gy })));
   fenceRun('stone-fence', { gx: WALL_MAX, gy: WALL_MIN + 1 }, { gx: WALL_MAX, gy: WALL_MAX - 1 }, gates.map((gy) => ({ gx: WALL_MAX, gy })));
 
+  // ---- Caravan Court north of N gate.
+  for (const gx of [17, 19]) add('stall', gx, 2, { flipped: true });
+  for (const gx of [26, 28]) add('stall', gx, 2);
+  add('well', 28, 3);
+
   // ---- Civic quarter north of the plaza.
-  add('guild-hall', 14, 7);
-  add('hall', 26, 7);
-  add('workshop', 14, 13);
-  add('training', 14, 17);
-  add('well', 25, 11);
-  for (const gy of [14, 16]) add('stall', 25, gy, { flipped: gy === 16 });
+  add('guild-hall', 16, 8);
+  add('hall', 25, 8);
+  add('training', 8, 13);
+  add('workshop', 26, 14);
+  add('well', 34, 11);
 
   // ---- Market plaza: wells and stalls around the crossing.
-  add('well', 20, 20);
-  add('well', 25, 25);
-  add('stall', 20, 25);
-  add('stall', 25, 20, { flipped: true });
-  add('stall', 19, 21, { flipped: true });
-  add('stall', 26, 24);
+  for (const gx of [17, 19]) add('stall', gx, 18, { flipped: true });
+  for (const gx of [26, 28]) add('stall', gx, 18);
+  add('well', 27, 20);
+  add('well', 17, 25);
+  for (const gx of [17, 19]) add('stall', gx, 27, { flipped: true });
+  for (const gx of [27, 29]) add('stall', gx, 25);
+  add('well', 30, 27);
+  add('stall', 30, 30);
 
-  // ---- South quarter: the storage house (its south-east door opens onto the plaza, with the
-  // yard in front kept clear for workers unloading), a market yard and homes.
+  // ---- South quarter: the storage house (its east door opens onto the avenue) and shops.
   add('storage-house', STEPPE_TOWN_STORAGE.at.gx, STEPPE_TOWN_STORAGE.at.gy);
-  for (const [gx, gy] of [[28, 25], [30, 25], [28, 28], [30, 28]] as const) add('stall', gx, gy, { flipped: gx === 30 });
-  add('well', 29, 30);
-  add('tool-shop', 14, 34);
-  add('blacksmith-forgery', 14, 29);
-  add('alchemy-house', 25, 34);
+  add('tool-shop', 8, 27);
+  add('blacksmith-forgery', 25, 29);
+  add('alchemy-house', 26, 34);
 
-  // ---- Cottage blocks.
+  // ---- Cottage blocks (26 cottages).
   const cottages: [number, number][] = [
-    [7, 7], [10, 7], [7, 10], [10, 10], [19, 8],
-    [34, 7], [37, 7], [34, 10], [37, 10],
-    [7, 13], [10, 13], [7, 16], [10, 16], [7, 19], [10, 19], [19, 14],
-    [34, 13], [37, 13], [34, 16], [37, 16], [34, 19], [37, 19],
-    [7, 24], [10, 24], [7, 27], [10, 27], [7, 30], [10, 30],
-    [24, 30],
-    [34, 24], [37, 24], [34, 27], [37, 27], [34, 30], [37, 30],
-    [7, 34], [10, 34], [7, 37], [10, 37], [18, 34], [31, 34],
-    [34, 34], [37, 34], [34, 37], [37, 37],
+    [8, 8], [11, 8], [8, 11], [11, 11],
+    [8, 17], [11, 17], [8, 19], [11, 19],
+    [34, 8], [37, 8],
+    [8, 33], [11, 33], [8, 36], [11, 36],
+    [16, 35], [19, 36],
+    [34, 25], [37, 25], [34, 28], [37, 28],
+    [34, 31], [37, 31], [34, 34], [37, 34],
+    [34, 37], [37, 37],
   ];
   for (const [gx, gy] of cottages) add('cottage', gx, gy, { flipped: hash(gx, gy) % 2 === 1 });
 
@@ -243,9 +255,19 @@ export function buildSteppeTown(): SteppeTownMap {
 
   const labels = [...STEPPE_TOWN_FARMS, STEPPE_TOWN_QUARRY]
     .map((f) => ({ text: f.name, at: { gx: (f.min.gx + f.max.gx + 1) / 2, gy: f.min.gy - 0.2 } }));
-  return {
+  const base: SteppeTownMap = {
     id: 'steppetown', size: N, tiles, props, features, structures, labels,
     plaza: STEPPE_TOWN_PLAZA, farms: STEPPE_TOWN_FARMS,
     grid: { bounds: { minGx: 0, maxGx: N - 1, minGy: 0, maxGy: N - 1 }, walls },
   };
+  if (!opts?.ignoreOverride) {
+    const saved = getSavedTownLayout('steppetown');
+    if (saved) {
+      return applySavedOverworldLayout(base, saved, {
+        nonBlockingTileProps: new Set(['tall-savanna-grass']),
+        waterBlockedCells: (f) => (f.kind === 'oasis' ? oasis.water.map(([x, y]) => ({ gx: f.at.gx + x, gy: f.at.gy + y })) : []),
+      });
+    }
+  }
+  return base;
 }

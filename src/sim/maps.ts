@@ -63,6 +63,7 @@ function buildMapConfig(id: MapId): MapConfig {
 }
 
 export const MAPS: Record<MapId, MapConfig> = {
+  tutorial: buildMapConfig('tutorial'),
   fields: buildMapConfig('fields'),
   steppe: buildMapConfig('steppe'),
   steppetown: buildMapConfig('steppetown'),

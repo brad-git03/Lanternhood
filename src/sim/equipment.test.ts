@@ -93,7 +93,7 @@ describe('troop equipment system', () => {
     expect(migrated.items['iron-cap']).toBeGreaterThan(0);
   });
 
-  it('wires all 57 class base items with icons and rare monster drops', () => {
+  it('wires all 57 class base items with icons and uncommon-or-higher monster drops', () => {
     const baseItemIds = [
       'apprentice-lantern-hood', 'riveted-leather-brigandine', 'copper-shortsword', 'scuffed-iron-greaves', 'tin-wick-charm',
       'cloth-apprentice-hat', 'linen-scholar-robe', 'ashwood-wand', 'soft-felt-slippers', 'glass-ember-ring',
@@ -115,7 +115,7 @@ describe('troop equipment system', () => {
       const matchingDrops = allMonsterDrops.filter((d) => d.itemId === id);
       expect(matchingDrops.length, `missing monster drop for ${id}`).toBeGreaterThan(0);
       for (const drop of matchingDrops) {
-        expect(drop.dropRate).toBeLessThanOrEqual(0.03);
+        expect(drop.dropRate).toBeLessThanOrEqual(0.05);
         expect(['uncommon', 'rare', 'epic']).toContain(drop.rarity);
       }
     }

@@ -1,9 +1,28 @@
 // Grid pathfinding over a room's authored floor (bounds minus the `walls` mask).
 import type { GridPoint } from './iso';
-import { cellKey, isFloor, type Cell, type RoomDef } from './room';
+import { cellKey, cellOf, fitsFootprint, isFloor, type Cell, type RoomDef } from './room';
 
 // Fixed neighbour order keeps paths deterministic.
 const NEIGHBOURS: Cell[] = [{ gx: 1, gy: 0 }, { gx: 0, gy: 1 }, { gx: -1, gy: 0 }, { gx: 0, gy: -1 }];
+
+/** Test a shortcut without slipping diagonally between blocked tiles. */
+export function walkSegmentClear(
+  from: GridPoint, to: GridPoint, walkable: (cell: Cell) => boolean, footprint?: number,
+): boolean {
+  const dx = to.gx - from.gx;
+  const dy = to.gy - from.gy;
+  const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 4));
+  let previous = cellOf(from);
+  for (let i = 1; i <= samples; i++) {
+    const point = { gx: from.gx + dx * i / samples, gy: from.gy + dy * i / samples };
+    const cell = cellOf(point);
+    if (!fitsFootprint(point, footprint, walkable)) return false;
+    if (cell.gx !== previous.gx && cell.gy !== previous.gy &&
+        (!walkable({ gx: cell.gx, gy: previous.gy }) || !walkable({ gx: previous.gx, gy: cell.gy }))) return false;
+    previous = cell;
+  }
+  return true;
+}
 
 /**
  * Shortest 4-neighbour path of cell centres from `start` to `goal` (excluding the start

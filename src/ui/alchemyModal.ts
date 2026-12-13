@@ -211,8 +211,13 @@ export function mountAlchemyModal(
 
   function renderTransmute(): void {
     const p = store.state;
+    const outputLabel = (r: (typeof TRANSMUTE_RECIPES)[number]) =>
+      r.outputType === 'cyanCrystal' ? 'Cyan Crystal'
+        : r.outputType === 'purpleCrystal' ? 'Purple Crystal'
+          : getItemMeta(r.outputId).name;
     txGrid.innerHTML = TRANSMUTE_RECIPES.map((r) => {
-      const have = p.items[r.inputItemId] ?? 0;
+      const have = r.inputGoodsId ? (p.town.goods[r.inputGoodsId] ?? 0) : (p.items[r.inputItemId ?? ''] ?? 0);
+      const inputName = r.inputGoodsId ? (ITEM_NAMES[r.inputGoodsId] ?? r.inputGoodsId) : getItemMeta(r.inputItemId ?? '').name;
       const can = have >= r.inputQty && p.marks >= r.marks;
       return `
         <article class="craft-card">
@@ -220,12 +225,12 @@ export function mountAlchemyModal(
             <div class="ts-icon-box"><img src="${MENU_ICON_URLS.bag}" alt=""></div>
             <div class="ts-offer-meta">
               <h3 class="ts-offer-name">${esc(r.name)}</h3>
-              <span class="ts-offer-cat">Transmute</span>
-              <p class="ts-offer-summary">${r.inputQty}× ${esc(getItemMeta(r.inputItemId).name)} + ${r.marks} Marks → ${r.outputQty}× ${esc(r.outputId)}</p>
+              <span class="ts-offer-cat">${r.inputGoodsId ? 'Town Goods' : 'Transmute'}</span>
+              <p class="ts-offer-summary">${r.inputQty}× ${esc(inputName)} + ${r.marks} Marks → ${r.outputQty}× ${esc(outputLabel(r))}</p>
             </div>
           </div>
           <div class="craft-ing-list">
-            <span class="craft-ing-chip${have < r.inputQty ? ' is-short' : ''}">${esc(getItemMeta(r.inputItemId).name)} ${have}/${r.inputQty}</span>
+            <span class="craft-ing-chip${have < r.inputQty ? ' is-short' : ''}">${esc(inputName)} ${have}/${r.inputQty}</span>
             <span class="craft-ing-chip${p.marks < r.marks ? ' is-short' : ''}">${r.marks} Marks</span>
           </div>
           <div class="ts-offer-foot">

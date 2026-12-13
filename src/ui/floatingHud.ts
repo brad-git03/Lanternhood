@@ -4,11 +4,15 @@ import type { OverworldScene } from '../game/OverworldScene';
 import { getItemIconUrl, CRYSTAL_FRAGMENT_URLS, GRAVE_MARK_URL, MENU_ICON_URLS, MVP_URL } from '../game/assets';
 import type { ProgressionStore } from '../game/save';
 import { combatPowerBreakdown } from '../sim/combatPower';
-import { troopHealth } from '../sim/encounter';
-import { getTroopProgress, HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, setHudScale, setPlayerName, setCrispZoom, setRaidsDisabled, setShowFps, setSound, type SoundSettings } from '../sim/progression';
+import { countClaimableJournalTasks, getRankTier } from '../sim/adventurerRank';
+import { HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, resetTutorialForReplay, setHudScale, setPlayerName, setCrispZoom, setRaidsDisabled, setShowFps, setSound, type SoundSettings } from '../sim/progression';
+import { onDevConfigChange } from '../sim/devConfig';
+import { featureLockTooltip, resolveFeatureVisibility, type DockFeatureId } from '../sim/featureGates';
+import type { FieldStage } from '../sim/fieldStages';
+import { isDevToolsEnabled } from './admin';
 import { sound } from '../game/audio';
 import { mountEnchantModal } from './enchantModal';
-import { deriveStats, ROSTER } from '../sim/troops';
+import { getPortraitStyle } from './partyCards';
 import type { Location } from './overworld';
 import { mountWorldMap } from './worldMap';
 import { mountMinimap } from './minimap';
@@ -20,31 +24,18 @@ export interface FloatingHudOptions {
   world?: OverworldScene;
   store: ProgressionStore;
   getLocation: () => Location;
+  getActiveFieldStage?: () => FieldStage;
   isWorldReady: () => boolean;
-  onTravel: (id: Location) => void;
+  onTravel: (id: Location, stage?: FieldStage) => void;
   onZoom: (zoom: number | 'auto') => void;
+  onOpenDevPanel?: () => void;
+  onOpenJournal?: () => void;
+  onReplayTutorial?: () => void;
 }
 
 export interface FloatingHudHandle {
+  topBar: HTMLElement;
   refresh: () => void;
-}
-
-function partyMaxHp(store: ProgressionStore): number {
-  const party = store.state.activeParty;
-  let total = 0;
-  for (const id of party) {
-    const baseId = id.replace(/-\d+$/, '');
-    const troop = ROSTER.find((t) => t.id === baseId) ?? ROSTER[0];
-    const prog = getTroopProgress(store.state, baseId);
-    total += deriveStats(
-      troop,
-      prog.attributes,
-      store.state.equipped[baseId],
-      store.state.customEquipStats, undefined, { weaponEnchants: store.state.weaponEnchants, monsterAlbum: store.state.monsterAlbum },
-      prog.level,
-    ).maxHp;
-  }
-  return Math.max(1, total);
 }
 
 export function mountFloatingHud({
@@ -53,25 +44,26 @@ export function mountFloatingHud({
   world,
   store,
   getLocation,
+  getActiveFieldStage,
   isWorldReady,
   onTravel,
   onZoom,
+  onOpenDevPanel,
+  onOpenJournal,
+  onReplayTutorial,
 }: FloatingHudOptions): FloatingHudHandle {
   const bar = document.createElement('div');
   bar.id = 'floating-top-hud';
   bar.className = 'floating-top-hud';
   bar.innerHTML = `
     <section class="player-hud-card" aria-label="Player status">
-      <div class="fh-avatar" id="fh-avatar" aria-hidden="true">X</div>
+      <div class="fh-avatar" aria-hidden="true"><span id="fh-avatar">X</span></div>
       <div class="fh-info">
         <div class="fh-identity">
           <strong class="fh-name" id="fh-name">Xynezak</strong>
           <span class="fh-uid" id="fh-uid">UID #000000</span>
         </div>
-        <div class="fh-hp-row">
-          <div class="fh-hp-bar" id="fh-hp-bar" role="meter" aria-label="Party health" aria-valuemin="0"><i></i></div>
-          <span class="fh-hp-text" id="fh-hp-text">0 / 0</span>
-        </div>
+        <span class="fh-rank" id="fh-rank">Adventurer Rank 1</span>
         <div class="fh-meta">
           <span class="fh-cp" id="fh-cp">CP 0</span>
           <span class="fh-fps" id="fh-fps" data-tier="good" title="Gameplay frame rate">
@@ -87,77 +79,113 @@ export function mountFloatingHud({
     </section>
 
     <div class="mobile-menu-scrim" hidden></div>
-    <nav class="mobile-quick-dock" aria-label="Quick actions" hidden>
-      <button id="mobile-menu-toggle" class="dock-icon-btn" type="button" aria-expanded="false" aria-controls="floating-game-menu">
+    <nav class="mobile-quick-dock" aria-label="Quick actions">
+      <button id="mobile-menu-toggle" class="dock-icon-btn" type="button" aria-label="Menu" data-tooltip="Menu" aria-expanded="false" aria-controls="floating-game-menu">
         <span class="mobile-menu-symbol" aria-hidden="true"></span>
         <span class="mobile-dock-label">Menu</span>
       </button>
     </nav>
-    <nav id="floating-game-menu" class="floating-nav-dock" aria-label="Game menu">
+    <nav id="floating-game-menu" class="floating-nav-dock" aria-label="Game menu" hidden>
       <div class="mobile-menu-header">
         <strong>Game Menu</strong>
         <button id="mobile-menu-close" type="button" aria-label="Close game menu">×</button>
       </div>
-      <button id="floating-home-btn" class="dock-icon-btn" type="button" aria-label="Home" data-tooltip="Home">
-        <img src="${MENU_ICON_URLS.home}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-map-btn" class="dock-icon-btn" type="button" aria-label="Map" data-tooltip="Map" aria-haspopup="dialog" disabled>
-        <img src="${MENU_ICON_URLS.map}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-raids-btn" class="dock-icon-btn" type="button" aria-label="Raids" data-tooltip="Raids" aria-haspopup="dialog">
-        <img src="${MENU_ICON_URLS.raid}" width="28" height="28" alt="">
-        <span id="floating-raids-badge" class="floating-badge" hidden>0</span>
-      </button>
-      <button id="floating-boss-raid-btn" class="dock-icon-btn" type="button" aria-label="Boss Raid" data-tooltip="Boss Raid" aria-haspopup="dialog">
-        <img src="${MVP_URL}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-guild-war-btn" class="dock-icon-btn" type="button" aria-label="Guild War" data-tooltip="Guild War" aria-haspopup="dialog">
-        <img src="${CRYSTAL_FRAGMENT_URLS.cyan}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-dummy-test-btn" class="dock-icon-btn" type="button" aria-label="Dummy Test" data-tooltip="Dummy Test">
-        <span class="dummy-test-dock-icon" style="background-image: url('${DUMMY_TEST_ICON}')" aria-hidden="true"></span>
-      </button>
-      <button id="floating-battle-arena-btn" class="dock-icon-btn" type="button" aria-label="Battle Arena" data-tooltip="Battle Arena" aria-haspopup="dialog" aria-controls="battle-arena" disabled>
-        <img src="${MENU_ICON_URLS.equipment}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-troops-btn" class="dock-icon-btn" type="button" aria-label="Troops" data-tooltip="Troops" aria-haspopup="dialog">
-        <img src="${MENU_ICON_URLS.troops}" width="28" height="28" alt="">
-        <span id="floating-troops-badge" class="floating-badge">3/6</span>
-      </button>
-      <button id="floating-workers-btn" class="dock-icon-btn" type="button" aria-label="Workers" data-tooltip="Workers" aria-haspopup="dialog" aria-controls="workers-modal" hidden>
-        <img src="${MENU_ICON_URLS.worker}" width="28" height="28" alt="">
-        <span id="floating-workers-badge" class="floating-badge" hidden>0</span>
-      </button>
-      <button id="floating-enchant-btn" class="dock-icon-btn" type="button" aria-label="Arcane Enchanting Altar" data-tooltip="Enchanting" aria-haspopup="dialog" aria-controls="enchant-modal">
-        <img src="${getItemIconUrl('verdant-rune-stone')}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-monster-album-btn" class="dock-icon-btn" type="button" aria-label="Monster Album" data-tooltip="Monster Album" aria-haspopup="dialog" aria-controls="monster-album">
-        <span class="monster-dock-icon" aria-hidden="true">✦</span>
-      </button>
-      <button id="floating-bag-btn" class="dock-icon-btn" type="button" aria-label="Bag" data-tooltip="Bag" aria-haspopup="dialog">
-        <img src="${MENU_ICON_URLS.bag}" width="28" height="28" alt="">
-        <span id="floating-bag-badge" class="floating-badge" hidden>0</span>
-      </button>
-      <button id="floating-summon-btn" class="dock-icon-btn highlight" type="button" aria-label="Lantern Rite summon" data-tooltip="Summon" aria-haspopup="dialog" aria-controls="summon-modal">
-        <img src="${MENU_ICON_URLS.summon}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-shop-btn" class="dock-icon-btn highlight" type="button" aria-label="Shop" data-tooltip="Shop" aria-haspopup="dialog" aria-controls="shop-modal">
-        <img src="${MENU_ICON_URLS.shop}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-status-btn" class="dock-icon-btn" type="button" aria-label="Status" data-tooltip="Status" aria-haspopup="dialog">
-        <img src="${MENU_ICON_URLS.status}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-settings-btn" class="dock-icon-btn" type="button" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog">
-        <img src="${MENU_ICON_URLS.settings}" width="28" height="28" alt="">
-      </button>
-      <button id="floating-fullscreen-btn" class="dock-icon-btn mobile-only-dock-btn" type="button" aria-label="Fullscreen" data-tooltip="Fullscreen" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
-          <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
-        </svg>
-      </button>
+      <section class="menu-section" data-menu-section="quick">
+        <h3 class="menu-section-title">Quick Access</h3>
+        <div class="menu-section-grid" data-menu-grid="quick">
+          <button id="floating-home-btn" class="dock-icon-btn" type="button" aria-label="Home" data-tooltip="Home">
+            <img src="${MENU_ICON_URLS.home}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-map-btn" class="dock-icon-btn" type="button" aria-label="Map" data-tooltip="Map" aria-haspopup="dialog" disabled>
+            <img src="${MENU_ICON_URLS.map}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-troops-btn" class="dock-icon-btn" type="button" aria-label="Troops" data-tooltip="Troops" aria-haspopup="dialog">
+            <img src="${MENU_ICON_URLS.troops}" width="28" height="28" alt="">
+            <span id="floating-troops-badge" class="floating-badge">3/6</span>
+          </button>
+          <button id="floating-bag-btn" class="dock-icon-btn" type="button" aria-label="Bag" data-tooltip="Bag" aria-haspopup="dialog">
+            <img src="${MENU_ICON_URLS.bag}" width="28" height="28" alt="">
+            <span id="floating-bag-badge" class="floating-badge" hidden>0</span>
+          </button>
+        </div>
+      </section>
+      <section class="menu-section" data-menu-section="shop">
+        <h3 class="menu-section-title">Shop &amp; Summon</h3>
+        <div class="menu-section-grid" data-menu-grid="shop">
+          <button id="floating-summon-btn" class="dock-icon-btn highlight" type="button" aria-label="Lantern Rite summon" data-tooltip="Summon" aria-haspopup="dialog" aria-controls="summon-modal">
+            <img src="${MENU_ICON_URLS.summon}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-shop-btn" class="dock-icon-btn highlight" type="button" aria-label="Shop" data-tooltip="Shop" aria-haspopup="dialog" aria-controls="shop-modal">
+            <img src="${MENU_ICON_URLS.shop}" width="28" height="28" alt="">
+          </button>
+        </div>
+      </section>
+      <section class="menu-section" data-menu-section="battle">
+        <h3 class="menu-section-title">Battle</h3>
+        <div class="menu-section-grid" data-menu-grid="battle">
+          <button id="floating-raids-btn" class="dock-icon-btn" type="button" aria-label="Raids" data-tooltip="Raids" aria-haspopup="dialog">
+            <img src="${MENU_ICON_URLS.raid}" width="28" height="28" alt="">
+            <span id="floating-raids-badge" class="floating-badge" hidden>0</span>
+          </button>
+          <button id="floating-boss-raid-btn" class="dock-icon-btn" type="button" aria-label="Boss Raid" data-tooltip="Boss Raid" aria-haspopup="dialog">
+            <img src="${MVP_URL}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-guild-war-btn" class="dock-icon-btn" type="button" aria-label="Guild War" data-tooltip="Guild War" aria-haspopup="dialog">
+            <img src="${CRYSTAL_FRAGMENT_URLS.cyan}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-battle-arena-btn" class="dock-icon-btn" type="button" aria-label="Battle Arena" data-tooltip="Battle Arena" aria-haspopup="dialog" aria-controls="battle-arena" disabled>
+            <img src="${MENU_ICON_URLS.equipment}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-dummy-test-btn" class="dock-icon-btn" type="button" aria-label="Dummy Test" data-tooltip="Dummy Test">
+            <span class="dummy-test-dock-icon" style="background-image: url('${DUMMY_TEST_ICON}')" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+      <section class="menu-section" data-menu-section="character">
+        <h3 class="menu-section-title">Character &amp; Town</h3>
+        <div class="menu-section-grid" data-menu-grid="character">
+          <button id="floating-journal-btn" class="dock-icon-btn" type="button" aria-label="Adventurer's Journal" data-tooltip="Journal" aria-haspopup="dialog" aria-controls="rank-journal-modal">
+            <span class="dock-journal-glyph" aria-hidden="true">📜</span>
+            <span id="floating-journal-badge" class="floating-badge" hidden>0</span>
+          </button>
+          <button id="floating-workers-btn" class="dock-icon-btn" type="button" aria-label="Workers" data-tooltip="Workers" aria-haspopup="dialog" aria-controls="workers-modal" hidden>
+            <img src="${MENU_ICON_URLS.worker}" width="28" height="28" alt="">
+            <span id="floating-workers-badge" class="floating-badge" hidden>0</span>
+          </button>
+          <button id="floating-enchant-btn" class="dock-icon-btn" type="button" aria-label="Arcane Enchanting Altar" data-tooltip="Enchanting" aria-haspopup="dialog" aria-controls="enchant-modal">
+            <img src="${getItemIconUrl('verdant-rune-stone')}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-monster-album-btn" class="dock-icon-btn" type="button" aria-label="Monster Album" data-tooltip="Monster Album" aria-haspopup="dialog" aria-controls="monster-album">
+            <span class="monster-dock-icon" aria-hidden="true">✦</span>
+          </button>
+          <button id="floating-status-btn" class="dock-icon-btn" type="button" aria-label="Status" data-tooltip="Status" aria-haspopup="dialog">
+            <img src="${MENU_ICON_URLS.status}" width="28" height="28" alt="">
+          </button>
+        </div>
+      </section>
+      <section class="menu-section" data-menu-section="system">
+        <h3 class="menu-section-title">System</h3>
+        <div class="menu-section-grid" data-menu-grid="system">
+          <button id="floating-settings-btn" class="dock-icon-btn" type="button" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog">
+            <img src="${MENU_ICON_URLS.settings}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-dev-panel-btn" class="dock-icon-btn dev-panel-dock-btn" type="button" aria-label="Developer Control Panel" data-tooltip="Dev Panel" aria-haspopup="dialog" ${isDevToolsEnabled() ? '' : 'hidden'}>
+            <span class="dev-dock-icon" aria-hidden="true">DEV</span>
+          </button>
+          <button id="floating-fullscreen-btn" class="dock-icon-btn mobile-only-dock-btn" type="button" aria-label="Fullscreen" data-tooltip="Fullscreen" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+            </svg>
+          </button>
+        </div>
+      </section>
     </nav>
   `;
   appRoot.prepend(bar);
+  new ResizeObserver(() => {
+    const top = Number.parseFloat(getComputedStyle(bar).top);
+    appRoot.style.setProperty('--floating-hud-bottom', `${top + bar.offsetHeight + 8}px`);
+  }).observe(bar);
 
   const modals = document.createElement('div');
   modals.innerHTML = `
@@ -223,9 +251,10 @@ export function mountFloatingHud({
             </label>
           </fieldset>
           <fieldset class="settings-sound settings-save-data">
-            <legend>Save Data</legend>
-            <p class="settings-save-note">Progress is saved locally in this browser. Export a backup to transfer devices or share with the dev.</p>
+            <legend>Beginner Guide &amp; Save Data</legend>
+            <p class="settings-save-note">Progress is saved locally in this browser. Export a backup to transfer devices or replay the spotlight guide.</p>
             <div class="settings-save-actions">
+              <button id="settings-replay-tutorial" type="button" class="settings-mini-btn">Replay Tutorial</button>
               <button id="settings-export-save" type="button" class="settings-mini-btn">Export Save</button>
               <button id="settings-import-save" type="button" class="settings-mini-btn">Import Save</button>
               <button id="settings-reset-save" type="button" class="settings-mini-btn settings-danger-btn">Reset Save</button>
@@ -248,9 +277,7 @@ export function mountFloatingHud({
   const avatarEl = $('fh-avatar');
   const nameEl = $('fh-name');
   const uidEl = $('fh-uid');
-  const hpBar = $('fh-hp-bar');
-  const hpFill = hpBar.querySelector('i')!;
-  const hpText = $('fh-hp-text');
+  const rankEl = $('fh-rank');
   const cpEl = $('fh-cp');
   const fpsEl = $('fh-fps');
   const fpsValEl = $('fh-fps-val');
@@ -258,13 +285,20 @@ export function mountFloatingHud({
 
   const homeBtn = $<HTMLButtonElement>('floating-home-btn');
   const mapBtn = $<HTMLButtonElement>('floating-map-btn');
+  const troopsBtn = $<HTMLButtonElement>('floating-troops-btn');
+  const bagBtn = $<HTMLButtonElement>('floating-bag-btn');
+  const journalBtn = $<HTMLButtonElement>('floating-journal-btn');
+  const journalBadge = $('floating-journal-badge');
   const gameMenu = $('floating-game-menu');
+  const quickGrid = gameMenu.querySelector<HTMLElement>('[data-menu-grid="quick"]')!;
   const quickDock = bar.querySelector<HTMLElement>('.mobile-quick-dock')!;
   const menuScrim = bar.querySelector<HTMLElement>('.mobile-menu-scrim')!;
   const menuToggle = $<HTMLButtonElement>('mobile-menu-toggle');
   const menuClose = $<HTMLButtonElement>('mobile-menu-close');
   const menuButtons = [...gameMenu.querySelectorAll<HTMLButtonElement>('.dock-icon-btn')];
-  const quickButtons = [mapBtn, $<HTMLButtonElement>('floating-troops-btn'), $<HTMLButtonElement>('floating-bag-btn')];
+  const desktopPinnedButtons = [homeBtn, mapBtn, troopsBtn, bagBtn];
+  const mobileQuickButtons = [mapBtn, troopsBtn, bagBtn];
+  const mobileDrawerQuickButtons = [homeBtn];
   const mobileLayout = matchMedia('(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px) and (pointer: coarse)');
 
   for (const button of menuButtons) {
@@ -277,16 +311,20 @@ export function mountFloatingHud({
 
   function setMenuOpen(open: boolean, restoreFocus = false): void {
     menuToggle.setAttribute('aria-expanded', String(open));
-    gameMenu.hidden = mobileLayout.matches && !open;
+    gameMenu.hidden = !open;
     menuScrim.hidden = !open;
     if (open) menuClose.focus({ preventScroll: true });
     else if (restoreFocus) menuToggle.focus({ preventScroll: true });
   }
 
   function syncMenuLayout(): void {
-    quickDock.hidden = !mobileLayout.matches;
-    if (mobileLayout.matches) menuToggle.before(...quickButtons);
-    else gameMenu.append(...menuButtons);
+    quickDock.hidden = false;
+    if (mobileLayout.matches) {
+      quickGrid.append(...mobileDrawerQuickButtons);
+      menuToggle.before(...mobileQuickButtons);
+    } else {
+      menuToggle.before(...desktopPinnedButtons);
+    }
     setMenuOpen(false);
   }
   mobileLayout.addEventListener('change', syncMenuLayout);
@@ -349,7 +387,7 @@ export function mountFloatingHud({
       // Ignore browser permission/gesture restrictions on fullscreen or orientation lock.
     }
   });
-  const worldMap = mountWorldMap(appRoot, mapBtn, getLocation, onTravel);
+  const worldMap = mountWorldMap(appRoot, mapBtn, getLocation, onTravel, store, getActiveFieldStage);
   const minimap = world && mountMinimap(appRoot, world, getLocation, isWorldReady, worldMap);
   const settingsModal = $<HTMLDialogElement>('settings-modal');
   const nameInput = $<HTMLInputElement>('settings-name-input');
@@ -407,31 +445,94 @@ export function mountFloatingHud({
 
   mountMonsterAlbum(appRoot, store, bar.querySelector<HTMLButtonElement>('#floating-monster-album-btn')!);
 
+  const DOCK_FEATURE_BUTTONS: ReadonlyArray<{ id: string; feature: DockFeatureId; baseTooltip: string }> = [
+    { id: 'floating-shop-btn', feature: 'shop', baseTooltip: 'Shop' },
+    { id: 'floating-summon-btn', feature: 'summon', baseTooltip: 'Summon' },
+    { id: 'floating-workers-btn', feature: 'workers', baseTooltip: 'Workers' },
+    { id: 'floating-monster-album-btn', feature: 'monsterAlbum', baseTooltip: 'Monster Album' },
+    { id: 'floating-raids-btn', feature: 'raids', baseTooltip: 'Raids' },
+    { id: 'floating-dummy-test-btn', feature: 'dummyTest', baseTooltip: 'Dummy Test' },
+    { id: 'floating-enchant-btn', feature: 'enchanting', baseTooltip: 'Enchanting' },
+    { id: 'floating-boss-raid-btn', feature: 'bossRaid', baseTooltip: 'Boss Raid' },
+    { id: 'floating-battle-arena-btn', feature: 'battleArena', baseTooltip: 'Battle Arena' },
+    { id: 'floating-guild-war-btn', feature: 'guildWar', baseTooltip: 'Guild War' },
+  ];
+
+  // Block clicks on locked preview buttons before modal handlers fire.
+  bar.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const lockedBtn = event.target.closest<HTMLButtonElement>('.dock-icon-btn.is-feature-locked');
+    if (!lockedBtn) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    lockedBtn.classList.remove('is-lock-shake');
+    void lockedBtn.offsetWidth;
+    lockedBtn.classList.add('is-lock-shake');
+  }, true);
+
+  const devPanelBtn = bar.querySelector<HTMLButtonElement>('#floating-dev-panel-btn');
+  devPanelBtn?.addEventListener('click', () => {
+    onOpenDevPanel?.();
+  });
+
+  journalBtn.addEventListener('click', () => {
+    onOpenJournal?.();
+  });
+
+  const replayTutorialBtn = modals.querySelector<HTMLButtonElement>('#settings-replay-tutorial');
+  replayTutorialBtn?.addEventListener('click', () => {
+    void store.commit((p) => resetTutorialForReplay(p, false)).then(() => {
+      settingsModal.close();
+      onReplayTutorial?.();
+    });
+  });
+
+  function applyFeatureGates(): void {
+    for (const entry of DOCK_FEATURE_BUTTONS) {
+      const btn = bar.querySelector<HTMLButtonElement>(`#${entry.id}`);
+      if (!btn) continue;
+      const vis = resolveFeatureVisibility(entry.feature, store.state);
+      if (vis === 'hidden') {
+        btn.hidden = true;
+        btn.classList.remove('is-feature-locked');
+        btn.removeAttribute('aria-disabled');
+      } else if (vis === 'locked') {
+        btn.hidden = false;
+        btn.classList.add('is-feature-locked');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.dataset.tooltip = featureLockTooltip(entry.feature);
+      } else {
+        // Workers button is conditionally shown by overworld when unlocked; other buttons show normally.
+        if (entry.id !== 'floating-workers-btn') btn.hidden = false;
+        btn.classList.remove('is-feature-locked');
+        btn.removeAttribute('aria-disabled');
+        btn.dataset.tooltip = entry.baseTooltip;
+      }
+    }
+  }
+
+  onDevConfigChange(() => refresh());
+
   function refresh(): void {
     const p = store.state;
+    applyFeatureGates();
     const loc = getLocation();
-    const initial = (p.playerName.trim()[0] ?? 'X').toUpperCase();
-    avatarEl.textContent = initial;
+    const portrait = getPortraitStyle(p.starterHeroId ?? p.activeParty[0] ?? 'warden');
+    avatarEl.textContent = portrait ? '' : (p.playerName.trim()[0] ?? 'X').toUpperCase();
+    avatarEl.style.backgroundImage = portrait?.backgroundImage ?? '';
+    avatarEl.style.backgroundPosition = portrait?.backgroundPosition ?? '';
     nameEl.textContent = p.playerName;
     uidEl.textContent = `UID #${p.playerUid}`;
+    const tier = getRankTier(p.adventurerRank);
+    rankEl.textContent = p.activeTitle
+      ? `Rank ${p.adventurerRank} · ${p.activeTitle}`
+      : `Rank ${p.adventurerRank} · ${tier.name}`;
+    rankEl.title = `${tier.name} (${p.adventurerRankXp} Rank EXP)`;
+    const claimableTotal = countClaimableJournalTasks(p).total;
+    journalBadge.textContent = String(claimableTotal);
+    journalBadge.hidden = claimableTotal === 0;
     marksEl.textContent = String(p.marks);
     cpEl.textContent = `CP ${combatPowerBreakdown(p).total}`;
-
-    let hp = 0;
-    let maxHp = 1;
-    if (loc === 'crypt') {
-      const th = troopHealth(scene.encounter);
-      hp = th.hp;
-      maxHp = Math.max(1, th.maxHp);
-    } else {
-      maxHp = partyMaxHp(store);
-      hp = maxHp;
-    }
-    const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
-    hpFill.style.width = `${pct}%`;
-    hpBar.setAttribute('aria-valuenow', String(hp));
-    hpBar.setAttribute('aria-valuemax', String(maxHp));
-    hpText.textContent = `${hp} / ${maxHp}`;
 
     homeBtn.classList.toggle('active', loc === 'home');
     mapBtn.classList.toggle('active', loc !== 'home' && loc !== 'bossraid' && loc !== 'guildwar' && loc !== 'dummytest' && loc !== 'battlearena');
@@ -709,5 +810,5 @@ export function mountFloatingHud({
   window.setInterval(refresh, 400);
   refresh();
 
-  return { refresh };
+  return { topBar: bar, refresh };
 }

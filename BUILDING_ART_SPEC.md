@@ -1,44 +1,140 @@
-# Building Art & Generation Specification
+# Building Art & Nano Banana 3 Generation Specification
 
-This document locks in the visual style, isometric alignment, footprint tiers, and prompt template for **The Last Lantern** building and market stall assets. Future asset generation passes must follow this specification.
+This document locks in the visual grammar, exact **2:1 isometric pixel-art geometry**, reference anchors, **Nano Banana 3** prompt & guide workflow, and Python anti-slop post-processing pipeline for **The Last Lantern** building assets. All new and rebuilt buildings must follow this specification.
 
-## 1. Visual Style & Reference Pillars
+---
 
-Based on the reviewed building sprite sheet (anchor references: **blue-roofed timber house** at top-left for permanent buildings; **green-striped produce stall** in row 5 for small market assets):
+## 1. Curated Reference Kit (`assets/buildings/style-reference/`)
 
-| Principle | Specification |
-| --- | --- |
-| **Three-Quarter Isometric View** | True 2:1 isometric (`64×32` world tile ratio; `halfW = 32`, `halfH = 16`). Roof, entrance-facing wall, and one side wall are visible. Vertical posts, walls, and chimneys stay strictly vertical. Establish the door threshold and `groundAnchor` before detailing the sprite. |
-| **Strong Silhouettes** | Compact, steep-roofed buildings with distinct rooflines (steep gables, round towers, low canvas stalls) recognizable before reading fine details. Façade details reinforce the building's purpose. |
-| **One Dominant Roof Color** | One dominant roof color per building—**blue, rust/terracotta, violet, or green**—distinguishes individual shops. Shared warm timber, cream plaster, and cool slate-grey stone tie the set together, while striped awnings add contrast. |
-| **Readable Pixel Texture** | Work at intended sprite resolution (`pixelsPerWorldPixel: 2` for `64×32` world tiles, or matched 1:1 scale). Crisp, deliberate pixel clusters with zero anti-aliasing or blur. Overlapping tile rows, short wood-grain marks on beams, and irregular stone clusters. Selective dark outlines; corners, eaves, and doorways carry the darkest pixels. Consistent **upper-left** light direction. |
-| **Trade Props & Overhangs** | Give each shop one prominent hanging sign or rooftop/façade display (e.g., large fish, scales, crossed sword/shield, bottle rack). Place supporting props (barrels, crates, planters, A-frame boards) near the entrance and ground base. **Roof and awning overhangs may extend beyond the tile footprint**, and ground-level barrels/crates should be accounted for around the base. |
-| **Transparent Background** | Export on a **transparent background** (no ground grid, no drop-shadow baked into a solid box, no UI text) so the building sits directly on the town tiles. |
+Four reference images define the exact features to copy—and the ones to explicitly reject:
 
-## 2. Footprint & Scale Standards (Lanternhold Baseline)
+| File | Role | Features to Copy | Features to Reject |
+| --- | --- | --- | --- |
+| `ref-01-primary-crimson-turret.jpg` | **Primary Pixel-Art Craft Anchor** | Crisp 2:1 pixel steps (`2px H : 1px V`), scalloped overlapping roof tiles, warm golden-oak timber framing, ashlar grey masonry base, stone chimney & turret geometry, lush moss/vine clusters tucked into roof crevices, wooden entry steps, crisp 1px dark-tinted outlines, zero blur. | Do not copy the dark studio backdrop or watermark text. |
+| `ref-03-chunky-nordic-blue.jpg` | **Secondary Silhouette & Chunkiness Anchor** | Clean geometric blockiness, bold readable gable beams and porch stairs, distinct shingle rows in a single dominant roof hue, tight pixel clusters with 1px dark silhouette outline. | Do not copy the grass/stone island pad beneath the house. |
+| `ref-04-storybook-glowing-windows.jpg` | **Cozy Lighting & Charm Accent** | Warm glowing amber/yellow paned windows, gentle curved roof ridge / dormer silhouettes for specialty cottages and shops, cozy storybook proportions. | Do not copy the ground grass patch, painterly soft dithering, or low-contrast outlines. |
+| `ref-02-silhouettes-medieval-stone.jpg` | **Architectural Silhouette & Modular Catalog ONLY** | Civic & defensive silhouettes (chapels, churches, gatehouses, crenellated walls, watchtowers) and clean footprint proportions. | **Never** copy its pre-rendered/painterly low-contrast texture or long baked ground cast shadows. |
 
-- **World Grid:** `64×32` px isometric diamond tiles (`src/sim/iso.ts`), `pixelsPerWorldPixel: 2` (`src/game/buildingArt.ts`).
-- **Threshold Alignment:** The entrance door threshold must sit flush against the adjacent road tile.
-- **Scale Benchmark (First Pass):** Use **Workshop (`2×2`)** on the Lanternhold plaza (`gx: 15, gy: 3` in `src/sim/town.ts`) as the first generation pass to verify perspective, pixel density, and overhang behavior beside an existing `cottage` and a walking troop.
-- **Static-First Pipeline:** Generate a **single static PNG** first for scale/perspective approval; expand to a 5-frame `*-idle.png` strip (chimney smoke, lantern glow, awning sway) only after the static sprite passes in-game review.
+---
 
-### Residential House Tiers (No 1×1 Houses)
+## 2. Locked Visual & Technical Rules (Anti-Slop Standards)
 
-- **Townhouse / Cottage (`2.5×2.5` visual footprint):** Standard multi-room timber-and-stone home (replacing cramped `1×1` cottages). Steep gable roof, flower boxes, side chimney, front stoop/threshold, and 1–2 base props (barrel, woodpile, planter).
-- **Manor / Rowhouse (`3×2.5` visual footprint):** Two-story or L-wing family residence with dormer/loft, masonry ground floor, timber upper story, and small fenced yard or bench.
+### 2.1 Exact 2:1 Isometric Projection (`64×32` World Tiles)
+- **Projection:** True orthographic **2:1 isometric** (`26.565°` dimetric angle — every horizontal diagonal steps strictly **2 pixels right/left per 1 pixel up/down**). Zero perspective vanishing-point convergence.
+- **Native Pixel Density (`pixelsPerWorldPixel: 1`):** All new and rebuilt buildings MUST render at **1:1 native texel parity** with the `64×32` world tile grid (`pixelsPerWorldPixel` omitted or `1` in `*-animation.json`).
+  - `1×1` tile diamond base = `64×32` px
+  - `2×2` tile diamond base = `128×64` px (standard residential townhouse / workshop)
+  - `3×2` tile diamond base = `160×80` px (rowhouse / hall)
+  - `3×3` tile diamond base = `192×96` px (storage / manor)
+  - `4×4` tile diamond base = `256×128` px (major shop / civic hall)
+- **Vertical Integrity:** Wall corners, timber posts, window mullions, door frames, and chimneys stay **strictly vertical** (`90°`).
+- **Threshold Alignment:** The entrance door and front stoop sit flush against the front-left (`SW`) or front-right (`SE`) road edge of the footprint diamond. Roof eaves and hanging signs may overhang slightly beyond the footprint.
 
-*(Note: In `src/sim/town.ts`, grid collision cells are integer `w × h`; `2.5×2.5` and `3×2.5` sprites align via `groundAnchor` and `footprint.centerOffset` while reserving integer grid clearance as needed.)*
+### 2.2 Pixel Discipline, Outlines & Transparency
+- **Zero Mixels / Zero Anti-Aliasing:** Every pixel sits on the native 1:1 grid. No soft gradients, no translucent fringe, no sub-pixel blur, no noisy 1px confetti dithering.
+- **Outlines:** Crisp **1px dark-tinted silhouette outline** (deep warm charcoal/umber, e.g. `#1a1418`–`#281e1c`, darker than adjacent fill; never muddy grey). Interior material seams use darker selective shading rather than heavy black lines.
+- **Isolated Transparent Sprite:** Pure transparent background. **No grass pad, no cobblestone base skirt, no long cast ground shadow, no grid lines.**
+- **Contact Shadow:** Tuck a subtle 1–2px dark contact ambient occlusion edge directly beneath the stone foundation and entry stairs so the building grounds cleanly on cobble, grass, sandstone, or snow tiles.
 
-## 3. Strict Generation Prompt Template
+### 2.3 Lighting, Windows & Material Palette
+- **Light Direction:** Consistent **upper-left** light source across every building.
+  - Front-left (`SW`) walls and upper-left roof planes receive warm lit midtones and stepped pixel highlights.
+  - Front-right (`SE`) walls and under-eave recesses fall into cooler, deeper shadows.
+- **Warm Living Glow:** Paned windows and entrance lanterns emit a cozy **warm amber/yellow glow** (inspired by `ref-04`), tying every building into *The Last Lantern* theme.
+- **Shared Structural Materials:**
+  - **Timber:** Warm golden/honey oak beams with short horizontal/vertical pixel wood-grain ticks.
+  - **Stone:** Cool ashlar slate-grey blocks with dark mortar seams and irregular corner quoins.
+  - **Plaster:** Weathered warm cream/off-white stucco between timber framing.
+- **One Dominant Roof Color per Building Role:** Choose **one** clear roof hue per building so town silhouettes read instantly:
+  - **Crimson / Burgundy** (`ref-01`) — Lanternhold inns, civic halls, prominent cottages
+  - **Cobalt Blue** (`ref-03`) — Workshops, guilds, artisan cottages
+  - **Slate Violet** (`ref-04`) — Alchemy, mystic shops, scholar cottages
+  - **Terracotta / Rust** — Smithies, storage, granaries
+  - **Forest Green** — Herbalists, market stalls, ranger lodges
+- **Biome Overlays:**
+  - **Lanternhold:** Lush green roof moss, creeping wall vines, flower boxes.
+  - **Frostveil Town:** Thick crisp white/ice-blue snow caps on eaves/ridges, icicles, warm glowing hearths.
+  - **Steppe Town:** Sun-bleached warm sandstone masonry, terracotta accents, dry desert trim.
+
+---
+
+## 3. Footprint Tiers & Static-First Pipeline
+
+- **No cramped `1×1` houses.** Standard cottages/townhouses use **`2×2`** (or `3×2` for manors/rowhouses).
+- **Static-First Verification:** Always generate and approve a **single static transparent PNG** + its **2:1 QA grid overlay preview** first. Only expand into a 5-frame `*-idle.png` strip (chimney smoke, lantern flicker, window shimmer, awning sway) once the static sprite passes visual sign-off.
+
+---
+
+## 4. Nano Banana 3 + Python Anti-Slop Pipeline
+
+To prevent angle drift, mixels, and painterly "slop", every building goes through a strict 3-step pipeline using `tools/building_iso_pipeline.py`:
+
+### Step 1: Generate the Exact 2:1 Footprint Guide
+Run the guide generator for the target tile footprint (`W × H`):
+```bash
+python tools/building_iso_pipeline.py guide --tiles 2x2 --out art-drafts/guides/guide-2x2.png
+```
+This creates a crisp, high-resolution `1024×1024` orthographic **2:1 isometric diamond footprint guide** (exact `2:1` slope, vertical corner posts, highlighted front entrance edge, and flat `#FF00FF` chroma-key background) to pass directly to Nano Banana 3 alongside the style reference images.
+
+### Step 2: Generate with Nano Banana 3 (`image-generator`)
+Pass **three** visual inputs to Nano Banana 3:
+1. `assets/buildings/style-reference/ref-01-primary-crimson-turret.jpg` (primary pixel-art craft & 2:1 step anchor)
+2. `assets/buildings/style-reference/ref-03-chunky-nordic-blue.jpg` (chunky 2:1 silhouette & outline anchor)
+3. The generated `guide-WxH.png` footprint template (geometry lock)
+*(Optionally add `ref-04-storybook-glowing-windows.jpg` for curved-roof/glowing-window cottages, or `ref-02-silhouettes-medieval-stone.jpg` strictly for civic/church/gatehouse silhouette shapes.)*
+
+Use the **Strict Nano Banana 3 Prompt Template** below verbatim, replacing only bracketed tokens.
+
+### Step 3: Anti-Slop Post-Processing & QA Grid Overlay
+Run the Python post-processor on the raw Nano Banana 3 output:
+```bash
+python tools/building_iso_pipeline.py process \
+  --input art-drafts/raw/cottage-raw.png \
+  --tiles 2x2 \
+  --colors 48 \
+  --out assets/buildings/cottage/cottage-v2.png \
+  --qa-out art-drafts/qa/cottage-v2-qa.png
+```
+The script automatically:
+1. Removes the solid chroma/studio backdrop via edge-connected flood fill + color-distance matte cleanup (zero halo fringe).
+2. Crops tightly and downscales/snaps cleanly to **exact native 1:1 resolution** (`pixelsPerWorldPixel: 1`, where the building's base diamond spans `W×H` `64×32` world tiles) using block-mode / sharp nearest-cluster sampling to eliminate mixels and anti-aliasing.
+3. Quantizes colors cleanly (default 40–48 colors) to kill soft AI gradients and preserve crisp pixel clusters.
+4. Enforces a clean 1px dark-tinted silhouette outline (`#1c161a`) and strips stray 1px alpha speckles.
+5. Computes exact `frameSize` and `groundAnchor` and writes a **QA Grid Overlay PNG** (`1×` and `2×` zoom) compositing the building directly onto a crisp `64×32` 2:1 isometric tile grid for immediate visual sign-off.
+
+---
+
+## 5. Strict Nano Banana 3 Prompt Template
 
 ```text
-Style & Reference Lock (Strict):
-Match the compact, steep-roofed 2:1 isometric pixel-art style of The Last Lantern building reference sheet (top-left blue-roofed timber house for permanent buildings; row-5 green-striped produce stall for market stalls):
-- Projection & Anchoring: Exact 2:1 isometric (64x32 tile ratio) three-quarter view showing roof, entrance-facing wall, and one side wall. Vertical posts and chimneys stay strictly vertical. Door threshold sits flush at the front road edge.
-- Silhouette & Palette: Compact, steep roofline with ONE dominant roof color ([ROOF_COLOR]: blue / rust / violet / green). Share warm oak timber beams, weathered cream plaster, and irregular cool slate-grey stone clusters across the set. Add a contrasting striped canvas awning if appropriate.
-- Pixel Discipline & Lighting: Crisp, deliberate pixel clusters with selective dark outlines (darkest pixels in corners, under eaves, and inside doorways). Overlapping roof tile rows, short wood-grain marks on beams, and stepped cel-shading from a consistent upper-left light source. Zero anti-aliasing, blur, or soft gradients.
-- Trade Props & Overhangs: Include ONE prominent trade sign or façade display ([PROMINENT_SIGN]) plus grounded entrance/base props (barrels, crates, planters, or display bins). Roof eaves and awnings should overhang naturally beyond the footprint.
-- Output Constraints: Single isolated building on a completely transparent background. No ground grid, no backdrop, no text labels or watermarks.
+Create a crisp 2:1 isometric pixel-art game sprite of a [BUILDING_NAME] for a fantasy RPG town.
 
-Asset to Generate: [BUILDING_NAME], [W×H] tile isometric footprint, [KEY_DETAILS_AND_PROPS].
+STRICT GEOMETRY & FOOTPRINT LOCK:
+- Follow the exact 2:1 isometric diamond footprint and vertical corner alignment shown in the attached footprint guide image (strict 2:1 dimetric angle, 2 pixels horizontal for every 1 pixel vertical, true orthographic projection with ZERO perspective convergence).
+- The building base must sit squarely inside the [W×H] isometric diamond footprint. All wall edges, timber posts, window frames, and chimneys must be strictly vertical.
+- Place the front entrance door and steps flush on the front-left (SW) edge of the diamond footprint, with the secondary wall visible on the front-right (SE) side.
+- Roof eaves, gables, and hanging trade signs may overhang naturally just past the footprint edges.
+
+STRICT PIXEL-ART STYLE LOCK (NO SLOP / NO PAINTERLY BLUR):
+- Match the exact crisp pixel-art craft of the crimson-roofed turret house reference (ref-01) and chunky blue-roofed Nordic cottage reference (ref-03): deliberate chunky pixel clusters, scalloped overlapping roof tiles, warm golden-oak timber framing with short grain marks, cool ashlar grey stone base blocks, and weathered cream plaster walls.
+- Crisp 1-pixel dark-brown/charcoal silhouette outline around the entire building. Zero anti-aliasing, zero soft airbrush gradients, zero painterly blur, zero mixels.
+- Consistent UPPER-LEFT light direction: front-left wall and upper-left roof slope are brightly lit with stepped pixel highlights; front-right wall and under-eave overhangs are in cooler deep shadow.
+- Warm glowing amber-yellow paned windows (and a warm glowing lantern near the door) for cozy fantasy life.
+- ONE dominant roof color: [ROOF_COLOR] tiled/shingled roof.
+- Biome & architectural details: [BIOME_AND_PROPS_DETAILS].
+
+BACKGROUND & ISOLATION CONSTRAINTS:
+- Render ONLY the isolated building floating on a completely flat, solid uniform bright magenta (#FF00FF) background.
+- DO NOT draw any grass patch, dirt island, cobblestone base pad, floor grid lines, ground shadow, cast shadow, sky, backdrop scenery, text, or watermarks.
+- Keep only a tight 1-2px dark contact edge tucked directly under the stone foundation and steps.
 ```
+
+---
+
+## 6. QA Sign-Off Checklist
+
+Before accepting any static building sprite or expanding it to a 5-frame `*-idle.png` strip:
+- [ ] **2:1 Grid Match:** In the QA overlay PNG, both bottom wall edges track the `64×32` diamond lines cleanly with no angle drift.
+- [ ] **Pixel Parity:** Individual pixels match the `64×32` ground tile scale (`pixelsPerWorldPixel: 1`); no mixels or blurry gradients.
+- [ ] **Clean Silhouette:** Crisp 1px dark outline, zero magenta/grey edge halo, zero baked grass pad or long cast shadow.
+- [ ] **Lighting & Readability:** Upper-left light reads clearly; roof color dominates; entrance door sits flush on the road edge; windows glow warmly.

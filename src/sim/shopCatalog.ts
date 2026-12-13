@@ -1,16 +1,20 @@
 import { formatEquipStats, getEquipmentDef, type EquipKind } from './equipment';
 import { MANUAL_KINDS, MANUAL_PERCENTAGES, MANUAL_TIERS, type ManualKind, type ManualTier } from './manuals';
 import { addLootItems, type Applied, type Progression, type Rejection } from './progression';
-import { buyShopTroop, SHOP_OFFER_BY_ID } from './shop';
+import { buyShopTroop, SHOP_TROOPS } from './shop';
 import type { GoodsId } from './townWork';
-import { RENTAL_OFFERS, rentWorker, TRAIT_CHANCE, WORKER_KIND_LABELS, WORKER_KINDS, type WorkerKind } from './workers';
+import {
+  CONTRACT_TIER_LABELS, CONTRACT_TIERS, estimateContractOutput, rentWorker, SITE_WORKER,
+  TIERED_RENTAL_OFFERS, TRAIT_CHANCE, WORK_SITES, WORKER_KIND_LABELS, WORKER_KINDS,
+  type ContractTier, type WorkerKind,
+} from './workers';
 
 export const SHOP_CATEGORIES = ['Class', 'Workers', 'Equipments', 'Materials', 'Bonus'] as const;
 export type ShopCategory = typeof SHOP_CATEGORIES[number];
 
 export const SHOP_FILTERS = {
   Class: [],
-  Workers: [],
+  Workers: [['all', 'All'], ['short', '2h Shift'], ['standard', '8h Shift'], ['fullday', '24h Shift']],
   Equipments: [['all', 'All'], ['weapon', 'Weapons'], ['armor', 'Armor'], ['helm', 'Helms'],
     ['boots', 'Boots'], ['ammo', 'Ammo'], ['accessory', 'Accessories']],
   Materials: [['all', 'All'], ['ore', 'Ores'], ['herb', 'Herbs'], ['part', 'Monster Parts']],
@@ -25,17 +29,22 @@ interface OfferDetails {
 }
 
 export type ShopOffer = OfferDetails & (
-  { category: 'Class'; icon: string } |
-  { category: 'Workers'; kind: WorkerKind } |
+  { category: 'Class'; icon: string; unlockRank: number } |
+  { category: 'Workers'; kind: WorkerKind; tier: ContractTier; filter: ContractTier } |
   { category: 'Equipments'; filter: EquipKind } |
   { category: 'Materials'; filter: 'ore' | 'herb' | 'part'; goods?: GoodsId } |
   { category: 'Bonus'; kind: ManualKind; tier: ManualTier }
 );
 
-const CLASSES: ShopOffer[] = ['vanguard', 'pyromancer', 'cleric', 'archer', 'reaper', 'dragoon', 'samurai', 'aegis-sage', 'fencer', 'druid', 'necromancer', 'cryomancer'].map((id) => {
-  const troop = SHOP_OFFER_BY_ID[id];
-  return { id, category: 'Class', name: troop.name, price: troop.price, icon: troop.iconId, chips: troop.statsSummary.split(' · ') };
-});
+const CLASSES: ShopOffer[] = SHOP_TROOPS.map((troop) => ({
+  id: troop.id,
+  category: 'Class',
+  name: troop.name,
+  price: troop.price,
+  icon: troop.iconId,
+  unlockRank: troop.unlockRank,
+  chips: [`Rank ${troop.unlockRank}+`, ...troop.statsSummary.split(' · ')],
+}));
 
 const GEAR: readonly [string, number, string?][] = [
   ['copper-shortsword', 14, 'Copper Sword'], ['templar-broadsword', 44, 'Templar Sword'],
@@ -63,14 +72,28 @@ const MATERIALS: ShopOffer[] = [
   { id: 'cracked-chitin-plate', name: 'Chitin Plate', category: 'Materials', filter: 'part', price: 6, chips: ['Monster Part', 'Smithing'] },
 ];
 
-const hours = (ms: number) => `${Math.round(ms / 3_600_000)}h contract`;
-const WORKERS: ShopOffer[] = WORKER_KINDS.map((kind) => {
-  const offer = RENTAL_OFFERS[kind];
+const baseSiteFor = (kind: WorkerKind) => WORK_SITES.find((s) => SITE_WORKER[s.kind] === kind)!;
+const WORKERS: ShopOffer[] = CONTRACT_TIERS.flatMap((tier) => WORKER_KINDS.map((kind): ShopOffer => {
+  const offer = TIERED_RENTAL_OFFERS[kind][tier];
+  const baseEst = estimateContractOutput(baseSiteFor(kind), offer.durationMs);
+  const chips = [
+    CONTRACT_TIER_LABELS[tier],
+    offer.gathers,
+    `~${baseEst}+ items`,
+    `${Math.round(TRAIT_CHANCE * 100)}% trait chance`,
+  ];
+  if (offer.discountLabel) chips.push(offer.discountLabel);
   return {
-    id: `rent-${kind}`, category: 'Workers', kind, name: WORKER_KIND_LABELS[kind], price: offer.price,
-    chips: [hours(offer.durationMs), offer.gathers, `${Math.round(TRAIT_CHANCE * 100)}% trait chance`],
+    id: tier === 'short' ? `rent-${kind}` : `rent-${kind}-${tier}`,
+    category: 'Workers',
+    kind,
+    tier,
+    filter: tier,
+    name: `${WORKER_KIND_LABELS[kind]} · ${CONTRACT_TIER_LABELS[tier]}`,
+    price: offer.price,
+    chips,
   };
-});
+}));
 
 export const MANUAL_LABELS: Record<ManualKind, string> = { exp: 'EXP Manual', drop: 'Drop Manual' };
 
@@ -92,7 +115,10 @@ export const SHOP_CATALOG: readonly ShopOffer[] = [
 const OFFERS = new Map(SHOP_CATALOG.map((offer) => [offer.id, offer]));
 
 export function shopOwned(p: Progression, offer: ShopOffer): number {
-  if (offer.category === 'Class') return p.hiredTroops[offer.id] ?? 0;
+  if (offer.category === 'Class') {
+    const starter = p.rosterOwnershipV2 && p.starterHeroId === offer.id ? 1 : 0;
+    return starter + (p.hiredTroops[offer.id] ?? 0);
+  }
   if (offer.category === 'Bonus') return Number(p.manuals[offer.kind]?.tier === offer.tier);
   if (offer.category === 'Workers') return Object.values(p.town.workers).filter((w) => !w.departed && w.kind === offer.kind).length;
   if (offer.category === 'Materials' && offer.goods) return p.town.goods[offer.goods];
@@ -115,7 +141,7 @@ export function buyShopOffer(
   }
   if (offer.category === 'Class') return buyShopTroop(p, id, autoAddToParty);
   if (offer.category === 'Workers') {
-    const rented = rentWorker(p, offer.kind, nowMs, rolls);
+    const rented = rentWorker(p, offer.kind, nowMs, rolls, offer.tier);
     return rented.ok ? { ok: true, state: rented.state } : { ok: false, reason: rented.reason };
   }
   if (p.marks < cost) return { ok: false, reason: 'insufficient-marks' };

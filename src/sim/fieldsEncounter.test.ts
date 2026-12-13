@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolvePose } from './animation';
 import { clipLengthMs, impactTimeMs } from './clips';
+import { stepEncounter } from './encounter';
 import { generateFields } from './fields';
 import { generateFrostveil } from './frostveil';
 import { generateMirewood } from './mirewood';
@@ -13,7 +14,7 @@ import { getMapConfig } from './maps';
 import { MONSTERS } from './monsters';
 import { addLootItems, createProgression } from './progression';
 import { nextRandom } from './rng';
-import { cellCenter } from './room';
+import { cellCenter, cellKey, cellOf } from './room';
 import { SERPENT_KIT, type SerpentElement } from './serpent';
 
 function serpentFight(element: SerpentElement) {
@@ -37,7 +38,108 @@ function serpentFight(element: SerpentElement) {
   return { fe, enc, boss, heroes };
 }
 
+function woodedCorner(lastTreeRow: number) {
+  const p = createProgression();
+  p.activeParty = ['rogue', 'archer'];
+  const map = generateFields(99);
+  map.grid.walls = [];
+  map.props = new Set(Array.from({ length: lastTreeRow + 1 }, (_, gy) => cellKey({ gx: 12, gy })));
+  map.spawnCells = [{ gx: 6, gy: 14 }];
+  const fe = createFieldsEncounter(p, map, 99);
+  const [rogue, archer] = fe.encounter.actors;
+  const [blocked, reachable] = fe.encounter.actors.filter((a) => a.team === 'crypt');
+  fe.encounter.actors = [rogue, archer, blocked];
+  rogue.pos = { gx: 11.8, gy: 13.7 };
+  archer.pos = cellCenter(11, 13);
+  blocked.pos = cellCenter(13, 13);
+  reachable.pos = cellCenter(8, 13);
+  for (const monster of [blocked, reachable]) {
+    monster.stats.moveSpeed = 0;
+    monster.stats.aggroRange = 0;
+    monster.cooldownMs = 60_000;
+    monster.hp = 1_000;
+  }
+  return { fe, rogue, archer, blocked, reachable };
+}
+
 describe('fieldsEncounter', () => {
+  it('lets Rogue pass Archer in a one-tile lane when they have a quarter tile of clearance', () => {
+    const { fe, rogue, archer, reachable } = woodedCorner(63);
+    const enc = fe.encounter;
+    enc.actors = [rogue, archer, reachable];
+    const trees = Array.from({ length: 5 }, (_, i) => i + 7)
+      .flatMap((gx) => [{ gx, gy: 13 }, { gx, gy: 15 }]);
+    enc.room = { ...enc.room, walls: [...enc.room.walls, ...trees] };
+    for (const tree of trees) fe.walkable.delete(cellKey(tree));
+    rogue.pos = { gx: 8.5, gy: 14.15 };
+    archer.pos = { gx: 9.35, gy: 14.45 };
+    archer.cooldownMs = 60_000;
+    reachable.pos = { gx: 11.5, gy: 14.15 };
+
+    for (let t = 0; t < 4000 && reachable.hp === 1_000; t += FIELDS_STEP_MS) {
+      stepFieldsEncounter(fe);
+      expect(rogue.pos.gy).toBeCloseTo(14.15, 8);
+      expect(archer.pos.gy).toBeCloseTo(14.45, 8);
+    }
+    expect(rogue.pos.gx).toBeGreaterThan(archer.pos.gx);
+    expect(reachable.hp).toBeLessThan(1_000);
+  });
+
+  it('gently separates overlapping wild allies to a quarter tile', () => {
+    const { fe, rogue, archer } = woodedCorner(63);
+    fe.encounter.actors = [rogue, archer];
+    rogue.pos = cellCenter(10, 14);
+    archer.pos = cellCenter(10, 14);
+
+    for (let i = 0; i < 60; i++) stepEncounter(fe.encounter);
+
+    expect(Math.hypot(rogue.pos.gx - archer.pos.gx, rogue.pos.gy - archer.pos.gy)).toBeCloseTo(0.25, 5);
+  });
+
+  it('takes Rogue and Archer around the trees to attack a monster across a corner', () => {
+    const { fe, rogue, archer, blocked } = woodedCorner(20);
+    const passedTrees = new Set<string>();
+    for (let t = 0; t < 20_000; t += FIELDS_STEP_MS) {
+      stepFieldsEncounter(fe);
+      for (const hero of [rogue, archer]) {
+        expect(fe.walkable.has(cellKey(cellOf(hero.pos)))).toBe(true);
+        if (hero.pos.gy >= 21) passedTrees.add(hero.id);
+      }
+    }
+    for (const hero of [rogue, archer]) {
+      expect(passedTrees.has(hero.id)).toBe(true);
+      expect(fe.encounter.events.some((e) => e.type === 'hit' && e.attacker === hero.id && e.target === blocked.id)).toBe(true);
+    }
+  });
+
+  it('skips an unreachable nearby monster, fights a reachable one, then resumes roaming', () => {
+    const { fe, rogue, archer, blocked, reachable } = woodedCorner(63);
+    fe.config = { ...fe.config, respawnMinMs: 60_000, respawnMaxMs: 60_000 };
+    fe.encounter.actors.push(reachable);
+    reachable.hp = 1;
+    for (let t = 0; t < 6500; t += FIELDS_STEP_MS) stepFieldsEncounter(fe);
+
+    expect(reachable.hp).toBe(0);
+    expect(blocked.hp).toBe(1_000);
+    expect(fe.march?.leaderId).toBe(rogue.id);
+    expect(rogue.pos.gx).toBeLessThan(8);
+    expect(archer.pos.gx).toBeLessThan(10);
+  });
+
+  it('drops a patrol target when a tree blocks movement on the only active axis', () => {
+    const { fe, blocked } = woodedCorner(63);
+    fe.encounter.actors = [blocked];
+    blocked.pos = { gx: 13.01, gy: 13.5 };
+    blocked.stats.moveSpeed = 2;
+    fe.monsterRoam[blocked.id] = { target: cellCenter(11, 13), pauseMs: 0 };
+
+    stepFieldsEncounter(fe);
+
+    expect(blocked.pos).toEqual({ gx: 13.01, gy: 13.5 });
+    expect(fe.monsterRoam[blocked.id].target).toBeNull();
+    expect(fe.monsterRoam[blocked.id].pauseMs).toBeGreaterThan(0);
+  });
+
   it('defines earthliar, earthlime, and treant with local detection range (5-6 tiles)', () => {
     for (const kind of ['earthliar', 'earthlime', 'treant'] as const) {
       const m = MONSTERS[kind];

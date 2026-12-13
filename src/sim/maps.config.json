@@ -1,4 +1,18 @@
 {
+  "tutorial": {
+    "id": "tutorial",
+    "name": "Tutorial Field",
+    "maxMonsters": 7,
+    "respawnMinMs": 2500,
+    "respawnMaxMs": 4500,
+    "heroRespawnMs": 8000,
+    "heroAggroRange": 7.0,
+    "monsters": [
+      { "kind": "earthlime", "weight": 2 },
+      { "kind": "earthliar", "weight": 1 }
+    ],
+    "bosses": []
+  },
   "fields": {
     "id": "fields",
     "name": "Emberstead Fields",

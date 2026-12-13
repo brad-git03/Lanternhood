@@ -1,4 +1,4 @@
-import { HOME_CATALOG, type Home } from '../sim/home';
+import type { Home } from '../sim/home';
 import { GUILD_WAR_ZONES } from '../sim/guildWarMap';
 import { FROSTVEIL_LOTS } from '../sim/frostveilTown';
 import { STEPPE_TOWN_FARMS } from '../sim/steppeTown';
@@ -13,7 +13,7 @@ const meadow = {
   building: '#b58358', wood: '#9b7045', crop: '#91a458',
 };
 const palettes: Partial<Record<OverworldMap['id'], Partial<typeof meadow>>> = {
-  home: { road: '#7b8266', wall: '#30392f', building: '#bf8c61' },
+  home: { grass: '#5b7a4b', road: '#9b957f', plaza: '#b2a688', moss: '#9b7045', earth: '#a68d68', wall: '#5f5653', building: '#bf8c61', tree: '#2a4433' },
   forest: { grass: '#486949', moss: '#304e3b', earth: '#987753', tree: '#1f352b' },
   steppe: { grass: '#b89a51', earth: '#d0b480', moss: '#a77852', tree: '#687044', prop: '#836746' },
   steppetown: {
@@ -52,7 +52,7 @@ const shops: Partial<Record<string, Omit<MinimapPoi, 'at'>>> = {
   'tool-shop': { name: 'Tool Shop', icon: 'tools', color: '#ffdb77' },
 };
 
-export function createMinimapTerrain(map: OverworldMap, home: Home | undefined, guildWar: boolean) {
+export function createMinimapTerrain(map: OverworldMap, _home: Home | undefined, guildWar: boolean) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = map.size;
   const ctx = canvas.getContext('2d')!;
@@ -117,12 +117,6 @@ export function createMinimapTerrain(map: OverworldMap, home: Home | undefined, 
         if (lane < feature.w) fill({ gx: feature.at.gx + lane, gy: feature.at.gy }, colors.road, 1, feature.h);
       }
     } else structure(feature);
-  }
-  for (const piece of home?.pieces ?? []) {
-    const { w, h, group } = HOME_CATALOG[piece.kind];
-    if (group === 'tile') {
-      fill(piece, piece.kind === 'planks' ? colors.wood : piece.kind === 'flagstone' ? colors.plaza : colors.earth);
-    } else structure({ at: piece, w, h, kind: piece.kind });
   }
 
   const lots = map.town?.lots ?? (map.id === 'steppetown' ? STEPPE_TOWN_FARMS :

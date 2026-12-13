@@ -15,7 +15,9 @@ import {
   getTroopProgress, MAX_ACTIVE_SKILL_SLOTS, respecSkills, setActiveSkillSlot, SKILL_RESPEC_COST,
   skillLevel, skillPrereqMet, unlockAllTroopSkills, upgradeSkill, xpToNext,
 } from '../sim/progression';
-import { activePartyLimit, addTroopToParty, ALL_TROOP_INFO, reserveTroopRoster } from '../sim/shop';
+import { activePartyLimit, addTroopToParty, ALL_TROOP_INFO, MAX_ACTIVE_PARTY, reserveTroopRoster } from '../sim/shop';
+import { rankRequiredForSlot } from '../sim/adventurerRank';
+import { onDevConfigChange } from '../sim/devConfig';
 import {
   buildTroopSkillTree, computeSkillPreviewStats, getChildSkillIds, getParentSkillId,
   type SkillTreeNode,
@@ -358,7 +360,7 @@ export function mountTroopsPanel(
     get('troops-cap-pill').textContent = `${party.length} / ${limit} active`;
     get('troops-party-lock-banner').hidden = !locked;
     get('troops-presets-lock-banner').hidden = !locked;
-    const signature = `${locked ? '1' : '0'}:${party.join(',')}`;
+    const signature = `${locked ? '1' : '0'}:${limit}:${party.join(',')}`;
     if (signature !== partySignature) {
       const slots = party.map((troopId, i) => {
         const name = ALL_TROOP_INFO[troopId].name;
@@ -367,8 +369,18 @@ export function mountTroopsPanel(
           ${walkPreview(troopId)}<strong>${name}</strong>${i > 0 ? `<span class="troop-rank">${i}</span>` : ''}
         </button>`;
       });
+      const lockedSlots: string[] = [];
+      for (let slotNum = limit + 1; slotNum <= MAX_ACTIVE_PARTY; slotNum++) {
+        const reqRank = rankRequiredForSlot(slotNum);
+        lockedSlots.push(`<div class="inventory-slot troop-slot is-locked-slot" aria-label="Party Slot ${slotNum} locked, unlocks at Adventurer Rank ${reqRank}">
+          <span class="troop-locked-icon" aria-hidden="true">🔒</span>
+          <strong>Slot ${slotNum}</strong>
+          <span class="troop-locked-rank">Rank ${reqRank}</span>
+        </div>`);
+      }
       get('troops-leader').innerHTML = slots[0];
-      get('troops-roster').innerHTML = slots.slice(1).join('') || '<p>Add a follower from reserve.</p>';
+      const followersHtml = slots.slice(1).join('') + lockedSlots.join('');
+      get('troops-roster').innerHTML = followersHtml || '<p>Add a follower from reserve.</p>';
       partySignature = signature;
     }
     dialog.querySelectorAll<HTMLButtonElement>('[data-position]').forEach((button) => {
@@ -1090,5 +1102,6 @@ export function mountTroopsPanel(
     dragged = null;
   });
   dialog.addEventListener('dragend', () => { dragged = null; });
+  onDevConfigChange(() => { if (dialog.open) render(); });
   return render;
 }

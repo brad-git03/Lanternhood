@@ -1329,3 +1329,22 @@
   }
   .troops-dialog .inventory-wallet::-webkit-scrollbar { display: none; }
 }
+
+.troop-slot.is-locked-slot {
+  opacity: 0.58;
+  border-style: dashed;
+  cursor: default;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+.troop-locked-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+.troop-locked-rank {
+  font-size: 10px;
+  font-weight: 700;
+  color: #f3c873;
+  letter-spacing: 0.02em;
+}

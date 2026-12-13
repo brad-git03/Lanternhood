@@ -36,6 +36,7 @@ import { FIELDS_ENTRANCE, type FieldsMap } from '../sim/fields';
 import {
   FIELDS_STEP_MS, createFieldsEncounter, stepFieldsEncounter, type FieldDropEvent, type FieldsEncounter,
 } from '../sim/fieldsEncounter';
+import type { FieldStage } from '../sim/fieldStages';
 import {
   collectBossRaidDrop,
   createBossRaid,
@@ -64,7 +65,7 @@ import archerWalk from '../../assets/characters/archer/archer-walk-4dir.png';
 import { CASTER_KITS, PROJECTILE, type BardSkillClip, type CasterId } from '../sim/class';
 import type { GripTable } from '../sim/animation';
 import { clipLengthMs, DIRECTIONS, frameAt, type Action } from '../sim/clips';
-import { queueManualSkill, syncSkillLoadout } from '../sim/encounter';
+import { queueManualSkill, restoreActorsOnLevelUp, syncSkillLoadout } from '../sim/encounter';
 import type { RogueSkillClip } from '../sim/class';
 import { ALCHEMIST_ANIM, FENCER_ANIM, SAMURAI_ANIM, SAMURAI_CLIP_META } from '../sim/class';
 import type { BrawlerSkillClip, CrusaderSkillClip, DragoonSkillClip, GunnerSkillClip, NinjaSkillClip, ReaperSkillClip } from '../sim/class';
@@ -88,9 +89,8 @@ import { cellCenter, cellKey, cellOf, type Cell } from '../sim/room';
 import { lotAt, TOWN_GATE, townWalkerGround, type WorkLot } from '../sim/town';
 import { GUILD_WAR_ZONES } from '../sim/guildWarMap';
 import { consumeBattleEvents, createBattleStatsForEncounter, type GuildWarBattleStats } from '../sim/guildWarStats';
-import { resolveTownLayout, townFeatureAt, type TownLayoutOverride } from '../sim/townBuilder';
 import { createTownWork, stepTownWork, syncTownRoster, type GoodsId, type TownWork, type WorkerBonus, type WorkerRest } from '../sim/townWork';
-import { TownView, type TownPreview } from './TownView';
+import { TownView } from './TownView';
 import { SiteWorkView } from './SiteWorkView';
 import { TownChatterView, type ChatSpeaker } from './TownChatterView';
 import { createChatter, isChatMap, isChatting, resetChatter, stepChatter, type ChatParticipant } from '../sim/townChatter';
@@ -98,6 +98,7 @@ import { herbPlots, type HerbStage } from '../sim/siteWork';
 import type { RentedWorker } from '../sim/workers';
 import { createBuildingSprite, preloadBuildingArt, registerBuildingAnimations } from './buildingArt';
 import { ACTOR_SCALE, ActorView, SKILL_ICON_POPUP_OFFSET } from './ActorView';
+import { LevelUpEffect, preloadLevelUpFx } from './levelUpFx';
 import {
   ATTACK_ICONS, BARD_HAND_GEAR_SHEETS, BARD_SKILL_CUFF_SHEETS, bardHandGearKey, bardSkillCuffKey,
   BURST_URL, casterSheetId, COPPER_SWORD, CRIMSON_SWORD, CRIMSON_SWORD_URL, FIREBALL_URLS, fireballKey,
@@ -113,12 +114,12 @@ import {
   DRAGOON_BODY_SHEETS, DRAGOON_HALBERD_SHEETS, dragoonBodyKey, dragoonHalberdKey,
   preloadSamurai, preloadAlchemist, preloadAegisSage, preloadFencer, fencerBodyKey, aegisSageBodyKey, aegisSageGrimoireKey, alchemistBodyKey, samuraiBodyKey, samuraiMainKatanaKey, samuraiOffKatanaKey,
 } from './assets';
-import { HOME_PROJECTION, HomeView, homeWalkMap, type HomePreview } from './HomeView';
+import { HOME_PROJECTION, HomeView, homeWalkMap } from './HomeView';
 import { CombatSfx } from './combatSfx';
 import { sound } from './audio';
 import { filterOverworldTexture, setOverworldMagFilter } from './overworldTextures';
 import { bakeGround, type GroundPiece } from './groundBaker';
-import { clampOverworldCenter, OverworldScenery } from './overworldScenery';
+import { clampHomeCenter, clampOverworldCenter, OverworldScenery } from './overworldScenery';
 import { setCanvasCursor, type GameCursorState } from './cursor';
 import { ViewCuller } from './viewCuller';
 import {
@@ -162,9 +163,11 @@ for (const [path, manifest] of Object.entries(sceneryManifests)) {
 }
 const sceneryKey = (art: string) => (art.includes('/') ? `scenery-${art}` : `map-prop-${art}`);
 const terrainRows: Record<string, Partial<Record<MapTile['ground'], number>>> = {
+  home: { grass: 0, road: 1, plaza: 1, moss: 2, earth: 3 },
   town: { road: 0, grass: 1, earth: 2, moss: 1 },
   forest: { road: 0, grass: 1, earth: 0, moss: 2 },
-  // Emberstead Fields: meadow grass, trail earth, forest floor (assets/generated/fields).
+  // Tutorial Field & Emberstead Fields: meadow grass, trail earth, forest floor (assets/generated/fields).
+  tutorial: { road: 1, grass: 0, earth: 1, moss: 2 },
   fields: { road: 1, grass: 0, earth: 1, moss: 2 },
   // Sunscar Steppe: golden savanna, sandy trail, cracked red earth (assets/maps/sunscar-steppe).
   steppe: { road: 1, grass: 0, earth: 1, moss: 2 },
@@ -177,11 +180,12 @@ const terrainRows: Record<string, Partial<Record<MapTile['ground'], number>>> = 
   // Frostveil Town: the tundra rows plus frost-dusted cobble (road) and flagstone (plaza).
   frostveiltown: { grass: 0, earth: 1, moss: 2, road: 3, plaza: 4 },
 };
-const mapBackground = { town: '#080a0e', forest: '#0d1718', fields: '#0c1410', steppe: '#17110a', steppetown: '#17110a', mirewood: '#08100d', frostveil: '#0c1218', frostveiltown: '#0c1218' };
+const mapBackground = { town: '#080a0e', forest: '#0d1718', tutorial: '#0c1410', fields: '#0c1410', steppe: '#17110a', steppetown: '#17110a', mirewood: '#08100d', frostveil: '#0c1218', frostveiltown: '#0c1218' };
 const panKeys: Record<string, readonly [number, number]> = {
   ArrowLeft: [-70, 0], ArrowRight: [70, 0], ArrowUp: [0, -70], ArrowDown: [0, 70],
 };
 export const MIN_OVERWORLD_ZOOM = 1;
+export const HOME_DEFAULT_ZOOM = 1.5;
 const MAX_ZOOM = 3;
 const ZOOM_STEPS = [MIN_OVERWORLD_ZOOM, 1.25, 1.5, 2, 2.5, 3] as const;
 
@@ -197,6 +201,7 @@ interface WalkerView {
   katanas?: { main: Phaser.GameObjects.Sprite; off: Phaser.GameObjects.Sprite };
   /** Off-duty townsfolk: the spot they return to after chatting. */
   home?: Cell;
+  levelUp?: LevelUpEffect;
 }
 
 export class OverworldScene extends Phaser.Scene {
@@ -241,10 +246,6 @@ export class OverworldScene extends Phaser.Scene {
   private followListener?: (index: number | null) => void;
   private home: Home = createHome();
   private homeView!: HomeView;
-  private homeSelect?: (cell: Cell, pieceId?: number) => boolean;
-  private homeHover?: (cell: Cell | undefined, pieceId?: number) => void;
-  private homeKey?: (event: KeyboardEvent) => boolean;
-  private homePreview?: HomePreview;
   private raid?: HomeRaidEncounter;
   private raidViews = new Map<string, ActorView>();
   private popupBounceSeq = 0;
@@ -268,15 +269,6 @@ export class OverworldScene extends Phaser.Scene {
   /** Rented workers drawn at Steppe Town and Frostveil Town sites (time-based gathering). */
   private siteWorkView!: SiteWorkView;
   private siteWorkers: RentedWorker[] = [];
-  private townOverride?: TownLayoutOverride;
-  private townBuilding = false;
-  private townSelect?: (cell: Cell, featureId?: number) => void;
-  private townHover?: (cell: Cell | undefined, featureId?: number) => void;
-  private townDragDrop?: (cell: Cell) => void;
-  private townCanDrag?: () => boolean;
-  private townKey?: (event: KeyboardEvent) => boolean;
-  private townPreview?: TownPreview;
-  private pieceDrag?: { id: number; startX: number; startY: number; moved: boolean; featureId: number };
   private townWork: TownWork = createTownWork();
   private townAssignments: Record<string, string | null> = {};
   private townAccumulator = 0;
@@ -303,6 +295,8 @@ export class OverworldScene extends Phaser.Scene {
   private fieldsEnc?: FieldsEncounter;
   private fieldsSkillMode: 'auto' | 'manual' = 'auto';
   getActiveManuals: () => ActiveManuals = () => ({});
+  /** Fires when a player hero lands a real gameplay hit with elemental multiplier > 100%. */
+  onElementalAdvantageHit?: () => void;
   private fieldsViews = new Map<string, ActorView>();
   private fieldsSkillFx: SkillFxView | null = null;
   private fieldsFireballs = new Map<number, {
@@ -326,6 +320,7 @@ export class OverworldScene extends Phaser.Scene {
   private fieldsTickListener?: (enc: FieldsEncounter | undefined) => void;
   private fieldsDropListeners: Array<(drops: FieldDropEvent[]) => void> = [];
   private fieldsXpListeners: Array<(xp: number) => void> = [];
+  private fieldsKillListeners: Array<(info: { mapId: import('../sim/overworld').WildMapId; stage: FieldStage | null; kills: number; bossDefeated: boolean }) => void> = [];
 
   private dummyArena?: ReturnType<typeof createDummyArena>;
   private dummyTargetView?: ActorView;
@@ -381,6 +376,12 @@ export class OverworldScene extends Phaser.Scene {
     this.fieldsXpListeners.push(fn);
   }
 
+  onFieldsKills(
+    fn: (info: { mapId: import('../sim/overworld').WildMapId; stage: FieldStage | null; kills: number; bossDefeated: boolean }) => void,
+  ): void {
+    this.fieldsKillListeners.push(fn);
+  }
+
   constructor() {
     super('overworld');
   }
@@ -391,11 +392,13 @@ export class OverworldScene extends Phaser.Scene {
     TownView.preload(this.load);
     SiteWorkView.preload(this);
     preloadBuildingArt(this.load);
+    preloadLevelUpFx(this);
     this.load.spritesheet('town-tiles', townTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet('forest-tiles', forestTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet(sheetKey(TRAINING_DUMMY_ANIM.id, 'idle'), dummyIdle, {
       frameWidth: TRAINING_DUMMY_ANIM.frameSize.width, frameHeight: TRAINING_DUMMY_ANIM.frameSize.height,
     });
+    this.load.spritesheet('tutorial-tiles', fieldsTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet('fields-tiles', fieldsTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.image('fields-pond', fieldsPond);
     this.load.spritesheet('steppe-tiles', steppeTiles, { frameWidth: 64, frameHeight: 32 });
@@ -588,7 +591,6 @@ export class OverworldScene extends Phaser.Scene {
         this.touchPointers.set(p.id, toStage(p));
         if (this.touchPointers.size >= 2) {
           this.drag = undefined;
-          this.pieceDrag = undefined;
           const m = pinchMetrics();
           if (m && m.dist > 4) {
             this.pinch = { startDist: m.dist, startZoom: this.zoom, lastMidX: m.midX, lastMidY: m.midY };
@@ -598,17 +600,6 @@ export class OverworldScene extends Phaser.Scene {
         }
       }
       if (!p.primaryDown && !p.wasTouch) return;
-      if (this.mapId === 'town' && this.townBuilding && this.townCanDrag?.()) {
-        const wp = this.cameras.main.getWorldPoint(p.x, p.y);
-        const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
-        const fid = this.townView.pickFeature(wp.x, wp.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
-        if (fid !== undefined) {
-          this.pieceDrag = { id: p.id, startX: p.x, startY: p.y, moved: false, featureId: fid };
-          this.townSelect?.(c, fid);
-          setCanvasCursor(this.game.canvas, 'pressed');
-          return;
-        }
-      }
       this.drag = { id: p.id, x: p.x, y: p.y, moved: false };
       setCanvasCursor(this.game.canvas, 'pressed');
     });
@@ -636,17 +627,6 @@ export class OverworldScene extends Phaser.Scene {
         }
       }
       if (this.pinch) return;
-      if (this.pieceDrag?.id === p.id && p.isDown) {
-        const dist = Math.hypot(p.x - this.pieceDrag.startX, p.y - this.pieceDrag.startY);
-        if (dist >= 6) this.pieceDrag.moved = true;
-        if (this.pieceDrag.moved) setCanvasCursor(this.game.canvas, 'pan');
-        if (this.pieceDrag.moved && this.townHover) {
-          const wp = this.cameras.main.getWorldPoint(p.x, p.y);
-          const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
-          this.townHover(c, this.pieceDrag.featureId);
-        }
-        return;
-      }
       if (this.drag?.id === p.id && p.isDown) {
         const dx = p.x - this.drag.x;
         const dy = p.y - this.drag.y;
@@ -656,16 +636,6 @@ export class OverworldScene extends Phaser.Scene {
         if (this.followIdx !== null) this.setFollowTarget(null);
         this.pan(-dx, -dy);
         return;
-      }
-      if (!p.isDown && this.mapId === 'home' && this.homeHover) {
-        const wp = this.cameras.main.getWorldPoint(p.x, p.y);
-        const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
-        this.homeHover(c, this.homeView.pickPiece(wp.x, wp.y));
-      } else if (!p.isDown && this.mapId === 'town' && this.townBuilding && this.townHover) {
-        const wp = this.cameras.main.getWorldPoint(p.x, p.y);
-        const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
-        const fid = this.townView.pickFeature(wp.x, wp.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
-        this.townHover(c, fid);
       }
       if (!p.isDown) {
         setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
@@ -677,21 +647,9 @@ export class OverworldScene extends Phaser.Scene {
         if (this.pinch && this.touchPointers.size < 2) {
           this.pinch = undefined;
           this.drag = undefined;
-          this.pieceDrag = undefined;
           setCanvasCursor(this.game.canvas, 'default');
           return;
         }
-      }
-      if (this.pieceDrag?.id === p.id) {
-        const moved = this.pieceDrag.moved;
-        this.pieceDrag = undefined;
-        if (moved && this.townDragDrop) {
-          const wp = this.cameras.main.getWorldPoint(p.x, p.y);
-          const c = cellOf(screenDeltaToGrid(this.projection, wp.x - this.projection.originX, wp.y - this.projection.originY));
-          this.townDragDrop(c);
-        }
-        setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
-        return;
       }
       if (this.drag?.id === p.id && !this.drag.moved) this.pick(p.x, p.y);
       this.drag = undefined;
@@ -701,15 +659,10 @@ export class OverworldScene extends Phaser.Scene {
       if (p?.wasTouch) this.touchPointers.delete(p.id);
       if (this.touchPointers.size < 2) this.pinch = undefined;
       this.drag = undefined;
-      this.pieceDrag = undefined;
       setCanvasCursor(this.game.canvas, 'default');
-      if (this.mapId === 'home') this.homeHover?.(undefined, undefined);
-      if (this.mapId === 'town' && this.townBuilding) this.townHover?.(undefined, undefined);
     });
     this.input.on('gameout', () => {
       setCanvasCursor(this.game.canvas, 'default');
-      if (this.mapId === 'home') this.homeHover?.(undefined, undefined);
-      if (this.mapId === 'town' && this.townBuilding) this.townHover?.(undefined, undefined);
     });
     this.input.on('wheel', (p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
       if (!this.initialized || dy === 0) return;
@@ -720,7 +673,6 @@ export class OverworldScene extends Phaser.Scene {
       this.touchPointers.clear();
       this.pinch = undefined;
       this.drag = undefined;
-      this.pieceDrag = undefined;
       setCanvasCursor(this.game.canvas, 'default');
     });
     this.buildMap();
@@ -801,83 +753,27 @@ export class OverworldScene extends Phaser.Scene {
     if (wasBossRaid) this.clearBossRaid();
     const wasGuildWar = !!this.guildWar;
     if (wasGuildWar) this.clearGuildWar();
+    const enteringHome = id === 'home' && (this.mapId !== 'home' || !this.initialized);
     const rebuild = wasBattleArena || wasDummyArena || wasBossRaid || wasGuildWar || this.mapId !== id || this.seed !== seed;
     const reveal = owned.length !== this.owned.length || owned.some((d) => !this.owned.includes(d));
     this.mapId = id;
     this.seed = seed;
     this.owned = owned;
+    if (enteringHome) {
+      this.overview = false;
+      this.userZoom = HOME_DEFAULT_ZOOM;
+    }
     if (!this.initialized) return;
     if (rebuild) this.buildMap();
     else if (reveal && id === 'town') this.drawLandscape();
+    if (enteringHome) {
+      this.applyCameraZoom();
+      this.zoomListener?.(this.zoom, this.overview);
+    }
   }
 
   setHome(home: Home): void {
-    const changed = JSON.stringify(this.home) !== JSON.stringify(home);
-    if (changed && JSON.stringify([this.home.lots, this.home.pieces]) !== JSON.stringify([home.lots, home.pieces])) {
-      this.homeMapRevision++;
-    }
     this.home = home;
-    if (changed && this.initialized && this.mapId === 'home') this.drawHome();
-  }
-
-  setTownOverride(override?: TownLayoutOverride): void {
-    const changed = JSON.stringify(this.townOverride) !== JSON.stringify(override);
-    this.townOverride = override;
-    if (changed) this.townMapRevision++;
-    if (!changed || !this.initialized || this.mapId !== 'town') return;
-    this.map = generateMap('town', this.seed, resolveTownLayout(this.townOverride));
-    this.drawLandscape();
-    this.drawScenery();
-    this.scenery.update(this.projection);
-    if (this.map.town) {
-      this.townView.draw(this.map.town, this.projection);
-      this.townView.skipWorkEvents(this.townWork.events.length);
-      for (const o of this.townView.staticObjects) this.culler.add(o);
-      this.townView.highlightLot(this.selectedLot, this.projection);
-      this.townView.setPreview(this.townPreview);
-    }
-  }
-
-  setTownBuilding(active: boolean): void {
-    this.townBuilding = active;
-    if (!active) {
-      this.pieceDrag = undefined;
-      this.previewTown(undefined);
-    }
-  }
-
-  onTownInput(
-    select: (cell: Cell, featureId?: number) => void,
-    key: (e: KeyboardEvent) => boolean,
-    hover?: (cell: Cell | undefined, featureId?: number) => void,
-    dragDrop?: (cell: Cell) => void,
-    canDrag?: () => boolean,
-  ): void {
-    this.townSelect = select;
-    this.townKey = key;
-    this.townHover = hover;
-    this.townDragDrop = dragDrop;
-    this.townCanDrag = canDrag;
-  }
-
-  previewTown(preview?: TownPreview): void {
-    this.townPreview = preview;
-    if (this.initialized && this.mapId === 'town') this.townView.setPreview(preview);
-  }
-
-  onHomeInput(
-    select: (cell: Cell, pieceId?: number) => boolean,
-    key: (e: KeyboardEvent) => boolean,
-    hover?: (cell: Cell | undefined, pieceId?: number) => void,
-  ): void {
-    this.homeSelect = select;
-    this.homeKey = key;
-    this.homeHover = hover;
-  }
-
-  previewHome(preview?: HomePreview): void {
-    this.homePreview = preview;
-    if (this.initialized && this.mapId === 'home') this.homeView.setPreview(preview);
   }
 
   focusHomeCell(cell: Cell): void {
@@ -1233,11 +1129,11 @@ export class OverworldScene extends Phaser.Scene {
     this.fieldsTickListener = fn;
   }
 
-  deployFieldsParty(p: Progression): void {
+  deployFieldsParty(p: Progression, stage: FieldStage | null = 1): void {
     if (!isWildMap(this.mapId)) return;
     this.clearFieldsParty();
     const enc = createFieldsEncounter(p, this.map as FieldsMap, this.seed || 1,
-      crypto.getRandomValues(new Uint32Array(1))[0]);
+      crypto.getRandomValues(new Uint32Array(1))[0], stage);
     enc.encounter.skillMode = this.fieldsSkillMode;
     this.fieldsEnc = enc;
     this.fieldsAccumulator = 0;
@@ -1287,8 +1183,12 @@ export class OverworldScene extends Phaser.Scene {
     return ok;
   }
 
+  get minCameraZoom(): number {
+    return this.mapId === 'home' ? HOME_DEFAULT_ZOOM : MIN_OVERWORLD_ZOOM;
+  }
+
   get zoom(): number {
-    return this.overview ? MIN_OVERWORLD_ZOOM : this.userZoom;
+    return this.overview ? this.minCameraZoom : Math.max(this.userZoom, this.minCameraZoom);
   }
 
   onZoomChange(fn: (zoom: number, overview: boolean) => void): void {
@@ -1296,7 +1196,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   setZoom(zoom: number, anchorX?: number, anchorY?: number): void {
-    const next = Phaser.Math.Clamp(Math.round(zoom * 100) / 100, MIN_OVERWORLD_ZOOM, MAX_ZOOM);
+    const next = Phaser.Math.Clamp(Math.round(zoom * 100) / 100, this.minCameraZoom, MAX_ZOOM);
     this.overview = false;
     if (this.initialized) {
       const camera = this.cameras.main;
@@ -1320,14 +1220,15 @@ export class OverworldScene extends Phaser.Scene {
 
   zoomBy(direction: 1 | -1, anchorX?: number, anchorY?: number): void {
     const current = this.zoom;
+    const min = this.minCameraZoom;
     const next = direction > 0
       ? ZOOM_STEPS.find((s) => s > current + 0.01) ?? MAX_ZOOM
-      : [...ZOOM_STEPS].reverse().find((s) => s < current - 0.01) ?? MIN_OVERWORLD_ZOOM;
+      : [...ZOOM_STEPS].reverse().find((s) => s < current - 0.01 && s >= min - 0.001) ?? min;
     if (next !== current) this.setZoom(next, anchorX, anchorY);
   }
 
   resetZoom(): void {
-    this.setZoom(1);
+    this.setZoom(this.mapId === 'home' ? HOME_DEFAULT_ZOOM : 1);
   }
 
   get followIndex(): number | null {
@@ -1438,8 +1339,8 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   setOverview(overview: boolean): void {
-    this.overview = overview;
-    if (overview && this.followIdx !== null) {
+    this.overview = this.mapId === 'home' ? false : overview;
+    if (this.overview && this.followIdx !== null) {
       this.followIdx = null;
       this.followListener?.(null);
     }
@@ -1487,8 +1388,6 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   handleKey(e: KeyboardEvent): void {
-    if (this.mapId === 'home' && this.homeKey?.(e)) return;
-    if (this.mapId === 'town' && this.townBuilding && this.townKey?.(e)) return;
     if (!this.initialized) return;
     if (e.key === '+' || e.key === '=') {
       e.preventDefault();
@@ -1503,6 +1402,11 @@ export class OverworldScene extends Phaser.Scene {
     if (e.key === '0') {
       e.preventDefault();
       this.resetZoom();
+      return;
+    }
+    if (e.key === 'c' || e.key === 'C') {
+      e.preventDefault();
+      this.recenter();
       return;
     }
     const dir = panKeys[e.key];
@@ -1569,8 +1473,53 @@ export class OverworldScene extends Phaser.Scene {
     }
   }
 
+  /** Restore full HP/SP and trigger the level-up FX on any matching hero in the active overworld view. */
+  playLevelUp(troopIds: readonly string[]): void {
+    const ids = new Set(troopIds);
+    if (ids.size === 0) return;
+    if (this.fieldsEnc && restoreActorsOnLevelUp(this.fieldsEnc.encounter, troopIds).length > 0) {
+      this.syncFieldsViews();
+      this.fieldsTickListener?.(this.fieldsEnc);
+    }
+    if (this.raid && restoreActorsOnLevelUp(this.raid.encounter, troopIds).length > 0) {
+      this.syncRaidViews();
+      this.raidTickListener?.(this.raid);
+    }
+    if (this.bossRaid && restoreActorsOnLevelUp(this.bossRaid.encounter, troopIds).length > 0) {
+      this.syncArenaViews();
+      this.bossRaidTickListener?.(this.bossRaid);
+    }
+    if (this.guildWar && restoreActorsOnLevelUp(this.guildWar.encounter, troopIds).length > 0) {
+      this.syncGuildWarViews();
+      this.guildWarTickListener?.(this.guildWar);
+    }
+    const maps = [this.fieldsViews, this.raidViews, this.arenaViews, this.guildWarViews];
+    for (const views of maps) {
+      for (const id of ids) {
+        const view = views.get(id);
+        if (view?.container.visible) view.playLevelUp();
+      }
+    }
+    for (const person of [...this.people, ...this.townsfolk]) {
+      if (!person.view.visible) continue;
+      if (!ids.has(this.chatClass(person.sheet))) continue;
+      person.levelUp ??= new LevelUpEffect();
+      person.levelUp.trigger(this, person.view, person.sprite, null, 0.5);
+    }
+  }
+
+  private stepLevelUpFx(dt: number): void {
+    for (const view of this.fieldsViews.values()) view.stepLevelUp(dt);
+    for (const view of this.raidViews.values()) view.stepLevelUp(dt);
+    for (const view of this.arenaViews.values()) view.stepLevelUp(dt);
+    for (const view of this.guildWarViews.values()) view.stepLevelUp(dt);
+    for (const person of this.people) person.levelUp?.step(dt);
+    for (const person of this.townsfolk) person.levelUp?.step(dt);
+  }
+
   update(_time: number, delta: number): void {
     const dt = Math.min(delta, 70);
+    this.stepLevelUpFx(dt);
     if (this.battleArena) {
       if (!this.battleArenaPaused && !this.battleArena.result) {
         this.battleArenaAccumulator += dt * this.battleArenaSpeed;
@@ -1783,8 +1732,11 @@ export class OverworldScene extends Phaser.Scene {
 
   private clampScroll(scrollX: number, scrollY: number): void {
     const camera = this.cameras.main;
-    const center = clampOverworldCenter(this.projection, this.map.size,
-      scrollX + camera.width / 2, scrollY + camera.height / 2);
+    const cx = scrollX + camera.width / 2;
+    const cy = scrollY + camera.height / 2;
+    const center = this.mapId === 'home'
+      ? clampHomeCenter(this.projection, this.map.size, cx, cy, camera.width / (2 * camera.zoom), camera.height / (2 * camera.zoom))
+      : clampOverworldCenter(this.projection, this.map.size, cx, cy);
     camera.setScroll(
       center.x - camera.width / 2,
       center.y - camera.height / 2,
@@ -1803,8 +1755,8 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private resolveCursorAt(x: number, y: number): GameCursorState {
-    if (this.drag?.moved || this.pieceDrag?.moved) return 'pan';
-    if (this.drag || this.pieceDrag) return 'pressed';
+    if (this.drag?.moved) return 'pan';
+    if (this.drag) return 'pressed';
     if (!this.initialized) return 'default';
 
     const p = this.cameras.main.getWorldPoint(x, y);
@@ -1831,23 +1783,18 @@ export class OverworldScene extends Phaser.Scene {
 
     const c = cellOf(screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY));
     if (this.mapId === 'town') {
-      const fid = this.townView.pickFeature(p.x, p.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
-      if (this.townBuilding) {
-        if (fid !== undefined) return 'hover';
-      } else {
-        const feat = fid ? this.map.town?.features.find((f) => f.id === fid) : undefined;
-        if (feat?.kind === 'tool-shop' || feat?.kind === 'blacksmith-forgery' || feat?.kind === 'alchemy-house') {
-          return 'hover';
-        }
-        if (lotAt(c)) return 'hover';
+      const fid = this.townView.pickFeature(p.x, p.y);
+      const feat = (fid !== undefined ? this.map.town?.features.find((f) => f.id === fid) : undefined)
+        ?? this.map.town?.features.find((f) => c.gx >= f.at.gx && c.gx < f.at.gx + f.w && c.gy >= f.at.gy && c.gy < f.at.gy + f.h);
+      if (feat?.kind === 'tool-shop' || feat?.kind === 'blacksmith-forgery' || feat?.kind === 'alchemy-house') {
+        return 'hover';
       }
-    } else if (this.mapId === 'steppetown' && this.interactiveStructures.length > 0) {
+      if (lotAt(c)) return 'hover';
+    } else if ((this.mapId === 'steppetown' || (this.mapId === 'home' && !this.raid)) && this.interactiveStructures.length > 0) {
       const hit = this.interactiveStructures.some((s) =>
         s.sprite.getBounds().contains(p.x, p.y)
         || (c.gx >= s.at.gx && c.gx < s.at.gx + s.w && c.gy >= s.at.gy && c.gy < s.at.gy + s.h));
       if (hit) return 'hover';
-    } else if (this.mapId === 'home' && !this.raid && this.homeView.pickPiece(p.x, p.y) !== undefined) {
-      return 'hover';
     }
 
     return 'default';
@@ -1865,14 +1812,11 @@ export class OverworldScene extends Phaser.Scene {
       }
       return;
     }
-    if (this.mapId === 'home' && (this.raid || this.homeSelect?.(c, this.homeView.pickPiece(p.x, p.y)))) return;
-    if (this.mapId === 'town' && this.townBuilding) {
-      this.pendingBuildingAction = null;
-      const fid = this.townView.pickFeature(p.x, p.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
-      this.townSelect?.(c, fid);
-    } else if (this.mapId === 'town') {
-      const fid = this.townView.pickFeature(p.x, p.y) ?? (this.map.town ? townFeatureAt(this.map.town, c)?.id : undefined);
-      const feat = fid ? this.map.town?.features.find((f) => f.id === fid) : undefined;
+    if (this.mapId === 'home' && this.raid) return;
+    if (this.mapId === 'town') {
+      const fid = this.townView.pickFeature(p.x, p.y);
+      const feat = (fid !== undefined ? this.map.town?.features.find((f) => f.id === fid) : undefined)
+        ?? this.map.town?.features.find((f) => c.gx >= f.at.gx && c.gx < f.at.gx + f.w && c.gy >= f.at.gy && c.gy < f.at.gy + f.h);
       if ((feat?.kind === 'tool-shop' || feat?.kind === 'blacksmith-forgery' || feat?.kind === 'alchemy-house') && this.people[0]) {
         this.approachBuilding(feat.kind, feat.at, feat.w, feat.h, true);
         return;
@@ -1887,7 +1831,7 @@ export class OverworldScene extends Phaser.Scene {
         this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
         this.goal.setPosition(pt.x, pt.y).setVisible(true);
       }
-    } else if (this.mapId === 'steppetown' && this.interactiveStructures.length > 0 && this.people[0]) {
+    } else if ((this.mapId === 'steppetown' || this.mapId === 'home') && this.interactiveStructures.length > 0 && this.people[0]) {
       const hit = this.interactiveStructures.find((s) =>
         s.sprite.getBounds().contains(p.x, p.y)
         || (c.gx >= s.at.gx && c.gx < s.at.gx + s.w && c.gy >= s.at.gy && c.gy < s.at.gy + s.h));
@@ -1979,7 +1923,10 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private spawnOverworldParty(start: Cell, leader = createWalker(start, 3), trail = new FormationTrail(leader.pos)): void {
-    for (const person of this.people) person.view.destroy();
+    for (const person of this.people) {
+      person.levelUp?.destroy();
+      person.view.destroy();
+    }
     this.people = [];
     this.clearTownsfolk();
     this.marchTrail = trail;
@@ -1999,7 +1946,10 @@ export class OverworldScene extends Phaser.Scene {
 
   private clearTownsfolk(): void {
     this.stopChatter();
-    for (const person of this.townsfolk) person.view.destroy();
+    for (const person of this.townsfolk) {
+      person.levelUp?.destroy();
+      person.view.destroy();
+    }
     this.townsfolk = [];
   }
 
@@ -2092,8 +2042,10 @@ export class OverworldScene extends Phaser.Scene {
     }
     this.stopChatter();
     if (this.mapId === 'home') {
+      this.townView.clear();
+      this.siteWorkView.clear();
       this.projection = HOME_PROJECTION;
-      this.cameras.main.setBackgroundColor('#0a1014').setSize(this.scale.width, this.scale.height);
+      this.cameras.main.setBackgroundColor('#0c1410').setSize(this.scale.width, this.scale.height);
       this.drawHome();
       this.drawScenery();
       this.recenter();
@@ -2106,7 +2058,7 @@ export class OverworldScene extends Phaser.Scene {
       ? this.guildWar.map
       : this.bossRaid
         ? this.bossRaid.arena
-        : generateMap(this.mapId, this.seed, this.mapId === 'town' ? resolveTownLayout(this.townOverride) : undefined));
+        : generateMap(this.mapId, this.seed));
     this.projection = { originX: this.map.size * 32, originY: 0, halfW: 32, halfH: 16 };
     this.cameras.main.setBackgroundColor(mapBackground[this.mapId]);
     this.cameras.main.setSize(this.scale.width, this.scale.height);
@@ -2126,7 +2078,6 @@ export class OverworldScene extends Phaser.Scene {
       this.townView.draw(this.map.town, this.projection);
       for (const o of this.townView.staticObjects) this.culler.add(o);
       this.townView.highlightLot(this.selectedLot, this.projection);
-      this.townView.setPreview(this.townPreview);
       if (!this.townWorkReady) {
         const nowMs = Date.now();
         this.townWork = createTownWork(this.townAssignments, this.map.town, {
@@ -2152,10 +2103,11 @@ export class OverworldScene extends Phaser.Scene {
   private drawHome(): void {
     for (const obj of this.landscape) obj.destroy();
     this.landscape = [];
-    this.map = homeWalkMap(this.home);
-    this.homeView.draw(this.home, this.seed);
-    this.homeView.setPreview(this.homePreview);
-    this.goal?.setVisible(false);
+    this.map = homeWalkMap();
+    this.homeView.draw(this.magnifiedFilters);
+    this.interactiveStructures = [...this.homeView.getInteractiveStructures()];
+    this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72).setVisible(false);
+    this.goal.setVisible(false);
     this.spawnOverworldParty(HOME_RALLY);
     this.sortSceneDepths();
   }
@@ -2286,6 +2238,7 @@ export class OverworldScene extends Phaser.Scene {
         if (!onHome || (ev.hpLost === 0 && ev.blocked)) continue;
         const target = enc.actors.find((a) => a.id === ev.target);
         if (target) {
+          if (target.team !== 'hero' && (ev.elementPct ?? 100) > 100) this.onElementalAdvantageHit?.();
           this.triggerHitReactionFor(this.raidViews, enc, ev);
           const p = project(this.projection, target.pos);
           const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
@@ -2443,6 +2396,7 @@ export class OverworldScene extends Phaser.Scene {
         if (!onFields || (ev.hpLost === 0 && ev.blocked)) continue;
         const target = enc.actors.find((a) => a.id === ev.target);
         if (target) {
+          if (target.team !== 'hero' && (ev.elementPct ?? 100) > 100) this.onElementalAdvantageHit?.();
           this.triggerHitReactionFor(this.fieldsViews, enc, ev);
           const p = project(this.projection, target.pos);
           const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
@@ -2473,7 +2427,21 @@ export class OverworldScene extends Phaser.Scene {
       for (const fn of this.fieldsXpListeners) fn(xp);
     }
 
-    if (this.fieldsEnc.pendingBossDefeats.length > 0) {
+    const hadBossDefeat = this.fieldsEnc.pendingBossDefeats.length > 0;
+    if (this.fieldsEnc.pendingKills > 0 || hadBossDefeat) {
+      const kills = this.fieldsEnc.pendingKills;
+      this.fieldsEnc.pendingKills = 0;
+      for (const fn of this.fieldsKillListeners) {
+        fn({
+          mapId: this.fieldsEnc.mapId,
+          stage: this.fieldsEnc.stage,
+          kills,
+          bossDefeated: hadBossDefeat,
+        });
+      }
+    }
+
+    if (hadBossDefeat) {
       this.fieldsEnc.pendingBossDefeats.splice(0, this.fieldsEnc.pendingBossDefeats.length);
       if (onFields) {
         for (const a of enc.actors) {
@@ -2975,10 +2943,11 @@ export class OverworldScene extends Phaser.Scene {
         case 'oak': {
           // A full-grown oak from the gathering kit (first frame of its full row).
           const oak = herbCropKit['oak-tree'];
-          const frame = (oak.rowOrder as string[]).indexOf('full') * 4;
+          const frame = oak.rowOrder.indexOf('full') * oak.framesPerState;
           this.groundShadow(cx, cy + 4, 46, 18, 0x090b12);
           this.landscape.push(this.add.sprite(cx, cy + 6, 'town-oak', frame)
-            .setOrigin(oak.groundAnchor.x / 96, oak.groundAnchor.y / 96).setDepth(center.y + 6));
+            .setOrigin(oak.groundAnchor.x / oak.frameSize.width, oak.groundAnchor.y / oak.frameSize.height)
+            .setDepth(center.y + 6));
           break;
         }
         default: break;

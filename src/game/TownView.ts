@@ -32,31 +32,12 @@ import redHerb from '../../assets/ui/items/red-herb.png';
 import blueHerb from '../../assets/ui/items/blue-herb.png';
 import woodLog from '../../assets/ui/items/wood-log.png';
 import oakLog from '../../assets/ui/items/oak-log.png';
+import { frameAt, type ClipDef } from '../sim/clips';
 import { project, type DepthEntry, type IsoBox, type IsoProjection } from '../sim/iso';
 import { cellCenter, type Cell } from '../sim/room';
-import { riverContinuation, townWalkerGround, type TownFeature, type TownFeatureKind, type TownGround, type TownLayout, type WorkLot } from '../sim/town';
-import { townCellChecks, townFootprint } from '../sim/townBuilder';
+import { riverContinuation, townWalkerGround, type TownFeature, type TownLayout, type WorkLot } from '../sim/town';
 import { farmerFrame, fishermanFrame, type GoodsId, type TownWork, type WorkerRest } from '../sim/townWork';
 import { createBuildingSprite } from './buildingArt';
-
-export interface TownPreview {
-  grid: boolean;
-  valid: boolean;
-  remove?: boolean;
-  cell?: Cell;
-  source?: TownFeature;
-  feature?: {
-    kind: TownFeatureKind;
-    at: Cell;
-    w: number;
-    h: number;
-    scale?: number;
-    facing?: 0 | 1;
-    flipped?: boolean;
-  };
-  ground?: TownGround;
-  brushSize?: number;
-}
 
 export const ITEM_ICONS: Record<GoodsId, string> = { redHerb, blueHerb, woodLog, oakLog, salmon, goldSalmon };
 export const ITEM_NAMES: Record<GoodsId, string> = {
@@ -64,16 +45,18 @@ export const ITEM_NAMES: Record<GoodsId, string> = {
   salmon: 'Salmon', goldSalmon: 'Gold salmon',
 };
 const ROWS: Record<string, number> = { se: 0, sw: 1, nw: 2, ne: 3 };
-const HERB_ROW = Object.fromEntries((resourceKit['herb-crop'].rowOrder as string[]).map((s, i) => [s, i]));
-const OAK_ROW = Object.fromEntries((resourceKit['oak-tree'].rowOrder as string[]).map((s, i) => [s, i]));
-
+const herbKit = resourceKit['herb-crop'];
+const oakKit = resourceKit['oak-tree'];
+const HERB_ROW = Object.fromEntries(herbKit.rowOrder.map((s, i) => [s, i]));
+const OAK_ROW = Object.fromEntries(oakKit.rowOrder.map((s, i) => [s, i]));
+const HERB_IDLE: ClipDef = { framesPerDirection: herbKit.framesPerState, durationMs: herbKit.durationMs, playback: 'loop' };
+const OAK_IDLE: ClipDef = { framesPerDirection: oakKit.framesPerState, durationMs: oakKit.durationMs, playback: 'loop' };
+const STORAGE_IDLE: ClipDef = { framesPerDirection: storageKit.idle.framesPerRow, durationMs: storageKit.idle.durationMs, playback: 'loop' };
 
 export class TownView {
   private objects: Phaser.GameObjects.GameObject[] = [];
   private overlay: Phaser.GameObjects.GameObject[] = [];
   private placed: { image: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite; id: number; feature: TownFeature; tieY: number }[] = [];
-  private town?: TownLayout;
-  private proj?: IsoProjection;
   private crops = new Map<string, Phaser.GameObjects.Sprite>();
   private cropBoxes = new Map<string, IsoBox>();
   private oaks = new Map<string, Phaser.GameObjects.Sprite>();
@@ -101,9 +84,9 @@ export class TownView {
     }
     load.image('fishing-hook', fishingHook);
     load.spritesheet('farmer-seeds', seedScatter, { frameWidth: farmerKit.seedScatter.frameSize.width, frameHeight: farmerKit.seedScatter.frameSize.height });
-    load.spritesheet('town-oak', oakSheet, { frameWidth: 96, frameHeight: 96 });
-    load.spritesheet('town-herb', herbSheet, { frameWidth: 24, frameHeight: 24 });
-    load.spritesheet('town-storage', storageIdle, { frameWidth: 224, frameHeight: 232 });
+    load.spritesheet('town-oak', oakSheet, { frameWidth: oakKit.frameSize.width, frameHeight: oakKit.frameSize.height });
+    load.spritesheet('town-herb', herbSheet, { frameWidth: herbKit.frameSize.width, frameHeight: herbKit.frameSize.height });
+    load.spritesheet('town-storage', storageIdle, { frameWidth: storageKit.frameSize.width, frameHeight: storageKit.frameSize.height });
     load.image('town-river', riverStraight);
     load.image('town-river-bridge', riverBridge);
     load.image('town-pond', pondUrl);
@@ -115,8 +98,6 @@ export class TownView {
   /** Draw the layout's water, buildings, fences, props and trees. */
   draw(town: TownLayout, proj: IsoProjection): void {
     this.clear();
-    this.town = town;
-    this.proj = proj;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => { this.objects.push(o); return o; };
     const edge = this.area(proj, 0, 0, town.size, town.size);
     const maskShape = add(this.scene.make.graphics({}, false).fillStyle(0xffffff).fillPoints(edge, true));
@@ -161,19 +142,8 @@ export class TownView {
   /** Crops, oaks, farmers and pickups from the work simulation. */
   sync(work: TownWork, town: TownLayout, proj: IsoProjection): void {
     const now = work.timeMs;
-    // Storage house lantern loop.
-    const sd = storageKit.idle.durationMs;
-    const sLen = sd.reduce((a, b) => a + b, 0);
-    let t = now % sLen; let si = 0;
-    while (si < sd.length - 1 && t >= sd[si]) { t -= sd[si]; si++; }
-    for (const s of this.storage) s.setFrame(si);
-
-    const loop = (ms: number) => {
-      const d = resourceKit['oak-tree'].durationMs; const len = d.reduce((a, b) => a + b, 0);
-      let tt = ms % len; let i = 0;
-      while (i < d.length - 1 && tt >= d[i]) { tt -= d[i]; i++; }
-      return i;
-    };
+    const storageFrame = frameAt(STORAGE_IDLE, now);
+    for (const s of this.storage) s.setFrame(storageFrame);
     for (const lot of town.lots) {
       if (lot.kind === 'crop') {
         work.plots[lot.id].forEach((p, i) => {
@@ -181,13 +151,14 @@ export class TownView {
           let s = this.crops.get(key);
           const g = project(proj, cellCenter(p.cell.gx, p.cell.gy));
           if (!s) {
-            const a = resourceKit['herb-crop'].groundAnchor;
-            s = this.scene.add.sprite(Math.round(g.x), Math.round(g.y + 4), 'town-herb', 0).setOrigin(a.x / 24, a.y / 24).setScale(1.5).setDepth(g.y);
+            const { groundAnchor, frameSize } = herbKit;
+            s = this.scene.add.sprite(Math.round(g.x), Math.round(g.y + 4), 'town-herb', 0)
+              .setOrigin(groundAnchor.x / frameSize.width, groundAnchor.y / frameSize.height).setScale(1.5).setDepth(g.y);
             this.crops.set(key, s);
             this.cropBoxes.set(key, { minGx: p.cell.gx, maxGx: p.cell.gx + 1, minGy: p.cell.gy, maxGy: p.cell.gy + 1, tieY: g.y });
           }
           s.setVisible(p.state !== 'empty');
-          if (p.state !== 'empty') s.setFrame(HERB_ROW[p.state] * 4 + loop(now + i * 170));
+          if (p.state !== 'empty') s.setFrame(HERB_ROW[p.state] * herbKit.framesPerState + frameAt(HERB_IDLE, now + i * 170));
         });
       } else if (lot.kind === 'wood') {
         work.trees[lot.id].forEach((tr, i) => {
@@ -195,16 +166,17 @@ export class TownView {
           let s = this.oaks.get(key);
           const g = project(proj, cellCenter(tr.cell.gx, tr.cell.gy));
           if (!s) {
-            const a = resourceKit['oak-tree'].groundAnchor;
-            s = this.scene.add.sprite(Math.round(g.x), Math.round(g.y + 6), 'town-oak', 0).setOrigin(a.x / 96, a.y / 96).setDepth(g.y + 6);
+            const { groundAnchor, frameSize } = oakKit;
+            s = this.scene.add.sprite(Math.round(g.x), Math.round(g.y + 6), 'town-oak', 0)
+              .setOrigin(groundAnchor.x / frameSize.width, groundAnchor.y / frameSize.height).setDepth(g.y + 6);
             this.oaks.set(key, s);
             this.oakBoxes.set(key, { minGx: tr.cell.gx, maxGx: tr.cell.gx + 1, minGy: tr.cell.gy, maxGy: tr.cell.gy + 1, tieY: g.y + 6 });
           }
           if (tr.state === 'regrowing') {
             // A sapling fades back in as it regrows.
-            s.setFrame(OAK_ROW.full * 4).setAlpha(0.15 + 0.5 * Math.min(1, tr.stateMs / 20_000)).setScale(0.6);
+            s.setFrame(OAK_ROW.full * oakKit.framesPerState).setAlpha(0.15 + 0.5 * Math.min(1, tr.stateMs / 20_000)).setScale(0.6);
           } else {
-            s.setAlpha(1).setScale(1).setFrame(OAK_ROW[tr.state] * 4 + loop(now + i * 230));
+            s.setAlpha(1).setScale(1).setFrame(OAK_ROW[tr.state] * oakKit.framesPerState + frameAt(OAK_IDLE, now + i * 230));
           }
         });
       }
@@ -414,60 +386,6 @@ export class TownView {
     return undefined;
   }
 
-  /** Draw the builder grid, occupied-tile footprint highlights, and ghost sprite. */
-  setPreview(preview?: TownPreview): void {
-    this.clearOverlay();
-    if (!preview?.grid || !this.town || !this.proj) return;
-    const town = this.town;
-    const proj = this.proj;
-    const grid = this.scene.add.graphics().setDepth(-93);
-    grid.lineStyle(1, 0xd0c9a3, 0.16);
-    for (let i = 0; i <= town.size; i++) {
-      const a = project(proj, { gx: i, gy: 0 });
-      const b = project(proj, { gx: i, gy: town.size });
-      grid.lineBetween(a.x, a.y, b.x, b.y);
-      const c = project(proj, { gx: 0, gy: i });
-      const d = project(proj, { gx: town.size, gy: i });
-      grid.lineBetween(c.x, c.y, d.x, d.y);
-    }
-    this.overlay.push(grid);
-
-    const highlight = this.scene.add.graphics().setDepth(-85);
-    this.overlay.push(highlight);
-
-    if (preview.source) {
-      const s = preview.source;
-      const area = this.area(proj, s.at.gx, s.at.gy, s.w, s.h);
-      if (preview.remove) this.fillTile(highlight, 0xe07168, area);
-      else highlight.lineStyle(2, 0x8fcaab, 0.92).strokePoints(area, true);
-    }
-
-    if (preview.feature) {
-      const f = preview.feature;
-      const checks = townCellChecks(town, f.at, f.w, f.h, {
-        ignoreId: preview.source?.id,
-        kind: f.kind,
-      });
-      for (const check of checks) {
-        const color = check.ok ? 0x7ce39c : 0xe07168;
-        this.fillTile(highlight, color, this.area(proj, check.cell.gx, check.cell.gy, 1, 1));
-      }
-      const ghost = this.createFeatureSprite(f, proj, true);
-      if (ghost) {
-        ghost.setTint(preview.valid ? 0xffffff : 0xe07168);
-        this.overlay.push(ghost);
-      }
-    } else if (preview.ground && preview.cell) {
-      const size = preview.brushSize ?? 1;
-      for (const c of townFootprint(preview.cell, size, size)) {
-        const ok = c.gx >= 0 && c.gy >= 0 && c.gx < town.size && c.gy < town.size;
-        this.fillTile(highlight, ok ? 0xf2c279 : 0xe07168, this.area(proj, c.gx, c.gy, 1, 1));
-      }
-    } else if (preview.cell && preview.cell.gx >= 0 && preview.cell.gy >= 0 && preview.cell.gx < town.size && preview.cell.gy < town.size) {
-      this.fillTile(highlight, preview.valid ? 0xf2c279 : 0xe07168, this.area(proj, preview.cell.gx, preview.cell.gy, 1, 1));
-    }
-  }
-
   private createFeatureSprite(
     f: TownFeature,
     proj: IsoProjection,
@@ -492,9 +410,9 @@ export class TownView {
         return this.scene.add.image(Math.round(center.x), Math.round(center.y), 'town-pond')
           .setOrigin(0.5, 0.5).setScale(scale).setAlpha(alpha).setDepth(ghost ? 65_000 : -96);
       case 'storage': {
-        const a = storageKit.groundAnchor;
+        const { groundAnchor, frameSize } = storageKit;
         return this.scene.add.sprite(Math.round(center.x), Math.round(center.y), 'town-storage', 0)
-          .setOrigin(a.x / 224, a.y / 232).setScale(scale).setAlpha(alpha).setDepth(depth(center.y));
+          .setOrigin(groundAnchor.x / frameSize.width, groundAnchor.y / frameSize.height).setScale(scale).setAlpha(alpha).setDepth(depth(center.y));
       }
       case 'wood-fence': case 'stone-fence': {
         const key = `home-${f.kind}${f.facing === 1 ? '-turn' : ''}`;
@@ -511,10 +429,6 @@ export class TownView {
   private area(proj: IsoProjection, gx: number, gy: number, w: number, h: number): Phaser.Math.Vector2[] {
     return [{ gx, gy }, { gx: gx + w, gy }, { gx: gx + w, gy: gy + h }, { gx, gy: gy + h }]
       .map((p) => new Phaser.Math.Vector2(project(proj, p)));
-  }
-
-  private fillTile(g: Phaser.GameObjects.Graphics, tint: number, area: Phaser.Math.Vector2[]): void {
-    g.fillStyle(tint, 0.24).fillPoints(area, true).lineStyle(2, tint, 0.95).strokePoints(area, true);
   }
 
   private clearOverlay(): void {
@@ -538,8 +452,6 @@ export class TownView {
     for (const f of this.fx) f.obj.destroy();
     this.objects = []; this.placed = []; this.crops.clear(); this.cropBoxes.clear(); this.oaks.clear(); this.oakBoxes.clear(); this.farmers.clear(); this.farmerBoxes.clear(); this.fishermen.clear(); this.fx = []; this.storage = [];
     this.lotOutline = null;
-    this.town = undefined;
-    this.proj = undefined;
     this.consumed = 0;
     this.fisherActions.clear();
   }

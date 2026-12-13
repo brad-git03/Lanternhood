@@ -6,12 +6,13 @@
 import waterCells from '../../assets/generated/town/water-cells.json';
 import type { GridPoint } from './iso';
 import { cellKey, type Cell } from './room';
+import { applySavedTownLayout, getSavedTownLayout } from './townOverride';
 
 export const TOWN_SIZE = 44;
 /** The walled town and farmland fill gx 0..35 and gy 0..35; woods ring the east and south. */
 const SETTLED = 36;
 export const TOWN_GATE: Cell = { gx: 19, gy: 1 };
-export const TOWN_PLAZA: Cell = { gx: 19, gy: 9 };
+export const TOWN_PLAZA: Cell = { gx: 19, gy: 10 };
 
 export type TownGround = 'road' | 'grass' | 'earth';
 
@@ -128,7 +129,7 @@ export const RIVER_BANK: WorkLot = {
 };
 export const WORK_LOTS: WorkLot[] = [HERB_FIELD, OAK_GROVE, RIVER_BANK];
 
-export function buildTown(): TownLayout {
+export function buildTown(opts?: { ignoreOverride?: boolean }): TownLayout {
   const N = TOWN_SIZE;
   const ground: TownGround[][] = Array.from({ length: N }, () => Array<TownGround>(N).fill('grass'));
   const features: TownFeature[] = [];
@@ -160,18 +161,19 @@ export function buildTown(): TownLayout {
   };
 
   // ---- Streets ----------------------------------------------------------------------
-  paint('road', 19, 0, 20, RIVER_GY - 1);           // the avenue, gate to bridge
-  paint('road', 1, 10, SETTLED - 1, 11);             // the high street
-  paint('earth', SETTLED, 10, N - 1, 11);            // the high street becomes a forest trail east
-  paint('earth', 19, SETTLED, 20, N - 1);            // the farm road runs on into the south woods
-  paint('road', 13, 6, 26, 14);                      // the plaza
-  paint('road', 7, 1, 7, RIVER_GY - 1);              // west lane
-  paint('road', 31, 1, 31, RIVER_GY - 1);            // east lane
-  paint('earth', 19, RIVER_GY + 5, 20, N - 1);       // farm road south of the bridge
-  paint('earth', 16, 29, 18, 29);                    // path to the herb field gate
-  paint('earth', 21, 29, 22, 29);                    // path to the oak grove gate
-  paint('earth', 21, 14, 26, 18);                    // storage yard
-  paint('road', 18, 15, 18, 18);                     // tool shop front apron onto the avenue
+  paint('road', 18, 1, 21, RIVER_GY - 1);            // the avenue, N gate to bridge
+  paint('road', 19, 0, 20, 0);                       // N gate threshold
+  paint('road', 0, 9, SETTLED - 1, 11);              // the high street (W gate to E gate)
+  paint('earth', SETTLED, 9, N - 1, 11);             // high street becomes a forest trail east
+  paint('road', 12, 7, 27, 13);                      // the market plaza
+  paint('earth', 10, 6, 30, 6);                      // north plaza service yard
+  paint('earth', 10, 7, 11, 7);
+  paint('earth', 28, 7, 30, 7);
+  paint('earth', 17, 14, 17, 17);                    // storage house hand-in yard
+  paint('road', 18, RIVER_GY + 5, 21, N - 1);        // farm road south of the bridge
+  paint('earth', 16, 29, 17, 29);                    // path to the herb field gate
+  paint('earth', 22, 29, 22, 29);                    // path to the oak grove gate
+  paint('road', 8, 36, 33, 37);                      // south residential cross street
   paint('earth', 8, HERB_FIELD.min.gy, 15, HERB_FIELD.max.gy);
   paint('grass', 23, 26, 31, 34);
 
@@ -196,51 +198,55 @@ export function buildTown(): TownLayout {
     for (const [x, y] of waterCells.pond.water) blocked.add(cellKey({ gx: gx + x, gy: gy + y }));
   };
   pond(1, 13);
-  pond(2, 27);
-  pond(37, 27); // a woodland pond east of the farms
+  pond(1, 27);
+  pond(37, 27); // woodland pond east of the farms
 
-  // ---- Town wall: slim stone fences with a gate and watchtowers ------------------------
+  // ---- Town wall: slim stone fences with gates and watchtowers ------------------------
   add('watchtower', 0, 0);
   add('watchtower', 18, 0);
   add('watchtower', 21, 0);
   add('watchtower', SETTLED - 1, 0);
   add('watchtower', 0, RIVER_GY - 1);
-  fenceRun('stone-fence', { gx: 1, gy: 0 }, { gx: SETTLED - 2, gy: 0 }, [{ gx: 19, gy: 0 }, { gx: 20, gy: 0 }]);
-  fenceRun('stone-fence', { gx: SETTLED - 1, gy: 1 }, { gx: SETTLED - 1, gy: RIVER_GY - 2 }, [{ gx: SETTLED - 1, gy: 10 }, { gx: SETTLED - 1, gy: 11 }]);
-  fenceRun('stone-fence', { gx: 0, gy: 1 }, { gx: 0, gy: RIVER_GY - 2 }, [{ gx: 0, gy: 10 }, { gx: 0, gy: 11 }]);
+  add('watchtower', SETTLED - 1, RIVER_GY - 1);
+  fenceRun('stone-fence', { gx: 1, gy: 0 }, { gx: SETTLED - 2, gy: 0 }, [{ gx: 18, gy: 0 }, { gx: 19, gy: 0 }, { gx: 20, gy: 0 }, { gx: 21, gy: 0 }]);
+  fenceRun('stone-fence', { gx: SETTLED - 1, gy: 1 }, { gx: SETTLED - 1, gy: RIVER_GY - 2 }, [{ gx: SETTLED - 1, gy: 9 }, { gx: SETTLED - 1, gy: 10 }, { gx: SETTLED - 1, gy: 11 }]);
+  fenceRun('stone-fence', { gx: 0, gy: 1 }, { gx: 0, gy: RIVER_GY - 2 }, [{ gx: 0, gy: 9 }, { gx: 0, gy: 10 }, { gx: 0, gy: 11 }]);
 
-  // ---- Civic buildings around the plaza -----------------------------------------------
-  add('hall', 21, 3);
+  // ---- Civic & shop buildings around the plaza ----------------------------------------
+  add('alchemy-house', 10, 2);
   add('workshop', 15, 3);
-  add('well', 16, 8);
-  add('well', 23, 13);
-  for (const gx of [22, 24]) add('stall', gx, 7);
-  for (const gx of [14, 16]) add('stall', gx, 13);
-  add('stall', 25, 9);
-  add('stall', 13, 9, { flipped: true });
-  add('training', 26, 15);
-  add('storage', 22, 15);
-  add('tool-shop', 14, 15);
-  add('blacksmith-forgery', 1, 2);
-  add('alchemy-house', 1, 6);
+  add('hall', 23, 2);
+  add('training', 28, 3);
+  add('storage', 14, 14);
+  add('tool-shop', 23, 14);
+  add('blacksmith-forgery', 28, 14);
 
-  // ---- Cottage lanes --------------------------------------------------------------------
-  for (const gy of [3, 5, 7]) {
-    add('cottage', 5, gy, { flipped: gy % 4 === 1 });
-    add('cottage', 9, gy);
-    add('cottage', 29, gy, { flipped: true });
-    add('cottage', 33, gy);
-  }
-  for (const gy of [13, 15, 17]) {
-    add('cottage', 9, gy, { flipped: true });
-    add('cottage', 11, gy);
-    add('cottage', 29, gy);
-    add('cottage', 33, gy, { flipped: gy === 15 });
-  }
-  add('cottage', 12, 3, { flipped: true });
-  add('cottage', 26, 3);
+  // ---- Market stalls and stone wells --------------------------------------------------
+  for (const gx of [23, 26]) add('stall', gx, 5);
+  for (const gx of [13, 15, 17]) add('stall', gx, 8, { flipped: true });
+  for (const gx of [22, 24, 26]) add('stall', gx, 8);
+  for (const gx of [13, 15]) add('stall', gx, 12, { flipped: true });
+  add('well', 16, 12);
+  add('well', 23, 12);
+  for (const gx of [24, 26]) add('stall', gx, 12);
+  add('well', 3, 4);
+  add('well', 12, 38);
+  add('well', 28, 38);
 
-  // ---- Farmland: the two work lots, fenced in wood ---------------------------------------
+  // ---- Cottage blocks (34 cottages) ---------------------------------------------------
+  for (const gy of [2, 5, 7]) {
+    for (const gx of [2, 4, 6]) add('cottage', gx, gy, { flipped: (gx + gy) % 2 === 1 });
+  }
+  for (const gy of [2, 4, 6]) {
+    for (const gx of [31, 33]) add('cottage', gx, gy, { flipped: gx === 31 });
+  }
+  add('cottage', 10, 13, { flipped: true });
+  add('cottage', 12, 15);
+  add('cottage', 10, 16, { flipped: true });
+  add('cottage', 33, 14);
+  add('cottage', 33, 16, { flipped: true });
+
+  // ---- Farmland: the two work lots, fenced in wood ------------------------------------
   for (const lot of WORK_LOTS) {
     if (lot.kind === 'fish') continue;
     const { min, max, gate } = lot;
@@ -251,24 +257,18 @@ export function buildTown(): TownLayout {
     // Oak trees block their cells; herb plots stay walkable.
     if (lot.kind === 'wood') for (const t of lot.spots) blocked.add(cellKey(t));
   }
-  add('cottage', 17, 32, { flipped: true });
-  add('cottage', 21, 33);
-  add('well', 17, 34);
+  // South residential cottages (14 cottages).
+  for (const gy of [35, 39]) {
+    for (const gx of [9, 12, 15]) add('cottage', gx, gy, { flipped: gy === 39 });
+    for (const gx of [24, 27, 30, 33]) add('cottage', gx, gy, { flipped: (gx + gy) % 2 === 1 });
+  }
 
-  // ---- Trees: a park around the north pond and a treeline south ---------------------------
-  for (const [gx, gy, kind] of [
-    [1, 12, 'pine'], [3, 19, 'grove'], [6, 18, 'pine'], [13, 17, 'pine'],
-    [34, 13, 'grove'], [34, 18, 'pine'], [25, 2, 'pine'], [13, 1, 'grove'],
-    [0, 26, 'pine'], [0, 33, 'grove'], [1, 35, 'pine'], [5, 34, 'grove'], [9, 35, 'pine'], [13, 34, 'pine'],
-    [33, 27, 'pine'], [34, 30, 'grove'], [33, 34, 'pine'], [26, 35, 'grove'], [35, 25, 'pine'], [11, 25, 'pine'],
-  ] as [number, number, 'pine' | 'grove'][]) add(kind, gx, gy, { flipped: (gx + gy) % 2 === 1 });
-
-  // ---- Woods: a forest belt beyond the town wall and the farms ------------------------------
+  // ---- Woods: a forest belt east of the wall and south of the cottages ----------------
   // Deterministic scatter on alternating cells, thinning beside trails and water.
   const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
   for (let gy = 0; gy < N; gy++) {
     for (let gx = 0; gx < N; gx++) {
-      const woods = gx >= SETTLED || gy >= SETTLED;
+      const woods = gx >= SETTLED || gy >= 41;
       if (!woods || (gx + gy) % 2 !== 0) continue;
       const c = { gx, gy };
       if (ground[gy][gx] !== 'grass' || waterArt.has(cellKey(c)) || pondArea.has(cellKey(c))) continue;
@@ -279,7 +279,17 @@ export function buildTown(): TownLayout {
     }
   }
 
-  return { size: N, ground, features, lots: WORK_LOTS, blocked, waterArt };
+  const base: TownLayout = { size: N, ground, features, lots: WORK_LOTS, blocked, waterArt };
+  if (!opts?.ignoreOverride) {
+    const saved = getSavedTownLayout('town');
+    if (saved) {
+      return applySavedTownLayout(base, saved, {
+        pondWater: waterCells.pond.water as [number, number][],
+        bridgeLaneOffset: BRIDGE_LANE_GX - BRIDGE_GX,
+      });
+    }
+  }
+  return base;
 }
 
 export const TOWN = buildTown();

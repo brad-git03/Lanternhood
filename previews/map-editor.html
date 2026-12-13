@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Town Map Editor — The Last Lantern</title>
+    <link rel="stylesheet" href="./map-editor.css" />
+  </head>
+  <body>
+    <canvas id="editor-canvas"></canvas>
+
+    <!-- Minimal floating top bar -->
+    <header id="topbar" class="floating-panel">
+      <div class="bar-group">
+        <button id="toggle-drawer-btn" class="icon-btn active" title="Toggle Asset & Tile Drawer (Tab)">
+          <span class="ico">☰</span>
+        </button>
+        <select id="town-select" title="Choose Town">
+          <option value="home">Emberstead (36×36)</option>
+          <option value="town">Lanternhold (44×44)</option>
+          <option value="steppetown">Steppe Town (48×48)</option>
+          <option value="frostveiltown">Frostveil Town (48×48)</option>
+          <option value="blank">Blank Canvas</option>
+        </select>
+        <span id="custom-badge" class="badge hidden" title="This town has a custom layout saved to the game">Custom</span>
+      </div>
+
+      <div class="bar-sep"></div>
+
+      <div class="bar-group" id="tool-group">
+        <button class="tool-btn active" data-tool="select" title="Select & Drag Assets (V)">Move</button>
+        <button class="tool-btn" data-tool="tile" title="Paint Ground Tiles (B)">Tiles</button>
+        <button class="tool-btn" data-tool="place" title="Place Selected Asset (P)">Place</button>
+        <button class="tool-btn" data-tool="erase" title="Erase Assets (E)">Erase</button>
+      </div>
+
+      <div class="bar-sep"></div>
+
+      <div class="bar-group">
+        <button id="toggle-grid-btn" class="toggle-btn" title="Toggle Isometric Grid (G)">Grid</button>
+        <button id="toggle-footprints-btn" class="toggle-btn" title="Toggle Footprints & Overlap Warnings (O)">Footprints</button>
+        <button id="toggle-markers-btn" class="toggle-btn" title="Toggle Gameplay Markers: Spawn, Labels, Lots (M)">Markers</button>
+      </div>
+
+      <div class="bar-sep"></div>
+
+      <div class="bar-group">
+        <button id="undo-btn" class="icon-btn" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button id="redo-btn" class="icon-btn" title="Redo (Ctrl+Y)" disabled>↷</button>
+        <button id="zoom-fit-btn" class="icon-btn" title="Center & Fit Map (0)">⌖</button>
+        <button id="hide-ui-btn" class="icon-btn" title="Pure Asset View — Hide UI (H)">👁</button>
+      </div>
+
+      <div class="bar-sep"></div>
+
+      <div class="bar-group">
+        <button id="save-btn" class="primary-btn" title="Save directly to live game JSON (Ctrl+S)">Save to Game</button>
+        <div class="dropdown">
+          <button id="more-btn" class="icon-btn" title="More actions">⋯</button>
+          <div id="more-menu" class="dropdown-menu hidden">
+            <button id="export-json-btn">Export JSON…</button>
+            <button id="import-json-btn">Import JSON…</button>
+            <button id="clear-assets-btn">Clear All Assets</button>
+            <hr />
+            <button id="reset-default-btn" class="danger">Reset Town to Default</button>
+          </div>
+        </div>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </header>
+
+    <!-- Collapsible Left Drawer: Tiles & Assets -->
+    <aside id="drawer" class="floating-panel">
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-tab="assets">Assets</button>
+        <button class="drawer-tab" data-tab="tiles">Tiles</button>
+      </div>
+
+      <!-- Assets Tab -->
+      <div id="tab-assets" class="drawer-body">
+        <div class="drawer-controls">
+          <div class="scope-switch">
+            <button id="scope-biome-btn" class="scope-btn active">Town Biome</button>
+            <button id="scope-all-btn" class="scope-btn">All Assets</button>
+          </div>
+          <input id="asset-search" type="search" placeholder="Filter assets…" autocomplete="off" />
+          <div class="cat-pills" id="cat-pills">
+            <button class="cat-pill active" data-cat="all">All</button>
+            <button class="cat-pill" data-cat="building">Buildings</button>
+            <button class="cat-pill" data-cat="prop">Props</button>
+            <button class="cat-pill" data-cat="fence">Fences</button>
+            <button class="cat-pill" data-cat="nature">Nature</button>
+            <button class="cat-pill" data-cat="water">Water</button>
+          </div>
+        </div>
+        <div id="asset-grid" class="asset-grid"></div>
+      </div>
+
+      <!-- Tiles Tab -->
+      <div id="tab-tiles" class="drawer-body hidden">
+        <div class="tile-section">
+          <label class="section-label">Ground Tiles</label>
+          <div id="tile-palette" class="tile-palette"></div>
+        </div>
+        <div class="tile-section">
+          <label class="section-label">Brush Mode</label>
+          <div class="brush-row" id="brush-size-row">
+            <button class="brush-btn active" data-brush="1">1×1</button>
+            <button class="brush-btn" data-brush="2">2×2</button>
+            <button class="brush-btn" data-brush="3">3×3</button>
+            <button class="brush-btn" data-brush="fill">Fill</button>
+          </div>
+        </div>
+        <div class="tile-section">
+          <label class="section-label">Tile Variant</label>
+          <div class="brush-row" id="variant-row">
+            <button class="brush-btn active" data-variant="-1">Auto</button>
+            <button class="brush-btn" data-variant="0">1</button>
+            <button class="brush-btn" data-variant="1">2</button>
+            <button class="brush-btn" data-variant="2">3</button>
+            <button class="brush-btn" data-variant="3">4</button>
+          </div>
+        </div>
+        <div id="blank-settings" class="tile-section hidden">
+          <label class="section-label">Blank Canvas Setup</label>
+          <div class="blank-row">
+            <select id="blank-biome-select" title="Tileset Biome">
+              <option value="home">Emberstead Tiles</option>
+              <option value="town">Lanternhold Tiles</option>
+              <option value="steppetown">Steppe Town Tiles</option>
+              <option value="frostveiltown">Frostveil Town Tiles</option>
+            </select>
+            <select id="blank-size-select" title="Grid Size">
+              <option value="24">24×24</option>
+              <option value="36" selected>36×36</option>
+              <option value="44">44×44</option>
+              <option value="48">48×48</option>
+            </select>
+          </div>
+        </div>
+        <p class="drawer-hint">Tip: Hold <strong>Alt + Click</strong> on the map to pick a ground tile. Right-drag or Space+drag to pan, scroll to zoom.</p>
+      </div>
+    </aside>
+
+    <!-- Floating Selected Asset Inspector (bottom-center, appears only when an asset is selected) -->
+    <div id="inspector" class="floating-panel hidden">
+      <div class="insp-title">
+        <span id="insp-name">Asset</span>
+        <span id="insp-coords" class="insp-coords">0, 0</span>
+      </div>
+      <div class="bar-sep"></div>
+      <button id="insp-flip" class="insp-btn" title="Flip Horizontal (X)">Flip (X)</button>
+      <button id="insp-rotate" class="insp-btn" title="Rotate Fence / Swap Footprint (R)">Rotate (R)</button>
+      <div class="insp-scale">
+        <button id="insp-scale-down" class="insp-btn" title="Scale Down">−</button>
+        <span id="insp-scale-val">1.0×</span>
+        <button id="insp-scale-up" class="insp-btn" title="Scale Up">+</button>
+      </div>
+      <button id="insp-dup" class="insp-btn" title="Duplicate Asset (D)">Dup (D)</button>
+      <button id="insp-del" class="insp-btn danger" title="Delete Asset (Del)">Delete</button>
+    </div>
+
+    <!-- Subtle Restore UI pill when Pure Asset View (H) is active -->
+    <button id="restore-ui-btn" class="floating-panel hidden" title="Show Editor UI (H)">Show UI (H)</button>
+
+    <!-- Subtle status / toast -->
+    <div id="toast" class="toast hidden"></div>
+    <div id="coord-pill" class="coord-pill hidden">0, 0</div>
+
+    <script type="module" src="./map-editor.ts"></script>
+  </body>
+</html>

@@ -133,7 +133,7 @@ describe('encounter', () => {
 
   it('reports the attack cycle from clip plus recovery', () => {
     const enc = createEncounter(setup('vein-guard'));
-    expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.95);
+    expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.5);
     expect(attackCycleMs(enc.actors[1])).toBe(1200);
   });
 

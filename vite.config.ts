@@ -1,11 +1,12 @@
 import pkg from './package.json';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
-// Dev-only endpoints for previews/weapon-generator.html and previews/monster-editor.html.
+// Dev-only endpoints for previews/weapon-generator.html, previews/monster-editor.html, and previews/map-editor.html.
 import { monsterEditor } from './tools/vite-monster-editor.mjs';
 import { weaponSheetGenerator } from './tools/vite-weapon-generator.mjs';
 import { characterAlignmentLibrary } from './tools/vite-character-alignment.mjs';
 import { vharokReference } from './tools/vite-vharok-reference';
+import { mapEditor } from './tools/vite-map-editor.mjs';
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -36,6 +37,7 @@ export default defineConfig(({ mode }) => {
     characterAlignmentLibrary(),
     monsterEditor(),
     vharokReference(),
+    mapEditor(),
     ...(isCapacitor
       ? [
           {

@@ -4,11 +4,11 @@
   "facing": "se",
   "frameSize": {
     "width": 288,
-    "height": 338
+    "height": 323
   },
   "groundAnchor": {
     "x": 144,
-    "y": 262
+    "y": 253
   },
   "footprint": {
     "widthTiles": 4,

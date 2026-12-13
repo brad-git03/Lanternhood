@@ -1,14 +1,14 @@
 {
   "id": "training",
   "name": "Training Facility",
-  "pixelsPerWorldPixel": 2,
+  "pixelsPerWorldPixel": 1,
   "frameSize": {
-    "width": 320,
-    "height": 304
+    "width": 146,
+    "height": 135
   },
   "groundAnchor": {
-    "x": 160,
-    "y": 224
+    "x": 72,
+    "y": 99
   },
   "footprint": {
     "widthTiles": 2,

@@ -10,8 +10,8 @@ import { buyShopTroop, ownedTroopCounts } from './shop';
 const room = { ...CRYPT_ROOM, walls: [] };
 
 describe('live Archer', () => {
-  it('recruits a deployable Archer for 30 Grave Marks', () => {
-    const purchase = buyShopTroop({ ...createProgression(), marks: 30, activeParty: ['warden'] }, 'archer');
+  it('recruits a deployable Archer for 50 Grave Marks', () => {
+    const purchase = buyShopTroop({ ...createProgression(), marks: 50, activeParty: ['warden'] }, 'archer');
     expect(purchase.ok).toBe(true);
     if (!purchase.ok) return;
     expect(purchase.state.marks).toBe(0);

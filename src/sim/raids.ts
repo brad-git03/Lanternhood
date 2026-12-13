@@ -45,8 +45,7 @@ export const RAID_DEFEAT_SAFE_MS = 10 * 60 * 1000;
 export const RAID_AWAY_WARNING_MS = 12_000;
 export const RAID_INTERVAL_MIN_MS = 120_000;
 export const RAID_INTERVAL_MAX_MS = 240_000;
-export const TOWN_HALL_BASE_HP = 180;
-export const TOWN_HALL_HP_PER_LOT = 40;
+export const TOWN_HALL_BASE_HP = 300;
 
 const RIVAL_NAMES = ['Vaelen', 'Ashborn', 'Kaelith', 'Morvath', 'Seraphine', 'Draven', 'Nyx', 'Thorne'] as const;
 
@@ -57,8 +56,8 @@ const MONSTER_SQUADS: { title: string; members: MonsterKind[] }[] = [
   { title: 'Crypt Vanguard', members: ['zombie', 'skeleton', 'bat'] },
 ];
 
-export function townHallMaxHp(p: Pick<Progression, 'home'>): number {
-  return TOWN_HALL_BASE_HP + p.home.lots.length * TOWN_HALL_HP_PER_LOT;
+export function townHallMaxHp(_p?: Pick<Progression, 'home'>): number {
+  return TOWN_HALL_BASE_HP;
 }
 
 export function canTriggerRaid(

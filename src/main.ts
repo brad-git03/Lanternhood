@@ -1,11 +1,24 @@
 import { setEquippedSkins } from './game/assets';
 import Phaser from 'phaser';
 import './style.css';
+import './ui/onboarding.css';
 import { CryptScene } from './game/CryptScene';
 import { OverworldScene } from './game/OverworldScene';
 import { Expedition } from './game/expedition';
 import { ProgressionStore } from './game/save';
-import { addLootItems, type Progression } from './sim/progression';
+import {
+  addLootItems,
+  leveledUpTroopIds,
+  recordFieldKill,
+  recordJournalFlag,
+  recordVisitedLocation,
+  type Progression,
+} from './sim/progression';
+import { formatFieldStageName, hasFieldStages, type FieldStage } from './sim/fieldStages';
+import type { TaskGoTarget } from './sim/adventurerRank';
+import { mountDevControlPanel } from './ui/devControlPanel';
+import { mountQuestTracker } from './ui/questTracker';
+import { mountTutorialSpotlight } from './ui/tutorialSpotlight';
 import { collectMonsterCards } from './sim/monsterAlbum';
 import { syncFieldCardLoadout, type FieldDropEvent } from './sim/fieldsEncounter';
 import { CRYPT_ROOM } from './sim/room';
@@ -48,6 +61,7 @@ const forcedPortraitLandscape = window.matchMedia(
 );
 let zoomSetting: number | 'auto' = 'auto';
 let location: Location = 'home';
+let activeFieldStage: FieldStage = 1;
 const LOCATION_NAMES: Record<Location, string> = {
   ...MAP_NAMES, home: 'Home', crypt: DUNGEON_NAME, bossraid: 'Boss Raid', guildwar: 'Guild War', dummytest: 'Dummy Test',
   battlearena: 'Battle Arena',
@@ -181,7 +195,16 @@ game.events.once(Phaser.Core.Events.READY, () => {
     await showLoginScreen(store);
     const homeLoading = mapLoading.show('home', LOCATION_NAMES.home, () => firstMapReady);
     setEquippedSkins(store.state.skins.equipped);
-    store.onChange((p) => setEquippedSkins(p.skins.equipped));
+    let prevProg = store.state;
+    store.onChange((p) => {
+      setEquippedSkins(p.skins.equipped);
+      const leveled = leveledUpTroopIds(prevProg, p);
+      prevProg = p;
+      if (leveled.length > 0) {
+        if (location === 'crypt') scene.playLevelUp(leveled);
+        else world.playLevelUp(leveled);
+      }
+    });
     installUiSounds(store);
     sound.setMusic(musicFor(location));
     let ready = false;
@@ -200,7 +223,11 @@ game.events.once(Phaser.Core.Events.READY, () => {
     stage.append(titleBanner);
     let bannerTimer: number | undefined;
     const showMapTitle = (where: Location) => {
-      titleText.textContent = where === 'home' ? HOME_NAME : LOCATION_NAMES[where];
+      titleText.textContent = where === 'home'
+        ? HOME_NAME
+        : isWildMap(where) && hasFieldStages(where)
+          ? formatFieldStageName(LOCATION_NAMES[where], activeFieldStage)
+          : LOCATION_NAMES[where];
       titleBanner.classList.add('visible');
       if (bannerTimer !== undefined) window.clearTimeout(bannerTimer);
       bannerTimer = window.setTimeout(() => {
@@ -241,7 +268,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
       });
       showMapTitle(where);
     };
-    const travel = async (where: Location) => {
+    const travel = async (where: Location, stage?: FieldStage) => {
       if (!ready || mapLoading.active) return;
       if (where === 'bossraid') {
         bossRaidUi?.openSelector();
@@ -255,7 +282,9 @@ game.events.once(Phaser.Core.Events.READY, () => {
         battleArenaUi.openSetup();
         return;
       }
-      if (location === where) return;
+      const nextStage: FieldStage = isWildMap(where) ? (stage ?? 1) : activeFieldStage;
+      if (location === where && (!isWildMap(where) || nextStage === activeFieldStage)) return;
+      if (isWildMap(where)) activeFieldStage = nextStage;
       const fromTemporaryMap = location === 'dummytest' || location === 'battlearena';
       const firstCryptVisit = where === 'crypt' && !enteredCrypt;
       const label = where === 'crypt' ? 'Crypt encounter' : 'Map. Use arrow keys to pan.';
@@ -270,11 +299,13 @@ game.events.once(Phaser.Core.Events.READY, () => {
           game.scene.wake('crypt');
         } else {
           world.setMap(where, store.state.worldSeed ?? 0, store.state.townDistricts);
-          if (isWildMap(where)) world.deployFieldsParty(store.state);
+          if (isWildMap(where)) world.deployFieldsParty(store.state, activeFieldStage);
           game.scene.wake('overworld');
           world.recenter();
         }
       });
+      void store.commit((p) => recordVisitedLocation(p, where));
+      tutorialSpotlight?.refresh();
       if (firstCryptVisit) {
         enteredCrypt = true;
         expedition.onSelectorRequest?.();
@@ -320,7 +351,6 @@ game.events.once(Phaser.Core.Events.READY, () => {
       world.setCrispZoom(p.crispZoom);
       world.setActiveParty(p.activeParty, p.formationPattern);
       world.setHome(p.home);
-      world.setTownOverride(p.town.customLayout);
       if (location !== 'bossraid' && location !== 'guildwar' && location !== 'dummytest' && location !== 'battlearena') {
         world.setMap(world.mapId, p.worldSeed ?? 0, p.townDistricts);
       }
@@ -328,7 +358,6 @@ game.events.once(Phaser.Core.Events.READY, () => {
     world.setActiveParty(store.state.activeParty, store.state.formationPattern);
     world.setCrispZoom(store.state.crispZoom);
     world.setHome(store.state.home);
-    world.setTownOverride(store.state.town.customLayout);
     world.setMap('home', store.state.worldSeed ?? 0, store.state.townDistricts);
     const revealCard = mountCardReveal(document.getElementById('app')!);
     const pendingDrops: FieldDropEvent[] = [];
@@ -370,6 +399,30 @@ game.events.once(Phaser.Core.Events.READY, () => {
       pendingDrops.push(...events);
       void bankFieldDrops();
     });
+    world.onFieldsKills(({ mapId, stage, kills, bossDefeated }) => {
+      void store.commit((p) => recordFieldKill(p, mapId, stage ?? 1, kills, bossDefeated));
+    });
+    const handleElementalAdvantageHit = () => {
+      if (store.state.journalFlags?.elementalAdvantageHit) return;
+      void store.commit((p) => recordJournalFlag(p, 'elementalAdvantageHit'));
+    };
+    world.onElementalAdvantageHit = handleElementalAdvantageHit;
+    scene.onElementalAdvantageHit = () => {
+      if (expedition.mode !== 'run') return;
+      handleElementalAdvantageHit();
+    };
+    let tutorialSpotlight: ReturnType<typeof mountTutorialSpotlight> | null = null;
+    let questTracker: ReturnType<typeof mountQuestTracker> | null = null;
+    const devControlPanel = mountDevControlPanel(
+      document.getElementById('app')!,
+      store,
+      () => {
+        floatingHud.refresh();
+        questTracker?.refresh();
+        tutorialSpotlight?.refresh();
+      },
+      () => tutorialSpotlight?.resetWelcome(),
+    );
     // The floating HUD owns buttons the overworld wires up (e.g. Workers), so mount it first.
     const floatingHud = mountFloatingHud({
       appRoot: document.getElementById('app')!,
@@ -377,9 +430,45 @@ game.events.once(Phaser.Core.Events.READY, () => {
       world,
       store,
       getLocation: () => location,
+      getActiveFieldStage: () => activeFieldStage,
       isWorldReady: () => ready,
       onTravel: travel,
       onZoom: (z) => { zoomSetting = z; applyZoom(); },
+      onOpenDevPanel: () => devControlPanel.open(),
+      onOpenJournal: () => questTracker?.openJournal(),
+      onReplayTutorial: () => tutorialSpotlight?.resetWelcome(),
+    });
+    const handleGoTarget = (target: TaskGoTarget) => {
+      const stageMatch = /^(fields|steppe|mirewood|frostveil)-0([1-5])$/.exec(target);
+      if (stageMatch) {
+        void travel(stageMatch[1] as 'fields' | 'steppe' | 'mirewood' | 'frostveil', Number(stageMatch[2]) as 1 | 2 | 3 | 4 | 5);
+      } else if (target === 'tutorial') void travel('tutorial');
+      else if (target === 'town') void travel('town');
+      else if (target === 'steppetown') void travel('steppetown');
+      else if (target === 'frostveiltown') void travel('frostveiltown');
+      else if (target === 'crypt') void travel('crypt');
+      else if (target === 'troops') document.querySelector<HTMLButtonElement>('#floating-troops-btn')?.click();
+      else if (target === 'bag') document.querySelector<HTMLButtonElement>('#floating-bag-btn')?.click();
+      else if (target === 'status') document.querySelector<HTMLButtonElement>('#floating-status-btn')?.click();
+      else if (target === 'shop') document.querySelector<HTMLButtonElement>('#floating-shop-btn')?.click();
+      else if (target === 'summon') document.querySelector<HTMLButtonElement>('#floating-summon-btn')?.click();
+      else if (target === 'workers') document.querySelector<HTMLButtonElement>('#floating-workers-btn')?.click();
+      else if (target === 'enchanting') document.querySelector<HTMLButtonElement>('#floating-enchant-btn')?.click();
+      else if (target === 'raids') document.querySelector<HTMLButtonElement>('#floating-raids-btn')?.click();
+      else if (target === 'boss-raid') document.querySelector<HTMLButtonElement>('#floating-boss-raid-btn')?.click();
+      else if (target === 'guild-war') document.querySelector<HTMLButtonElement>('#floating-guild-war-btn')?.click();
+    };
+    questTracker = mountQuestTracker({
+      appRoot: document.getElementById('app')!,
+      topBar: floatingHud.topBar,
+      store,
+      onGoTarget: handleGoTarget,
+      onReplayTutorial: () => tutorialSpotlight?.resetWelcome(),
+    });
+    tutorialSpotlight = mountTutorialSpotlight({
+      appRoot: document.getElementById('app')!,
+      store,
+      getLocation: () => location,
     });
     const battleArenaUi = mountBattleArena(
       document.getElementById('app')!, document.querySelector<HTMLButtonElement>('#floating-battle-arena-btn')!,
@@ -401,7 +490,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
     raidController = mountRaidUi(world, store, () => location, () => travel('home'));
     bossRaidUi = mountBossRaidUi(document.getElementById('app')!, world, store, travel, enterBossArena);
     guildWarUi = mountGuildWarUi(document.getElementById('app')!, world, store, travel, enterGuildWar);
-    if (window.__lantern) Object.assign(window.__lantern, { summon, raid: raidController, travel, enterBossArena, enterGuildWar });
+    if (window.__lantern) Object.assign(window.__lantern, { summon, raid: raidController, travel, enterBossArena, enterGuildWar, openDevPanel: () => devControlPanel.open() });
     mountHud(hud, {
       scene,
       expedition,
@@ -426,6 +515,8 @@ game.events.once(Phaser.Core.Events.READY, () => {
     world.events.once(Phaser.Scenes.Events.CREATE, () => {
       ready = true;
       floatingHud.refresh();
+      questTracker?.refresh();
+      tutorialSpotlight?.refresh();
       void afterRender().then(() => markHomeReady());
       void homeLoading.then(() => showMapTitle('home'));
     });
@@ -436,7 +527,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
 // Debug handle for browser verification.
 declare global {
   interface Window {
-    __lantern?: { sound: typeof sound; game: Phaser.Game; scene: CryptScene; store: ProgressionStore; expedition: Expedition; world: OverworldScene; raid?: RaidController; summon?: SummonHandle; travel?: (where: Location) => void };
+    __lantern?: { sound: typeof sound; game: Phaser.Game; scene: CryptScene; store: ProgressionStore; expedition: Expedition; world: OverworldScene; raid?: RaidController; summon?: SummonHandle; travel?: (where: Location, stage?: FieldStage) => void; openDevPanel?: () => void };
   }
 }
 window.__lantern = { sound, game, scene, store, expedition, world };

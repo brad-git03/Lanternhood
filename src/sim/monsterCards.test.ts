@@ -6,7 +6,7 @@ import { getMapConfig } from './maps';
 import {
   availableCardCount, collectMonsterCards, dismantleMonsterCard, fuseMonsterCards, socketMonsterCard,
 } from './monsterAlbum';
-import { MONSTER_CARDS } from './monsterCards';
+import { CARD_DROP_CHANCE, MONSTER_CARDS } from './monsterCards';
 import { rollMonsterDrops } from './monsters';
 import { createProgression, normalizeProgression, unequipItem, type Applied, type Rejection } from './progression';
 import { nextRandom } from './rng';
@@ -34,7 +34,8 @@ describe('Monster Cards', () => {
     // A card hit is reproducible regardless of how many random draws the loot table uses.
     fe.rngState = Array.from({ length: 100 }, (_, i) => i)
       .find((seed) => rollMonsterDrops('skeleton', seed).drops.length === 0)!;
-    fe.cardRngState = Array.from({ length: 1000 }, (_, i) => i).find((seed) => nextRandom(seed).value < 0.02)!;
+    fe.cardRngState = Array.from({ length: 1000 }, (_, i) => i)
+      .find((seed) => nextRandom(seed).value < CARD_DROP_CHANCE.rare)!;
     skeleton.state = 'dead';
     skeleton.hp = 0;
     stepFieldsEncounter(fe);

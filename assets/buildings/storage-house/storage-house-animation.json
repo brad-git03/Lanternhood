@@ -3,12 +3,12 @@
   "name": "Storage House",
   "facing": "se",
   "frameSize": {
-    "width": 224,
-    "height": 232
+    "width": 219,
+    "height": 249
   },
   "groundAnchor": {
-    "x": 112,
-    "y": 160
+    "x": 109,
+    "y": 194
   },
   "footprint": {
     "widthTiles": 3,

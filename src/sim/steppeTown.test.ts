@@ -23,7 +23,7 @@ describe('Steppe Town', () => {
     expect(count('tool-shop')).toBe(1);
     expect(count('blacksmith-forgery')).toBe(1);
     expect(count('alchemy-house')).toBe(1);
-    expect(count('cottage')).toBeGreaterThanOrEqual(30);
+    expect(count('cottage')).toBe(26);
     for (const s of town.structures!.filter((x) => x.kind === 'cottage')) expect([s.w, s.h]).toEqual([2, 2]);
     expect(count('stone-fence')).toBeGreaterThan(100);
     expect(count('wood-fence')).toBeGreaterThan(40);

@@ -91,7 +91,7 @@ export function getMonsterCard(id: string): MonsterCardDef | undefined {
 }
 
 export const CARD_DROP_CHANCE: Readonly<Record<CardRarity, number>> = {
-  rare: 0.02, epic: 0.015, legendary: 0.05,
+  rare: 0.00175, epic: 0.00075, legendary: 0.0005,
 };
 export const CARD_RANKS: readonly CardRank[] = [1, 2, 3];
 export const CARD_FUSION_COST = 3;

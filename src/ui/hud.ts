@@ -804,7 +804,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     const cp = combatPowerBreakdown(p);
     const cpEl = $('combat-power');
     setText(cpEl, `CP: ${cp.total}`);
-    cpEl.title = `Stats: ${cp.stats} · Troops: ${cp.troops} · Skills: ${cp.skills} · Buildings: ${cp.buildings}`;
+    cpEl.title = `Stats: ${cp.stats} · Skills: ${cp.skills}`;
     setText($('marks'), String(p.marks));
     $('wallet').setAttribute('aria-label', plural(p.marks, 'Grave Mark'));
     const troopId = selectedTroopId();
@@ -1062,6 +1062,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
   });
 
   document.addEventListener('keydown', (e) => {
+    if (root.hidden) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (document.activeElement as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
@@ -1071,7 +1072,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
       void store.commit((p) => setHidePartyCards(p, !p.hidePartyCards));
       return;
     }
-    if (root.hidden || scene.skillMode !== 'manual') return;
+    if (scene.skillMode !== 'manual') return;
     const idx = Number(e.key);
     if (!Number.isInteger(idx) || idx < 1 || idx > 9) return;
     const btn = skillBarEl.querySelectorAll<HTMLButtonElement>('[data-cast-skill]')[idx - 1];

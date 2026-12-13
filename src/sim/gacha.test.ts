@@ -58,8 +58,8 @@ describe('summonClasses', () => {
 
   it('gives shards when the roster is full', () => {
     const p = rich();
-    // fill every spare slot with shop-only troops
-    const fillers = ['vanguard', 'pyromancer', 'cleric', 'archer', 'rogue', 'fencer', 'druid', 'necromancer', 'cryomancer'];
+    // fill every spare slot up to troopLimit (24)
+    const fillers = ['archer', 'rogue', 'bard', 'brawler', 'aegis-sage', 'fencer', 'druid', 'necromancer', 'cryomancer', 'crusader'];
     const full = { ...p, hiredTroops: Object.fromEntries(fillers.map((id) => [id, 1])) };
     expect(currentTroopCount(full)).toBe(troopLimit(full));
     const r = summonClasses(full, banner.id, 10, 7);

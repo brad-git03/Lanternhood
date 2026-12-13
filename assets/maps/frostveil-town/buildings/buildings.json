@@ -2,16 +2,16 @@
   "frostveil-cottage": {
     "image": "frostveil-cottage.png",
     "frameSize": {
-      "width": 192,
-      "height": 176
+      "width": 215,
+      "height": 212
     },
     "footprint": [
       3,
       3
     ],
     "groundAnchor": {
-      "x": 96,
-      "y": 128
+      "x": 107,
+      "y": 159
     },
     "topCorner": [
       96,
@@ -38,16 +38,16 @@
   "frostveil-watchtower": {
     "image": "frostveil-watchtower.png",
     "frameSize": {
-      "width": 192,
-      "height": 240
+      "width": 177,
+      "height": 291
     },
     "footprint": [
       3,
       3
     ],
     "groundAnchor": {
-      "x": 96,
-      "y": 192
+      "x": 88,
+      "y": 239
     },
     "topCorner": [
       96,
@@ -75,16 +75,16 @@
   "frostveil-tool-shop": {
     "image": "frostveil-tool-shop.png",
     "frameSize": {
-      "width": 192,
-      "height": 176
+      "width": 215,
+      "height": 222
     },
     "footprint": [
       3,
       3
     ],
     "groundAnchor": {
-      "x": 96,
-      "y": 128
+      "x": 107,
+      "y": 170
     },
     "topCorner": [
       96,
@@ -112,16 +112,16 @@
   "frostveil-blacksmith-forgery": {
     "image": "frostveil-blacksmith-forgery.png",
     "frameSize": {
-      "width": 224,
-      "height": 192
+      "width": 250,
+      "height": 241
     },
     "footprint": [
       4,
       3
     ],
     "groundAnchor": {
-      "x": 112,
-      "y": 136
+      "x": 124,
+      "y": 181
     },
     "topCorner": [
       96,
@@ -150,16 +150,16 @@
   "frostveil-alchemy-house": {
     "image": "frostveil-alchemy-house.png",
     "frameSize": {
-      "width": 224,
-      "height": 200
+      "width": 250,
+      "height": 260
     },
     "footprint": [
       4,
       3
     ],
     "groundAnchor": {
-      "x": 112,
-      "y": 144
+      "x": 124,
+      "y": 200
     },
     "topCorner": [
       96,
@@ -187,16 +187,16 @@
   "frostveil-workshop": {
     "image": "frostveil-workshop.png",
     "frameSize": {
-      "width": 224,
-      "height": 192
+      "width": 250,
+      "height": 243
     },
     "footprint": [
       4,
       3
     ],
     "groundAnchor": {
-      "x": 112,
-      "y": 136
+      "x": 124,
+      "y": 183
     },
     "topCorner": [
       96,
@@ -223,16 +223,16 @@
   "frostveil-storage-house": {
     "image": "frostveil-storage-house.png",
     "frameSize": {
-      "width": 256,
-      "height": 208
+      "width": 274,
+      "height": 302
     },
     "footprint": [
       4,
       4
     ],
     "groundAnchor": {
-      "x": 128,
-      "y": 144
+      "x": 136,
+      "y": 234
     },
     "topCorner": [
       128,
@@ -260,16 +260,16 @@
   "frostveil-training-yard": {
     "image": "frostveil-training-yard.png",
     "frameSize": {
-      "width": 256,
-      "height": 192
+      "width": 274,
+      "height": 241
     },
     "footprint": [
       4,
       4
     ],
     "groundAnchor": {
-      "x": 128,
-      "y": 128
+      "x": 136,
+      "y": 173
     },
     "topCorner": [
       128,
@@ -296,16 +296,16 @@
   "frostveil-town-hall": {
     "image": "frostveil-town-hall.png",
     "frameSize": {
-      "width": 288,
-      "height": 240
+      "width": 313,
+      "height": 342
     },
     "footprint": [
       5,
       4
     ],
     "groundAnchor": {
-      "x": 144,
-      "y": 168
+      "x": 156,
+      "y": 265
     },
     "topCorner": [
       128,
@@ -333,16 +333,16 @@
   "frostveil-guild-hall": {
     "image": "frostveil-guild-hall.png",
     "frameSize": {
-      "width": 320,
-      "height": 272
+      "width": 341,
+      "height": 343
     },
     "footprint": [
       5,
       5
     ],
     "groundAnchor": {
-      "x": 160,
-      "y": 192
+      "x": 170,
+      "y": 259
     },
     "topCorner": [
       160,

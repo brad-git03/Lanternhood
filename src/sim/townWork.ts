@@ -27,15 +27,16 @@ export const WORK_RULES = {
   farmers: 2,
   /** Fishermen living in Lanternhold. */
   fishermen: 1,
-  /** Time in each growth stage. */
-  growStageMs: 360000,
+  /** Time in each visual growth stage (actual gathering runs on the unified clock in workers.ts). */
+  growStageMs: 12_000,
   /** Chopped sprouts or logs wait this long before the item is collected. */
   pickupMs: 700,
   chopsPerStage: 3,
-  regrowMs: 20_000,
+  regrowMs: 12_000,
   moveSpeed: 1.6,
   carryLimit: 3,
-  restChance: 0.1,
+  /** Paid contracts no longer take random 10-30 min rests. */
+  restChance: 0,
   restMinMs: 10 * 60_000,
   restMaxMs: 30 * 60_000,
   /** Time spent waiting for a bite before a fish is hooked. */
@@ -109,8 +110,8 @@ export interface TownWork {
 }
 
 /** Where farmers wait when unassigned: beside the storage house door. */
-export const FARMER_HOME: Cell = { gx: 25, gy: 17 };
-export const FISHERMAN_HOME: Cell = { gx: 27, gy: 17 };
+export const FARMER_HOME: Cell = { gx: 17, gy: 15 };
+export const FISHERMAN_HOME: Cell = { gx: 17, gy: 16 };
 
 export function createTownWork(
   assignments: Record<string, string | null> = {}, town: TownLayout = TOWN,

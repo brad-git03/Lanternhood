@@ -1,0 +1,71 @@
+{
+  "id": "level-up",
+  "playback": "once",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "totalDurationMs": 1200,
+  "layers": {
+    "back": {
+      "file": "level-up-back.png",
+      "origin": {
+        "x": 72,
+        "y": 128
+      },
+      "frameSize": {
+        "width": 144,
+        "height": 168
+      },
+      "frameCount": 16,
+      "durationMs": [
+        65,
+        60,
+        55,
+        45,
+        45,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        90,
+        95,
+        100,
+        110,
+        130
+      ]
+    },
+    "front": {
+      "file": "level-up-front.png",
+      "origin": {
+        "x": 72,
+        "y": 128
+      },
+      "frameSize": {
+        "width": 144,
+        "height": 168
+      },
+      "frameCount": 16,
+      "durationMs": [
+        65,
+        60,
+        55,
+        45,
+        45,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        90,
+        95,
+        100,
+        110,
+        130
+      ]
+    }
+  }
+}

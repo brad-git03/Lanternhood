@@ -1,47 +1,52 @@
-import { describe, expect, it } from 'vitest';
-import { createProgression, normalizeProgression } from './progression';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { resetDevConfig, updateDevConfig } from './devConfig';
+import { completeGuestOnboarding, createProgression, normalizeProgression, setAdventurerRank } from './progression';
 import {
-  addTroopToParty, BASE_TROOP_LIMIT, buyShopTroop, currentTroopCount, currentTroopRoster,
-  offerStock, removeTroopFromParty, reserveTroopRoster, SHOP_TROOPS, troopLimit,
+  activePartyLimit, addTroopToParty, BASE_TROOP_LIMIT, buyShopTroop, currentTroopCount, currentTroopRoster,
+  isShopHeroUnlocked, offerStock, ownedTroopCounts, removeTroopFromParty, reserveTroopRoster, SHOP_TROOPS, troopLimit,
 } from './shop';
 
 describe('troop shop', () => {
-  it('starts with default party count and full limited stock', () => {
+  beforeEach(() => {
+    resetDevConfig();
+  });
+
+  it('starts with default sandbox party count and full limited stock', () => {
     const p = createProgression();
     expect(currentTroopCount(p)).toBe(14);
     expect(troopLimit(p)).toBe(BASE_TROOP_LIMIT);
-    expect(offerStock(p, 'vanguard')).toBe(1);
-    expect(offerStock(p, 'cleric')).toBe(1);
+    expect(offerStock(p, 'archer')).toBe(1);
+    expect(offerStock(p, 'aegis-sage')).toBe(1);
     expect(currentTroopRoster(p)).toHaveLength(14);
   });
 
   it('buys a troop, decrements stock, deducts marks, and adds to roster', () => {
     const p = { ...createProgression(), marks: 100 };
-    const res = buyShopTroop(p, 'vanguard');
+    const res = buyShopTroop(p, 'archer');
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.stockLeft).toBe(0);
     expect(res.troopCount).toBe(15);
-    expect(res.state.marks).toBe(80);
-    expect(offerStock(res.state, 'vanguard')).toBe(0);
+    expect(res.state.marks).toBe(50);
+    expect(offerStock(res.state, 'archer')).toBe(0);
     expect(currentTroopCount(res.state)).toBe(15);
-    expect(currentTroopRoster(res.state).some((t) => t.id === 'vanguard' && t.count === 1)).toBe(true);
+    expect(currentTroopRoster(res.state).some((t) => t.id === 'archer' && t.count === 1)).toBe(true);
   });
 
   it('refuses purchase when out of stock or insufficient marks', () => {
     const poor = { ...createProgression(), marks: 5 };
-    expect(buyShopTroop(poor, 'vanguard')).toEqual({ ok: false, reason: 'insufficient-marks' });
+    expect(buyShopTroop(poor, 'archer')).toEqual({ ok: false, reason: 'insufficient-marks' });
 
     const rich = { ...createProgression(), marks: 200 };
-    const first = buyShopTroop(rich, 'cleric');
+    const first = buyShopTroop(rich, 'archer');
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    expect(buyShopTroop(first.state, 'cleric')).toEqual({ ok: false, reason: 'out-of-stock' });
+    expect(buyShopTroop(first.state, 'archer')).toEqual({ ok: false, reason: 'out-of-stock' });
   });
 
   it('refuses purchase with troop-limit-reached when at or above troop limit', () => {
-    let p = { ...createProgression(), marks: 500 };
-    const order = ['vanguard', 'archer', 'pyromancer', 'cleric', 'aegis-sage', 'fencer', 'druid', 'necromancer', 'cryomancer'];
+    let p = { ...createProgression(), marks: 5000 };
+    const order = ['archer', 'bard', 'brawler', 'crusader', 'ninja', 'aegis-sage', 'fencer', 'druid', 'necromancer', 'cryomancer'];
     for (const id of order) {
       const res = buyShopTroop(p, id);
       expect(res.ok).toBe(true);
@@ -51,13 +56,13 @@ describe('troop shop', () => {
     expect(buyShopTroop(p, 'reaper')).toEqual({ ok: false, reason: 'troop-limit-reached' });
   });
 
-  it('normalizes shopStock and hiredTroops safely', () => {
+  it('normalizes shopStock and hiredTroops safely (including legacy clones)', () => {
     const norm = normalizeProgression({
-      shopStock: { vanguard: 1, cleric: 99, unknown: 3, pyromancer: -1 },
-      hiredTroops: { vanguard: 1, unknown: 5, archer: 0 },
+      shopStock: { archer: 1, druid: 99, unknown: 3, fencer: -1 },
+      hiredTroops: { vanguard: 1, archer: 1, unknown: 5, bard: 0 },
     });
-    expect(norm.shopStock).toEqual({ vanguard: 1, cleric: SHOP_TROOPS.find((o) => o.id === 'cleric')!.initialStock });
-    expect(norm.hiredTroops).toEqual({ vanguard: 1 });
+    expect(norm.shopStock).toEqual({ archer: 1, druid: SHOP_TROOPS.find((o) => o.id === 'druid')!.initialStock });
+    expect(norm.hiredTroops).toEqual({ vanguard: 1, archer: 1 });
   });
 
   it('adds and removes troops between activeParty and reserve, keeping at least 1 active and at most 5', () => {
@@ -92,26 +97,88 @@ describe('troop shop', () => {
 
   it('sends newly bought troops to reserve when party is full or autoAddToParty is false', () => {
     const full = { ...createProgression(), marks: 100 };
-    const resFull = buyShopTroop(full, 'vanguard');
+    const resFull = buyShopTroop(full, 'archer');
     expect(resFull.ok).toBe(true);
     if (resFull.ok) {
       expect(resFull.state.activeParty).toHaveLength(5);
-      expect(resFull.state.activeParty).not.toContain('vanguard');
-      expect(reserveTroopRoster(resFull.state).some((e) => e.info.id === 'vanguard')).toBe(true);
+      expect(resFull.state.activeParty).not.toContain('archer');
+      expect(reserveTroopRoster(resFull.state).some((e) => e.info.id === 'archer')).toBe(true);
     }
 
     const small = { ...createProgression(), marks: 100, activeParty: ['warden'] };
-    const resLocked = buyShopTroop(small, 'vanguard', false);
+    const resLocked = buyShopTroop(small, 'archer', false);
     expect(resLocked.ok).toBe(true);
     if (resLocked.ok) {
       expect(resLocked.state.activeParty).toEqual(['warden']);
-      expect(reserveTroopRoster(resLocked.state).some((e) => e.info.id === 'vanguard')).toBe(true);
+      expect(reserveTroopRoster(resLocked.state).some((e) => e.info.id === 'archer')).toBe(true);
     }
 
-    const resUnlocked = buyShopTroop(small, 'vanguard', true);
+    const resUnlocked = buyShopTroop(small, 'archer', true);
     expect(resUnlocked.ok).toBe(true);
     if (resUnlocked.ok) {
-      expect(resUnlocked.state.activeParty).toEqual(['warden', 'vanguard']);
+      expect(resUnlocked.state.activeParty).toEqual(['warden', 'archer']);
     }
+  });
+
+  it('enforces true starter ownership, Rank-gated party slots (1/5/10/15/20), and Rank-gated Shop heroes', () => {
+    const onboard = completeGuestOnboarding(createProgression(), 'warden', 'Kazen');
+    expect(onboard.ok).toBe(true);
+    if (!onboard.ok) return;
+    let p = { ...onboard.state, marks: 5000 };
+
+    // Rank 1: owns only chosen starter, 1 active slot, Rank 3+ Shop heroes locked
+    expect(ownedTroopCounts(p)).toEqual({ warden: 1 });
+    expect(currentTroopCount(p)).toBe(1);
+    expect(offerStock(p, 'warden')).toBe(0);
+    expect(activePartyLimit(p)).toBe(1);
+    expect(isShopHeroUnlocked(p, 'wizard')).toBe(false);
+    expect(buyShopTroop(p, 'wizard')).toEqual({ ok: false, reason: 'rank-locked' });
+
+    // Rank 3: Starters & Commons unlock in Shop, but party limit is still 1 (goes to reserve)
+    p = (setAdventurerRank(p, 3) as { ok: true; state: typeof p }).state;
+    expect(activePartyLimit(p)).toBe(1);
+    expect(isShopHeroUnlocked(p, 'wizard')).toBe(true);
+    expect(isShopHeroUnlocked(p, 'crusader')).toBe(false);
+    const buyWiz = buyShopTroop(p, 'wizard');
+    expect(buyWiz.ok).toBe(true);
+    if (!buyWiz.ok) return;
+    p = buyWiz.state;
+    expect(p.activeParty).toEqual(['warden']);
+    expect(addTroopToParty(p, 'wizard')).toEqual({ ok: false, reason: 'party-full' });
+
+    // Rank 5: Slot 2 unlocks + Uncommons unlock
+    p = (setAdventurerRank(p, 5) as { ok: true; state: typeof p }).state;
+    expect(activePartyLimit(p)).toBe(2);
+    expect(isShopHeroUnlocked(p, 'crusader')).toBe(true);
+    expect(isShopHeroUnlocked(p, 'druid')).toBe(false);
+    const addWiz = addTroopToParty(p, 'wizard');
+    expect(addWiz.ok).toBe(true);
+    if (addWiz.ok) p = addWiz.state;
+    expect(p.activeParty).toEqual(['warden', 'wizard']);
+
+    // Ranks 10, 15, 20, 25 unlock Slots 3, 4, 5 and higher hero brackets
+    const r10 = (setAdventurerRank(p, 10) as { ok: true; state: typeof p }).state;
+    expect(activePartyLimit(r10)).toBe(3);
+    expect(isShopHeroUnlocked(r10, 'druid')).toBe(true);
+    expect(isShopHeroUnlocked(r10, 'dragoon')).toBe(false);
+
+    const r15 = (setAdventurerRank(p, 15) as { ok: true; state: typeof p }).state;
+    expect(activePartyLimit(r15)).toBe(4);
+    expect(isShopHeroUnlocked(r15, 'dragoon')).toBe(true);
+    expect(isShopHeroUnlocked(r15, 'reaper')).toBe(false);
+
+    const r20 = (setAdventurerRank(p, 20) as { ok: true; state: typeof p }).state;
+    expect(activePartyLimit(r20)).toBe(5);
+    expect(isShopHeroUnlocked(r20, 'reaper')).toBe(true);
+    expect(isShopHeroUnlocked(r20, 'samurai')).toBe(false);
+
+    const r25 = (setAdventurerRank(p, 25) as { ok: true; state: typeof p }).state;
+    expect(activePartyLimit(r25)).toBe(5);
+    expect(isShopHeroUnlocked(r25, 'samurai')).toBe(true);
+
+    // Dev override bypasses all slot & hero gates even at Rank 1
+    updateDevConfig({ bypassRankHeroGates: true });
+    expect(activePartyLimit(onboard.state)).toBe(5);
+    expect(isShopHeroUnlocked(onboard.state, 'samurai')).toBe(true);
   });
 });

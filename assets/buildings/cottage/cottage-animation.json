@@ -1,14 +1,14 @@
 {
   "id": "cottage",
   "name": "Cottage",
-  "pixelsPerWorldPixel": 2,
+  "pixelsPerWorldPixel": 1,
   "frameSize": {
-    "width": 192,
-    "height": 212
+    "width": 153,
+    "height": 176
   },
   "groundAnchor": {
-    "x": 96,
-    "y": 168
+    "x": 76,
+    "y": 138
   },
   "footprint": {
     "widthTiles": 1,

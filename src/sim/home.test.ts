@@ -1,88 +1,82 @@
 import { describe, expect, it } from 'vitest';
-import { LOBBY_SETUP } from './dungeon';
-import { createEncounter, troopHealth } from './encounter';
-import { editHome, homeObstacles, homeRecruits, inventoryCount, totalInventoryCount, type HomeEdit } from './home';
-import { normalizeProgression, type Progression } from './progression';
-import { cellKey, cellOf } from './room';
+import {
+  buildHomeTown, createHome, HOME_RAID_SPAWNS, HOME_RALLY, HOME_SIZE, HOME_TOWN,
+  homeObstacles, homeRecruits, normalizeHome,
+} from './home';
+import { findPath } from './pathing';
+import { cellKey } from './room';
 
-const apply = (p: Progression, edit: HomeEdit) => {
-  const result = editHome(p, edit);
-  if (!result.ok) throw new Error(result.reason);
-  return result.state;
-};
+describe('Emberstead Home Village', () => {
+  it('builds a 36x36 open village with all shops, civic buildings, and zero overlaps', () => {
+    const map = buildHomeTown();
+    expect(map.id).toBe('home');
+    expect(map.size).toBe(HOME_SIZE);
+    expect(map.size).toBe(36);
+    expect(map.tiles).toHaveLength(HOME_SIZE * HOME_SIZE);
 
-describe('Emberstead builder', () => {
-  it('migrates existing progression to the starter lot and restores an intentionally empty lot', () => {
-    const p = normalizeProgression({ marks: 45, townDistricts: ['trade-row'] });
-    expect(p.townDistricts).toEqual(['trade-row']);
-    expect(p.home.lots).toEqual([]);
-    expect(p.home.pieces.some((piece) => piece.kind === 'hall')).toBe(true);
-    expect(normalizeProgression({ ...p, home: { lots: [], pieces: [], nextId: 9 } }).home.pieces).toEqual([]);
+    const kinds = new Set((map.structures ?? []).map((s) => s.kind));
+    expect(kinds.has('hall')).toBe(true);
+    expect(kinds.has('guild-hall')).toBe(true);
+    expect(kinds.has('workshop')).toBe(true);
+    expect(kinds.has('training')).toBe(true);
+    expect(kinds.has('storage-house')).toBe(true);
+    expect(kinds.has('tool-shop')).toBe(true);
+    expect(kinds.has('blacksmith-forgery')).toBe(true);
+    expect(kinds.has('alchemy-house')).toBe(true);
+    expect(kinds.has('cottage')).toBe(true);
+    expect(kinds.has('watchtower')).toBe(true);
+    expect(kinds.has('well')).toBe(true);
+    expect(kinds.has('stall')).toBe(true);
+    expect(kinds.has('wood-fence')).toBe(true);
+    expect(kinds.has('oak')).toBe(true);
   });
 
-  it('buys adjacent lots once, then validates the whole footprint across lot boundaries', () => {
-    const p = normalizeProgression({ marks: 100 });
-    const tower = { type: 'place', kind: 'training', at: { gx: 11, gy: 10 }, facing: 0 } as const;
-    expect(editHome(p, tower)).toMatchObject({ reason: 'unowned-cell' });
-    expect(editHome(p, { type: 'expand', lot: 'lower' })).toMatchObject({ reason: 'lot-unavailable' });
-    const expanded = apply(p, { type: 'expand', lot: 'lower-right' });
-    expect(expanded.marks).toBe(90);
-    expect(editHome(expanded, { type: 'expand', lot: 'lower-right' })).toMatchObject({ reason: 'lot-unavailable' });
-    const trained = apply(expanded, tower);
-    expect(trained.marks).toBe(70);
-    expect(homeObstacles(trained.home).has(cellKey({ gx: 12, gy: 11 }))).toBe(true);
-    expect(homeRecruits(trained.home)).toBe(2);
+  it('keeps the central plaza stage unobstructed and keeps tall buildings out of the SE quadrant', () => {
+    const blocked = homeObstacles();
+    for (let gy = 15; gy <= 22; gy++) {
+      for (let gx = 14; gx <= 22; gx++) {
+        expect(blocked.has(cellKey({ gx, gy }))).toBe(false);
+      }
+    }
+    const tallKinds = new Set(['hall', 'guild-hall', 'tool-shop', 'blacksmith-forgery', 'alchemy-house', 'storage-house']);
+    for (const s of HOME_TOWN.structures ?? []) {
+      if (!tallKinds.has(s.kind)) continue;
+      expect(s.at.gx >= 20 && s.at.gy >= 20).toBe(false);
+    }
   });
 
-  it('moves and removes layered pieces without a fee or a refund', () => {
-    const p = normalizeProgression({ marks: 30 });
-    const at = { gx: 10, gy: 9 };
-    const tower = apply(p, { type: 'place', kind: 'watchtower', at, facing: 0 });
-    expect(tower.marks).toBe(20);
-    expect(editHome(tower, { type: 'place', kind: 'wood-fence', at, facing: 1 })).toMatchObject({ reason: 'occupied-cell' });
-    const id = tower.home.nextId - 1;
-    const destination = { gx: 11, gy: 11 };
-    const moved = apply(tower, { type: 'move', id, at: destination, facing: 0 });
-    expect(moved.home.pieces.find((piece) => piece.id === id)).toMatchObject(destination);
-    expect(homeObstacles(moved.home).has(cellKey(at))).toBe(false);
-    const cleared = apply(moved, { type: 'remove', id });
-    expect(cleared.marks).toBe(20);
-    expect(homeRecruits(cleared.home)).toBe(0);
-    expect(cleared.home.pieces.some((piece) => piece.kind === 'flagstone' && piece.gx === at.gx && piece.gy === at.gy)).toBe(true);
+  it('keeps the rally point and all four raid entrance paths walkable and connected', () => {
+    const blocked = homeObstacles();
+    expect(blocked.has(cellKey(HOME_RALLY))).toBe(false);
+
+    for (const spawn of HOME_RAID_SPAWNS) {
+      expect(blocked.has(cellKey(spawn))).toBe(false);
+      const path = findPath(HOME_TOWN.grid, spawn, HOME_RALLY);
+      expect(path?.length ?? 0).toBeGreaterThan(0);
+    }
   });
 
-  it('rejects insufficient funds and protects the rally tile', () => {
-    const p = normalizeProgression({});
-    expect(editHome(p, { type: 'place', kind: 'watchtower', at: { gx: 11, gy: 11 }, facing: 0 }))
-      .toMatchObject({ reason: 'insufficient-marks' });
-    expect(editHome(p, { type: 'place', kind: 'wood-fence', at: { gx: 9, gy: 9 }, facing: 0 }))
-      .toMatchObject({ reason: 'rally-cell' });
+  it('keeps all three interactive shops reachable from the central plaza', () => {
+    const shopKinds = ['tool-shop', 'blacksmith-forgery', 'alchemy-house'] as const;
+    for (const kind of shopKinds) {
+      const shop = (HOME_TOWN.structures ?? []).find((s) => s.kind === kind);
+      expect(shop).toBeDefined();
+      if (!shop) continue;
+      const candidates = [
+        { gx: shop.at.gx + shop.w, gy: shop.at.gy + 2 },
+        { gx: shop.at.gx + shop.w, gy: shop.at.gy + 1 },
+        { gx: shop.at.gx + 2, gy: shop.at.gy + shop.h },
+        { gx: shop.at.gx + 1, gy: shop.at.gy + shop.h },
+      ];
+      const reachable = candidates.some((c) => (findPath(HOME_TOWN.grid, HOME_RALLY, c)?.length ?? 0) > 0);
+      expect(reachable).toBe(true);
+    }
   });
 
-  it('adds distinct guards to a new expedition roster at valid unique spawns', () => {
-    const enc = createEncounter(LOBBY_SETUP, { recruits: 3 });
-    expect(troopHealth(enc).deployed).toBe(6);
-    expect(new Set(enc.actors.map((a) => cellKey(cellOf(a.pos)))).size).toBe(6);
-    expect(enc.actors.filter((a) => a.name === 'Emberstead Guard').map((a) => a.id))
-      .toEqual(['ember-guard-1', 'ember-guard-2', 'ember-guard-3']);
-  });
-
-  it('buys pieces into inventory and places them from inventory without extra cost', () => {
-    const p = normalizeProgression({ marks: 25 });
-    expect(editHome(p, { type: 'buy', kind: 'hall' })).toMatchObject({ reason: 'hall-exists' });
-    const bought = apply(p, { type: 'buy', kind: 'watchtower' });
-    expect(bought.marks).toBe(15);
-    expect(inventoryCount(bought.home, 'watchtower')).toBe(1);
-    expect(totalInventoryCount(bought.home)).toBe(1);
-
-    const placed = apply(bought, { type: 'place-from-inventory', kind: 'watchtower', at: { gx: 10, gy: 10 }, facing: 0 });
-    expect(placed.marks).toBe(15);
-    expect(inventoryCount(placed.home, 'watchtower')).toBe(0);
-    expect(homeRecruits(placed.home)).toBe(1);
-    expect(editHome(placed, { type: 'place-from-inventory', kind: 'watchtower', at: { gx: 11, gy: 10 }, facing: 0 }))
-      .toMatchObject({ reason: 'not-in-inventory' });
-
-    const saved = normalizeProgression(bought);
-    expect(inventoryCount(saved.home, 'watchtower')).toBe(1);
+  it('retires building recruits and safely normalizes legacy home saves', () => {
+    expect(homeRecruits(createHome())).toBe(0);
+    const legacy = normalizeHome({ lots: ['lower-right'], pieces: [{ id: 1, kind: 'watchtower', gx: 7, gy: 7 }], nextId: 2 });
+    expect(homeRecruits(legacy)).toBe(0);
+    expect(legacy.pieces).toEqual([]);
   });
 });

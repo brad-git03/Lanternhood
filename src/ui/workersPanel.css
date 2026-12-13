@@ -226,6 +226,7 @@
 .wk-gather-name { font-size: 26px !important; }
 .wk-gather-info h4 { margin: 4px 0 0 !important; font-size: 14px !important; color: #e9c897 !important; text-transform: uppercase; letter-spacing: 0.06em; }
 .wk-gather-mats { display: flex; flex-wrap: wrap; gap: 8px; }
+.wk-rehire-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .wk-gather-index { position: absolute; top: 0; right: 0; color: var(--bag-muted); font-size: 13px; }
 .wk-thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .wk-thumb {

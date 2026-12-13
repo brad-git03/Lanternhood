@@ -12,7 +12,7 @@ import {
   type Combatant, type Encounter,
 } from './encounter';
 import {
-  HOME_RALLY, HOME_SIZE, homeLotAt, homeObstacles, homeRecruits, ownsLot, type Home,
+  HOME_RAID_SPAWNS, HOME_RALLY, HOME_SIZE, HOME_TOWN, HOME_TOWN_HALL_POS, homeObstacles, homeRecruits, type Home,
 } from './home';
 import { facingFromGridDelta, type GridPoint, type IsoProjection } from './iso';
 import { MONSTERS } from './monsters';
@@ -45,37 +45,25 @@ export interface HomeRaidEncounter {
   hallEvents: HomeRaidHallEvent[];
 }
 
-function buildHomeRoomAndSpawns(home: Home): {
+function buildHomeRoomAndSpawns(_home: Home): {
   room: RoomDef;
   walkable: Set<string>;
   perimeter: Cell[];
   walls: Cell[];
 } {
-  const obstacles = homeObstacles(home);
+  const obstacles = homeObstacles();
   const walkable = new Set<string>();
-  const perimeter: Cell[] = [];
-  const walls: Cell[] = [];
+  const walls: Cell[] = [...HOME_TOWN.grid.walls];
 
   for (let gy = 0; gy < HOME_SIZE; gy++) {
     for (let gx = 0; gx < HOME_SIZE; gx++) {
       const cell = { gx, gy };
-      const lot = homeLotAt(cell);
       const key = cellKey(cell);
-      if (!lot || !ownsLot(lot, home) || obstacles.has(key)) {
-        walls.push(cell);
-        continue;
-      }
-      walkable.add(key);
-      const adjOut = [
-        { gx: gx - 1, gy }, { gx: gx + 1, gy }, { gx, gy: gy - 1 }, { gx, gy: gy + 1 },
-      ].some((n) => {
-        const nl = homeLotAt(n);
-        return !nl || !ownsLot(nl, home);
-      });
-      if (adjOut) perimeter.push(cell);
+      if (!obstacles.has(key)) walkable.add(key);
     }
   }
 
+  const perimeter = HOME_RAID_SPAWNS.filter((c) => walkable.has(cellKey(c)));
   const room: RoomDef = {
     ...CRYPT_ROOM,
     projection: HOME_RAID_PROJECTION,
@@ -87,10 +75,7 @@ function buildHomeRoomAndSpawns(home: Home): {
 
 export function createHomeRaidEncounter(p: Progression, plan: RaidPlan, seed: number): HomeRaidEncounter {
   const { room, walkable, perimeter } = buildHomeRoomAndSpawns(p.home);
-  const hallPiece = p.home.pieces.find((piece) => piece.kind === 'hall');
-  const hallPos: GridPoint = hallPiece
-    ? { gx: hallPiece.gx + 1.5, gy: hallPiece.gy + 1 }
-    : { gx: 8.5, gy: 7 };
+  const hallPos: GridPoint = { ...HOME_TOWN_HALL_POS };
   const maxHp = townHallMaxHp(p);
 
   const wardenProg = getTroopProgress(p, 'warden');

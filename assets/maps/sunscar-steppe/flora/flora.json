@@ -13,12 +13,12 @@
   "dry-thornbush": {
     "image": "dry-thornbush.png",
     "frameSize": {
-      "width": 40,
-      "height": 36
+      "width": 44,
+      "height": 39
     },
     "groundAnchor": {
-      "x": 20,
-      "y": 27
+      "x": 22,
+      "y": 30
     }
   },
   "desert-agave": {
@@ -36,22 +36,22 @@
     "image": "tall-savanna-grass.png",
     "frameSize": {
       "width": 32,
-      "height": 32
+      "height": 35
     },
     "groundAnchor": {
       "x": 16,
-      "y": 26
+      "y": 29
     }
   },
   "deadwood-stump": {
     "image": "deadwood-stump.png",
     "frameSize": {
-      "width": 40,
-      "height": 36
+      "width": 44,
+      "height": 39
     },
     "groundAnchor": {
-      "x": 20,
-      "y": 27
+      "x": 22,
+      "y": 30
     }
   }
 }

@@ -39,6 +39,7 @@ const biomes: Record<OverworldMap['id'], Biome> = {
   home: { baseRow: 0, accentRow: 0, accentAt: 1, clusterAt: 0.56, trees: ['oak', 'pine'], brush: woodlandBrush, brushChance: 0.055 },
   town: { baseRow: 1, accentRow: 2, accentAt: 0.73, clusterAt: 0.47, trees: ['pine', 'oak', 'grove'], brush: woodlandBrush, brushChance: 0.035 },
   forest: { baseRow: 2, accentRow: 1, accentAt: 0.59, clusterAt: 0.38, trees: ['pine', 'grove', 'pine', 'oak'], brush: woodlandBrush, brushChance: 0.06 },
+  tutorial: { baseRow: 0, accentRow: 2, accentAt: 0.59, clusterAt: 0.50, trees: ['pine', 'oak', 'grove'], brush: woodlandBrush, brushChance: 0.045 },
   fields: { baseRow: 0, accentRow: 2, accentAt: 0.59, clusterAt: 0.50, trees: ['pine', 'oak', 'grove'], brush: woodlandBrush, brushChance: 0.045 },
   steppe: savanna,
   steppetown: { ...savanna, clusterAt: 0.65 },
@@ -60,6 +61,26 @@ export function clampOverworldCenter(projection: IsoProjection, size: number, x:
   return project(projection, {
     gx: Phaser.Math.Clamp(g.gx, -CAMERA_MARGIN, size + CAMERA_MARGIN),
     gy: Phaser.Math.Clamp(g.gy, -CAMERA_MARGIN, size + CAMERA_MARGIN),
+  });
+}
+
+/** Tightly bound the Emberstead camera centre inside the village footprint so panning never drifts into empty outer meadow. */
+export function clampHomeCenter(
+  projection: IsoProjection,
+  size: number,
+  x: number,
+  y: number,
+  halfViewW: number,
+  halfViewH: number,
+) {
+  const g = screenDeltaToGrid(projection, x - projection.originX, y - projection.originY);
+  const inset = Math.min(
+    size * 0.38,
+    Math.max(halfViewW / (2 * projection.halfW), halfViewH / (2 * projection.halfH)) * 0.65,
+  );
+  return project(projection, {
+    gx: Phaser.Math.Clamp(g.gx, inset, size - inset),
+    gy: Phaser.Math.Clamp(g.gy, inset, size - inset),
   });
 }
 

@@ -7,20 +7,21 @@ import { SHOP_CATALOG, buyShopOffer } from './shopCatalog';
 describe('shop catalog', () => {
   const rich = () => ({ ...createProgression(), marks: 200 });
 
-  it('stocks twelve one-time recruits and respects legacy hires and sold stock', () => {
+  it('stocks twenty one-time recruits with scaled Rank prices and respects legacy hires and sold stock', () => {
     const recruits = SHOP_CATALOG.filter((offer) => offer.category === 'Class');
-    expect(recruits).toHaveLength(12);
+    expect(recruits).toHaveLength(20);
     expect(recruits).toContainEqual(expect.objectContaining({
-      id: 'aegis-sage', name: 'Aegis Sage', price: 30, icon: 'aegis-sage-aegis-ward',
+      id: 'aegis-sage', name: 'Aegis Sage', price: 250, unlockRank: 10, icon: 'aegis-sage-aegis-ward',
     }));
+    const wealthy = () => ({ ...createProgression(), marks: 2000 });
     for (const offer of recruits) {
-      const purchase = buyShopOffer(rich(), offer.id, 1);
+      const purchase = buyShopOffer(wealthy(), offer.id, 1);
       expect(purchase.ok).toBe(true);
       if (purchase.ok) expect(buyShopOffer(purchase.state, offer.id, 1)).toEqual({ ok: false, reason: 'out-of-stock' });
     }
-    const legacy = normalizeProgression({ marks: 200, hiredTroops: { vanguard: 2 }, shopStock: { vanguard: 1 } });
-    expect(legacy.hiredTroops.vanguard).toBe(2);
-    expect(buyShopOffer(legacy, 'vanguard', 1)).toEqual({ ok: false, reason: 'out-of-stock' });
+    const legacy = normalizeProgression({ marks: 200, hiredTroops: { archer: 2 }, shopStock: { archer: 1 } });
+    expect(legacy.hiredTroops.archer).toBe(2);
+    expect(buyShopOffer(legacy, 'archer', 1)).toEqual({ ok: false, reason: 'out-of-stock' });
   });
 
   it('buys equipment and brewing goods in stacks with one wallet deduction', () => {

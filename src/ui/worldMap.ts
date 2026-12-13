@@ -1,10 +1,21 @@
 import atlasArt from '../../assets/ui/world-map/world-1.webp?url';
+import type { ProgressionStore } from '../game/save';
 import { DUNGEON_NAME, LEVELS } from '../sim/dungeon';
 import type { Element } from '../sim/elements';
+import { featureLockTooltip, resolveFeatureVisibility, type MapFeatureId } from '../sim/featureGates';
+import {
+  FIELD_STAGES,
+  fieldStageKey,
+  formatFieldStageName,
+  getFieldStageDef,
+  hasFieldStages,
+  maxUnlockedFieldStage,
+  type FieldStage,
+} from '../sim/fieldStages';
 import { HOME_NAME } from '../sim/home';
 import mapsConfigJson from '../sim/maps.config.json';
 import { MONSTERS, type MonsterKind } from '../sim/monsters';
-import { MAP_NAMES } from '../sim/overworld';
+import { isWildMap, MAP_NAMES, type WildMapId } from '../sim/overworld';
 import { elementPillHtml } from './elementPill';
 import type { Location } from './overworld';
 
@@ -133,6 +144,11 @@ const worldOne = {
       outline: 'M473 538 L500 526 L543 519 L560 510 L575 490 L583 499 L603 499 L610 507 L630 514 L640 505 L648 520 L666 526 L678 535 L688 537 L714 550 L708 559 L687 553 L688 569 L652 578 L614 576 L577 564 L536 565 L536 577 L497 571 L472 558 Z',
       description: 'Your homestead and builder grounds.',
     },
+    tutorial: {
+      kind: 'wilds', x: 47.2, y: 63.5,
+      outline: 'M655 606 L695 594 L745 596 L782 616 L776 648 L735 668 L684 666 L648 644 Z',
+      description: 'A small, gentle Emberstead meadow for brand-new adventurers. Super-weak monsters and fast EXP.',
+    },
     town: {
       kind: 'town', x: 50.4, y: 45.3,
       outline: 'M617 348 L627 341 L633 318 L646 333 L660 331 L674 318 L681 326 L691 326 L701 342 L713 337 L730 337 L741 348 L750 332 L764 343 L776 344 L784 335 L805 344 L814 321 L828 329 L834 342 L839 310 L852 281 L867 308 L868 350 L884 340 L889 324 L905 337 L916 329 L928 355 L941 354 L941 382 L929 401 L912 410 L873 422 L816 429 L792 430 L796 462 L827 463 L859 470 L870 480 L864 510 L846 519 L800 518 L778 514 L741 520 L708 518 L686 507 L682 476 L707 466 L752 461 L756 426 L715 425 L675 418 L648 413 L624 402 L615 385 Z',
@@ -199,7 +215,9 @@ export function mountWorldMap(
   root: HTMLElement,
   opener: HTMLButtonElement,
   getLocation: () => Location,
-  onTravel: (id: Location) => void,
+  onTravel: (id: Location, stage?: FieldStage) => void,
+  store?: ProgressionStore,
+  getActiveFieldStage?: () => FieldStage,
 ) {
   const dialog = document.createElement('dialog');
   dialog.id = 'travel-modal';
@@ -267,6 +285,14 @@ export function mountWorldMap(
           <h3></h3>
           <p></p>
         </div>
+        <section class="world-map-stages" aria-label="Field stage" hidden>
+          <div class="world-map-stages-head">
+            <span class="world-map-monsters-label">Field Stage</span>
+            <span class="world-map-stage-goal"></span>
+          </div>
+          <div class="world-map-stage-pills" role="group" aria-label="Select field stage"></div>
+          <p class="world-map-stage-sub"></p>
+        </section>
         <button type="button" class="world-map-travel"></button>
         <section class="world-map-monsters" aria-label="Area monsters" hidden>
           <div class="world-map-monsters-head">
@@ -297,7 +323,13 @@ export function mountWorldMap(
   const kind = find('.world-map-kind');
   const title = find('.world-map-detail h3');
   const description = find('.world-map-detail p');
+  const stagesSection = find<HTMLElement>('.world-map-stages');
+  const stageGoalEl = find<HTMLElement>('.world-map-stage-goal');
+  const stagePills = find<HTMLElement>('.world-map-stage-pills');
+  const stageSubEl = find<HTMLElement>('.world-map-stage-sub');
+  const dummyTestBtn = find<HTMLButtonElement>('#travel-dummy-test');
   const monstersSection = find<HTMLElement>('.world-map-monsters');
+  let selectedStage: FieldStage = 1;
   const monsterGrid = find<HTMLElement>('.world-map-monster-grid');
   const monsterInfo = find<HTMLElement>('.world-map-monster-info');
   const regions = [...dialog.querySelectorAll<SVGPathElement>('.world-map-region')];
@@ -309,7 +341,6 @@ export function mountWorldMap(
     return current === 'bossraid' || current === 'guildwar' || current === 'dummytest' || current === 'battlearena' ? 'home' : current;
   };
   let selected = defaultSelection();
-  let shownLocation: Location | undefined;
   let selectedMonsterKey: string | undefined;
   let currentRoster: RosterEntry[] = [];
   let zoom = MIN_ZOOM;
@@ -405,10 +436,102 @@ export function mountWorldMap(
     renderMonsterInfo();
   }
 
+  function destinationVisibility(id: AtlasLocation): 'unlocked' | 'locked' | 'hidden' {
+    if (id === 'home' || !store) return 'unlocked';
+    return resolveFeatureVisibility(id as MapFeatureId, store.state);
+  }
+
+  function renderFieldStages(mapId: WildMapId): void {
+    const p = store?.state;
+    const chapter = p?.journalChapter ?? 7;
+    const clearedMap = p?.fieldStagesCleared ?? {};
+    const killsMap = p?.fieldStageKills ?? {};
+    const maxStage = maxUnlockedFieldStage(mapId, chapter, clearedMap);
+    if (selectedStage > maxStage) selectedStage = maxStage;
+
+    const clearedHighest = clearedMap[mapId] ?? 0;
+    const stageDef = getFieldStageDef(selectedStage);
+    const key = fieldStageKey(mapId, selectedStage);
+    const kills = killsMap[key] ?? 0;
+    const isCleared = clearedHighest >= selectedStage;
+
+    stagesSection.hidden = false;
+    if (isCleared) {
+      stageGoalEl.textContent = 'Cleared ✓';
+      stageGoalEl.className = 'world-map-stage-goal is-cleared';
+    } else if (stageDef.clearRequiresBoss) {
+      stageGoalEl.textContent = 'Goal: Defeat Field Boss';
+      stageGoalEl.className = 'world-map-stage-goal';
+    } else {
+      stageGoalEl.textContent = `Hunt: ${Math.min(stageDef.clearKillsRequired, kills)} / ${stageDef.clearKillsRequired}`;
+      stageGoalEl.className = 'world-map-stage-goal';
+    }
+    stageSubEl.textContent = `${stageDef.label} — ${stageDef.subtitle}`;
+
+    const frag = document.createDocumentFragment();
+    for (const st of FIELD_STAGES) {
+      const def = getFieldStageDef(st);
+      const locked = st > maxStage;
+      const done = clearedHighest >= st;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'world-map-stage-pill';
+      if (st === selectedStage) btn.classList.add('is-selected');
+      if (done) btn.classList.add('is-cleared');
+      if (locked) btn.classList.add('is-locked');
+      btn.disabled = locked;
+      btn.dataset.stage = String(st);
+      btn.setAttribute('aria-pressed', String(st === selectedStage));
+      btn.textContent = locked ? `🔒 ${def.code}` : done ? `${def.code} ✓` : def.code;
+      btn.title = locked
+        ? `Clear Stage 0${st - 1} (and reach required Rank) to unlock`
+        : `${def.label} · ${def.subtitle}`;
+      btn.addEventListener('click', () => {
+        selectedStage = st;
+        renderSelection();
+      });
+      frag.append(btn);
+    }
+    stagePills.replaceChildren(frag);
+  }
+
   function renderSelection(): void {
+    const dummyVis = store ? resolveFeatureVisibility('dummyTest', store.state) : 'unlocked';
+    dummyTestBtn.hidden = dummyVis === 'hidden';
+    dummyTestBtn.disabled = dummyVis === 'locked';
+    dummyTestBtn.title = dummyVis === 'locked' ? featureLockTooltip('dummyTest') : '';
+
+    for (const site of dialog.querySelectorAll<SVGGElement>('.world-map-site')) {
+      const reg = site.querySelector<SVGPathElement>('.world-map-region');
+      const id = reg?.dataset.destination as AtlasLocation | undefined;
+      if (!id) continue;
+      const vis = destinationVisibility(id);
+      site.style.display = vis === 'hidden' ? 'none' : '';
+      site.classList.toggle('is-locked', vis === 'locked');
+    }
+    for (const label of labels) {
+      const id = label.dataset.labelFor as AtlasLocation | undefined;
+      if (!id) continue;
+      const vis = destinationVisibility(id);
+      label.hidden = vis === 'hidden';
+      label.classList.toggle('is-locked', vis === 'locked');
+    }
+    for (const row of dialog.querySelectorAll<HTMLButtonElement>('.world-map-row')) {
+      const id = row.dataset.destination as AtlasLocation | undefined;
+      if (!id) continue;
+      const vis = destinationVisibility(id);
+      row.hidden = vis === 'hidden';
+      row.classList.toggle('is-locked', vis === 'locked');
+    }
+
+    if (destinationVisibility(selected) === 'hidden') {
+      selected = 'tutorial';
+    }
+
     const destination = destinations.find(({ id }) => id === selected)!;
     const current = getLocation();
-    shownLocation = current;
+    const vis = destinationVisibility(destination.id);
+
     for (const button of buttons) {
       const id = button.dataset.destination;
       button.setAttribute('aria-pressed', String(id === selected));
@@ -419,11 +542,33 @@ export function mountWorldMap(
       label.toggleAttribute('data-current', label.dataset.labelFor === current);
     }
     detail.dataset.kind = destination.kind;
-    kind.textContent = destination.id === current ? `${kindLabels[destination.kind]} · You are here` : kindLabels[destination.kind];
+    if (vis === 'locked') {
+      kind.textContent = `🔒 ${featureLockTooltip(destination.id as MapFeatureId)}`;
+    } else {
+      kind.textContent = destination.id === current ? `${kindLabels[destination.kind]} · You are here` : kindLabels[destination.kind];
+    }
     title.textContent = destination.name;
-    description.textContent = destination.description;
-    travel.disabled = destination.id === current;
-    travel.textContent = travel.disabled ? 'Currently here' : `Travel to ${destination.name}`;
+    description.textContent = vis === 'locked'
+      ? `${destination.description} ${featureLockTooltip(destination.id as MapFeatureId)}.`
+      : destination.description;
+
+    const wild = isWildMap(destination.id);
+    if (wild && vis === 'unlocked' && hasFieldStages(destination.id as WildMapId)) {
+      renderFieldStages(destination.id as WildMapId);
+      const activeStage = getActiveFieldStage?.() ?? 1;
+      const sameLocationAndStage = destination.id === current && selectedStage === activeStage;
+      travel.disabled = sameLocationAndStage;
+      const stageLabel = formatFieldStageName(destination.name, selectedStage);
+      travel.textContent = sameLocationAndStage ? `Currently in ${stageLabel}` : `Travel to ${stageLabel}`;
+    } else {
+      stagesSection.hidden = true;
+      travel.disabled = vis === 'locked' || destination.id === current;
+      travel.textContent = vis === 'locked'
+        ? 'Locked'
+        : destination.id === current
+          ? 'Currently here'
+          : `Travel to ${destination.name}`;
+    }
     renderMonsters(destination.id);
   }
 
@@ -671,17 +816,20 @@ export function mountWorldMap(
     if (getLocation() !== 'dummytest') onTravel('dummytest');
   });
   travel.addEventListener('click', () => {
-    if (selected === getLocation()) return;
+    if (destinationVisibility(selected) !== 'unlocked') return;
+    const staged = isWildMap(selected) && hasFieldStages(selected as WildMapId);
+    const activeStage = getActiveFieldStage?.() ?? 1;
+    if (selected === getLocation() && (!staged || selectedStage === activeStage)) return;
     // Close synchronously so the loading screen can take focus.
     dialog.close();
-    onTravel(selected);
+    onTravel(selected, staged ? selectedStage : undefined);
   });
 
   return {
     open,
     dialogId: dialog.id,
     refresh() {
-      if (dialog.open && shownLocation !== getLocation()) renderSelection();
+      if (dialog.open) renderSelection();
     },
   };
 }

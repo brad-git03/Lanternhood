@@ -43,7 +43,7 @@ describe('procedural maps', () => {
     expect(routeWalker(troop, map, goal, [])).toBe(true);
     advanceWalker(troop, 30_000);
     expect(cellOf(troop.pos)).toEqual(goal);
-    expect(routeWalker(troop, map, { gx: 9, gy: 3 }, [])).toBe(false); // a cottage
+    expect(routeWalker(troop, map, { gx: 6, gy: 2 }, [])).toBe(false); // a cottage
   });
 });
 
@@ -105,8 +105,8 @@ describe('isometric depth sorting & walker obstacle safety', () => {
 
   it('relocates a walker out of a blocked cell and clears blocked routes', () => {
     const map = generateMap('town', 209);
-    const walker = createWalker({ gx: 21, gy: 3 }, 2); // inside Town Hall footprint
-    walker.route = [{ gx: 21.5, gy: 3.5 }, { gx: 20.5, gy: 3.5 }];
+    const walker = createWalker({ gx: 23, gy: 2 }, 2); // inside Town Hall footprint
+    walker.route = [{ gx: 23.5, gy: 2.5 }, { gx: 22.5, gy: 2.5 }];
     ensureWalkerWalkable(walker, map);
     expect(walker.route).toEqual([]);
     expect(map.props.has(cellKey(cellOf(walker.pos)))).toBe(false);

@@ -160,7 +160,8 @@ export function mountMonsterAlbum(root: HTMLElement, store: ProgressionStore, op
     detail.querySelector('.monster-album-art')!.append(portrait);
     detail.querySelector('h3')!.textContent = card.name;
     detail.querySelector('.monster-card-badge')!.textContent = `${card.slot} · ${card.rarity}`;
-    detail.querySelector('.monster-album-source')!.textContent = `${MAP_NAMES[card.zone]} · ${CARD_DROP_CHANCE[card.rarity] * 100}% drop`;
+    const dropChance = (CARD_DROP_CHANCE[card.rarity] * 100).toFixed(3);
+    detail.querySelector('.monster-album-source')!.textContent = `${MAP_NAMES[card.zone]} · ${dropChance}% drop`;
     detail.querySelector('.monster-album-passive')!.textContent = `${card.passive.name} · ${card.passive.description}`;
     detail.querySelector('.monster-album-codex')!.textContent = `Codex · ${codexLabel(card)} · ${unlocked ? 'Active' : 'Locked'}`;
     const ranks = detail.querySelector('.monster-album-ranks')!;

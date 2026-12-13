@@ -13,6 +13,7 @@ import tundraFlora from '../../assets/maps/frostveil-tundra/flora/flora.json';
 import lake from '../../assets/maps/frostveil-tundra/water/frozen-ice-lake.json';
 import { cellKey, type Cell } from './room';
 import type { MapFeature, MapStructure, MapTile, OverworldMap } from './overworld';
+import { applySavedOverworldLayout, getSavedTownLayout } from './townOverride';
 
 export const FROSTVEIL_TOWN_SIZE = 48;
 export const FROSTVEIL_TOWN_PLAZA: Cell = { gx: 23, gy: 23 };
@@ -35,8 +36,8 @@ export const FROSTVEIL_LOTS: FrostveilLot[] = [
   { name: 'Frostwood Grove', kind: 'wood', min: { gx: 28, gy: 43 }, max: { gx: 39, gy: 47 }, gate: { gx: 28, gy: 45 } },
 ];
 
-/** The storage house (4 × 4, entrance on its south-east face); workers unload standing at `door`. */
-export const FROSTVEIL_STORAGE = { at: { gx: 16, gy: 14 } as Cell, door: { gx: 20, gy: 15 } as Cell };
+/** The storage house (4 × 4, entrance on its east face); workers unload standing at `door`. */
+export const FROSTVEIL_STORAGE = { at: { gx: 17, gy: 33 } as Cell, door: { gx: 21, gy: 34 } as Cell };
 
 /** Frostwood Grove's three trees (one row inside the lot), chopped by rented farmers. */
 export const FROSTWOOD_OAKS: readonly Cell[] = [{ gx: 31, gy: 45 }, { gx: 34, gy: 45 }, { gx: 37, gy: 45 }];
@@ -57,7 +58,7 @@ export interface FrostveilTownMap extends OverworldMap {
   lots: FrostveilLot[];
 }
 
-export function buildFrostveilTown(): FrostveilTownMap {
+export function buildFrostveilTown(opts?: { ignoreOverride?: boolean }): FrostveilTownMap {
   const N = FROSTVEIL_TOWN_SIZE;
   const inside = (gx: number, gy: number) => gx >= 0 && gy >= 0 && gx < N && gy < N;
   const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -98,9 +99,23 @@ export function buildFrostveilTown(): FrostveilTownMap {
   }
   paint('earth', 23, 0, 24, N - 1);            // caravan trails beyond the gates
   paint('earth', 0, 23, N - 1, 24);
-  paint('road', 23, WALL_MIN, 24, WALL_MAX);   // the avenue
-  paint('road', WALL_MIN, 23, WALL_MAX, 24);   // the cross street
-  paint('plaza', 19, 19, 28, 28);              // the market plaza
+  paint('earth', 17, 1, 30, 4);                // Gate Forecourt north of N gate
+  reserve(17, 1, 30, 4);
+  paint('road', 22, WALL_MIN + 2, 25, WALL_MAX - 2); // main N-S avenue inside the wall
+  paint('road', 23, WALL_MIN, 24, WALL_MAX);   // N and S gate thresholds
+  paint('road', WALL_MIN + 2, 22, WALL_MAX - 2, 25); // main W-E cross street inside the wall
+  paint('road', WALL_MIN, 23, WALL_MAX, 24);   // W and E gate thresholds
+  paint('plaza', 18, 17, 29, 29);              // the market plaza
+  paint('road', 15, 9, 16, 39);                // west local lane
+  paint('road', 33, 9, 34, 39);                // east local lane
+  paint('road', 17, 14, 32, 16);               // north plaza cross lane
+  paint('road', 8, 17, 16, 18);                // west residential cross lane
+  paint('road', 8, 31, 16, 31);                // south-west cross lane
+  paint('road', 33, 31, 39, 31);               // south-east cross lane
+  paint('earth', 17, 33, 21, 38);              // storage house service & hand-in yard
+  paint('earth', 26, 35, 32, 36);              // shop service yard
+  paint('earth', 3, 21, 3, 22);                // path from Frozen Pond to W gate road
+  paint('earth', 44, 20, 44, 22);              // path from Rimestone Quarry to E gate road
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
     if (ground[gy][gx] === 'road' || ground[gy][gx] === 'plaza' || ground[gy][gx] === 'earth') reserved.add(cellKey({ gx, gy }));
   }
@@ -122,35 +137,44 @@ export function buildFrostveilTown(): FrostveilTownMap {
     }
   }
 
+  // ---- Gate Forecourt (north of N gate).
+  add('frostveil-winter-market-stall', 18, 2);
+  add('frostveil-winter-market-stall', 28, 2, { flipped: true });
+  add('frostveil-town-street-brazier', 21, 3);
+  add('frostveil-town-street-brazier', 25, 3);
+
   // ---- Civic quarter (north).
   add('frostveil-guild-hall', 9, 9);
-  add('frostveil-training-yard', 16, 9);
-  add('frostveil-storage-house', FROSTVEIL_STORAGE.at.gx, FROSTVEIL_STORAGE.at.gy);
-  add('frostveil-cottage', 9, 16);
+  add('frostveil-training-yard', 17, 9);
   add('frostveil-town-hall', 27, 9);
-  add('frostveil-workshop', 34, 9);
-  add('frostveil-cottage', 34, 14);
-  add('frostveil-cottage', 28, 15);
+  add('frostveil-workshop', 35, 9);
 
-  // ---- Market plaza: a well, winter stalls and street braziers around the crossing.
-  add('frostveil-frost-rimmed-stone-well', 20, 20);
-  add('frostveil-winter-market-stall', 26, 20);
-  add('frostveil-winter-market-stall', 20, 26, { flipped: true });
-  add('frostveil-town-street-brazier', 26, 26);
+  // ---- Market plaza: wells, winter stalls and street braziers around the crossing.
+  add('frostveil-winter-market-stall', 18, 18);
+  add('frostveil-winter-market-stall', 20, 18);
+  add('frostveil-winter-market-stall', 26, 18, { flipped: true });
+  add('frostveil-frost-rimmed-stone-well', 28, 19);
+  add('frostveil-town-street-brazier', 18, 24);
+  add('frostveil-town-street-brazier', 28, 24);
+  add('frostveil-frost-rimmed-stone-well', 19, 27);
+  add('frostveil-winter-market-stall', 28, 27, { flipped: true });
 
-  // ---- Shop row, facing the avenue south of the plaza.
-  add('frostveil-tool-shop', 19, 31);
-  add('frostveil-blacksmith-forgery', 18, 36);
-  add('frostveil-alchemy-house', 26, 31);
-  add('frostveil-town-street-brazier', 26, 36);
+  // ---- South quarter: storage house (hand-in facing avenue) and shops.
+  add('frostveil-storage-house', FROSTVEIL_STORAGE.at.gx, FROSTVEIL_STORAGE.at.gy);
+  add('frostveil-tool-shop', 10, 33);
+  add('frostveil-alchemy-house', 27, 32);
+  add('frostveil-blacksmith-forgery', 26, 37);
 
-  // ---- Residential lanes (south and sides), with street braziers.
+  // ---- Residential lanes (14 cottages) and street braziers.
   for (const [gx, gy] of [
-    [8, 27], [13, 27], [8, 32], [13, 32], [8, 37], [13, 37],
-    [32, 27], [37, 27], [32, 32], [37, 32], [32, 37], [37, 37],
+    [8, 14], [12, 14], [8, 19], [12, 19],
+    [8, 27], [12, 27], [9, 37],
+    [35, 13], [35, 19], [38, 18],
+    [35, 27], [35, 33], [38, 32], [35, 37],
   ]) add('frostveil-cottage', gx, gy, { flipped: hash(gx, gy) % 2 === 1 });
-  add('frostveil-town-street-brazier', 16, 30);
-  add('frostveil-town-street-brazier', 35, 30);
+  add('frostveil-town-street-brazier', 38, 14);
+  add('frostveil-town-street-brazier', 30, 30);
+  add('frostveil-town-street-brazier', 12, 37);
 
   // ---- South farmland: wood-fenced work lots with crop rows and frostwood trees.
   for (const lot of FROSTVEIL_LOTS) {
@@ -189,8 +213,8 @@ export function buildFrostveilTown(): FrostveilTownMap {
     }
   }
 
-  // ---- A frozen pond in the south-west corner (half-scale ice lake; only its open water blocks).
-  const pond = { gx: 0, gy: N - Math.round(lake.footprint[0] * POND_SCALE) };
+  // ---- A frozen pond west of the wall, north of W gate (half-scale ice lake; only its open water blocks).
+  const pond = { gx: 0, gy: 15 };
   const pondSize = Math.round(lake.footprint[0] * POND_SCALE);
   features.push({ kind: 'ice-lake', at: pond, w: pondSize, h: pondSize, scale: POND_SCALE });
   reserve(pond.gx, pond.gy, pond.gx + pondSize - 1, pond.gy + pondSize - 1);
@@ -217,9 +241,29 @@ export function buildFrostveilTown(): FrostveilTownMap {
   }
   const labels = [...FROSTVEIL_LOTS, FROSTVEIL_QUARRY]
     .map((l) => ({ text: l.name, at: { gx: (l.min.gx + l.max.gx + 1) / 2, gy: l.min.gy - 0.2 } }));
-  return {
+  const base: FrostveilTownMap = {
     id: 'frostveiltown', size: N, tiles, props: new Set(blocked), features, structures, labels,
     plaza: FROSTVEIL_TOWN_PLAZA, lots: FROSTVEIL_LOTS,
     grid: { bounds: { minGx: 0, maxGx: N - 1, minGy: 0, maxGy: N - 1 }, walls },
   };
+  if (!opts?.ignoreOverride) {
+    const saved = getSavedTownLayout('frostveiltown');
+    if (saved) {
+      return applySavedOverworldLayout(base, saved, {
+        waterBlockedCells: (f) => {
+          if (f.kind !== 'ice-lake') return [];
+          const sc = f.scale ?? 1;
+          return lake.water.map(([x, y]) => ({ gx: f.at.gx + Math.floor(x * sc), gy: f.at.gy + Math.floor(y * sc) }));
+        },
+        openStructureCells: (s) => {
+          if (s.kind === 'scenery' && s.art === townArt('frostveil-town-gate')) {
+            const alongY = s.h > s.w;
+            return (dx, dy) => (alongY ? dy : dx) === 1 || (alongY ? dy : dx) === 2;
+          }
+          return undefined;
+        },
+      });
+    }
+  }
+  return base;
 }

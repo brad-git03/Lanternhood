@@ -6,12 +6,14 @@ import { ITEM_ICONS, ITEM_NAMES } from '../game/TownView';
 import { playWorkerIdle, workerPortrait } from '../game/workerArt';
 import type { OverworldScene } from '../game/OverworldScene';
 import type { ProgressionStore } from '../game/save';
-import { claimAllTownGoods, stageTownGoods } from '../sim/progression';
+import { claimAllTownGoods, ensureStarterCrew } from '../sim/progression';
 import { WORK_LOTS } from '../sim/town';
 import {
-  activeWorkers, assignWorker, fireWorker, isMapUnlocked, liveAssignments, liveBonuses, mapsForKind,
-  nextItemProgress, SITE_BY_ID, sitesFor, tickWorkers, TRAIT_BY_ID, TRAIT_CHANCE, usesStorage, WORK_MAPS, WORK_MATERIALS,
-  WORKER_CAPACITY, WORKER_KIND_LABELS, workerBonus, type RentedWorker, type WorkMapId, type WorkMaterial,
+  activeWorkers, assignWorker, CONTRACT_TIER_LABELS, fireWorker, isMapUnlocked, liveAssignments, liveBonuses,
+  mapsForKind, nextItemProgress, rentWorker, SITE_BY_ID, siteRatePerHour, sitesFor, tickWorkers,
+  TIERED_RENTAL_OFFERS, TRAIT_BY_ID, TRAIT_CHANCE, usesStorage, WORK_MAPS, WORK_MATERIALS,
+  workerBonus, workerCapacity, WORKER_KIND_LABELS, type ContractTier, type RentedWorker, type WorkerKind,
+  type WorkMapId, type WorkMaterial,
 } from '../sim/workers';
 import type { Location } from './overworld';
 import './workersPanel.css';
@@ -185,14 +187,6 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
   function liveStatus(w: RentedWorker, now: number): { label: string; cls: string } {
     if (!w.siteId) return { label: 'Resting', cls: 'is-resting' };
     const site = SITE_BY_ID[w.siteId];
-    if (site?.live) {
-      if (town !== 'town') return { label: 'Waiting · Lanternhold off-screen', cls: 'is-paused' };
-      const work = scene.workState;
-      const actor = [...work.farmers, ...work.fishermen].find((x) => x.id === w.id);
-      if (actor?.rest && work.nowMs < actor.rest.endsAtMs) return { label: `Napping · ${clock(actor.rest.endsAtMs - work.nowMs)}`, cls: 'is-resting' };
-      if (actor?.returning) return { label: 'Delivering', cls: 'is-delivering' };
-      return { label: 'Working', cls: 'is-working' };
-    }
     const pct = Math.floor(nextItemProgress(w, now) * 100);
     // At towns with a storage house, items count once a load is stored.
     if (site && usesStorage(site)) return { label: `Next delivery · ${pct}%`, cls: 'is-working' };
@@ -203,7 +197,8 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
   function renderHeader(): void {
     const p = store.state;
     const count = activeWorkers(p.town.workers).length;
-    capPill.textContent = `${count} / ${WORKER_CAPACITY} hired`;
+    const cap = workerCapacity(p);
+    capPill.textContent = `${count} / ${cap} hired`;
     const stored: Partial<Record<WorkMaterial, number>> = {
       ...p.town.goods, cyanCrystal: p.materials.cyanCrystal, purpleCrystal: p.materials.purpleCrystal,
     };
@@ -222,17 +217,21 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
   }
 
   function siteOptions(w: RentedWorker): string {
-    return `<option value="">Rest (Unassigned)</option>${sitesFor(w.kind, w.mapId).map((s) =>
-      `<option value="${s.id}" ${s.id === w.siteId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}`;
+    const bonus = workerBonus(w);
+    return `<option value="">Rest (Unassigned)</option>${sitesFor(w.kind, w.mapId).map((s) => {
+      const rate = siteRatePerHour(s, bonus).toFixed(1).replace(/\.0$/, '');
+      return `<option value="${s.id}" ${s.id === w.siteId ? 'selected' : ''}>${esc(s.name)} (${rate}/hr · ${esc(s.specialty)})</option>`;
+    }).join('')}`;
   }
 
   function renderActive(): void {
     const list = workersSorted();
-    activeMeta.textContent = `${list.length} / ${WORKER_CAPACITY} hired`;
+    const cap = workerCapacity(store.state);
+    activeMeta.textContent = `${list.length} / ${cap} hired`;
     if (list.length === 0) {
       activeList.innerHTML = `<div class="troops-card wk-empty">
         <strong>No workers under contract.</strong>
-        <span>Rent farmers, fishermen and miners in the Shop. Each rental has a chance of a unique trait.</span>
+        <span>Rent farmers, fishermen and miners in the Shop (2h, 8h, or 24h shifts). Each rental has a chance of a unique trait.</span>
         <button type="button" class="wk-claim-btn" data-rent>Open Shop</button>
       </div>`;
       return;
@@ -242,6 +241,7 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
       const trait = w.traitId ? TRAIT_BY_ID[w.traitId] : undefined;
       const site = w.siteId ? SITE_BY_ID[w.siteId] : undefined;
       const st = liveStatus(w, now);
+      const rateText = site ? `${siteRatePerHour(site, workerBonus(w)).toFixed(1).replace(/\.0$/, '')}/hr · ${site.specialty}` : '';
       return `<article class="troops-card wk-card" data-worker="${w.id}">
         <div class="wk-card-portrait">${workerPortrait(w.kind, 72)}</div>
         <div class="wk-card-info">
@@ -252,7 +252,7 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
           </div>
           <div class="wk-card-status">
             <span class="wk-status-badge ${st.cls}" data-status>${st.label}</span>
-            <span class="wk-where">${esc(siteLabel(w))}</span>
+            <span class="wk-where">${esc(siteLabel(w))}${rateText ? ` · ${esc(rateText)}` : ''}</span>
           </div>
           <div class="wk-contract" title="Contract time remaining">
             <span>Contract</span>
@@ -264,7 +264,7 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
           <label class="wk-field"><span>Map</span><select data-map aria-label="${esc(w.name)} map">${mapOptions(w)}</select></label>
           <label class="wk-field"><span>Work site</span><select data-site aria-label="${esc(w.name)} work site">${siteOptions(w)}</select></label>
           <div class="wk-card-actions">
-            ${site?.live ? `<button type="button" class="wk-icon-btn" data-locate ${town === 'town' ? '' : 'disabled'}
+            ${site?.mapId === 'town' ? `<button type="button" class="wk-icon-btn" data-locate ${town === 'town' ? '' : 'disabled'}
               title="${town === 'town' ? 'Show lot on the map' : 'Travel to Lanternhold to see this lot'}" aria-label="Show ${esc(w.name)}'s lot on the map">⌖</button>` : ''}
             <button type="button" class="wk-danger-btn" data-fire>Fire</button>
           </div>
@@ -306,6 +306,16 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
             </div>
             <h4>Gathered materials</h4>
             <div class="wk-gather-mats">${materialChips(items, 'Nothing gathered yet', 40)}</div>
+            ${w.departed ? (() => {
+              const offer = TIERED_RENTAL_OFFERS[w.kind].short;
+              const full = activeWorkers(store.state.town.workers).length >= workerCapacity(store.state);
+              const poor = store.state.marks < offer.price;
+              return `<div class="wk-rehire-row">
+                <button type="button" class="wk-claim-btn" data-rehire-kind="${w.kind}" data-rehire-tier="short" ${full || poor ? 'disabled' : ''}>
+                  Hire new ${WORKER_KIND_LABELS[w.kind]} (${CONTRACT_TIER_LABELS.short} · ${offer.price} Marks)
+                </button>
+              </div>`;
+            })() : ''}
             <span class="wk-gather-index">${gatherIdx + 1} / ${list.length}</span>
           </div>
         </article>
@@ -434,14 +444,19 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
 
   let ticking = false;
   async function tick(): Promise<void> {
-    if (ticking || !tickWorkers(store.state, Date.now()).changed) return;
+    if (ticking) return;
+    const now = Date.now();
+    const needsStarter = ensureStarterCrew(store.state, now).changed;
+    const needsTick = tickWorkers(store.state, now).changed;
+    if (!needsStarter && !needsTick) return;
     ticking = true;
     try {
       let ended: RentedWorker[] = [];
       await store.commit((p) => {
-        const t = tickWorkers(p, Date.now());
+        const s = ensureStarterCrew(p, Date.now());
+        const t = tickWorkers(s.state, Date.now());
         ended = t.expired;
-        return t.changed ? { ok: true, state: t.state } : { ok: false, reason: 'no-change' };
+        return (s.changed || t.changed) ? { ok: true, state: t.state } : { ok: false, reason: 'no-change' };
       });
       if (ended.length) {
         setNotice(`${ended.map((w) => w.name).join(', ')} ${ended.length === 1 ? 'has' : 'have'} finished ${ended.length === 1 ? 'their contract' : 'their contracts'}. Claim what they gathered in Gather Materials.`);
@@ -530,6 +545,14 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
     else if (el.dataset.gatherPick) { gatherIdx = Number(el.dataset.gatherPick); renderGather(); }
     else if (el.matches('[data-claim-all]')) {
       if (await runCommit((p) => claimAllTownGoods(p), 'Nothing to claim.')) setNotice('Materials claimed into storage.');
+    } else if (el.dataset.rehireKind) {
+      const kind = el.dataset.rehireKind as WorkerKind;
+      const tier = (el.dataset.rehireTier as ContractTier) ?? 'short';
+      const ok = await runCommit((p) => {
+        const res = rentWorker(p, kind, Date.now(), [Math.random(), Math.random()], tier);
+        return res.ok ? { ok: true, state: res.state } : { ok: false, reason: res.reason };
+      }, 'Could not hire a replacement worker.');
+      if (ok) setNotice(`Hired a new ${WORKER_KIND_LABELS[kind]} (${CONTRACT_TIER_LABELS[tier]}) and auto-assigned to work.`);
     } else {
       const id = el.closest<HTMLElement>('[data-worker]')?.dataset.worker;
       if (!id) return;
@@ -550,16 +573,15 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
     const mapId = select.matches('[data-map]') ? select.value as WorkMapId : w.mapId;
     const siteId = select.matches('[data-site]') ? (select.value || null) : null;
     const ok = await runCommit((p) => assignWorker(p, id, mapId, siteId, Date.now()), 'Assignment unavailable.');
-    if (ok && siteId && SITE_BY_ID[siteId]?.live && town === 'town') {
+    if (ok && siteId && SITE_BY_ID[siteId]?.mapId === 'town' && town === 'town') {
       scene.selectLot(WORK_LOTS.find((lot) => lot.id === siteId));
     }
   });
 
   scene.onLotSelected((lot) => scene.selectLot(lot));
-  scene.onTownGoods(async (workerItems, rests) => {
-    const result = await store.commit((p) => stageTownGoods(p, workerItems, rests));
-    if (!result.ok) throw new Error(result.reason);
-  });
+  // Lanternhold gathering runs on the unified real-time/offline clock in `tickWorkers`;
+  // the live town simulation is visual only so goods are never double-counted.
+  scene.onTownGoods(async () => {});
   store.onChange(applySave);
   applySave();
   void tick();

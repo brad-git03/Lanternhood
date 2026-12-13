@@ -1,25 +1,27 @@
-import { baseTroopId, combatPartyMember, getPortraitStyle, mountPartyCards } from './partyCards';
-import { getItemIconUrl, GRAVE_MARK_URL, MENU_ICON_URLS, SKILL_ICONS } from '../game/assets';
-import { MIN_OVERWORLD_ZOOM, type OverworldScene } from '../game/OverworldScene';
+import { baseTroopId, getPortraitStyle } from './partyCards';
+import { getItemIconUrl, GRAVE_MARK_URL, SKILL_ICONS } from '../game/assets';
+import type { OverworldScene } from '../game/OverworldScene';
 import type { ProgressionStore } from '../game/save';
 import { MONSTERS } from '../sim/monsters';
 import { getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
 import { isWildMap, MAP_NAMES, type MapId } from '../sim/overworld';
+import { isFeatureUnlocked } from '../sim/featureGates';
 import { combatPowerBreakdown } from '../sim/combatPower';
 import type { Combatant } from '../sim/encounter';
-import { addPartyCombatXp, getTroopProgress, setHidePartyCards, xpToNext } from '../sim/progression';
+import { addPartyCombatXp, getTroopProgress, xpToNext } from '../sim/progression';
 import { isEmergencyRetreatSkill, skillsForTroop } from '../sim/skills';
-import { ALL_TROOP_INFO } from '../sim/shop';
-import { deriveStats, RECRUIT_KIT, recruitStats, ROSTER } from '../sim/troops';
-import { mountHomeBuilder } from './homeBuilder';
-import { mountTownBuilder } from './townBuilder';
 import { mountWorkersPanel } from './workersPanel';
 import { mountToolShopModal } from './toolShopModal';
 import { mountBlacksmithModal } from './blacksmithModal';
 import { mountAlchemyModal } from './alchemyModal';
-import { isAdminMode, isDevToolsEnabled, onAdminModeChange, setAdminMode } from './admin';
 
 export type Location = MapId | 'home' | 'crypt' | 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena';
+
+const SKILL_BAR_VITALS = [
+  { label: 'HP', name: 'Health', value: 'hp', max: 'maxHp' },
+  { label: 'MP', name: 'Mana', value: 'mp', max: 'maxMp' },
+  { label: 'XP', name: 'Experience', value: 'xp', max: 'xpNext' },
+] as const;
 
 export function mountOverworld(
   root: HTMLElement, scene: OverworldScene, store: ProgressionStore, onTravel: (id: Location) => void,
@@ -50,46 +52,11 @@ export function mountOverworld(
       <div class="world-wallet" aria-label="Grave Marks">
         <img src="${GRAVE_MARK_URL}" width="22" height="22" alt=""><strong id="world-marks"></strong>
       </div>
-    </div>
-    <div class="world-tools">
-      <div class="world-camera">
-        <button type="button" id="fields-skill-mode" class="skill-mode-btn is-auto" aria-pressed="false" title="Switch all party skills between Automode and Manual" hidden>
-          <span class="mode-dot" aria-hidden="true"></span>
-          <span class="mode-label">AUTOMODE</span>
-        </button>
-        <button type="button" id="admin-mode-toggle" aria-pressed="false" title="Toggle Admin map editing features">Admin</button>
-        <button type="button" id="home-builder-toggle" class="dock-icon-btn" aria-label="Home Builder" title="Home Builder" aria-expanded="false" aria-controls="home-builder"><img src="${MENU_ICON_URLS.builder}" width="24" height="24" alt=""></button>
-        <button type="button" id="town-builder-toggle" class="dock-icon-btn" aria-label="Town Builder" title="Town Builder" aria-expanded="false" aria-controls="town-builder" hidden><img src="${MENU_ICON_URLS.builder}" width="24" height="24" alt=""></button>
-        <button type="button" id="world-overview" aria-pressed="false">Overview</button>
-        <div class="world-zoom" role="group" aria-label="Map zoom">
-          <button type="button" id="world-zoom-out" title="Zoom out (-)" aria-label="Zoom out">−</button>
-          <button type="button" id="world-zoom-reset" title="Reset zoom to 100% (0)" aria-label="Reset zoom to 100%"><img src="${MENU_ICON_URLS.zoom}" width="24" height="24" alt=""><span id="world-zoom-value">100%</span></button>
-          <button type="button" id="world-zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
-        </div>
-        <label class="world-follow" id="world-follow-wrap" data-active="false" title="Auto-follow a character with the camera">
-          <img src="${MENU_ICON_URLS.eye}" width="24" height="24" alt="">
-          <select id="world-follow-select" aria-label="Follow camera target">
-            <option value="">Off</option>
-          </select>
-        </label>
-        <button type="button" id="world-center">Recenter</button>
-      </div>
     </div>`;
   const el = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const markText = el('world-marks');
-  const tools = root.querySelector<HTMLElement>('.world-tools')!;
   const wallet = root.querySelector<HTMLElement>('.world-wallet')!;
   const navigation = [...root.querySelectorAll<HTMLButtonElement>('button[data-location]')];
-  const overview = el<HTMLButtonElement>('world-overview');
-  const zoomOutBtn = el<HTMLButtonElement>('world-zoom-out');
-  const zoomResetBtn = el<HTMLButtonElement>('world-zoom-reset');
-  const zoomInBtn = el<HTMLButtonElement>('world-zoom-in');
-  const followWrap = el<HTMLLabelElement>('world-follow-wrap');
-  const followSelect = el<HTMLSelectElement>('world-follow-select');
-  const adminBtn = el<HTMLButtonElement>('admin-mode-toggle');
-  const fieldSkillModeBtn = el<HTMLButtonElement>('fields-skill-mode');
-  const builder = el<HTMLButtonElement>('home-builder-toggle');
-  const townBuilderBtn = el<HTMLButtonElement>('town-builder-toggle');
   const workersBtn = document.getElementById('floating-workers-btn') as HTMLButtonElement | null ?? el<HTMLButtonElement>('world-workers');
   const showWorkers = mountWorkersPanel(workersBtn, scene, store);
   const toolShopModal = mountToolShopModal(root.parentElement ?? document.body, store, () => render());
@@ -97,21 +64,29 @@ export function mountOverworld(
   const alchemyModal = mountAlchemyModal(root.parentElement ?? document.body, store, () => render());
   scene.onToolShop(() => toolShopModal.open());
   scene.onBlacksmith(() => blacksmithModal.open());
-  scene.onAlchemy(() => alchemyModal.open());
+  scene.onAlchemy(() => {
+    if (!isFeatureUnlocked('alchemy', store.state)) return;
+    alchemyModal.open();
+  });
   const stage = document.getElementById('stage')!;
-  const partyCards = mountPartyCards(
-    stage,
-    'ow-party-cards',
-    (_id, index) => scene.setFollowTarget(index),
-    (collapsed) => {
-      void store.commit((p) => setHidePartyCards(p, collapsed));
-    },
-  );
   const owSkillBarEl = document.createElement('section');
   owSkillBarEl.id = 'ow-skill-bar';
   owSkillBarEl.className = 'skill-bar is-compact';
   owSkillBarEl.setAttribute('aria-label', 'Party skills');
   owSkillBarEl.hidden = true;
+  const owHud = document.createElement('div');
+  owHud.className = 'ow-combat-hud';
+  owHud.hidden = true;
+  const owHudActions = document.createElement('div');
+  owHudActions.className = 'ow-hud-actions';
+  const skillBarToggle = document.createElement('button');
+  skillBarToggle.type = 'button';
+  skillBarToggle.className = 'ow-hud-toggle';
+  skillBarToggle.textContent = 'Hide HUD';
+  skillBarToggle.setAttribute('aria-controls', owSkillBarEl.id);
+  skillBarToggle.setAttribute('aria-expanded', 'true');
+  skillBarToggle.hidden = true;
+  let skillBarCollapsed = false;
   const owLootLogEl = document.createElement('aside');
   owLootLogEl.id = 'ow-loot-log';
   owLootLogEl.className = 'ow-loot-log';
@@ -125,14 +100,63 @@ export function mountOverworld(
   fieldsDefeatDialog.innerHTML = `
     <div class="scroll-sheet">
       <h2 id="fields-defeat-title">Defeat</h2>
-      <p id="fields-defeat-note">You have been defeated. Please return home.</p>
+      <p id="fields-defeat-note">You have been defeated. Retrying in 3s…</p>
       <div class="dungeon-actions">
-        <button id="fields-return-home" class="highlight" type="button" autofocus>Return Home</button>
+        <button id="fields-retry" class="highlight" type="button" autofocus>Retry (3s)</button>
+        <button id="fields-return-home" type="button">Return Home</button>
       </div>
     </div>`;
   document.body.appendChild(fieldsDefeatDialog);
+  const FIELDS_RETRY_SECONDS = 3;
+  let fieldsRetryTimer: number | undefined;
+  let fieldsRetryRemaining = FIELDS_RETRY_SECONDS;
+  const fieldsDefeatNote = fieldsDefeatDialog.querySelector('#fields-defeat-note') as HTMLParagraphElement;
+  const fieldsRetryBtn = fieldsDefeatDialog.querySelector('#fields-retry') as HTMLButtonElement;
+
+  function clearFieldsRetryTimer(): void {
+    if (fieldsRetryTimer !== undefined) {
+      window.clearInterval(fieldsRetryTimer);
+      fieldsRetryTimer = undefined;
+    }
+  }
+
+  function updateFieldsRetryText(): void {
+    fieldsDefeatNote.textContent = `You have been defeated. Retrying in ${fieldsRetryRemaining}s…`;
+    fieldsRetryBtn.textContent = `Retry (${fieldsRetryRemaining}s)`;
+  }
+
+  function retryFields(): void {
+    clearFieldsRetryTimer();
+    const fe = scene.activeFields;
+    if (fieldsDefeatDialog.open) fieldsDefeatDialog.close();
+    if (!isWildMap(location)) return;
+    scene.deployFieldsParty(store.state, fe?.stage ?? 1);
+    scene.recenter();
+  }
+
+  function startFieldsRetryCountdown(): void {
+    clearFieldsRetryTimer();
+    fieldsRetryRemaining = FIELDS_RETRY_SECONDS;
+    updateFieldsRetryText();
+    fieldsRetryTimer = window.setInterval(() => {
+      if (!fieldsDefeatDialog.open || !isWildMap(location) || !scene.activeFields?.defeated) {
+        clearFieldsRetryTimer();
+        return;
+      }
+      fieldsRetryRemaining -= 1;
+      if (fieldsRetryRemaining <= 0) {
+        retryFields();
+      } else {
+        updateFieldsRetryText();
+      }
+    }, 1000);
+  }
+
   fieldsDefeatDialog.addEventListener('cancel', (e) => e.preventDefault());
+  fieldsDefeatDialog.addEventListener('close', clearFieldsRetryTimer);
+  fieldsRetryBtn.addEventListener('click', retryFields);
   fieldsDefeatDialog.querySelector('#fields-return-home')!.addEventListener('click', () => {
+    clearFieldsRetryTimer();
     fieldsDefeatDialog.close();
     onTravel('home');
   });
@@ -158,15 +182,14 @@ export function mountOverworld(
   const owLootToggleBtn = document.createElement('button');
   owLootToggleBtn.type = 'button';
   owLootToggleBtn.id = 'ow-loot-toggle';
-  owLootToggleBtn.className = 'ow-loot-toggle';
-  owLootToggleBtn.title = 'Loot Log';
-  owLootToggleBtn.setAttribute('aria-label', 'Open Loot Log');
+  owLootToggleBtn.className = 'ow-hud-toggle ow-loot-toggle';
   owLootToggleBtn.setAttribute('aria-expanded', 'false');
   owLootToggleBtn.setAttribute('aria-controls', 'ow-loot-log');
-  owLootToggleBtn.hidden = true;
-  owLootToggleBtn.innerHTML = '<span class="ow-loot-toggle-icon" aria-hidden="true">📜</span><span class="ow-loot-badge" hidden>0</span>';
+  owLootToggleBtn.innerHTML = 'Loot Log<span class="ow-loot-badge" hidden>0</span>';
 
-  stage.append(owSkillBarEl, owLootLogEl, owLootToastsEl, owLootToggleBtn);
+  owHudActions.append(skillBarToggle, owLootToggleBtn);
+  owHud.append(owSkillBarEl, owHudActions, owLootLogEl, owLootToastsEl);
+  stage.append(owHud);
 
   const lootListEl = owLootLogEl.querySelector('#ow-loot-list') as HTMLUListElement;
   const lootBadgeEl = owLootToggleBtn.querySelector('.ow-loot-badge') as HTMLSpanElement;
@@ -175,13 +198,15 @@ export function mountOverworld(
 
   function syncLootHistoryOpen(open: boolean): void {
     lootHistoryOpen = open;
-    owLootLogEl.classList.toggle('is-landscape-open', open);
+    owLootLogEl.hidden = !open;
+    owLootToastsEl.hidden = open;
     owLootToggleBtn.setAttribute('aria-expanded', String(open));
     if (open) {
       unreadLootCount = 0;
       lootBadgeEl.hidden = true;
       lootBadgeEl.textContent = '0';
-      lootListEl.scrollTop = lootListEl.scrollHeight;
+      owLootToastsEl.replaceChildren();
+      renderLootLog();
     }
   }
 
@@ -196,11 +221,10 @@ export function mountOverworld(
       li.innerHTML = `${iconHtml}<b>+${entry.qty} ${entry.name}</b>`;
     }
     owLootToastsEl.append(li);
+    li.addEventListener('animationend', () => li.remove(), { once: true });
     while (owLootToastsEl.children.length > 3) {
       owLootToastsEl.firstElementChild?.remove();
     }
-    window.setTimeout(() => li.classList.add('is-fading'), 3200);
-    window.setTimeout(() => li.remove(), 3800);
   }
 
   owLootToggleBtn.addEventListener('click', (event) => {
@@ -209,6 +233,7 @@ export function mountOverworld(
   });
   owLootLogEl.querySelector('.ow-loot-close')?.addEventListener('click', () => {
     syncLootHistoryOpen(false);
+    owLootToggleBtn.focus();
   });
   document.addEventListener('click', (event) => {
     if (!lootHistoryOpen) return;
@@ -218,7 +243,10 @@ export function mountOverworld(
     }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && lootHistoryOpen) syncLootHistoryOpen(false);
+    if (event.key === 'Escape' && lootHistoryOpen && !document.querySelector('dialog[open]')) {
+      syncLootHistoryOpen(false);
+      owLootToggleBtn.focus();
+    }
   });
 
   const lootEntries: Array<{ itemId: string; cardId?: MonsterCardId; name: string; qty: number; rarity: string; monsterName: string }> = [];
@@ -263,7 +291,7 @@ export function mountOverworld(
       for (const d of ev.drops) {
         const entry = { itemId: d.itemId, name: d.name, qty: d.qty, rarity: d.rarity, monsterName };
         lootEntries.push(entry);
-        pushLootToast(entry);
+        if (!lootHistoryOpen) pushLootToast(entry);
         added++;
       }
       if (ev.card) {
@@ -277,7 +305,7 @@ export function mountOverworld(
           monsterName,
         };
         lootEntries.push(entry);
-        pushLootToast(entry);
+        if (!lootHistoryOpen) pushLootToast(entry);
         added++;
       }
     }
@@ -287,7 +315,7 @@ export function mountOverworld(
       lootBadgeEl.textContent = unreadLootCount > 9 ? '9+' : String(unreadLootCount);
       lootBadgeEl.hidden = false;
     }
-    renderLootLog();
+    if (added > 0 && lootHistoryOpen) renderLootLog();
   });
   scene.onFieldsXp((xp) => {
     void store.commit((p) => {
@@ -295,92 +323,52 @@ export function mountOverworld(
       return { ok: true, state: addPartyCombatXp(p, partyIds, xp).state };
     });
   });
-  const builderHost = document.createElement('section');
-  builderHost.id = 'home-builder';
-  builderHost.setAttribute('aria-label', 'Home builder');
-  builderHost.hidden = true;
-  stage.appendChild(builderHost);
-  const townBuilderHost = document.createElement('section');
-  townBuilderHost.id = 'town-builder';
-  townBuilderHost.setAttribute('aria-label', 'Lanternhold admin builder');
-  townBuilderHost.hidden = true;
-  stage.appendChild(townBuilderHost);
   let location: Location = 'home';
-  let building = false;
-  let townBuilding = false;
-  let adminMode = isAdminMode();
-  onAdminModeChange((on) => {
-    adminMode = on;
-    if (!adminMode) townBuilding = false;
-    render();
-  });
-  const showBuilder = mountHomeBuilder(builderHost, scene, store, () => {
-    building = false;
-    render();
-  });
-  const showTownBuilder = mountTownBuilder(townBuilderHost, scene, store, () => {
-    townBuilding = false;
-    render();
-  });
-  let wide = false;
   let lastOwSkillSig = '';
-  let lastFollowSig = '';
+  let skillGroups = new Map<string, {
+    bars: NodeListOf<HTMLProgressElement>;
+    follow: HTMLButtonElement;
+    respawn: HTMLElement;
+  }>();
 
   function renderOverworldPartyHud(): void {
     if (location === 'crypt' || location === 'bossraid' || location === 'dummytest' || location === 'battlearena') {
       if (fieldsDefeatDialog.open) fieldsDefeatDialog.close();
-      partyCards.hide();
       owSkillBarEl.hidden = true;
+      skillBarToggle.hidden = true;
       return;
     }
 
     const wild = isWildMap(location);
     const fe = wild ? scene.activeFields : undefined;
     if (fe?.defeated && !isMapLoading()) {
-      if (!fieldsDefeatDialog.open) fieldsDefeatDialog.showModal();
+      if (!fieldsDefeatDialog.open) {
+        fieldsDefeatDialog.showModal();
+        startFieldsRetryCountdown();
+      }
     } else if (fieldsDefeatDialog.open) {
+      clearFieldsRetryTimer();
       fieldsDefeatDialog.close();
-    }
-    fieldSkillModeBtn.hidden = !wild || !fe;
-    if (!fieldSkillModeBtn.hidden && fe) {
-      const isManual = fe.encounter.skillMode === 'manual';
-      fieldSkillModeBtn.classList.toggle('is-manual', isManual);
-      fieldSkillModeBtn.classList.toggle('is-auto', !isManual);
-      fieldSkillModeBtn.setAttribute('aria-pressed', String(isManual));
-      fieldSkillModeBtn.querySelector('.mode-label')!.textContent = isManual ? 'MANUAL' : 'AUTOMODE';
     }
 
     if (fe) {
       const enc = fe.encounter;
       const heroes = enc.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone');
       if (heroes.length === 0) {
-        partyCards.hide();
         owSkillBarEl.hidden = true;
+        skillBarToggle.hidden = true;
         return;
       }
-      owSkillBarEl.hidden = false;
-      partyCards.setCollapsed(store.state.hidePartyCards);
-      partyCards.render(heroes.map((actor, index) => {
-        const base = baseTroopId(actor.id);
-        const prog = getTroopProgress(store.state, base);
-        return combatPartyMember(actor, enc.timeMs, {
-          status: actor.hp <= 0 && !fe.defeated
-            ? `Respawn ${(Math.max(0, fe.heroRespawns[actor.id] ?? 0) / 1000).toFixed(1)}s`
-            : undefined,
-          focused: index === scene.followIndex,
-          level: prog.level,
-          xp: prog.xp,
-          xpNext: xpToNext(prog.level),
-        });
-      }));
+      skillBarToggle.hidden = false;
+      owSkillBarEl.hidden = skillBarCollapsed;
 
       // Compact Skill Bar for Fields
       const isManual = enc.skillMode === 'manual';
-      const barSig = `${enc.skillMode}|${enc.requireUnlockedSkills ? 1 : 0}|` + heroes.map((a) => `${a.id}:${a.hp > 0 ? 1 : 0}:${(a.skillStates ?? []).map((s) => s.skillId).join('+')}`).join(',');
+      const barSig = `${enc.skillMode}|${enc.requireUnlockedSkills ? 1 : 0}|` + heroes.map((a) => `${a.id}:${a.name}:${a.hp > 0 ? 1 : 0}:${(a.skillStates ?? []).map((s) => s.skillId).join('+')}`).join(',');
       if (barSig !== lastOwSkillSig) {
         lastOwSkillSig = barSig;
         let hotkey = 1;
-        const groups = heroes.map((a) => {
+        const groups = heroes.map((a, index) => {
           const base = baseTroopId(a.id) as Parameters<typeof skillsForTroop>[0];
           const slots = enc.equippedActiveSkills?.[base];
           const troopSkills = skillsForTroop(base);
@@ -395,7 +383,6 @@ export function mountOverworld(
           const retreatSkill = troopSkills.find(
             (s) => s.enabled && isEmergencyRetreatSkill(s.id) && (a.skillStates ?? []).some((st) => st.skillId === s.id),
           );
-          if (actives.length === 0 && !retreatSkill) return '';
           const portraitStyle = getPortraitStyle(base);
           const badgeStyle = portraitStyle
             ? ` style="background-image:${portraitStyle.backgroundImage.replace(/"/g, '&quot;')};background-position:${portraitStyle.backgroundPosition}"`
@@ -426,8 +413,19 @@ export function mountOverworld(
                 <span class="sb-cd-text" aria-hidden="true"></span>
               </button>`;
           })() : '');
-          return `<div class="sb-group"><span class="sb-owner">${a.name}</span><div class="sb-btns">${btns}</div></div>`;
-        }).filter(Boolean).join('');
+          const vitals = SKILL_BAR_VITALS.map(({ label, name, value }) => `
+            <label class="ow-skill-vital" data-vital="${value}">
+              <span aria-hidden="true">${label}</span>
+              <progress aria-label="${a.name} ${name}" max="1" value="0"></progress>
+            </label>`).join('');
+          return `<div class="sb-group" data-vitals-actor="${a.id}">
+            <button type="button" class="sb-owner" data-ow-follow="${index}"
+              aria-label="Follow ${a.name}" aria-pressed="false">${a.name}</button>
+            <span class="ow-skill-respawn" hidden></span>
+            <div class="ow-skill-vitals">${vitals}</div>
+            ${btns ? `<div class="sb-btns">${btns}</div>` : ''}
+          </div>`;
+        }).join('');
 
         owSkillBarEl.classList.toggle('is-manual', isManual);
         owSkillBarEl.classList.toggle('is-auto', !isManual);
@@ -441,6 +439,49 @@ export function mountOverworld(
           </div>
           <div class="sb-groups">${groups}</div>
         `;
+        skillGroups = new Map([...owSkillBarEl.querySelectorAll<HTMLElement>('[data-vitals-actor]')]
+          .map((group) => [group.dataset.vitalsActor!, {
+            bars: group.querySelectorAll('progress'),
+            follow: group.querySelector<HTMLButtonElement>('[data-ow-follow]')!,
+            respawn: group.querySelector<HTMLElement>('.ow-skill-respawn')!,
+          }]));
+      }
+
+      if (!skillBarCollapsed) {
+        heroes.forEach((actor, heroIndex) => {
+          const group = skillGroups.get(actor.id);
+          if (!group) return;
+          const progress = getTroopProgress(store.state, baseTroopId(actor.id));
+          const member = {
+            hp: actor.hp,
+            maxHp: actor.stats.maxHp,
+            mp: actor.hp > 0 ? actor.mp : 0,
+            maxMp: actor.stats.maxMp,
+            xp: progress.xp,
+            xpNext: xpToNext(progress.level),
+          };
+          const followed = String(heroIndex === scene.followIndex);
+          if (group.follow.getAttribute('aria-pressed') !== followed) {
+            group.follow.setAttribute('aria-pressed', followed);
+          }
+          group.respawn.hidden = actor.hp > 0 || fe.defeated;
+          if (!group.respawn.hidden) {
+            const remaining = Math.max(0, fe.heroRespawns[actor.id] ?? 0) / 1000;
+            const text = `Respawn ${remaining.toFixed(1)}s`;
+            if (group.respawn.textContent !== text) group.respawn.textContent = text;
+          }
+          group.bars.forEach((bar, index) => {
+            const vital = SKILL_BAR_VITALS[index];
+            const max = member[vital.max] ?? 0;
+            const value = Math.max(0, Math.min(max, Math.floor(member[vital.value] ?? 0)));
+            const text = max > 0 ? `${value} / ${max}` : 'Unavailable';
+            if (bar.getAttribute('aria-valuetext') === text) return;
+            bar.max = Math.max(1, max);
+            bar.value = value;
+            bar.title = `${vital.name} ${text}`;
+            bar.setAttribute('aria-valuetext', text);
+          });
+        });
       }
 
       for (const btn of owSkillBarEl.querySelectorAll<HTMLButtonElement>('[data-ow-skill]')) {
@@ -465,35 +506,7 @@ export function mountOverworld(
     }
 
     owSkillBarEl.hidden = true;
-    partyCards.setCollapsed(store.state.hidePartyCards);
-    partyCards.render(store.state.activeParty.map((id, index) => {
-      const base = RECRUIT_KIT[id] ?? id;
-      const troop = ROSTER.find((entry) => entry.id === base) ?? ROSTER[0];
-      const prog = getTroopProgress(store.state, base);
-      const derived = deriveStats(
-        troop,
-        prog.attributes,
-        store.state.equipped[base],
-        store.state.customEquipStats, undefined, {
-          weaponEnchants: store.state.weaponEnchants, monsterAlbum: store.state.monsterAlbum,
-        },
-        prog.level,
-      );
-      const stats = base === id ? derived : recruitStats(id, derived);
-      return {
-        id: `${id}-${index}`,
-        portrait: id,
-        name: ALL_TROOP_INFO[id]?.name ?? troop.name,
-        hp: stats.maxHp,
-        maxHp: stats.maxHp,
-        mp: stats.maxMp ?? 0,
-        maxMp: stats.maxMp ?? 0,
-        level: prog.level,
-        xp: prog.xp,
-        xpNext: xpToNext(prog.level),
-        focused: index === scene.followIndex,
-      };
-    }));
+    skillBarToggle.hidden = true;
   }
 
   function render(): void {
@@ -501,116 +514,43 @@ export function mountOverworld(
     const cp = combatPowerBreakdown(store.state);
     const worldCp = el('world-cp');
     worldCp.textContent = `CP: ${cp.total}`;
-    worldCp.title = `Stats: ${cp.stats} · Troops: ${cp.troops} · Skills: ${cp.skills} · Buildings: ${cp.buildings}`;
+    worldCp.title = `Stats: ${cp.stats} · Skills: ${cp.skills}`;
     markText.textContent = String(marks);
-    tools.hidden = location === 'crypt';
     wallet.hidden = location === 'crypt';
-    adminBtn.hidden = !isDevToolsEnabled();
-    adminBtn.setAttribute('aria-pressed', String(adminMode));
-    builder.hidden = location !== 'home';
     const wildVisible = isWildMap(location);
-    owLootLogEl.hidden = !wildVisible;
-    owLootToastsEl.hidden = !wildVisible;
-    owLootToggleBtn.hidden = !wildVisible;
-    if (!wildVisible && lootHistoryOpen) syncLootHistoryOpen(false);
-    builder.setAttribute('aria-expanded', String(building && location === 'home'));
-    showBuilder(building && location === 'home');
-    const canBuildTown = adminMode && location === 'town';
-    townBuilderBtn.hidden = !canBuildTown;
-    townBuilderBtn.setAttribute('aria-expanded', String(townBuilding && canBuildTown));
-    showTownBuilder(townBuilding && canBuildTown);
-    const anyBuilding = (building && location === 'home') || (townBuilding && canBuildTown);
-    document.getElementById('stage')?.classList.toggle('home-building', anyBuilding);
+    owHud.hidden = !wildVisible;
+    if (!wildVisible) {
+      if (lootHistoryOpen) syncLootHistoryOpen(false);
+      owLootToastsEl.replaceChildren();
+    } else {
+      owLootToastsEl.hidden = lootHistoryOpen;
+    }
+    document.getElementById('stage')?.classList.remove('home-building');
     for (const button of navigation) {
       if (button.dataset.location === location) button.setAttribute('aria-current', 'location');
       else button.removeAttribute('aria-current');
     }
-    if (location === 'crypt') {
-      renderOverworldPartyHud();
-      return;
-    }
-    overview.setAttribute('aria-pressed', String(wide));
-    syncFollowSelect();
     renderOverworldPartyHud();
   }
 
   for (const button of navigation) {
     button.addEventListener('click', () => onTravel(button.dataset.location as Location));
   }
-  function syncFollowSelect(): void {
-    const deployment = scene.activeFields;
-    const party = location === 'dummytest' || location === 'battlearena' ? [] : isWildMap(location)
-      ? deployment?.mapId === location
-        ? deployment.encounter.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone').map(({ name }) => name)
-        : []
-      : store.state.activeParty.map((id) => ALL_TROOP_INFO[id]?.name ?? id);
-    followWrap.hidden = party.length === 0;
-    const sig = JSON.stringify(party);
-    if (sig !== lastFollowSig) {
-      lastFollowSig = sig;
-      const counts = new Map<string, number>();
-      const opts = party.map((name, idx) => {
-        const seen = (counts.get(name) ?? 0) + 1;
-        counts.set(name, seen);
-        const total = party.filter((entry) => entry === name).length;
-        return new Option(total > 1 ? `${name} #${seen}` : name, String(idx));
-      });
-      followSelect.replaceChildren(new Option('Off', ''), ...opts);
-      if (scene.followIndex !== null && scene.followIndex >= party.length) {
-        scene.setFollowTarget(null);
-      }
-    }
-    const val = scene.followIndex === null ? '' : String(scene.followIndex);
-    if (followSelect.value !== val) followSelect.value = val;
-    followWrap.dataset.active = String(scene.followIndex !== null);
-  }
-
-  function updateZoomUi(zoom: number): void {
-    el('world-zoom-value').textContent = `${Math.round(zoom * 100)}%`;
-    zoomOutBtn.disabled = zoom <= MIN_OVERWORLD_ZOOM + 0.001;
-    zoomInBtn.disabled = zoom >= 3 - 0.001;
-  }
-
-  zoomOutBtn.addEventListener('click', () => scene.zoomBy(-1));
-  zoomInBtn.addEventListener('click', () => scene.zoomBy(1));
-  zoomResetBtn.addEventListener('click', () => scene.resetZoom());
-  followSelect.addEventListener('change', () => {
-    scene.setFollowTarget(followSelect.value === '' ? null : Number(followSelect.value));
-  });
   scene.onFollowChange(() => {
-    syncFollowSelect();
     renderOverworldPartyHud();
   });
-  scene.onZoomChange((zoom, isOverview) => {
-    wide = isOverview;
-    overview.setAttribute('aria-pressed', String(wide));
-    updateZoomUi(zoom);
-  });
-  updateZoomUi(scene.zoom);
-
-  overview.addEventListener('click', () => {
-    wide = !wide;
-    scene.setOverview(wide);
-    render();
-  });
-  adminBtn.addEventListener('click', () => {
-    setAdminMode(!adminMode);
-  });
-  builder.addEventListener('click', () => {
-    building = !building;
-    render();
-  });
-  townBuilderBtn.addEventListener('click', () => {
-    if (!adminMode) return;
-    townBuilding = !townBuilding;
-    render();
-  });
-  el('world-center').addEventListener('click', () => scene.recenter());
-  fieldSkillModeBtn.addEventListener('click', () => {
-    const mode = scene.activeFields?.encounter.skillMode;
-    if (mode) scene.setFieldsSkillMode(mode === 'auto' ? 'manual' : 'auto');
+  skillBarToggle.addEventListener('click', () => {
+    skillBarCollapsed = !skillBarCollapsed;
+    skillBarToggle.textContent = skillBarCollapsed ? 'Show HUD' : 'Hide HUD';
+    skillBarToggle.setAttribute('aria-expanded', String(!skillBarCollapsed));
+    renderOverworldPartyHud();
   });
   owSkillBarEl.addEventListener('click', (e) => {
+    const follow = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ow-follow]');
+    if (follow) {
+      scene.setFollowTarget(Number(follow.dataset.owFollow));
+      return;
+    }
     const modeBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ow-mode-toggle]');
     if (modeBtn) {
       const mode = scene.activeFields?.encounter.skillMode;
@@ -645,8 +585,6 @@ export function mountOverworld(
   return (where: Location) => {
     location = where;
     showWorkers(where);
-    if (where !== 'home') building = false;
-    if (where !== 'town') townBuilding = false;
     render();
   };
 }

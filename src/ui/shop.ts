@@ -5,8 +5,9 @@ import type { createManualClock } from '../game/manualClock';
 import type { ProgressionStore } from '../game/save';
 import { MANUAL_KINDS, type ManualKind, type ManualTier } from '../sim/manuals';
 import { workerPortrait } from '../game/workerArt';
-import { activeWorkers, TRAIT_BY_ID, WORKER_CAPACITY, WORKER_KIND_LABELS } from '../sim/workers';
-import { currentTroopCount, offerStock, troopLimit } from '../sim/shop';
+import { activeWorkers, SITE_BY_ID, TRAIT_BY_ID, WORK_MAPS, workerCapacity, WORKER_KIND_LABELS } from '../sim/workers';
+import { onDevConfigChange } from '../sim/devConfig';
+import { currentTroopCount, isShopHeroUnlocked, offerStock, troopLimit } from '../sim/shop';
 import {
   buyShopOffer, isStackable, MANUAL_LABELS, SHOP_CATALOG, SHOP_CATEGORIES, SHOP_FILTERS, shopOwned,
   type ShopCategory, type ShopOffer,
@@ -26,7 +27,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   'insufficient-marks': 'Not enough Grave Marks.',
   'troop-limit-reached': 'Party capacity is full.',
   'worker-limit-reached': 'Worker capacity is full. Fire a worker or wait for a contract to end.',
-  'out-of-stock': 'This recruit is sold out.',
+  'out-of-stock': 'This recruit is already owned or sold out.',
+  'rank-locked': 'Increase your Adventurer Rank to recruit this class.',
   'invalid-quantity': 'Choose a valid quantity.',
   'unknown-offer': 'This item is unavailable.',
 };
@@ -212,16 +214,32 @@ export function mountShop(
       el.disabled = el.dataset.qty === '-1' ? quantity <= 1 : quantity >= 999;
     }
     const cost = selected.price * quantity;
+    const rankLocked = selected.category === 'Class' && !isShopHeroUnlocked(store.state, selected.id);
+    const soldOut = selected.category === 'Class' && !rankLocked && offerStock(store.state, selected.id) < 1;
     for (const action of all<HTMLButtonElement>('[data-action="buy"]')) {
-      const verb = selected.category === 'Workers' ? 'Rent' : 'Buy';
-      action.innerHTML = `${verb} ${priceChip(cost)}`;
-      action.setAttribute('aria-label', `${verb} ${selected.name} for ${number(cost)} Grave Marks`);
+      if (rankLocked && selected.category === 'Class') {
+        action.disabled = true;
+        action.innerHTML = `🔒 Requires Rank ${selected.unlockRank}`;
+        action.setAttribute('aria-label', `${selected.name} requires Adventurer Rank ${selected.unlockRank}`);
+      } else if (soldOut) {
+        action.disabled = true;
+        action.innerHTML = 'Owned';
+        action.setAttribute('aria-label', `${selected.name} already owned`);
+      } else {
+        action.disabled = false;
+        const verb = selected.category === 'Workers' ? 'Rent' : 'Buy';
+        action.innerHTML = `${verb} ${priceChip(cost)}`;
+        action.setAttribute('aria-label', `${verb} ${selected.name} for ${number(cost)} Grave Marks`);
+      }
     }
   }
 
   function badge(offer: ShopOffer): string {
     const owned = shopOwned(store.state, offer);
-    if (offer.category === 'Class') return offerStock(store.state, offer.id) ? '1 Left' : 'Sold Out';
+    if (offer.category === 'Class') {
+      if (!isShopHeroUnlocked(store.state, offer.id)) return `🔒 Rank ${offer.unlockRank}`;
+      return offerStock(store.state, offer.id) ? '1 Left' : 'Owned';
+    }
     if (offer.category === 'Bonus') return owned ? 'Active' : 'Instant';
     if (offer.category === 'Workers') return `${number(owned)} hired`;
     return `Owned ×${number(owned)}`;
@@ -239,12 +257,15 @@ export function mountShop(
     get('[data-offer-count]').textContent = `${offers.length} offers`;
     const focused = (document.activeElement as HTMLElement | null)?.dataset.item;
     grid.toggleAttribute('data-dense', offers.length >= 9);
-    grid.innerHTML = offers.map((offer) => `<li><button type="button" class="ll-shop-card" data-item="${offer.id}">
+    grid.innerHTML = offers.map((offer) => {
+      const rankLocked = offer.category === 'Class' && !isShopHeroUnlocked(store.state, offer.id);
+      return `<li><button type="button" class="ll-shop-card${rankLocked ? ' is-rank-locked' : ''}" data-item="${offer.id}">
       <span class="ll-shop-card-art">${offerArt(offer)}</span>
       <strong>${offer.name}</strong>
       <span class="ll-shop-card-meta"><span class="ll-shop-price" aria-label="${offer.price} Grave Marks">${priceChip(offer.price)}</span>
         <span class="ll-shop-owned">${badge(offer)}</span></span>
-    </button></li>`).join('');
+    </button></li>`;
+    }).join('');
     if (resetScroll) stock.scrollTop = 0;
     if (focused) grid.querySelector<HTMLElement>(`[data-item="${focused}"]`)?.focus({ preventScroll: true });
     renderSelection();
@@ -272,12 +293,13 @@ export function mountShop(
     meter.max = limit;
     meter.value = count;
     const workers = activeWorkers(p.town.workers).length;
+    const cap = workerCapacity(p);
     for (const el of all('[data-worker-capacity]')) {
-      el.textContent = `${workers} / ${WORKER_CAPACITY}`;
-      el.classList.toggle('is-full', workers >= WORKER_CAPACITY);
+      el.textContent = `${workers} / ${cap}`;
+      el.classList.toggle('is-full', workers >= cap);
     }
     const workerMeter = get<HTMLMeterElement>('[data-worker-meter]');
-    workerMeter.max = WORKER_CAPACITY;
+    workerMeter.max = cap;
     workerMeter.value = workers;
   }
 
@@ -286,6 +308,11 @@ export function mountShop(
     if (!w) return;
     const trait = w.traitId ? TRAIT_BY_ID[w.traitId] : undefined;
     const hours = Math.round((w.expiresAtMs - w.hiredAtMs) / 3_600_000);
+    const mapName = WORK_MAPS.find((m) => m.id === w.mapId)?.name ?? w.mapId;
+    const siteName = w.siteId ? SITE_BY_ID[w.siteId]?.name : null;
+    const assignmentHint = siteName
+      ? `Auto-assigned to ${mapName} · ${siteName}. Gathers continuously (including offline) until the ${hours}h contract ends.`
+      : `Unlock a compatible work site, then assign them in Workers. Their ${hours}h contract runs in real time.`;
     get('.ll-shop-hired-body').innerHTML = `
       <div class="ll-shop-hired-card${trait ? ' has-trait' : ''}">
         ${workerPortrait(w.kind, 96)}
@@ -297,7 +324,7 @@ export function mountShop(
             : '<small>No unique trait this time.</small>'}
         </div>
       </div>
-      <p class="ll-shop-hired-hint">Assign them in Workers. Their contract ends in ${hours}h; unclaimed materials stay for you to claim.</p>`;
+      <p class="ll-shop-hired-hint">${assignmentHint}</p>`;
     hired.showModal();
   }
 
@@ -408,6 +435,12 @@ export function mountShop(
       renderStock();
     }
     renderTimers();
+  });
+  onDevConfigChange(() => {
+    if (dialog.open) {
+      renderBalance();
+      renderStock();
+    }
   });
   window.setInterval(renderTimers, 200);
   renderTimers();

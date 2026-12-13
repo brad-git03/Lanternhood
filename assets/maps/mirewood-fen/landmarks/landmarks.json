@@ -2,16 +2,16 @@
   "moss-draped-boulder-a": {
     "image": "moss-draped-boulder-a.png",
     "frameSize": {
-      "width": 56,
-      "height": 48
+      "width": 55,
+      "height": 56
     },
     "footprint": [
       2,
       2
     ],
     "groundAnchor": {
-      "x": 28,
-      "y": 36
+      "x": 27,
+      "y": 42
     },
     "topCorner": [
       28,
@@ -21,16 +21,16 @@
   "moss-draped-boulder-b": {
     "image": "moss-draped-boulder-b.png",
     "frameSize": {
-      "width": 56,
-      "height": 48
+      "width": 60,
+      "height": 26
     },
     "footprint": [
       2,
       2
     ],
     "groundAnchor": {
-      "x": 28,
-      "y": 36
+      "x": 30,
+      "y": 14
     },
     "topCorner": [
       28,
@@ -40,16 +40,16 @@
   "sunken-stone-idol": {
     "image": "sunken-stone-idol.png",
     "frameSize": {
-      "width": 48,
-      "height": 56
+      "width": 45,
+      "height": 64
     },
     "footprint": [
       3,
       3
     ],
     "groundAnchor": {
-      "x": 24,
-      "y": 45
+      "x": 22,
+      "y": 50
     },
     "topCorner": [
       24,
@@ -59,16 +59,16 @@
   "overgrown-stone-archway": {
     "image": "overgrown-stone-archway.png",
     "frameSize": {
-      "width": 128,
-      "height": 112
+      "width": 113,
+      "height": 126
     },
     "footprint": [
       5,
       5
     ],
     "groundAnchor": {
-      "x": 64,
-      "y": 81
+      "x": 56,
+      "y": 94
     },
     "topCorner": [
       64,
@@ -88,16 +88,16 @@
   "wooden-swamp-boardwalk": {
     "image": "wooden-swamp-boardwalk.png",
     "frameSize": {
-      "width": 96,
-      "height": 48
+      "width": 86,
+      "height": 52
     },
     "footprint": [
       2,
       1
     ],
     "groundAnchor": {
-      "x": 48,
-      "y": 24
+      "x": 43,
+      "y": 28
     },
     "topCorner": [
       32,
@@ -117,16 +117,16 @@
   "swamp-lantern-post": {
     "image": "swamp-lantern-post.png",
     "frameSize": {
-      "width": 40,
-      "height": 64
+      "width": 36,
+      "height": 66
     },
     "footprint": [
       1,
       1
     ],
     "groundAnchor": {
-      "x": 17,
-      "y": 55
+      "x": 18,
+      "y": 57
     },
     "topCorner": [
       17,

@@ -1,12 +1,12 @@
 {
   "oak-tree": {
     "frameSize": {
-      "width": 96,
-      "height": 96
+      "width": 120,
+      "height": 168
     },
     "groundAnchor": {
-      "x": 48,
-      "y": 88
+      "x": 60,
+      "y": 154
     },
     "idleSheet": "oak-tree/idle-sheet.png",
     "rowOrder": [
@@ -24,8 +24,8 @@
     "pickup": {
       "state": "logs",
       "anchor": {
-        "x": 48,
-        "y": 74
+        "x": 60,
+        "y": 140
       },
       "render": "replace-terminal-art-with-item-icon",
       "itemOptions": [

@@ -1,14 +1,14 @@
 {
   "id": "watchtower",
   "name": "Watchtower",
-  "pixelsPerWorldPixel": 2,
+  "pixelsPerWorldPixel": 1,
   "frameSize": {
-    "width": 200,
-    "height": 264
+    "width": 88,
+    "height": 144
   },
   "groundAnchor": {
-    "x": 100,
-    "y": 226
+    "x": 44,
+    "y": 124
   },
   "footprint": {
     "widthTiles": 1,

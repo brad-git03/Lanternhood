@@ -6,8 +6,31 @@ import { EQUIPMENT, EQUIPMENT_BY_ID, formatEquipStats, type EquipmentDef } from 
 import { getItemMeta, ITEM_CATALOG, type DropRarity } from './monsters';
 import { availableEquipCount, type Applied, type Progression, type Rejection } from './progression';
 import { nextRandom } from './rng';
+import type { GoodsId } from './townWork';
 
-export type ToolShopCategory = 'gear' | 'material';
+export type ToolShopCategory = 'gear' | 'material' | 'goods';
+
+export const GOODS_SELL_PREFIX = 'goods:';
+
+export const GOODS_SELL_PRICES: Record<GoodsId, number> = {
+  redHerb: 1,
+  blueHerb: 2,
+  woodLog: 1,
+  oakLog: 2,
+  salmon: 1,
+  goldSalmon: 3,
+};
+
+export const GOODS_SELL_NAMES: Record<GoodsId, string> = {
+  redHerb: 'Red Herb',
+  blueHerb: 'Blue Herb',
+  woodLog: 'Wood Log',
+  oakLog: 'Oak Log',
+  salmon: 'Salmon',
+  goldSalmon: 'Gold Salmon',
+};
+
+const GOODS_IDS: readonly GoodsId[] = ['redHerb', 'blueHerb', 'woodLog', 'oakLog', 'salmon', 'goldSalmon'];
 
 export interface ToolShopOffer {
   id: string;
@@ -174,8 +197,22 @@ export function getSellableItems(p: Progression): SellableItem[] {
     });
   }
 
+  for (const g of GOODS_IDS) {
+    const qty = Math.max(0, Math.floor(p.town.goods[g] ?? 0));
+    if (qty <= 0) continue;
+    list.push({
+      itemId: `${GOODS_SELL_PREFIX}${g}`,
+      name: GOODS_SELL_NAMES[g],
+      category: 'goods',
+      summary: 'Town good',
+      sellableQty: qty,
+      unitPrice: GOODS_SELL_PRICES[g],
+    });
+  }
+
+  const order: Record<ToolShopCategory, number> = { gear: 0, goods: 1, material: 2 };
   list.sort((a, b) => {
-    if (a.category !== b.category) return a.category === 'gear' ? -1 : 1;
+    if (a.category !== b.category) return order[a.category] - order[b.category];
     return a.name.localeCompare(b.name);
   });
   return list;
@@ -216,7 +253,16 @@ export function sellToolShopItems(
   if (summary.totalCount <= 0) return { ok: false, reason: 'nothing-selected' };
 
   const nextItems = { ...p.items };
+  const nextGoods = { ...p.town.goods };
+  let soldGoods = false;
   for (const line of summary.validItems) {
+    if (line.itemId.startsWith(GOODS_SELL_PREFIX)) {
+      const g = line.itemId.slice(GOODS_SELL_PREFIX.length) as GoodsId;
+      const cur = Math.max(0, Math.floor(nextGoods[g] ?? 0));
+      nextGoods[g] = Math.max(0, cur - line.qty);
+      soldGoods = true;
+      continue;
+    }
     const cur = Math.max(0, Math.floor(nextItems[line.itemId] ?? 0));
     const rem = cur - line.qty;
     if (rem <= 0) delete nextItems[line.itemId];
@@ -231,6 +277,7 @@ export function sellToolShopItems(
       ...p,
       marks: p.marks + summary.totalMarks,
       items: nextItems,
+      town: soldGoods ? { ...p.town, goods: nextGoods } : p.town,
       weaponEnchants: normalizeWeaponEnchants(p.weaponEnchants, nextItems),
       enchantDraft: normalizeEnchantDraft(p.enchantDraft, nextItems),
     },

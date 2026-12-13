@@ -32,7 +32,7 @@ describe('weapon enchanting', () => {
         const drops = MONSTERS[monster.kind as MonsterKind].drops.filter((drop) => drop.wildOnly);
         expect(drops).toEqual([expect.objectContaining({
           itemId: ENCHANT_STONES[i].id, rarity: 'rare',
-          dropRate: 'count' in monster ? .25 : .04,
+          dropRate: 0.0075,
         })]);
       }
     }

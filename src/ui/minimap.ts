@@ -73,6 +73,7 @@ export function mountMinimap(
   const obstacles = new Set<HTMLElement>();
   const invalidateLayout = () => { layoutDirty = true; };
   const observer = new ResizeObserver(invalidateLayout);
+  observer.observe(hud);
   window.addEventListener('resize', invalidateLayout);
   const forcedPortraitLandscape = window.matchMedia(
     '(orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
@@ -92,9 +93,23 @@ export function mountMinimap(
     };
   }
 
+  function syncDockOffset() {
+    if (hud.hidden) {
+      root.style.setProperty('--minimap-dock-top', '12px');
+      return;
+    }
+    const appRect = root.getBoundingClientRect();
+    const box = localBox(hud, appRect);
+    const dockTop = box.height > 0 ? Math.ceil(box.bottom + 8) : 12;
+    root.style.setProperty('--minimap-dock-top', `${dockTop}px`);
+    if (!ring.hidden && box.width > 0) {
+      root.style.setProperty('--minimap-dock-width', `${Math.ceil(box.width)}px`);
+    }
+  }
+
   function position() {
     for (const element of root.querySelectorAll<HTMLElement>(
-      '.player-hud-card, .floating-nav-dock, .world-camera, .boss-raid-hud, .guild-war-hud',
+      '.player-hud-card, .quest-tracker, .boss-raid-hud, .guild-war-hud',
     )) {
       if (obstacles.has(element)) continue;
       obstacles.add(element);
@@ -111,6 +126,7 @@ export function mountMinimap(
       }
     }
     hud.style.top = `${Math.ceil(top)}px`;
+    syncDockOffset();
     layoutDirty = false;
   }
 
@@ -288,6 +304,7 @@ export function mountMinimap(
     collapse.setAttribute('aria-label', collapse.title);
     collapse.innerHTML = ring.hidden ? plusIcon : minusIcon;
     invalidateLayout();
+    syncDockOffset();
     if (!ring.hidden) draw();
   });
   hud.querySelector('.minimap-world')!.addEventListener('click', worldMap.open);
@@ -308,6 +325,7 @@ export function mountMinimap(
       } else {
         cancelAnimationFrame(frame);
         frame = 0;
+        syncDockOffset();
       }
     },
   };

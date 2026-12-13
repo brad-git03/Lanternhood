@@ -439,3 +439,20 @@
 .ll-shop-hired-card span, .ll-shop-hired-card small { color: var(--brass); font-size: 14px; }
 .ll-shop-trait { font-style: normal; font-weight: 700; color: #ffd36b; }
 .ll-shop-hired-hint { margin: 8px 0 0; font-size: 14px; }
+
+.ll-shop-card.is-rank-locked {
+  opacity: 0.62;
+  filter: grayscale(0.75);
+}
+.ll-shop-card.is-rank-locked[aria-pressed="true"] {
+  opacity: 0.85;
+  filter: grayscale(0.35);
+}
+.ll-shop-card.is-rank-locked .ll-shop-owned {
+  color: #f3c873;
+  font-weight: 700;
+}
+.ll-shop-buy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

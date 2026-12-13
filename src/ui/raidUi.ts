@@ -2,6 +2,7 @@ import { GRAVE_MARK_URL } from '../game/assets';
 import type { OverworldScene } from '../game/OverworldScene';
 import type { ProgressionStore } from '../game/save';
 import { createHomeRaidEncounter, type HomeRaidEncounter } from '../sim/homeRaidEncounter';
+import { isFeatureUnlocked } from '../sim/featureGates';
 import { claimRaidOutcome } from '../sim/progression';
 import {
   canTriggerRaid, computePlunderLoss, generateRaid, nextRaidDelayMs,
@@ -109,7 +110,7 @@ export function mountRaidUi(
       window.clearTimeout(scheduleTimer);
       scheduleTimer = null;
     }
-    if (phase !== 'idle' || store.state.raidsDisabled) return;
+    if (phase !== 'idle' || store.state.raidsDisabled || !isFeatureUnlocked('raids', store.state)) return;
     const now = Date.now();
     const safeLeft = raidSafeRemainingMs(store.state, now);
     const { delayMs, nextSeed } = nextRaidDelayMs(raidSeed);
@@ -117,7 +118,11 @@ export function mountRaidUi(
     const waitMs = Math.max(safeLeft + 2_000, delayMs);
     scheduleTimer = window.setTimeout(() => {
       scheduleTimer = null;
-      if (phase === 'idle' && canTriggerRaid(store.state, Date.now())) {
+      if (
+        phase === 'idle'
+        && isFeatureUnlocked('raids', store.state)
+        && canTriggerRaid(store.state, Date.now())
+      ) {
         triggerRaidNow();
       } else {
         scheduleNextRaid();

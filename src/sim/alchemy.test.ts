@@ -73,4 +73,26 @@ describe('alchemy', () => {
     expect(res.state.items['cyan-crystal-sliver']).toBeUndefined();
     expect(res.state.marks).toBe(12);
   });
+
+  it('transmutes surplus town goods into Crypt crystals', () => {
+    const base = createProgression();
+    const p = {
+      ...base,
+      marks: 10,
+      town: { ...base.town, goods: { ...base.town.goods, redHerb: 20, goldSalmon: 4 } },
+    };
+    const r1 = transmuteMaterial(p, 'tx-herb-cyan', 2);
+    expect(r1.ok).toBe(true);
+    if (!r1.ok) return;
+    expect(r1.state.town.goods.redHerb).toBe(0);
+    expect(r1.state.materials.cyanCrystal).toBe(4);
+    expect(r1.state.marks).toBe(6);
+
+    const r2 = transmuteMaterial(r1.state, 'tx-gold-salmon-purple', 1);
+    expect(r2.ok).toBe(true);
+    if (!r2.ok) return;
+    expect(r2.state.town.goods.goldSalmon).toBe(0);
+    expect(r2.state.materials.purpleCrystal).toBe(2);
+    expect(r2.state.marks).toBe(3);
+  });
 });

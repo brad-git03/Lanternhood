@@ -2,16 +2,16 @@
   "snow-capped-boulder-a": {
     "image": "snow-capped-boulder-a.png",
     "frameSize": {
-      "width": 128,
-      "height": 96
+      "width": 100,
+      "height": 100
     },
     "footprint": [
       2,
       2
     ],
     "groundAnchor": {
-      "x": 64,
-      "y": 64
+      "x": 50,
+      "y": 72
     },
     "topCorner": [
       64,
@@ -21,16 +21,16 @@
   "snow-capped-boulder-b": {
     "image": "snow-capped-boulder-b.png",
     "frameSize": {
-      "width": 128,
-      "height": 96
+      "width": 124,
+      "height": 71
     },
     "footprint": [
       2,
       2
     ],
     "groundAnchor": {
-      "x": 64,
-      "y": 64
+      "x": 62,
+      "y": 43
     },
     "topCorner": [
       64,
@@ -41,7 +41,7 @@
     "image": "frozen-stone-ruin.png",
     "frameSize": {
       "width": 128,
-      "height": 112
+      "height": 102
     },
     "footprint": [
       2,
@@ -49,7 +49,7 @@
     ],
     "groundAnchor": {
       "x": 64,
-      "y": 80
+      "y": 72
     },
     "topCorner": [
       64,
@@ -59,7 +59,7 @@
   "frost-carved-archway": {
     "image": "frost-carved-archway.png",
     "frameSize": {
-      "width": 192,
+      "width": 184,
       "height": 192
     },
     "footprint": [
@@ -67,8 +67,8 @@
       2
     ],
     "groundAnchor": {
-      "x": 96,
-      "y": 144
+      "x": 92,
+      "y": 146
     },
     "topCorner": [
       64,
@@ -106,7 +106,7 @@
   "trail-brazier": {
     "image": "trail-brazier.png",
     "frameSize": {
-      "width": 128,
+      "width": 95,
       "height": 128
     },
     "footprint": [
@@ -114,8 +114,8 @@
       2
     ],
     "groundAnchor": {
-      "x": 64,
-      "y": 96
+      "x": 47,
+      "y": 100
     },
     "topCorner": [
       64,
@@ -125,16 +125,16 @@
   "stone-cairn": {
     "image": "stone-cairn.png",
     "frameSize": {
-      "width": 128,
-      "height": 96
+      "width": 92,
+      "height": 103
     },
     "footprint": [
       2,
       2
     ],
     "groundAnchor": {
-      "x": 64,
-      "y": 64
+      "x": 46,
+      "y": 79
     },
     "topCorner": [
       64,

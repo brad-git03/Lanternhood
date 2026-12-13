@@ -4,6 +4,7 @@ import {
   CASTER_KITS, type CasterId, type BardSkillClip, type RogueSkillClip, type BrawlerSkillClip,
   type CrusaderSkillClip, type DragoonSkillClip, type GunnerSkillClip, type NinjaSkillClip, type ReaperSkillClip,
 } from '../sim/class';
+import { preloadLevelUpFx } from './levelUpFx';
 import { preloadSkillFx } from './SkillFxView';
 import {
   BARD_HAND_GEAR_SHEETS, BARD_SKILL_CUFF_SHEETS, bardHandGearKey, bardSkillCuffKey,
@@ -26,6 +27,7 @@ export function preloadCombatActors(scene: Phaser.Scene): void {
   scene.load.image(COPPER_SWORD.textureKey, SWORD_URL);
   scene.load.image(CRIMSON_SWORD.textureKey, CRIMSON_SWORD_URL);
   preloadSkillFx(scene);
+  preloadLevelUpFx(scene);
   preloadSamurai(scene);
   preloadAlchemist(scene);
   preloadFencer(scene);

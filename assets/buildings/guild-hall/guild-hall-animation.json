@@ -3,12 +3,12 @@
   "name": "Guild Hall",
   "facing": "sw",
   "frameSize": {
-    "width": 256,
-    "height": 272
+    "width": 278,
+    "height": 317
   },
   "groundAnchor": {
-    "x": 128,
-    "y": 200
+    "x": 138,
+    "y": 247
   },
   "footprint": {
     "widthTiles": 3,

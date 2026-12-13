@@ -1,14 +1,17 @@
 import { getItemIconUrl, GRAVE_MARK_URL, MENU_ICON_URLS } from '../game/assets';
+import { ITEM_ICONS } from '../game/TownView';
 import type { ProgressionStore } from '../game/save';
 import { getEquipmentDef, type EquipKind } from '../sim/equipment';
 import {
   buyToolShopItem,
   calculateSellSummary,
   getSellableItems,
+  GOODS_SELL_PREFIX,
   rollToolShopOffers,
   sellToolShopItems,
   type ToolShopOffer,
 } from '../sim/toolShop';
+import type { GoodsId } from '../sim/townWork';
 import './toolShopModal.css';
 
 type ToolShopTab = 'buy' | 'sell';
@@ -41,6 +44,10 @@ function esc(s: string): string {
 }
 
 function resolveItemIcon(itemId: string): string {
+  if (itemId.startsWith(GOODS_SELL_PREFIX)) {
+    const g = itemId.slice(GOODS_SELL_PREFIX.length) as GoodsId;
+    if (ITEM_ICONS[g]) return ITEM_ICONS[g];
+  }
   const direct = getItemIconUrl(itemId);
   if (direct) return direct;
   const equip = getEquipmentDef(itemId);
@@ -220,7 +227,7 @@ export function mountToolShopModal(
               <img src="${resolveItemIcon(item.itemId)}" alt="">
               <div class="ts-sell-card-title">
                 <strong>${esc(item.name)}</strong>
-                <span>${item.category === 'gear' ? 'Gear' : 'Material'} · Owned: ${item.sellableQty}</span>
+                <span>${item.category === 'gear' ? 'Gear' : item.category === 'goods' ? 'Town Good' : 'Material'} · Owned: ${item.sellableQty}</span>
               </div>
             </div>
             <div class="ts-sell-card-foot">

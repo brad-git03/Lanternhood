@@ -3,11 +3,11 @@
 // Pure functions only. Each operation returns a new state or a rejection, so a caller can
 // validate against the saved state and commit the whole change at once.
 
+import { isFeatureUnlocked } from './featureGates';
 import { canExpand, DISTRICTS, isOpen } from './overworld';
 import { fitFormationPattern, type FormationCell } from './formationPattern';
 import { createHome, normalizeHome, type Home } from './home';
 import { WORK_LOTS } from './town';
-import { normalizeTownOverride, type TownLayoutOverride } from './townBuilder';
 import { WORK_RULES, type GoodsId, type WorkerRest } from './townWork';
 import { assignWorker, normalizeWorker, starterCrew, WORK_MATERIALS, type RentedWorker, type WorkMaterial } from './workers';
 import { MAX_ACTIVE_PARTY, ownedTroopCounts, SHOP_OFFER_BY_ID } from './shop';
@@ -17,6 +17,33 @@ import { RECRUIT_KIT } from './troops';
 import { CHARACTERS, type CharacterId } from './characters';
 import { normalizeEnchantDraft, normalizeWeaponEnchants, type AffixPair, type EnchantDraft } from './enchanting';
 import { createMonsterAlbum, normalizeMonsterAlbum, type MonsterAlbumSave } from './monsterAlbum';
+import {
+  adventurerRankFromXp,
+  bountyMarksReward,
+  bountyRankXpReward,
+  clampAdventurerRank,
+  clampJournalChapter,
+  DAILY_BOUNTY_BY_ID,
+  evaluateAchievements,
+  evaluateCryptMilestones,
+  evaluateDailyBounties,
+  evaluateRankTasks,
+  JOURNAL_ALL_CHAPTERS_DONE,
+  localDateKey,
+  MAX_ADVENTURER_RANK,
+  minXpForRank,
+  PARTY_SLOT_UNLOCK_RANKS,
+  PRESTIGE_ADVENTURER_RANK,
+  RANK_TASK_BY_ID,
+  starterWeaponForHero,
+  taskMarksReward,
+  type AdventurerRank,
+  type DailyBountyMetric,
+  type DailyBountyState,
+} from './adventurerRank';
+import { getDevConfig, type DevConfig } from './devConfig';
+import { clampFieldStage, fieldStageKey, getFieldStageDef, type FieldStage } from './fieldStages';
+import type { WildMapId } from './overworld';
 import {
   EQUIP_SLOTS,
   EQUIP_STAT_KEYS,
@@ -49,6 +76,8 @@ export interface Progression {
   version: 1;
   /** True once the player has completed first-time guest onboarding (character + name). */
   onboarded: boolean;
+  /** True for saves using true starter ownership (1 starter hero + recruited/summoned heroes only). */
+  rosterOwnershipV2?: boolean;
   /** First starter hero chosen during onboarding. */
   starterHeroId: StarterHeroId | null;
   /** The player's name, shown in the top HUD instead of a single hero. */
@@ -140,6 +169,39 @@ export interface Progression {
   guildWarTrophies: number;
   /** Guild War IDs whose victory reward has already been claimed. */
   claimedGuildWars: string[];
+  /** Current Adventurer Rank (1..9), leveled by Adventurer Rank EXP from Journal quests & achievements. */
+  adventurerRank: AdventurerRank;
+  /** Cumulative Adventurer Rank EXP earned from claiming Journal tasks, milestones, and achievements. */
+  adventurerRankXp: number;
+  /** Current Adventurer's Journal main chapter (1..6 in progress; 7 = all 6 chapters completed). */
+  journalChapter: number;
+  /** Claimed Journal task / milestone / achievement IDs. */
+  claimedRankTasks: string[];
+  /** Lightweight display titles earned from Journal chapters and achievements. */
+  earnedTitles: string[];
+  /** Currently displayed title badge (or null). */
+  activeTitle: string | null;
+  /** True once the beginner spotlight tutorial has been finished or skipped. */
+  tutorialCompleted: boolean;
+  /** IDs of contextual Ch II / Ch III unlock spotlights already dismissed or completed. */
+  seenContextualSpotlights: string[];
+  /** Gameplay achievement event flags (excluding Animation QA and Replay). */
+  journalFlags: JournalFlags;
+  /** Highest Field Stage (0..5) cleared per wild map ID. */
+  fieldStagesCleared: Record<string, number>;
+  /** Cumulative kills per `${mapId}:${stage}` key. */
+  fieldStageKills: Record<string, number>;
+  /** Locations the player has visited (e.g. 'town'). */
+  visitedLocations: string[];
+  /** Daily Bounty Board progress & claims for the current local calendar day. */
+  dailyBounties?: DailyBountyState;
+}
+
+export interface JournalFlags {
+  elementalAdvantageHit?: boolean;
+  workerDelivered?: boolean;
+  bossRaidWon?: boolean;
+  skillUpgraded?: boolean;
 }
 
 export const GOODS: readonly GoodsId[] = ['redHerb', 'blueHerb', 'woodLog', 'oakLog', 'salmon', 'goldSalmon'];
@@ -154,19 +216,48 @@ export interface TownSave {
   /** Epoch ms when the current unclaimed accumulation began, or null if empty. */
   pendingStartedAtMs: number | null;
   rests: Record<string, WorkerRest>;
-  /** Admin map builder override for Lanternhold. */
-  customLayout?: TownLayoutOverride;
+  /** True once the free 24-hour starter crew has been granted (when Workers unlocks at Chapter III). */
+  starterCrewGranted?: boolean;
 }
 
-export function createTownSave(nowMs = Date.now()): TownSave {
-  const crew = starterCrew(nowMs);
+export function createTownSave(): TownSave {
   return {
-    workers: Object.fromEntries(crew.map((w) => [w.id, w])),
-    workerSeq: 3,
+    workers: {},
+    workerSeq: 1,
     goods: { redHerb: 0, blueHerb: 0, woodLog: 0, oakLog: 0, salmon: 0, goldSalmon: 0 },
     pendingGoods: {},
     pendingStartedAtMs: null,
     rests: {},
+    starterCrewGranted: false,
+  };
+}
+
+/**
+ * Grant the free 24-hour starter crew once Workers unlocks (Chapter III+), starting their
+ * contract timer at unlock instead of Chapter I save creation.
+ */
+export function ensureStarterCrew(
+  p: Progression,
+  nowMs = Date.now(),
+): { changed: boolean; state: Progression } {
+  if (p.town.starterCrewGranted) return { changed: false, state: p };
+  if (!isFeatureUnlocked('workers', p)) return { changed: false, state: p };
+  const crew = starterCrew(nowMs);
+  const workers = { ...p.town.workers };
+  for (const w of crew) {
+    if (!workers[w.id]) workers[w.id] = w;
+  }
+  return {
+    changed: true,
+    state: {
+      ...p,
+      town: {
+        ...p.town,
+        workers,
+        workerSeq: Math.max(p.town.workerSeq, crew.length + 1),
+        starterCrewGranted: true,
+      },
+    },
   };
 }
 
@@ -265,6 +356,10 @@ export function claimAllTownGoods(p: Progression): Applied | Rejection {
         pendingGoods: {},
         pendingStartedAtMs: null,
       },
+      journalFlags: p.journalFlags?.workerDelivered
+        ? p.journalFlags
+        : { ...p.journalFlags, workerDelivered: true },
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, 'workerClaims', 1),
     },
   };
 }
@@ -288,7 +383,7 @@ function normalizeTownSave(raw: unknown, nowMs = Date.now()): TownSave {
     assignments?: Record<string, unknown>;
     workerBonuses?: Record<string, { yieldPct?: unknown; speedPct?: unknown }>;
   };
-  const base = createTownSave(nowMs);
+  const base = createTownSave();
   if (r.workers && typeof r.workers === 'object') {
     base.workers = {};
     for (const rawWorker of Object.values(r.workers)) {
@@ -296,12 +391,21 @@ function normalizeTownSave(raw: unknown, nowMs = Date.now()): TownSave {
       if (w) base.workers[w.id] = w;
     }
     base.workerSeq = Math.max(nonNegInt(r.workerSeq, 0), Object.keys(base.workers).length + 1);
+    base.starterCrewGranted = typeof r.starterCrewGranted === 'boolean'
+      ? r.starterCrewGranted
+      : Object.keys(base.workers).length > 0;
   } else if (r.assignments && typeof r.assignments === 'object') {
     // Older saves had three permanent workers: keep them as starter contracts on their lots.
+    const crew = starterCrew(nowMs);
+    base.workers = Object.fromEntries(crew.map((w) => [w.id, w]));
+    base.workerSeq = crew.length + 1;
+    base.starterCrewGranted = true;
     for (const w of Object.values(base.workers)) {
       const lot = r.assignments[w.id];
-      if (typeof lot === 'string' && WORK_LOTS.some((l) => l.id === lot)) {
-        const assigned = assignWorker({ ...base, marks: 0, cryptHighestCleared: 0, town: base }, w.id, 'town', lot, nowMs);
+      if (lot === null) {
+        base.workers[w.id] = { ...w, siteId: null };
+      } else if (typeof lot === 'string' && WORK_LOTS.some((l) => l.id === lot)) {
+        const assigned = assignWorker({ ...base, marks: 0, cryptHighestCleared: 0, journalChapter: 3, town: base }, w.id, 'town', lot, nowMs);
         if (assigned.ok) base.workers = assigned.state.town.workers;
       }
     }
@@ -334,8 +438,6 @@ function normalizeTownSave(raw: unknown, nowMs = Date.now()): TownSave {
   } else {
     base.pendingStartedAtMs = null;
   }
-  const customLayout = normalizeTownOverride(r.customLayout);
-  if (customLayout) base.customLayout = customLayout;
   return base;
 }
 
@@ -421,6 +523,20 @@ export function getTroopProgress(p: Progression, troopId: string = DEFAULT_TROOP
   });
 }
 
+/** Troop ids whose character level increased between two progression snapshots. */
+export function leveledUpTroopIds(prev: Progression, next: Progression): string[] {
+  const ids = new Set<string>([
+    ...Object.keys(prev.troopProgress ?? {}),
+    ...Object.keys(next.troopProgress ?? {}),
+  ]);
+  const out: string[] = [];
+  for (const id of ids) {
+    if (getTroopProgress(next, id).level > getTroopProgress(prev, id).level) out.push(id);
+  }
+  if (out.length === 0 && next.level > prev.level) out.push(DEFAULT_TROOP_ID);
+  return out;
+}
+
 export function createProgression(): Progression {
   return {
     version: 1,
@@ -475,6 +591,20 @@ export function createProgression(): Progression {
     forgePity: {},
     activeElixir: null,
     activeTonic: null,
+    adventurerRank: 1,
+    adventurerRankXp: 0,
+    journalChapter: 1,
+    claimedRankTasks: [],
+    earnedTitles: [],
+    activeTitle: null,
+    tutorialCompleted: false,
+    seenContextualSpotlights: [],
+    journalFlags: {},
+    fieldStagesCleared: {},
+    fieldStageKills: {},
+    visitedLocations: [],
+    rosterOwnershipV2: false,
+    dailyBounties: { dateKey: '', progress: {}, claimedIds: [] },
   };
 }
 
@@ -550,7 +680,13 @@ export function claimLevelClear(
     ok: true,
     marks,
     unlocked: highest > p.cryptHighestCleared && highest < CRYPT_LEVELS ? highest + 1 : null,
-    state: { ...p, marks: p.marks + marks, claimedRuns: [...p.claimedRuns, runId], cryptHighestCleared: highest },
+    state: {
+      ...p,
+      marks: p.marks + marks,
+      claimedRuns: [...p.claimedRuns, runId],
+      cryptHighestCleared: highest,
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, 'cryptClears', 1),
+    },
   };
 }
 
@@ -568,6 +704,7 @@ export function claimMiningReward(
         purpleCrystal: p.materials.purpleCrystal + crystals.purple,
       },
       claimedMiningRuns: [...p.claimedMiningRuns, runId],
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, 'miningRuns', 1),
     },
   };
 }
@@ -612,6 +749,10 @@ export function claimBossRaidReward(
       },
       items: nextItems,
       claimedRuns: [...p.claimedRuns, runId],
+      journalFlags: p.journalFlags?.bossRaidWon
+        ? p.journalFlags
+        : { ...p.journalFlags, bossRaidWon: true },
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, 'bossRaidWins', 1),
     },
   };
 }
@@ -980,6 +1121,10 @@ export function upgradeSkill(
       ...p,
       troopProgress: { ...p.troopProgress, [def.troopId]: nextTroop },
       skillLevels: { ...p.skillLevels, [skillId]: newLevel },
+      journalFlags: p.journalFlags?.skillUpgraded
+        ? p.journalFlags
+        : { ...p.journalFlags, skillUpgraded: true },
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, 'skillUpgrades', 1),
     },
   };
 }
@@ -1234,10 +1379,24 @@ export function completeGuestOnboarding(
     state: {
       ...p,
       onboarded: true,
+      rosterOwnershipV2: true,
       starterHeroId: heroId,
       playerName: name,
       activeParty: [heroId],
       formationPattern: fitFormationPattern(undefined, 0),
+      adventurerRank: 1,
+      adventurerRankXp: 0,
+      journalChapter: 1,
+      claimedRankTasks: [],
+      earnedTitles: [],
+      activeTitle: null,
+      tutorialCompleted: false,
+      seenContextualSpotlights: [],
+      journalFlags: {},
+      fieldStagesCleared: {},
+      fieldStageKills: {},
+      visitedLocations: [],
+      dailyBounties: { dateKey: '', progress: {}, claimedIds: [] },
     },
   };
 }
@@ -1278,8 +1437,13 @@ export function normalizeProgression(raw: unknown): Progression {
   const wardenProgress = troopProgress[DEFAULT_TROOP_ID] ?? legacySeed;
   const name = typeof r.playerName === 'string' ? r.playerName.trim().slice(0, 24) : '';
   const uid = typeof r.playerUid === 'string' && /^\d{6}$/.test(r.playerUid.trim()) ? r.playerUid.trim() : base.playerUid;
+  const starterHeroId = typeof r.starterHeroId === 'string'
+    && (STARTER_HERO_IDS as readonly string[]).includes(r.starterHeroId)
+    ? (r.starterHeroId as StarterHeroId)
+    : null;
+  const rosterOwnershipV2 = Boolean(r.rosterOwnershipV2);
   const hiredTroops = normalizeHiredTroops(r.hiredTroops);
-  const activeParty = normalizeActiveParty(r.activeParty, hiredTroops);
+  const activeParty = normalizeActiveParty(r.activeParty, hiredTroops, rosterOwnershipV2, starterHeroId);
   let materials = {
     cyanCrystal: nonNegInt(r.materials?.cyanCrystal, 0),
     purpleCrystal: nonNegInt(r.materials?.purpleCrystal, 0),
@@ -1354,14 +1518,11 @@ export function normalizeProgression(raw: unknown): Progression {
   const legacyPlayed = marks > 0 || claimedRuns.length > 0 || cryptHighestCleared > 0
     || (name.length > 0 && name !== DEFAULT_PLAYER_NAME);
   const onboarded = typeof r.onboarded === 'boolean' ? r.onboarded : legacyPlayed;
-  const starterHeroId = typeof r.starterHeroId === 'string'
-    && (STARTER_HERO_IDS as readonly string[]).includes(r.starterHeroId)
-    ? (r.starterHeroId as StarterHeroId)
-    : null;
 
   return {
     version: 1,
     onboarded,
+    rosterOwnershipV2,
     starterHeroId,
     playerName: name || DEFAULT_PLAYER_NAME,
     playerUid: uid,
@@ -1420,6 +1581,332 @@ export function normalizeProgression(raw: unknown): Progression {
     forgePity: normalizeIntRecord(r.forgePity, 0, 100),
     activeElixir: typeof r.activeElixir === 'string' && r.activeElixir ? r.activeElixir : null,
     activeTonic: typeof r.activeTonic === 'string' && r.activeTonic ? r.activeTonic : null,
+    // Pre-existing onboarded saves without an explicit journalChapter/adventurerRank preserve all unlocks.
+    ...(() => {
+      const hasExplicitRank = typeof r.adventurerRank === 'number';
+      const hasExplicitChapter = typeof r.journalChapter === 'number';
+      const rawRank = hasExplicitRank
+        ? clampAdventurerRank(r.adventurerRank as number)
+        : (onboarded ? MAX_ADVENTURER_RANK : 1);
+      // Safe migration: never shrink an existing onboarded save below the rank needed for its saved party size.
+      const partyFloorRank = onboarded && !rosterOwnershipV2 && activeParty.length > 1
+        ? (PARTY_SLOT_UNLOCK_RANKS[Math.min(activeParty.length, PARTY_SLOT_UNLOCK_RANKS.length) - 1] ?? 1)
+        : 1;
+      const effectiveFloorRank = Math.max(rawRank, partyFloorRank);
+      const journalChapter = hasExplicitChapter
+        ? clampJournalChapter(r.journalChapter as number)
+        : hasExplicitRank
+          ? clampJournalChapter((r.adventurerRank as number) >= 6 ? JOURNAL_ALL_CHAPTERS_DONE : (r.adventurerRank as number))
+          : (onboarded ? JOURNAL_ALL_CHAPTERS_DONE : 1);
+      const rawXp = typeof r.adventurerRankXp === 'number' && Number.isFinite(r.adventurerRankXp)
+        ? Math.max(0, Math.floor(r.adventurerRankXp))
+        : minXpForRank(effectiveFloorRank);
+      const xpStatus = adventurerRankFromXp(rawXp, effectiveFloorRank);
+      const earnedTitles = [...new Set(strings(r.earnedTitles))];
+      const activeTitle = typeof r.activeTitle === 'string' && earnedTitles.includes(r.activeTitle)
+        ? r.activeTitle
+        : (earnedTitles[0] ?? null);
+      const rawFlags = (r.journalFlags && typeof r.journalFlags === 'object' && !Array.isArray(r.journalFlags))
+        ? r.journalFlags as Record<string, unknown>
+        : {};
+      const journalFlags: JournalFlags = {
+        ...(rawFlags.elementalAdvantageHit === true ? { elementalAdvantageHit: true } : {}),
+        ...(rawFlags.workerDelivered === true ? { workerDelivered: true } : {}),
+        ...(rawFlags.bossRaidWon === true ? { bossRaidWon: true } : {}),
+        ...(rawFlags.skillUpgraded === true ? { skillUpgraded: true } : {}),
+      };
+      return {
+        adventurerRank: xpStatus.rank,
+        adventurerRankXp: xpStatus.totalXp,
+        journalChapter,
+        earnedTitles,
+        activeTitle,
+        seenContextualSpotlights: [...new Set(strings(r.seenContextualSpotlights))],
+        journalFlags,
+      };
+    })(),
+    claimedRankTasks: [...new Set(strings(r.claimedRankTasks))],
+    tutorialCompleted: typeof r.tutorialCompleted === 'boolean' ? r.tutorialCompleted : onboarded,
+    fieldStagesCleared: normalizeIntRecord(r.fieldStagesCleared, 0, 5),
+    fieldStageKills: normalizeIntRecord(r.fieldStageKills, 0, 1_000_000),
+    visitedLocations: [...new Set(strings(r.visitedLocations))],
+    dailyBounties: normalizeDailyBounties(r.dailyBounties),
+  };
+}
+
+/** Pure helper to increment a Daily Bounty metric for the current local dateKey. */
+export function bumpDailyBountyState(
+  prev: DailyBountyState | undefined,
+  metric: DailyBountyMetric,
+  delta = 1,
+  nowMs = Date.now(),
+): DailyBountyState {
+  const dateKey = localDateKey(nowMs);
+  const add = Math.max(0, Math.floor(delta));
+  const sameDay = prev?.dateKey === dateKey;
+  const progress: Partial<Record<DailyBountyMetric, number>> = sameDay ? { ...(prev?.progress ?? {}) } : {};
+  if (add > 0) progress[metric] = (progress[metric] ?? 0) + add;
+  return {
+    dateKey,
+    progress,
+    claimedIds: sameDay ? [...(prev?.claimedIds ?? [])] : [],
+  };
+}
+
+/** Record progress toward today's Daily Bounties for a given metric. */
+export function recordDailyBountyProgress(
+  p: Progression,
+  metric: DailyBountyMetric,
+  delta = 1,
+  nowMs = Date.now(),
+): Applied | Rejection {
+  const add = Math.max(0, Math.floor(delta));
+  if (add <= 0) return { ok: false, reason: 'invalid-delta' };
+  return {
+    ok: true,
+    state: {
+      ...p,
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, metric, add, nowMs),
+    },
+  };
+}
+
+/** Claim a completed Daily Bounty for today's rotation, granting Marks and Adventurer Rank EXP. */
+export function claimDailyBounty(
+  p: Progression,
+  bountyId: string,
+  nowMs = Date.now(),
+  devConfig: DevConfig = getDevConfig(),
+): Applied | Rejection {
+  const dateKey = localDateKey(nowMs);
+  const evaluated = evaluateDailyBounties(p, dateKey).find((b) => b.def.id === bountyId);
+  if (!evaluated) return { ok: false, reason: 'unknown-bounty' };
+  if (evaluated.claimed) return { ok: false, reason: 'already-claimed' };
+  if (!evaluated.completed) return { ok: false, reason: 'not-completed' };
+
+  const marksDelta = bountyMarksReward(evaluated.def, devConfig);
+  const nextRankXp = p.adventurerRankXp + bountyRankXpReward(evaluated.def, p.journalChapter);
+  const xpStatus = adventurerRankFromXp(nextRankXp, p.adventurerRank);
+  const earnedTitles = xpStatus.rank >= PRESTIGE_ADVENTURER_RANK && !p.earnedTitles.includes('Lantern Paragon')
+    ? [...p.earnedTitles, 'Lantern Paragon']
+    : p.earnedTitles;
+  const activeTitle = p.activeTitle ?? (xpStatus.rank >= PRESTIGE_ADVENTURER_RANK ? 'Lantern Paragon' : null);
+
+  const sameDay = p.dailyBounties?.dateKey === dateKey;
+  const nextDaily: DailyBountyState = {
+    dateKey,
+    progress: sameDay ? { ...(p.dailyBounties?.progress ?? {}) } : {},
+    claimedIds: sameDay ? [...(p.dailyBounties?.claimedIds ?? []), bountyId] : [bountyId],
+  };
+
+  return {
+    ok: true,
+    state: {
+      ...p,
+      marks: p.marks + marksDelta,
+      adventurerRank: xpStatus.rank,
+      adventurerRankXp: xpStatus.totalXp,
+      earnedTitles,
+      activeTitle,
+      dailyBounties: nextDaily,
+    },
+  };
+}
+
+/** Record one or more monster kills on a wild map stage and advance stage clears if the goal is met. */
+export function recordFieldKill(
+  p: Progression,
+  mapId: WildMapId,
+  stage: FieldStage,
+  kills = 1,
+  bossDefeated = false,
+): Applied | Rejection {
+  const safeStage = clampFieldStage(stage);
+  const add = Math.max(0, Math.floor(kills));
+  if (add === 0 && !bossDefeated) return { ok: false, reason: 'no-kills' };
+  const key = fieldStageKey(mapId, safeStage);
+  const nextKills = (p.fieldStageKills[key] ?? 0) + add;
+  const fieldStageKills = { ...p.fieldStageKills, [key]: nextKills };
+  const def = getFieldStageDef(safeStage);
+  const clearedNow = def.clearRequiresBoss
+    ? bossDefeated
+    : nextKills >= def.clearKillsRequired;
+  const prevCleared = p.fieldStagesCleared[mapId] ?? 0;
+  const fieldStagesCleared = clearedNow && safeStage > prevCleared
+    ? { ...p.fieldStagesCleared, [mapId]: safeStage }
+    : p.fieldStagesCleared;
+  const dailyKills = add > 0 ? add : (bossDefeated ? 1 : 0);
+  return {
+    ok: true,
+    state: {
+      ...p,
+      fieldStageKills,
+      fieldStagesCleared,
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, 'fieldKills', dailyKills),
+    },
+  };
+}
+
+/** Record that the player visited a location (used by Rank tasks such as visiting Lanternhold). */
+export function recordVisitedLocation(p: Progression, loc: string): Applied | Rejection {
+  if (!loc || p.visitedLocations.includes(loc)) return { ok: false, reason: 'already-visited' };
+  return {
+    ok: true,
+    state: {
+      ...p,
+      visitedLocations: [...p.visitedLocations, loc],
+    },
+  };
+}
+
+/**
+ * Claim a completed Adventurer's Journal task, Crypt milestone, or Achievement reward.
+ * Grants Grave Marks, Crystals, Items, Titles, and Adventurer Rank EXP atomically,
+ * auto-advancing Journal Chapter and Adventurer Rank when thresholds are reached.
+ */
+export function claimRankTask(
+  p: Progression,
+  taskId: string,
+  devConfig: DevConfig = getDevConfig(),
+): Applied | Rejection {
+  const task = RANK_TASK_BY_ID[taskId];
+  if (!task) return { ok: false, reason: 'unknown-task' };
+  if (p.claimedRankTasks.includes(taskId)) return { ok: false, reason: 'already-claimed' };
+
+  if (task.kind === 'chapter') {
+    if (task.rank !== p.journalChapter) return { ok: false, reason: 'wrong-rank' };
+    const evaluated = evaluateRankTasks(p, p.journalChapter).find((t) => t.def.id === taskId);
+    if (!evaluated || !evaluated.completed) return { ok: false, reason: 'not-completed' };
+  } else if (task.kind === 'milestone') {
+    const evaluated = evaluateCryptMilestones(p).find((t) => t.def.id === taskId);
+    if (!evaluated || !evaluated.completed) return { ok: false, reason: 'not-completed' };
+  } else {
+    const evaluated = evaluateAchievements(p).find((t) => t.def.id === taskId);
+    if (!evaluated || !evaluated.completed) return { ok: false, reason: 'not-completed' };
+  }
+
+  const marksDelta = taskMarksReward(task, devConfig);
+  const items = { ...p.items };
+  if (task.reward.itemId) {
+    const resolvedItem = task.reward.itemId === 'starter-weapon'
+      ? starterWeaponForHero(p.starterHeroId)
+      : task.reward.itemId;
+    items[resolvedItem] = (items[resolvedItem] ?? 0) + 1;
+  }
+  const cyanDelta = Math.max(0, Math.floor(task.reward.cyanCrystals ?? 0));
+  const purpleDelta = Math.max(0, Math.floor(task.reward.purpleCrystals ?? 0));
+  const rankXpDelta = Math.max(0, Math.floor(task.reward.rankXp ?? 0));
+  const nextRankXp = p.adventurerRankXp + rankXpDelta;
+  const xpStatus = adventurerRankFromXp(nextRankXp, p.adventurerRank);
+
+  const earnedTitles = task.reward.title && !p.earnedTitles.includes(task.reward.title)
+    ? [...p.earnedTitles, task.reward.title]
+    : p.earnedTitles;
+  const activeTitle = p.activeTitle ?? (task.reward.title ?? null);
+
+  const claimedRankTasks = [...p.claimedRankTasks, taskId];
+  let next: Progression = {
+    ...p,
+    marks: p.marks + marksDelta,
+    materials: (cyanDelta > 0 || purpleDelta > 0)
+      ? {
+          cyanCrystal: p.materials.cyanCrystal + cyanDelta,
+          purpleCrystal: p.materials.purpleCrystal + purpleDelta,
+        }
+      : p.materials,
+    items,
+    claimedRankTasks,
+    adventurerRank: xpStatus.rank,
+    adventurerRankXp: xpStatus.totalXp,
+    earnedTitles,
+    activeTitle,
+  };
+
+  if (task.kind === 'chapter') {
+    // Finish the dimmed 3-step onboarding spotlight as soon as Step 1-3 is claimed.
+    if (taskId === 'r1-level-and-point' && !next.tutorialCompleted) {
+      next = { ...next, tutorialCompleted: true };
+    }
+    const afterTasks = evaluateRankTasks(next, next.journalChapter);
+    if (
+      next.journalChapter < JOURNAL_ALL_CHAPTERS_DONE
+      && afterTasks.length > 0
+      && afterTasks.every((t) => t.claimed)
+    ) {
+      next = {
+        ...next,
+        journalChapter: clampJournalChapter(next.journalChapter + 1),
+        ...(next.journalChapter === 1 ? { tutorialCompleted: true } : {}),
+      };
+    }
+  }
+  return { ok: true, state: next };
+}
+
+export function setTutorialCompleted(p: Progression, completed: boolean): Applied | Rejection {
+  if (p.tutorialCompleted === completed) return { ok: false, reason: 'unchanged' };
+  return { ok: true, state: { ...p, tutorialCompleted: completed } };
+}
+
+export function markContextualSpotlightSeen(p: Progression, spotlightId: string): Applied | Rejection {
+  if (!spotlightId || p.seenContextualSpotlights.includes(spotlightId)) {
+    return { ok: false, reason: 'already-seen' };
+  }
+  return {
+    ok: true,
+    state: {
+      ...p,
+      seenContextualSpotlights: [...p.seenContextualSpotlights, spotlightId],
+    },
+  };
+}
+
+export function recordJournalFlag(p: Progression, flag: keyof JournalFlags): Applied | Rejection {
+  if (p.journalFlags?.[flag]) return { ok: false, reason: 'already-set' };
+  return {
+    ok: true,
+    state: {
+      ...p,
+      journalFlags: { ...p.journalFlags, [flag]: true },
+    },
+  };
+}
+
+export function setActiveTitle(p: Progression, title: string | null): Applied | Rejection {
+  if (title !== null && !p.earnedTitles.includes(title)) {
+    return { ok: false, reason: 'title-not-earned' };
+  }
+  if (p.activeTitle === title) return { ok: false, reason: 'unchanged' };
+  return { ok: true, state: { ...p, activeTitle: title } };
+}
+
+export function resetTutorialForReplay(p: Progression, resetToChapter1 = false): Applied | Rejection {
+  return {
+    ok: true,
+    state: {
+      ...p,
+      tutorialCompleted: false,
+      seenContextualSpotlights: [],
+      ...(resetToChapter1 ? { journalChapter: 1, adventurerRank: 1, adventurerRankXp: 0 } : {}),
+    },
+  };
+}
+
+export function setAdventurerRank(p: Progression, rank: number): Applied | Rejection {
+  const nextRank = clampAdventurerRank(rank);
+  const nextChapter = nextRank >= MAX_ADVENTURER_RANK ? JOURNAL_ALL_CHAPTERS_DONE : clampJournalChapter(nextRank);
+  const nextXp = minXpForRank(nextRank);
+  if (p.adventurerRank === nextRank && p.journalChapter === nextChapter && p.adventurerRankXp === nextXp) {
+    return { ok: false, reason: 'unchanged' };
+  }
+  return {
+    ok: true,
+    state: {
+      ...p,
+      adventurerRank: nextRank,
+      adventurerRankXp: nextXp,
+      journalChapter: nextChapter,
+    },
   };
 }
 
@@ -1464,17 +1951,37 @@ function normalizeShopStock(raw: unknown): Record<string, number> {
   return out;
 }
 
+const LEGACY_CLONE_IDS = new Set(['vanguard', 'pyromancer', 'cleric']);
+
 function normalizeHiredTroops(raw: unknown): Record<string, number> {
   if (!raw || typeof raw !== 'object') return {};
   const out: Record<string, number> = {};
   for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
     const offerId = id === 'ranger' ? 'archer' : id;
-    if (!SHOP_OFFER_BY_ID[offerId]) continue;
+    if (!SHOP_OFFER_BY_ID[offerId] && !LEGACY_CLONE_IDS.has(offerId)) continue;
     if (typeof val === 'number' && Number.isInteger(val) && val > 0) {
       out[offerId] = (out[offerId] ?? 0) + val;
     }
   }
   return out;
+}
+
+function normalizeDailyBounties(raw: unknown): DailyBountyState {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { dateKey: '', progress: {}, claimedIds: [] };
+  }
+  const r = raw as Partial<DailyBountyState>;
+  const dateKey = typeof r.dateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.dateKey) ? r.dateKey : '';
+  const progress: Partial<Record<DailyBountyMetric, number>> = {};
+  if (r.progress && typeof r.progress === 'object' && !Array.isArray(r.progress)) {
+    for (const [k, v] of Object.entries(r.progress)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+        progress[k as DailyBountyMetric] = Math.floor(v);
+      }
+    }
+  }
+  const claimedIds = [...new Set(strings(r.claimedIds))].filter((id) => Boolean(DAILY_BOUNTY_BY_ID[id]));
+  return { dateKey, progress, claimedIds };
 }
 
 const BASE_PARTY_IDS = ['warden', 'wizard', 'priest', 'bard', 'merchant', 'rogue', 'ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist'] as const;
@@ -1500,12 +2007,20 @@ function normalizeFormationPresets(raw: unknown): Progression['formationPresets'
   return presets;
 }
 
-function normalizeActiveParty(raw: unknown, hired: Record<string, number>): string[] {
-  if (!Array.isArray(raw)) return [...DEFAULT_ACTIVE_PARTY];
-  const available: Record<string, number> = {
-    warden: 1, wizard: 1, priest: 1, bard: 1, merchant: 1, rogue: 1,
-    ninja: 1, brawler: 1, crusader: 1, gunner: 1, reaper: 1, dragoon: 1, samurai: 1, alchemist: 1,
-  };
+function normalizeActiveParty(
+  raw: unknown,
+  hired: Record<string, number>,
+  rosterOwnershipV2 = false,
+  starterHeroId: StarterHeroId | null = null,
+): string[] {
+  const fallback = rosterOwnershipV2 && starterHeroId ? [starterHeroId] : [...DEFAULT_ACTIVE_PARTY];
+  if (!Array.isArray(raw)) return fallback;
+  const available: Record<string, number> = rosterOwnershipV2
+    ? (starterHeroId ? { [starterHeroId]: 1 } : {})
+    : {
+        warden: 1, wizard: 1, priest: 1, bard: 1, merchant: 1, rogue: 1,
+        ninja: 1, brawler: 1, crusader: 1, gunner: 1, reaper: 1, dragoon: 1, samurai: 1, alchemist: 1,
+      };
   for (const [id, count] of Object.entries(hired)) available[id] = (available[id] ?? 0) + count;
   const out: string[] = [];
   for (const rawId of raw) {
@@ -1518,7 +2033,7 @@ function normalizeActiveParty(raw: unknown, hired: Record<string, number>): stri
       available[id] = rem - 1;
     }
   }
-  return out.length > 0 ? out : [...DEFAULT_ACTIVE_PARTY];
+  return out.length > 0 ? out : fallback;
 }
 
 function computeSkillCrystalRefund(raw: unknown): { cyan: number; purple: number } {
@@ -1773,6 +2288,7 @@ export function claimGuildWarReward(p: Progression, claim: GuildWarClaim): Appli
       guildWarTrophies: p.guildWarTrophies + Math.max(0, Math.floor(claim.trophies)),
       guildWarRank: nextRank,
       claimedGuildWars: [...p.claimedGuildWars, claim.warId],
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, 'guildWarWins', 1),
     },
   };
 }

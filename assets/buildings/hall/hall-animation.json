@@ -1,14 +1,14 @@
 {
   "id": "hall",
   "name": "Main Town Hall",
-  "pixelsPerWorldPixel": 2,
+  "pixelsPerWorldPixel": 1,
   "frameSize": {
-    "width": 384,
-    "height": 352
+    "width": 191,
+    "height": 199
   },
   "groundAnchor": {
-    "x": 192,
-    "y": 256
+    "x": 95,
+    "y": 153
   },
   "footprint": {
     "widthTiles": 3,

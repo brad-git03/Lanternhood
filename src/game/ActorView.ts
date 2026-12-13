@@ -35,6 +35,7 @@ import { ROGUE_FRAMES, ROGUE_OFFHAND_FRAMES, ROGUE_SKILL_CLIPS } from '../sim/cl
 import { SKILL_TUNING } from '../sim/combatSkills';
 import { WARDEN_SKILL_CLIPS, WARDEN_SKILL_GRIPS, WARDEN_SKILL_META } from '../sim/class';
 import { WARDEN_SHIELD_KEY, wardenSkillBodyKey, wardenSkillFxKey } from './SkillFxView';
+import { LevelUpEffect } from './levelUpFx';
 import { SKILL_ICON_SIZE, SkillIconView } from './SkillIconView';
 import { getWeaponEffect, resolveWeaponOverlayKey } from './weaponAssets';
 import type { LegacyVharok } from './legacyVharok';
@@ -81,6 +82,7 @@ export class ActorView {
   private grimTint = false;
   private hitReaction: { atMs: number; dirX: number; dirY: number; critical: boolean } | null = null;
   private legacyVharok?: LegacyVharok;
+  private readonly levelUp = new LevelUpEffect();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -253,6 +255,7 @@ export class ActorView {
   sync(actor: Combatant, proj: IsoProjection, showDebug: boolean, now: number, fighting: boolean, hpColor?: number): void {
     for (let i = this.retreatPoseRestores.length - 1; i >= 0; i--) this.retreatPoseRestores[i]();
     this.retreatPoseRestores.length = 0;
+    this.resetPoseSprites();
     const pose = resolvePose(actor, now);
     const ground = project(proj, pose.releaseOrigin ?? actor.pos);
     this.container.setPosition(Math.round(ground.x), Math.round(ground.y));
@@ -625,6 +628,14 @@ export class ActorView {
     }
   }
 
+  private resetPoseSprites(): void {
+    for (const sprite of [this.body, this.handGear, this.offHandGear, this.previewWeapon, this.merchantAccent]) {
+      sprite?.setPosition(0, 0).setRotation(0).setScale(this.scale).setAlpha(1);
+    }
+    this.weapon?.setScale(this.scale).setAlpha(1);
+    this.nockedArrow?.setScale(this.scale).setAlpha(1);
+  }
+
   private syncEmergencyRetreat(actor: Combatant): void {
     const retreat = actor.emergencyRetreat;
     if (!retreat || actor.hp <= 0) return;
@@ -640,14 +651,14 @@ export class ActorView {
     const sprites = [this.body, this.weapon, this.handGear, this.offHandGear, this.previewWeapon, this.merchantAccent, this.nockedArrow];
     for (const sprite of sprites) {
       if (!sprite) continue;
-      const { x, y, rotation, scaleY, alpha, visible } = sprite;
+      const { x, y, rotation, scaleX, scaleY, alpha, visible } = sprite;
       this.retreatPoseRestores.push(() => sprite.setPosition(x, y).setRotation(rotation)
-        .setScale(sprite.scaleX, scaleY).setAlpha(alpha).setVisible(visible));
+        .setScale(scaleX, scaleY).setAlpha(alpha).setVisible(visible));
       const pivot = -12 * this.scale;
       const dy = y - pivot;
       sprite.setPosition(x * Math.cos(turn) - dy * Math.sin(turn),
         pivot + x * Math.sin(turn) + dy * Math.cos(turn) - lift)
-        .setRotation(rotation + turn).setScale(sprite.scaleX, scaleY * (1 - lean)).setAlpha(alpha * opacity);
+        .setRotation(rotation + turn).setScale(scaleX, scaleY * (1 - lean)).setAlpha(alpha * opacity);
       if (profile.theme === 'petals' && sprite !== this.body && phase > 0 && phase < 1) sprite.setVisible(false);
     }
   }
@@ -875,7 +886,18 @@ export class ActorView {
     return this.body.getBounds().contains(x, y);
   }
 
+  /** Play the two-layer character level-up burst wrapped around this actor. */
+  playLevelUp(): boolean {
+    return this.levelUp.trigger(this.scene, this.container, this.body, this.hpBar, this.scale / ACTOR_SCALE);
+  }
+
+  /** Advance an active level-up burst by real frame delta. */
+  stepLevelUp(deltaMs: number): void {
+    this.levelUp.step(deltaMs);
+  }
+
   destroy(): void {
+    this.levelUp.destroy();
     this.skillIcon?.destroy();
     this.container.destroy();
   }

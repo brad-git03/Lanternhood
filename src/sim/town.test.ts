@@ -128,27 +128,23 @@ describe('farmers at work', () => {
     expect(fishGoods.every((g) => g.item === 'salmon' || g.item === 'goldSalmon')).toBe(true);
   });
 
-  it('banks a full load at storage before rolling a rest, restores the rest, and resumes on expiry', () => {
-    const seed = Array.from({ length: 100 }, (_, i) => i).find((id) => nextRandom(id).value < WORK_RULES.restChance)!;
+  it('banks a full load at storage without rolling random rests, and still resumes any saved rest on expiry', () => {
+    expect(WORK_RULES.restChance).toBe(0);
     const assignments = { 'farmer-1': OAK_GROVE.id };
-    const w = createTownWork(assignments, TOWN, { seed, nowMs: 1_000_000 });
-    for (let tick = 0; tick < 6000 && !w.farmers[0].rest; tick++) {
+    const w = createTownWork(assignments, TOWN, { seed: 1, nowMs: 1_000_000 });
+    for (let tick = 0; tick < 6000 && ofType(w, 'goods').length < WORK_RULES.carryLimit; tick++) {
       stepTownWork(w, 1000 / 60, TOWN, 1_000_000 + Math.floor(tick * 1000 / 60));
     }
     const farmer = w.farmers[0];
-    const rest = farmer.rest!;
-    expect(rest).not.toBeNull();
-    expect(cellOf(farmer.pos)).toEqual(FARMER_HOME);
-    expect(farmer.carried).toHaveLength(0);
+    expect(farmer.rest).toBeNull();
     expect(ofType(w, 'goods')).toHaveLength(WORK_RULES.carryLimit);
-    expect(ofType(w, 'goods').at(-1)?.t).toBe(ofType(w, 'rest')[0].t);
-    expect(rest.endsAtMs - rest.startedAtMs).toBeGreaterThanOrEqual(WORK_RULES.restMinMs);
-    expect(rest.endsAtMs - rest.startedAtMs).toBeLessThanOrEqual(WORK_RULES.restMaxMs);
+
+    const rest = { startedAtMs: 1_000_000, endsAtMs: 1_000_000 + WORK_RULES.restMinMs };
     const saved = addTownGoods(createProgression(), { woodLog: 1 }, { [farmer.id]: rest });
     if (!saved.ok) throw new Error(saved.reason);
     const reloaded = normalizeProgression(saved.state);
     expect(reloaded.town.goods.woodLog).toBe(1);
-    const resumed = createTownWork(assignments, TOWN, { rests: reloaded.town.rests, nowMs: rest.endsAtMs - 1 });
+    const resumed = createTownWork(assignments, TOWN, { rests: { [farmer.id]: rest }, nowMs: rest.endsAtMs - 1 });
     const worker = resumed.farmers[0];
     stepTownWork(resumed, 1000 / 60, TOWN, rest.endsAtMs - 1);
     expect(worker.rest).toEqual(rest);

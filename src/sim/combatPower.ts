@@ -1,11 +1,10 @@
 import { BASE_CRIT_DAMAGE_PCT, type CombatStats } from './characters';
 // Pure Combat Power (CP) calculation from progression state.
-// Combines four pillars: leveled stats, recruited troops, upgraded troop skills, and owned buildings.
+// Combines party stats/levels and upgraded troop skills.
 
-import { HOME_CATALOG, homeRecruits, type PieceKind } from './home';
 import { getTroopProgress, skillLevel, type Attribute, type Progression } from './progression';
 import { skillsForTroop } from './skills';
-import { PARTY, WARDEN_TROOP, deriveStats, type TroopDef } from './troops';
+import { PARTY, deriveStats, type TroopDef } from './troops';
 
 export interface CombatPowerBreakdown {
   stats: number;
@@ -17,7 +16,6 @@ export interface CombatPowerBreakdown {
 
 const LEVEL_CP_STEP = 10;
 const SKILL_LEVEL_CP_STEP = 15;
-const BUILDING_COST_CP_MULT = 2;
 
 /** Combat power contributed by a single troop's derived stats. */
 export function troopCombatPower(
@@ -46,20 +44,6 @@ export function combatStatsPower(s: CombatStats): number {
   );
 }
 
-function ownedBuildingKinds(p: Progression): PieceKind[] {
-  const kinds: PieceKind[] = [];
-  for (const piece of p.home.pieces) {
-    if (HOME_CATALOG[piece.kind].group === 'building') kinds.push(piece.kind);
-  }
-  for (const [kind, count] of Object.entries(p.home.inventory ?? {})) {
-    const k = kind as PieceKind;
-    if (HOME_CATALOG[k]?.group === 'building' && typeof count === 'number' && count > 0) {
-      for (let i = 0; i < count; i++) kinds.push(k);
-    }
-  }
-  return kinds;
-}
-
 /** Return the full Combat Power breakdown for the player's current progression. */
 export function combatPowerBreakdown(p: Progression): CombatPowerBreakdown {
   const partyStatsCp = PARTY.reduce((sum, troop) => {
@@ -72,8 +56,7 @@ export function combatPowerBreakdown(p: Progression): CombatPowerBreakdown {
   );
   const stats = partyStatsCp + levelCp;
 
-  const recruits = homeRecruits(p.home);
-  const troops = recruits * troopCombatPower(WARDEN_TROOP, getTroopProgress(p, 'warden').attributes);
+  const troops = 0;
 
   const skills = PARTY.reduce((sum, troop) => (
     sum + skillsForTroop(troop.id).reduce(
@@ -82,17 +65,14 @@ export function combatPowerBreakdown(p: Progression): CombatPowerBreakdown {
     )
   ), 0);
 
-  const buildings = ownedBuildingKinds(p).reduce(
-    (sum, kind) => sum + HOME_CATALOG[kind].cost * BUILDING_COST_CP_MULT,
-    0,
-  );
+  const buildings = 0;
 
   return {
     stats,
     troops,
     skills,
     buildings,
-    total: stats + troops + skills + buildings,
+    total: stats + skills,
   };
 }
 

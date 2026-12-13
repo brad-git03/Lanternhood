@@ -99,6 +99,7 @@ export function pityCount(p: Progression, banner: GachaBanner): number {
  */
 export function canRecruit(p: Progression, classId: string): boolean {
   if (!SHOP_OFFER_BY_ID[classId]) return false;
+  if (p.rosterOwnershipV2 && p.starterHeroId === classId) return false;
   if ((p.hiredTroops[classId] ?? 0) > 0) return false;
   return currentTroopCount(p) < troopLimit(p);
 }

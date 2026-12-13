@@ -4,7 +4,7 @@
 // each button by hand.
 import { sound } from '../game/audio';
 import type { ProgressionStore } from '../game/save';
-import type { Progression } from '../sim/progression';
+import { getTroopProgress, leveledUpTroopIds, type Progression } from '../sim/progression';
 import type { Location } from './overworld';
 
 /** Music track per map, named after its file in assets/music (prompts in assets/music/prompts.json). */
@@ -14,6 +14,7 @@ const MUSIC: Partial<Record<Location, string>> = {
   steppetown: 'steppetown',
   steppe: 'steppe',
   forest: 'forest',
+  tutorial: 'fields',
   fields: 'fields',
   mirewood: 'mirewood',
   crypt: 'crypt',
@@ -95,8 +96,12 @@ function playProgressionCues(a: Progression, b: Progression): void {
     return after && (before?.tier !== after.tier || after.remainingMs > before.remainingMs);
   });
 
-  if (b.level > a.level) sound.ui('ui_level-up');
-  else if (b.xp !== a.xp && marksDown) sound.ui('ui_train');
+  const anyXpChanged = b.xp !== a.xp || Object.keys(b.troopProgress ?? {}).some(
+    (id) => getTroopProgress(b, id).xp !== getTroopProgress(a, id).xp,
+  );
+
+  if (leveledUpTroopIds(a, b).length > 0) sound.ui('ui_level-up');
+  else if (anyXpChanged && marksDown) sound.ui('ui_train');
   if (levels(b) > levels(a)) sound.ui('ui_skill-upgrade');
   else if (crystals(b) > crystals(a)) sound.ui('ui_crystal-gain');
   if (spentPoints(b) > spentPoints(a)) sound.ui('ui_stat-point');
@@ -106,14 +111,4 @@ function playProgressionCues(a: Progression, b: Progression): void {
   // A Lantern Rite summon plays its own cues; a buy chime here would give the result away.
   const summoned = b.gacha.summons !== a.gacha.summons;
   if ((hired(b) > hired(a) && !summoned) || (marksDown && !summoned && (manualsBought || JSON.stringify(b.items) !== JSON.stringify(a.items) || JSON.stringify(b.town.goods) !== JSON.stringify(a.town.goods)))) sound.ui('ui_buy');
-
-  if (b.home !== a.home) {
-    if (b.home.lots.length > a.home.lots.length) sound.ui('build_expand');
-    else if (b.home.pieces.length > a.home.pieces.length) sound.ui('build_place');
-    else if (b.home.pieces.length < a.home.pieces.length) sound.ui('build_remove');
-    else if (JSON.stringify(b.home.pieces) !== JSON.stringify(a.home.pieces)) sound.ui('build_move');
-  }
-  if (b.town.customLayout !== a.town.customLayout && JSON.stringify(b.town.customLayout) !== JSON.stringify(a.town.customLayout)) {
-    sound.ui('build_place');
-  }
 }

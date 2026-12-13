@@ -49,7 +49,7 @@ export function mountMapLoading() {
       title.textContent = name;
       updateProgress(0);
       art.hidden = true;
-      art.src = artwork[`../../assets/ui/loading/maps/${where === 'dummytest' ? 'fields' : where === 'battlearena' ? 'guildwar' : where}.webp`];
+      art.src = artwork[`../../assets/ui/loading/maps/${where === 'dummytest' || where === 'tutorial' ? 'fields' : where === 'battlearena' ? 'guildwar' : where}.webp`];
       const artReady = Promise.race([
         art.decode().then(() => { art.hidden = false; }, () => {}),
         new Promise<void>((resolve) => window.setTimeout(resolve, ART_DECODE_TIMEOUT_MS)),
