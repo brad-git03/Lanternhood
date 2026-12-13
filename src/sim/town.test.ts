@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findPath } from './pathing';
-import { cellKey, cellOf, type Cell } from './room';
-import { nextRandom } from './rng';
+import { cellKey, type Cell } from './room';
 import { addTownGoods, createProgression, normalizeProgression } from './progression';
 import { BRIDGE_LANE_GX, HERB_FIELD, OAK_GROVE, RIVER_BANK, RIVER_GY, TOWN, TOWN_GATE, TOWN_PLAZA, TOWN_SIZE, townWalkerGround } from './town';
 import { assignFarmer, createTownWork, FARMER_HOME, stepTownWork, WORK_RULES, type TownWork, type WorkEvent } from './townWork';
