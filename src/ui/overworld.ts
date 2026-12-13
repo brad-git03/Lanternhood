@@ -1,5 +1,5 @@
-import { baseTroopId, getPortraitStyle } from './partyCards';
-import { getItemIconUrl, GRAVE_MARK_URL, SKILL_ICONS } from '../game/assets';
+import { mountPartySkillHud } from './partySkillHud';
+import { getItemIconUrl, GRAVE_MARK_URL } from '../game/assets';
 import type { OverworldScene } from '../game/OverworldScene';
 import type { ProgressionStore } from '../game/save';
 import { MONSTERS } from '../sim/monsters';
@@ -7,9 +7,7 @@ import { getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
 import { isWildMap, MAP_NAMES, type MapId } from '../sim/overworld';
 import { isFeatureUnlocked } from '../sim/featureGates';
 import { combatPowerBreakdown } from '../sim/combatPower';
-import type { Combatant } from '../sim/encounter';
-import { addPartyCombatXp, getTroopProgress, xpToNext } from '../sim/progression';
-import { isEmergencyRetreatSkill, skillsForTroop } from '../sim/skills';
+import { addPartyCombatXp } from '../sim/progression';
 import { mountWorkersPanel } from './workersPanel';
 import { mountToolShopModal } from './toolShopModal';
 import { mountBlacksmithModal } from './blacksmithModal';
@@ -17,12 +15,6 @@ import { mountAlchemyModal } from './alchemyModal';
 import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 
 export type Location = MapId | 'home' | 'crypt' | 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena';
-
-const SKILL_BAR_VITALS = [
-  { label: 'HP', name: 'Health', value: 'hp', max: 'maxHp' },
-  { label: 'MP', name: 'Mana', value: 'mp', max: 'maxMp' },
-  { label: 'XP', name: 'Experience', value: 'xp', max: 'xpNext' },
-] as const;
 
 export function mountOverworld(
   root: HTMLElement, scene: OverworldScene, store: ProgressionStore, onTravel: (id: Location) => void,
@@ -83,9 +75,16 @@ export function mountOverworld(
   const stage = document.getElementById('stage')!;
   const owSkillBarEl = document.createElement('section');
   owSkillBarEl.id = 'ow-skill-bar';
-  owSkillBarEl.className = 'skill-bar is-compact';
-  owSkillBarEl.setAttribute('aria-label', 'Party skills');
-  owSkillBarEl.hidden = true;
+  const skillHud = mountPartySkillHud(owSkillBarEl, {
+    toggleMode: () => {
+      const encounter = scene.activeFields?.encounter;
+      if (encounter) scene.setFieldsSkillMode(encounter.skillMode === 'auto' ? 'manual' : 'auto');
+    },
+    cast: (actorId, skillId) => isWildMap(location)
+      && scene.activeFields?.encounter.skillMode === 'manual'
+      && scene.queueFieldsSkill(actorId, skillId),
+    follow: (index) => scene.setFollowTarget(index),
+  });
   const owHud = document.createElement('div');
   owHud.className = 'ow-combat-hud';
   owHud.hidden = true;
@@ -336,17 +335,11 @@ export function mountOverworld(
     });
   });
   let location: Location = 'home';
-  let lastOwSkillSig = '';
-  let skillGroups = new Map<string, {
-    bars: NodeListOf<HTMLProgressElement>;
-    follow: HTMLButtonElement;
-    respawn: HTMLElement;
-  }>();
 
   function renderOverworldPartyHud(): void {
     if (location === 'crypt' || location === 'bossraid' || location === 'dummytest' || location === 'battlearena') {
       if (fieldsDefeatDialog.open) fieldsDefeatDialog.close();
-      owSkillBarEl.hidden = true;
+      skillHud.hide();
       skillBarToggle.hidden = true;
       return;
     }
@@ -367,157 +360,20 @@ export function mountOverworld(
       const enc = fe.encounter;
       const heroes = enc.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone');
       if (heroes.length === 0) {
-        owSkillBarEl.hidden = true;
+        skillHud.hide();
         skillBarToggle.hidden = true;
         return;
       }
       skillBarToggle.hidden = false;
       owSkillBarEl.hidden = skillBarCollapsed;
-
-      // Compact Skill Bar for Fields
-      const isManual = enc.skillMode === 'manual';
-      const barSig = `${enc.skillMode}|${enc.requireUnlockedSkills ? 1 : 0}|` + heroes.map((a) => `${a.id}:${a.name}:${a.hp > 0 ? 1 : 0}:${(a.skillStates ?? []).map((s) => s.skillId).join('+')}`).join(',');
-      if (barSig !== lastOwSkillSig) {
-        lastOwSkillSig = barSig;
-        let hotkey = 1;
-        const groups = heroes.map((a, index) => {
-          const base = baseTroopId(a.id) as Parameters<typeof skillsForTroop>[0];
-          const slots = enc.equippedActiveSkills?.[base];
-          const troopSkills = skillsForTroop(base);
-          const actives = troopSkills
-            .filter(
-              (s) => s.kind === 'active'
-                && !isEmergencyRetreatSkill(s.id)
-                && (!enc.requireUnlockedSkills || (enc.skillLevels[s.id] ?? 0) >= 1)
-                && (!slots || slots.includes(s.id)),
-            )
-            .sort((x, y) => (slots ? slots.indexOf(x.id) - slots.indexOf(y.id) : 0));
-          const retreatSkill = troopSkills.find(
-            (s) => s.enabled && isEmergencyRetreatSkill(s.id) && (a.skillStates ?? []).some((st) => st.skillId === s.id),
-          );
-          const portraitStyle = getPortraitStyle(base);
-          const badgeStyle = portraitStyle
-            ? ` style="background-image:${portraitStyle.backgroundImage.replace(/"/g, '&quot;')};background-position:${portraitStyle.backgroundPosition}"`
-            : '';
-          const actorBadge = `<span class="sb-actor-badge"${badgeStyle} aria-hidden="true">${portraitStyle ? '' : a.name.slice(0, 1)}</span>`;
-          const btns = actives.map((s) => {
-            const keyLabel = hotkey <= 9 ? `<span class="sb-hotkey">${hotkey++}</span>` : '';
-            const icon = SKILL_ICONS[s.id] ?? '';
-            return `
-              <button type="button" class="sb-btn${a.hp <= 0 ? ' is-dead' : ''}" data-ow-actor="${a.id}" data-ow-skill="${s.id}" title="${s.name}: ${s.description}" aria-label="${s.name}">
-                ${actorBadge}
-                ${keyLabel}
-                ${icon ? `<img src="${icon}" width="20" height="20" alt="">` : ''}
-                <span class="sb-cd-sweep" aria-hidden="true"></span>
-                <span class="sb-cd-text" aria-hidden="true"></span>
-              </button>`;
-          }).join('') + (retreatSkill ? (() => {
-            const icon = SKILL_ICONS[retreatSkill.id] ?? '';
-            const tip = isManual
-              ? `${retreatSkill.name}: ${retreatSkill.description} (Emergency Retreat · Click to dash)`
-              : `${retreatSkill.name}: ${retreatSkill.description} (Emergency Retreat · Auto-dodges enemy telegraphs and retreats at low HP)`;
-            return `
-              <button type="button" class="sb-btn sb-btn-retreat${a.hp <= 0 ? ' is-dead' : ''}" data-ow-actor="${a.id}" data-ow-skill="${retreatSkill.id}" title="${tip}" aria-label="${retreatSkill.name} (Retreat)">
-                ${actorBadge}
-                <span class="sb-hotkey sb-retreat-tag">Dash</span>
-                ${icon ? `<img src="${icon}" width="20" height="20" alt="">` : ''}
-                <span class="sb-cd-sweep" aria-hidden="true"></span>
-                <span class="sb-cd-text" aria-hidden="true"></span>
-              </button>`;
-          })() : '');
-          const vitals = SKILL_BAR_VITALS.map(({ label, name, value }) => `
-            <label class="ow-skill-vital" data-vital="${value}">
-              <span aria-hidden="true">${label}</span>
-              <progress aria-label="${a.name} ${name}" max="1" value="0"></progress>
-            </label>`).join('');
-          return `<div class="sb-group" data-vitals-actor="${a.id}">
-            <button type="button" class="sb-owner" data-ow-follow="${index}"
-              aria-label="Follow ${a.name}" aria-pressed="false">${a.name}</button>
-            <span class="ow-skill-respawn" hidden></span>
-            <div class="ow-skill-vitals">${vitals}</div>
-            ${btns ? `<div class="sb-btns">${btns}</div>` : ''}
-          </div>`;
-        }).join('');
-
-        owSkillBarEl.classList.toggle('is-manual', isManual);
-        owSkillBarEl.classList.toggle('is-auto', !isManual);
-        owSkillBarEl.innerHTML = `
-          <div class="sb-header">
-            <button type="button" class="sb-mode-pill" data-ow-mode-toggle aria-pressed="${isManual}" title="Switch between Automode and Manual">
-              <span class="sb-mode-dot" aria-hidden="true"></span>
-              <span class="sb-mode-text">${isManual ? 'MANUAL' : 'AUTOMODE'}</span>
-            </button>
-            <span class="sb-hint">${isManual ? 'Click or 1–9 to cast' : 'Auto-casting'}</span>
-          </div>
-          <div class="sb-groups">${groups}</div>
-        `;
-        skillGroups = new Map([...owSkillBarEl.querySelectorAll<HTMLElement>('[data-vitals-actor]')]
-          .map((group) => [group.dataset.vitalsActor!, {
-            bars: group.querySelectorAll('progress'),
-            follow: group.querySelector<HTMLButtonElement>('[data-ow-follow]')!,
-            respawn: group.querySelector<HTMLElement>('.ow-skill-respawn')!,
-          }]));
-      }
-
-      if (!skillBarCollapsed) {
-        heroes.forEach((actor, heroIndex) => {
-          const group = skillGroups.get(actor.id);
-          if (!group) return;
-          const progress = getTroopProgress(store.state, baseTroopId(actor.id));
-          const member = {
-            hp: actor.hp,
-            maxHp: actor.stats.maxHp,
-            mp: actor.hp > 0 ? actor.mp : 0,
-            maxMp: actor.stats.maxMp,
-            xp: progress.xp,
-            xpNext: xpToNext(progress.level),
-          };
-          const followed = String(heroIndex === scene.followIndex);
-          if (group.follow.getAttribute('aria-pressed') !== followed) {
-            group.follow.setAttribute('aria-pressed', followed);
-          }
-          group.respawn.hidden = actor.hp > 0 || fe.defeated;
-          if (!group.respawn.hidden) {
-            const remaining = Math.max(0, fe.heroRespawns[actor.id] ?? 0) / 1000;
-            const text = `Respawn ${remaining.toFixed(1)}s`;
-            if (group.respawn.textContent !== text) group.respawn.textContent = text;
-          }
-          group.bars.forEach((bar, index) => {
-            const vital = SKILL_BAR_VITALS[index];
-            const max = member[vital.max] ?? 0;
-            const value = Math.max(0, Math.min(max, Math.floor(member[vital.value] ?? 0)));
-            const text = max > 0 ? `${value} / ${max}` : 'Unavailable';
-            if (bar.getAttribute('aria-valuetext') === text) return;
-            bar.max = Math.max(1, max);
-            bar.value = value;
-            bar.title = `${vital.name} ${text}`;
-            bar.setAttribute('aria-valuetext', text);
-          });
-        });
-      }
-
-      for (const btn of owSkillBarEl.querySelectorAll<HTMLButtonElement>('[data-ow-skill]')) {
-        const actorId = btn.dataset.owActor!;
-        const skillId = btn.dataset.owSkill!;
-        const actor: Combatant | undefined = heroes.find((a) => a.id === actorId);
-        const st = actor?.skillStates?.find((s) => s.skillId === skillId);
-        const remaining = st?.remainingMs ?? 0;
-        const total = st?.cooldownMs ?? 0;
-        const queued = enc.queuedSkills.some((q) => q.actorId === actorId && q.skillId === skillId);
-        const dead = !actor || actor.hp <= 0;
-        btn.disabled = dead || !isManual || remaining > 0;
-        btn.classList.toggle('is-ready', isManual && !dead && remaining <= 0 && !queued);
-        btn.classList.toggle('is-queued', queued);
-        btn.classList.toggle('is-cooling', remaining > 0);
-        const sweep = btn.querySelector<HTMLElement>('.sb-cd-sweep');
-        const cdText = btn.querySelector<HTMLElement>('.sb-cd-text');
-        if (sweep) sweep.style.setProperty('--cd', `${total > 0 && remaining > 0 ? Math.round((remaining / total) * 100) : 0}%`);
-        if (cdText) cdText.textContent = remaining > 0 ? `${(remaining / 1000).toFixed(1)}s` : '';
-      }
+      skillHud.render(enc, heroes, store.state, {
+        followedIndex: scene.followIndex,
+        respawns: fe.defeated ? undefined : fe.heroRespawns,
+      });
       return;
     }
 
-    owSkillBarEl.hidden = true;
+    skillHud.hide();
     skillBarToggle.hidden = true;
   }
 
@@ -557,36 +413,13 @@ export function mountOverworld(
     skillBarToggle.setAttribute('aria-expanded', String(!skillBarCollapsed));
     renderOverworldPartyHud();
   });
-  owSkillBarEl.addEventListener('click', (e) => {
-    const follow = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ow-follow]');
-    if (follow) {
-      scene.setFollowTarget(Number(follow.dataset.owFollow));
-      return;
-    }
-    const modeBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ow-mode-toggle]');
-    if (modeBtn) {
-      const mode = scene.activeFields?.encounter.skillMode;
-      if (mode) scene.setFieldsSkillMode(mode === 'auto' ? 'manual' : 'auto');
-      return;
-    }
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ow-skill]');
-    if (!btn || btn.disabled) return;
-    if (!isWildMap(location) || !scene.activeFields || scene.activeFields.encounter.skillMode !== 'manual') return;
-    scene.queueFieldsSkill(btn.dataset.owActor!, btn.dataset.owSkill!);
-  });
   document.addEventListener('keydown', (e) => {
     if (!isWildMap(location) || !scene.activeFields || scene.activeFields.encounter.skillMode !== 'manual') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (document.activeElement as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (document.querySelector('dialog[open]')) return;
-    const idx = Number(e.key);
-    if (!Number.isInteger(idx) || idx < 1 || idx > 9) return;
-    const btn = owSkillBarEl.querySelectorAll<HTMLButtonElement>('[data-ow-skill]')[idx - 1];
-    if (btn && !btn.disabled) {
-      e.preventDefault();
-      scene.queueFieldsSkill(btn.dataset.owActor!, btn.dataset.owSkill!);
-    }
+    if (skillHud.castHotkey(e.key)) e.preventDefault();
   });
   scene.onFieldsTick(() => {
     if (isWildMap(location)) renderOverworldPartyHud();

@@ -3200,175 +3200,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
 }
 
 /* Bottom-Center Manual Skill Bar */
-.skill-bar {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  transform: translateX(-50%) scale(var(--hud-scale, 1));
-  transform-origin: bottom center;
-  z-index: 15;
-  max-width: calc((100% - 24px) / var(--hud-scale, 1));
-  padding: 8px 12px 10px;
-  border-radius: 8px;
-  background: rgba(15, 13, 19, 0.94);
-  border: 1px solid #725038;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 226, 179, 0.08);
-}
-.skill-bar.is-manual {
-  border-color: #d7a459;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 14px rgba(245, 158, 11, 0.18);
-}
-
-.sb-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.sb-mode-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(56, 189, 248, 0.15);
-  color: #7dd3fc;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  cursor: pointer;
-}
-.sb-mode-dot,
-.sb-actor-badge {
-  display: none;
-}
-.skill-bar.is-manual .sb-mode-pill {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fde68a;
-  border-color: rgba(245, 158, 11, 0.5);
-}
-.sb-hint {
-  font-size: 11px;
-  color: #b7afac;
-}
-
-.sb-groups {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  overflow-x: auto;
-}
-.sb-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding-right: 12px;
-  border-right: 1px solid rgba(114, 80, 56, 0.45);
-}
-.sb-group:last-child {
-  padding-right: 0;
-  border-right: none;
-}
-.sb-owner {
-  font-size: 11px;
-  font-weight: 600;
-  color: #e6dfd1;
-  white-space: nowrap;
-}
-.sb-btns {
-  display: flex;
-  gap: 6px;
-}
-
-.sb-btn {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border-radius: 6px;
-  background: #14121a;
-  border: 1px solid #594132;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.sb-btn img {
-  width: 26px;
-  height: 26px;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-.sb-btn.is-ready {
-  border-color: #d7a459;
-  box-shadow: 0 0 8px rgba(215, 164, 89, 0.25);
-}
-.sb-btn.is-ready:hover {
-  transform: translateY(-2px);
-  border-color: #fde68a;
-  box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
-}
-.sb-btn:disabled {
-  cursor: default;
-}
-.skill-bar.is-auto .sb-btn:not(.is-cooling) {
-  opacity: 0.85;
-}
-.sb-btn.is-dead {
-  opacity: 0.35 !important;
-  filter: grayscale(1);
-}
-.sb-btn.is-queued {
-  border: 2px solid #fde68a;
-  box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
-}
-.sb-btn-retreat {
-  border-color: rgba(125, 211, 252, 0.45);
-}
-.sb-btn-retreat.is-ready {
-  border-color: rgba(125, 211, 252, 0.85);
-}
-.sb-retreat-tag {
-  color: #bae6fd;
-  font-size: 8px;
-  letter-spacing: 0.02em;
-}
-
-.sb-hotkey {
-  position: absolute;
-  top: 1px;
-  left: 3px;
-  z-index: 2;
-  font-size: 9px;
-  font-weight: 700;
-  color: #efc883;
-  text-shadow: 0 1px 2px #000;
-  pointer-events: none;
-}
-.sb-cd-sweep {
-  position: absolute;
-  inset: 0;
-  background: conic-gradient(rgba(7, 8, 12, 0.75) var(--cd, 0%), transparent 0);
-  pointer-events: none;
-}
-.sb-cd-text {
-  position: relative;
-  z-index: 2;
-  font-size: 11px;
-  font-weight: 700;
-  color: #fff;
-  text-shadow: 0 1px 3px #000, 0 0 3px #000;
-  pointer-events: none;
-}
-.sb-btn.is-cooling img {
-  opacity: 0.45;
-}
-
 /* Responsive mobile layout (tablets & 375px phones) */
 @media (max-width: 760px) {
   #stage:not(.overworld-stage) {
@@ -3389,29 +3220,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     width: min(var(--party-width), 100%);
     transform: none;
     zoom: var(--hud-scale, 1);
-  }
-  .skill-bar {
-    position: static;
-    transform: none;
-    zoom: var(--hud-scale, 1);
-    width: 100%;
-    max-width: 100%;
-    padding: 6px 8px 8px;
-  }
-  .sb-groups {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .sb-group {
-    padding-right: 8px;
-  }
-}
-
-@media (max-width: 480px) {
-  .sb-hint,
-  .sb-hotkey {
-    display: none;
   }
 }
 
@@ -3748,127 +3556,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     padding-block: 2px;
   }
 
-  /* Smart auto-collapsing skill bar (bottom-right thumb zone) */
-  .skill-bar {
-    left: auto;
-    right: var(--mobile-dock-right);
-    bottom: calc(var(--mobile-dock-bottom) + var(--mobile-dock-height) + 6px);
-    transform: none;
-    width: auto;
-    max-width: calc(100% - 58px);
-    padding: 4px 6px;
-    border-radius: 10px;
-    background: rgba(16, 14, 18, 0.8);
-    border: 1px solid rgba(114, 80, 56, 0.75);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  }
-  .skill-bar .sb-hint,
-  .skill-bar .sb-owner,
-  .skill-bar .sb-hotkey {
-    display: none;
-  }
-  .skill-bar .sb-header {
-    margin-bottom: 0;
-    gap: 0;
-  }
-  .skill-bar .sb-mode-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #5bd4ff;
-    box-shadow: 0 0 6px #5bd4ff;
-    flex: none;
-  }
-  .skill-bar.is-auto {
-    padding: 2px;
-    border-radius: 999px;
-  }
-  .skill-bar.is-auto .sb-groups {
-    display: none;
-  }
-  .skill-bar.is-auto .sb-mode-pill {
-    min-height: 36px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-  }
-  .skill-bar.is-manual {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 6px;
-  }
-  .skill-bar.is-manual .sb-mode-dot {
-    background: #ffb84d;
-    box-shadow: 0 0 6px #ffb84d;
-  }
-  .skill-bar.is-manual .sb-mode-pill {
-    min-height: 38px;
-    padding: 4px 9px;
-    border-radius: 7px;
-    font-size: 10px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-  .skill-bar.is-manual .sb-groups {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .skill-bar.is-manual .sb-groups::-webkit-scrollbar { display: none; }
-  .skill-bar.is-manual .sb-group {
-    padding: 0;
-    border: 0;
-    flex-direction: row;
-    gap: 4px;
-  }
-  .skill-bar.is-manual .sb-btns {
-    gap: 4px;
-  }
-  .skill-bar.is-manual .sb-btn {
-    position: relative;
-    width: 38px;
-    height: 38px;
-    min-height: 38px;
-    border-radius: 7px;
-  }
-  .skill-bar.is-manual .sb-btn img {
-    width: 22px;
-    height: 22px;
-  }
-  .skill-bar.is-manual .sb-actor-badge {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    top: -1px;
-    left: -1px;
-    width: 24px;
-    height: 24px;
-    transform: scale(0.58);
-    transform-origin: top left;
-    border-radius: 5px;
-    border: 2px solid #d6b078;
-    background-color: #141118;
-    background-repeat: no-repeat;
-    image-rendering: pixelated;
-    font-size: 13px;
-    font-weight: 700;
-    color: #ffe3b0;
-    z-index: 3;
-    pointer-events: none;
-  }
-  .skill-bar.is-manual .sb-cd-text {
-    font-size: 10px;
-    font-weight: 800;
-    z-index: 4;
-  }
-
   #hud .hud-tools button { min-height: 28px; font-size: 11px; padding: 2px 6px; }
   #hud .game-hud {
     padding: 3px 8px;
@@ -3904,11 +3591,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-  }
-  #stage:not(.overworld-stage) .skill-bar {
-    position: absolute;
-    bottom: calc((var(--mobile-dock-bottom) + var(--mobile-dock-height) + 6px) / var(--hud-scale, 1));
-    zoom: var(--hud-scale, 1);
   }
 
   /* Full-screen mobile landscape modal shell & compact 2-pane core dialogs */
@@ -4089,13 +3771,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     max-height: calc(100dvh - var(--world-side-top) - var(--mobile-dock-height) - 28px);
   }
 
-  .skill-bar {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    bottom: calc(var(--mobile-dock-bottom) + var(--mobile-dock-height) + 8px);
-    max-width: calc(100vw - 16px);
-  }
 
   /* Crypt stacked portrait layout: compact top HUD, centered room canvas, party & skills below */
   #app:has(#stage:not(.overworld-stage)) {
@@ -4152,14 +3827,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     transform: none;
     zoom: var(--hud-scale, 1);
   }
-  #stage:not(.overworld-stage) .skill-bar {
-    grid-row: 3;
-    position: relative;
-    inset: auto;
-    transform: none;
-    zoom: var(--hud-scale, 1);
-    max-width: 100%;
-  }
 
   /* Full-screen vertical sheets in portrait: stack 2-pane dialogs vertically with safe-area padding */
   .dungeon-dialog:not(#fields-defeat-modal):not(#dungeon-defeat):not(#dungeon-victory):not(#dungeon-conquered) .scroll-sheet,
@@ -4193,44 +3860,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   .world-map-list { max-height: 62dvh; overflow: auto; }
 }
 
-/* Fields Skill Bar */
-.skill-bar.is-compact {
-  bottom: 10px;
-  padding: 5px 9px 6px;
-  border-radius: 6px;
-}
-.skill-bar.is-compact .sb-header {
-  margin-bottom: 4px;
-  gap: 6px;
-}
-.skill-bar.is-compact .sb-mode-pill {
-  font-size: 9px;
-  padding: 1px 5px;
-}
-.skill-bar.is-compact .sb-hint {
-  font-size: 10px;
-}
-.skill-bar.is-compact .sb-groups {
-  gap: 8px;
-}
-.skill-bar.is-compact .sb-group {
-  padding-right: 8px;
-}
-.skill-bar.is-compact .sb-owner {
-  font-size: 9px;
-}
-.skill-bar.is-compact .sb-btn {
-  width: 28px;
-  height: 28px;
-}
-.skill-bar.is-compact .sb-btn img {
-  width: 18px;
-  height: 18px;
-}
-.skill-bar.is-compact .sb-hotkey {
-  font-size: 8px;
-}
-
 /* Bottom controls for wild-map combat */
 .ow-combat-hud {
   position: absolute;
@@ -4256,80 +3885,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     transform: translateX(-50%);
   }
 }
-#ow-skill-bar {
-  position: relative;
-  inset: auto;
-  transform: none;
-  zoom: var(--hud-scale, 1);
-  display: block;
-  width: max-content;
-  max-width: 100%;
-  min-width: 0;
-  border-radius: 6px;
-  pointer-events: auto;
-}
-#ow-skill-bar .sb-groups {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  justify-content: flex-start;
-  scrollbar-width: thin;
-  touch-action: pan-x;
-}
-#ow-skill-bar .sb-group {
-  flex: 0 0 auto;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-width: 86px;
-  padding-inline: 4px;
-}
-#ow-skill-bar .sb-owner { display: block; }
-#ow-skill-bar button.sb-owner {
-  padding: 2px 4px;
-  border-color: transparent;
-  background: transparent;
-}
-#ow-skill-bar button.sb-owner:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  border-color: #725038;
-  color: var(--amber);
-}
-.ow-skill-respawn {
-  font-size: 10px;
-  color: var(--amber);
-  font-variant-numeric: tabular-nums;
-}
-#ow-skill-bar .sb-mode-pill { min-height: 24px; border-radius: 4px; }
-.ow-skill-vitals {
-  align-self: stretch;
-  display: grid;
-  gap: 2px;
-}
-.ow-skill-vital {
-  display: grid;
-  grid-template-columns: 2em minmax(0, 1fr);
-  align-items: center;
-  gap: 3px;
-  font-size: 9px;
-  line-height: 1;
-  color: #d5cabc;
-}
-.ow-skill-vital progress {
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  border: 0;
-  border-radius: 2px;
-  overflow: hidden;
-  background: #302831;
-  accent-color: var(--vital-color);
-}
-.ow-skill-vital[data-vital="hp"] { --vital-color: #e16f58; }
-.ow-skill-vital[data-vital="mp"] { --vital-color: #5ca8ff; }
-.ow-skill-vital[data-vital="xp"] { --vital-color: #65cb82; }
-.ow-skill-vital progress::-webkit-progress-bar { background: #302831; }
-.ow-skill-vital progress::-webkit-progress-value { background: var(--vital-color); }
-.ow-skill-vital progress::-moz-progress-bar { background: var(--vital-color); }
-
 .ow-hud-actions {
   display: flex;
   justify-content: flex-end;

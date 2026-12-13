@@ -4,7 +4,8 @@ import { getSkillCombatConfig } from '../sim/combatSkills';
 import { ultimateDetails } from '../sim/skillTree';
 import { isUltimate, ultimateDurationMs } from '../sim/ultimateCombat';
 import { ELEMENT_LABELS } from '../sim/elements';
-import { baseTroopId, combatPartyMember, getPortraitStyle, mountPartyCards } from './partyCards';
+import { baseTroopId, combatPartyMember, mountPartyCards } from './partyCards';
+import { mountPartySkillHud } from './partySkillHud';
 import type { CryptScene } from '../game/CryptScene';
 import { GRAVE_MARK_URL, HERO_SKINS, SKILL_ICONS, WEAPONS } from '../game/assets';
 import { DUNGEON_LABEL, type Expedition } from '../game/expedition';
@@ -1051,23 +1052,11 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
 
   const skillBarEl = document.createElement('section');
   skillBarEl.id = 'skill-bar';
-  skillBarEl.className = 'skill-bar';
-  skillBarEl.setAttribute('aria-label', 'Party skills');
-  skillBarEl.hidden = true;
-
   stageEl.append(skillBarEl);
-  let lastSkillBarSignature = '';
-
-  skillBarEl.addEventListener('click', (e) => {
-    const modeBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-crypt-mode-toggle]');
-    if (modeBtn) {
-      skillModeBtn.click();
-      return;
-    }
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cast-skill]');
-    if (!btn || btn.disabled) return;
-    if (scene.skillMode !== 'manual') return;
-    scene.queueSkill(btn.dataset.actorId!, btn.dataset.castSkill!);
+  const skillHud = mountPartySkillHud(skillBarEl, {
+    toggleMode: () => skillModeBtn.click(),
+    cast: (actorId, skillId) => scene.skillMode === 'manual' && scene.queueSkill(actorId, skillId),
+    portrait: (actor) => actor.id === 'warden' ? scene.skin.sheetId : baseTroopId(actor.id),
   });
 
   document.addEventListener('keydown', (e) => {
@@ -1082,19 +1071,13 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
       return;
     }
     if (scene.skillMode !== 'manual') return;
-    const idx = Number(e.key);
-    if (!Number.isInteger(idx) || idx < 1 || idx > 9) return;
-    const btn = skillBarEl.querySelectorAll<HTMLButtonElement>('[data-cast-skill]')[idx - 1];
-    if (btn && !btn.disabled) {
-      e.preventDefault();
-      scene.queueSkill(btn.dataset.actorId!, btn.dataset.castSkill!);
-    }
+    if (skillHud.castHotkey(e.key)) e.preventDefault();
   });
 
   const hudVisibilityObserver = new MutationObserver(() => {
     if (root.hidden) {
       partyCards.hide();
-      skillBarEl.hidden = true;
+      skillHud.hide();
     } else {
       renderPartyAndSkills();
     }
@@ -1118,7 +1101,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
 
     if (!showInStage || deployedHeroes.length === 0) {
       partyCards.hide();
-      skillBarEl.hidden = true;
+      skillHud.hide();
       return;
     }
 
@@ -1136,109 +1119,16 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     }));
     skillBarEl.hidden = false;
 
-    // 2) Bottom Skill Bar
-    const barSig = `${scene.skillMode}|${enc.requireUnlockedSkills ? 1 : 0}|` + deployedHeroes.map((a) => `${a.id}:${a.hp > 0 ? 1 : 0}:${(a.skillStates ?? []).map((s) => s.skillId).join('+')}`).join(',');
-    if (barSig !== lastSkillBarSignature) {
-      lastSkillBarSignature = barSig;
-      let hotkey = 1;
-      const groups = deployedHeroes.map((a) => {
-        const baseId = baseTroopId(a.id) as Parameters<typeof skillsForTroop>[0];
-        const slots = enc.equippedActiveSkills?.[baseId];
-        const troopSkills = skillsForTroop(baseId);
-        const actives = troopSkills
-          .filter(
-            (s) => s.kind === 'active'
-              && !isEmergencyRetreatSkill(s.id)
-              && (!enc.requireUnlockedSkills || (enc.skillLevels[s.id] ?? 0) >= 1)
-              && (!slots || slots.includes(s.id)),
-          )
-          .sort((x, y) => (slots ? slots.indexOf(x.id) - slots.indexOf(y.id) : 0));
-        const retreatSkill = troopSkills.find(
-          (s) => s.enabled && isEmergencyRetreatSkill(s.id) && (a.skillStates ?? []).some((st) => st.skillId === s.id),
-        );
-        if (actives.length === 0 && !retreatSkill) return '';
-        const portraitStyle = getPortraitStyle(baseId);
-        const badgeStyle = portraitStyle
-          ? ` style="background-image:${portraitStyle.backgroundImage.replace(/"/g, '&quot;')};background-position:${portraitStyle.backgroundPosition}"`
-          : '';
-        const actorBadge = `<span class="sb-actor-badge"${badgeStyle} aria-hidden="true">${portraitStyle ? '' : a.name.slice(0, 1)}</span>`;
-        const btns = actives.map((s) => {
-          const keyLabel = hotkey <= 9 ? `<span class="sb-hotkey">${hotkey++}</span>` : '';
-          const icon = SKILL_ICONS[s.id] ?? '';
-          const tip = isManual
-            ? `${s.name}: ${s.description} (Click or press key to cast)`
-            : `${s.name}: ${s.description} (Auto-cast active)`;
-          return `
-            <button type="button" class="sb-btn${a.hp <= 0 ? ' is-dead' : ''}" data-actor-id="${a.id}" data-cast-skill="${s.id}" title="${tip}" aria-label="${s.name}">
-              ${actorBadge}
-              ${keyLabel}
-              ${icon ? `<img src="${icon}" width="24" height="24" alt="">` : ''}
-              <span class="sb-cd-sweep" aria-hidden="true"></span>
-              <span class="sb-cd-text" aria-hidden="true"></span>
-            </button>`;
-        }).join('') + (retreatSkill ? (() => {
-          const icon = SKILL_ICONS[retreatSkill.id] ?? '';
-          const tip = isManual
-            ? `${retreatSkill.name}: ${retreatSkill.description} (Emergency Retreat · Click to dash)`
-            : `${retreatSkill.name}: ${retreatSkill.description} (Emergency Retreat · Auto-dodges enemy telegraphs and retreats at low HP)`;
-          return `
-            <button type="button" class="sb-btn sb-btn-retreat${a.hp <= 0 ? ' is-dead' : ''}" data-actor-id="${a.id}" data-cast-skill="${retreatSkill.id}" title="${tip}" aria-label="${retreatSkill.name} (Retreat)">
-              ${actorBadge}
-              <span class="sb-hotkey sb-retreat-tag">Dash</span>
-              ${icon ? `<img src="${icon}" width="24" height="24" alt="">` : ''}
-              <span class="sb-cd-sweep" aria-hidden="true"></span>
-              <span class="sb-cd-text" aria-hidden="true"></span>
-            </button>`;
-        })() : '');
-        return `
-          <div class="sb-group">
-            <span class="sb-owner">${a.name}</span>
-            <div class="sb-btns">${btns}</div>
-          </div>`;
-      }).filter(Boolean).join('');
-
-      skillBarEl.classList.toggle('is-manual', isManual);
-      skillBarEl.classList.toggle('is-auto', !isManual);
-      skillBarEl.innerHTML = `
-        <div class="sb-header">
-          <button type="button" class="sb-mode-pill" data-crypt-mode-toggle aria-pressed="${isManual}" title="Switch between Automode and Manual">
-            <span class="sb-mode-dot" aria-hidden="true"></span>
-            <span class="sb-mode-text">${isManual ? 'MANUAL CAST' : 'AUTOMODE'}</span>
-          </button>
-          <span class="sb-hint">${isManual ? 'Click a skill or press 1–9 to cast' : 'Skills fire automatically · toggle MANUAL to control'}</span>
-        </div>
-        <div class="sb-groups">${groups}</div>
-      `;
-    }
-
-    // Update skill button cooldowns and queued states in-place
-    for (const btn of skillBarEl.querySelectorAll<HTMLButtonElement>('[data-cast-skill]')) {
-      const actorId = btn.dataset.actorId!;
-      const skillId = btn.dataset.castSkill!;
-      const actor = deployedHeroes.find((a) => a.id === actorId);
-      const st = actor?.skillStates?.find((s) => s.skillId === skillId);
-      const remaining = st?.remainingMs ?? 0;
-      const total = st?.cooldownMs ?? 0;
-      const queued = enc.queuedSkills.some((q) => q.actorId === actorId && q.skillId === skillId);
-      const dead = !actor || actor.hp <= 0 || enc.winner !== null;
-      btn.disabled = dead || !isManual || remaining > 0;
-      btn.classList.toggle('is-ready', isManual && !dead && remaining <= 0 && !queued);
-      btn.classList.toggle('is-queued', queued);
-      btn.classList.toggle('is-cooling', remaining > 0);
-
-      const sweep = btn.querySelector<HTMLElement>('.sb-cd-sweep');
-      const cdText = btn.querySelector<HTMLElement>('.sb-cd-text');
-      if (sweep) {
-        const pct = total > 0 && remaining > 0 ? Math.round((remaining / total) * 100) : 0;
-        sweep.style.setProperty('--cd', `${pct}%`);
-      }
-      if (cdText) setText(cdText, remaining > 0 ? `${(remaining / 1000).toFixed(1)}s` : '');
-    }
+    skillHud.render(enc, deployedHeroes, store.state);
   }
 
   scene.onChange(renderFight);
   expedition.onChange(renderFight);
-  store.onChange((p) => { renderProgress(p); renderPortrait(); });
+  store.onChange((p) => {
+    renderProgress(p);
+    renderPortrait();
+    renderPartyAndSkills();
+  });
   renderPortrait();
   renderProgress();
   renderFight();

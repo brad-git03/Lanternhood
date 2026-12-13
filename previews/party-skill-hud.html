@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Full gameplay HUD · The Last Lantern</title>
+  <link rel="stylesheet" href="./party-skill-hud.css">
+  <script src="./party-skill-hud.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="preview-header">
+      <div>
+        <p>The Last Lantern</p>
+        <h1>Gameplay HUD</h1>
+      </div>
+      <div class="devices" role="group" aria-label="Preview viewport">
+        <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-device="portrait" aria-pressed="false">Portrait</button>
+        <button type="button" data-device="landscape" aria-pressed="false">Landscape</button>
+      </div>
+    </header>
+    <div class="viewport" data-view="desktop">
+      <div class="stage">
+        <div class="room" aria-hidden="true">
+          <span class="actor actor-warden"></span>
+          <span class="actor actor-wizard"></span>
+          <span class="actor actor-priest"></span>
+          <span class="actor actor-skeleton"></span>
+        </div>
+        <div class="top-chrome">
+          <section class="player-card" aria-label="Player profile">
+            <span class="player-avatar" aria-hidden="true"></span>
+            <div class="player-profile">
+              <div class="player-identity"><strong>Rook</strong><span>UID #004281</span></div>
+              <span class="player-rank">Adventurer Rank 20</span>
+              <div class="player-meta">
+                <span title="Combat power">CP 1,284</span>
+                <span aria-label="120 Grave Marks"><img src="../assets/ui/grave-mark.png" width="15" height="15" alt="">120</span>
+                <span class="player-fps" title="Gameplay frame rate">60 FPS</span>
+              </div>
+            </div>
+          </section>
+          <section class="game-menu" aria-label="Game menu"></section>
+          <section class="map-panel" aria-label="Current map: The Crypt">
+            <button type="button" class="minimap map-opener" aria-label="Open world map" aria-haspopup="dialog">
+              <span class="radar" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+            <strong>The Crypt</strong>
+            <small>Lv 3 · Wave 2/3</small>
+          </section>
+        </div>
+        <section class="dock" aria-label="Party skills">
+          <div class="dock-header">
+            <button class="mode" type="button" aria-label="Manual casting" aria-pressed="true"><span></span><b>Manual</b></button>
+            <button class="details" type="button" aria-haspopup="dialog">Skill details</button>
+          </div>
+          <div class="roster" role="group" aria-label="Choose a troop"></div>
+          <div class="groups"></div>
+        </section>
+      </div>
+    </div>
+    <p class="preview-note">All menu icons are shown for layout review. Open the world map from the Map icon or minimap, or try a manual skill cast.</p>
+    <dialog id="skill-details" aria-labelledby="details-title">
+      <div class="dialog-header">
+        <h2 id="details-title">Skill details</h2>
+        <form method="dialog"><button type="submit">Close</button></form>
+      </div>
+      <ul class="detail-list"></ul>
+    </dialog>
+    <dialog id="world-map" aria-labelledby="world-map-title">
+      <div class="dialog-header">
+        <h2 id="world-map-title">World map</h2>
+        <form method="dialog"><button type="submit">Close</button></form>
+      </div>
+      <img class="world-atlas" src="../assets/ui/world-map/world-1.webp" width="1536" height="1024" alt="The Last Lantern world atlas">
+      <p class="map-caption">Current location · The Crypt, Level 3</p>
+    </dialog>
+    <p class="sr-only" role="status"></p>
+  </main>
+</body>
+</html>
