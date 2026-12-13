@@ -25,6 +25,7 @@ import {
 import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, skillsForTroop } from '../sim/skills';
 import { deriveStats, RECRUIT_KIT, recruitStats, ROSTER, troopCycleMs } from '../sim/troops';
 import { mountEquipmentPane } from './equipmentModal';
+import { summarizeUnseenEquipUpgrades } from '../sim/equipUpgrade';
 import { elementPillHtml } from './elementPill';
 import { isAdminMode, onAdminModeChange } from './admin';
 
@@ -69,7 +70,7 @@ export const troopsPanelMarkup = `
             <button type="button" role="tab" class="troops-tab${idx === 0 ? ' active' : ''}"
               id="troops-tab-${t.id}" data-tab="${t.id}" aria-selected="${idx === 0}"
               aria-controls="troops-panel-${t.id}" tabindex="${idx === 0 ? '0' : '-1'}">
-              <span>${t.label}</span>
+              <span>${t.label}</span>${t.id === 'equipment' ? '<span id="troops-tab-equipment-dot" class="equip-upgrade-dot" aria-label="New stronger equipment" hidden></span>' : ''}
             </button>
           `).join('')}
         </nav>
@@ -358,6 +359,8 @@ export function mountTroopsPanel(
     const limit = activePartyLimit(p);
     const locked = isPartyLocked();
     get('troops-cap-pill').textContent = `${party.length} / ${limit} active`;
+    const equipTabDot = dialog.querySelector<HTMLElement>('#troops-tab-equipment-dot');
+    if (equipTabDot) equipTabDot.hidden = !summarizeUnseenEquipUpgrades(p).hasAny;
     get('troops-party-lock-banner').hidden = !locked;
     get('troops-presets-lock-banner').hidden = !locked;
     const signature = `${locked ? '1' : '0'}:${limit}:${party.join(',')}`;

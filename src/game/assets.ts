@@ -971,17 +971,55 @@ export function equippedSkinOf(classId: string): string | undefined {
   const skin = equippedSkins[classId];
   return skin && SKIN_SHEETS[classId]?.[skin] ? skin : undefined;
 }
+const SKIN_FRAME_SIZES: Record<string, { frameWidth: number; frameHeight: number }> = {};
+const LOADED_SKINS = new Set<string>();
+
 function skinnedKey(classId: string, layer: string, action: string, base: string): string {
   const skin = equippedSkins[classId];
-  return skin && SKIN_SHEETS[classId]?.[skin]?.[`${layer}-${action}`] ? `${skin}-${layer}-${action}` : base;
+  return skin && LOADED_SKINS.has(`${classId}:${skin}`) && SKIN_SHEETS[classId]?.[skin]?.[`${layer}-${action}`]
+    ? `${skin}-${layer}-${action}`
+    : base;
 }
-/** Queue every skin sheet a class can wear, keyed `<skin>-<layer>-<action>`. */
+
+/** Queue only the currently equipped skin sheet for a class, keyed `<skin>-<layer>-<action>`. */
 export function preloadClassSkins(scene: Phaser.Scene, classId: string, frameWidth: number, frameHeight: number): void {
-  for (const [skin, sheets] of Object.entries(SKIN_SHEETS[classId] ?? {})) {
+  SKIN_FRAME_SIZES[classId] = { frameWidth, frameHeight };
+  const skin = equippedSkins[classId];
+  if (!skin) return;
+  const sheets = SKIN_SHEETS[classId]?.[skin];
+  if (!sheets) return;
+  for (const [layerAction, url] of Object.entries(sheets)) {
+    const key = `${skin}-${layerAction}`;
+    if (!scene.textures.exists(key)) scene.load.spritesheet(key, url, { frameWidth, frameHeight });
+  }
+  LOADED_SKINS.add(`${classId}:${skin}`);
+}
+
+/** Lazily load any newly equipped skin textures on an active scene without bloating initial boot. */
+export function loadEquippedSkins(scene: Phaser.Scene | null | undefined): void {
+  if (!scene?.load || !scene.textures) return;
+  const pending: string[] = [];
+  for (const [classId, skin] of Object.entries(equippedSkins)) {
+    const tag = `${classId}:${skin}`;
+    const size = SKIN_FRAME_SIZES[classId];
+    const sheets = SKIN_SHEETS[classId]?.[skin];
+    if (!size || !sheets) continue;
+    let missing = false;
     for (const [layerAction, url] of Object.entries(sheets)) {
       const key = `${skin}-${layerAction}`;
-      if (!scene.textures.exists(key)) scene.load.spritesheet(key, url, { frameWidth, frameHeight });
+      if (!scene.textures.exists(key)) {
+        scene.load.spritesheet(key, url, size);
+        missing = true;
+      }
     }
+    if (missing) pending.push(tag);
+    else LOADED_SKINS.add(tag);
+  }
+  if (pending.length > 0) {
+    scene.load.once('complete', () => {
+      for (const tag of pending) LOADED_SKINS.add(tag);
+    });
+    if (!scene.load.isLoading()) scene.load.start();
   }
 }
 /** The sheet layer each skinnable class's idle preview (`TROOP_IDLE_SPRITES`) shows. */

@@ -1,4 +1,4 @@
-import { setEquippedSkins } from './game/assets';
+import { loadEquippedSkins, setEquippedSkins } from './game/assets';
 import Phaser from 'phaser';
 import './style.css';
 import './ui/onboarding.css';
@@ -40,6 +40,7 @@ import type { ArenaBattle } from './sim/battleArena';
 import { mountBossRaidUi, type BossRaidUiHandle } from './ui/bossRaidUi';
 import { mountGuildWarUi, type GuildWarUiHandle } from './ui/guildWarUi';
 import { mountCardReveal } from './ui/monsterCards';
+import { mountEquipLootBubble, type EquipLootBubbleHandle } from './ui/equipLootBubble';
 import { installUiSounds, musicFor } from './ui/uiSounds';
 import { mountPwaUpdateBanner } from './ui/pwaUpdate';
 import { initNativeAndroid } from './ui/nativeAndroid';
@@ -94,6 +95,7 @@ const game = new Phaser.Game({
   // Laptops with two GPUs: ask the browser for the faster one.
   powerPreference: 'high-performance',
   backgroundColor: '#090b12',
+  loader: { maxParallelDownloads: 64 },
   scale: { mode: Phaser.Scale.NONE, zoom: autoZoom() },
   scene: [scene, world],
 });
@@ -198,6 +200,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
     let prevProg = store.state;
     store.onChange((p) => {
       setEquippedSkins(p.skins.equipped);
+      loadEquippedSkins(location === 'crypt' ? scene : world);
       const leveled = leveledUpTroopIds(prevProg, p);
       prevProg = p;
       if (leveled.length > 0) {
@@ -360,6 +363,9 @@ game.events.once(Phaser.Core.Events.READY, () => {
     world.setHome(store.state.home);
     world.setMap('home', store.state.worldSeed ?? 0, store.state.townDistricts);
     const revealCard = mountCardReveal(document.getElementById('app')!);
+    const equipLootBubble = mountEquipLootBubble(document.getElementById('app')!, store, () => {
+      floatingHud.refresh();
+    });
     const pendingDrops: FieldDropEvent[] = [];
     let bankingDrops = false;
     async function bankFieldDrops(): Promise<void> {
@@ -490,7 +496,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
     raidController = mountRaidUi(world, store, () => location, () => travel('home'));
     bossRaidUi = mountBossRaidUi(document.getElementById('app')!, world, store, travel, enterBossArena);
     guildWarUi = mountGuildWarUi(document.getElementById('app')!, world, store, travel, enterGuildWar);
-    if (window.__lantern) Object.assign(window.__lantern, { summon, raid: raidController, travel, enterBossArena, enterGuildWar, openDevPanel: () => devControlPanel.open() });
+    if (window.__lantern) Object.assign(window.__lantern, { summon, raid: raidController, travel, enterBossArena, enterGuildWar, equipLootBubble, openDevPanel: () => devControlPanel.open() });
     mountHud(hud, {
       scene,
       expedition,
@@ -527,7 +533,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
 // Debug handle for browser verification.
 declare global {
   interface Window {
-    __lantern?: { sound: typeof sound; game: Phaser.Game; scene: CryptScene; store: ProgressionStore; expedition: Expedition; world: OverworldScene; raid?: RaidController; summon?: SummonHandle; travel?: (where: Location, stage?: FieldStage) => void; openDevPanel?: () => void };
+    __lantern?: { sound: typeof sound; game: Phaser.Game; scene: CryptScene; store: ProgressionStore; expedition: Expedition; world: OverworldScene; raid?: RaidController; summon?: SummonHandle; equipLootBubble?: EquipLootBubbleHandle; travel?: (where: Location, stage?: FieldStage) => void; openDevPanel?: () => void };
   }
 }
 window.__lantern = { sound, game, scene, store, expedition, world };

@@ -149,6 +149,8 @@ export interface Progression {
   items: Record<string, number>;
   /** Equipped item IDs per troopId and slot. */
   equipped: Record<string, Partial<Record<EquipSlot, string>>>;
+  /** Newly acquired equipment item IDs that have not yet been viewed or equipped in Troops > Equipment. */
+  unseenEquipUpgrades: string[];
   /** Custom player/QA stat overrides per equipment item ID. */
   customEquipStats: Record<string, EquipStats>;
   /** Items marked as favorites (protected from selling in Tool Shop). */
@@ -582,6 +584,7 @@ export function createProgression(): Progression {
     town: createTownSave(),
     items: { ...STARTER_EQUIPMENT_BAG },
     equipped: {},
+    unseenEquipUpgrades: [],
     customEquipStats: {},
     favoriteItems: {},
     itemTemper: {},
@@ -1572,6 +1575,7 @@ export function normalizeProgression(raw: unknown): Progression {
     town: normalizeTownSave(r.town),
     items: seedStarterEquipmentIfEmpty(ownedItems, normalizeEquipped(r.equipped)),
     equipped: normalizeEquipped(r.equipped),
+    unseenEquipUpgrades: [...new Set(strings(r.unseenEquipUpgrades))].filter((id) => Boolean(EQUIPMENT_BY_ID[id])),
     customEquipStats: normalizeCustomEquipStats(r.customEquipStats),
     favoriteItems: normalizeFavoriteItems(r.favoriteItems),
     itemTemper: normalizeIntRecord(r.itemTemper, 0, 5),
@@ -2151,10 +2155,12 @@ export function equipItem(
   if (currentInSlot === itemId) return { ok: true, state: p };
   if (!adminWeapon && availableEquipCount(p, itemId) <= 0) return { ok: false, reason: 'none-available' };
 
+  const nextUnseen = (p.unseenEquipUpgrades ?? []).filter((id) => id !== itemId);
   return {
     ok: true,
     state: {
       ...p,
+      unseenEquipUpgrades: nextUnseen,
       equipped: {
         ...p.equipped,
         [troopId]: {
@@ -2164,6 +2170,32 @@ export function equipItem(
       },
     },
   };
+}
+
+/** Register newly acquired equipment IDs as unseen upgrades (one-time red dot). */
+export function markUnseenEquipUpgrades(p: Progression, itemIds: readonly string[]): Applied | Rejection {
+  const cur = p.unseenEquipUpgrades ?? [];
+  const next = [...cur];
+  let added = false;
+  for (const id of itemIds) {
+    if (!EQUIPMENT_BY_ID[id]) continue;
+    if (!next.includes(id)) {
+      next.push(id);
+      added = true;
+    }
+  }
+  if (!added) return { ok: false, reason: 'already-marked' };
+  return { ok: true, state: { ...p, unseenEquipUpgrades: next } };
+}
+
+/** Clear one or more equipment IDs from the unseen upgrade red dot list. */
+export function clearUnseenEquipUpgrades(p: Progression, itemIds: readonly string[]): Applied | Rejection {
+  const cur = p.unseenEquipUpgrades ?? [];
+  if (cur.length === 0 || itemIds.length === 0) return { ok: false, reason: 'nothing-to-clear' };
+  const drop = new Set(itemIds);
+  const next = cur.filter((id) => !drop.has(id));
+  if (next.length === cur.length) return { ok: false, reason: 'nothing-to-clear' };
+  return { ok: true, state: { ...p, unseenEquipUpgrades: next } };
 }
 
 /** Clear `slot` on `troopId`. */

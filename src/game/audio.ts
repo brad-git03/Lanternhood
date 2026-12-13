@@ -178,7 +178,7 @@ class SoundEngine {
       this.groups.music.connect(this.master);
       this.groups.ui.connect(this.master);
       this.applyLevels();
-      void this.preloadAll();
+      void this.preloadCore();
     }
     if (this.ctx.state === 'suspended' && !document.hidden) void this.ctx.resume();
     const slot = this.music;
@@ -207,7 +207,12 @@ class SoundEngine {
     if (urls.length > 1 && pick === this.lastPick.get(cue)) pick = (pick + 1) % urls.length;
     const url = urls[pick];
     const sound = this.decoded.get(url);
-    if (!sound) { void this.load(url); return; }
+    if (!sound) {
+      // Load requested take first, and lazily warm sibling takes for next playback.
+      void this.load(url);
+      for (const alt of urls) if (alt !== url) void this.load(alt);
+      return;
+    }
     this.lastPick.set(cue, pick);
     this.lastPlayAt.set(cue, now);
 
@@ -287,15 +292,16 @@ class SoundEngine {
     this.groups.ui.gain.setTargetAtTime((ui / 100) ** 2, t, 0.02);
   }
 
-  private async preloadAll(): Promise<void> {
+  /** Preload only core UI and frequent combat hit cues; hero/monster/boss cues load lazily on first use. */
+  private async preloadCore(): Promise<void> {
     const urls = [...this.bank.entries()]
-      .sort(([a], [b]) => Number(b.startsWith('ui_') || b.startsWith('combat_')) - Number(a.startsWith('ui_') || a.startsWith('combat_')))
+      .filter(([cue]) => cue.startsWith('ui_') || cue.startsWith('combat_'))
       .flatMap(([, list]) => list);
     let next = 0;
     const worker = async () => {
       while (next < urls.length) await this.load(urls[next++]);
     };
-    await Promise.all(Array.from({ length: 6 }, worker));
+    await Promise.all(Array.from({ length: 2 }, worker));
   }
 
   private load(url: string): Promise<Decoded | null> {

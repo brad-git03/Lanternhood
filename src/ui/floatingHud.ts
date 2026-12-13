@@ -4,6 +4,7 @@ import type { OverworldScene } from '../game/OverworldScene';
 import { getItemIconUrl, CRYSTAL_FRAGMENT_URLS, GRAVE_MARK_URL, MENU_ICON_URLS, MVP_URL } from '../game/assets';
 import type { ProgressionStore } from '../game/save';
 import { combatPowerBreakdown } from '../sim/combatPower';
+import { summarizeUnseenEquipUpgrades } from '../sim/equipUpgrade';
 import { countClaimableJournalTasks, getRankTier } from '../sim/adventurerRank';
 import { HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, resetTutorialForReplay, setHudScale, setPlayerName, setCrispZoom, setRaidsDisabled, setShowFps, setSound, type SoundSettings } from '../sim/progression';
 import { onDevConfigChange } from '../sim/devConfig';
@@ -83,6 +84,7 @@ export function mountFloatingHud({
       <button id="mobile-menu-toggle" class="dock-icon-btn" type="button" aria-label="Menu" data-tooltip="Menu" aria-expanded="false" aria-controls="floating-game-menu">
         <span class="mobile-menu-symbol" aria-hidden="true"></span>
         <span class="mobile-dock-label">Menu</span>
+        <span id="mobile-menu-upgrade-dot" class="equip-upgrade-dot" aria-label="New stronger equipment" hidden></span>
       </button>
     </nav>
     <nav id="floating-game-menu" class="floating-nav-dock" aria-label="Game menu" hidden>
@@ -102,6 +104,7 @@ export function mountFloatingHud({
           <button id="floating-troops-btn" class="dock-icon-btn" type="button" aria-label="Troops" data-tooltip="Troops" aria-haspopup="dialog">
             <img src="${MENU_ICON_URLS.troops}" width="28" height="28" alt="">
             <span id="floating-troops-badge" class="floating-badge">3/6</span>
+            <span id="floating-troops-upgrade-dot" class="equip-upgrade-dot" aria-label="New stronger equipment" hidden></span>
           </button>
           <button id="floating-bag-btn" class="dock-icon-btn" type="button" aria-label="Bag" data-tooltip="Bag" aria-haspopup="dialog">
             <img src="${MENU_ICON_URLS.bag}" width="28" height="28" alt="">
@@ -531,6 +534,11 @@ export function mountFloatingHud({
     const claimableTotal = countClaimableJournalTasks(p).total;
     journalBadge.textContent = String(claimableTotal);
     journalBadge.hidden = claimableTotal === 0;
+    const hasEquipUpgrade = summarizeUnseenEquipUpgrades(p).hasAny;
+    const troopsUpgradeDot = bar.querySelector<HTMLElement>('#floating-troops-upgrade-dot');
+    const mobileMenuUpgradeDot = bar.querySelector<HTMLElement>('#mobile-menu-upgrade-dot');
+    if (troopsUpgradeDot) troopsUpgradeDot.hidden = !hasEquipUpgrade;
+    if (mobileMenuUpgradeDot) mobileMenuUpgradeDot.hidden = !hasEquipUpgrade;
     marksEl.textContent = String(p.marks);
     cpEl.textContent = `CP ${combatPowerBreakdown(p).total}`;
 

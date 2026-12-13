@@ -10,7 +10,7 @@ import { MAP_NAMES } from '../sim/overworld';
 import type { Applied, Progression, Rejection } from '../sim/progression';
 import './monsterCards.css';
 
-const illustrations = import.meta.glob<string>('../../assets/cards/*.png', { eager: true, import: 'default', query: '?url' });
+const illustrations = import.meta.glob<string>('../../assets/cards/*.{webp,png}', { eager: true, import: 'default', query: '?url' });
 const idleSheets = import.meta.glob<string>('../../assets/monsters/*/*-idle-4dir.png', {
   eager: true, import: 'default', query: '?url',
 });
@@ -22,10 +22,13 @@ const codexLabel = (card: MonsterCardDef) => {
 };
 
 function art(card: MonsterCardDef): HTMLElement {
-  const url = illustrations[`../../assets/cards/${card.monsterId}.png`];
+  const url = illustrations[`../../assets/cards/${card.monsterId}.webp`]
+    ?? illustrations[`../../assets/cards/${card.monsterId}.png`];
   if (url) {
     const img = new Image();
     img.className = 'monster-card-art';
+    img.loading = 'lazy';
+    img.decoding = 'async';
     img.alt = card.name;
     img.src = url;
     return img;
