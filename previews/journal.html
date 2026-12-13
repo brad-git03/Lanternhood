@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adventurer’s Journal Preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/style.css">
+    <link rel="stylesheet" href="/src/ui/onboarding.css">
+    <style>
+      body { display: grid; place-items: center; }
+      .preview-controls { display: grid; gap: 12px; padding: 24px; font-size: 16px; }
+      .preview-controls h1 { margin: 0; font-size: 24px; }
+      .preview-controls a { color: #efc883; }
+      main:has(dialog[open]) .preview-controls { visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav class="preview-controls" aria-label="Preview states">
+        <h1>Adventurer’s Journal Preview</h1>
+        <a href="?view=overview">Overview · First Hunt in progress</a>
+        <a href="?view=fresh">Achievements · Fresh save</a>
+        <a href="?view=achievements">Achievements · Reward ready</a>
+        <a href="?view=claim">Overview · Reward ready</a>
+        <output id="preview-action" aria-live="polite"></output>
+      </nav>
+      <div id="preview-hud" hidden><div class="player-hud-card"></div></div>
+    </main>
+    <script type="module">
+      import { ProgressionStore } from '/src/game/save.ts';
+      import { completeGuestOnboarding } from '/src/sim/progression.ts';
+      import { mountQuestTracker } from '/src/ui/questTracker.ts';
+
+      const view = new URLSearchParams(location.search).get('view');
+      const store = new ProgressionStore();
+      const starter = completeGuestOnboarding(store.state, 'warden', 'Preview');
+      if (starter.ok) store.state = starter.state;
+      if (view === 'achievements') {
+        store.state = {
+          ...store.state,
+          journalChapter: 2,
+          adventurerRankXp: 50,
+          cryptHighestCleared: 1,
+          journalFlags: { ...store.state.journalFlags, workerDelivered: true },
+        };
+      } else if (view !== 'fresh') {
+        store.state = {
+          ...store.state,
+          fieldStageKills: { 'tutorial:1': view === 'claim' ? 5 : 2 },
+        };
+      }
+
+      const action = document.querySelector('#preview-action');
+      const tracker = mountQuestTracker({
+        appRoot: document.querySelector('main'),
+        topBar: document.querySelector('#preview-hud'),
+        store,
+        onGoTarget: (target) => { action.textContent = `In the game, this opens ${target}.`; },
+      });
+      tracker.openJournal(view === 'fresh' || view === 'achievements' ? 'achievements' : 'overview');
+    </script>
+  </body>
+</html>

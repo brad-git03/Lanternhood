@@ -1593,7 +1593,8 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
 
 /* ---- Pixel-Art Parchment Scroll Modals & Map Title Ribbon ---- */
 .dungeon-dialog,
-.raid-modal {
+.raid-modal,
+.rank-journal-dialog {
   --scroll-ink: #2b1b12;
   --scroll-muted: #694932;
   --scroll-card: rgba(214, 180, 129, 0.55);
@@ -1612,17 +1613,20 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   max-height: calc(100dvh - 20px);
 }
 .dungeon-dialog[open],
-.raid-modal[open] {
+.raid-modal[open],
+.rank-journal-dialog[open] {
   display: flex;
   flex-direction: column;
 }
 .dungeon-dialog::backdrop,
-.raid-modal::backdrop {
+.raid-modal::backdrop,
+.rank-journal-dialog::backdrop {
   /* No backdrop blur: re-blurring the whole live screen every frame makes menus lag. */
   background: rgba(7, 8, 13, 0.82);
 }
 .dungeon-dialog::before,
-.raid-modal::before {
+.raid-modal::before,
+.rank-journal-dialog::before {
   content: '';
   display: block;
   flex: none;
@@ -1640,7 +1644,8 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   z-index: 2;
 }
 .dungeon-dialog::after,
-.raid-modal::after {
+.raid-modal::after,
+.rank-journal-dialog::after {
   content: '';
   display: block;
   flex: none;
@@ -2039,13 +2044,15 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     border-image-width: 16px 18px;
   }
   .dungeon-dialog::before,
-  .raid-modal::before {
+  .raid-modal::before,
+  .rank-journal-dialog::before {
     height: 32px;
     background-position: left center, right center, 33px center;
     background-size: 34px 100%, 34px 100%, calc(100% - 66px) 100%;
   }
   .dungeon-dialog::after,
-  .raid-modal::after {
+  .raid-modal::after,
+  .rank-journal-dialog::after {
     height: 27px;
     background-position: left center, right center, 33px center;
     background-size: 34px 100%, 34px 100%, calc(100% - 66px) 100%;
