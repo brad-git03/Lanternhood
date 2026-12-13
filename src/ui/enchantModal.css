@@ -270,8 +270,7 @@
 }
 
 /* Mobile landscape: full-screen 2-pane split (Altar stage left, Affixes/Stones/Action right) */
-@media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+@media (orientation: landscape) and (max-height: 500px) {
   .enchant-dialog .ts-frame {
     height: 100%;
     padding: 0;
@@ -366,5 +365,15 @@
   }
   .enchant-action {
     min-height: 36px;
+  }
+}
+
+/* Mobile portrait: edge-to-edge full-screen vertical Enchant sheet */
+@media (orientation: portrait) and (max-width: 600px) {
+  .enchant-dialog .ts-frame {
+    height: 100%;
+    padding: max(6px, env(safe-area-inset-top, 0px)) 8px max(10px, env(safe-area-inset-bottom, 0px));
+    border: 0;
+    overflow-y: auto;
   }
 }

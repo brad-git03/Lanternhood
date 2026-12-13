@@ -55,10 +55,7 @@ const stage = document.getElementById('stage')!;
 const hud = document.getElementById('hud')!;
 const gameHost = document.getElementById('game')!;
 const compactCryptLayout = window.matchMedia(
-  '(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
-);
-const forcedPortraitLandscape = window.matchMedia(
-  '(orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
+  '(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px)',
 );
 let zoomSetting: number | 'auto' = 'auto';
 let location: Location = 'home';
@@ -164,44 +161,10 @@ game.events.once(Phaser.Core.Events.STEP, throttleRenderBehindMenus);
 
 game.events.once(Phaser.Core.Events.READY, () => {
   // Ensure Phaser's InputManager treats touch-starts on the canvas as "over" immediately
-  // so touchmove panning works reliably even inside a CSS-rotated container.
+  // so touchmove panning works reliably on mobile touchscreens.
   game.canvas.addEventListener('touchstart', () => {
     (game.input as unknown as { isOver: boolean }).isOver = true;
   }, { passive: true });
-
-  // When mobile portrait forces #app into a 90deg clockwise landscape rotation,
-  // Phaser's default transformPointer does not invert CSS rotation on canvas bounds.
-  const inputMgr = game.input as unknown as {
-    transformPointer: (pointer: Phaser.Input.Pointer, pageX: number, pageY: number, wasMove: boolean) => void;
-  };
-  const origTransformPointer = inputMgr.transformPointer.bind(inputMgr);
-  inputMgr.transformPointer = (pointer, pageX, pageY, wasMove) => {
-    if (!forcedPortraitLandscape.matches) {
-      origTransformPointer(pointer, pageX, pageY, wasMove);
-      return;
-    }
-    const rect = game.canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) {
-      origTransformPointer(pointer, pageX, pageY, wasMove);
-      return;
-    }
-    const clientX = pageX - window.scrollX;
-    const clientY = pageY - window.scrollY;
-    const x = ((clientY - rect.top) / rect.height) * game.scale.width;
-    const y = ((rect.right - clientX) / rect.width) * game.scale.height;
-    const p0 = pointer.position;
-    const p1 = pointer.prevPosition;
-    p1.x = p0.x;
-    p1.y = p0.y;
-    const a = pointer.smoothFactor;
-    if (!wasMove || a === 0) {
-      p0.x = x;
-      p0.y = y;
-    } else {
-      p0.x = x * a + p1.x * (1 - a);
-      p0.y = y * a + p1.y * (1 - a);
-    }
-  };
 
   scene.events.once(Phaser.Scenes.Events.CREATE, async () => {
     game.scene.sleep('crypt');
@@ -530,7 +493,6 @@ game.events.once(Phaser.Core.Events.READY, () => {
     new ResizeObserver(() => {
       if (location === 'crypt' && compactCryptLayout.matches && zoomSetting === 'auto') applyZoom();
     }).observe(gameHost);
-    forcedPortraitLandscape.addEventListener('change', () => window.setTimeout(resize, 60));
     compactCryptLayout.addEventListener('change', () => window.setTimeout(resize, 60));
     window.addEventListener('orientationchange', () => window.setTimeout(resize, 100));
     let bootLoadErrors = 0;

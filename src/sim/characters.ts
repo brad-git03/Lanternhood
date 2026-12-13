@@ -6,6 +6,15 @@ import type { MonsterCardId } from './monsterCards';
 import type { Element } from './elements';
 
 export const BASE_CRIT_DAMAGE_PCT = 175;
+export const REGEN_INTERVAL_MS = 10_000;
+
+export function manaRegenPerTick(stats: CombatStats): number {
+  return Math.max(0, stats.mpRegenPerSec ?? 0) * (REGEN_INTERVAL_MS / 1000);
+}
+
+export function hpRegenPerTick(stats: CombatStats): number {
+  return Math.round(stats.maxHp * 0.05);
+}
 
 export function attackSpeedMultiplier(pct: number): number {
   return Math.max(0.05, 1 + pct / 100);
@@ -59,7 +68,7 @@ export interface CombatStats {
   monsterCardPassives?: readonly MonsterCardId[];
   /** Maximum Mana pool for skills. */
   maxMp?: number;
-  /** Passive Mana regenerated per second. */
+  /** Mana regen rate used to calculate the amount awarded on each 10-second tick. */
   mpRegenPerSec?: number;
   /** Physical accuracy rating (contested against defender flee). */
   hit?: number;

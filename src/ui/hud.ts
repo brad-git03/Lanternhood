@@ -20,6 +20,7 @@ import {
   getTroopProgress, respecSkills, setHidePartyCards, SKILL_RESPEC_COST, skillLevel, skillPrereqMet, train, trainAll, TRAINING_OFFER, upgradeSkill, xpToNext, type Progression,
 } from '../sim/progression';
 import { combatPowerBreakdown } from '../sim/combatPower';
+import { hpRegenPerTick, manaRegenPerTick } from '../sim/characters';
 import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, skillPowerPct, skillsForTroop } from '../sim/skills';
 import { ENCHANT_PROCS } from '../sim/enchanting';
 import { deriveStats, LUCK_MULTIPLIER, ROSTER, troopCycleMs } from '../sim/troops';
@@ -933,7 +934,8 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     const rows: [string, string][] = [
       ['Max HP', `${s.maxHp}`],
       ['Max MP', `${s.maxMp ?? 0}`],
-      ['MP regen', `${fmt(s.mpRegenPerSec ?? 0)} / s`],
+      ['Mana Regen / 10s', `${fmt(manaRegenPerTick(s))} MP`],
+      ['HP Regen / 10s', `${fmt(hpRegenPerTick(s))} HP`],
       ['Damage', `${s.damage}`],
       ['Magic attack (MATK)', `${s.magicAttack}`],
       ['DEF', `${s.def ?? 0}`],

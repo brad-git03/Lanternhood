@@ -207,9 +207,6 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;
 const ZOOM_STEPS = [1, 1.5, 2, 3] as const;
 const ART_ASPECT = 1536 / 1024;
-const forcedPortraitLandscape = window.matchMedia(
-  '(orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
-);
 
 export function mountWorldMap(
   root: HTMLElement,
@@ -353,12 +350,6 @@ export function mountWorldMap(
 
   function toViewportLocal(clientX: number, clientY: number): { x: number; y: number } {
     const rect = viewport.getBoundingClientRect();
-    if (forcedPortraitLandscape.matches) {
-      return {
-        x: clientY - rect.top,
-        y: rect.right - clientX,
-      };
-    }
     return {
       x: clientX - rect.left,
       y: clientY - rect.top,

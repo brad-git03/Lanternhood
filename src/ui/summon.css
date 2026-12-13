@@ -417,11 +417,11 @@
   .summon-banner-beacon { background-position: 53.3333% 0; }
 }
 
-/* ---- narrow portrait windows (touch phones are turned to landscape, below) */
-@media (max-width: 560px) and (pointer: fine) {
-  .summon-dialog { width: calc(100vw - 4px); }
-  .summon-dialog .scroll-sheet { margin: -4px 6px; border-width: 14px 14px; border-image-width: 16px 16px; }
-  .summon-sheet { padding: 6px 4px 10px; gap: 10px; }
+/* ---- mobile portrait (<= 600px): full-screen vertical summon sheet */
+@media (orientation: portrait) and (max-width: 600px) {
+  .summon-dialog { width: 100dvw; }
+  .summon-dialog .scroll-sheet { margin: 0; border-width: 0; border-image: none; }
+  .summon-sheet { padding: max(10px, env(safe-area-inset-top, 0px)) 10px max(14px, env(safe-area-inset-bottom, 0px)); gap: 10px; }
   .summon-head { grid-template-columns: 1fr auto; }
   .summon-heading { grid-column: 1; }
   .summon-heading h2 { font-size: 20px; }
@@ -470,10 +470,8 @@
   .summon-dialog .summon-res .rt { display: none; }
 }
 
-/* ---- phones: the game runs landscape (native, or a portrait phone turned 90°), so the window is short.
-   The altar or banner takes the left column, the buttons, results and odds scroll on the right. */
-@media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+/* ---- mobile landscape: short window, altar/banner on left, buttons/results/odds on right. */
+@media (orientation: landscape) and (max-height: 500px) {
   .summon-dialog { width: min(820px, calc(100vw - 12px)); }
   .summon-sheet {
     display: grid;
@@ -517,7 +515,4 @@
   .summon-dialog .summon-res .icon { width: 32px; height: 32px; margin: 2px; }
   .summon-dialog .summon-res .rt, .summon-dialog .summon-res .rn { display: none; }
   .summon-calm { justify-self: end; }
-}
-@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
-  .summon-dialog { width: min(820px, calc(100dvh - 12px)); }
 }

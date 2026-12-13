@@ -30,15 +30,20 @@ export const attributeEditorMarkup = `
     <ul class="attribute-list attribute-editor-list">${ATTRIBUTES.map((attr) => {
       const { short, name, effect } = ATTRIBUTE_INFO[attr];
       return `<li data-attribute="${attr}">
-        <div><strong>${short} <span>${name}</span></strong><small>${effect}</small></div>
-        <output><span data-saved></span> <span class="attribute-delta" data-delta></span></output>
-        <button type="button" data-adjust="-1" aria-label="Remove staged ${name}" hidden>−</button>
-        <button type="button" data-adjust="1" aria-label="Add ${name}">+</button>
+        <div class="attr-meta"><strong>${short} <span>${name}</span></strong><small>${effect}</small></div>
+        <output class="attr-val"><span data-saved></span> <span class="attribute-delta" data-delta></span></output>
+        <div class="attr-btns">
+          <button type="button" data-adjust="-1" aria-label="Remove staged ${name}">−</button>
+          <button type="button" data-adjust="1" aria-label="Add ${name}">+</button>
+        </div>
       </li>`;
     }).join('')}</ul>
     <div class="attribute-builds"><strong>Recommended Builds</strong><div data-builds></div></div>
-    <div class="attribute-save"><button type="button" data-attribute-save>Save</button>
-      <span data-attribute-notice role="status"></span></div>
+    <div class="attribute-save">
+      <button type="button" class="attr-save-btn" data-attribute-save>Save Attributes</button>
+      <button type="button" class="attr-reset-btn" data-attribute-reset>Reset</button>
+      <span data-attribute-notice role="status"></span>
+    </div>
   </div>`;
 
 interface Draft {
@@ -66,6 +71,7 @@ export function mountAttributeEditor(root: HTMLElement, store: ProgressionStore,
   const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const buildsEl = get('[data-builds]');
   const saveBtn = get<HTMLButtonElement>('[data-attribute-save]');
+  const resetBtn = get<HTMLButtonElement>('[data-attribute-reset]');
   const rows = [...root.querySelectorAll<HTMLElement>('[data-attribute]')];
   let troopId = 'warden';
   let renderedBuilds = '';
@@ -101,6 +107,10 @@ export function mountAttributeEditor(root: HTMLElement, store: ProgressionStore,
       const remainder = available % attributes.length;
       draft.allocation = Object.fromEntries(attributes.map((attr, i) => [attr, share + Number(i < remainder)]));
       draft.notice = '';
+    } else if (button === resetBtn) {
+      if (count(draft) === 0) return;
+      draft.allocation = {};
+      draft.notice = '';
     } else if (button === saveBtn) {
       if (count(draft) < 1 || count(draft) > available) return;
       draft.saving = true;
@@ -131,6 +141,7 @@ export function mountAttributeEditor(root: HTMLElement, store: ProgressionStore,
     const draft = draftFor(id);
     const total = count(draft);
     const remaining = Math.max(0, progress.unspentPoints - total);
+    const savedAttributes = { ...progress.attributes };
     const attributes = { ...progress.attributes };
     // A successful commit emits a store update before its promise returns.
     const showDraft = !draft.saving;
@@ -142,10 +153,8 @@ export function mountAttributeEditor(root: HTMLElement, store: ProgressionStore,
       attributes[attr] += delta;
       const minus = row.querySelector<HTMLButtonElement>('[data-adjust="-1"]')!;
       const plus = row.querySelector<HTMLButtonElement>('[data-adjust="1"]')!;
-      minus.hidden = (draft.allocation[attr] ?? 0) === 0;
-      minus.disabled = draft.saving;
+      minus.disabled = draft.saving || (draft.allocation[attr] ?? 0) === 0;
       plus.disabled = draft.saving || remaining === 0;
-      if (minus.hidden && document.activeElement === minus && !plus.disabled) plus.focus();
     }
     if (renderedBuilds !== id) {
       renderedBuilds = id;
@@ -157,8 +166,10 @@ export function mountAttributeEditor(root: HTMLElement, store: ProgressionStore,
     buildsEl.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
       button.disabled = draft.saving || progress.unspentPoints === 0;
     });
+    saveBtn.textContent = total > 0 ? `Save Attributes (${total})` : 'Save Attributes';
     saveBtn.disabled = draft.saving || total === 0 || total > progress.unspentPoints;
+    resetBtn.disabled = draft.saving || total === 0;
     get('[data-attribute-notice]').textContent = draft.notice;
-    return { attributes, remaining };
+    return { attributes, savedAttributes, totalStaged: total, remaining };
   };
 }

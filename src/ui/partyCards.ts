@@ -459,7 +459,7 @@ export function mountPartyCards(
 
   function isMobileLandscape(): boolean {
     return window.matchMedia(
-      '(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
+      '(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px)',
     ).matches;
   }
 

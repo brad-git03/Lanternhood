@@ -76,31 +76,13 @@ export function mountMinimap(
   const observer = new ResizeObserver(invalidateLayout);
   observer.observe(hud);
   window.addEventListener('resize', invalidateLayout);
-  const forcedPortraitLandscape = window.matchMedia(
-    '(orientation: portrait) and (max-width: 600px) and (pointer: coarse)',
-  );
-  forcedPortraitLandscape.addEventListener('change', invalidateLayout);
-
-  function localBox(el: HTMLElement, appRect: DOMRect) {
-    const r = el.getBoundingClientRect();
-    if (!forcedPortraitLandscape.matches) return r;
-    return {
-      left: r.top - appRect.top,
-      right: r.bottom - appRect.top,
-      top: appRect.right - r.right,
-      bottom: appRect.right - r.left,
-      width: r.height,
-      height: r.width,
-    };
-  }
 
   function syncDockOffset() {
     if (hud.hidden) {
       root.style.setProperty('--minimap-dock-top', '12px');
       return;
     }
-    const appRect = root.getBoundingClientRect();
-    const box = localBox(hud, appRect);
+    const box = hud.getBoundingClientRect();
     const dockTop = box.height > 0 ? Math.ceil(box.bottom + 8) : 12;
     root.style.setProperty('--minimap-dock-top', `${dockTop}px`);
     if (!ring.hidden && box.width > 0) {
@@ -116,12 +98,11 @@ export function mountMinimap(
       obstacles.add(element);
       observer.observe(element);
     }
-    const appRect = root.getBoundingClientRect();
-    const rect = localBox(hud, appRect);
+    const rect = hud.getBoundingClientRect();
     let top = 10;
     for (const obstacle of obstacles) {
       if (obstacle.hidden || obstacle.offsetParent === null) continue;
-      const box = localBox(obstacle, appRect);
+      const box = obstacle.getBoundingClientRect();
       if (box.height && box.right > rect.left - 5 && box.left < rect.right + 5) {
         top = Math.max(top, box.bottom + 8);
       }
@@ -255,12 +236,6 @@ export function mountMinimap(
 
   function localPoint(event: MouseEvent): ScreenPoint {
     const rect = surface.getBoundingClientRect();
-    if (forcedPortraitLandscape.matches && rect.width > 0 && rect.height > 0) {
-      return {
-        x: ((event.clientY - rect.top) / rect.height) * surface.clientWidth,
-        y: ((rect.right - event.clientX) / rect.width) * surface.clientHeight,
-      };
-    }
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 

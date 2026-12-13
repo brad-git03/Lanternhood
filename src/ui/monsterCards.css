@@ -130,8 +130,7 @@
   transform: rotate(-9deg);
 }
 
-@media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+@media (orientation: landscape) and (max-height: 500px) {
   .monster-card-reveal {
     padding: 0.65rem 1rem;
   }
@@ -179,24 +178,10 @@
   }
 }
 
-@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
-  .monster-card-reveal {
-    width: 100dvh;
-    height: 100dvw;
-    max-width: 100dvh;
-    max-height: 100dvw;
-  }
-  .monster-reveal-gallery {
-    width: clamp(110px, 42dvw, 175px);
-  }
-  .monster-reveal-content h2 {
-    font-size: clamp(1rem, 2.8dvh, 1.35rem);
-  }
+@media (orientation: portrait) and (max-width: 600px) {
   .monster-album {
-    width: min(57rem, calc(100dvh - 16px));
-    max-height: calc(100dvw - 16px);
-  }
-  .monster-album nav {
-    max-height: calc(100dvw - 96px);
+    padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    max-height: 100dvh;
+    overflow-y: auto;
   }
 }

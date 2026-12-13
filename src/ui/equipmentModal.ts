@@ -1,7 +1,5 @@
 import { lanternSheet } from '../game/assets';
 import { isLanternClass } from '../sim/class/lanternhood';
-// Troop Equipment modal: character-in-the-middle paper-doll with icon-only slots,
-// floating hover tooltip, icon bag grid, and live custom stat editor.
 import {
   ARCHER_BOW_IDLE_URL, aegisSageSheet,
   BARD_HAND_GEAR_SHEETS,
@@ -32,6 +30,7 @@ import { frameAt } from '../sim/clips';
 import type { Grip } from '../sim/animation';
 import type { ProgressionStore } from '../game/save';
 import {
+  EQUIP_RARITY_LABELS,
   EQUIP_SLOT_LABELS,
   EQUIP_SLOTS,
   EQUIP_STAT_KEYS,
@@ -57,17 +56,19 @@ import {
   getTroopProgress,
   resetCustomEquipStats,
   setCustomEquipStats,
+  unequipAllItems,
   unequipItem,
   type Progression,
 } from '../sim/progression';
-import { summarizeUnseenEquipUpgrades, type UnseenUpgradeSummary } from '../sim/equipUpgrade';
+import { autoEquipBestItems, summarizeUnseenEquipUpgrades, type UnseenUpgradeSummary } from '../sim/equipUpgrade';
 import { deriveStats, ROSTER, type TroopDef } from '../sim/troops';
 import { isAdminMode, isDevToolsEnabled, onAdminModeChange, setAdminMode } from './admin';
 import { elementPillHtml } from './elementPill';
 import { UI_ICONS } from './icons';
 
-// The shared canvas leaves room for long weapons while keeping sprite pixels the same size.
 const EQUIPMENT_PREVIEW = { size: 288, scale: 3, groundY: 240 };
+const BAG_DISPLAY_CELLS = 36;
+const LOADOUT_SLOTS: readonly EquipSlot[] = ['weapon', 'helm', 'armor', 'boots', 'accessory1', 'accessory2', 'ammo'];
 
 const KIND_ICONS: Record<EquipKind, string> = {
   helm: UI_ICONS.equipHelm,
@@ -91,7 +92,6 @@ function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/** Stats where a smaller number is the better one. */
 const LOWER_IS_BETTER: ReadonlySet<EquipStatKey> = new Set(['recoveryMs']);
 
 interface StatCompareRow {
@@ -100,7 +100,6 @@ interface StatCompareRow {
   suffix: string;
   value: number;
   diff: number;
-  /** 1 = this item is better on this stat, -1 = worse, 0 = equal. */
   better: number;
 }
 
@@ -112,7 +111,6 @@ function fmtSigned(n: number): string {
   return `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmtNum(Math.abs(n))}`;
 }
 
-/** Compare one item's stats against another's, key by key (union of both). */
 function compareStats(stats: EquipStats, other: EquipStats): StatCompareRow[] {
   const rows: StatCompareRow[] = [];
   for (const key of EQUIP_STAT_KEYS) {
@@ -160,79 +158,93 @@ export function mountEquipmentPane(
   options: EquipmentPaneOptions,
 ): EquipmentPaneHandle {
   container.innerHTML = `
-    <div class="equip-pane-sheet">
-      <header class="equip-hero-head">
-        <button id="equip-prev-troop" class="equip-nav-btn" type="button" aria-label="Previous character" title="Previous character (←)">&laquo;</button>
-        <div class="equip-hero-title">
-          <h3 id="equip-hero-name" class="equip-hero-name" aria-live="polite"></h3>
-          <div id="equip-hero-meta" class="equip-hero-meta"></div>
+    <div class="equip-armory-grid">
+      <section class="equip-card equip-paperdoll-col" aria-label="Equipped gear">
+        <div class="equip-section-title">Loadout</div>
+        <div class="equip-pd-head">
+          <div class="equip-pd-title-wrap">
+            <h3 id="equip-hero-name" class="equip-hero-name" aria-live="polite"></h3>
+            <div id="equip-hero-meta" class="equip-hero-meta"></div>
+          </div>
+          <span id="equip-role-badge" class="equip-role-chip"></span>
         </div>
-        <button id="equip-next-troop" class="equip-nav-btn" type="button" aria-label="Next character" title="Next character (→)">&raquo;</button>
-      </header>
-      <section class="equip-paperdoll-pane" aria-label="Equipped gear">
         <div id="equip-paperdoll" class="equip-paperdoll"></div>
-      </section>
-      <aside class="equip-side">
         <section class="equip-stats-pane" aria-label="Character stats">
           <div class="equip-section-title">Character Stats</div>
           <div id="equip-live-stats" class="equip-live-stats"></div>
           <div id="equip-slot-summary" class="equip-slot-summary"></div>
         </section>
-        <section id="equip-custom-box" class="equip-custom-box" aria-label="Custom stats (admin)" hidden></section>
-      </aside>
-      <section class="equip-bag-pane" aria-label="Gear inventory">
-        <div class="equip-bag-head">
-          <strong id="equip-bag-title" class="equip-section-title">WEAPON BAG</strong>
-          <div id="equip-bag-slots" class="equip-bag-slots" role="tablist" aria-label="Gear slot or skins"></div>
-          <div class="equip-bag-actions">
-            <label id="equip-all-weapons-wrap" class="equip-all-weapons" style="display:none;">
-              <input id="equip-all-weapons-chk" type="checkbox">
-              <span>All classes</span>
-            </label>
-            <button id="equip-unequip-btn" class="equip-mini-btn" type="button" hidden>Unequip</button>
-            <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all weapons for any character and edit custom stats">Admin: Off</button>
-          </div>
-        </div>
-        <div class="equip-bag-views">
-          <button id="equip-skins-tab" type="button" class="equip-bag-slot skins" aria-pressed="false">Skins</button>
-          <span id="equip-skins-note" class="equip-skins-note"></span>
-        </div>
-        <div id="equip-bag-grid" class="equip-bag-grid" role="list"></div>
-        <div class="equip-bag-legend" id="equip-bag-legend" aria-hidden="true">
-          <span><i class="up">▲</i> Better than equipped</span>
-          <span><i class="down">▼</i> Worse than equipped</span>
-          <span><i class="mixed">◆</i> Trade-off</span>
+        <div class="equip-quick-actions" role="group" aria-label="Equipment quick actions">
+          <button id="equip-auto-best-btn" class="equip-qa-btn is-primary" type="button">Auto-Equip Best</button>
+          <button id="equip-unequip-all-btn" class="equip-qa-btn" type="button">Unequip All</button>
+          <button id="equip-skins-tab" class="equip-qa-btn is-skins" type="button" aria-pressed="false">Skins</button>
         </div>
       </section>
-      <div id="equip-tooltip" class="equip-tooltip" role="tooltip" hidden></div>
+
+      <div class="equip-items">
+        <div class="equip-item-detail">
+          <section class="equip-card equip-inspector-pane" aria-label="Item inspector">
+            <div class="equip-section-title">Selected Item</div>
+            <div id="equip-inspector-body" class="equip-inspector-body"></div>
+          </section>
+          <details id="equip-custom-box" class="equip-card equip-custom-box" hidden>
+            <summary><strong>Custom Stats</strong><small>Admin</small></summary>
+            <div id="equip-custom-body"></div>
+          </details>
+        </div>
+
+        <section class="equip-card equip-bag-pane" aria-label="Gear inventory">
+          <div class="equip-bag-head">
+            <strong id="equip-bag-title" class="equip-section-title">WEAPON BAG</strong>
+            <div class="equip-bag-actions">
+              <label id="equip-all-weapons-wrap" class="equip-all-weapons" style="display:none;">
+                <input id="equip-all-weapons-chk" type="checkbox">
+                <span>All classes</span>
+              </label>
+              <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all weapons for any character and edit custom stats">Admin: Off</button>
+            </div>
+          </div>
+          <div id="equip-bag-slots" class="equip-bag-slots" role="tablist" aria-label="Gear slot tabs"></div>
+          <div id="equip-skins-note" class="equip-skins-note" hidden></div>
+          <p id="equip-bag-empty" class="equip-empty-msg" hidden>No compatible gear for this slot.</p>
+          <div id="equip-bag-grid" class="equip-bag-grid" role="group" aria-labelledby="equip-bag-title"></div>
+          <div class="equip-bag-legend" id="equip-bag-legend" aria-hidden="true">
+            <span><i class="up">▲</i> Better</span>
+            <span><i class="down">▼</i> Worse</span>
+            <span><i class="mixed">◆</i> Trade-off</span>
+          </div>
+        </section>
+      </div>
     </div>
   `;
 
-  const sheetEl = container.querySelector<HTMLElement>('.equip-pane-sheet')!;
   const adminToggleBtn = container.querySelector<HTMLButtonElement>('#equip-admin-toggle')!;
-  const prevBtn = container.querySelector<HTMLButtonElement>('#equip-prev-troop')!;
-  const nextBtn = container.querySelector<HTMLButtonElement>('#equip-next-troop')!;
   const heroNameEl = container.querySelector<HTMLElement>('#equip-hero-name')!;
   const heroMetaEl = container.querySelector<HTMLElement>('#equip-hero-meta')!;
+  const roleBadgeEl = container.querySelector<HTMLElement>('#equip-role-badge')!;
   const paperdollEl = container.querySelector<HTMLElement>('#equip-paperdoll')!;
+  const autoBestBtn = container.querySelector<HTMLButtonElement>('#equip-auto-best-btn')!;
+  const unequipAllBtn = container.querySelector<HTMLButtonElement>('#equip-unequip-all-btn')!;
+  const skinsTabBtn = container.querySelector<HTMLButtonElement>('#equip-skins-tab')!;
+  const inspectorBodyEl = container.querySelector<HTMLElement>('#equip-inspector-body')!;
   const liveStatsEl = container.querySelector<HTMLElement>('#equip-live-stats')!;
   const slotSummaryEl = container.querySelector<HTMLElement>('#equip-slot-summary')!;
   const bagSlotsEl = container.querySelector<HTMLElement>('#equip-bag-slots')!;
   const bagTitleEl = container.querySelector<HTMLElement>('#equip-bag-title')!;
   const allWeaponsWrap = container.querySelector<HTMLLabelElement>('#equip-all-weapons-wrap')!;
   const allWeaponsChk = container.querySelector<HTMLInputElement>('#equip-all-weapons-chk')!;
-  const unequipBtn = container.querySelector<HTMLButtonElement>('#equip-unequip-btn')!;
   const bagGridEl = container.querySelector<HTMLElement>('#equip-bag-grid')!;
-  const customBoxEl = container.querySelector<HTMLElement>('#equip-custom-box')!;
-  const tooltipEl = container.querySelector<HTMLElement>('#equip-tooltip')!;
+  const bagEmptyEl = container.querySelector<HTMLElement>('#equip-bag-empty')!;
+  const itemsEl = bagGridEl.closest<HTMLElement>('.equip-items')!;
+  const customBoxEl = container.querySelector<HTMLDetailsElement>('#equip-custom-box')!;
+  const customBodyEl = container.querySelector<HTMLElement>('#equip-custom-body')!;
   const bagLegendEl = container.querySelector<HTMLElement>('#equip-bag-legend')!;
-  const skinsTabBtn = container.querySelector<HTMLButtonElement>('#equip-skins-tab')!;
   const skinsNoteEl = container.querySelector<HTMLElement>('#equip-skins-note')!;
 
   let selectedSlot: EquipSlot = 'weapon';
-  /** The bag shows gear for the selected slot, or the troop's skins. */
   let bagView: 'gear' | 'skins' = 'gear';
   let inspectedItemId: string | null = null;
+  let lastTroopId = '';
   let showAllClassWeapons = false;
   let spriteAnimRaf = 0;
   let active = false;
@@ -249,98 +261,8 @@ export function mountEquipmentPane(
     return ROSTER.find((t) => t.id === id) ?? ROSTER[0];
   }
 
-  function showTooltip(
-    item: EquipmentDef,
-    anchor: HTMLElement,
-    extraNote?: string,
-    compare?: { equipped: EquipmentDef | null },
-  ): void {
-    const p = store.state;
-    const stats = effectiveItemStats(item, p.customEquipStats);
-    const hasCustom = Boolean(p.customEquipStats[item.id]);
-    const roleHint = item.allowedTroops
-      ? item.allowedTroops.join(', ')
-      : item.allowedRoles
-        ? item.allowedRoles.join(', ')
-        : 'All troops';
-
-    let statsHtml: string;
-    let verdictHtml = '';
-    if (compare) {
-      const other = compare.equipped ? effectiveItemStats(compare.equipped, p.customEquipStats) : {};
-      const rows = compareStats(stats, other);
-      const verdict = compareVerdict(rows);
-      statsHtml = rows.length === 0
-        ? '<div class="equip-tt-row">No stat bonuses</div>'
-        : rows.map((r) => {
-            const cls = r.better === 0 ? 'same' : r.better > 0 ? 'up' : 'down';
-            const diff = r.better === 0
-              ? ''
-              : `<em class="${cls}">${r.better > 0 ? '▲' : '▼'} ${fmtSigned(r.diff)}${r.suffix}</em>`;
-            return `<div class="equip-tt-row ${cls}"><span>${esc(r.label)}</span><b>${fmtSigned(r.value)}${r.suffix}</b>${diff}</div>`;
-          }).join('');
-      const vsName = compare.equipped ? compare.equipped.name : 'empty slot';
-      verdictHtml = `<div class="equip-tt-verdict ${verdict.cls}">${verdict.label}<small>vs ${esc(vsName)}</small></div>`;
-    } else {
-      const rows = compareStats(stats, stats);
-      statsHtml = rows.length === 0
-        ? '<div class="equip-tt-row">No stat bonuses</div>'
-        : rows.map((r) => `<div class="equip-tt-row"><span>${esc(r.label)}</span><b>${fmtSigned(r.value)}${r.suffix}</b></div>`).join('');
-    }
-
-    tooltipEl.innerHTML = `
-      <div class="equip-tt-head">
-        <strong class="equip-tt-name">${esc(item.name)}${hasCustom ? ' <span class="equip-tt-custom">Custom</span>' : ''}</strong>
-        <span class="equip-tt-kind">${esc(item.kind.toUpperCase())} · ${esc(roleHint)}</span>
-      </div>
-      ${verdictHtml}
-      <div class="equip-tt-stats">${statsHtml}</div>
-      ${item.element ? `<div class="equip-tt-row equip-tt-element"><span>${item.kind === 'armor' ? 'Armor element' : 'Endow element'}</span><b>${elementPillHtml(item.element)}</b></div>` : ''}
-      <p class="equip-tt-desc">${esc(item.description)}</p>
-      ${extraNote ? `<div class="equip-tt-note">${esc(extraNote)}</div>` : ''}
-    `;
-    tooltipEl.hidden = false;
-
-    const sheetRect = sheetEl.getBoundingClientRect();
-    const rect = anchor.getBoundingClientRect();
-    const ttRect = tooltipEl.getBoundingClientRect();
-    let left = rect.right - sheetRect.left + 8;
-    if (left + ttRect.width > sheetRect.width - 8) {
-      left = Math.max(8, rect.left - sheetRect.left - ttRect.width - 8);
-    }
-    let top = rect.top - sheetRect.top;
-    if (top + ttRect.height > sheetRect.height - 8) {
-      top = Math.max(8, sheetRect.height - ttRect.height - 8);
-    }
-    tooltipEl.style.left = `${Math.round(left)}px`;
-    tooltipEl.style.top = `${Math.round(top)}px`;
-  }
-
-  function hideTooltip(): void {
-    tooltipEl.hidden = true;
-  }
-
   function slotsFor(troopId: string): EquipSlot[] {
     return EQUIP_SLOTS.filter((s) => s !== 'ammo' || isAmmoSlotSupported(troopId));
-  }
-
-  function renderHeader(p: Progression, troop: TroopDef, unseen: UnseenUpgradeSummary): void {
-    const idx = Math.max(0, ROSTER.findIndex((t) => t.id === troop.id));
-    const eq = p.equipped[troop.id] ?? {};
-    const slots = slotsFor(troop.id);
-    const count = slots.filter((s) => eq[s]).length;
-    const prog = getTroopProgress(p, troop.id);
-    const roleLabel = `${troop.role[0].toUpperCase()}${troop.role.slice(1)}`;
-    const hasHere = unseen.troopIds.has(troop.id);
-    const hasOther = [...unseen.troopIds].some((id) => id !== troop.id);
-    heroNameEl.innerHTML = `${esc(troop.name)}${hasHere ? '<span class="equip-upgrade-dot inline" title="New stronger equipment"></span>' : ''}`;
-    nextBtn.classList.toggle('has-upgrade-dot', hasOther);
-    heroMetaEl.innerHTML = `
-      <span class="equip-role-chip role-${esc(troop.role)}">${esc(roleLabel)}</span>
-      <span>Lv ${prog.level}</span>
-      <span>${count} / ${slots.length} equipped</span>
-      <span class="equip-hero-index">${idx + 1} / ${ROSTER.length}</span>
-    `;
   }
 
   const viewedUpgradeIds = new Set<string>();
@@ -351,65 +273,62 @@ export function mountEquipmentPane(
     void store.commit((cur) => clearUnseenEquipUpgrades(cur, ids));
   }
 
-  function cycleTroop(step: number): void {
-    flushViewedUpgrades();
-    const cur = selectedTroop();
-    const idx = Math.max(0, ROSTER.findIndex((t) => t.id === cur.id));
-    const next = ROSTER[(idx + step + ROSTER.length) % ROSTER.length];
-    options.onSelectTroop(next.id);
-    if (selectedSlot === 'ammo' && !isAmmoSlotSupported(next.id)) {
-      selectedSlot = 'weapon';
-    }
-    inspectedItemId = store.state.equipped[next.id]?.[selectedSlot] ?? null;
-    hideTooltip();
-    render();
-  }
-
   function selectSlot(troop: TroopDef, slot: EquipSlot): void {
-    if (slot !== selectedSlot) flushViewedUpgrades();
+    if (slot !== selectedSlot || bagView !== 'gear') {
+      flushViewedUpgrades();
+      bagGridEl.scrollTop = 0;
+    }
     selectedSlot = slot;
     bagView = 'gear';
     inspectedItemId = store.state.equipped[troop.id]?.[slot] ?? null;
-    hideTooltip();
     render();
+  }
+
+  function renderHeader(p: Progression, troop: TroopDef): void {
+    const eq = p.equipped[troop.id] ?? {};
+    const slots = slotsFor(troop.id);
+    const count = slots.filter((s) => eq[s]).length;
+    const prog = getTroopProgress(p, troop.id);
+    heroNameEl.textContent = troop.name;
+    heroMetaEl.textContent = `Lv ${prog.level} · ${count} / ${slots.length} Equipped`;
+    roleBadgeEl.textContent = troop.role.toUpperCase();
+    roleBadgeEl.className = `equip-role-chip role-${troop.role}`;
+    unequipAllBtn.disabled = count === 0;
   }
 
   function renderSlotButton(
     p: Progression,
     troop: TroopDef,
     slot: EquipSlot,
-    side: 'left' | 'right' | 'top',
     unseen: UnseenUpgradeSummary,
   ): string {
     const ammoLocked = slot === 'ammo' && !isAmmoSlotSupported(troop.id);
     const itemId = p.equipped[troop.id]?.[slot];
     const item = itemId ? getEquipmentDef(itemId) : undefined;
     const kind = slotToEquipKind(slot);
-    const active = selectedSlot === slot;
+    const isActive = bagView === 'gear' && selectedSlot === slot;
+    const label = ammoLocked ? 'Ammo locked' : EQUIP_SLOT_LABELS[slot];
     const color = item ? ITEM_COLORS[item.kind] : 'currentColor';
+    const rarityCls = item ? ` rarity-${item.rarity}` : '';
     const customDot = item && p.customEquipStats[item.id] ? '<span class="equip-custom-dot" title="Custom stats"></span>' : '';
     const upgradeDot = unseen.slotsByTroop.get(troop.id)?.has(slot)
       ? '<span class="equip-upgrade-dot" title="New stronger equipment"></span>'
       : '';
     const iconUrl = item ? getItemIconUrl(item.id) : undefined;
-    const iconHtml = iconUrl
-      ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="48" height="48">`
-      : KIND_ICONS[kind];
-    const slotLabel = ammoLocked ? 'Ranged' : EQUIP_SLOT_LABELS[slot];
-    const itemLabel = ammoLocked ? 'Archer & Gunner only' : item ? item.name : 'Empty';
-    const statLine = item ? formatEquipStats(effectiveItemStats(item, p.customEquipStats)) : '';
+    const iconHtml = ammoLocked
+      ? '<span class="equip-lock-glyph" aria-hidden="true">🔒</span>'
+      : iconUrl
+        ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="44" height="44">`
+        : KIND_ICONS[kind];
 
     return `<button type="button"
-      class="equip-slot side-${side}${active ? ' active' : ''}${item ? ' filled' : ''}${ammoLocked ? ' locked' : ''}"
+      class="equip-slot-square${isActive ? ' active' : ''}${item ? ' filled' : ''}${ammoLocked ? ' locked' : ''}${rarityCls}"
       data-equip-slot="${slot}"
-      ${ammoLocked ? 'disabled title="Ammunition is for Archer and Gunner only"' : ''}
-      aria-label="${esc(EQUIP_SLOT_LABELS[slot])}${item ? `: ${esc(item.name)}` : ' (Empty)'}">
+      ${ammoLocked ? 'disabled title="Ammunition is for Archer and Gunner only"' : `title="${esc(EQUIP_SLOT_LABELS[slot])}${item ? `: ${esc(item.name)}` : ' (Empty)'}"`}
+      aria-pressed="${isActive}"
+      aria-label="${esc(label)}${item ? `: ${esc(item.name)}` : ammoLocked ? '' : ' (Empty)'}">
       <span class="equip-slot-icon" style="color:${color}">${iconHtml}${customDot}${upgradeDot}</span>
-      <span class="equip-slot-text">
-        <span class="equip-slot-tag">${esc(slotLabel)}</span>
-        <span class="equip-slot-item${item ? '' : ' empty'}">${esc(itemLabel)}</span>
-        ${statLine && side !== 'top' ? `<span class="equip-slot-stats">${esc(statLine)}</span>` : ''}
-      </span>
+      <span class="equip-slot-label">${esc(label)}</span>
     </button>`;
   }
 
@@ -472,7 +391,7 @@ export function mountEquipmentPane(
       loadImg(offOvUrl),
       loadImg(gripWeapon?.url),
     ]).then(([bodyImg, cuffImg, mainOvImg, offOvImg, gripImg]) => {
-      if (!bodyImg || !canvas.isConnected) return;
+      if (!bodyImg || !active || !canvas.isConnected) return;
       const idleBody = (mainOvImg || offOvImg || gripImg) && cuffImg ? cuffImg : bodyImg;
       const { scale, groundY } = EQUIPMENT_PREVIEW;
       const dx = canvas.width / 2 - spec.groundAnchor.x * scale;
@@ -529,27 +448,19 @@ export function mountEquipmentPane(
 
   function renderPaperdoll(p: Progression, troop: TroopDef, unseen: UnseenUpgradeSummary): void {
     const hasSprite = Boolean(TROOP_IDLE_SPRITES[troop.id]);
-
     paperdollEl.innerHTML = `
-      <div class="equip-pd-col left">
-        ${renderSlotButton(p, troop, 'weapon', 'left', unseen)}
-        ${renderSlotButton(p, troop, 'ammo', 'left', unseen)}
-        ${renderSlotButton(p, troop, 'accessory1', 'left', unseen)}
+      <div class="equip-pedestal">
+        <span class="equip-pedestal-glow" aria-hidden="true"></span>
+        <span class="equip-pedestal-floor" aria-hidden="true"></span>
+        ${hasSprite
+          ? `<canvas class="equip-sprite-canvas" width="${EQUIPMENT_PREVIEW.size}" height="${EQUIPMENT_PREVIEW.size}" aria-label="${esc(troop.name)}"></canvas>`
+          : `<span class="equip-avatar-fallback">${esc(troop.name.slice(0, 2))}</span>`}
       </div>
-      <div class="equip-pd-center">
-        ${renderSlotButton(p, troop, 'helm', 'top', unseen)}
-        <div class="equip-pedestal">
-          <span class="equip-pedestal-glow" aria-hidden="true"></span>
-          <span class="equip-pedestal-floor" aria-hidden="true"></span>
-          ${hasSprite
-            ? `<canvas class="equip-sprite-canvas" width="${EQUIPMENT_PREVIEW.size}" height="${EQUIPMENT_PREVIEW.size}" aria-label="${esc(troop.name)}"></canvas>`
-            : `<span class="equip-avatar-fallback">${esc(troop.name.slice(0, 2))}</span>`}
+      <div class="equip-loadout-gear">
+        <div class="equip-section-title">Gear Slots</div>
+        <div class="equip-loadout-slots">
+          ${LOADOUT_SLOTS.map((slot) => renderSlotButton(p, troop, slot, unseen)).join('')}
         </div>
-      </div>
-      <div class="equip-pd-col right">
-        ${renderSlotButton(p, troop, 'armor', 'right', unseen)}
-        ${renderSlotButton(p, troop, 'boots', 'right', unseen)}
-        ${renderSlotButton(p, troop, 'accessory2', 'right', unseen)}
       </div>
     `;
 
@@ -559,15 +470,101 @@ export function mountEquipmentPane(
     for (const btn of paperdollEl.querySelectorAll<HTMLButtonElement>('[data-equip-slot]')) {
       const slot = btn.dataset.equipSlot as EquipSlot;
       btn.addEventListener('click', () => selectSlot(troop, slot));
-      const itemId = p.equipped[troop.id]?.[slot];
-      const item = itemId ? getEquipmentDef(itemId) : undefined;
-      if (item) {
-        btn.addEventListener('mouseenter', () => showTooltip(item, btn, 'Click slot to change or edit'));
-        btn.addEventListener('mouseleave', hideTooltip);
-        btn.addEventListener('focus', () => showTooltip(item, btn, 'Click slot to change or edit'));
-        btn.addEventListener('blur', hideTooltip);
-      }
     }
+  }
+
+  function renderInspector(p: Progression, troop: TroopDef, compatible: readonly EquipmentDef[]): void {
+    const slot = selectedSlot;
+    const currentEquippedId = p.equipped[troop.id]?.[slot] ?? null;
+    const currentEquipped = currentEquippedId ? getEquipmentDef(currentEquippedId) ?? null : null;
+
+    // Ensure inspectedItemId points to a valid item for this slot
+    if (!inspectedItemId || !compatible.some((c) => c.id === inspectedItemId)) {
+      inspectedItemId = currentEquippedId ?? compatible[0]?.id ?? null;
+    }
+
+    const item = inspectedItemId ? getEquipmentDef(inspectedItemId) ?? null : null;
+    if (!item) {
+      inspectorBodyEl.innerHTML = `<p class="equip-inspector-empty">Select a gear slot or item in the bag to inspect its stats.</p>`;
+      return;
+    }
+
+    const admin = isAdminMode();
+    const adminUnlocked = admin && item.kind === 'weapon';
+    const spare = availableEquipCount(p, item.id);
+    const isEquippedHere = currentEquippedId === item.id;
+    const stats = effectiveItemStats(item, p.customEquipStats);
+    const temper = p.itemTemper?.[item.id] ?? 0;
+    const iconUrl = getItemIconUrl(item.id);
+    const iconHtml = iconUrl
+      ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="44" height="44">`
+      : KIND_ICONS[item.kind];
+
+    let verdictHtml = '';
+    let statsHtml = '';
+    if (isEquippedHere) {
+      const rows = compareStats(stats, stats);
+      verdictHtml = `<span class="equip-verdict-pill is-equipped">Currently Equipped</span>`;
+      statsHtml = rows.length === 0
+        ? '<div class="equip-insp-row"><span>No stat bonuses</span></div>'
+        : rows.map((r) => `<div class="equip-insp-row"><span>${esc(r.label)}</span><b>${fmtSigned(r.value)}${r.suffix}</b></div>`).join('');
+    } else {
+      const other = currentEquipped ? effectiveItemStats(currentEquipped, p.customEquipStats) : {};
+      const rows = compareStats(stats, other);
+      const verdict = compareVerdict(rows);
+      const vsName = currentEquipped ? currentEquipped.name : 'Empty Slot';
+      verdictHtml = `<span class="equip-verdict-pill ${verdict.cls}">${verdict.icon ? `${verdict.icon} ` : ''}${verdict.label} vs ${esc(vsName)}</span>`;
+      statsHtml = rows.length === 0
+        ? '<div class="equip-insp-row"><span>No stat bonuses</span></div>'
+        : rows.map((r) => {
+            const cls = r.better === 0 ? 'same' : r.better > 0 ? 'up' : 'down';
+            const diffHtml = r.better === 0
+              ? ''
+              : `<em class="${cls}">${r.better > 0 ? '▲' : '▼'} ${fmtSigned(r.diff)}${r.suffix}</em>`;
+            return `<div class="equip-insp-row ${cls}"><span>${esc(r.label)}: <b>${fmtSigned(r.value)}${r.suffix}</b></span>${diffHtml}</div>`;
+          }).join('');
+    }
+
+    const canEquip = !isEquippedHere && (adminUnlocked || spare > 0);
+    const actionBtnHtml = isEquippedHere
+      ? `<button id="equip-inspector-unequip-btn" type="button" class="equip-insp-cta is-secondary">Unequip ${esc(EQUIP_SLOT_LABELS[slot])}</button>`
+      : `<button id="equip-inspector-equip-btn" type="button" class="equip-insp-cta is-primary" ${canEquip ? '' : 'disabled'}>
+          ${canEquip ? `Equip ${esc(EQUIP_SLOT_LABELS[slot])}` : 'None Spare in Bag'}
+        </button>`;
+
+    inspectorBodyEl.innerHTML = `
+      <div class="equip-insp-head">
+        <span class="equip-insp-icon rarity-${item.rarity}" style="color:${ITEM_COLORS[item.kind]}">${iconHtml}</span>
+        <div class="equip-insp-title-col">
+          <strong class="equip-insp-name">${esc(item.name)}</strong>
+          <div class="equip-insp-sub">
+            <span class="rarity-text-${item.rarity}">${esc(EQUIP_RARITY_LABELS[item.rarity].toUpperCase())}</span>
+            <span>· ${esc(item.kind.toUpperCase())}</span>
+            ${temper > 0 ? `<span class="equip-temper-tag">+${temper}</span>` : ''}
+          </div>
+          <div class="equip-insp-pills">
+            ${item.element ? elementPillHtml(item.element) : ''}
+            ${verdictHtml}
+          </div>
+        </div>
+      </div>
+      <div class="equip-insp-stats">${statsHtml}</div>
+      ${item.description ? `<p class="equip-insp-desc">${esc(item.description)}</p>` : ''}
+      <div class="equip-insp-actions">${actionBtnHtml}</div>
+    `;
+
+    inspectorBodyEl.querySelector<HTMLButtonElement>('#equip-inspector-equip-btn')?.addEventListener('click', async () => {
+      if (!canEquip) return;
+      await store.commit((cur) => equipItem(cur, troop.id, slot, item.id, { admin: adminUnlocked }));
+      options.onChanged?.();
+      render();
+    });
+
+    inspectorBodyEl.querySelector<HTMLButtonElement>('#equip-inspector-unequip-btn')?.addEventListener('click', async () => {
+      await store.commit((cur) => unequipItem(cur, troop.id, slot));
+      options.onChanged?.();
+      render();
+    });
   }
 
   function renderLiveStats(p: Progression, troop: TroopDef): void {
@@ -582,19 +579,19 @@ export function mountEquipmentPane(
     };
 
     const row = (label: string, short: string, value: string, d: string) =>
-      `<div class="equip-stat-row"><span class="equip-stat-label"><abbr title="${esc(label)}">${esc(short)}</abbr><small>${esc(label)}</small></span><b>${value}</b><span class="equip-stat-delta">${d}</span></div>`;
+      `<div class="equip-stat-row" title="${esc(label)}"><span class="equip-stat-short">${esc(short)}:</span><b>${value}</b>${d}</div>`;
     const r1 = (n: number) => Number(n.toFixed(2));
 
     liveStatsEl.innerHTML = `
       <div class="equip-stats-grid">
-        ${row('Max HP', 'HP', String(withGear.maxHp), delta(withGear.maxHp, base.maxHp))}
-        ${row('Damage', 'DMG', String(r1(withGear.damage)), delta(withGear.damage, base.damage))}
-        ${row('Magic Attack', 'MATK', String(r1(withGear.magicAttack)), delta(withGear.magicAttack, base.magicAttack))}
-        ${row('Magic Defense', 'MDEF', String(withGear.mdef ?? 0), delta(withGear.mdef ?? 0, base.mdef ?? 0))}
+        ${row('Max HP', 'HP', String(Math.round(withGear.maxHp)), delta(Math.round(withGear.maxHp), Math.round(base.maxHp)))}
         ${row('Defense', 'DEF', String(withGear.def ?? 0), delta(withGear.def ?? 0, base.def ?? 0))}
-        ${row('Attack Speed', 'ASPD', `+${r1(withGear.attackSpeedPct)}%`, delta(withGear.attackSpeedPct, base.attackSpeedPct, '%'))}
-        ${row('Cast Speed', 'CSPD', `+${r1(withGear.castSpeedPct)}%`, delta(withGear.castSpeedPct, base.castSpeedPct, '%'))}
+        ${row('Damage', 'DMG', String(r1(withGear.damage)), delta(withGear.damage, base.damage))}
+        ${row('Magic Defense', 'MDEF', String(withGear.mdef ?? 0), delta(withGear.mdef ?? 0, base.mdef ?? 0))}
+        ${row('Magic Attack', 'MATK', String(r1(withGear.magicAttack)), delta(withGear.magicAttack, base.magicAttack))}
+        ${row('Attack Speed', 'ASPD', `${withGear.attackSpeedPct >= 0 ? '+' : ''}${r1(withGear.attackSpeedPct)}%`, delta(withGear.attackSpeedPct, base.attackSpeedPct, '%'))}
         ${row('Crit Chance', 'CRIT', `${r1(withGear.critChancePct)}%`, delta(withGear.critChancePct, base.critChancePct, '%'))}
+        ${row('Cast Speed', 'CSPD', `${withGear.castSpeedPct >= 0 ? '+' : ''}${r1(withGear.castSpeedPct)}%`, delta(withGear.castSpeedPct, base.castSpeedPct, '%'))}
         ${row('Crit Damage', 'CDMG', `${r1(withGear.critDamagePct)}%`, delta(withGear.critDamagePct, base.critDamagePct, '%'))}
         ${row('Move Speed', 'SPD', String(r1(withGear.moveSpeed)), delta(withGear.moveSpeed, base.moveSpeed))}
         ${row('Attack Range', 'RNG', String(r1(withGear.range)), delta(withGear.range, base.range))}
@@ -611,29 +608,36 @@ export function mountEquipmentPane(
         if (s[key]) totals[key] = Number(((totals[key] ?? 0) + s[key]!).toFixed(2));
       }
     }
+    const formattedTotals = formatEquipStats(totals);
     slotSummaryEl.innerHTML = `
-      <div class="equip-section-subtitle">Gear bonus total</div>
-      <div class="equip-gear-total">${esc(formatEquipStats(totals))}</div>
+      <span class="equip-gear-total-label">GEAR BONUS TOTAL:</span>
+      <span class="equip-gear-total">${esc(formattedTotals || 'None')}</span>
     `;
   }
 
   function renderSkins(p: Progression, troop: TroopDef): void {
-    bagTitleEl.textContent = 'Skins';
+    bagTitleEl.textContent = 'SKINS';
     allWeaponsWrap.style.display = 'none';
-    unequipBtn.hidden = true;
     bagLegendEl.hidden = true;
+    bagEmptyEl.hidden = true;
+    skinsNoteEl.hidden = false;
     const skins = skinsForClass(troop.id);
+    const owned = skins.filter((sk) => p.skins.owned.includes(sk.id)).length;
     const worn = p.skins.equipped[troop.id] ?? null;
+    skinsNoteEl.textContent = !skins.length
+      ? 'No skins for this class yet'
+      : worn ? `Wearing ${skins.find((sk) => sk.id === worn)?.name ?? worn}` : `${owned} / ${skins.length} owned`;
+
     if (!skins.length) {
       bagGridEl.innerHTML = `<p class="equip-empty-msg">No skins for ${esc(troop.name)} yet. Skins come from skin banners in the Lantern Rite.</p>`;
       return;
     }
     const cards = [{ id: null as string | null, name: `${troop.name}`, note: 'Original look', owned: true }, ...skins.map((s) => {
       const banner = GACHA_BANNERS.find((b) => b.kind === 'skin' && b.featured === s.id);
-      const owned = p.skins.owned.includes(s.id);
-      return { id: s.id as string | null, name: s.name, note: owned ? 'Legend Skin' : `Summon on ${banner?.title ?? 'a skin banner'}`, owned };
+      const isOwned = p.skins.owned.includes(s.id);
+      return { id: s.id as string | null, name: s.name, note: isOwned ? 'Legend Skin' : `Summon on ${banner?.title ?? 'a skin banner'}`, owned: isOwned };
     })];
-    bagGridEl.innerHTML = `<div class="equip-skin-grid">${cards.map((c) => {
+    bagGridEl.innerHTML = `<div class="equip-skin-grid" role="list">${cards.map((c) => {
       const on = c.id === worn;
       const action = on ? '<span class="equip-skin-state on">Wearing</span>'
         : c.owned ? `<button type="button" class="equip-mini-btn" data-skin-equip="${c.id ?? ''}">Wear</button>`
@@ -660,48 +664,57 @@ export function mountEquipmentPane(
     }
   }
 
-  function renderBag(p: Progression, troop: TroopDef, unseen: UnseenUpgradeSummary): void {
+  function renderBag(p: Progression, troop: TroopDef, unseen: UnseenUpgradeSummary): EquipmentDef[] {
     const troopUnseenSlots = unseen.slotsByTroop.get(troop.id);
     bagSlotsEl.innerHTML = slotsFor(troop.id).map((slot) => {
       const on = bagView === 'gear' && slot === selectedSlot;
+      const kind = slotToEquipKind(slot);
       const dot = troopUnseenSlots?.has(slot) ? '<span class="equip-upgrade-dot" title="New stronger equipment"></span>' : '';
-      return `<button type="button" role="tab" class="equip-bag-slot${on ? ' active' : ''}" aria-selected="${on}" data-bag-slot="${slot}">${esc(EQUIP_SLOT_LABELS[slot])}${dot}</button>`;
+      return `<button type="button" role="tab" class="equip-bag-slot-ico${on ? ' active' : ''}" aria-selected="${on}"
+        data-bag-slot="${slot}" title="${esc(EQUIP_SLOT_LABELS[slot])}" aria-label="${esc(EQUIP_SLOT_LABELS[slot])}">
+        <span class="equip-tab-glyph">${KIND_ICONS[kind]}</span>${dot}
+      </button>`;
     }).join('');
     for (const btn of bagSlotsEl.querySelectorAll<HTMLButtonElement>('[data-bag-slot]')) {
       btn.addEventListener('click', () => { bagView = 'gear'; selectSlot(troop, btn.dataset.bagSlot as EquipSlot); });
     }
-    const skins = skinsForClass(troop.id);
-    const owned = skins.filter((sk) => p.skins.owned.includes(sk.id)).length;
+
     skinsTabBtn.classList.toggle('active', bagView === 'skins');
     skinsTabBtn.setAttribute('aria-pressed', String(bagView === 'skins'));
-    const worn = p.skins.equipped[troop.id];
-    skinsNoteEl.textContent = !skins.length ? 'No skins for this class yet'
-      : worn ? `Wearing ${skins.find((sk) => sk.id === worn)?.name ?? worn}` : `${owned} / ${skins.length} owned`;
-    if (bagView === 'skins') { renderSkins(p, troop); return; }
-    bagLegendEl.hidden = false;
+
     const admin = isAdminMode();
     const isWeaponSlot = selectedSlot === 'weapon';
-    bagTitleEl.textContent = `${EQUIP_SLOT_LABELS[selectedSlot]} Bag`;
-    allWeaponsWrap.style.display = admin && isWeaponSlot ? 'inline-flex' : 'none';
-    allWeaponsChk.checked = showAllClassWeapons;
-    const currentEquippedId = p.equipped[troop.id]?.[selectedSlot];
-    const currentEquipped = currentEquippedId ? getEquipmentDef(currentEquippedId) ?? null : null;
-    unequipBtn.hidden = !currentEquippedId;
-
-
     const compatible = EQUIPMENT.filter((item) => {
       if (admin && isWeaponSlot && showAllClassWeapons) return item.kind === 'weapon';
       return canTroopEquip(troop.id, troop.role, selectedSlot, item);
     });
-    if (compatible.length === 0) {
-      bagGridEl.innerHTML = `<p class="equip-empty-msg">No compatible gear for this slot.</p>`;
-      return;
+
+    itemsEl.classList.toggle('is-skins', bagView === 'skins');
+    if (bagView === 'skins') {
+      renderSkins(p, troop);
+      return compatible;
+    }
+
+    skinsNoteEl.hidden = true;
+    bagLegendEl.hidden = false;
+    bagTitleEl.textContent = `${EQUIP_SLOT_LABELS[selectedSlot].toUpperCase()} BAG`;
+    allWeaponsWrap.style.display = admin && isWeaponSlot ? 'inline-flex' : 'none';
+    allWeaponsChk.checked = showAllClassWeapons;
+
+    const currentEquippedId = p.equipped[troop.id]?.[selectedSlot];
+    const currentEquipped = currentEquippedId ? getEquipmentDef(currentEquippedId) ?? null : null;
+
+    bagEmptyEl.hidden = compatible.length > 0;
+
+    if (!inspectedItemId || !compatible.some((c) => c.id === inspectedItemId)) {
+      inspectedItemId = currentEquippedId ?? compatible[0]?.id ?? null;
     }
 
     const slotUnseenItems = unseen.itemsByTroopSlot.get(`${troop.id}:${selectedSlot}`) ?? [];
     for (const id of slotUnseenItems) viewedUpgradeIds.add(id);
 
-    bagGridEl.innerHTML = compatible.map((item) => {
+    const scrollTop = bagGridEl.scrollTop;
+    const tiles = compatible.map((item) => {
       const verdict = currentEquippedId === item.id
         ? null
         : compareVerdict(compareStats(
@@ -726,63 +739,67 @@ export function mountEquipmentPane(
         ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="40" height="40">`
         : KIND_ICONS[item.kind];
       const badge = isEquippedHere ? 'EQ' : adminUnlocked ? '∞' : `x${spare}`;
-      return `<button type="button" role="listitem"
-        class="equip-bag-tile${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${disabled ? ' empty-qty' : ''}"
+      return `<button type="button" aria-pressed="${isInspected}"
+        class="equip-bag-tile rarity-${item.rarity}${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${disabled ? ' empty-qty' : ''}"
         data-bag-item="${item.id}"
+        title="${esc(item.name)} · Click to inspect, double-click to equip"
         aria-label="${esc(item.name)}${verdict && verdict.icon ? ` (${verdict.label})` : ''}">
         <span class="equip-bag-icon" style="color:${color}">${iconHtml}</span>
-        <span class="equip-bag-name">${esc(item.name)}</span>
         ${customDot}
         ${upgradeDot}
         ${verdictMark}
         <span class="equip-qty-badge${isEquippedHere ? ' eq' : ''}">${badge}</span>
       </button>`;
     }).join('');
+    const emptyCells = '<span class="equip-bag-placeholder" aria-hidden="true"></span>'
+      .repeat(Math.max(0, BAG_DISPLAY_CELLS - compatible.length));
+    bagGridEl.innerHTML = tiles + emptyCells;
+    bagGridEl.scrollTop = scrollTop;
 
+    const slot = selectedSlot;
     for (const btn of bagGridEl.querySelectorAll<HTMLButtonElement>('[data-bag-item]')) {
       const itemId = btn.dataset.bagItem!;
       const item = getEquipmentDef(itemId)!;
       const adminUnlocked = admin && item.kind === 'weapon';
       const spare = availableEquipCount(p, itemId);
       const isEquippedHere = currentEquippedId === itemId;
-      const note = isEquippedHere
-        ? `Currently equipped${admin ? ' · Click to edit stats' : ''}`
-        : adminUnlocked
-          ? 'Admin unlocked · Click to equip'
-          : spare > 0
-            ? 'Click to equip'
-            : 'None spare in bag';
-      const compare = isEquippedHere ? undefined : { equipped: currentEquipped };
 
-      btn.addEventListener('mouseenter', () => showTooltip(item, btn, note, compare));
-      btn.addEventListener('mouseleave', hideTooltip);
-      btn.addEventListener('focus', () => showTooltip(item, btn, note, compare));
-      btn.addEventListener('blur', hideTooltip);
-
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
+        if (inspectedItemId === itemId) return;
         inspectedItemId = itemId;
+        const previous = bagGridEl.querySelector('.inspected');
+        previous?.classList.remove('inspected');
+        previous?.setAttribute('aria-pressed', 'false');
+        btn.classList.add('inspected');
+        btn.setAttribute('aria-pressed', 'true');
+        renderInspector(store.state, troop, compatible);
+        renderCustomEditor(store.state, troop);
+      });
+
+      btn.addEventListener('dblclick', async () => {
         if (!isEquippedHere && (adminUnlocked || spare > 0)) {
-          await store.commit((cur) => equipItem(cur, troop.id, selectedSlot, itemId, { admin: adminUnlocked }));
+          await store.commit((cur) => equipItem(cur, troop.id, slot, itemId, { admin: adminUnlocked }));
           options.onChanged?.();
+          render();
         }
-        render();
       });
     }
+
+    return compatible;
   }
 
   function renderCustomEditor(p: Progression, troop: TroopDef): void {
-    customBoxEl.hidden = !isAdminMode();
+    customBoxEl.hidden = !isAdminMode() || bagView === 'skins';
     if (customBoxEl.hidden) {
-      customBoxEl.innerHTML = '';
+      customBodyEl.innerHTML = '';
       return;
     }
     const targetId = inspectedItemId ?? p.equipped[troop.id]?.[selectedSlot] ?? null;
     const item = targetId ? getEquipmentDef(targetId) : undefined;
     if (!item) {
-      customBoxEl.innerHTML = `
+      customBodyEl.innerHTML = `
         <div class="equip-custom-empty">
-          <strong>Custom Stats · Admin</strong>
-          <span>Click any item in the bag to equip it or set custom stats.</span>
+          <span>Click any item in the bag to edit custom stats.</span>
         </div>
       `;
       return;
@@ -792,9 +809,9 @@ export function mountEquipmentPane(
     const hasCustom = Boolean(p.customEquipStats[item.id]);
     const editableKeys = EQUIP_STAT_KEYS;
 
-    customBoxEl.innerHTML = `
+    customBodyEl.innerHTML = `
       <div class="equip-custom-head">
-        <strong>Custom Stats · ${esc(item.name)} <small>Admin</small></strong>
+        <strong>${esc(item.name)}</strong>
         ${hasCustom ? '<span class="equip-tt-custom">Modified</span>' : ''}
       </div>
       <div class="equip-custom-grid">
@@ -813,9 +830,9 @@ export function mountEquipmentPane(
       </div>
     `;
 
-    customBoxEl.querySelector('#equip-save-custom')?.addEventListener('click', async () => {
+    customBodyEl.querySelector('#equip-save-custom')?.addEventListener('click', async () => {
       const next: EquipStats = {};
-      for (const input of customBoxEl.querySelectorAll<HTMLInputElement>('[data-custom-stat]')) {
+      for (const input of customBodyEl.querySelectorAll<HTMLInputElement>('[data-custom-stat]')) {
         const key = input.dataset.customStat as keyof EquipStats;
         const parsed = Number(input.value);
         if (Number.isFinite(parsed)) next[key] = parsed;
@@ -825,7 +842,7 @@ export function mountEquipmentPane(
       render();
     });
 
-    customBoxEl.querySelector('#equip-reset-custom')?.addEventListener('click', async () => {
+    customBodyEl.querySelector('#equip-reset-custom')?.addEventListener('click', async () => {
       await store.commit((cur) => resetCustomEquipStats(cur, item.id));
       options.onChanged?.();
       render();
@@ -835,6 +852,11 @@ export function mountEquipmentPane(
   function render(): void {
     const p = store.state;
     const troop = selectedTroop();
+    if (troop.id !== lastTroopId) {
+      lastTroopId = troop.id;
+      inspectedItemId = null;
+      bagGridEl.scrollTop = 0;
+    }
     if (selectedSlot === 'ammo' && !isAmmoSlotSupported(troop.id)) {
       selectedSlot = 'weapon';
     }
@@ -845,10 +867,11 @@ export function mountEquipmentPane(
     adminToggleBtn.textContent = admin ? 'Admin: On' : 'Admin: Off';
     adminToggleBtn.classList.toggle('on', admin);
     const unseen = summarizeUnseenEquipUpgrades(p);
-    renderHeader(p, troop, unseen);
+    renderHeader(p, troop);
     renderPaperdoll(p, troop, unseen);
+    const compatible = renderBag(p, troop, unseen);
+    renderInspector(p, troop, compatible);
     renderLiveStats(p, troop);
-    renderBag(p, troop, unseen);
     renderCustomEditor(p, troop);
   }
 
@@ -860,28 +883,27 @@ export function mountEquipmentPane(
     bagView = bagView === 'skins' ? 'gear' : 'skins';
     render();
   });
-  prevBtn.addEventListener('click', () => cycleTroop(-1));
-  nextBtn.addEventListener('click', () => cycleTroop(1));
-  sheetEl.addEventListener('keydown', (e) => {
-    if (!active || e.altKey || e.ctrlKey || e.metaKey) return;
-    const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); cycleTroop(-1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); cycleTroop(1); }
+  autoBestBtn.addEventListener('click', async () => {
+    const troop = selectedTroop();
+    await store.commit((cur) => autoEquipBestItems(cur, troop.id));
+    inspectedItemId = store.state.equipped[troop.id]?.[selectedSlot] ?? null;
+    options.onChanged?.();
+    render();
+  });
+  unequipAllBtn.addEventListener('click', async () => {
+    const troop = selectedTroop();
+    await store.commit((cur) => unequipAllItems(cur, troop.id));
+    inspectedItemId = null;
+    options.onChanged?.();
+    render();
   });
   allWeaponsChk.addEventListener('change', () => {
     showAllClassWeapons = allWeaponsChk.checked;
+    bagGridEl.scrollTop = 0;
     render();
   });
   onAdminModeChange(() => {
     if (active) render();
-  });
-
-  unequipBtn.addEventListener('click', async () => {
-    const troop = selectedTroop();
-    await store.commit((cur) => unequipItem(cur, troop.id, selectedSlot));
-    options.onChanged?.();
-    render();
   });
 
   return {
@@ -896,7 +918,6 @@ export function mountEquipmentPane(
       flushViewedUpgrades();
       active = false;
       stopSpriteAnim();
-      hideTooltip();
     },
   };
 }

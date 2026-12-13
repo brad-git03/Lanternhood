@@ -24,7 +24,7 @@ import {
   ultimateTarget, type UltimateCast, type UltimateFxCue, type UltimateHooks, type UltimateId, type UltimateProcs,
 } from './ultimateCombat';
 import { BOSS_STATUS, MIASMA_STATUS, activeExperimentalElixir, guardianAngelHealingMultiplier, receivedHealing, skillStatusEffect, type DamageOverTime } from './statusEffects';
-import { attackSpeedMultiplier, BASE_CRIT_DAMAGE_PCT } from './characters';
+import { attackSpeedMultiplier, BASE_CRIT_DAMAGE_PCT, hpRegenPerTick, manaRegenPerTick, REGEN_INTERVAL_MS } from './characters';
 // Phaser-independent combat simulation for one room encounter.
 // Advance it with fixed steps; the view only reads its state.
 import {
@@ -5903,13 +5903,18 @@ function stepDamageOverTime(
   return enc.timeMs > effect.untilMs || actor.hp <= 0 ? null : effect;
 }
 
-function stepActor(enc: Encounter, actor: Combatant, dt: number, caughtByVoid = false, raid?: RaidSlamWarnings): void {
+function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: number, caughtByVoid = false, raid?: RaidSlamWarnings): void {
   actor.stateMs += dt;
   if (actor.state === 'dead' || actor.state === 'gone') return;
-  const maxMp = actor.stats.maxMp ?? 0;
-  const mpRegen = actor.stats.mpRegenPerSec ?? 0;
-  if (maxMp > 0 && mpRegen > 0 && actor.mp < maxMp) {
-    actor.mp = Math.min(maxMp, actor.mp + mpRegen * (dt / 1000));
+  const { stats } = actor;
+  const maxMp = stats.maxMp ?? 0;
+  if (regenTicks > 0 && actor.hp > 0 && actor.state !== 'leaving' && !actor.exitPath) {
+    if (actor.mp < maxMp) actor.mp = Math.min(maxMp, actor.mp + manaRegenPerTick(stats) * regenTicks);
+    const troop = !actor.monster && !actor.summon && !immovable(actor)
+      && (actor.team === 'hero' || actor.basicSkillId !== undefined);
+    if (troop && actor.hp < stats.maxHp) {
+      actor.hp = Math.min(stats.maxHp, actor.hp + hpRegenPerTick(stats) * regenTicks);
+    }
   }
   const symphony = actor.grandSymphony;
   if (symphony) {
@@ -6408,11 +6413,15 @@ export function attackCycleMs(actor: Combatant): number {
 
 /** Advance the encounter by one fixed step. */
 export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidSlamWarnings): void {
+  // Allow for sub-millisecond drift from adding 60 Hz steps to the encounter clock.
+  const previousRegenTick = Math.floor((enc.timeMs + 0.001) / REGEN_INTERVAL_MS);
   enc.timeMs += dt;
+  const regenTicks = enc.winner === null
+    ? Math.floor((enc.timeMs + 0.001) / REGEN_INTERVAL_MS) - previousRegenTick : 0;
   enc.fieldTargets?.clear();
   const caughtByVoid = stepVoidSingularity(enc, dt);
   for (const actor of enc.actors) {
-    stepActor(enc, actor, dt, caughtByVoid?.has(actor), raid);
+    stepActor(enc, actor, dt, regenTicks, caughtByVoid?.has(actor), raid);
     stepCardPassives(enc, actor, dt);
   }
   resolveActorSeparation(enc, dt, caughtByVoid);

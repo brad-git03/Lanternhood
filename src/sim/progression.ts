@@ -2220,6 +2220,17 @@ export function unequipItem(p: Progression, troopId: string, slot: EquipSlot): A
   return { ok: true, state: { ...p, equipped: nextEquipped } };
 }
 
+/** Clear every equipped slot on `troopId`, returning all items to the spare pool. */
+export function unequipAllItems(p: Progression, troopId: string): Applied | Rejection {
+  const troop = CHARACTERS[troopId as CharacterId];
+  if (!troop) return { ok: false, reason: 'unknown-troop' };
+  const current = p.equipped[troopId];
+  if (!current || Object.keys(current).length === 0) return { ok: true, state: p };
+  const nextEquipped = { ...p.equipped };
+  delete nextEquipped[troopId];
+  return { ok: true, state: { ...p, equipped: nextEquipped } };
+}
+
 /** Save custom stat overrides for an equipment item. */
 export function setCustomEquipStats(
   p: Progression,

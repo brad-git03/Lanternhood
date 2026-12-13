@@ -2,16 +2,19 @@
 // one-time "new stronger equipment" indicators for active-party troops.
 import { combatStatsPower } from './combatPower';
 import {
+  EQUIP_SLOTS,
   EQUIP_STAT_KEYS,
   EQUIP_STAT_LABELS,
+  EQUIPMENT,
   EQUIPMENT_BY_ID,
   canTroopEquip,
   effectiveItemStats,
+  isAmmoSlotSupported,
   type EquipSlot,
   type EquipStatKey,
   type EquipStats,
 } from './equipment';
-import { availableEquipCount, getTroopProgress, type Progression } from './progression';
+import { availableEquipCount, equipItem, getTroopProgress, type Applied, type Progression, type Rejection } from './progression';
 import { ROSTER, deriveStats, type TroopDef } from './troops';
 
 const ROSTER_BY_ID: Readonly<Record<string, TroopDef>> = Object.fromEntries(
@@ -208,4 +211,55 @@ export function summarizeUnseenEquipUpgrades(p: Progression): UnseenUpgradeSumma
     itemsByTroopSlot,
     validItemIds,
   };
+}
+
+/**
+ * Equip the highest Combat Power spare gear into every compatible slot for `troopId`.
+ * Never steals equipped gear from other troops and respects ammo slot restrictions.
+ */
+export function autoEquipBestItems(p: Progression, troopId: string): Applied | Rejection {
+  const troop = ROSTER_BY_ID[troopId];
+  if (!troop) return { ok: false, reason: 'unknown-troop' };
+
+  const prog = getTroopProgress(p, troop.id);
+  let state = p;
+  let changed = false;
+
+  for (const slot of EQUIP_SLOTS) {
+    if (slot === 'ammo' && !isAmmoSlotSupported(troop.id)) continue;
+    const equipped = state.equipped[troop.id];
+    const currentId = equipped?.[slot] ?? null;
+    const baseCp = combatStatsPower(
+      deriveStats(troop, prog.attributes, equipped, state.customEquipStats, state.itemTemper, state, prog.level),
+    );
+
+    let bestId: string | null = null;
+    let bestCp = baseCp;
+
+    for (const item of EQUIPMENT) {
+      if (item.id === currentId) continue;
+      if (!canTroopEquip(troop.id, troop.role, slot, item)) continue;
+      if (availableEquipCount(state, item.id) <= 0) continue;
+
+      const candidateEquipped = { ...equipped, [slot]: item.id };
+      const candidateCp = combatStatsPower(
+        deriveStats(troop, prog.attributes, candidateEquipped, state.customEquipStats, state.itemTemper, state, prog.level),
+      );
+      const isBetter = currentId === null ? candidateCp >= bestCp : candidateCp > bestCp;
+      if (isBetter) {
+        bestCp = candidateCp;
+        bestId = item.id;
+      }
+    }
+
+    if (bestId) {
+      const res = equipItem(state, troop.id, slot, bestId);
+      if (res.ok) {
+        state = res.state;
+        changed = true;
+      }
+    }
+  }
+
+  return { ok: true, state: changed ? state : p };
 }

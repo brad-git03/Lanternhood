@@ -365,9 +365,15 @@
   .ll-shop-dock:has([data-stackable]:not([hidden])) [data-action="info"] { grid-column: 3; grid-row: 1; justify-self: end; }
   .ll-shop-dock:has([data-stackable]:not([hidden])) [data-action="buy"] { grid-column: 2 / 4; }
 }
-@media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+@media (orientation: landscape) and (max-height: 500px) {
   .ll-shop[open] {
+    position: fixed;
+    inset: 0;
+    width: 100dvw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -390,7 +396,7 @@
   .ll-shop .ll-shop-preview { min-height: 64px; }
   .ll-shop-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 5px; }
 }
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: portrait) and (max-width: 600px) {
   .ll-shop[open] {
     position: fixed;
     inset: 0;
@@ -399,21 +405,15 @@
     max-width: none;
     max-height: none;
     margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
-}
-@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
-  .ll-shop[open] {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    right: auto;
-    bottom: auto;
-    margin: 0;
-    width: 100dvh;
-    height: 100dvw;
-    max-width: 100dvh;
-    max-height: 100dvw;
-    transform: translate(-50%, -50%) rotate(90deg);
+  .ll-shop-frame {
+    height: 100%;
+  }
+  .ll-shop-header {
+    padding-top: max(6px, env(safe-area-inset-top, 0px));
   }
 }
 @media (max-width: 540px) {

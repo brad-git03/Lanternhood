@@ -1,8 +1,16 @@
 # Supabase Setup for The Last Lantern
 
 1. **Create a Supabase project** at https://supabase.com/dashboard.
-2. **Run the SQL migration**:
+2. **Run the SQL migrations**:
    - Open **SQL Editor** in your Supabase dashboard and run [001_auth_and_cloud_saves.sql](migrations/001_auth_and_cloud_saves.sql).
+   - For the System Admin Control Panel (`/admin`), also run [002_admin_panel.sql](migrations/002_admin_panel.sql) and add your admin account to `public.admin_users`:
+     ```sql
+     insert into public.admin_users (user_id, role, notes)
+     select id, 'superadmin', 'Primary admin'
+     from auth.users
+     where lower(email) = lower('your-admin-email@example.com')
+     on conflict (user_id) do nothing;
+     ```
 3. **Configure Email Verification**:
    - Go to **Authentication → Providers → Email** and ensure **Confirm email** is enabled.
    - Go to **Authentication → URL Configuration**:

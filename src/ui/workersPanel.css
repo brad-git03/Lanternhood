@@ -334,8 +334,7 @@
 }
 
 /* Mobile landscape: compact side-by-side Workers layout */
-@media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+@media (orientation: landscape) and (max-height: 500px) {
   .wk-stored-strip {
     display: flex;
     flex-wrap: nowrap;

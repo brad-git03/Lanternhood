@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import pkg from './package.json';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -16,6 +17,13 @@ const buildDate = new Date().toISOString().slice(0, 10);
 export default defineConfig(({ mode }) => {
   const isCapacitor = mode === 'capacitor';
 
+  const rollupInput: Record<string, string> = isCapacitor
+    ? { main: resolve(__dirname, 'index.html') }
+    : {
+        main: resolve(__dirname, 'index.html'),
+        admin: resolve(__dirname, 'admin/index.html'),
+      };
+
   return {
   base: '/',
   define: {
@@ -25,9 +33,11 @@ export default defineConfig(({ mode }) => {
   build: {
     assetsInlineLimit: 0,
     rollupOptions: {
+      input: rollupInput,
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/phaser')) return 'phaser';
+          if (id.includes('node_modules/chart.js')) return 'admin-charts';
           if (id.includes('/src/sim/') || id.includes('\\src\\sim\\')) return 'game-sim';
         },
       },
@@ -101,7 +111,8 @@ export default defineConfig(({ mode }) => {
               cleanupOutdatedCaches: true,
               runtimeCaching: [
                 {
-                  urlPattern: ({ request }) => request.mode === 'navigate',
+                  urlPattern: ({ request, url }) =>
+                    request.mode === 'navigate' && !url.pathname.startsWith('/admin'),
                   handler: 'NetworkFirst',
                   options: {
                     cacheName: 'app-shell-nav',

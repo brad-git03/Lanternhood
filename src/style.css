@@ -3415,9 +3415,9 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   }
 }
 
-/* Unified mobile landscape mode (native landscape OR touch portrait rotated 90deg) */
+/* Unified mobile HUD & modal shell (mobile landscape OR mobile portrait <= 600px) */
 @media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+       (orientation: portrait) and (max-width: 600px) {
   .mobile-only-dock-btn { display: inline-flex; }
 
   #app {
@@ -3569,7 +3569,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     filter: none;
     transform: none;
   }
-  .floating-nav-dock .dock-icon-btn { height: 48px; min-height: 48px; }
+  .floating-nav-dock .dock-icon-btn { height: auto; min-height: 52px; padding: 5px 4px; }
   .mobile-quick-dock .dock-icon-btn { width: 54px; }
   :is(.mobile-quick-dock, .floating-nav-dock) .dock-icon-btn::after { display: none; }
   :is(.mobile-quick-dock, .floating-nav-dock) .dock-icon-btn:is(.active, [aria-expanded="true"]) {
@@ -4010,9 +4010,11 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   .world-map-list { max-height: 46dvh; overflow: auto; }
 }
 
-/* Native mobile landscape safe-area insets & edge-to-edge full-screen menu dialogs */
-@media (orientation: landscape) and (max-height: 500px) {
+/* Safe-area insets & edge-to-edge full-screen menu dialogs on mobile landscape & portrait */
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) {
   #app {
+    padding-top: env(safe-area-inset-top, 0px);
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -4028,71 +4030,82 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   }
 }
 
-/* Force 90deg clockwise landscape rotation on touch phones held in portrait */
-@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
-  html, body {
-    overflow: hidden;
-    width: 100%;
-    height: 100%;
-  }
+/* Native mobile portrait layout (<= 600px wide, no forced 90deg rotation) */
+@media (orientation: portrait) and (max-width: 600px) {
   #app {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100dvh;
-    height: 100dvw;
-    transform: rotate(90deg) translateY(-100%);
-    transform-origin: top left;
-    --mobile-dock-right: max(8px, env(safe-area-inset-top));
-    --mobile-dock-bottom: max(8px, env(safe-area-inset-right));
-    overflow: hidden;
-    padding-top: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-right, 0px);
-    padding-left: env(safe-area-inset-bottom, 0px);
+    --floating-hud-clearance: calc(46px + env(safe-area-inset-top, 0px));
+    --world-camera-top: calc(46px + env(safe-area-inset-top, 0px));
+    --world-side-top: calc(48px + env(safe-area-inset-top, 0px));
+    --mobile-dock-right: max(8px, env(safe-area-inset-right, 0px));
+    --mobile-dock-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    --mobile-dock-height: 58px;
   }
-  dialog[open]:where(:not(.ll-shop, .ll-shop-pop)) {
-    position: fixed;
-    top: 50%;
+
+  .floating-top-hud {
+    grid-template-columns: minmax(0, calc(100% - 104px));
+    top: max(6px, env(safe-area-inset-top, 0px));
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+  }
+
+  #app .minimap {
+    --minimap-diameter: 88px;
+    --minimap-button: 24px;
+    right: max(8px, env(safe-area-inset-right, 0px));
+  }
+
+  .builder-sidebar {
+    width: min(260px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+    left: max(8px, env(safe-area-inset-left, 0px));
+    bottom: calc(var(--mobile-dock-bottom) + var(--mobile-dock-height) + 8px);
+  }
+
+  #app:has(.minimap:not([hidden])) :is(.boss-raid-hud, .guild-war-hud) {
+    left: max(8px, env(safe-area-inset-left, 0px));
+    width: min(360px, calc(100% - 110px));
+    transform: none;
+  }
+
+  .mobile-quick-dock {
     left: 50%;
     right: auto;
-    bottom: auto;
-    margin: 0;
-    transform: translate(-50%, -50%) rotate(90deg);
-    max-width: calc(100dvh - 16px);
-    max-height: calc(100dvw - 16px);
+    transform: translateX(-50%);
+    bottom: var(--mobile-dock-bottom);
+    max-width: calc(100vw - 16px);
   }
-  :is(.inventory-dialog, .tool-shop-dialog, .dungeon-dialog:not(#fields-defeat-modal):not(#dungeon-defeat):not(#dungeon-victory):not(#dungeon-conquered), .raid-modal, .monster-album)[open] {
-    width: 100dvh;
-    height: 100dvw;
-    max-width: 100dvh;
-    max-height: 100dvw;
-  }
-  .scroll-sheet,
-  .raid-modal-card {
-    max-height: 100dvw;
-  }
-  .world-map-list { max-height: 46dvw; }
-}
 
-/* Narrow portrait fallback for non-touch desktop windows */
-@media (orientation: portrait) and (max-width: 480px) and (pointer: fine) {
-  #app:has(#stage:not(.overworld-stage)) { --floating-hud-clearance: 144px; }
-  #app:has(#stage:not(.overworld-stage)) .player-hud-card {
-    min-height: 0;
+  .floating-nav-dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(344px, calc(100vw - 16px));
+    bottom: calc(var(--mobile-dock-bottom) + var(--mobile-dock-height) + 8px);
+    max-height: calc(100dvh - var(--mobile-dock-bottom) - var(--mobile-dock-height) - env(safe-area-inset-top, 0px) - 24px);
+  }
+
+  .party-cards.is-landscape-expanded {
+    width: min(260px, calc(100vw - 16px));
+    max-height: calc(100dvh - var(--world-side-top) - var(--mobile-dock-height) - 28px);
+  }
+
+  .skill-bar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: calc(var(--mobile-dock-bottom) + var(--mobile-dock-height) + 8px);
+    max-width: calc(100vw - 16px);
+  }
+
+  /* Crypt stacked portrait layout: compact top HUD, centered room canvas, party & skills below */
+  #app:has(#stage:not(.overworld-stage)) {
+    --floating-hud-clearance: calc(46px + env(safe-area-inset-top, 0px));
+  }
+  #hud .game-hud {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
     padding: 4px 8px;
-    gap: 6px;
   }
-  #app:has(#stage:not(.overworld-stage)) .fh-avatar { width: 34px; height: 34px; }
-  #app:has(#stage:not(.overworld-stage)) .fh-info { gap: 1px; }
-  #app:has(#stage:not(.overworld-stage)) .fh-name { font-size: 16px; }
-  #app:has(#stage:not(.overworld-stage)) .fh-meta { font-size: 12px; }
-  #app:has(#stage:not(.overworld-stage)) .mobile-quick-dock .dock-icon-btn {
-    height: 27px;
-    min-height: 27px;
-  }
-  #app:has(#stage:not(.overworld-stage)) .mobile-quick-dock .dock-icon-btn img { width: 19px; height: 19px; }
-  #hud .game-hud { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   #hud .location {
     grid-area: 1 / 1;
     flex-direction: row;
@@ -4104,20 +4117,22 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     flex-wrap: nowrap;
     gap: 4px;
     overflow-x: auto;
+    scrollbar-width: none;
   }
-  #hud .hud-tools button { flex: none; font-size: 10px; padding-inline: 5px; }
+  #hud .hud-tools::-webkit-scrollbar { display: none; }
+  #hud .hud-tools button { flex: none; font-size: 11px; padding-inline: 6px; }
 
   #stage:not(.overworld-stage) {
     display: grid;
     align-items: center;
-    padding: 4px 8px;
-    gap: 4px 8px;
+    justify-items: center;
+    padding: 6px 8px calc(var(--mobile-dock-bottom) + var(--mobile-dock-height) + 8px);
+    gap: 6px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto auto;
-    justify-items: center;
   }
   #stage:not(.overworld-stage) #game {
-    grid-row: 1;
+    grid-area: 1 / 1;
     display: grid;
     place-items: center;
     width: 100%;
@@ -4125,29 +4140,57 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     margin: 0;
     overflow: hidden;
   }
-  #stage:not(.overworld-stage) #game canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
-  #stage:not(.overworld-stage) .map-title-banner { top: 8px; }
+  #stage:not(.overworld-stage) #game canvas {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
   #stage:not(.overworld-stage) .party-cards {
     grid-row: 2;
     position: relative;
     inset: auto;
-    width: min(var(--party-width), 100%);
     transform: none;
     zoom: var(--hud-scale, 1);
   }
   #stage:not(.overworld-stage) .skill-bar {
     grid-row: 3;
-    position: static;
-    width: 100%;
-    max-width: 100%;
+    position: relative;
+    inset: auto;
     transform: none;
     zoom: var(--hud-scale, 1);
-    padding: 4px;
-    overflow-x: auto;
+    max-width: 100%;
   }
-  #stage:not(.overworld-stage) :is(.sb-hint, .sb-hotkey) { display: none; }
-  #stage:not(.overworld-stage) .sb-btn { min-height: 30px; height: 30px; }
-  #stage:not(.overworld-stage) .sb-groups { justify-content: flex-start; flex-wrap: nowrap; }
+
+  /* Full-screen vertical sheets in portrait: stack 2-pane dialogs vertically with safe-area padding */
+  .dungeon-dialog:not(#fields-defeat-modal):not(#dungeon-defeat):not(#dungeon-victory):not(#dungeon-conquered) .scroll-sheet,
+  .raid-modal .raid-modal-card {
+    padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+  .status-dialog .status-layout,
+  .status-dialog .status-grid {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+  .status-dialog .status-layout > *,
+  .status-dialog .status-grid > * {
+    overflow-y: visible;
+  }
+  .skills-dialog .skills-grid,
+  .skills-dialog .skill-list,
+  #settings-modal .settings-form,
+  .bag-shop-dialog .bag-shop-grid,
+  .raid-modal .raid-list,
+  .raid-modal .boss-raid-grid,
+  .raid-modal .gw-grid,
+  .raid-modal .arena-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dungeon-dialog:is(#fields-defeat-modal, #dungeon-defeat, #dungeon-victory, #dungeon-conquered) .scroll-sheet {
+    max-width: calc(100dvw - 24px);
+    max-height: calc(100dvh - 32px);
+  }
+  .world-map-list { max-height: 62dvh; overflow: auto; }
 }
 
 /* Fields Skill Bar */
@@ -5920,10 +5963,17 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   .world-map-label { width: max-content; max-width: 105px; white-space: normal; text-align: center; }
 }
 
-/* Mobile landscape full-screen (native landscape OR forced portrait-landscape rotation) */
+/* Mobile full-screen World Map (landscape 2-pane OR portrait vertical sheet) */
 @media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+       (orientation: portrait) and (max-width: 600px) {
   .world-map-dialog[open] {
+    position: fixed;
+    inset: 0;
+    width: 100dvw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -5932,7 +5982,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   .world-map-header {
     flex-wrap: nowrap;
     gap: 6px;
-    padding: 5px 10px;
+    padding: max(5px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 5px max(10px, env(safe-area-inset-left, 0px));
   }
   .world-map-header h2 { font-size: 15px; white-space: nowrap; }
   .world-map-header button {
@@ -6001,30 +6051,20 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   .world-map-monster-box { width: 40px; height: 40px; }
   .world-map-monster-info { min-height: 24px; padding: 3px 6px; font-size: 11px; }
 }
-@media (orientation: landscape) and (max-height: 500px) {
-  .world-map-dialog[open] {
-    position: fixed;
-    inset: 0;
-    width: 100dvw;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    margin: 0;
+@media (orientation: portrait) and (max-width: 600px) {
+  .world-map-header {
+    flex-wrap: wrap;
   }
-}
-@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
-  .world-map-dialog[open] {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    right: auto;
-    bottom: auto;
-    margin: 0;
-    width: 100dvh;
-    height: 100dvw;
-    max-width: 100dvh;
-    max-height: 100dvw;
-    transform: translate(-50%, -50%) rotate(90deg);
+  .world-map-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(220px, 1fr) auto;
+  }
+  .world-map-detail {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom, 0px));
+    max-height: 44dvh;
+    overflow-y: auto;
   }
 }
 
@@ -6515,17 +6555,18 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
 .dummy-rows li { display: flex; justify-content: space-between; gap: 8px; padding-block: 2px; }
 .dummy-actions { margin-top: 7px; justify-content: flex-end; }
 [data-lineup-error] { margin-left: 6px; color: #ffb3a1; }
-@media (orientation: portrait) and (max-width: 600px) and (pointer: fine) {
-  #app:has(.dummy-test-panel:not([hidden])) { --world-camera-top: 222px; }
+@media (orientation: portrait) and (max-width: 600px) {
   .dummy-test-panel {
     top: auto;
-    bottom: 12px;
-    width: min(290px, calc(100% - 24px));
-    max-height: min(42%, calc(100% - var(--world-camera-top) - 62px));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: calc(var(--mobile-dock-bottom) + var(--mobile-dock-height) + 8px);
+    width: min(320px, calc(100vw - 16px));
+    max-height: min(44dvh, calc(100dvh - var(--world-camera-top) - var(--mobile-dock-height) - 24px));
   }
 }
-@media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+@media (orientation: landscape) and (max-height: 500px) {
   .dummy-test-panel { width: min(290px, calc(52% - 12px)); }
 }
 
@@ -7087,9 +7128,8 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   .elb-hero-btn { width: 38px; height: 38px; }
 }
 
-/* Mobile landscape & forced portrait-landscape */
-@media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+/* Mobile landscape */
+@media (orientation: landscape) and (max-height: 500px) {
   .equip-loot-bubble {
     left: auto;
     right: max(10px, env(safe-area-inset-right, 0px));
@@ -7102,6 +7142,19 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   @keyframes elb-pop-in {
     from { opacity: 0; transform: translateY(8px) scale(0.96); }
     to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .elb-btn { min-height: 36px; }
+}
+/* Mobile portrait */
+@media (orientation: portrait) and (max-width: 600px) {
+  .equip-loot-bubble {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: calc(var(--mobile-dock-bottom, 8px) + var(--mobile-dock-height, 58px) + 10px);
+    width: min(320px, calc(100vw - 20px));
+    padding: 8px 10px 10px;
+    gap: 6px;
   }
   .elb-btn { min-height: 36px; }
 }

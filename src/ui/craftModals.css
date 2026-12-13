@@ -165,9 +165,9 @@
   color: #ceb895;
 }
 
-/* Mobile landscape: compact Blacksmith & Alchemy grids and timing bar */
+/* Mobile landscape & portrait: compact Blacksmith & Alchemy grids and timing bar */
 @media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+       (orientation: portrait) and (max-width: 600px) {
   .craft-grid {
     flex: 1 1 auto;
     max-height: none;

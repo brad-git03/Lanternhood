@@ -3,7 +3,8 @@ import wardenGrips from '../../assets/characters/lantern-warden/modular/weapon-g
 import { resolveGrip, resolvePose, type GripTable } from './animation';
 import { ACTIONS, clipLengthMs, DIRECTIONS, frameAt, impactTimeMs, SKELETON_ANIM } from './clips';
 import { WARDEN_ANIM } from './class';
-import { attackCycleMs, createEncounter, runToCompletion, SETUPS, stepEncounter, type Encounter } from './encounter';
+import { attackCycleMs, createEncounter, runToCompletion, SETUPS, STEP_MS, stepEncounter, type Encounter } from './encounter';
+import { REGEN_INTERVAL_MS } from './characters';
 import { facingFromGridDelta, facingFromScreenDelta, project } from './iso';
 import { CRYPT_ROOM } from './room';
 
@@ -14,6 +15,72 @@ function hitsPerAttack(enc: Encounter): Map<number, number> {
   for (const e of enc.events) if (e.type === 'hit') m.set(e.attackId, (m.get(e.attackId) ?? 0) + 1);
   return m;
 }
+
+describe('passive combat regen', () => {
+  const lobby = { ...setup('vein-guard'), waves: [] };
+
+  it('restores HP and mana once per 10-second tick and caps them at their maxima', () => {
+    const enc = createEncounter(lobby);
+    const [warden] = enc.actors;
+    warden.hp = 37;
+    warden.mp = 0;
+
+    const stepsPerTick = Math.round(REGEN_INTERVAL_MS / STEP_MS);
+    for (let i = 1; i < stepsPerTick; i++) stepEncounter(enc);
+    expect(warden).toMatchObject({ hp: 37, mp: 0 });
+
+    stepEncounter(enc);
+    expect(warden).toMatchObject({ hp: 39, mp: 25 });
+    stepEncounter(enc);
+    expect(warden).toMatchObject({ hp: 39, mp: 25 });
+
+    for (let i = 1; i < stepsPerTick; i++) stepEncounter(enc);
+    expect(warden).toMatchObject({ hp: 40, mp: 35 });
+
+    const fresh = createEncounter(lobby);
+    fresh.actors[0].mp = 0;
+    stepEncounter(fresh);
+    expect(fresh.actors[0].mp).toBe(0);
+  });
+
+  it('skips fallen and withdrawn troops and stops after the encounter ends', () => {
+    const enc = createEncounter(lobby, { activeParty: ['warden', 'wizard', 'priest'] });
+    const [warden, wizard, priest] = enc.actors;
+    Object.assign(warden, { state: 'dead', hp: 0, mp: 0 });
+    Object.assign(wizard, { state: 'gone', hp: 10, mp: 0 });
+    Object.assign(priest, { state: 'leaving', hp: 10, mp: 0 });
+
+    stepEncounter(enc, REGEN_INTERVAL_MS);
+    expect(enc.actors.map(({ hp, mp }) => [hp, mp])).toEqual([[0, 0], [10, 0], [10, 0]]);
+
+    priest.state = 'idle';
+    enc.winner = 'hero';
+    stepEncounter(enc, REGEN_INTERVAL_MS);
+    expect(priest).toMatchObject({ hp: 10, mp: 0 });
+  });
+
+  it('carries the regen schedule through a wave transition', () => {
+    const base = setup('vein-guard');
+    const enemySpawn = { ...base.skeleton!, kind: 'skeleton' as const, stats: { aggroRange: 0 } };
+    const enc = createEncounter({ ...base, waves: [[{ ...enemySpawn, id: 'first' }], [{ ...enemySpawn, id: 'second' }]] });
+    const [warden, enemy] = enc.actors;
+    warden.stats.aggroRange = 0;
+    warden.hp = 30;
+    warden.mp = 0;
+    stepEncounter(enc, 8000);
+    enemy.hp = 0;
+    enemy.state = 'dead';
+    stepEncounter(enc, 1000);
+    expect(enc.waveIndex).toBe(1);
+    expect(warden).toMatchObject({ hp: 30, mp: 0 });
+    const nextEnemy = enc.actors.find(actor => actor.id === 'second')!;
+    nextEnemy.hp = 10;
+
+    stepEncounter(enc, 1000);
+    expect(warden).toMatchObject({ hp: 32, mp: 25 });
+    expect(nextEnemy.hp).toBe(10);
+  });
+});
 
 describe('clips', () => {
   it('reads skeleton timing from the sheet metadata', () => {

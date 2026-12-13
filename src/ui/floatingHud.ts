@@ -318,7 +318,7 @@ export function mountFloatingHud({
   const desktopPinnedButtons = [homeBtn, mapBtn, troopsBtn, bagBtn];
   const mobileQuickButtons = [mapBtn, troopsBtn, bagBtn];
   const mobileDrawerQuickButtons = [homeBtn];
-  const mobileLayout = matchMedia('(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px) and (pointer: coarse)');
+  const mobileLayout = matchMedia('(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px)');
 
   for (const button of menuButtons) {
     const label = document.createElement('span');
@@ -391,19 +391,16 @@ export function mountFloatingHud({
       requestFullscreen?: () => Promise<void>;
       webkitRequestFullscreen?: () => Promise<void>;
     };
-    const orient = screen.orientation as unknown as { lock?: (o: string) => Promise<void>; unlock?: () => void } | undefined;
     try {
       if (doc.fullscreenElement || doc.webkitFullscreenElement) {
         if (doc.exitFullscreen) await doc.exitFullscreen();
         else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
-        orient?.unlock?.();
       } else {
         if (root.requestFullscreen) await root.requestFullscreen();
         else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
-        await orient?.lock?.('landscape').catch(() => {});
       }
     } catch {
-      // Ignore browser permission/gesture restrictions on fullscreen or orientation lock.
+      // Ignore browser permission/gesture restrictions on fullscreen.
     }
   });
   const worldMap = mountWorldMap(appRoot, mapBtn, getLocation, onTravel, store, getActiveFieldStage);

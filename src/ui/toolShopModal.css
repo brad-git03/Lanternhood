@@ -462,9 +462,9 @@
   font-size: 14px;
 }
 
-/* Mobile landscape: full-screen Tool Shop, Blacksmith & Alchemy base shell */
+/* Mobile landscape & portrait: full-screen Tool Shop, Blacksmith & Alchemy base shell */
 @media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+       (orientation: portrait) and (max-width: 600px) {
   .ts-frame {
     height: 100%;
     padding: 0;
@@ -558,5 +558,13 @@
     flex: none;
     padding: 5px 8px;
     gap: 6px;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .ts-header {
+    padding-top: max(6px, env(safe-area-inset-top, 0px));
+  }
+  .ts-confirm-bar {
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
   }
 }

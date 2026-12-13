@@ -226,6 +226,18 @@ export function mountTutorialSpotlight({
             selector: '#troops-tab-equipment',
           };
         }
+        const inspectorEquipSel = findFirstVisible([
+          '#equip-inspector-equip-btn:not(:disabled)',
+        ]);
+        if (inspectorEquipSel) {
+          return {
+            mode: 'spotlight',
+            stepLabel: 'STEP 2 OF 5 · EQUIP WEAPON',
+            title: 'Equip Your Starter Weapon',
+            body: 'Click Equip in the Item Inspector to equip your starter weapon onto your hero.',
+            selector: inspectorEquipSel,
+          };
+        }
         const weaponBtnSel = findFirstVisible([
           '#equip-bag-grid button:not(:disabled)',
           '#equip-bag-grid .equip-bag-item',
@@ -234,8 +246,8 @@ export function mountTutorialSpotlight({
           return {
             mode: 'spotlight',
             stepLabel: 'STEP 2 OF 5 · EQUIP WEAPON',
-            title: 'Equip Your Starter Weapon',
-            body: 'Click your new starter weapon in the bag to equip it onto your hero.',
+            title: 'Select Your Starter Weapon',
+            body: 'Click your new starter weapon in the bag to inspect and equip it onto your hero.',
             selector: weaponBtnSel,
           };
         }

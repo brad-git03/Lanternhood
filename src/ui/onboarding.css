@@ -906,10 +906,15 @@
   }
 }
 
-@media (orientation: landscape) and (max-height: 500px),
-       (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+@media (orientation: landscape) and (max-height: 500px) {
   .floating-top-hud:has(.quest-tracker) {
     grid-template-columns: minmax(0, 270px);
+    gap: 5px;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .floating-top-hud:has(.quest-tracker) {
+    grid-template-columns: minmax(0, calc(100% - 104px));
     gap: 5px;
   }
 }

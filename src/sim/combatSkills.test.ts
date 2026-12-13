@@ -447,6 +447,8 @@ describe('Ninja, Brawler, Crusader, and Gunner skills', () => {
 
     const enc = newHeroVs('reaper', [skel('a', 1, -1, { maxHp: 300 }), skel('b', 1, 0, { maxHp: 300 })]);
     const reaper = enc.actors.find((a) => a.id === 'reaper')!;
+    // Reserve enough mana for the skill sequence before the first regen tick.
+    reaper.stats.maxMp = reaper.mp = 100;
     reaper.hp = 30;
     reaper.stats.critChancePct = 100;
     run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'reaper-blood-harvest'));
@@ -584,7 +586,7 @@ describe('Freeze status & boss immunity', () => {
       ]],
     }, {
       seed: 11,
-      troopStats: { dragoon: { ...DRAGOON_TROOP.base, critChancePct: 100 } },
+      troopStats: { dragoon: { ...DRAGOON_TROOP.base, maxMp: 100, critChancePct: 100 } },
       equippedActiveSkills: { dragoon: ['dragoon-dragonrend-sweep', 'dragoon-piercing-skewer', 'dragoon-skyward-leap'] },
     });
     run(enc, (e) => (

@@ -158,7 +158,8 @@ describe('guildWar simulation', () => {
     const rivalIds = new Set(enemies.map((e) => e.id));
     const paid = (from: number) => war.encounter.events.slice(from).filter((e) => e.type === 'skill-cast'
       && rivalIds.has(e.actor) && (SKILL_BY_ID[e.skillId]?.manaCost ?? 0) > 0);
-    // Drained every step: no skill that costs mana can start.
+    // Disable passive refills to isolate the mana requirement from the encounter clock.
+    for (const e of enemies) e.stats.mpRegenPerSec = 0;
     for (let i = 0; i < 60 * 40; i++) {
       for (const e of enemies) e.mp = 0;
       stepGuildWar(war, STEP_MS);
