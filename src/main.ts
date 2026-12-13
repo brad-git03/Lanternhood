@@ -16,7 +16,8 @@ import {
 } from './sim/progression';
 import { formatFieldStageName, hasFieldStages, type FieldStage } from './sim/fieldStages';
 import type { TaskGoTarget } from './sim/adventurerRank';
-import { mountDevControlPanel } from './ui/devControlPanel';
+import { startLiveConfigSync } from './auth/liveConfig';
+import { isVerifiedAdmin, onAdminAccessChange, refreshVerifiedAdmin, setVerifiedAdmin } from './ui/admin';
 import { mountQuestTracker } from './ui/questTracker';
 import { mountTutorialSpotlight } from './ui/tutorialSpotlight';
 import { collectMonsterCards } from './sim/monsterAlbum';
@@ -170,6 +171,11 @@ game.events.once(Phaser.Core.Events.READY, () => {
     game.scene.sleep('crypt');
     await store.load();
     let activeAccount = await showLoginScreen(store);
+    if (activeAccount) {
+      await refreshVerifiedAdmin();
+    } else {
+      setVerifiedAdmin(false);
+    }
     const homeLoading = mapLoading.show('home', LOCATION_NAMES.home, () => firstMapReady);
     setEquippedSkins(store.state.skins.equipped);
     let prevProg = store.state;
@@ -257,9 +263,11 @@ game.events.once(Phaser.Core.Events.READY, () => {
         return;
       }
       if (where === 'battlearena') {
+        if (!isVerifiedAdmin()) return;
         battleArenaUi.openSetup();
         return;
       }
+      if (where === 'dummytest' && !isVerifiedAdmin()) return;
       const nextStage: FieldStage = isWildMap(where) ? (stage ?? 1) : activeFieldStage;
       if (location === where && (!isWildMap(where) || nextStage === activeFieldStage)) return;
       if (isWildMap(where)) activeFieldStage = nextStage;
@@ -309,7 +317,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
       });
     };
     const enterBattleArena = async (battle: ArenaBattle): Promise<boolean> => {
-      if (!ready || mapLoading.active) return false;
+      if (!ready || mapLoading.active || !isVerifiedAdmin()) return false;
       if (location === 'battlearena' && world.getBattleArenaMapSeed() === battle.mapSeed) {
         world.enterBattleArena(battle);
       } else {
@@ -394,16 +402,6 @@ game.events.once(Phaser.Core.Events.READY, () => {
     };
     let tutorialSpotlight: ReturnType<typeof mountTutorialSpotlight> | null = null;
     let questTracker: ReturnType<typeof mountQuestTracker> | null = null;
-    const devControlPanel = mountDevControlPanel(
-      document.getElementById('app')!,
-      store,
-      () => {
-        floatingHud.refresh();
-        questTracker?.refresh();
-        tutorialSpotlight?.refresh();
-      },
-      () => tutorialSpotlight?.resetWelcome(),
-    );
     // The floating HUD owns buttons the overworld wires up (e.g. Workers), so mount it first.
     const floatingHud = mountFloatingHud({
       appRoot: document.getElementById('app')!,
@@ -415,11 +413,27 @@ game.events.once(Phaser.Core.Events.READY, () => {
       isWorldReady: () => ready,
       onTravel: travel,
       onZoom: (z) => { zoomSetting = z; applyZoom(); },
-      onOpenDevPanel: () => devControlPanel.open(),
       onOpenJournal: () => questTracker?.openJournal(),
       onReplayTutorial: () => tutorialSpotlight?.resetWelcome(),
       getAccount: () => activeAccount,
-      onAccountChange: (next) => { activeAccount = next; },
+      onAccountChange: (next) => {
+        activeAccount = next;
+        if (next) void refreshVerifiedAdmin();
+        else setVerifiedAdmin(false);
+      },
+    });
+    onAdminAccessChange((isAdmin) => {
+      floatingHud.refresh();
+      questTracker?.refresh();
+      tutorialSpotlight?.refresh();
+      if (!isAdmin && (location === 'dummytest' || location === 'battlearena')) {
+        void travel('home');
+      }
+    });
+    startLiveConfigSync(() => {
+      floatingHud.refresh();
+      questTracker?.refresh();
+      tutorialSpotlight?.refresh();
     });
     const handleGoTarget = (target: TaskGoTarget) => {
       const stageMatch = /^(fields|steppe|mirewood|frostveil)-0([1-5])$/.exec(target);
@@ -474,7 +488,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
     raidController = mountRaidUi(world, store, () => location, () => travel('home'));
     bossRaidUi = mountBossRaidUi(document.getElementById('app')!, world, store, travel, enterBossArena);
     guildWarUi = mountGuildWarUi(document.getElementById('app')!, world, store, travel, enterGuildWar);
-    if (window.__lantern) Object.assign(window.__lantern, { summon, raid: raidController, travel, enterBossArena, enterGuildWar, equipLootBubble, openDevPanel: () => devControlPanel.open() });
+    if (window.__lantern) Object.assign(window.__lantern, { summon, raid: raidController, travel, enterBossArena, enterGuildWar, equipLootBubble });
     mountHud(hud, {
       scene,
       expedition,

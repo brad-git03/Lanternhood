@@ -10,7 +10,6 @@ import { HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, resetTutorialForReplay
 import { onDevConfigChange } from '../sim/devConfig';
 import { featureLockTooltip, resolveFeatureVisibility, type DockFeatureId } from '../sim/featureGates';
 import type { FieldStage } from '../sim/fieldStages';
-import { isDevToolsEnabled } from './admin';
 import { sound } from '../game/audio';
 import { mountEnchantModal } from './enchantModal';
 import { getPortraitStyle } from './partyCards';
@@ -21,6 +20,7 @@ import { mountMonsterAlbum } from './monsterCards';
 import { isSupabaseConfigured, signOutAccount, type AuthAccount } from '../auth/authService';
 import { cloudSync, uploadCloudSave } from '../auth/cloudSave';
 import { openAuthModal } from './authModals';
+import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 import { UI_ICONS } from './icons';
 
 export interface FloatingHudOptions {
@@ -33,7 +33,6 @@ export interface FloatingHudOptions {
   isWorldReady: () => boolean;
   onTravel: (id: Location, stage?: FieldStage) => void;
   onZoom: (zoom: number | 'auto') => void;
-  onOpenDevPanel?: () => void;
   onOpenJournal?: () => void;
   onReplayTutorial?: () => void;
   getAccount?: () => AuthAccount | null;
@@ -55,7 +54,6 @@ export function mountFloatingHud({
   isWorldReady,
   onTravel,
   onZoom,
-  onOpenDevPanel,
   onOpenJournal,
   onReplayTutorial,
   getAccount,
@@ -144,10 +142,10 @@ export function mountFloatingHud({
           <button id="floating-guild-war-btn" class="dock-icon-btn" type="button" aria-label="Guild War" data-tooltip="Guild War" aria-haspopup="dialog">
             <img src="${CRYSTAL_FRAGMENT_URLS.cyan}" width="28" height="28" alt="">
           </button>
-          <button id="floating-battle-arena-btn" class="dock-icon-btn" type="button" aria-label="Battle Arena" data-tooltip="Battle Arena" aria-haspopup="dialog" aria-controls="battle-arena" disabled>
+          <button id="floating-battle-arena-btn" class="dock-icon-btn" type="button" aria-label="Battle Arena" data-tooltip="Battle Arena" aria-haspopup="dialog" aria-controls="battle-arena" disabled hidden>
             <img src="${MENU_ICON_URLS.equipment}" width="28" height="28" alt="">
           </button>
-          <button id="floating-dummy-test-btn" class="dock-icon-btn" type="button" aria-label="Dummy Test" data-tooltip="Dummy Test">
+          <button id="floating-dummy-test-btn" class="dock-icon-btn" type="button" aria-label="Dummy Test" data-tooltip="Dummy Test" hidden>
             <span class="dummy-test-dock-icon" style="background-image: url('${DUMMY_TEST_ICON}')" aria-hidden="true"></span>
           </button>
         </div>
@@ -179,9 +177,6 @@ export function mountFloatingHud({
         <div class="menu-section-grid" data-menu-grid="system">
           <button id="floating-settings-btn" class="dock-icon-btn" type="button" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog">
             <img src="${MENU_ICON_URLS.settings}" width="28" height="28" alt="">
-          </button>
-          <button id="floating-dev-panel-btn" class="dock-icon-btn dev-panel-dock-btn" type="button" aria-label="Developer Control Panel" data-tooltip="Dev Panel" aria-haspopup="dialog" ${isDevToolsEnabled() ? '' : 'hidden'}>
-            <span class="dev-dock-icon" aria-hidden="true">DEV</span>
           </button>
           <button id="floating-fullscreen-btn" class="dock-icon-btn mobile-only-dock-btn" type="button" aria-label="Fullscreen" data-tooltip="Fullscreen" aria-pressed="false">
             ${UI_ICONS.fullscreen}
@@ -486,11 +481,6 @@ export function mountFloatingHud({
     lockedBtn.classList.add('is-lock-shake');
   }, true);
 
-  const devPanelBtn = bar.querySelector<HTMLButtonElement>('#floating-dev-panel-btn');
-  devPanelBtn?.addEventListener('click', () => {
-    onOpenDevPanel?.();
-  });
-
   journalBtn.addEventListener('click', () => {
     onOpenJournal?.();
   });
@@ -504,10 +494,11 @@ export function mountFloatingHud({
   });
 
   function applyFeatureGates(): void {
+    const admin = isVerifiedAdmin();
     for (const entry of DOCK_FEATURE_BUTTONS) {
       const btn = bar.querySelector<HTMLButtonElement>(`#${entry.id}`);
       if (!btn) continue;
-      const vis = resolveFeatureVisibility(entry.feature, store.state);
+      const vis = resolveFeatureVisibility(entry.feature, store.state, undefined, admin);
       if (vis === 'hidden') {
         btn.hidden = true;
         btn.classList.remove('is-feature-locked');
@@ -528,6 +519,7 @@ export function mountFloatingHud({
   }
 
   onDevConfigChange(() => refresh());
+  onAdminAccessChange(() => refresh());
 
   function refresh(): void {
     const p = store.state;
@@ -602,6 +594,7 @@ export function mountFloatingHud({
   });
 
   bar.querySelector<HTMLButtonElement>('#floating-dummy-test-btn')?.addEventListener('click', () => {
+    if (!isVerifiedAdmin()) return;
     onTravel('dummytest');
   });
 

@@ -17,6 +17,7 @@ import mapsConfigJson from '../sim/maps.config.json';
 import { MONSTERS, type MonsterKind } from '../sim/monsters';
 import { isWildMap, MAP_NAMES, type WildMapId } from '../sim/overworld';
 import { elementPillHtml } from './elementPill';
+import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 import type { Location } from './overworld';
 
 const kindLabels = { home: 'Home', town: 'Town', wilds: 'Outdoor area', dungeon: 'Dungeon' };
@@ -228,7 +229,7 @@ export function mountWorldMap(
           <button type="button" data-view="map" aria-controls="world-atlas-view" aria-pressed="true" autofocus>Map</button>
           <button type="button" data-view="list" aria-controls="world-destination-list" aria-pressed="false">Destinations</button>
         </div>
-        <button type="button" id="travel-dummy-test">Dummy Test</button>
+        <button type="button" id="travel-dummy-test" hidden>Dummy Test</button>
         <button type="button" id="travel-close">Close</button>
       </div>
     </header>
@@ -487,7 +488,8 @@ export function mountWorldMap(
   }
 
   function renderSelection(): void {
-    const dummyVis = store ? resolveFeatureVisibility('dummyTest', store.state) : 'unlocked';
+    const admin = isVerifiedAdmin();
+    const dummyVis = store ? resolveFeatureVisibility('dummyTest', store.state, undefined, admin) : (admin ? 'unlocked' : 'hidden');
     dummyTestBtn.hidden = dummyVis === 'hidden';
     dummyTestBtn.disabled = dummyVis === 'locked';
     dummyTestBtn.title = dummyVis === 'locked' ? featureLockTooltip('dummyTest') : '';
@@ -803,8 +805,12 @@ export function mountWorldMap(
   opener.addEventListener('click', open);
   find('#travel-close').addEventListener('click', () => dialog.close());
   find('#travel-dummy-test').addEventListener('click', () => {
+    if (!isVerifiedAdmin()) return;
     dialog.close();
     if (getLocation() !== 'dummytest') onTravel('dummytest');
+  });
+  onAdminAccessChange(() => {
+    if (dialog.open) renderSelection();
   });
   travel.addEventListener('click', () => {
     if (destinationVisibility(selected) !== 'unlocked') return;

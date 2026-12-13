@@ -14,6 +14,7 @@ import { mountWorkersPanel } from './workersPanel';
 import { mountToolShopModal } from './toolShopModal';
 import { mountBlacksmithModal } from './blacksmithModal';
 import { mountAlchemyModal } from './alchemyModal';
+import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 
 export type Location = MapId | 'home' | 'crypt' | 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena';
 
@@ -46,8 +47,8 @@ export function mountOverworld(
         <button type="button" data-location="crypt">The Crypt</button>
         <button type="button" data-location="bossraid">Boss Raid</button>
         <button type="button" data-location="guildwar">Guild War</button>
-        <button type="button" data-location="dummytest">Dummy Test</button>
-        <button type="button" data-location="battlearena">Battle Arena</button>
+        <button type="button" data-location="dummytest" hidden>Dummy Test</button>
+        <button type="button" data-location="battlearena" hidden>Battle Arena</button>
       </nav>
       <div class="world-wallet" aria-label="Grave Marks">
         <img src="${GRAVE_MARK_URL}" width="22" height="22" alt=""><strong id="world-marks"></strong>
@@ -57,6 +58,16 @@ export function mountOverworld(
   const markText = el('world-marks');
   const wallet = root.querySelector<HTMLElement>('.world-wallet')!;
   const navigation = [...root.querySelectorAll<HTMLButtonElement>('button[data-location]')];
+  const syncAdminNav = () => {
+    const admin = isVerifiedAdmin();
+    for (const btn of navigation) {
+      if (btn.dataset.location === 'dummytest' || btn.dataset.location === 'battlearena') {
+        btn.hidden = !admin;
+      }
+    }
+  };
+  syncAdminNav();
+  onAdminAccessChange(syncAdminNav);
   const workersBtn = document.getElementById('floating-workers-btn') as HTMLButtonElement | null ?? el<HTMLButtonElement>('world-workers');
   const showWorkers = mountWorkersPanel(workersBtn, scene, store);
   const toolShopModal = mountToolShopModal(root.parentElement ?? document.body, store, () => render());

@@ -10,6 +10,7 @@ import { ELEMENT_LABELS } from '../sim/elements';
 import type { EncounterEvent, LiveClassId } from '../sim/encounter';
 import { formatEquipStats, getEquipmentDef } from '../sim/equipment';
 import { SKILL_BY_ID } from '../sim/skills';
+import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 import { describeCombatEvent } from './hud';
 
 const skillName = (id?: string) => (id && SKILL_BY_ID[id]?.name) || id || 'Basic attack';
@@ -468,11 +469,14 @@ export function mountBattleArena(
   }
 
   function openSetup(): void {
-    if (dialog.open || starting) return;
+    if (!isVerifiedAdmin() || dialog.open || starting) return;
     dialog.returnValue = '';
     if (battle) world.setBattleArenaPaused(true);
     dialog.showModal();
   }
+  onAdminAccessChange((isAdmin) => {
+    if (!isAdmin && dialog.open) dialog.close();
+  });
   opener.disabled = false;
   opener.addEventListener('click', openSetup);
   get('[data-close]').addEventListener('click', () => dialog.close());

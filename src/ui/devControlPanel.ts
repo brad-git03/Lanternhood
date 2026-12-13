@@ -19,7 +19,7 @@ import {
   setAdventurerRank,
   setTutorialCompleted,
 } from '../sim/progression';
-import { isAdminMode, onAdminModeChange, setAdminMode } from './admin';
+import { isAdminMode, isDevToolsEnabled, onAdminAccessChange, onAdminModeChange, setAdminMode } from './admin';
 
 export interface DevControlPanelHandle {
   open: () => void;
@@ -345,6 +345,9 @@ export function mountDevControlPanel(
 
   dialog.querySelector<HTMLButtonElement>('#dev-panel-close')!.addEventListener('click', () => dialog.close());
 
+  onAdminAccessChange((isAdmin) => {
+    if (!isAdmin && dialog.open) dialog.close();
+  });
   onAdminModeChange(() => {
     if (dialog.open) render();
   });
@@ -357,6 +360,7 @@ export function mountDevControlPanel(
 
   return {
     open() {
+      if (!isDevToolsEnabled()) return;
       render();
       if (!dialog.open) dialog.showModal();
     },

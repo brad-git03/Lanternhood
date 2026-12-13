@@ -1,10 +1,12 @@
 import './admin.css';
 import {
   checkIsCurrentUserAdmin,
+  fetchAdminGameConfig,
   fetchAdminPlayers,
   fetchAdminPlayerSave,
   getAdminSessionAccount,
   isSupabaseConfigured,
+  publishAdminGameConfig,
   signInAdmin,
   signOutAdmin,
   type AuthAccount,
@@ -18,10 +20,17 @@ import {
 } from './analytics';
 import { AdminChartsManager, type EconomyChartMode, type RankChartMode } from './charts';
 import { renderInspectorContent } from './inspector';
+import {
+  cloneDevConfig,
+  countConfigChanges,
+  renderLiveConfigTab,
+  type FeatureFilterMode,
+} from './liveConfigTab';
+import { DEFAULT_DEV_CONFIG, normalizeDevConfig, type DevConfig, type FeatureOverride } from '../sim/devConfig';
 import type { AdminAnalytics, AdminPlayerFullSave, AdminPlayerRecord } from './types';
 
 type GateState = 'loading' | 'unauthenticated' | 'forbidden' | 'ready';
-type ActiveTab = 'overview' | 'players' | 'accounts';
+type ActiveTab = 'overview' | 'players' | 'accounts' | 'config';
 type SortDir = 'asc' | 'desc';
 
 type PlayerSortKey =
@@ -76,6 +85,16 @@ interface AppState {
   inspectorLoading: boolean;
   inspectorError: string | null;
   inspectorSave: AdminPlayerFullSave | null;
+  // Live Config & Features tab
+  savedConfig: DevConfig;
+  draftConfig: DevConfig;
+  configUpdatedAt: string | null;
+  configUpdatedByEmail: string | null;
+  configSaving: boolean;
+  configSaveError: string | null;
+  configSaveNotice: string | null;
+  featureQuery: string;
+  featureFilter: FeatureFilterMode;
 }
 
 const state: AppState = {
@@ -107,6 +126,15 @@ const state: AppState = {
   inspectorLoading: false,
   inspectorError: null,
   inspectorSave: null,
+  savedConfig: cloneDevConfig(DEFAULT_DEV_CONFIG),
+  draftConfig: cloneDevConfig(DEFAULT_DEV_CONFIG),
+  configUpdatedAt: null,
+  configUpdatedByEmail: null,
+  configSaving: false,
+  configSaveError: null,
+  configSaveNotice: null,
+  featureQuery: '',
+  featureFilter: 'all',
 };
 
 const charts = new AdminChartsManager();
@@ -164,6 +192,19 @@ async function enterDemoMode(): Promise<void> {
   state.demoSaves = demo.savesByUserId;
   state.analytics = computeAdminAnalytics(demo.players);
   state.lastFetchedAt = new Date().toISOString();
+  const demoCfg = normalizeDevConfig({
+    ...DEFAULT_DEV_CONFIG,
+    featureOverrides: {
+      guildWar: 'locked',
+      frostveiltown: 'hidden',
+    },
+  });
+  state.savedConfig = cloneDevConfig(demoCfg);
+  state.draftConfig = cloneDevConfig(demoCfg);
+  state.configUpdatedAt = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
+  state.configUpdatedByEmail = 'demo-admin@local';
+  state.configSaveError = null;
+  state.configSaveNotice = null;
   render();
 }
 
@@ -172,18 +213,29 @@ async function loadLivePlayers(): Promise<void> {
   state.dataError = null;
   render();
 
-  const res = await fetchAdminPlayers();
+  const [playersRes, configRes] = await Promise.all([fetchAdminPlayers(), fetchAdminGameConfig()]);
   state.dataLoading = false;
 
-  if (!res.ok) {
-    state.dataError = res.error;
+  if (!playersRes.ok) {
+    state.dataError = playersRes.error;
     render();
     return;
   }
 
-  state.players = res.players;
-  state.analytics = computeAdminAnalytics(res.players);
+  state.players = playersRes.players;
+  state.analytics = computeAdminAnalytics(playersRes.players);
   state.lastFetchedAt = new Date().toISOString();
+
+  if (configRes.ok && configRes.record) {
+    state.savedConfig = cloneDevConfig(configRes.record.config);
+    state.draftConfig = cloneDevConfig(configRes.record.config);
+    state.configUpdatedAt = configRes.record.updatedAt;
+    state.configUpdatedByEmail = configRes.record.updatedByEmail;
+    state.configSaveError = null;
+  } else if (!configRes.ok) {
+    state.configSaveError = configRes.error;
+  }
+
   render();
 }
 
@@ -814,7 +866,24 @@ function renderDashboard(): string {
     tabBody = renderPlayersTab();
   } else if (state.activeTab === 'accounts') {
     tabBody = renderAccountsTab();
+  } else if (state.activeTab === 'config') {
+    tabBody = renderLiveConfigTab({
+      savedConfig: state.savedConfig,
+      draftConfig: state.draftConfig,
+      updatedAt: state.configUpdatedAt,
+      updatedByEmail: state.configUpdatedByEmail,
+      players: state.players,
+      featureQuery: state.featureQuery,
+      featureFilter: state.featureFilter,
+      saving: state.configSaving,
+      saveError: state.configSaveError,
+      saveNotice: state.configSaveNotice,
+      isDemoMode: state.isDemoMode,
+      formatRelative,
+    });
   }
+
+  const dirtyConfigCount = countConfigChanges(state.savedConfig, state.draftConfig);
 
   return `
     <div class="admin-shell">
@@ -829,6 +898,7 @@ function renderDashboard(): string {
             <button type="button" class="nav-tab ${state.activeTab === 'overview' ? 'active' : ''}" data-tab="overview">Overview &amp; Charts</button>
             <button type="button" class="nav-tab ${state.activeTab === 'players' ? 'active' : ''}" data-tab="players">Player Progress &amp; Ranks</button>
             <button type="button" class="nav-tab ${state.activeTab === 'accounts' ? 'active' : ''}" data-tab="accounts">Registered Accounts</button>
+            <button type="button" class="nav-tab ${state.activeTab === 'config' ? 'active' : ''}" data-tab="config">Live Config &amp; Features${dirtyConfigCount > 0 ? ` <span class="tab-dot">${dirtyConfigCount}</span>` : ''}</button>
           </nav>
         </div>
 
@@ -1085,6 +1155,116 @@ function bindEvents(): void {
       const uid = row.dataset.inspectUser;
       if (uid) void openInspector(uid);
     });
+  });
+
+  // Live Config & Features tab handlers
+  appRoot.querySelectorAll<HTMLInputElement>('[data-rate-input]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const key = input.dataset.rateInput as 'expRate' | 'dropRate' | 'marksRate';
+      const next = normalizeDevConfig({ ...state.draftConfig, [key]: Number(input.value) });
+      state.draftConfig = next;
+      state.configSaveNotice = null;
+      render();
+    });
+  });
+
+  appRoot.querySelectorAll<HTMLButtonElement>('[data-rate-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.ratePreset as 'expRate' | 'dropRate' | 'marksRate';
+      const val = Number(btn.dataset.rateVal);
+      state.draftConfig = normalizeDevConfig({ ...state.draftConfig, [key]: val });
+      state.configSaveNotice = null;
+      render();
+    });
+  });
+
+  appRoot.querySelectorAll<HTMLInputElement>('[data-bool-key]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const key = cb.dataset.boolKey as 'featureGatingEnabled' | 'unlockAllFieldStages' | 'bypassRankHeroGates';
+      state.draftConfig = normalizeDevConfig({ ...state.draftConfig, [key]: cb.checked });
+      state.configSaveNotice = null;
+      render();
+    });
+  });
+
+  appRoot.querySelectorAll<HTMLSelectElement>('[data-feature-override]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      const featureId = sel.dataset.featureOverride;
+      if (!featureId) return;
+      const val = sel.value as FeatureOverride;
+      const nextOverrides = { ...state.draftConfig.featureOverrides };
+      if (val === 'auto') delete nextOverrides[featureId];
+      else nextOverrides[featureId] = val;
+      state.draftConfig = normalizeDevConfig({ ...state.draftConfig, featureOverrides: nextOverrides });
+      state.configSaveNotice = null;
+      render();
+    });
+  });
+
+  const featureSearch = document.getElementById('feature-search') as HTMLInputElement | null;
+  featureSearch?.addEventListener('input', () => {
+    state.featureQuery = featureSearch.value;
+    const pos = featureSearch.selectionStart ?? state.featureQuery.length;
+    render();
+    const nextEl = document.getElementById('feature-search') as HTMLInputElement | null;
+    nextEl?.focus();
+    nextEl?.setSelectionRange(pos, pos);
+  });
+
+  appRoot.querySelectorAll<HTMLButtonElement>('[data-feature-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.featureFilter as FeatureFilterMode;
+      if (mode && mode !== state.featureFilter) {
+        state.featureFilter = mode;
+        render();
+      }
+    });
+  });
+
+  document.getElementById('btn-reset-config')?.addEventListener('click', () => {
+    state.draftConfig = cloneDevConfig(DEFAULT_DEV_CONFIG);
+    state.configSaveNotice = null;
+    render();
+  });
+
+  document.getElementById('btn-discard-config')?.addEventListener('click', () => {
+    state.draftConfig = cloneDevConfig(state.savedConfig);
+    state.configSaveError = null;
+    state.configSaveNotice = null;
+    render();
+  });
+
+  document.getElementById('btn-publish-config')?.addEventListener('click', async () => {
+    state.configSaveError = null;
+    state.configSaveNotice = null;
+
+    if (state.isDemoMode) {
+      state.savedConfig = cloneDevConfig(state.draftConfig);
+      state.configUpdatedAt = new Date().toISOString();
+      state.configUpdatedByEmail = 'demo-admin@local';
+      state.configSaveNotice = 'Changes published in Demo Data mode.';
+      render();
+      return;
+    }
+
+    state.configSaving = true;
+    render();
+
+    const res = await publishAdminGameConfig(state.draftConfig);
+    state.configSaving = false;
+
+    if (!res.ok) {
+      state.configSaveError = res.error;
+      render();
+      return;
+    }
+
+    state.savedConfig = cloneDevConfig(res.record.config);
+    state.draftConfig = cloneDevConfig(res.record.config);
+    state.configUpdatedAt = res.record.updatedAt;
+    state.configUpdatedByEmail = res.record.updatedByEmail;
+    state.configSaveNotice = 'Global config published! Active game clients will pick it up automatically.';
+    render();
   });
 
   // Drawer backdrop close

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { computeAdminAnalytics, playersToAccountsCsv } from './analytics';
 import { buildDemoDataset } from './demoData';
+import { computeFeatureReadiness, countConfigChanges } from './liveConfigTab';
+import { DEFAULT_DEV_CONFIG } from '../sim/devConfig';
+import { FEATURE_GATE_BY_ID } from '../sim/featureGates';
 import type { AdminPlayerRecord } from './types';
 
 function makePlayer(overrides: Partial<AdminPlayerRecord> = {}): AdminPlayerRecord {
@@ -116,5 +119,22 @@ describe('computeAdminAnalytics', () => {
     const lines = csv.split('\n');
     expect(lines.length).toBe(players.length + 1);
     expect(lines[0]).toContain('username,email,email_verified');
+  });
+
+  it('tracks live config diff counts and computes feature readiness across players', () => {
+    const { players } = buildDemoDataset(Date.parse('2026-12-13T12:00:00.000Z'));
+    const draft = {
+      ...DEFAULT_DEV_CONFIG,
+      expRate: 2,
+      featureOverrides: { guildWar: 'locked' as const, frostveiltown: 'hidden' as const },
+    };
+    expect(countConfigChanges(DEFAULT_DEV_CONFIG, draft)).toBe(3);
+
+    const tutorialReadiness = computeFeatureReadiness(FEATURE_GATE_BY_ID.tutorial, players);
+    expect(tutorialReadiness.eligiblePct).toBe(100);
+
+    const cryptReadiness = computeFeatureReadiness(FEATURE_GATE_BY_ID.crypt, players);
+    expect(cryptReadiness.eligibleCount).toBeGreaterThan(0);
+    expect(cryptReadiness.eligibleCount).toBeLessThan(cryptReadiness.totalWithSave);
   });
 });

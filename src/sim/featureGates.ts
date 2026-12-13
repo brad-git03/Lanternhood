@@ -46,6 +46,8 @@ export interface FeatureGateDef {
   requiresTaskId?: string;
   /** Optional Crypt level requirement (unlocks early if Crypt level is already cleared). */
   requiresCryptLevel?: number;
+  /** When true, feature is visible & unlocked ONLY for verified admin accounts (hidden for everyone else). */
+  adminOnly?: boolean;
   /** Exact player-facing requirement shown when locked. */
   unlockRequirement: string;
 }
@@ -141,9 +143,9 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     id: 'battleArena',
     label: 'Battle Arena',
     category: 'dock',
-    unlockRank: 3,
-    requiresCryptLevel: 5,
-    unlockRequirement: 'Clear The Crypt Level 5 (Step 2-10) to unlock Battle Arena',
+    unlockRank: 1,
+    adminOnly: true,
+    unlockRequirement: 'Admin only',
   },
   {
     id: 'steppe',
@@ -189,9 +191,9 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     id: 'dummyTest',
     label: 'Dummy Test',
     category: 'dock',
-    unlockRank: 3,
-    requiresTaskId: 'c3-visit-steppetown',
-    unlockRequirement: 'Visit Steppe Town (Step 3-2) to unlock Dummy Test',
+    unlockRank: 1,
+    adminOnly: true,
+    unlockRequirement: 'Admin only',
   },
 
   // Chapter 4 — Mirewood Fen (driven by Sunscar Steppe 05 boss clear)
@@ -265,12 +267,17 @@ export function resolveFeatureVisibility(
   featureId: FeatureId,
   ctx: GateContext,
   devConfig: DevConfig = getDevConfig(),
+  isAdmin = false,
 ): FeatureVisibility {
+  const def = FEATURE_GATE_BY_ID[featureId];
+  if (def?.adminOnly) {
+    return isAdmin ? 'unlocked' : 'hidden';
+  }
+
   if (!devConfig.featureGatingEnabled) return 'unlocked';
   const override: FeatureOverride | undefined = devConfig.featureOverrides[featureId];
   if (override && override !== 'auto') return override;
 
-  const def = FEATURE_GATE_BY_ID[featureId];
   if (!def) return 'unlocked';
 
   const { chapter, cryptHighestCleared, claimedTasks } = extractGateContext(ctx);
@@ -311,12 +318,16 @@ export function isFeatureUnlocked(
   featureId: FeatureId,
   ctx: GateContext,
   devConfig: DevConfig = getDevConfig(),
+  isAdmin = false,
 ): boolean {
-  return resolveFeatureVisibility(featureId, ctx, devConfig) === 'unlocked';
+  return resolveFeatureVisibility(featureId, ctx, devConfig, isAdmin) === 'unlocked';
 }
 
-export function featureLockTooltip(featureId: FeatureId): string {
+export function featureLockTooltip(featureId: FeatureId, devConfig: DevConfig = getDevConfig()): string {
   const def = FEATURE_GATE_BY_ID[featureId];
+  if (devConfig.featureOverrides[featureId] === 'locked') {
+    return def ? `${def.label} — Coming Soon` : 'Coming Soon';
+  }
   if (!def) return 'Locked';
   return def.unlockRequirement;
 }

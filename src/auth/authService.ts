@@ -79,6 +79,24 @@ export async function getCurrentAccount(): Promise<AuthAccount | null> {
   }
 }
 
+/**
+ * Verifies whether the currently signed-in Supabase user is listed in `public.admin_users`.
+ * Fail-closed: guests, unconfigured builds, and RPC errors always resolve to `false`.
+ */
+export async function checkIsCurrentUserAdmin(): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !sessionData.session?.user) return false;
+    const { data, error } = await client.rpc('is_current_user_admin');
+    if (error) return false;
+    return Boolean(data);
+  } catch {
+    return false;
+  }
+}
+
 export async function checkUsernameAvailable(username: string): Promise<{ available: boolean; error?: string }> {
   const valid = validateUsername(username);
   if (!valid.ok) return { available: false, error: valid.error };

@@ -3,7 +3,7 @@
 1. **Create a Supabase project** at https://supabase.com/dashboard.
 2. **Run the SQL migrations**:
    - Open **SQL Editor** in your Supabase dashboard and run [001_auth_and_cloud_saves.sql](migrations/001_auth_and_cloud_saves.sql).
-   - For the System Admin Control Panel (`/admin`), also run [002_admin_panel.sql](migrations/002_admin_panel.sql) and add your admin account to `public.admin_users`:
+   - For the System Admin Control Panel (`/admin`), also run [002_admin_panel.sql](migrations/002_admin_panel.sql) and [003_live_game_config.sql](migrations/003_live_game_config.sql) (global rates & feature rollout flags), then add your admin account to `public.admin_users`:
      ```sql
      insert into public.admin_users (user_id, role, notes)
      select id, 'superadmin', 'Primary admin'

@@ -201,7 +201,7 @@ export function mountEquipmentPane(
                 <input id="equip-all-weapons-chk" type="checkbox">
                 <span>All classes</span>
               </label>
-              <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all weapons for any character and edit custom stats">Admin: Off</button>
+              <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all weapons for any character and edit custom stats" hidden>Admin: Off</button>
             </div>
           </div>
           <div id="equip-bag-slots" class="equip-bag-slots" role="tablist" aria-label="Gear slot tabs"></div>

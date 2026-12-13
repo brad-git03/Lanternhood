@@ -1,8 +1,10 @@
 import { getCurrentAccount, signInWithIdentifier, isSupabaseConfigured, type AuthAccount } from '../auth/authService';
+import { fetchLiveGameConfig, type LiveGameConfigRecord } from '../auth/liveConfig';
 import { getSupabaseClient } from '../auth/supabaseClient';
+import { normalizeDevConfig, type DevConfig } from '../sim/devConfig';
 import type { AdminPlayerFullSave, AdminPlayerRecord } from './types';
 
-export { isSupabaseConfigured, type AuthAccount };
+export { isSupabaseConfigured, type AuthAccount, type LiveGameConfigRecord };
 
 function asInt(value: unknown, fallback = 0): number {
   if (typeof value === 'number' && Number.isFinite(value)) return Math.trunc(value);
@@ -145,5 +147,39 @@ export async function fetchAdminPlayerSave(
     };
   } catch {
     return { ok: false, error: 'Could not load player save data.' };
+  }
+}
+
+export async function fetchAdminGameConfig(): Promise<
+  { ok: true; record: LiveGameConfigRecord | null } | { ok: false; error: string }
+> {
+  return fetchLiveGameConfig();
+}
+
+export async function publishAdminGameConfig(
+  config: DevConfig,
+): Promise<{ ok: true; record: LiveGameConfigRecord } | { ok: false; error: string }> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, error: 'Supabase is not configured in this environment.' };
+  }
+
+  const normalized = normalizeDevConfig(config);
+  try {
+    const { data, error } = await client.rpc('admin_update_game_config', { p_config: normalized });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | undefined;
+    return {
+      ok: true,
+      record: {
+        config: row?.config ? normalizeDevConfig(row.config) : normalized,
+        updatedAt: asStr(row?.updated_at) ?? new Date().toISOString(),
+        updatedByEmail: asStr(row?.updated_by_email),
+      },
+    };
+  } catch {
+    return { ok: false, error: 'Could not publish global game config.' };
   }
 }

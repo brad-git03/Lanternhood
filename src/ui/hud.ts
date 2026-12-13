@@ -1,5 +1,5 @@
 import { attributeEditorMarkup, mountAttributeEditor } from './attributeEditor';
-import { isDevToolsEnabled } from './admin';
+import { isDevToolsEnabled, onAdminAccessChange } from './admin';
 import { getSkillCombatConfig } from '../sim/combatSkills';
 import { ultimateDetails } from '../sim/skillTree';
 import { isUltimate, ultimateDurationMs } from '../sim/ultimateCombat';
@@ -536,8 +536,15 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
   const renderAttributes = mountAttributeEditor(panel.querySelector('.attribute-editor')!, store, () => renderProgress());
   $('troop').addEventListener('change', () => renderProgress(store.state));
 
-  $('replay').addEventListener('click', () => expedition.startQa($<HTMLSelectElement>('setup').value));
+  onAdminAccessChange((isAdmin) => {
+    $('qa').hidden = !isAdmin;
+  });
+  $('replay').addEventListener('click', () => {
+    if (!isDevToolsEnabled()) return;
+    expedition.startQa($<HTMLSelectElement>('setup').value);
+  });
   $('setup').addEventListener('change', (e) => {
+    if (!isDevToolsEnabled()) return;
     if (!expedition.startQa((e.target as HTMLSelectElement).value)) (e.target as HTMLSelectElement).value = scene.setupId;
   });
   const victoryDialog = $<HTMLDialogElement>('dungeon-victory');

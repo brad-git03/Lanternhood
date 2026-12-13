@@ -492,7 +492,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
     title: 'The Crypt & Workers',
     chapter: 'Chapter II · The Crypt & Workers',
     summary: 'Delve into The Crypt Levels 1–5, deploy miners, put Workers to work, and earn Rank 10 (Party Slot 3).',
-    unlocksText: ['Workers & Crypt Mining (2-1)', 'Party Slot 3 · Rare Tier I Heroes (Rank 10)', 'Boss Raid, Battle Arena & Sunscar Steppe (2-10)'],
+    unlocksText: ['Workers & Crypt Mining (2-1)', 'Party Slot 3 · Rare Tier I Heroes (Rank 10)', 'Boss Raid & Sunscar Steppe (2-10)'],
     tasks: [
       {
         id: 'c2-crypt-1',
@@ -613,7 +613,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         goTarget: 'crypt',
         goLabel: 'Enter Crypt',
         reward: { marks: 60, rankXp: 150 },
-        unlockNote: 'Boss Raid, Battle Arena, Sunscar Steppe & Steppe Town',
+        unlockNote: 'Boss Raid, Sunscar Steppe & Steppe Town',
         progress: (p) => ({ current: Math.min(5, p.cryptHighestCleared), target: 5 }),
       },
     ],
@@ -623,7 +623,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
     title: 'Sunscar Steppe & Steppe Town',
     chapter: 'Chapter III · Sunscar Steppe & Steppe Town',
     summary: 'Assemble a 3-hero squad, unlock Enchanting & Alchemy in Steppe Town, and defeat Kharok in Sunscar Steppe 05.',
-    unlocksText: ['Enchanting, Alchemy, Home Raids & Dummy Test (3-2)', 'Party Slot 4 · Rare Tier II (Rank 15)', 'Mirewood Fen (3-10)'],
+    unlocksText: ['Enchanting, Alchemy & Home Raids (3-2)', 'Party Slot 4 · Rare Tier II (Rank 15)', 'Mirewood Fen (3-10)'],
     tasks: [
       {
         id: 'c3-recruit-third',
@@ -643,11 +643,11 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         rank: 3,
         stepCode: '3-2',
         title: 'Arrive in Steppe Town',
-        description: 'Travel to Steppe Town to unlock Enchanting, Alchemy, Home Raids, and Dummy Test.',
+        description: 'Travel to Steppe Town to unlock Enchanting, Alchemy, and Home Raids.',
         goTarget: 'steppetown',
         goLabel: 'Go to Steppe Town',
         reward: { marks: 30, rankXp: 180 },
-        unlockNote: 'Enchanting, Alchemy, Home Raids & Dummy Test',
+        unlockNote: 'Enchanting, Alchemy & Home Raids',
         progress: (p) => ({ current: (p.visitedLocations ?? []).includes('steppetown') ? 1 : 0, target: 1 }),
       },
       {

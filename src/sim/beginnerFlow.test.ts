@@ -143,7 +143,7 @@ describe('featureGates', () => {
     expect(resolveFeatureVisibility('workers', ch2)).toBe('locked');
     expect(resolveFeatureVisibility('workers', { ...ch2, claimedRankTasks: ['c2-crypt-1'] })).toBe('unlocked');
 
-    // Chapter 3 unlocks Steppe & Steppe Town; Step 3-2 unlocks Enchanting, Alchemy, Raids & Dummy Test
+    // Chapter 3 unlocks Steppe & Steppe Town; Step 3-2 unlocks Enchanting, Alchemy & Raids
     const ch3 = { ...ch1Start, journalChapter: 3 };
     expect(isFeatureUnlocked('steppetown', ch3)).toBe(true);
     expect(isFeatureUnlocked('enchanting', ch3)).toBe(false);
@@ -158,20 +158,47 @@ describe('featureGates', () => {
     expect(featureLockTooltip('mirewood')).toBe('Defeat Kharok in Sunscar Steppe 05 (Chapter III) to unlock Mirewood Fen');
   });
 
-  it('gates Boss Raid & Battle Arena on Crypt L5 (or Chapter 3) and Mirewood on Chapter 4', () => {
+  it('gates Boss Raid on Crypt L5 (or Chapter 3) and Mirewood on Chapter 4', () => {
     const base = createProgression();
     const ch2NoCrypt5 = { ...base, journalChapter: 2, cryptHighestCleared: 2 };
     expect(resolveFeatureVisibility('bossRaid', ch2NoCrypt5)).toBe('locked');
-    expect(resolveFeatureVisibility('battleArena', ch2NoCrypt5)).toBe('locked');
     expect(isFeatureUnlocked('mirewood', ch2NoCrypt5)).toBe(false);
 
     const ch2Crypt5 = { ...base, journalChapter: 2, cryptHighestCleared: 5 };
     expect(isFeatureUnlocked('bossRaid', ch2Crypt5)).toBe(true);
-    expect(isFeatureUnlocked('battleArena', ch2Crypt5)).toBe(true);
     expect(isFeatureUnlocked('mirewood', ch2Crypt5)).toBe(false);
 
     const ch4 = { ...base, journalChapter: 4, cryptHighestCleared: 5 };
     expect(isFeatureUnlocked('mirewood', ch4)).toBe(true);
+  });
+
+  it('keeps Dummy Test and Battle Arena strictly admin-only regardless of progression or devConfig overrides', () => {
+    const maxed = {
+      ...createProgression(),
+      journalChapter: JOURNAL_ALL_CHAPTERS_DONE,
+      cryptHighestCleared: 10,
+      claimedRankTasks: ['c2-crypt-5', 'c3-visit-steppetown'],
+    };
+    const ch1 = createProgression();
+
+    // Non-admin: always hidden even at max progression or with devConfig overrides
+    expect(resolveFeatureVisibility('dummyTest', maxed)).toBe('hidden');
+    expect(resolveFeatureVisibility('battleArena', maxed)).toBe('hidden');
+    expect(isFeatureUnlocked('dummyTest', maxed)).toBe(false);
+    expect(isFeatureUnlocked('battleArena', maxed)).toBe(false);
+
+    updateDevConfig({ featureGatingEnabled: false });
+    setFeatureOverride('dummyTest', 'unlocked');
+    setFeatureOverride('battleArena', 'unlocked');
+    expect(resolveFeatureVisibility('dummyTest', maxed, getDevConfig(), false)).toBe('hidden');
+    expect(resolveFeatureVisibility('battleArena', maxed, getDevConfig(), false)).toBe('hidden');
+
+    // Verified admin: immediately unlocked even at Chapter 1
+    resetDevConfig();
+    expect(resolveFeatureVisibility('dummyTest', ch1, getDevConfig(), true)).toBe('unlocked');
+    expect(resolveFeatureVisibility('battleArena', ch1, getDevConfig(), true)).toBe('unlocked');
+    expect(isFeatureUnlocked('dummyTest', ch1, getDevConfig(), true)).toBe(true);
+    expect(isFeatureUnlocked('battleArena', ch1, getDevConfig(), true)).toBe(true);
   });
 });
 
