@@ -5,13 +5,15 @@ import type { ProgressionStore } from '../game/save';
 import { MONSTERS } from '../sim/monsters';
 import { getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
 import { isWildMap, MAP_NAMES, type MapId } from '../sim/overworld';
-import { isFeatureUnlocked } from '../sim/featureGates';
+import { isFeatureUnlocked, resolveFeatureVisibility } from '../sim/featureGates';
+import { getDevConfig, onDevConfigChange } from '../sim/devConfig';
 import { combatPowerBreakdown } from '../sim/combatPower';
 import { addPartyCombatXp } from '../sim/progression';
 import { mountWorkersPanel } from './workersPanel';
 import { mountToolShopModal } from './toolShopModal';
 import { mountBlacksmithModal } from './blacksmithModal';
 import { mountAlchemyModal } from './alchemyModal';
+import { mountMiningSiteModal } from './miningSiteModal';
 import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 
 export type Location = MapId | 'home' | 'crypt' | 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena';
@@ -36,6 +38,7 @@ export function mountOverworld(
         <button type="button" data-location="mirewood">${MAP_NAMES.mirewood}</button>
         <button type="button" data-location="frostveil">${MAP_NAMES.frostveil}</button>
         <button type="button" data-location="frostveiltown">${MAP_NAMES.frostveiltown}</button>
+        <button type="button" data-location="miningsite" hidden>${MAP_NAMES.miningsite}</button>
         <button type="button" data-location="crypt">The Crypt</button>
         <button type="button" data-location="bossraid">Boss Raid</button>
         <button type="button" data-location="guildwar">Guild War</button>
@@ -52,19 +55,27 @@ export function mountOverworld(
   const navigation = [...root.querySelectorAll<HTMLButtonElement>('button[data-location]')];
   const syncAdminNav = () => {
     const admin = isVerifiedAdmin();
+    const miningVis = resolveFeatureVisibility('miningsite', store.state, getDevConfig(), admin);
     for (const btn of navigation) {
       if (btn.dataset.location === 'dummytest' || btn.dataset.location === 'battlearena') {
         btn.hidden = !admin;
+      } else if (btn.dataset.location === 'miningsite') {
+        btn.hidden = miningVis === 'hidden';
+      } else if (btn.dataset.location === 'crypt') {
+        btn.hidden = !isFeatureUnlocked('crypt', store.state, undefined, admin);
       }
     }
   };
   syncAdminNav();
   onAdminAccessChange(syncAdminNav);
+  onDevConfigChange(syncAdminNav);
   const workersBtn = document.getElementById('floating-workers-btn') as HTMLButtonElement | null ?? el<HTMLButtonElement>('world-workers');
   const showWorkers = mountWorkersPanel(workersBtn, scene, store);
   const toolShopModal = mountToolShopModal(root.parentElement ?? document.body, store, () => render());
   const blacksmithModal = mountBlacksmithModal(root.parentElement ?? document.body, store, () => render());
   const alchemyModal = mountAlchemyModal(root.parentElement ?? document.body, store, () => render());
+  const miningSiteModal = mountMiningSiteModal(root.parentElement ?? document.body, store, () => render());
+  scene.setMiningSiteCartClickHandler(() => miningSiteModal.open());
   scene.onToolShop(() => toolShopModal.open());
   window.addEventListener('lantern:open-tool-shop', () => toolShopModal.open());
   scene.onBlacksmith(() => blacksmithModal.open());
@@ -381,8 +392,9 @@ export function mountOverworld(
     const { marks } = store.state;
     const cp = combatPowerBreakdown(store.state);
     const worldCp = el('world-cp');
-    worldCp.textContent = `CP: ${cp.total}`;
-    worldCp.title = `Stats: ${cp.stats} · Skills: ${cp.skills}`;
+    const buffSuffix = cp.buffDelta > 0 ? ` (+${cp.buffDelta.toLocaleString()})` : '';
+    worldCp.textContent = `CP: ${cp.total.toLocaleString()}${buffSuffix}`;
+    worldCp.title = `Stats: ${cp.stats.toLocaleString()} · Gear/Cards: ${cp.gearEffects.toLocaleString()} · Skills: ${cp.skills.toLocaleString()} · Rank: ${cp.adventurerRank.toLocaleString()}${cp.buffDelta > 0 ? ` · Alchemy Buff: +${cp.buffDelta.toLocaleString()}` : ''}`;
     markText.textContent = String(marks);
     wallet.hidden = location === 'crypt';
     const wildVisible = isWildMap(location);

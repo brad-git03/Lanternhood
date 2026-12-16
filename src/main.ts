@@ -10,6 +10,7 @@ import {
   addLootItems,
   leveledUpTroopIds,
   recordFieldKill,
+  recordLanternQuestHunt,
   recordJournalFlag,
   recordVisitedLocation,
   type Progression,
@@ -17,8 +18,12 @@ import {
 import { formatFieldStageName, hasFieldStages, type FieldStage } from './sim/fieldStages';
 import type { TaskGoTarget } from './sim/adventurerRank';
 import { startLiveConfigSync } from './auth/liveConfig';
+import { onDevConfigChange } from './sim/devConfig';
+import { isFeatureUnlocked } from './sim/featureGates';
 import { isVerifiedAdmin, onAdminAccessChange, refreshVerifiedAdmin, setVerifiedAdmin } from './ui/admin';
 import { mountQuestTracker } from './ui/questTracker';
+import { mountLanternQuestNpc } from './ui/lanternQuests';
+import { evaluateLanternQuest, LANTERN_QUEST_NPCS, LANTERN_QUESTS, type LanternQuestNpc } from './sim/lanternQuests';
 import { mountTutorialSpotlight } from './ui/tutorialSpotlight';
 import { collectMonsterCards, diffBestiaryProgress, recordMonsterKills } from './sim/monsterAlbum';
 import { recordCodexWildKills } from './sim/monsterCodex';
@@ -95,7 +100,8 @@ function autoZoom(): number {
 const scene = new CryptScene();
 const world = new OverworldScene();
 const store = new ProgressionStore();
-const expedition = new Expedition(scene, store);
+const canAccessCrypt = () => isFeatureUnlocked('crypt', store.state, undefined, isVerifiedAdmin());
+const expedition = new Expedition(scene, store, canAccessCrypt);
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -230,7 +236,6 @@ game.events.once(Phaser.Core.Events.READY, () => {
       bossRaidUi?.setActive(false);
       guildWarUi?.setActive(false);
       hud.hidden = where !== 'crypt';
-      hud.classList.remove('status-peek');
       stage.classList.toggle('overworld-stage', where !== 'crypt');
       stage.tabIndex = where === 'crypt' ? -1 : 0;
       stage.setAttribute('aria-label', label);
@@ -255,6 +260,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
     };
     const travel = async (where: Location, stage?: FieldStage) => {
       if (!ready || mapLoading.active) return;
+      if (where === 'crypt' && !canAccessCrypt()) return;
       if (where === 'bossraid') {
         bossRaidUi?.openSelector();
         return;
@@ -295,8 +301,9 @@ game.events.once(Phaser.Core.Events.READY, () => {
       tutorialSpotlight?.refresh();
       if (firstCryptVisit) {
         enteredCrypt = true;
-        expedition.onSelectorRequest?.();
+        if (canAccessCrypt()) expedition.onSelectorRequest?.();
       }
+      if (where === 'crypt' && !canAccessCrypt()) void travel('home');
     };
     const enterBossArena = async (bossId: import('./sim/bossRaid').RaidBossId) => {
       if (!ready || mapLoading.active) return;
@@ -404,6 +411,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
       void store.commit((p) => {
         const afterField = recordFieldKill(p, mapId, stage ?? 1, kills, bossDefeated);
         let next = afterField.ok ? afterField.state : p;
+        next = recordLanternQuestHunt(next, mapId, stage ?? 1, monsterKills);
         next = recordCodexWildKills(next, mapId, monsterKills).state;
         return recordMonsterKills(next, monsterKills);
       }).then((res) => {
@@ -449,9 +457,13 @@ game.events.once(Phaser.Core.Events.READY, () => {
       floatingHud.refresh();
       questTracker?.refresh();
       tutorialSpotlight?.refresh();
-      if (!isAdmin && (location === 'dummytest' || location === 'battlearena')) {
+      if ((!isAdmin && (location === 'dummytest' || location === 'battlearena'))
+        || (location === 'crypt' && !canAccessCrypt())) {
         void travel('home');
       }
+    });
+    onDevConfigChange(() => {
+      if (location === 'crypt' && !canAccessCrypt()) void travel('home');
     });
     startLiveConfigSync(() => {
       floatingHud.refresh();
@@ -479,7 +491,6 @@ game.events.once(Phaser.Core.Events.READY, () => {
       else if (target === 'crypt') void travel('crypt');
       else if (target === 'troops') document.querySelector<HTMLButtonElement>('#floating-troops-btn')?.click();
       else if (target === 'bag') document.querySelector<HTMLButtonElement>('#floating-bag-btn')?.click();
-      else if (target === 'status') document.querySelector<HTMLButtonElement>('#floating-status-btn')?.click();
       else if (target === 'shop') document.querySelector<HTMLButtonElement>('#floating-shop-btn')?.click();
       else if (target === 'summon') document.querySelector<HTMLButtonElement>('#floating-summon-btn')?.click();
       else if (target === 'workers') document.querySelector<HTMLButtonElement>('#floating-workers-btn')?.click();
@@ -493,8 +504,29 @@ game.events.once(Phaser.Core.Events.READY, () => {
       topBar: floatingHud.topBar,
       store,
       onGoTarget: handleGoTarget,
+      onVisitQuestNpc: (npc) => {
+        void travel('town').then(() => {
+          if (location === 'town' && !mapLoading.active) world.visitLanternQuestNpc(npc);
+        });
+      },
       onReplayTutorial: () => tutorialSpotlight?.resetWelcome(),
     });
+    const questNpc = mountLanternQuestNpc(
+      document.getElementById('app')!, store, () => questTracker?.openJournal('quests'), () => world.openTownBlacksmith(),
+    );
+    world.onLanternQuestNpc((npc) => questNpc.open(npc));
+    function refreshQuestMarkers(p: Progression): void {
+      const markers: Partial<Record<LanternQuestNpc, string>> = {};
+      for (const npc of Object.keys(LANTERN_QUEST_NPCS) as LanternQuestNpc[]) {
+        const statuses = LANTERN_QUESTS.filter((quest) => quest.npc === npc)
+          .map((quest) => evaluateLanternQuest(p, quest).status);
+        if (statuses.includes('ready')) markers[npc] = '?';
+        else if (statuses.includes('available')) markers[npc] = '!';
+      }
+      world.setLanternQuestMarkers(markers);
+    }
+    store.onChange(refreshQuestMarkers);
+    refreshQuestMarkers(store.state);
     tutorialSpotlight = mountTutorialSpotlight({
       appRoot: document.getElementById('app')!,
       store,

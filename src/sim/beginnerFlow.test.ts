@@ -56,6 +56,7 @@ import {
   setActiveTitle,
   setAdventurerRank,
   spendPoint,
+  type Progression,
   upgradeSkill,
 } from './progression';
 import { sellToolShopItems } from './toolShop';
@@ -124,24 +125,22 @@ describe('featureGates', () => {
     expect(resolveFeatureVisibility('shop', ch1Start)).toBe('locked');
     expect(resolveFeatureVisibility('summon', ch1Start)).toBe('locked');
     expect(resolveFeatureVisibility('town', ch1Start)).toBe('locked');
-    expect(resolveFeatureVisibility('crypt', ch1Start)).toBe('locked');
+    expect(resolveFeatureVisibility('crypt', ch1Start)).toBe('hidden');
     expect(resolveFeatureVisibility('raids', ch1Start)).toBe('hidden');
     expect(resolveFeatureVisibility('alchemy', ch1Start)).toBe('hidden');
     expect(resolveFeatureVisibility('bossRaid', ch1Start)).toBe('hidden');
     expect(resolveFeatureVisibility('guildWar', ch1Start)).toBe('hidden');
 
-    // Step 1-3 claimed unlocks Emberstead Fields, Shop, Summon & Lanternhold Town mid-Chapter 1
-    const ch1AfterStep3 = { ...ch1Start, claimedRankTasks: ['r1-level-and-point'] };
-    expect(resolveFeatureVisibility('fields', ch1AfterStep3)).toBe('unlocked');
-    expect(resolveFeatureVisibility('shop', ch1AfterStep3)).toBe('unlocked');
-    expect(resolveFeatureVisibility('town', ch1AfterStep3)).toBe('unlocked');
-    expect(resolveFeatureVisibility('crypt', ch1AfterStep3)).toBe('locked');
+    const ch1AfterStep5 = { ...ch1Start, claimedRankTasks: ['r1-level-and-point'] };
+    expect(resolveFeatureVisibility('fields', ch1AfterStep5)).toBe('unlocked');
+    expect(resolveFeatureVisibility('shop', ch1AfterStep5)).toBe('unlocked');
+    expect(resolveFeatureVisibility('town', ch1AfterStep5)).toBe('unlocked');
+    expect(resolveFeatureVisibility('crypt', ch1AfterStep5)).toBe('hidden');
 
-    // Chapter 2 unlocks The Crypt; Step 2-1 unlocks Workers
+    // Chapter II opens Workers for a party with no Crypt progress.
     const ch2 = { ...ch1Start, journalChapter: 2 };
-    expect(resolveFeatureVisibility('crypt', ch2)).toBe('unlocked');
-    expect(resolveFeatureVisibility('workers', ch2)).toBe('locked');
-    expect(resolveFeatureVisibility('workers', { ...ch2, claimedRankTasks: ['c2-crypt-1'] })).toBe('unlocked');
+    expect(resolveFeatureVisibility('crypt', ch2)).toBe('hidden');
+    expect(resolveFeatureVisibility('workers', ch2)).toBe('unlocked');
 
     // Chapter 3 unlocks Steppe & Steppe Town; Step 3-2 unlocks Enchanting, Alchemy & Raids
     const ch3 = { ...ch1Start, journalChapter: 3 };
@@ -158,7 +157,7 @@ describe('featureGates', () => {
     expect(featureLockTooltip('mirewood')).toBe('Defeat Kharok in Sunscar Steppe 05 (Chapter III) to unlock Mirewood Fen');
   });
 
-  it('gates Boss Raid on Crypt L5 (or Chapter 3) and Mirewood on Chapter 4', () => {
+  it('opens Boss Raid in Chapter III and preserves earlier access from old Crypt clears', () => {
     const base = createProgression();
     const ch2NoCrypt5 = { ...base, journalChapter: 2, cryptHighestCleared: 2 };
     expect(resolveFeatureVisibility('bossRaid', ch2NoCrypt5)).toBe('locked');
@@ -168,8 +167,19 @@ describe('featureGates', () => {
     expect(isFeatureUnlocked('bossRaid', ch2Crypt5)).toBe(true);
     expect(isFeatureUnlocked('mirewood', ch2Crypt5)).toBe(false);
 
-    const ch4 = { ...base, journalChapter: 4, cryptHighestCleared: 5 };
+    expect(isFeatureUnlocked('bossRaid', { ...base, journalChapter: 3 })).toBe(true);
+    const ch4 = { ...base, journalChapter: 4 };
     expect(isFeatureUnlocked('mirewood', ch4)).toBe(true);
+  });
+
+  it('requires both the Crypt preview toggle and verified admin access', () => {
+    const lateSave = { ...createProgression(), journalChapter: 5, cryptHighestCleared: 10 };
+    updateDevConfig({ featureGatingEnabled: false });
+    setFeatureOverride('crypt', 'unlocked');
+    expect(resolveFeatureVisibility('crypt', lateSave, getDevConfig(), true)).toBe('hidden');
+    updateDevConfig({ cryptAdminPreview: true });
+    expect(resolveFeatureVisibility('crypt', lateSave, getDevConfig(), false)).toBe('hidden');
+    expect(resolveFeatureVisibility('crypt', createProgression(), getDevConfig(), true)).toBe('unlocked');
   });
 
   it('keeps Dummy Test and Battle Arena strictly admin-only regardless of progression or devConfig overrides', () => {
@@ -203,6 +213,44 @@ describe('featureGates', () => {
 });
 
 describe('adventurerRank & progression', () => {
+  it('opens Sunscar and Boss Raid after the public Chapter II objectives with zero Crypt progress', () => {
+    const start = createProgression();
+    const ready: Progression = {
+      ...start,
+      journalChapter: 2,
+      adventurerRank: 6,
+      adventurerRankXp: 700,
+      activeParty: ['warden', 'wizard'],
+      journalFlags: { ...start.journalFlags, workerDelivered: true },
+      lanternQuests: {
+        'easy-herb-basket': { kills: 0, claimed: true },
+        'easy-bridge-crates': { kills: 0, claimed: true },
+      },
+      equipped: { warden: { weapon: 'copper-shortsword', helm: 'iron-cap' }, wizard: { weapon: 'ember-staff' } },
+      itemTemper: { 'copper-shortsword': 1 },
+      troopProgress: {
+        ...start.troopProgress,
+        warden: { ...start.troopProgress.warden, level: 5, activeSkillSlots: ['warden-sweeping-cut', null, null] },
+        wizard: { ...start.troopProgress.wizard, level: 5 },
+      },
+    };
+    expect(isFeatureUnlocked('workers', ready)).toBe(true);
+    expect(evaluateRankTasks(ready).every((task) => task.canClaim)).toBe(true);
+    let progress = ready;
+    for (const { def } of evaluateRankTasks(ready)) {
+      const result = claimRankTask(progress, def.id);
+      if (!result.ok) throw new Error(result.reason);
+      progress = result.state;
+    }
+    expect(progress.journalChapter).toBe(3);
+    expect(progress.adventurerRank).toBe(10);
+    expect(progress.cryptHighestCleared).toBe(0);
+    expect(progress.materials).toMatchObject({ cyanCrystal: 3, purpleCrystal: 2 });
+    expect(isFeatureUnlocked('steppe', progress)).toBe(true);
+    expect(isFeatureUnlocked('bossRaid', progress)).toBe(true);
+    expect(evaluateDailyBounties({ ...progress, cryptHighestCleared: 10, claimedMiningRuns: ['old'] }, '2026-12-16')
+      .every(({ def }) => def.goTarget !== 'crypt')).toBe(true);
+  });
   beforeEach(() => {
     resetDevConfig();
   });

@@ -1,0 +1,200 @@
+{
+  "name": "Greed is Good",
+  "skillId": "merchant-greed-is-good",
+  "variant": "combat-concept",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "fire/spirit-flame",
+    "pickups/coin-spin",
+    "status/stunned"
+  ],
+  "timing": {
+    "axeBuffMs": 8000,
+    "fireContact": "landed empowered basic hit",
+    "stunMs": 750,
+    "coinStun": "confirmed stun application on the victim"
+  },
+  "effects": {
+    "axe-gold-wrap": {
+      "file": "axe-gold-wrap.png",
+      "pivot": {
+        "x": 40,
+        "y": 40
+      },
+      "anchor": "equippedAxeLeadGrip",
+      "layer": "weapon-overlay",
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "frameSize": {
+        "width": 80,
+        "height": 80
+      },
+      "frameCount": 9,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        140,
+        140,
+        140,
+        140
+      ],
+      "cueFrames": {
+        "coatStart": 0,
+        "edgeSheenStart": 5,
+        "edgeSheenEnd": 8
+      },
+      "loops": {
+        "edgeSheen": {
+          "first": 5,
+          "last": 8
+        }
+      },
+      "referencePose": {
+        "action": "idle",
+        "index": 0,
+        "sockets": {
+          "se": {
+            "leadGrip": {
+              "x": 37,
+              "y": 40
+            },
+            "strikeTip": {
+              "x": 50,
+              "y": 48
+            }
+          },
+          "sw": {
+            "leadGrip": {
+              "x": 26,
+              "y": 40
+            },
+            "strikeTip": {
+              "x": 13,
+              "y": 48
+            }
+          },
+          "nw": {
+            "leadGrip": {
+              "x": 25,
+              "y": 38
+            },
+            "strikeTip": {
+              "x": 9,
+              "y": 37
+            }
+          },
+          "ne": {
+            "leadGrip": {
+              "x": 38,
+              "y": 38
+            },
+            "strikeTip": {
+              "x": 54,
+              "y": 37
+            }
+          }
+        }
+      }
+    },
+    "fire-contact": {
+      "file": "fire-contact.png",
+      "pivot": {
+        "x": 20,
+        "y": 22
+      },
+      "anchor": "weaponHitContact",
+      "layer": "impact-above-actors",
+      "rows": [
+        "all"
+      ],
+      "frameSize": {
+        "width": 40,
+        "height": 40
+      },
+      "frameCount": 4,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "empoweredBasicHit": 0
+      }
+    },
+    "coin-stun": {
+      "file": "coin-stun.png",
+      "pivot": {
+        "x": 16,
+        "y": 17
+      },
+      "anchor": "stunnedActorAboveHead",
+      "layer": "above-actor",
+      "rows": [
+        "all"
+      ],
+      "frameSize": {
+        "width": 32,
+        "height": 32
+      },
+      "frameCount": 8,
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        150,
+        150,
+        150
+      ],
+      "cueFrames": {
+        "stunApplied": 0,
+        "starLoopStart": 5,
+        "starLoopEnd": 7
+      },
+      "loops": {
+        "stars": {
+          "first": 5,
+          "last": 7
+        }
+      }
+    }
+  }
+}

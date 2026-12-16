@@ -1,5 +1,5 @@
 import { attackSpeedMultiplier } from './characters';
-// Troop roles and derived combat stats. Shared attributes come from progression; each
+// Troop roles and derived combat stats. Attributes come from troop progression; each
 // troop's role decides which attributes it benefits from (COMBAT_AND_UI.md).
 import { POTION_BY_ID } from './alchemy';
 import { CHARACTERS, type CombatStats, type Role } from './characters';
@@ -42,27 +42,50 @@ export interface TroopDef {
 /** Provisional per-point bonuses. */
 export const PER_POINT = {
   str: 1, // melee damage (+0.5 for ranged/mage)
-  agi: 1, // % attack speed and +1 Flee
+  agi: 1, // Flee
   vit: 2, // max HP
   dex: 1, // ranged damage, % cast speed, and +1 Hit
   int: 1, // MATK (+5 max MP, +0.5 MP/s regen)
-  luk: 1, // crit chance percentage points, before the role multiplier
   defPerVit: 0.5,
   mdefPerInt: 0.5,
   mpPerInt: 5,
   mpRegenPerInt: 0.5,
 } as const;
 
-export const LUCK_MULTIPLIER: Record<Role, number> = { melee: 1, ranged: 1, mage: 1.5 };
-
 export const ATTRIBUTE_INFO: Record<Attribute, { short: string; name: string; effect: string }> = {
   str: { short: 'STR', name: 'Strength', effect: 'Physical damage (+1 melee, +0.5 other)' },
-  agi: { short: 'AGI', name: 'Agility', effect: 'Attack speed · Flee (dodge)' },
+  agi: { short: 'AGI', name: 'Agility', effect: '+1 Flee per point' },
   vit: { short: 'VIT', name: 'Vitality', effect: 'Maximum health · DEF' },
   dex: { short: 'DEX', name: 'Dexterity', effect: 'Hit (accuracy) · Cast speed · Ranged dmg' },
   int: { short: 'INT', name: 'Intelligence', effect: 'Magic attack · MDEF · Max MP · MP regen' },
-  luk: { short: 'LUK', name: 'Luck', effect: 'Critical chance' },
+  luk: { short: 'LUK', name: 'Luck', effect: 'Critical chance at milestones' },
 };
+
+const ATTRIBUTE_MILESTONES = {
+  str: { every: 5, gain: 10, unit: 'ATK' },
+  strOther: { every: 5, gain: 5, unit: 'ATK' },
+  vit: { every: 5, gain: 20, unit: 'Max HP' },
+  int: { every: 5, gain: 10, unit: 'MATK' },
+  dexRanged: { every: 5, gain: 10, unit: 'ATK' },
+  dexMage: { every: 5, gain: 10, unit: '% Cast Speed' },
+  agi: { every: 10, gain: 1.5, unit: '% ASPD' },
+  luk: { every: 10, gain: 3, unit: '% Crit Chance' },
+} as const;
+
+export function attributeMilestone(attribute: Attribute, role: Role) {
+  if (attribute === 'str') return role === 'melee' ? ATTRIBUTE_MILESTONES.str : ATTRIBUTE_MILESTONES.strOther;
+  if (attribute === 'dex') {
+    if (role === 'ranged') return ATTRIBUTE_MILESTONES.dexRanged;
+    if (role === 'mage') return ATTRIBUTE_MILESTONES.dexMage;
+    return undefined;
+  }
+  return ATTRIBUTE_MILESTONES[attribute];
+}
+
+function attributeMilestoneBonus(attribute: Attribute, points: number, role: Role): number {
+  const milestone = attributeMilestone(attribute, role);
+  return milestone ? Math.floor(points / milestone.every) * milestone.gain : 0;
+}
 
 export const WARDEN_TROOP: TroopDef = {
   ...CHARACTERS.warden,
@@ -190,7 +213,21 @@ const LEVEL_GROWTH: Record<Role, {
   ranged: { maxHp: 3, damage: 1.2, magicAttack: 0, def: 0.25, maxMp: 1, attackSpeedPct: 1, castSpeedPct: 0 },
 };
 
-/** Combine base stats with shared attributes, level growth, and optional equipped gear. */
+const LAST_ACCELERATED_LEVEL = 30;
+const HP_GROWTH_RATE = 0.015;
+const OFFENSE_GROWTH_RATE = 0.0075;
+
+function compoundLevelGains(levelUps: number, rate: number): number {
+  if (levelUps <= 1) return levelUps;
+  const acceleratingGains = Math.min(levelUps, LAST_ACCELERATED_LEVEL - 1);
+  // Level 2 earns the original gain. After level 30, repeat level 30's gain.
+  const multiplier = 1 + rate;
+  const total = (multiplier ** acceleratingGains - 1) / rate;
+  const lastGain = multiplier ** (LAST_ACCELERATED_LEVEL - 2);
+  return total + (levelUps - acceleratingGains) * lastGain;
+}
+
+/** Combine base stats with troop attributes, level growth, and optional equipped gear. */
 export function deriveStats(
   troop: TroopDef,
   attrs: Record<Attribute, number>,
@@ -204,21 +241,24 @@ export function deriveStats(
   const { role } = troop;
   const lvls = Math.max(0, Math.floor(level) - 1);
   const growth = LEVEL_GROWTH[role];
-  const luck = attrs.luk * PER_POINT.luk * LUCK_MULTIPLIER[role];
+  const hpLevels = compoundLevelGains(lvls, HP_GROWTH_RATE);
+  const offenseLevels = compoundLevelGains(lvls, OFFENSE_GROWTH_RATE);
+  const milestone = (attribute: Attribute) => attributeMilestoneBonus(attribute, attrs[attribute], role);
   const strMul = role === 'melee' ? 1 : 0.5;
-  let damage = b.damage + lvls * growth.damage + attrs.str * PER_POINT.str * strMul;
-  if (role === 'ranged') damage += attrs.dex * PER_POINT.dex;
+  let damage = b.damage + offenseLevels * growth.damage + attrs.str * PER_POINT.str * strMul + milestone('str');
+  if (role === 'ranged') damage += attrs.dex * PER_POINT.dex + milestone('dex');
 
   let stats: CombatStats = {
     ...b,
-    maxHp: b.maxHp + lvls * growth.maxHp + attrs.vit * PER_POINT.vit,
+    maxHp: b.maxHp + hpLevels * growth.maxHp + attrs.vit * PER_POINT.vit + milestone('vit'),
     damage,
-    attackSpeedPct: b.attackSpeedPct + lvls * growth.attackSpeedPct + attrs.agi * PER_POINT.agi,
-    critChancePct: b.critChancePct + luck,
+    attackSpeedPct: b.attackSpeedPct + lvls * growth.attackSpeedPct + milestone('agi'),
+    critChancePct: b.critChancePct + milestone('luk'),
     critDamagePct: b.critDamagePct,
     attributes: { ...attrs },
-    magicAttack: b.magicAttack + lvls * growth.magicAttack + attrs.int * PER_POINT.int,
-    castSpeedPct: b.castSpeedPct + lvls * growth.castSpeedPct + attrs.dex * PER_POINT.dex,
+    magicAttack: b.magicAttack + offenseLevels * growth.magicAttack + attrs.int * PER_POINT.int + milestone('int'),
+    castSpeedPct: b.castSpeedPct + lvls * growth.castSpeedPct + attrs.dex * PER_POINT.dex
+      + (role === 'mage' ? milestone('dex') : 0),
     def: (b.def ?? 0) + lvls * growth.def + attrs.vit * PER_POINT.defPerVit,
     mdef: (b.mdef ?? 0) + attrs.int * PER_POINT.mdefPerInt,
     maxMp: (b.maxMp ?? 35) + lvls * growth.maxMp + attrs.int * PER_POINT.mpPerInt,

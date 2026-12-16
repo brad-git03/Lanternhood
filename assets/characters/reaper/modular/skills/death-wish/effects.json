@@ -1,0 +1,217 @@
+{
+  "name": "Death Wish",
+  "skillId": "reaper-deaths-arrival",
+  "scale": 1,
+  "filter": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "moves/dash-strike",
+    "melee/scythe-reap",
+    "impacts/heavy-landing"
+  ],
+  "timing": {
+    "movement": {
+      "startEvent": "death-arrival-start",
+      "maxTiles": 3.5,
+      "path": "actual actor positions during dash",
+      "stopEvent": "death-arrival-slash",
+      "tailLength": "trim to distance traversed"
+    },
+    "landing": {
+      "event": "death-arrival-slash",
+      "dustRadiusTiles": 1.8,
+      "ellipsePx": [
+        163,
+        81
+      ]
+    },
+    "taunt": {
+      "durationMs": 1500,
+      "state": "taunt",
+      "source": "taunt.targetId",
+      "targets": "actually taunted enemies only"
+    },
+    "guard": {
+      "durationMs": 3000,
+      "state": "deathArrivalGuardUntilMs"
+    }
+  },
+  "effects": {
+    "dash-wake": {
+      "file": "dash-wake.png",
+      "frameSize": {
+        "width": 112,
+        "height": 80
+      },
+      "pivot": {
+        "x": 56,
+        "y": 49
+      },
+      "anchor": "dashPathSample",
+      "layer": "behind-actor",
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "frameCount": 5,
+      "durationMs": [
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "cueFrames": {
+        "movementStart": 0,
+        "finalSample": 4
+      },
+      "playback": "once"
+    },
+    "scythe-crescent": {
+      "file": "scythe-crescent.png",
+      "frameSize": {
+        "width": 144,
+        "height": 112
+      },
+      "pivot": {
+        "x": 72,
+        "y": 62
+      },
+      "anchor": "scytheLeadGrip",
+      "layer": "above-actor",
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "frameCount": 6,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "landingHit": 0,
+        "widestArc": 3
+      },
+      "playback": "once"
+    },
+    "landing-dust-ring": {
+      "file": "landing-dust-ring.png",
+      "frameSize": {
+        "width": 192,
+        "height": 112
+      },
+      "pivot": {
+        "x": 96,
+        "y": 62
+      },
+      "anchor": "landingGround",
+      "layer": "ground-below-actors",
+      "rows": [
+        "all"
+      ],
+      "frameCount": 6,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "landingHit": 0,
+        "fullRadius": 3
+      },
+      "playback": "once"
+    },
+    "taunt-chevron": {
+      "file": "taunt-chevron.png",
+      "frameSize": {
+        "width": 24,
+        "height": 24
+      },
+      "pivot": {
+        "x": 12,
+        "y": 13
+      },
+      "anchor": "tauntedActorAboveHead",
+      "layer": "above-actor",
+      "rows": [
+        "all"
+      ],
+      "frameCount": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "cueFrames": {
+        "tauntApplied": 0
+      },
+      "playback": "loop"
+    },
+    "guard-outline": {
+      "file": "guard-outline.png",
+      "frameSize": {
+        "width": 72,
+        "height": 72
+      },
+      "pivot": {
+        "x": 36,
+        "y": 63
+      },
+      "anchor": "reaperFeet",
+      "layer": "behind-actor",
+      "rows": [
+        "all"
+      ],
+      "frameCount": 4,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "cueFrames": {
+        "guardApplied": 0
+      },
+      "playback": "loop"
+    }
+  }
+}

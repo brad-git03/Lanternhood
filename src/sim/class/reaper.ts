@@ -24,4 +24,5 @@ export const REAPER_SKILL_CLIPS: Record<ReaperSkillClip, ClipDef> = {
   'executioners-mark': toClip(reaperKit.clips['executioners-mark']),
 };
 
+export const REAPER_SCYTHE_GRIPS = reaperKit.frames;
 export const REAPER_FX = reaperEffects;

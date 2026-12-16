@@ -8,7 +8,7 @@ import { aegisSageBodyKey, aegisSageGrimoireKey } from './assets';
 import { ARCHER_PROJECTILE, ARCHER_FX } from '../sim/class/archer';
 import dragoonWingSockets from '../../assets/characters/dragoon/modular/spirit-wing-sockets.json';
 import { skillStatusEffect } from '../sim/statusEffects';
-import { GUARDIAN_ANGEL_WINGS, KILLING_INTENT_DAGGERS, DRAGOON_SPIRIT_WINGS, SAMURAI_REVERSAL_GUARD, SKILL_PROJECTILES } from './SkillFxView';
+import { GUARDIAN_ANGEL_WINGS, KILLING_INTENT_DAGGERS, DRAGOON_SPIRIT_WINGS, SAMURAI_REVERSAL_GUARD, SKILL_PROJECTILES, FX, MERCHANT_GREED_WRAP, WARDEN_SWORD_SHEEN } from './SkillFxView';
 import { skillFxScale } from './skillFxScales';
 import Phaser from 'phaser';
 import { resolveGrip, resolvePose, type Grip, type GripTable, type PoseFrame } from '../sim/animation';
@@ -32,12 +32,13 @@ import { BARD_FRAMES } from '../sim/class';
 import { GUNNER_GRIPS } from '../sim/class/gunner';
 import { MERCHANT_FRAMES } from '../sim/class';
 import { ROGUE_FRAMES, ROGUE_OFFHAND_FRAMES, ROGUE_SKILL_CLIPS } from '../sim/class/rogue';
+import { SWORD_SLASH_COMBAT } from '../sim/swordSlash';
 import { SKILL_TUNING } from '../sim/combatSkills';
 import { WARDEN_SKILL_CLIPS, WARDEN_SKILL_GRIPS, WARDEN_SKILL_META } from '../sim/class';
 import { WARDEN_SHIELD_KEY, wardenSkillBodyKey, wardenSkillFxKey } from './SkillFxView';
 import { LevelUpEffect } from './levelUpFx';
 import { SKILL_ICON_SIZE, SkillIconView } from './SkillIconView';
-import { getWeaponEffect, resolveWeaponOverlayKey } from './weaponAssets';
+import { getWeaponEffect, getWeaponVisual, resolveWeaponOverlayKey } from './weaponAssets';
 import type { LegacyVharok } from './legacyVharok';
 
 /** Integer scale from native sheet pixels to world pixels. */
@@ -62,6 +63,8 @@ export class ActorView {
   private handGear: Phaser.GameObjects.Sprite | null = null;
   private offHandGear: Phaser.GameObjects.Sprite | null = null;
   private merchantAccent: Phaser.GameObjects.Sprite | null = null;
+  private swordSlashSheen?: Phaser.GameObjects.Sprite;
+  private greedCoating?: Phaser.GameObjects.Sprite;
   private readonly hpBar: Phaser.GameObjects.Graphics;
   private readonly debug: Phaser.GameObjects.Graphics;
   private skillIcon: SkillIconView | null;
@@ -258,7 +261,10 @@ export class ActorView {
     this.resetPoseSprites();
     const pose = resolvePose(actor, now);
     const ground = project(proj, pose.releaseOrigin ?? actor.pos);
-    this.container.setPosition(Math.round(ground.x), Math.round(ground.y));
+    const airborneRemaining = (actor.newSkillStatus?.airborneUntil ?? 0) - now;
+    const lift = airborneRemaining > 0 && airborneRemaining <= 300
+      ? 23 * Math.sin(Math.PI * airborneRemaining / 300) : 0;
+    this.container.setPosition(Math.round(ground.x), Math.round(ground.y - lift));
     // Sort by ground-point Y. A fallen body lies on the floor, so it drops beneath
     // standing actors instead of covering the feet of whoever stands behind it.
     this.container.setDepth(actor.state === 'dead' ? ground.y - CORPSE_DEPTH_OFFSET : ground.y);
@@ -357,6 +363,7 @@ export class ActorView {
       const bodyIdx = this.container.getIndex(this.body);
       const targetIdx = frameMeta?.behindBody ? bodyIdx : bodyIdx + 1;
       this.container.moveTo(this.handGear, targetIdx);
+      this.syncGreedCoating(actor, pose.direction, frameMeta, ax, ay, now);
       if (this.merchantAccent) {
         const accentKey = pose.merchantSkillClip === 'appraise-weakness' ? MERCHANT_APPRAISAL_TAG_KEY
           : pose.merchantSkillClip === 'coin-burst' && !ovKey ? MERCHANT_AXE_GOLD_GLOW_KEY : null;
@@ -538,6 +545,8 @@ export class ActorView {
       }
     }
 
+    this.swordSlashSheen?.setVisible(false);
+    if (actor.basicSkillId === 'warden-sword-swing') this.spellOrigin = null;
     let gripLocal: { x: number; y: number } | null = null;
     if (this.weapon && this.grips) {
       const grip = skillGrip ?? resolveGrip(this.grips, pose);
@@ -553,6 +562,19 @@ export class ActorView {
       if (actor.caster) {
         if (grip.behindBody) this.container.moveBelow(this.weapon, this.body);
         else this.container.moveAbove(this.weapon, this.body);
+      }
+      if (actor.basicSkillId === 'warden-sword-swing' && (actor.swordSlashUntilMs ?? 0) > now
+        && actor.hp > 0 && grip.visible !== false) {
+        const layer = weaponOverlayActive && this.handGear ? this.handGear : this.weapon;
+        const length = (weaponOverlayActive ? getWeaponVisual(actor.equippedWeaponId)?.bladeLength : undefined)
+          ?? def.width - def.pivot.x - 1;
+        const angle = grip.angleDegrees * Math.PI / 180;
+        const tip = (flip ? -1 : 1) * length * this.scale;
+        if (pose.action === 'attack' && !pose.skillClip && pose.index === WARDEN_SWORD_SHEEN.referenceSword.index) {
+          this.spellOrigin = { x: ground.x + gripLocal.x + Math.cos(angle) * tip,
+            y: ground.y + gripLocal.y + Math.sin(angle) * tip };
+        }
+        this.syncSwordSlashSheen(actor, pose.direction, gripLocal, grip.angleDegrees + (flip ? 180 : 0), length, layer, now);
       }
       if (def.spellOrigin) {
         const ox = (flip ? def.width - def.spellOrigin.x : def.spellOrigin.x) - px;
@@ -628,6 +650,67 @@ export class ActorView {
     }
   }
 
+  private syncSwordSlashSheen(actor: Combatant, facing: PoseFrame['direction'], grip: { x: number; y: number },
+    angle: number, length: number, weapon: Phaser.GameObjects.Sprite, now: number): void {
+    const fx = FX.swordSlashSheen;
+    if (!this.scene.textures.exists(fx.key)) return;
+    if (!this.swordSlashSheen) {
+      this.swordSlashSheen = this.scene.add.sprite(0, 0, fx.key)
+        .setOrigin(fx.origin.x / fx.frameSize.width, fx.origin.y / fx.frameSize.height);
+      this.container.add(this.swordSlashSheen);
+    }
+    const times = WARDEN_SWORD_SHEEN.durationMs;
+    const { first, last } = WARDEN_SWORD_SHEEN.loop;
+    const intro = first * times[0];
+    const loop = (last - first + 1) * times[first];
+    const elapsed = Math.max(0, now - actor.swordSlashUntilMs! + SWORD_SLASH_COMBAT.durationMs);
+    const local = elapsed < intro ? elapsed : intro + (elapsed - intro) % loop;
+    const frame = frameAt({ framesPerDirection: fx.frameCount, durationMs: times, playback: 'once' }, local);
+    const row = WARDEN_SWORD_SHEEN.rows.indexOf(facing);
+    this.swordSlashSheen.setVisible(true).setFrame(row * fx.frameCount + frame)
+      .setPosition(grip.x, grip.y).setAngle(angle - WARDEN_SWORD_SHEEN.referenceSword.angles[facing])
+      .setScale(this.scale * length / WARDEN_SWORD_SHEEN.referenceSword.bladeTipFromHilt.x);
+    this.container.moveAbove(this.swordSlashSheen, weapon);
+  }
+
+  private syncGreedCoating(actor: Combatant, facing: PoseFrame['direction'],
+    sockets: (typeof MERCHANT_FRAMES)['se']['idle'][number] | undefined, ax: number, ay: number, now: number): void {
+    const expiry = actor.greedCoatUntilMs ?? 0;
+    const fx = FX.greedWrap;
+    if (now >= expiry || actor.hp <= 0 || !sockets?.leadGrip || !sockets.strikeTip
+      || !this.handGear || !this.scene.textures.exists(fx.key)) {
+      this.greedCoating?.setVisible(false);
+      return;
+    }
+    const { leadGrip, strikeTip } = sockets;
+    const reference = MERCHANT_GREED_WRAP.referencePose.sockets[facing];
+    const dx = strikeTip.x - leadGrip.x, dy = strikeTip.y - leadGrip.y;
+    const baseX = reference.strikeTip.x - reference.leadGrip.x;
+    const baseY = reference.strikeTip.y - reference.leadGrip.y;
+    if (dx === 0 && dy === 0) {
+      this.greedCoating?.setVisible(false);
+      return;
+    }
+    if (!this.greedCoating) {
+      this.greedCoating = this.scene.add.sprite(0, 0, fx.key)
+        .setOrigin(fx.origin.x / fx.frameSize.width, fx.origin.y / fx.frameSize.height);
+      this.container.add(this.greedCoating);
+    }
+    const times = MERCHANT_GREED_WRAP.durationMs;
+    const { first, last } = MERCHANT_GREED_WRAP.loops.edgeSheen;
+    const introMs = times.slice(0, first).reduce((sum, ms) => sum + ms, 0);
+    const loopMs = times.slice(first, last + 1).reduce((sum, ms) => sum + ms, 0);
+    const elapsed = Math.max(0, now - expiry + SKILL_TUNING.greedIsGood.coatDurationMs);
+    const local = elapsed < introMs ? elapsed : introMs + ((elapsed - introMs) % loopMs);
+    const index = frameAt({ framesPerDirection: fx.frameCount, durationMs: times, playback: 'once' }, local);
+    const row = MERCHANT_GREED_WRAP.rows.indexOf(facing);
+    this.greedCoating.setVisible(true).setFrame(row * fx.frameCount + index)
+      .setPosition((leadGrip.x - ax) * this.scale, (leadGrip.y - ay) * this.scale)
+      .setRotation(Math.atan2(dy, dx) - Math.atan2(baseY, baseX))
+      .setScale(this.scale * Math.hypot(dx, dy) / Math.hypot(baseX, baseY));
+    this.container.moveAbove(this.greedCoating, this.handGear);
+  }
+
   private resetPoseSprites(): void {
     for (const sprite of [this.body, this.handGear, this.offHandGear, this.previewWeapon, this.merchantAccent]) {
       sprite?.setPosition(0, 0).setRotation(0).setScale(this.scale).setAlpha(1);
@@ -648,7 +731,7 @@ export class ActorView {
     const lean = profile.mode === 'slide' || profile.mode === 'roll' ? .12 * Math.sin(phase * Math.PI) : 0;
     const opacity = profile.mode === 'teleport' ? (phase === 0 || phase === 1 ? 1 : 0)
       : profile.theme === 'wraith' || profile.theme === 'shadow' ? (phase > 0 && phase < 1 ? .48 : 1) : 1;
-    const sprites = [this.body, this.weapon, this.handGear, this.offHandGear, this.previewWeapon, this.merchantAccent, this.nockedArrow];
+    const sprites = [this.body, this.weapon, this.handGear, this.offHandGear, this.previewWeapon, this.merchantAccent, this.greedCoating, this.swordSlashSheen, this.nockedArrow];
     for (const sprite of sprites) {
       if (!sprite) continue;
       const { x, y, rotation, scaleX, scaleY, alpha, visible } = sprite;
@@ -806,7 +889,7 @@ export class ActorView {
     const ox = react.dirX * knockPx;
     const oy = react.dirY * knockPx;
     const flash = elapsed < flashMs;
-    const sprites = [this.body, this.weapon, this.handGear, this.offHandGear, this.previewWeapon, this.merchantAccent, this.nockedArrow];
+    const sprites = [this.body, this.weapon, this.handGear, this.offHandGear, this.previewWeapon, this.merchantAccent, this.swordSlashSheen, this.nockedArrow];
     for (const sprite of sprites) {
       if (!sprite || !sprite.visible) continue;
       const { x, y, scaleX, scaleY, isTinted, tintTopLeft, tintFill } = sprite;

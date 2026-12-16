@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Douglass · Ice Hound · Animation study</title>
+<style>
+*{box-sizing:border-box}body{background:#111218;color:#eee7d9;font:16px system-ui;margin:4vh auto;max-width:1440px;width:94%}
+h1{font: bold 48px Georgia;margin:8px 0 20px}small,output{font:14px monospace;letter-spacing:1.6px;color:#6ce5ff}
+nav,footer{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,select{font:inherit;background:#232432;border:1px solid #434351;border-radius:5px;color:inherit;cursor:pointer;padding:9px 14px}
+.active{background:#6ce5ff;color:#181722}main{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0;gap:3px}
+section{background:#303141;text-align:center;font:14px monospace;letter-spacing:1px;color:#d5c7bf;padding:15px 0 0}
+canvas{display:block;width:100%;image-rendering:pixelated}input{width:100%;margin:20px 0;accent-color:#6ce5ff}
+output{margin-left:auto}p{color:#acabba;font-size:14px}
+@media(max-width:950px){main{grid-template-columns:repeat(2,1fr)}button,select{font-size:14px;padding:7px}output{margin:6px 0}}
+</style>
+<small>THE LAST LANTERN &nbsp; / &nbsp; SPRITE STUDY</small>
+<h1>Douglass · Ice Hound</h1>
+<nav id="clips"></nav>
+<main></main>
+<footer>
+<button id="play">Pause</button><button id="prev">Previous</button><button id="next">Next</button>
+<select id="speed" aria-label="Speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+<select id="mode" aria-label="Art"><option>Ice Hound</option><option>Original Douglass</option><option>Compare</option></select>
+<select id="dir" aria-label="Compare direction" hidden><option>SW</option><option>NW</option><option>NE</option><option>SE</option></select>
+<output></output></footer>
+<input type="range" id="seek" min="0" value="0" aria-label="Frame">
+<p>Choose Compare to see both designs at the same moment. Use the arrow keys to step through poses.</p>
+<script>
+const $=s=>document.querySelector(s),meta={"name":"Douglass · Ice Hound","frameWidth":128,"frameHeight":160,"groundAnchor":[64,128],"sourceScale":0.5,"rows":["sw","nw","ne","se"],"clips":{"idle":{"frames":8,"frameMs":75,"playback":"loop","sourceActions":[1,3,5,7],"cues":[{"index":4,"sound":"atros_stand.wav"}]},"walk":{"frames":8,"frameMs":62.5,"playback":"loop","sourceActions":[9,11,13,15],"cues":[{"index":1,"sound":"ork_warrior_step2.wav"},{"index":5,"sound":"ork_warrior_step2.wav"}]},"attack":{"frames":10,"frameMs":62.5,"playback":"once","sourceActions":[17,19,21,23],"cues":[{"index":7,"sound":"atros_attack.wav"},{"index":8,"sound":"atk"}]},"hit":{"frames":5,"frameMs":50,"playback":"once","sourceActions":[25,27,29,31],"cues":[{"index":1,"sound":"atros_damage.wav"}]},"death":{"frames":21,"frameMs":75,"playback":"hold-last","sourceActions":[33,35,37,39],"cues":[{"index":1,"sound":"atros_damage.wav"},{"index":11,"sound":"minorous_die.wav"}]}}},clips=Object.keys(meta.clips)
+const art=clips.map(k=>['','original/'].map(prefix=>{const img=new Image;img.src=prefix+k+'.png';return img}))
+const views=['7 o’clock · SW','11 o’clock · NW','1 o’clock · NE','5 o’clock · SE'].map(label=>{
+ const box=document.createElement('section')
+ box.innerHTML='<span></span><canvas width="256" height="320"></canvas>'
+ $('main').append(box)
+ const ctx=box.lastChild.getContext('2d')
+ ctx.imageSmoothingEnabled=false
+ return {box,label,ctx}
+})
+let c=2,i=0,last=0,playing=true,dt=0
+const current=()=>meta.clips[clips[c]]
+function draw(){
+ const mode=$('#mode').selectedIndex,compare=mode===2,clip=current()
+ $('#dir').hidden=!compare
+ $('main').style.gridTemplateColumns=compare?'repeat(2,minmax(0,1fr))':''
+ $('main').style.maxWidth=compare?'1024px':''
+ views.forEach(({box,label,ctx},r)=>{
+  box.hidden=compare&&r>1
+  if(box.hidden)return
+  const src=compare?r:mode,row=compare?$('#dir').selectedIndex:r,w=128,h=160
+  box.firstChild.textContent=compare?(r?'Ice Hound':'Original Douglass')+' · '+meta.rows[row].toUpperCase():label
+  ctx.clearRect(0,0,256,320)
+  ctx.fillStyle='#171622';ctx.beginPath();ctx.ellipse(128,256,58,13,0,0,2*Math.PI);ctx.fill()
+  if(art[c][src].naturalWidth)ctx.drawImage(art[c][src],i*w,row*h,w,h,0,0,256,320)
+ })
+ $('#seek').max=clip.frames-1;$('#seek').value=i
+ $('output').value=(i+1)+' / '+clip.frames+'   ·   '+clip.frameMs+' ms'
+}
+function run(v){playing=v;last=performance.now();dt=0;$('#play').textContent=v?'Pause':'Play'}
+clips.forEach((k,j)=>{
+ const btn=document.createElement('button')
+ btn.textContent=k==='hit'?'Hit reaction':k[0].toUpperCase()+k.slice(1)
+ btn.onclick=()=>{$('.active')?.classList.remove('active');btn.classList.add('active');c=j;i=0;run(true);draw()}
+ $('#clips').append(btn)
+})
+function step(n){run(false);i=(i+n+current().frames)%current().frames;draw()}
+$('#play').onclick=()=>run(!playing)
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#seek').oninput=e=>{run(false);i=+e.target.value;draw()}
+$('#mode').onchange=$('#dir').onchange=draw
+onkeydown=e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}
+function tick(now){
+ const ms=current().frameMs
+ if(playing)dt+=Math.max(0,now-last)*Number($('#speed').value)
+ last=now
+ if(dt>=ms){i=(i+Math.floor(dt/ms))%current().frames;dt%=ms;draw()}
+ requestAnimationFrame(tick)
+}
+Promise.all(art.flat().map(img=>img.decode())).then(()=>{$('#clips button:nth-child(3)').click();requestAnimationFrame(tick)})
+</script></html>

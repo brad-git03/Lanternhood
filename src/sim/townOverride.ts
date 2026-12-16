@@ -3,6 +3,8 @@ import type { MapFeature, MapStructure, MapTile, OverworldMap, StructureKind } f
 import { cellKey, type Cell } from './room';
 import type { TownFeature, TownFeatureKind, TownGround, TownLayout, WorkLot } from './town';
 
+const NON_BLOCKING_TOWN_KINDS: ReadonlySet<string> = new Set(['flower-bed']);
+
 export type EditableTownId = 'home' | 'town' | 'steppetown' | 'frostveiltown';
 
 export interface SavedMapItem {
@@ -124,7 +126,7 @@ export function applySavedOverworldLayout<T extends OverworldMap>(
     };
     structures.push(s);
 
-    const walkable = s.kind === 'crop' || s.art === 'wooden-swamp-boardwalk' || s.art === 'glowing-toadstools';
+    const walkable = s.kind === 'crop' || s.kind === 'flower-bed' || s.art === 'wooden-swamp-boardwalk' || s.art === 'glowing-toadstools';
     if (!walkable) {
       const isOpen = opts.openStructureCells?.(s);
       for (let x = s.at.gx; x < s.at.gx + s.w; x++) {
@@ -185,7 +187,7 @@ export function applySavedTownLayout(
   const ground: TownGround[][] = Array.from({ length: N }, (_, gy) =>
     Array.from({ length: N }, (_, gx) => {
       const g = groundAt(saved, gx, gy, 'grass');
-      return g === 'road' || g === 'earth' ? g : 'grass';
+      return g === 'road' || g === 'earth' || g === 'plaza' || g === 'meadow' ? g : 'grass';
     }),
   );
 
@@ -223,7 +225,7 @@ export function applySavedTownLayout(
           if (dy > 0 && dy < f.h - 1 && !isDeck) blocked.add(cellKey(c));
         }
       }
-    } else {
+    } else if (!NON_BLOCKING_TOWN_KINDS.has(kind)) {
       for (let x = f.at.gx; x < f.at.gx + f.w; x++) {
         for (let y = f.at.gy; y < f.at.gy + f.h; y++) {
           if (inside(x, y)) blocked.add(cellKey({ gx: x, gy: y }));

@@ -31,7 +31,8 @@ export type MapFeatureId =
   | 'steppetown'
   | 'mirewood'
   | 'frostveil'
-  | 'frostveiltown';
+  | 'frostveiltown'
+  | 'miningsite';
 
 export type FeatureId = DockFeatureId | MapFeatureId;
 
@@ -63,14 +64,14 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     unlockRequirement: 'Available from the start',
   },
 
-  // Chapter 1 (Step 1-3 claimed) — Emberstead Fields, Shop, Summon & Lanternhold Town
+  // Chapter 1 (Step 1-5 claimed) — Emberstead Fields, Shop, Summon & Lanternhold Town
   {
     id: 'fields',
     label: 'Emberstead Fields',
     category: 'map',
     unlockRank: 1,
     requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Emberstead Fields',
+    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Emberstead Fields',
   },
   {
     id: 'shop',
@@ -78,7 +79,7 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     category: 'dock',
     unlockRank: 1,
     requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Shop',
+    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Shop',
   },
   {
     id: 'summon',
@@ -86,7 +87,7 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     category: 'dock',
     unlockRank: 1,
     requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Summon',
+    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Summon',
   },
   {
     id: 'town',
@@ -94,7 +95,7 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     category: 'map',
     unlockRank: 1,
     requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Lanternhold Town',
+    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Lanternhold Town',
   },
   {
     id: 'monsterAlbum',
@@ -102,7 +103,7 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     category: 'dock',
     unlockRank: 1,
     requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Monster Album',
+    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Monster Album',
   },
   {
     id: 'monsterCodex',
@@ -110,44 +111,44 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     category: 'dock',
     unlockRank: 1,
     requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-3 (A Little Stronger) to unlock Monster Album',
+    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Monster Album',
   },
 
-  // Chapter 2 — The Crypt & Gloamroot Forest (after Emberstead 05 boss)
+  // The Crypt is reserved for admin preview. Gloamroot opens in Chapter II.
   {
     id: 'crypt',
     label: 'The Crypt',
     category: 'map',
-    unlockRank: 2,
-    unlockRequirement: 'Defeat the Two-Headed Serpent in Emberstead Fields 05 (Chapter I) to unlock The Crypt',
+    unlockRank: 1,
+    adminOnly: true,
+    unlockRequirement: 'Crypt Admin Preview is required',
   },
   {
     id: 'forest',
     label: 'Gloamroot Forest',
     category: 'map',
     unlockRank: 2,
-    unlockRequirement: 'Complete Chapter I · Emberstead & Lanternhold to unlock Gloamroot Forest',
+    unlockRequirement: 'Continue to Chapter II to unlock Gloamroot Forest',
   },
 
-  // Chapter 2 (Step 2-1 claimed or Crypt Lv 1 cleared) — Workers
+  // Chapter II — Workers
   {
     id: 'workers',
     label: 'Workers',
     category: 'dock',
     unlockRank: 2,
-    requiresTaskId: 'c2-crypt-1',
-    requiresCryptLevel: 1,
-    unlockRequirement: 'Clear The Crypt Level 1 (Step 2-1) to unlock Workers',
+    unlockRequirement: 'Continue to Chapter II to unlock Workers',
   },
 
-  // Chapter 3 (or Crypt Lv 5 cleared) — Boss Raid, Battle Arena, Sunscar Steppe & Steppe Town
+  // Chapter III — Boss Raid, Sunscar Steppe and Steppe Town
   {
     id: 'bossRaid',
     label: 'Boss Raid',
     category: 'dock',
     unlockRank: 3,
+    // Preserve access for saves that unlocked Boss Raid before the Journal route changed.
     requiresCryptLevel: 5,
-    unlockRequirement: 'Clear The Crypt Level 5 (Step 2-10) to unlock Boss Raid',
+    unlockRequirement: 'Complete Chapter II to unlock Boss Raid',
   },
   {
     id: 'battleArena',
@@ -162,14 +163,14 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     label: 'Sunscar Steppe',
     category: 'map',
     unlockRank: 3,
-    unlockRequirement: 'Complete Chapter II · The Crypt & Workers (Crypt Level 5) to unlock Sunscar Steppe',
+    unlockRequirement: 'Complete Chapter II · Lanternhold Preparations to unlock Sunscar Steppe',
   },
   {
     id: 'steppetown',
     label: 'Steppe Town',
     category: 'map',
     unlockRank: 3,
-    unlockRequirement: 'Complete Chapter II · The Crypt & Workers (Crypt Level 5) to unlock Steppe Town',
+    unlockRequirement: 'Complete Chapter II · Lanternhold Preparations to unlock Steppe Town',
   },
 
   // Chapter 3 (Step 3-2 claimed) — Enchanting, Alchemy, Home Raids, Dummy Test
@@ -239,6 +240,16 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     unlockRank: JOURNAL_ALL_CHAPTERS_DONE,
     unlockRequirement: 'Defeat Skarr in Frostveil Field 05 (Chapter V) to unlock Guild War',
   },
+
+  // Standalone Raid Mining Site (controlled by admin panel `miningSiteOpenToAll` toggle)
+  {
+    id: 'miningsite',
+    label: 'Mining Site',
+    category: 'map',
+    unlockRank: 1,
+    adminOnly: true,
+    unlockRequirement: 'Complete a Dungeon Raid to open a Mining Site (Admin-only while in preview)',
+  },
 ];
 
 export const FEATURE_GATE_BY_ID: Readonly<Record<FeatureId, FeatureGateDef>> = Object.fromEntries(
@@ -280,6 +291,15 @@ export function resolveFeatureVisibility(
   isAdmin = false,
 ): FeatureVisibility {
   const def = FEATURE_GATE_BY_ID[featureId];
+  if (featureId === 'crypt') return isAdmin && devConfig.cryptAdminPreview ? 'unlocked' : 'hidden';
+  if (featureId === 'miningsite') {
+    if (devConfig.miningSiteOpenToAll) {
+      const override: FeatureOverride | undefined = devConfig.featureOverrides[featureId];
+      if (override && override !== 'auto') return override;
+      return 'unlocked';
+    }
+    return isAdmin ? 'unlocked' : 'hidden';
+  }
   if (def?.adminOnly) {
     return isAdmin ? 'unlocked' : 'hidden';
   }
@@ -292,7 +312,7 @@ export function resolveFeatureVisibility(
 
   const { chapter, cryptHighestCleared, claimedTasks } = extractGateContext(ctx);
 
-  // Mid-chapter step gate (e.g. Shop/Town at Step 1-3, Workers at Step 2-1, Enchanting/Alchemy at Step 3-2).
+  // Mid-chapter step gate (e.g. Shop/Town at Step 1-5, Workers at Step 2-1, Enchanting/Alchemy at Step 3-2).
   if (def.requiresTaskId) {
     if (
       chapter > def.unlockRank
@@ -305,12 +325,10 @@ export function resolveFeatureVisibility(
     return 'hidden';
   }
 
-  // Crypt-clear milestone gate (Boss Raid & Battle Arena: Crypt Lv 5 or Chapter 3+).
+  // Optional Crypt-clear milestone gate.
   if (def.requiresCryptLevel !== undefined) {
     if (
       cryptHighestCleared >= def.requiresCryptLevel
-      || claimedTasks.includes('c2-crypt-5')
-      || claimedTasks.includes('ms-crypt-5')
       || chapter >= def.unlockRank
     ) {
       return 'unlocked';

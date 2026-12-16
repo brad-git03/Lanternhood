@@ -24,8 +24,13 @@ const casts = (enc: Encounter, skillId: string) => ofType(enc, 'skill-cast').fil
 const party = SETUPS.find((s) => s.id === 'crypt-party')!;
 
 /** A party fight against custom enemy waves. */
-function partyVs(enemies: NonNullable<EncounterSetup['waves']>[number], levels?: Record<string, number>): Encounter {
-  return createEncounter({ ...party, waves: [enemies] }, { seed: 4, ...(levels ? { skillLevels: levels } : {}) });
+function partyVs(enemies: NonNullable<EncounterSetup['waves']>[number], levels?: Record<string, number>, enableBlessing = false): Encounter {
+  const enc = createEncounter({ ...party, waves: [enemies] }, { seed: 4, ...(levels ? { skillLevels: levels } : {}) });
+  if (!enableBlessing) {
+    const priest = enc.actors.find((troop) => troop.caster === 'priest');
+    if (priest) priest.skillStates = priest.skillStates?.filter((entry) => entry.skillId !== 'priest-blessing');
+  }
+  return enc;
 }
 const skel = (id: string, gx: number, gy: number, stats = {}) =>
   ({ id, kind: 'skeleton' as const, pos: cellCenter(gx, gy), facing: 'sw' as const, stats: { aggroRange: 99, element: 'neutral' as const, ...stats } });
@@ -146,18 +151,18 @@ describe('Priest skills', () => {
     expect(heal.hpAfter).toBeLessThanOrEqual(actor(enc, 'warden').stats.maxHp);
   });
 
-  it('Radiant Bolt: used when nobody needs healing, with a bonus against undead', () => {
-    const enc = partyVs([skel('a', 2, -1, { maxHp: 300 })]);
-    run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'priest-radiant-bolt'));
-    const hit = ofType(enc, 'hit').find((h) => h.skillId === 'priest-radiant-bolt')!;
-    const t = SKILL_TUNING.radiantBolt;
-    const base = Math.round(t.base + 6 * t.matk);
-    expect(hit.damage === Math.round(base * t.undeadMul) || hit.critical).toBe(true);
-    // A slime isn't undead: no bonus.
-    const slimeFight = partyVs([{ id: 's', kind: 'slime', pos: cellCenter(2, -1), facing: 'sw', stats: { maxHp: 300 } }]);
-    run(slimeFight, (e) => ofType(e, 'hit').some((h) => h.skillId === 'priest-radiant-bolt'));
-    const sh = ofType(slimeFight, 'hit').find((h) => h.skillId === 'priest-radiant-bolt')!;
-    expect(sh.damage === base || sh.critical).toBe(true);
+  it('Blessing buffs every living party member for 15 seconds without damaging enemies', () => {
+    const enc = partyVs([skel('a', 2, -1, { maxHp: 300 })], undefined, true);
+    const wizard = actor(enc, 'wizard');
+    wizard.pos = cellCenter(-4, 2);
+    run(enc, (e) => ofType(e, 'priest-blessing').length > 0);
+    const cast = ofType(enc, 'priest-blessing')[0];
+    expect(cast.targets).toEqual(expect.arrayContaining(['priest', 'warden', 'wizard']));
+    expect(cast.targets).not.toContain('a');
+    expect(cast.untilMs - cast.t).toBe(15_000);
+    expect(wizard.blessing).toMatchObject({ damagePct: 8, movePct: 10, untilMs: cast.untilMs });
+    expect(actor(enc, 'priest').skillStates?.find((s) => s.skillId === 'priest-blessing')?.cooldownMs).toBe(24_000);
+    expect(ofType(enc, 'hit').some((e) => e.skillId === 'priest-blessing')).toBe(false);
   });
 
   it('Sanctuary: shields the troop a heavy attack targets, absorbing damage', () => {
@@ -250,8 +255,9 @@ describe('Wizard skill casting', () => {
     expect(rel.t - start.t).toBeGreaterThanOrEqual(2000 - 1e-6);
     expect(rel.t - start.t).toBeLessThan(2000 + 17);
 
-    // With 25 DEX (+25% cast speed), 2000ms becomes 1600ms.
+    // The 25 points contribute +25% cast speed and the five milestones add +50%.
     const fastStats = deriveStats(WIZARD_TROOP, { ...createProgression().attributes, dex: 25 });
+    expect(fastStats.castSpeedPct).toBe(75);
     const fast = createEncounter(
       { ...party, waves: [[skel('a', 2, -1, { maxHp: 300 })]] },
       { seed: 4, skillLevels: { 'wizard-firebolt': 2 }, troopStats: { wizard: fastStats } },
@@ -259,8 +265,9 @@ describe('Wizard skill casting', () => {
     run(fast, (e) => ofType(e, 'cast-release').some((r) => r.caster === 'wizard'));
     const fastStart = casts(fast, 'wizard-firebolt')[0];
     const fastRel = ofType(fast, 'cast-release').find((r) => r.caster === 'wizard')!;
-    expect(fastRel.t - fastStart.t).toBeGreaterThanOrEqual(1600 - 1e-6);
-    expect(fastRel.t - fastStart.t).toBeLessThan(1600 + 17);
+    const fastDuration = 2000 / 1.75;
+    expect(fastRel.t - fastStart.t).toBeGreaterThanOrEqual(fastDuration - 1e-6);
+    expect(fastRel.t - fastStart.t).toBeLessThan(fastDuration + 17);
   });
 
   it('Storm Rain channels 2.2s before placing the storm mark', () => {

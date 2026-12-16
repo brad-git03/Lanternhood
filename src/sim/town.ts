@@ -14,14 +14,20 @@ const SETTLED = 36;
 export const TOWN_GATE: Cell = { gx: 19, gy: 1 };
 export const TOWN_PLAZA: Cell = { gx: 19, gy: 10 };
 
-export type TownGround = 'road' | 'grass' | 'earth';
+export type TownGround = 'road' | 'grass' | 'earth' | 'plaza' | 'meadow';
 
 export type TownFeatureKind =
   | 'hall' | 'workshop' | 'training' | 'watchtower' | 'storage' | 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'
-  | 'cottage' | 'stall' | 'well'
+  | 'cottage' | 'cottage-townhouse' | 'cottage-thatch'
+  | 'stall' | 'well'
+  | 'plaza-fountain' | 'lantern-post' | 'wooden-bench' | 'notice-board'
+  | 'crates-barrels' | 'flower-bed' | 'signpost' | 'hay-log-pile'
   | 'wood-fence' | 'stone-fence'
   | 'pine' | 'grove'
   | 'river' | 'river-bridge' | 'pond';
+
+/** Ground-level town decorations that walkers can step across freely. */
+export const NON_BLOCKING_TOWN_FEATURES: ReadonlySet<TownFeatureKind> = new Set(['flower-bed']);
 
 export interface TownFeature {
   id?: number;
@@ -72,8 +78,18 @@ export const TOWN_CATALOG: Record<TownFeatureKind, { name: string; w: number; h:
   'alchemy-house': { name: 'Alchemy House', w: 4, h: 4, group: 'building' },
   watchtower: { name: 'Watchtower', w: 1, h: 1, group: 'building' },
   cottage: { name: 'Cottage', w: 1, h: 1, group: 'prop' },
+  'cottage-townhouse': { name: 'Timber Townhouse', w: 1, h: 1, group: 'prop' },
+  'cottage-thatch': { name: 'Thatch Cottage', w: 1, h: 1, group: 'prop' },
   stall: { name: 'Market Stall', w: 1, h: 1, group: 'prop' },
   well: { name: 'Stone Well', w: 1, h: 1, group: 'prop' },
+  'plaza-fountain': { name: 'Plaza Fountain', w: 2, h: 2, group: 'prop' },
+  'lantern-post': { name: 'Lantern Post', w: 1, h: 1, group: 'prop' },
+  'wooden-bench': { name: 'Wooden Bench', w: 1, h: 1, group: 'prop' },
+  'notice-board': { name: 'Notice Board', w: 1, h: 1, group: 'prop' },
+  'crates-barrels': { name: 'Crates & Barrels', w: 1, h: 1, group: 'prop' },
+  'flower-bed': { name: 'Flower Bed', w: 1, h: 1, group: 'prop' },
+  signpost: { name: 'Signpost', w: 1, h: 1, group: 'prop' },
+  'hay-log-pile': { name: 'Hay & Log Pile', w: 1, h: 1, group: 'prop' },
   pine: { name: 'Pine Tree', w: 1, h: 1, group: 'prop' },
   grove: { name: 'Pine Grove', w: 1, h: 1, group: 'prop' },
   'wood-fence': { name: 'Wood Fence', w: 1, h: 1, group: 'fence' },
@@ -85,7 +101,7 @@ export const TOWN_CATALOG: Record<TownFeatureKind, { name: string; w: number; h:
 
 const FOOTPRINT: Partial<Record<TownFeatureKind, [number, number]>> = {
   hall: [3, 2], workshop: [2, 2], training: [2, 2], storage: [3, 3], 'tool-shop': [4, 4],
-  'blacksmith-forgery': [4, 4], 'alchemy-house': [4, 4],
+  'blacksmith-forgery': [4, 4], 'alchemy-house': [4, 4], 'plaza-fountain': [2, 2],
 };
 
 /** River rows: the river runs along gx through these five rows (banks on the outer two). */
@@ -145,7 +161,9 @@ export function buildTown(opts?: { ignoreOverride?: boolean }): TownLayout {
     const cells: Cell[] = [];
     for (let x = gx; x < gx + w; x++) for (let y = gy; y < gy + h; y++) cells.push({ gx: x, gy: y });
     if (cells.some((c) => !inside(c) || occupied(c))) return;
-    for (const c of cells) blocked.add(cellKey(c));
+    if (!NON_BLOCKING_TOWN_FEATURES.has(kind)) {
+      for (const c of cells) blocked.add(cellKey(c));
+    }
     features.push({ id: features.length + 1, kind, at: { gx, gy }, w, h, ...extra });
   };
   const fenceRun = (kind: 'wood-fence' | 'stone-fence', from: Cell, to: Cell, gaps: Cell[] = []) => {
@@ -160,15 +178,21 @@ export function buildTown(opts?: { ignoreOverride?: boolean }): TownLayout {
     }
   };
 
-  // ---- Streets ----------------------------------------------------------------------
+  // ---- Streets & Districts (Prontera Grand Plaza + Pelican Town Yards) ---------------
+  const paintOnGrass = (g: TownGround, x0: number, y0: number, x1: number, y1: number) => {
+    for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
+      if (inside({ gx, gy }) && ground[gy][gx] === 'grass') ground[gy][gx] = g;
+    }
+  };
   paint('road', 18, 1, 21, RIVER_GY - 1);            // the avenue, N gate to bridge
   paint('road', 19, 0, 20, 0);                       // N gate threshold
   paint('road', 0, 9, SETTLED - 1, 11);              // the high street (W gate to E gate)
   paint('earth', SETTLED, 9, N - 1, 11);             // high street becomes a forest trail east
-  paint('road', 12, 7, 27, 13);                      // the market plaza
-  paint('earth', 10, 6, 30, 6);                      // north plaza service yard
-  paint('earth', 10, 7, 11, 7);
-  paint('earth', 28, 7, 30, 7);
+  paint('plaza', 12, 7, 27, 13);                     // grand flagstone market plaza
+  paint('plaza', 22, 4, 26, 6);                      // Town Hall forecourt
+  paint('plaza', 23, 18, 31, 18);                    // south civic shopfront steps
+  paint('earth', 10, 6, 11, 7);                      // alchemy side lane
+  paint('earth', 28, 6, 30, 7);                      // training yard approach
   paint('earth', 17, 14, 17, 17);                    // storage house hand-in yard
   paint('road', 18, RIVER_GY + 5, 21, N - 1);        // farm road south of the bridge
   paint('earth', 16, 29, 17, 29);                    // path to the herb field gate
@@ -176,6 +200,13 @@ export function buildTown(opts?: { ignoreOverride?: boolean }): TownLayout {
   paint('road', 8, 36, 33, 37);                      // south residential cross street
   paint('earth', 8, HERB_FIELD.min.gy, 15, HERB_FIELD.max.gy);
   paint('grass', 23, 26, 31, 34);
+  // Wildflower meadow yards & park margins (painted only on grass).
+  for (const [x0, y0, x1, y1] of [
+    [1, 12, 11, 16], [1, 17, 7, 19], [1, 2, 8, 8], [32, 2, 33, 7], [30, 7, 34, 8],
+    [33, 12, 34, 15], [1, 25, 7, 34], [8, 25, 16, 25], [23, 25, 35, 25], [32, 26, 36, 34], [8, 38, 34, 40],
+  ]) {
+    paintOnGrass('meadow', x0, y0, x1, y1);
+  }
 
   // ---- River and bridge ---------------------------------------------------------------
   for (let gx = 0; gx < N; gx += RIVER_PIECE) {
@@ -213,38 +244,34 @@ export function buildTown(opts?: { ignoreOverride?: boolean }): TownLayout {
   fenceRun('stone-fence', { gx: 0, gy: 1 }, { gx: 0, gy: RIVER_GY - 2 }, [{ gx: 0, gy: 9 }, { gx: 0, gy: 10 }, { gx: 0, gy: 11 }]);
 
   // ---- Civic & shop buildings around the plaza ----------------------------------------
-  add('alchemy-house', 10, 2);
-  add('workshop', 15, 3);
+  add('alchemy-house', 10, 2, { scale: 0.7, flipped: true });
+  add('workshop', 15, 2);
   add('hall', 23, 2);
-  add('training', 28, 3);
-  add('storage', 14, 14);
-  add('tool-shop', 23, 14);
-  add('blacksmith-forgery', 28, 14);
+  add('training', 29, 2);
+  add('storage', 14, 15, { flipped: true });
+  add('tool-shop', 23, 14, { scale: 0.7, flipped: true });
+  add('blacksmith-forgery', 28, 14, { scale: 0.7, flipped: true });
 
-  // ---- Market stalls and stone wells --------------------------------------------------
-  for (const gx of [23, 26]) add('stall', gx, 5);
-  for (const gx of [13, 15, 17]) add('stall', gx, 8, { flipped: true });
-  for (const gx of [22, 24, 26]) add('stall', gx, 8);
-  for (const gx of [13, 15]) add('stall', gx, 12, { flipped: true });
-  add('well', 16, 12);
-  add('well', 23, 12);
-  for (const gx of [24, 26]) add('stall', gx, 12);
-  add('well', 3, 4);
-  add('well', 12, 38);
+  // ---- Central Plaza Fountain, outer-edge market stalls & neighborhood wells ----------
+  add('plaza-fountain', 19, 11);
+  add('stall', 13, 8, { flipped: true });
+  add('stall', 15, 7, { flipped: true });
+  add('stall', 13, 12, { flipped: true });
+  add('stall', 26, 8);
+  add('stall', 26, 12);
+  add('well', 5, 5);
   add('well', 28, 38);
 
-  // ---- Cottage blocks (34 cottages) ---------------------------------------------------
-  for (const gy of [2, 5, 7]) {
-    for (const gx of [2, 4, 6]) add('cottage', gx, gy, { flipped: (gx + gy) % 2 === 1 });
-  }
-  for (const gy of [2, 4, 6]) {
-    for (const gx of [31, 33]) add('cottage', gx, gy, { flipped: gx === 31 });
-  }
-  add('cottage', 10, 13, { flipped: true });
-  add('cottage', 12, 15);
-  add('cottage', 10, 16, { flipped: true });
-  add('cottage', 33, 14);
-  add('cottage', 33, 16, { flipped: true });
+  // ---- Spacious residential yards (11 homes, >=5 tiles apart) -------------------------
+  // NW Willow Pond Quarter (3)
+  add('cottage-thatch', 2, 2);
+  add('cottage-townhouse', 7, 2, { flipped: true });
+  add('cottage', 3, 7, { flipped: true });
+  // NE Lantern Terrace (2)
+  add('cottage-townhouse', 33, 3);
+  add('cottage-townhouse', 32, 8, { flipped: true });
+  // SW Riverside (1)
+  add('cottage-thatch', 9, 16, { flipped: true });
 
   // ---- Farmland: the two work lots, fenced in wood ------------------------------------
   for (const lot of WORK_LOTS) {
@@ -257,23 +284,70 @@ export function buildTown(opts?: { ignoreOverride?: boolean }): TownLayout {
     // Oak trees block their cells; herb plots stay walkable.
     if (lot.kind === 'wood') for (const t of lot.spots) blocked.add(cellKey(t));
   }
-  // South residential cottages (14 cottages).
-  for (const gy of [35, 39]) {
-    for (const gx of [9, 12, 15]) add('cottage', gx, gy, { flipped: gy === 39 });
-    for (const gx of [24, 27, 30, 33]) add('cottage', gx, gy, { flipped: (gx + gy) % 2 === 1 });
-  }
+  // South Farmland Hamlet (5 spacious homes with staggered wildflower yards).
+  add('cottage-thatch', 9, 35);
+  add('cottage-townhouse', 15, 39, { flipped: true });
+  add('cottage', 24, 39, { flipped: true });
+  add('cottage-thatch', 31, 40);
+  add('cottage-thatch', 33, 35, { flipped: true });
+
+  // ---- Curated town props (lanterns, benches, boards, barrels, gardens, signs, hay) ---
+  add('lantern-post', 17, 1);
+  add('lantern-post', 22, 1, { flipped: true });
+  add('lantern-post', 12, 7);
+  add('lantern-post', 27, 7, { flipped: true });
+  add('lantern-post', 12, 13);
+  add('lantern-post', 27, 13, { flipped: true });
+  add('lantern-post', 22, 19, { flipped: true });
+  add('lantern-post', 22, 25, { flipped: true });
+
+  add('wooden-bench', 17, 8);
+  add('wooden-bench', 22, 8, { flipped: true });
+  add('wooden-bench', 4, 12);
+  add('wooden-bench', 7, 15, { flipped: true });
+  add('wooden-bench', 4, 5);
+
+  add('notice-board', 22, 5);
+  add('notice-board', 17, 35);
+
+  add('crates-barrels', 13, 15);
+  add('crates-barrels', 13, 16, { flipped: true });
+  add('crates-barrels', 14, 3);
+  add('crates-barrels', 27, 15);
+
+  add('flower-bed', 23, 4);
+  add('flower-bed', 25, 4, { flipped: true });
+  add('flower-bed', 18, 12);
+  add('flower-bed', 21, 12, { flipped: true });
+  add('flower-bed', 4, 3);
+  add('flower-bed', 6, 6, { flipped: true });
+  add('flower-bed', 33, 5);
+  add('flower-bed', 32, 6, { flipped: true });
+  add('flower-bed', 27, 38);
+  add('flower-bed', 29, 38, { flipped: true });
+
+  add('signpost', 22, 6);
+  add('signpost', 22, 28);
+  add('signpost', 1, 12);
+
+  add('hay-log-pile', 7, 29);
+  add('hay-log-pile', 11, 35, { flipped: true });
+  add('hay-log-pile', 22, 31, { flipped: true });
+  add('hay-log-pile', 32, 31);
 
   // ---- Woods: a forest belt east of the wall and south of the cottages ----------------
-  // Deterministic scatter on alternating cells, thinning beside trails and water.
+  // Deterministic scatter on alternating cells, thinning beside trails, water, and south hamlet roofs.
   const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+  const southHomes: Cell[] = [{ gx: 15, gy: 39 }, { gx: 24, gy: 39 }, { gx: 31, gy: 40 }];
   for (let gy = 0; gy < N; gy++) {
     for (let gx = 0; gx < N; gx++) {
       const woods = gx >= SETTLED || gy >= 41;
       if (!woods || (gx + gy) % 2 !== 0) continue;
       const c = { gx, gy };
       if (ground[gy][gx] !== 'grass' || waterArt.has(cellKey(c)) || pondArea.has(cellKey(c))) continue;
+      if (southHomes.some((h) => Math.max(Math.abs(gx - h.gx), Math.abs(gy - h.gy)) <= 2)) continue;
       const nearTrail = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
-        inside({ gx: gx + dx, gy: gy + dy }) && ground[gy + dy][gx + dx] !== 'grass');
+        inside({ gx: gx + dx, gy: gy + dy }) && ground[gy + dy][gx + dx] !== 'grass' && ground[gy + dy][gx + dx] !== 'meadow');
       const roll = hash(gx, gy) % 100;
       if (roll < (nearTrail ? 20 : 72)) add(roll % 3 === 0 ? 'grove' : 'pine', gx, gy, { flipped: roll % 2 === 1 });
     }

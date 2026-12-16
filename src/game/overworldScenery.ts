@@ -50,6 +50,11 @@ const biomes: Record<OverworldMap['id'], Biome> = {
   },
   frostveil: tundra,
   frostveiltown: { ...tundra, accentAt: 0.63, clusterAt: 0.54 },
+  miningsite: {
+    baseRow: 2, accentRow: 0, accentAt: 0.72, clusterAt: 0.52, brushChance: 0.02,
+    trees: ['mining-site/cavern-stalagmite'],
+    brush: [],
+  },
 };
 
 type EdgeGround = { row: number; trail: boolean };

@@ -1,3 +1,4 @@
+import { BLESSING_DURATION_MS } from '../sim/priestBlessing';
 import { SKILL_ICONS } from '../game/assets';
 import { DIRECTIONS } from '../sim/clips';
 import { SAGE } from '../sim/aegisSageCombat';
@@ -64,6 +65,12 @@ function collectHeroBuffs(actor: Combatant, now: number): ActiveBuffView[] {
       description: `Rallied by music: +${Math.round(actor.songBuff.attackSpeedPct)}% Attack Speed and +${Math.round(actor.songBuff.castSpeedPct)}% Cast Speed.`,
       kind: 'song',
     });
+  }
+  if (actor.blessing && actor.blessing.untilMs > now) {
+    const id = 'priest-blessing';
+    out.push({ key: id, name: 'Blessing', iconUrl: SKILL_ICONS[id], kind: 'song',
+      remainingMs: actor.blessing.untilMs - now, totalMs: BLESSING_DURATION_MS,
+      description: `+${actor.blessing.damagePct}% physical damage · +${actor.blessing.movePct}% movement speed` });
   }
   if (actor.evasion && actor.evasion.untilMs > now) {
     const pct = Math.round(actor.evasion.reduction * 100);

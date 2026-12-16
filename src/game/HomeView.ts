@@ -92,8 +92,35 @@ export class HomeView {
           image: img,
           box: { minGx: s.at.gx, maxGx: s.at.gx + s.w, minGy: s.at.gy, maxGy: s.at.gy + s.h, tieY: center.y + 9 },
         });
-      } else if (s.kind === 'well' || s.kind === 'stall') {
-        shadows.push({ kind: 'ellipse', x: cx, y: cy + 1, width: 42 * scale, height: 17 * scale, color: 0x090b12, alpha: 0.25 });
+      } else if (s.kind === 'plaza-fountain') {
+        shadows.push({ kind: 'ellipse', x: cx, y: cy + 1, width: 102 * scale, height: 42 * scale, color: 0x090b12, alpha: 0.25 });
+        const img = this.scene.add.image(cx, cy + 22, 'map-prop-plaza-fountain')
+          .setOrigin(0.5, 1).setFlipX(!!s.flipped).setScale(scale).setDepth(center.y + 22);
+        this.terrain.push(img);
+        this.placed.push({
+          image: img,
+          box: { minGx: s.at.gx, maxGx: s.at.gx + s.w, minGy: s.at.gy, maxGy: s.at.gy + s.h, tieY: center.y + 22 },
+        });
+        const finial = this.scene.add.circle(cx, Math.round(cy - 96 * scale), 13 * scale, 0xffd27a, 0.26)
+          .setBlendMode(Phaser.BlendModes.ADD).setDepth(center.y + 24);
+        this.scene.tweens.add({ targets: finial, alpha: { from: 0.19, to: 0.32 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.terrain.push(finial);
+        for (const [dx, dy, delay] of [[-22, -16, 0], [20, -14, 450], [-8, -6, 900], [12, -26, 1300]] as const) {
+          const sp = this.scene.add.circle(Math.round(cx + dx * scale), Math.round(cy + dy * scale), 2.5 * scale, 0xd4f6ff, 0.55)
+            .setBlendMode(Phaser.BlendModes.ADD).setDepth(center.y + 24);
+          this.scene.tweens.add({ targets: sp, alpha: { from: 0.1, to: 0.65 }, scale: { from: 0.6, to: 1.2 }, duration: 1100, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          this.terrain.push(sp);
+        }
+      } else if (s.kind === 'flower-bed') {
+        const img = this.scene.add.image(cx, cy + 14, 'map-prop-flower-bed')
+          .setOrigin(0.5, 1).setFlipX(!!s.flipped).setScale(scale).setDepth(-92);
+        this.terrain.push(img);
+      } else if (
+        s.kind === 'well' || s.kind === 'stall' || s.kind === 'lantern-post' || s.kind === 'wooden-bench'
+        || s.kind === 'notice-board' || s.kind === 'crates-barrels' || s.kind === 'signpost' || s.kind === 'hay-log-pile'
+      ) {
+        const [sw, sh] = s.kind === 'lantern-post' || s.kind === 'signpost' ? [26, 11] : [42, 17];
+        shadows.push({ kind: 'ellipse', x: cx, y: cy + 1, width: sw * scale, height: sh * scale, color: 0x090b12, alpha: 0.25 });
         const img = this.scene.add.image(cx, cy + 7, `map-prop-${s.kind}`)
           .setOrigin(0.5, 1).setFlipX(!!s.flipped).setScale(scale).setDepth(center.y + 7);
         this.terrain.push(img);
@@ -101,6 +128,15 @@ export class HomeView {
           image: img,
           box: { minGx: s.at.gx, maxGx: s.at.gx + s.w, minGy: s.at.gy, maxGy: s.at.gy + s.h, tieY: center.y + 7 },
         });
+        if (s.kind === 'lantern-post') {
+          const halo = this.scene.add.circle(Math.round(cx - (s.flipped ? -5 : 5) * scale), Math.round(cy - 44 * scale), 16 * scale, 0xffc864, 0.24)
+            .setBlendMode(Phaser.BlendModes.ADD).setDepth(center.y + 9);
+          const pool = this.scene.add.circle(cx, cy + 2, 20 * scale, 0xffb84d, 0.11)
+            .setScale(1.35, 0.65).setBlendMode(Phaser.BlendModes.ADD).setDepth(-89);
+          const delay = ((s.at.gx * 137 + s.at.gy * 251) % 900);
+          this.scene.tweens.add({ targets: [halo, pool], alpha: '-=0.07', duration: 950, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          this.terrain.push(halo, pool);
+        }
       } else if (s.kind === 'oak') {
         shadows.push({ kind: 'ellipse', x: cx, y: cy + 1, width: 42, height: 17, color: 0x090b12, alpha: 0.25 });
         const img = this.scene.add.image(cx, cy + 15, 'map-prop-oak')

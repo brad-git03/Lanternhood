@@ -66,7 +66,7 @@ describe('config elements', () => {
   });
 
   it('retires the per-skill undead bonus in favour of Holy → Undead', () => {
-    for (const id of ['priest-radiant-bolt', 'crusader-judgement-smite', 'priest-consecrated-nova', 'crusader-consecrated-ground']) {
+    for (const id of ['crusader-judgement-smite', 'priest-consecrated-nova', 'crusader-consecrated-ground']) {
       expect(getSkillCombatConfig(id)!.damage.undeadMul, id).toBe(1);
       expect(SKILLS.find((s) => s.id === id)!.element, id).toBe('holy');
     }
@@ -90,7 +90,11 @@ describe('config elements', () => {
 
 describe('element damage in combat', () => {
   it('Holy Sacred Spark deals 150% to an undead skeleton; neutral swings stay at 100%', () => {
-    const enc = runUntil(partyVs('skeleton'), (e) => hits(e).some((h) => h.attacker === 'priest') && hits(e).some((h) => h.attacker === 'warden'));
+    const fight = partyVs('skeleton');
+    const priest = fight.actors.find((actor) => actor.id === 'priest')!;
+    priest.pos = cellCenter(3, -1);
+    priest.skillStates = [];
+    const enc = runUntil(fight, (e) => hits(e).some((h) => h.attacker === 'priest') && hits(e).some((h) => h.attacker === 'warden'));
     const spark = hits(enc).find((h) => h.attacker === 'priest')!;
     expect(spark).toMatchObject({ element: 'holy', elementPct: 150 });
     const swing = hits(enc).find((h) => h.attacker === 'warden')!;

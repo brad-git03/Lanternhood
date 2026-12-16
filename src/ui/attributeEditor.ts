@@ -2,7 +2,8 @@ import type { ProgressionStore } from '../game/save';
 import {
   ATTRIBUTES, getTroopProgress, spendAttributes, type Attribute, type AttributeAllocation, type TroopProgress,
 } from '../sim/progression';
-import { ATTRIBUTE_INFO } from '../sim/troops';
+import type { Role } from '../sim/characters';
+import { ATTRIBUTE_INFO, attributeMilestone } from '../sim/troops';
 
 type Build = readonly [name: string, ...attributes: Attribute[]];
 
@@ -30,7 +31,11 @@ export const attributeEditorMarkup = `
     <ul class="attribute-list attribute-editor-list">${ATTRIBUTES.map((attr) => {
       const { short, name, effect } = ATTRIBUTE_INFO[attr];
       return `<li data-attribute="${attr}">
-        <div class="attr-meta"><strong>${short} <span>${name}</span></strong><small>${effect}</small></div>
+        <div class="attr-meta">
+          <strong>${short} <span>${name}</span></strong>
+          <small>${effect}</small>
+          <small data-milestone hidden></small>
+        </div>
         <output class="attr-val"><span data-saved></span> <span class="attribute-delta" data-delta></span></output>
         <div class="attr-btns">
           <button type="button" data-adjust="-1" aria-label="Remove staged ${name}">−</button>
@@ -136,7 +141,7 @@ export function mountAttributeEditor(root: HTMLElement, store: ProgressionStore,
     refresh();
   });
 
-  return (id: string, progress: TroopProgress) => {
+  return (id: string, progress: TroopProgress, role: Role) => {
     troopId = id;
     const draft = draftFor(id);
     const total = count(draft);
@@ -151,6 +156,21 @@ export function mountAttributeEditor(root: HTMLElement, store: ProgressionStore,
       row.querySelector('[data-saved]')!.textContent = String(progress.attributes[attr]);
       row.querySelector('[data-delta]')!.textContent = delta ? `(+${delta})` : '';
       attributes[attr] += delta;
+      const milestone = attributeMilestone(attr, role);
+      const hint = row.querySelector<HTMLElement>('[data-milestone]')!;
+      hint.hidden = !milestone;
+      if (milestone) {
+        const saved = progress.attributes[attr];
+        const current = attributes[attr];
+        const next = (Math.floor(current / milestone.every) + 1) * milestone.every;
+        const unlocked = Math.floor(current / milestone.every) - Math.floor(saved / milestone.every);
+        const unit = milestone.unit.startsWith('%') ? milestone.unit : ` ${milestone.unit}`;
+        hint.textContent = unlocked > 0
+          ? `+${unlocked * milestone.gain}${unit} from milestones · next at ${next}`
+          : `+${milestone.gain}${unit} milestone at ${next} ${ATTRIBUTE_INFO[attr].short}`;
+      } else {
+        hint.textContent = '';
+      }
       const minus = row.querySelector<HTMLButtonElement>('[data-adjust="-1"]')!;
       const plus = row.querySelector<HTMLButtonElement>('[data-adjust="1"]')!;
       minus.disabled = draft.saving || (draft.allocation[attr] ?? 0) === 0;

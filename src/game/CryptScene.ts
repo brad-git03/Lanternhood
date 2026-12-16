@@ -17,6 +17,7 @@ import { CRYPT_ROOM } from '../sim/room';
 import { ACTOR_SCALE, ActorView, SKILL_ICON_POPUP_OFFSET } from './ActorView';
 import { CASTER_KITS, PROJECTILE } from '../sim/class';
 import { MiningView } from './MiningView';
+import { formatDamagePopup, type DamagePopupSpec } from './damagePopup';
 import { resolveSkillProjectile, SkillFxView } from './SkillFxView';
 import { skillFxScale } from './skillFxScales';
 import { preloadCombatActors } from './preloadCombatActors';
@@ -36,7 +37,6 @@ const POPUP_FADE_MS = 650;
 const POPUP_RISE_PX = 16;
 const POPUP_HEAD_OFFSET = -94; // world px above the ground point, just over the HP bar
 const POPUP_DEPTH = 100_000;
-const MINUS = '−';
 
 // Critical hit burst: 70 x 60 source drawn at 56 x 48 game pixels, grown uniformly when
 // the number needs more room. Its solid core is about 54 of the 70 source pixels wide.
@@ -50,6 +50,7 @@ interface DamagePopup {
   label: string;
   spawnMs: number;
   y: number;
+  baseAlpha?: number;
   bounce?: { x0: number; vx: number; vy: number; gravity: number; punch: number };
 }
 
@@ -457,29 +458,44 @@ export class CryptScene extends Phaser.Scene {
       const x = Math.round(ground.x);
       const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET : 0;
       const y = Math.round(ground.y) + POPUP_HEAD_OFFSET - iconOffset;
-      const immune = e.elementPct === 0;
       if (target.team !== 'hero' && (e.elementPct ?? 100) > 100) {
         this.onElementalAdvantageHit?.();
       }
-      const value = immune ? 'Immune' : `${MINUS}${e.hpLost}`;
-      const color = immune ? '#b8c0cc' : target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
+      const spec = formatDamagePopup({
+        hpLost: e.hpLost,
+        targetTeam: target.team,
+        critical: e.critical,
+        element: e.element,
+        elementPct: e.elementPct,
+        baseFontSize: 16,
+      });
       const seq = this.popupBounceSeq++;
       const dir = seq % 2 === 0 ? 1 : -1;
       const spread = 24 + ((seq * 13) % 18);
-      const bounce = immune
+      const bounce = spec.kind === 'immune'
         ? undefined
         : {
             x0: x,
-            vx: dir * (e.critical ? spread * 1.15 : spread),
-            vy: e.critical ? -115 : -92,
+            vx: dir * (spec.kind === 'crit' ? spread * 1.15 : spread),
+            vy: spec.kind === 'crit' ? -115 : -92,
             gravity: 255,
-            punch: e.critical ? 1.42 : 1.24,
+            punch: spec.kind === 'crit' ? 1.42 : 1.24,
           };
-      if (e.critical) {
-        this.popups.push({ obj: this.makeCritPopup(x, y, value), label: `CRIT ${value}`, spawnMs: e.t, y, bounce });
+      if (spec.kind === 'crit') {
+        this.popups.push({
+          obj: this.makeCritPopup(x, y, spec),
+          label: spec.label,
+          spawnMs: e.t,
+          y,
+          baseAlpha: spec.alpha,
+          bounce,
+        });
       } else {
-        const text = this.add.text(x, y, value, textStyle(16, color)).setOrigin(0.5, 1).setDepth(POPUP_DEPTH);
-        this.popups.push({ obj: text, label: value, spawnMs: e.t, y, bounce });
+        const text = this.add.text(x, y, spec.text, textStyle(spec.fontSize, spec.color))
+          .setOrigin(0.5, 1)
+          .setDepth(POPUP_DEPTH)
+          .setAlpha(spec.alpha);
+        this.popups.push({ obj: text, label: spec.label, spawnMs: e.t, y, baseAlpha: spec.alpha, bounce });
       }
     }
   }
@@ -489,8 +505,8 @@ export class CryptScene extends Phaser.Scene {
    * label above, all in one container so they rise and fade together. The container's
    * origin is the bottom-centre of the group, like a normal number.
    */
-  private makeCritPopup(x: number, y: number, value: string): Phaser.GameObjects.Container {
-    const num = this.add.text(0, 0, value, textStyle(16, '#fff4dc')).setOrigin(0.5, 0.5);
+  private makeCritPopup(x: number, y: number, spec: DamagePopupSpec): Phaser.GameObjects.Container {
+    const num = this.add.text(0, 0, spec.text, textStyle(spec.fontSize, spec.color)).setOrigin(0.5, 0.5);
     const crit = this.add.text(0, 0, 'CRIT', textStyle(9, '#fff4dc')).setOrigin(0.5, 1);
     const groupW = Math.max(num.width, crit.width);
     const burstW = Math.max(BURST_W, Math.ceil((groupW + BURST_TEXT_PAD) / BURST_CORE_FRACTION));
@@ -499,7 +515,7 @@ export class CryptScene extends Phaser.Scene {
     const burst = this.add.image(0, cy, 'crit-burst').setDisplaySize(burstW, burstH).setOrigin(0.5, 0.5);
     num.setPosition(0, cy + 4);
     crit.setPosition(0, Math.round(cy + 4 - num.height / 2 + 4));
-    return this.add.container(x, y, [burst, num, crit]).setDepth(POPUP_DEPTH);
+    return this.add.container(x, y, [burst, num, crit]).setDepth(POPUP_DEPTH).setAlpha(spec.alpha);
   }
 
   /**
@@ -542,6 +558,7 @@ export class CryptScene extends Phaser.Scene {
         p.obj.destroy();
         return false;
       }
+      const alpha = (p.baseAlpha ?? 1) * (1 - fade);
       if (p.bounce) {
         const sec = ageMs / 1000;
         const bx = p.bounce.x0 + p.bounce.vx * sec;
@@ -550,9 +567,9 @@ export class CryptScene extends Phaser.Scene {
         const scale = popT < 0.45
           ? 0.78 + (p.bounce.punch - 0.78) * (popT / 0.45)
           : p.bounce.punch - (p.bounce.punch - 1) * ((popT - 0.45) / 0.55);
-        p.obj.setPosition(Math.round(bx), Math.round(by)).setScale(scale).setAlpha(1 - fade);
+        p.obj.setPosition(Math.round(bx), Math.round(by)).setScale(scale).setAlpha(alpha);
       } else {
-        p.obj.setY(Math.round(p.y - POPUP_RISE_PX * fade)).setAlpha(1 - fade);
+        p.obj.setY(Math.round(p.y - POPUP_RISE_PX * fade)).setAlpha(alpha);
       }
       return true;
     });

@@ -3,7 +3,7 @@ import type { CryptScene } from '../game/CryptScene';
 import type { OverworldScene } from '../game/OverworldScene';
 import { getItemIconUrl, CRYSTAL_FRAGMENT_URLS, GRAVE_MARK_URL, MENU_ICON_URLS, MVP_URL } from '../game/assets';
 import type { ProgressionStore } from '../game/save';
-import { combatPowerBreakdown } from '../sim/combatPower';
+import { adventurerRankCpModifiers, combatPowerBreakdown } from '../sim/combatPower';
 import { summarizeUnseenEquipUpgrades } from '../sim/equipUpgrade';
 import { countClaimableJournalTasks, getRankTier } from '../sim/adventurerRank';
 import { HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, resetTutorialForReplay, setHudScale, setPlayerName, setCrispZoom, setRaidsDisabled, setShowFps, setSound, type SoundSettings } from '../sim/progression';
@@ -19,9 +19,21 @@ import { mountMinimap } from './minimap';
 import { mountMonsterAlbum } from './monsterCards';
 import { countClaimableMilestones } from '../sim/monsterAlbum';
 import { isSupabaseConfigured, signOutAccount, type AuthAccount } from '../auth/authService';
-import { cloudSync, uploadCloudSave } from '../auth/cloudSave';
-import { openAuthModal } from './authModals';
+import { cloudSync, fetchCloudSave, summarizeSave, uploadCloudSave } from '../auth/cloudSave';
+import { finishSettingsSignOut, resolveGuestSignIn } from '../auth/settingsAccount';
+import { openAuthModal, openSaveConflictModal } from './authModals';
 import { isVerifiedAdmin, onAdminAccessChange } from './admin';
+import {
+  PING_POLL_MS,
+  formatPerfLabel,
+  formatPerfTooltip,
+  fpsTier,
+  measurePing,
+  pingTier,
+  resolvePingTarget,
+  worstTier,
+  type PingSample,
+} from './pingMeter';
 import { UI_ICONS } from './icons';
 
 export interface FloatingHudOptions {
@@ -73,10 +85,10 @@ export function mountFloatingHud({
         </div>
         <span class="fh-rank" id="fh-rank">Adventurer Rank 1</span>
         <div class="fh-meta">
-          <span class="fh-cp" id="fh-cp">CP 0</span>
-          <span class="fh-fps" id="fh-fps" data-tier="good" title="Gameplay frame rate">
+          <button class="fh-cp" id="fh-cp" type="button" aria-haspopup="dialog" title="View Combat Power breakdown">CP 0</button>
+          <span class="fh-fps" id="fh-fps" data-tier="good" title="Gameplay frame rate and ping">
             <i aria-hidden="true"></i>
-            <b id="fh-fps-val">-- FPS</b>
+            <b id="fh-fps-val">-- FPS · -- ms</b>
           </span>
           <span class="fh-marks" title="Grave Marks">
             <img src="${GRAVE_MARK_URL}" width="14" height="14" alt="">
@@ -168,9 +180,6 @@ export function mountFloatingHud({
           <button id="floating-monster-album-btn" class="dock-icon-btn" type="button" aria-label="Monster Album" data-tooltip="Monster Album" aria-haspopup="dialog" aria-controls="monster-album">
             <span class="dock-journal-glyph" aria-hidden="true">📖</span>
           </button>
-          <button id="floating-status-btn" class="dock-icon-btn" type="button" aria-label="Status" data-tooltip="Status" aria-haspopup="dialog">
-            <img src="${MENU_ICON_URLS.status}" width="28" height="28" alt="">
-          </button>
         </div>
       </section>
       <section class="menu-section" data-menu-section="system">
@@ -231,7 +240,7 @@ export function mountFloatingHud({
             <input id="settings-raids-disabled" type="checkbox">
           </label>
           <label class="settings-toggle-row">
-            <span>Show FPS Counter</span>
+            <span>Show FPS &amp; Ping</span>
             <input id="settings-show-fps" type="checkbox">
           </label>
           <label class="settings-toggle-row" title="Renders 125%, 150% and 250% map zoom at the next whole zoom, then shrinks it. Every pixel is the same size, but it draws up to 2.6× more pixels.">
@@ -261,6 +270,7 @@ export function mountFloatingHud({
             <div class="settings-save-actions" id="settings-account-actions">
               <button id="settings-sync-now" type="button" class="settings-mini-btn" hidden>Sync Cloud Save</button>
               <button id="settings-sign-out" type="button" class="settings-mini-btn settings-danger-btn" hidden>Sign Out</button>
+              <button id="settings-sign-out-local" type="button" class="settings-mini-btn settings-danger-btn" hidden>Sign Out Without Syncing</button>
               <button id="settings-sign-in" type="button" class="settings-mini-btn" hidden>Sign In</button>
               <button id="settings-sign-up" type="button" class="settings-mini-btn" hidden>Create Account</button>
             </div>
@@ -282,6 +292,19 @@ export function mountFloatingHud({
         <div class="dungeon-actions">
           <button id="settings-close" type="button">Close</button>
           <button id="settings-save-name" class="highlight" type="button">Save Name</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="cp-breakdown-modal" class="dungeon-modal cp-breakdown-modal" aria-labelledby="cp-breakdown-title">
+      <div class="dungeon-shell">
+        <div class="dungeon-head">
+          <h2 id="cp-breakdown-title">Combat Power</h2>
+          <button id="cp-breakdown-x" type="button" class="dungeon-close" aria-label="Close">×</button>
+        </div>
+        <div id="cp-breakdown-body" class="cp-breakdown-body"></div>
+        <div class="dungeon-actions">
+          <button id="cp-breakdown-close" type="button" class="highlight">Close</button>
         </div>
       </div>
     </dialog>
@@ -362,7 +385,6 @@ export function mountFloatingHud({
   }, true);
 
   mountEnchantModal(appRoot, store, $<HTMLButtonElement>('floating-enchant-btn'));
-  const statusBtn = $<HTMLButtonElement>('floating-status-btn');
   const settingsBtn = $<HTMLButtonElement>('floating-settings-btn');
   const fullscreenBtn = $<HTMLButtonElement>('floating-fullscreen-btn');
   const canFullscreen = Boolean(document.fullscreenEnabled || (document as unknown as { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
@@ -547,7 +569,12 @@ export function mountFloatingHud({
     if (troopsUpgradeDot) troopsUpgradeDot.hidden = !hasEquipUpgrade;
     if (mobileMenuUpgradeDot) mobileMenuUpgradeDot.hidden = !hasEquipUpgrade && albumClaimable === 0;
     marksEl.textContent = String(p.marks);
-    cpEl.textContent = `CP ${combatPowerBreakdown(p).total}`;
+    const cp = combatPowerBreakdown(p);
+    cpEl.innerHTML = cp.buffDelta > 0
+      ? `CP ${cp.total.toLocaleString()} <span class="fh-cp-buff" title="Active Alchemy Buffs">+${cp.buffDelta.toLocaleString()}</span>`
+      : `CP ${cp.total.toLocaleString()}`;
+    const cpModal = document.getElementById('cp-breakdown-modal') as HTMLDialogElement | null;
+    if (cpModal?.open) renderCpBreakdown(p, cp);
 
     homeBtn.classList.toggle('active', loc === 'home');
     mapBtn.classList.toggle('active', loc !== 'home' && loc !== 'bossraid' && loc !== 'guildwar' && loc !== 'dummytest' && loc !== 'battlearena');
@@ -582,6 +609,78 @@ export function mountFloatingHud({
     document.documentElement.style.setProperty('--hud-scale', String(scale));
   }
 
+  const cpBreakdownModal = $<HTMLDialogElement>('cp-breakdown-modal');
+  const cpBreakdownBody = $('cp-breakdown-body');
+
+  function renderCpBreakdown(p: typeof store.state, cp = combatPowerBreakdown(p)): void {
+    const rankMods = adventurerRankCpModifiers(p.adventurerRank);
+    const pct = (val: number) => (cp.total > 0 ? Math.round((val / cp.total) * 100) : 0);
+    const categories = [
+      {
+        name: 'Stats & Levels',
+        sub: 'Attributes, gear stats, temper, enchant stats, album & codex',
+        val: cp.stats,
+      },
+      {
+        name: 'Gear, Enchants & Cards',
+        sub: 'Item rarity tiers, elements, enchant procs & card passives',
+        val: cp.gearEffects,
+      },
+      {
+        name: 'Combat Skills',
+        sub: 'Slotted actives, ultimates, learned passives & retreat',
+        val: cp.skills,
+      },
+      {
+        name: 'Adventurer Rank',
+        sub: `Rank ${rankMods.rank} · +${rankMods.auraBonusPct}% Party Aura`,
+        val: cp.adventurerRank,
+      },
+    ];
+    const heroRows = cp.byHero.map((h) => `
+      <div class="cp-hero-row">
+        <div class="cp-hero-name">
+          ${h.name} <span class="cp-cat-pct">Lv ${h.level}</span>
+          <span class="cp-hero-sub">Stats ${(h.stats + h.levelCp).toLocaleString()} · Gear ${h.gearEffects.toLocaleString()} · Skills ${h.skills.toLocaleString()}</span>
+        </div>
+        <span class="cp-hero-val">${h.total.toLocaleString()}</span>
+      </div>
+    `).join('');
+
+    cpBreakdownBody.innerHTML = `
+      <div class="cp-summary-bar">
+        <span class="cp-summary-total">${cp.total.toLocaleString()} CP</span>
+        ${cp.buffDelta > 0 ? `<span class="cp-summary-buff">+${cp.buffDelta.toLocaleString()} Alchemy Buff</span>` : ''}
+      </div>
+      <div class="cp-section-label">Party Breakdown</div>
+      <div class="cp-cat-list">
+        ${categories.map((c) => `
+          <div class="cp-cat-row">
+            <div class="cp-cat-name">
+              ${c.name}
+              <span class="cp-cat-sub">${c.sub}</span>
+            </div>
+            <span class="cp-cat-val">${c.val.toLocaleString()}<span class="cp-cat-pct">${pct(c.val)}%</span></span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="cp-section-label">Active Party (${cp.byHero.length})</div>
+      <div class="cp-hero-list">
+        ${heroRows || '<div class="cp-cat-sub">No active heroes deployed.</div>'}
+      </div>
+    `;
+  }
+
+  cpEl.addEventListener('click', () => {
+    renderCpBreakdown(store.state);
+    if (!cpBreakdownModal.open) cpBreakdownModal.showModal();
+  });
+  $('cp-breakdown-x').addEventListener('click', () => cpBreakdownModal.close());
+  $('cp-breakdown-close').addEventListener('click', () => cpBreakdownModal.close());
+  cpBreakdownModal.addEventListener('click', (e) => {
+    if (e.target === cpBreakdownModal) cpBreakdownModal.close();
+  });
+
   homeBtn.addEventListener('click', () => {
     onTravel('home');
     refresh();
@@ -598,14 +697,6 @@ export function mountFloatingHud({
   bar.querySelector<HTMLButtonElement>('#floating-dummy-test-btn')?.addEventListener('click', () => {
     if (!isVerifiedAdmin()) return;
     onTravel('dummytest');
-  });
-
-  statusBtn.addEventListener('click', () => {
-    const panel = document.getElementById('status-panel') as HTMLDialogElement | null;
-    if (!panel) return;
-    if (panel.open) panel.close();
-    else panel.showModal();
-    statusBtn.classList.toggle('active', panel.open);
   });
 
   settingsBtn.addEventListener('click', () => {
@@ -647,12 +738,12 @@ export function mountFloatingHud({
   showFpsInput.addEventListener('change', async () => {
     const res = await store.commit((p) => setShowFps(p, showFpsInput.checked));
     if (res.ok) {
-      settingsStatus.textContent = showFpsInput.checked ? 'FPS counter shown.' : 'FPS counter hidden.';
+      settingsStatus.textContent = showFpsInput.checked ? 'FPS & ping counter shown.' : 'FPS & ping counter hidden.';
       settingsStatus.className = 'save-state credited';
       refresh();
     } else {
       showFpsInput.checked = store.state.showFps;
-      settingsStatus.textContent = 'Could not update FPS setting.';
+      settingsStatus.textContent = 'Could not update FPS & ping setting.';
       settingsStatus.className = 'save-state failed';
     }
   });
@@ -706,16 +797,22 @@ export function mountFloatingHud({
   const accountSummaryEl = $('settings-account-summary');
   const syncNowBtn = $<HTMLButtonElement>('settings-sync-now');
   const signOutBtn = $<HTMLButtonElement>('settings-sign-out');
+  const signOutLocalBtn = $<HTMLButtonElement>('settings-sign-out-local');
   const signInBtn = $<HTMLButtonElement>('settings-sign-in');
   const signUpBtn = $<HTMLButtonElement>('settings-sign-up');
   const versionEl = $('settings-version');
+  let signOutSyncFailed = false;
 
   const refreshAccountSection = () => {
     const account = getAccount?.() ?? null;
+    signOutLocalBtn.hidden = !account || (!signOutSyncFailed && cloudSync.active);
+    signOutBtn.textContent = signOutSyncFailed ? 'Retry Sync & Sign Out' : 'Sign Out';
     const authReady = isSupabaseConfigured();
     if (account) {
       const syncState = cloudSync.state;
-      const syncSuffix = syncState.status === 'syncing'
+      const syncSuffix = !cloudSync.active
+        ? ' · Sync paused. Restart to check cloud progress.'
+        : syncState.status === 'syncing'
         ? ' · Syncing…'
         : syncState.status === 'error'
           ? ' · Sync error'
@@ -723,7 +820,7 @@ export function mountFloatingHud({
             ? ` · Synced ${new Date(syncState.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
             : ' · Cloud Sync active';
       accountSummaryEl.textContent = `Signed in as @${account.username} (${account.email})${syncSuffix}`;
-      syncNowBtn.hidden = false;
+      syncNowBtn.hidden = !cloudSync.active;
       signOutBtn.hidden = false;
       signInBtn.hidden = true;
       signUpBtn.hidden = true;
@@ -759,18 +856,47 @@ export function mountFloatingHud({
     refreshAccountSection();
   });
 
-  signOutBtn.addEventListener('click', async () => {
-    if (!window.confirm('Sign out of your account? Your progress will be synced first and you will return to the login screen.')) {
-      return;
-    }
+  const completeSignOut = async (mode: 'sync' | 'local') => {
+    if (signOutBtn.disabled) return;
     signOutBtn.disabled = true;
-    await cloudSync.syncNow();
-    await signOutAccount();
-    cloudSync.stop();
-    onAccountChange?.(null);
-    settingsStatus.textContent = 'Signed out. Returning to login…';
-    settingsStatus.className = 'save-state credited';
-    window.setTimeout(() => window.location.reload(), 350);
+    signOutLocalBtn.disabled = true;
+    let leaving = false;
+    try {
+      const result = await finishSettingsSignOut(store, mode, {
+        syncNow: () => cloudSync.syncNow(),
+        signOutAccount,
+        stop: () => cloudSync.stop(),
+      });
+      if (result.kind === 'signed-out') {
+        leaving = true;
+        onAccountChange?.(null);
+        refreshAccountSection();
+        settingsStatus.textContent = 'Signed out. Returning to login…';
+        settingsStatus.className = 'save-state credited';
+        window.setTimeout(() => window.location.reload(), 350);
+        return;
+      }
+      if (result.kind === 'sync-failed') signOutSyncFailed = true;
+      settingsStatus.textContent = result.kind === 'sync-failed'
+        ? `Cloud sync failed. You're still signed in. ${result.error}`
+        : `Sign-out failed. ${result.error}`;
+      settingsStatus.className = 'save-state failed';
+      refreshAccountSection();
+    } finally {
+      if (!leaving) {
+        signOutBtn.disabled = false;
+        signOutLocalBtn.disabled = false;
+      }
+    }
+  };
+
+  signOutBtn.addEventListener('click', () => {
+    if (signOutSyncFailed || window.confirm('Sync your progress and sign out?')) void completeSignOut('sync');
+  });
+  signOutLocalBtn.addEventListener('click', () => {
+    if (window.confirm('Sign out without uploading the latest progress? Your save will stay on this device.')) {
+      void completeSignOut('local');
+    }
   });
 
   const openInGameAuth = (initialView: 'signin' | 'signup') => {
@@ -778,11 +904,35 @@ export function mountFloatingHud({
       host: appRoot,
       initialView,
       onSignedIn: async (account) => {
+        signInBtn.disabled = true;
+        signUpBtn.disabled = true;
+        settingsStatus.textContent = 'Checking cloud progress…';
+        settingsStatus.className = 'save-state';
+        const result = await resolveGuestSignIn(account.userId, store, (record, local) => openSaveConflictModal({
+          host: appRoot,
+          username: account.username,
+          mode: record ? 'conflict' : 'link-guest',
+          fromSettings: true,
+          local: summarizeSave(local),
+          cloud: record ? summarizeSave(record.data, record.updatedAt) : undefined,
+        }), { fetchCloudSave, uploadCloudSave, signOutAccount });
+        if (result.kind === 'ready' && result.reload) {
+          settingsStatus.textContent = 'Cloud save loaded. Reloading…';
+          window.location.reload();
+          return;
+        }
+        signInBtn.disabled = false;
+        signUpBtn.disabled = false;
+        if (result.kind !== 'ready') {
+          settingsStatus.textContent = result.kind === 'cancelled' ? 'Sign-in cancelled.' : result.error;
+          settingsStatus.className = result.kind === 'error' ? 'save-state failed' : 'save-state';
+          return;
+        }
         onAccountChange?.(account);
         cloudSync.start(account.userId, store);
-        await uploadCloudSave(account.userId, store.state);
+        signOutSyncFailed = false;
         refreshAccountSection();
-        settingsStatus.textContent = `Signed in as @${account.username} and synced your save!`;
+        settingsStatus.textContent = `Signed in as @${account.username}. Local save uploaded.`;
         settingsStatus.className = 'save-state credited';
       },
     });
@@ -825,6 +975,14 @@ export function mountFloatingHud({
       const text = await file.text();
       const res = await store.importJson(text);
       if (res.ok) {
+        if (getAccount?.()) {
+          const sync = await cloudSync.syncNow();
+          if (!sync.ok) {
+            settingsStatus.textContent = `Save imported locally. Cloud sync failed: ${sync.error}`;
+            settingsStatus.className = 'save-state failed';
+            return;
+          }
+        }
         settingsStatus.textContent = 'Save imported! Reloading…';
         settingsStatus.className = 'save-state credited';
         window.setTimeout(() => window.location.reload(), 450);
@@ -842,12 +1000,15 @@ export function mountFloatingHud({
     if (!window.confirm('Reset ALL progress in this browser? Export a backup first — this cannot be undone.')) {
       return;
     }
+    const account = getAccount?.();
+    if (account) cloudSync.stop();
     try {
       await store.reset();
       settingsStatus.textContent = 'Save reset. Reloading…';
       settingsStatus.className = 'save-state credited';
       window.setTimeout(() => window.location.reload(), 450);
     } catch {
+      if (account) cloudSync.start(account.userId, store);
       settingsStatus.textContent = 'Could not reset save.';
       settingsStatus.className = 'save-state failed';
     }
@@ -858,6 +1019,54 @@ export function mountFloatingHud({
   let fpsLastFrame = 0;
   let fpsFrames = 0;
   let fpsMaxDeltaMs = 0;
+  let latestFps: number | null = null;
+  let latestMaxDeltaMs = 0;
+
+  const pingTarget = resolvePingTarget();
+  let latestPing: PingSample = { status: 'pending', ms: null, target: pingTarget };
+  let pingTimerId: number | null = null;
+  let pingAbort: AbortController | null = null;
+  let pingInFlight = false;
+
+  function renderPerfBadge(): void {
+    const fTier = latestFps === null ? null : fpsTier(latestFps);
+    const pTier = pingTier(latestPing);
+    fpsEl.dataset.tier = worstTier(fTier, pTier);
+    fpsValEl.textContent = formatPerfLabel(latestFps, latestPing);
+    fpsEl.title = formatPerfTooltip(latestFps, latestMaxDeltaMs, latestPing);
+  }
+
+  function runPingProbe(): void {
+    if (fpsRafId === null || document.hidden || pingInFlight) return;
+    pingInFlight = true;
+    const controller = new AbortController();
+    pingAbort = controller;
+    void measurePing(pingTarget, { signal: controller.signal }).then((sample) => {
+      if (pingAbort === controller) pingAbort = null;
+      pingInFlight = false;
+      if (!sample || fpsRafId === null) return;
+      latestPing = sample;
+      renderPerfBadge();
+    });
+  }
+
+  function startPingPolling(): void {
+    if (pingTimerId !== null) return;
+    runPingProbe();
+    pingTimerId = window.setInterval(runPingProbe, PING_POLL_MS);
+  }
+
+  function stopPingPolling(): void {
+    if (pingTimerId !== null) {
+      window.clearInterval(pingTimerId);
+      pingTimerId = null;
+    }
+    if (pingAbort) {
+      pingAbort.abort();
+      pingAbort = null;
+    }
+    pingInFlight = false;
+  }
 
   function resetFpsSample(now: number): void {
     fpsWindowStart = now;
@@ -877,11 +1086,9 @@ export function mountFloatingHud({
       if (delta > fpsMaxDeltaMs) fpsMaxDeltaMs = delta;
       const elapsed = now - fpsWindowStart;
       if (elapsed >= 500) {
-        const fps = Math.round((fpsFrames * 1000) / elapsed);
-        const tier = fps >= 50 ? 'good' : fps >= 30 ? 'warn' : 'lag';
-        fpsEl.dataset.tier = tier;
-        fpsValEl.textContent = `${fps} FPS`;
-        fpsEl.title = `${fps} FPS · max frame ${fpsMaxDeltaMs.toFixed(1)} ms`;
+        latestFps = Math.round((fpsFrames * 1000) / elapsed);
+        latestMaxDeltaMs = fpsMaxDeltaMs;
+        renderPerfBadge();
         resetFpsSample(now);
       }
     }
@@ -892,14 +1099,33 @@ export function mountFloatingHud({
     if (active && fpsRafId === null) {
       fpsWindowStart = 0;
       fpsRafId = window.requestAnimationFrame(tickFps);
+      renderPerfBadge();
+      if (!document.hidden) startPingPolling();
     } else if (!active && fpsRafId !== null) {
       window.cancelAnimationFrame(fpsRafId);
       fpsRafId = null;
+      stopPingPolling();
     }
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && fpsRafId !== null) fpsWindowStart = 0;
+    if (fpsRafId === null) return;
+    if (document.hidden) {
+      stopPingPolling();
+    } else {
+      fpsWindowStart = 0;
+      startPingPolling();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    if (fpsRafId !== null && !document.hidden) runPingProbe();
+  });
+
+  window.addEventListener('offline', () => {
+    if (fpsRafId === null) return;
+    latestPing = { status: 'offline', ms: null, target: pingTarget };
+    renderPerfBadge();
   });
 
   store.onChange(() => {

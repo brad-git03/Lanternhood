@@ -1,3 +1,4 @@
+import { BLESSING_ID, blessingAtRank } from './priestBlessing';
 import { SAGE } from './aegisSageCombat';
 // Node-based skill tree layout and progressive preview stat formatting.
 // Pure simulation module (no Phaser or DOM).
@@ -485,6 +486,16 @@ export function computeSkillPreviewStats(
   const retreat = RETREAT_BY_ID[skillId];
   if (retreat) {
     statusEffect = `Reposition up to ${retreat.distance} tiles`;
+  } else if (skillId === BLESSING_ID) {
+    const rank = blessingAtRank(effectiveLevel);
+    statusEffect = `+${rank.damagePct}% physical damage · +${rank.movePct}% movement speed`;
+    if (canUpgrade) {
+      const next = blessingAtRank(effectiveLevel + 1);
+      statusEffect += ` (Next Lv: +${next.damagePct}% damage, +${next.movePct}% movement speed)`;
+    }
+  } else if (skillId === 'crusader-divine-retribution' && combat) {
+    const pct = Math.round(statusPercent(combat.statusEffect.value * powerPct / 100));
+    statusEffect = `${pct}% less ranged damage · moves with the Crusader · 6s`;
   } else if (skillId === 'priest-guardian-angel') {
     statusEffect = '20% less damage taken · +15% healing received · 5s';
     statusValue = null;
@@ -551,7 +562,7 @@ export function computeSkillPreviewStats(
 
   // AoE
   const spread = combat?.spread;
-  const aoe = skillId === 'alchemist-acid-juggling' ? '3-tile bounce radius'
+  const aoe = skillId === BLESSING_ID ? 'Whole party' : skillId === 'alchemist-acid-juggling' ? '3-tile bounce radius'
     : spread ? `${Number(spread.width.toFixed(2))} × ${Number(spread.length.toFixed(2))} tiles` : 'Single target';
   const rangeTiles = combat?.range ?? stats.range;
   const range = rangeTiles === 0 ? 'Self' : `${rangeTiles} tiles`;

@@ -8,7 +8,7 @@ import type { OverworldMap } from '../sim/overworld';
 import type { GridPoint } from '../sim/iso';
 
 const meadow = {
-  grass: '#58764a', earth: '#ab875b', moss: '#3d5942', road: '#948e7a', plaza: '#ac9c82',
+  grass: '#58764a', meadow: '#648550', earth: '#ab875b', moss: '#3d5942', road: '#948e7a', plaza: '#ac9c82',
   water: '#427e9b', ice: '#9ecada', wall: '#5f5653', tree: '#263c30', prop: '#76644d',
   building: '#b58358', wood: '#9b7045', crop: '#91a458',
 };

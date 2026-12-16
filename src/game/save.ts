@@ -82,6 +82,7 @@ export class ProgressionStore {
   private backend: Backend = memoryBackend();
   private queue: Promise<unknown> = Promise.resolve();
   private listeners: ((p: Progression) => void)[] = [];
+  private commitListeners = new Set<(saved: Progression, previous: Progression) => void>();
 
   async load(): Promise<void> {
     try {
@@ -106,12 +107,18 @@ export class ProgressionStore {
     this.listeners.push(fn);
   }
 
+  onCommit(fn: (saved: Progression, previous: Progression) => void): () => void {
+    this.commitListeners.add(fn);
+    return () => this.commitListeners.delete(fn);
+  }
+
   /**
    * Apply one operation to the saved state and persist the whole result at once.
    * Operations queue, so each one sees the previous commit.
    */
   commit<T>(op: Operation<T>): Promise<({ ok: true; state: Progression } & T) | Rejection> {
     const next = this.queue.then(async () => {
+      const previous = this.state;
       const { result, saved } = await this.backend.change((state) => {
         const result = op(state.worldSeed === null && this.state.worldSeed !== null
           ? { ...state, worldSeed: this.state.worldSeed }
@@ -123,6 +130,9 @@ export class ProgressionStore {
         return result;
       }, this.state);
       this.state = saved.worldSeed === null ? { ...saved, worldSeed: this.state.worldSeed } : saved;
+      if (result.ok) {
+        for (const fn of this.commitListeners) fn(this.state, previous);
+      }
       this.emit();
       return result;
     });

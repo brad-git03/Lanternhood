@@ -25,6 +25,8 @@ function fakeSkillView() {
     setVisible: vi.fn().mockReturnThis(),
     setTexture: vi.fn().mockReturnThis(),
     setAlpha: vi.fn().mockReturnThis(),
+    setTint: vi.fn().mockReturnThis(),
+    clearTint: vi.fn().mockReturnThis(),
     destroy: vi.fn(),
   });
   const addSprite = vi.fn(makeSprite);
@@ -150,4 +152,82 @@ it('keeps Grand Symphony waves and spiral anchored on the moving Bard until it e
   encounter.timeMs = 8000;
   view.sync(encounter, true);
   expect(waves.destroy).toHaveBeenCalledTimes(1);
+});
+
+it('shows a contact spark for both Greed hits and ends the coin at the confirmed stun expiry', () => {
+  const { encounter } = createDummyTest(createProgression(), createDummyArena(42), ['merchant:1'], null)!;
+  const [merchant, target] = encounter.actors;
+  const { view, addSprite } = fakeSkillView();
+  const impact = { type: 'greed-combat-hit' as const, t: 0, source: merchant.id, target: target.id, at: target.pos };
+  encounter.events.push(impact);
+  view.sync(encounter);
+  expect(addSprite).toHaveBeenCalledTimes(1);
+  expect(addSprite).toHaveBeenLastCalledWith(expect.any(Number), expect.any(Number), 'fx-merchant-greed-fire-contact', 0);
+
+  encounter.timeMs = 100;
+  target.stunUntilMs = 850;
+  encounter.events.push({ ...impact, t: 100, stunUntilMs: 850 });
+  view.sync(encounter);
+  expect(addSprite).toHaveBeenCalledTimes(3);
+  expect(addSprite).toHaveBeenLastCalledWith(expect.any(Number), expect.any(Number), 'fx-merchant-greed-coin-stun', 0);
+  const coin = addSprite.mock.results[2].value;
+  expect(coin.setFrame).toHaveBeenLastCalledWith(0);
+  encounter.timeMs = 400;
+  view.sync(encounter);
+  expect(coin.setFrame).toHaveBeenLastCalledWith(5);
+  encounter.timeMs = 849;
+  view.sync(encounter);
+  expect(coin.setFrame).toHaveBeenLastCalledWith(7);
+  encounter.timeMs = 850;
+  view.sync(encounter);
+  expect(coin.destroy).toHaveBeenCalledTimes(1);
+});
+
+it('moves Divine Retribution with its Crusader and removes glints when allies leave', () => {
+  const { encounter } = createDummyTest(createProgression(), createDummyArena(42), ['crusader:1', 'warden:1'], null)!;
+  const [crusader, ally] = encounter.actors;
+  const { view, addSprite } = fakeSkillView();
+  crusader.pos = { gx: 0, gy: 0 };
+  ally.pos = { gx: 1.4, gy: 1.4 };
+  crusader.divineWard = { startedAt: 0, endsAt: 6000, reductionPct: 25 };
+  view.sync(encounter);
+  expect(addSprite).toHaveBeenCalledTimes(3);
+  const ward = addSprite.mock.results[0].value;
+  const glint = addSprite.mock.results[2].value;
+  const start = ward.setPosition.mock.calls.at(-1);
+  crusader.pos = { gx: 3, gy: 0 };
+  encounter.timeMs = 500;
+  view.sync(encounter);
+  expect(ward.setPosition.mock.calls.at(-1)).not.toEqual(start);
+  expect(glint.destroy).toHaveBeenCalledTimes(1);
+  expect(addSprite).toHaveBeenCalledTimes(3);
+
+  encounter.events.push({ type: 'divine-ward-block', t: 500, target: crusader.id, at: crusader.pos,
+    from: { gx: 2, gy: 0 }, prevented: 25 });
+  view.sync(encounter);
+  expect(addSprite).toHaveBeenLastCalledWith(expect.any(Number), expect.any(Number), 'fx-divine-retribution-block', 0);
+  encounter.timeMs = 6000;
+  view.sync(encounter);
+  expect(ward.setFrame).toHaveBeenLastCalledWith(10);
+  encounter.timeMs = 6180;
+  view.sync(encounter);
+  expect(ward.destroy).toHaveBeenCalledTimes(1);
+});
+
+it.each([false, true])('aligns Youmuu’s spin to the impact and gates white FX (confirmed=%s)', (confirmed) => {
+  const { encounter } = createDummyTest(createProgression(), createDummyArena(42), ['samurai:1'], null)!;
+  const [, target] = encounter.actors;
+  const { view, addSprite } = fakeSkillView();
+  const t = 140;
+  encounter.timeMs = t;
+  encounter.events.push({ type: 'youmuu-impact', t, at: { ...target.pos }, confirmed });
+  if (confirmed) encounter.events.push({ type: 'youmuu-contact', t, target: target.id, at: { ...target.pos } });
+
+  view.sync(encounter, true);
+
+  const spin = addSprite.mock.results[0].value;
+  expect(spin.setFrame).toHaveBeenLastCalledWith(1);
+  expect(spin.setTint).toHaveBeenCalledTimes(confirmed ? 0 : 1);
+  expect(addSprite.mock.calls.filter((call) => (call as unknown[])[2] === 'fx-samurai-youmuu-contact'))
+    .toHaveLength(confirmed ? 1 : 0);
 });

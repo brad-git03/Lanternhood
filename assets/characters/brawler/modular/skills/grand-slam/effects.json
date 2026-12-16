@@ -1,0 +1,215 @@
+{
+  "name": "Grand Slam",
+  "classId": "brawler",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "impacts/ground-slam"
+  ],
+  "timing": {
+    "groundImpact": "on fist contact",
+    "markOnAffectedEnemies": true,
+    "meleeDamageBonusPct": 5
+  },
+  "effects": {
+    "fist-windup": {
+      "file": "fist-windup.png",
+      "frameSize": {
+        "width": 72,
+        "height": 64
+      },
+      "pivot": {
+        "x": 36,
+        "y": 36
+      },
+      "frameCount": 4,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "anchor": "live-punching-wrist",
+      "layer": "weapon-overlay",
+      "cueFrames": {
+        "windup": 0
+      },
+      "playback": "once",
+      "reference": {
+        "action": "attack",
+        "frame": 0,
+        "sockets": {
+          "se": {
+            "x": 22,
+            "y": 30,
+            "angleDegrees": 28
+          },
+          "sw": {
+            "x": 25,
+            "y": 30,
+            "angleDegrees": -28
+          },
+          "nw": {
+            "x": 19,
+            "y": 31,
+            "angleDegrees": 10
+          },
+          "ne": {
+            "x": 28,
+            "y": 31,
+            "angleDegrees": -10
+          }
+        }
+      }
+    },
+    "downward-strike": {
+      "file": "downward-strike.png",
+      "frameSize": {
+        "width": 72,
+        "height": 88
+      },
+      "pivot": {
+        "x": 36,
+        "y": 60
+      },
+      "frameCount": 5,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "anchor": "live-punching-wrist",
+      "layer": "weapon-overlay",
+      "cueFrames": {
+        "fistContact": 1
+      },
+      "playback": "once",
+      "reference": {
+        "action": "attack",
+        "frame": 1,
+        "sockets": {
+          "se": {
+            "x": 35,
+            "y": 28,
+            "angleDegrees": -8
+          },
+          "sw": {
+            "x": 12,
+            "y": 28,
+            "angleDegrees": 8
+          },
+          "nw": {
+            "x": 13,
+            "y": 27,
+            "angleDegrees": 9
+          },
+          "ne": {
+            "x": 34,
+            "y": 27,
+            "angleDegrees": -9
+          }
+        }
+      }
+    },
+    "ground-slam-dust": {
+      "file": "ground-slam-dust.png",
+      "frameSize": {
+        "width": 192,
+        "height": 112
+      },
+      "pivot": {
+        "x": 96,
+        "y": 55
+      },
+      "frameCount": 7,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "ground-impact",
+      "layer": "below-actors",
+      "cueFrames": {
+        "fistContact": 0
+      },
+      "playback": "once"
+    },
+    "cracked-fist-mark": {
+      "file": "cracked-fist-mark.png",
+      "frameSize": {
+        "width": 28,
+        "height": 28
+      },
+      "pivot": {
+        "x": 14,
+        "y": 14
+      },
+      "frameCount": 4,
+      "durationMs": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "affected-enemy-overhead",
+      "layer": "above-actors",
+      "cueFrames": {
+        "markStart": 0
+      },
+      "playback": "loop",
+      "until": "melee vulnerability ends"
+    }
+  }
+}

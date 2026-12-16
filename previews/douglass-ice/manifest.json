@@ -1,0 +1,115 @@
+{
+  "name": "Douglass · Ice Hound",
+  "frameWidth": 128,
+  "frameHeight": 160,
+  "groundAnchor": [
+    64,
+    128
+  ],
+  "sourceScale": 0.5,
+  "rows": [
+    "sw",
+    "nw",
+    "ne",
+    "se"
+  ],
+  "clips": {
+    "idle": {
+      "frames": 8,
+      "frameMs": 75,
+      "playback": "loop",
+      "sourceActions": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "cues": [
+        {
+          "index": 4,
+          "sound": "atros_stand.wav"
+        }
+      ]
+    },
+    "walk": {
+      "frames": 8,
+      "frameMs": 62.5,
+      "playback": "loop",
+      "sourceActions": [
+        9,
+        11,
+        13,
+        15
+      ],
+      "cues": [
+        {
+          "index": 1,
+          "sound": "ork_warrior_step2.wav"
+        },
+        {
+          "index": 5,
+          "sound": "ork_warrior_step2.wav"
+        }
+      ]
+    },
+    "attack": {
+      "frames": 10,
+      "frameMs": 62.5,
+      "playback": "once",
+      "sourceActions": [
+        17,
+        19,
+        21,
+        23
+      ],
+      "cues": [
+        {
+          "index": 7,
+          "sound": "atros_attack.wav"
+        },
+        {
+          "index": 8,
+          "sound": "atk"
+        }
+      ]
+    },
+    "hit": {
+      "frames": 5,
+      "frameMs": 50,
+      "playback": "once",
+      "sourceActions": [
+        25,
+        27,
+        29,
+        31
+      ],
+      "cues": [
+        {
+          "index": 1,
+          "sound": "atros_damage.wav"
+        }
+      ]
+    },
+    "death": {
+      "frames": 21,
+      "frameMs": 75,
+      "playback": "hold-last",
+      "sourceActions": [
+        33,
+        35,
+        37,
+        39
+      ],
+      "cues": [
+        {
+          "index": 1,
+          "sound": "atros_damage.wav"
+        },
+        {
+          "index": 11,
+          "sound": "minorous_die.wav"
+        }
+      ]
+    }
+  }
+}

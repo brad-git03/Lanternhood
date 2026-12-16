@@ -136,7 +136,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'priest-mend': 1,
   'priest-guardian-angel': 1,
   'priest-sanctuary': 1,
-  'priest-radiant-bolt': 1,
+  'priest-blessing': 1,
   'priest-purifying-light': 1,
   'priest-consecrated-nova': 1,
   'priest-devotion': 1,

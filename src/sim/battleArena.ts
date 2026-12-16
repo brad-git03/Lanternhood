@@ -124,8 +124,9 @@ function prepareTeam(setup: ArenaSetup, side: ArenaSide) {
       stats, weaponId: build.weaponId, activeSkills,
       skillLevels: Object.fromEntries(activeSkills.map((id) => [id, 1])),
     });
+    const role = ROSTER.find((t) => t.id === build.classId)?.role ?? 'melee';
     return {
-      actor, side, label, stats, power: combatStatsPower(stats),
+      actor, side, label, stats, power: combatStatsPower(stats, role),
       classId: build.classId, weaponId: build.weaponId, slot: build.slot, activeSkills,
     };
   });

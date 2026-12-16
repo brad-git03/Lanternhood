@@ -41,17 +41,6 @@ export const FROSTVEIL_STORAGE = { at: { gx: 17, gy: 33 } as Cell, door: { gx: 2
 
 /** Frostwood Grove's three trees (one row inside the lot), chopped by rented farmers. */
 export const FROSTWOOD_OAKS: readonly Cell[] = [{ gx: 31, gy: 45 }, { gx: 34, gy: 45 }, { gx: 37, gy: 45 }];
-/** A rimestone quarry east of the wall: two 2 × 2 snow-capped boulders, worked by rented miners. */
-export const FROSTVEIL_QUARRY = {
-  name: 'Rimestone Quarry',
-  min: { gx: 42, gy: 12 } as Cell,
-  max: { gx: 47, gy: 19 } as Cell,
-  // Side by side on screen (same gx + gy), so neither boulder hides the miner at the other.
-  rocks: [
-    { gx: 43, gy: 16, art: 'snow-capped-boulder-a' },
-    { gx: 46, gy: 13, art: 'snow-capped-boulder-b' },
-  ] as const,
-};
 
 export interface FrostveilTownMap extends OverworldMap {
   plaza: Cell;
@@ -115,7 +104,6 @@ export function buildFrostveilTown(opts?: { ignoreOverride?: boolean }): Frostve
   paint('earth', 17, 33, 21, 38);              // storage house service & hand-in yard
   paint('earth', 26, 35, 32, 36);              // shop service yard
   paint('earth', 3, 21, 3, 22);                // path from Frozen Pond to W gate road
-  paint('earth', 44, 20, 44, 22);              // path from Rimestone Quarry to E gate road
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
     if (ground[gy][gx] === 'road' || ground[gy][gx] === 'plaza' || ground[gy][gx] === 'earth') reserved.add(cellKey({ gx, gy }));
   }
@@ -203,16 +191,6 @@ export function buildFrostveilTown(opts?: { ignoreOverride?: boolean }): Frostve
   paint('earth', 20, 45, 22, 45); // path from the avenue to the field gate
   paint('earth', 25, 45, 27, 45); // and to the grove gate
 
-  // ---- Quarry east of the wall: snow-capped boulders in the snowfield, clear of the pine ring.
-  {
-    const { min, max, rocks } = FROSTVEIL_QUARRY;
-    reserve(min.gx, min.gy, max.gx, max.gy);
-    for (const r of rocks) {
-      claim(r.gx, r.gy, 2, 2, 'quarry boulder');
-      structures.push({ kind: 'scenery', art: `frostveil-tundra/${r.art}`, at: { gx: r.gx, gy: r.gy }, w: 2, h: 2 });
-    }
-  }
-
   // ---- A frozen pond west of the wall, north of W gate (half-scale ice lake; only its open water blocks).
   const pond = { gx: 0, gy: 15 };
   const pondSize = Math.round(lake.footprint[0] * POND_SCALE);
@@ -239,7 +217,7 @@ export function buildFrostveilTown(opts?: { ignoreOverride?: boolean }): Frostve
     if (blocked.has(cellKey({ gx, gy }))) walls.push({ gx, gy });
     tiles.push({ gx, gy, ground: ground[gy][gx], variant: h % 4, flipped: (h >> 3) % 2 === 1 });
   }
-  const labels = [...FROSTVEIL_LOTS, FROSTVEIL_QUARRY]
+  const labels = [...FROSTVEIL_LOTS]
     .map((l) => ({ text: l.name, at: { gx: (l.min.gx + l.max.gx + 1) / 2, gy: l.min.gy - 0.2 } }));
   const base: FrostveilTownMap = {
     id: 'frostveiltown', size: N, tiles, props: new Set(blocked), features, structures, labels,

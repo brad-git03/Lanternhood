@@ -631,59 +631,7 @@ export function mountTutorialSpotlight({
       };
     }
 
-    // Contextual Spotlight 2: Chapter III — The Crypt & Mining Unlocked
-    // Contextual Spotlight 2: Chapter II — The Crypt Unlocked
-    if (isFeatureUnlocked('crypt', p) && p.cryptHighestCleared < 1 && !seen.includes('ch3-crypt-mining')) {
-      const loc = getLocation();
-      const mapOpen = isDialogOpen('travel-modal');
-      if (loc === 'crypt') {
-        return {
-          mode: 'banner',
-          stepLabel: 'CHAPTER III · THE CRYPT',
-          title: 'Conquer The Crypt & Deploy Miners',
-          body: 'Clear all waves on Crypt Level 1, then click Deploy Miners after victory to harvest skill crystals!',
-          contextualId: 'ch3-crypt-mining',
-        };
-      }
-      if (mapOpen) {
-        const travelBtn = document.querySelector<HTMLButtonElement>('#travel-modal .world-map-travel');
-        const selectedCrypt = document.querySelector('#travel-modal .world-map-label[data-label-for="crypt"][data-selected]');
-        if (selectedCrypt && travelBtn && !travelBtn.disabled) {
-          return {
-            mode: 'spotlight',
-            stepLabel: 'CHAPTER III · ENTER THE CRYPT',
-            title: 'Travel to The Crypt',
-            body: 'Click Travel to enter The Crypt dungeon and challenge Level 1!',
-            selector: '#travel-modal .world-map-travel',
-            contextualId: 'ch3-crypt-mining',
-          };
-        }
-        const pickCryptSel = findFirstVisible([
-          '#travel-modal .world-map-label[data-label-for="crypt"]',
-          '#travel-modal .world-map-row[data-destination="crypt"]',
-        ]);
-        if (pickCryptSel) {
-          return {
-            mode: 'spotlight',
-            stepLabel: 'CHAPTER III · NEW UNLOCK',
-            title: 'Select The Crypt',
-            body: 'The Crypt dungeon is now open! Select it on the map to delve inside.',
-            selector: pickCryptSel,
-            contextualId: 'ch3-crypt-mining',
-          };
-        }
-      }
-      return {
-        mode: 'spotlight',
-        stepLabel: 'CHAPTER III · NEW UNLOCK',
-        title: 'The Crypt & Mining Unlocked!',
-        body: 'Open the World Map and enter The Crypt Level 1 to battle waves and mine skill crystals.',
-        selector: '#floating-map-btn',
-        contextualId: 'ch3-crypt-mining',
-      };
-    }
-
-    // Contextual Spotlight 3: Chapter III+ — Workers Unlocked (Free Starter Crew & Sites)
+    // Chapter II unlocks Workers and grants the starter crew.
     if (isFeatureUnlocked('workers', p) && !seen.includes('ch3-workers-intro')) {
       const workersOpen = isDialogOpen('workers-modal');
       if (workersOpen) {
@@ -701,7 +649,7 @@ export function mountTutorialSpotlight({
       if (inTown && workersBtnVisible) {
         return {
           mode: 'spotlight',
-          stepLabel: 'CHAPTER III · WORKERS UNLOCKED',
+          stepLabel: 'CHAPTER II · WORKERS UNLOCKED',
           title: 'Meet Your Free Starter Crew!',
           body: 'You received 3 free 24-hour workers in Lanternhold. Open Workers to manage their sites and collect gathered materials.',
           selector: '#floating-workers-btn',

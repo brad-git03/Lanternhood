@@ -5,7 +5,7 @@ import {
   addXp, autoEquipActiveSkills, claimDungeonReward, claimGuildWarReward, claimMiningReward, createProgression,
   downgradeSkill, equipActiveSkill, equippedActiveSkillsMap, getActiveSkillSlots, getTroopProgress, HUD_SCALE_DEFAULT, HUD_SCALE_MAX,
   HUD_SCALE_MIN, normalizeProgression, respecSkills, setActiveSkillSlot, setHidePartyCards, setHudScale,
-  skillLevel, skillPrereqMet, spendAttributes, spendPoint, train, trainAll, unlockAllTroopSkills, upgradeSkill, type Progression,
+  skillLevel, skillPrereqMet, spendAttributes, spendPoint, unlockAllTroopSkills, upgradeSkill, type Progression,
 } from './progression';
 import { ownedTroopCounts } from './shop';
 import { isInnateSkill, SKILL_BY_ID, SKILLS, skillUpgradeCost } from './skills';
@@ -27,7 +27,7 @@ type HitEvent = Extract<EncounterEvent, { type: 'hit' }>;
 const wardenHits = (enc: Encounter) =>
   enc.events.filter((e): e is HitEvent => e.type === 'hit' && e.attacker === 'warden');
 
-describe('Grave Marks and training', () => {
+describe('Troop progression and rewards', () => {
   it('starts at level 1 with an empty wallet and no points', () => {
     expect(createProgression()).toMatchObject({ marks: 0, level: 1, xp: 0, unspentPoints: 0, claimedRuns: [] });
   });
@@ -41,17 +41,11 @@ describe('Grave Marks and training', () => {
     expect(second.state.marks).toBe(20);
   });
 
-  it('training spends 10 Marks for 25 XP and is refused without funds', () => {
-    const p = ok(train({ ...createProgression(), marks: 10 }));
-    expect(p.state).toMatchObject({ marks: 0, xp: 25, level: 1 });
-    expect(train(p.state)).toEqual({ ok: false, reason: 'insufficient-marks' });
-  });
-
   it('reaching 100 XP at level 1 grants one point and carries the overflow', () => {
     const p0 = { ...addXp(createProgression(), 90).state, marks: 10 };
-    const p = ok(train(p0));
+    const p = addXp(p0, 25);
     expect(p.levelsGained).toBe(1);
-    expect(p.state).toMatchObject({ level: 2, xp: 15, unspentPoints: 1, marks: 0 });
+    expect(p.state).toMatchObject({ level: 2, xp: 15, unspentPoints: 1, marks: 10 });
   });
 
   it('one XP award resolves several level-ups', () => {
@@ -68,10 +62,8 @@ describe('Grave Marks and training', () => {
     expect(spendPoint(spent.state, 'str')).toEqual({ ok: false, reason: 'no-points' });
   });
 
-  it('trains and levels each character independently and migrates legacy saves', () => {
-    let p = { ...createProgression(), marks: 50 };
-    const wizTrain = ok(train(p, 'wizard'));
-    p = wizTrain.state;
+  it('levels each character independently and migrates legacy saves', () => {
+    const p = addXp(createProgression(), 25, 'wizard').state;
     expect(p.troopProgress.wizard.xp).toBe(25);
     expect(p.troopProgress.warden.xp).toBe(0);
 
@@ -117,7 +109,7 @@ describe('Grave Marks and training', () => {
   });
 });
 
-describe('shared attributes by role', () => {
+describe('troop attributes by role', () => {
   const d = (t: TroopDef, a: Partial<Progression['attributes']>) => deriveStats(t, withAttr(a));
 
   it('unmodified Warden matches the base combat stats', () => {
@@ -151,20 +143,37 @@ describe('shared attributes by role', () => {
     });
   });
 
-  it('AGI boosts attack speed and Flee, and VIT boosts Max HP for every role', () => {
+  it('AGI adds Flee per point and attack speed at each 10-point milestone', () => {
     for (const t of [WARDEN_TROOP, ranged, mage]) {
-      expect(d(t, { agi: 1 })).toMatchObject({
-        attackSpeedPct: t.base.attackSpeedPct + 1,
-        flee: (t.base.flee ?? 6) + 1,
+      expect(d(t, { agi: 9 })).toMatchObject({
+        attackSpeedPct: t.base.attackSpeedPct,
+        flee: (t.base.flee ?? 6) + 9,
       });
-      expect(d(t, { vit: 1 }).maxHp).toBe(t.base.maxHp + 2);
+      expect(d(t, { agi: 10 }).attackSpeedPct).toBe(t.base.attackSpeedPct + 1.5);
+      expect(d(t, { agi: 25 }).attackSpeedPct).toBe(t.base.attackSpeedPct + 3);
     }
   });
 
-  it('10 LUK gives 10% chance to melee and ranged and 15% to mages, with base critical damage at 175%', () => {
-    for (const t of [WARDEN_TROOP, ranged]) expect(d(t, { luk: 10 })).toMatchObject({ critChancePct: 10, critDamagePct: 175 });
-    expect(d(mage, { luk: 10 })).toMatchObject({ critChancePct: 15, critDamagePct: 175 });
-    expect(d(mage, { luk: 1 })).toMatchObject({ critChancePct: 1.5, critDamagePct: 175 });
+  it('adds 3 percentage points of crit chance per 10 LUK for every role', () => {
+    for (const t of [WARDEN_TROOP, ranged, mage]) {
+      expect(d(t, { luk: 9 }).critChancePct).toBe(t.base.critChancePct);
+      expect(d(t, { luk: 10 })).toMatchObject({ critChancePct: t.base.critChancePct + 3, critDamagePct: 175 });
+      expect(d(t, { luk: 21 }).critChancePct).toBe(t.base.critChancePct + 6);
+    }
+  });
+
+  it('adds permanent 5-point STR, VIT, INT and role-specific DEX milestones', () => {
+    for (const [str, damage] of [[4, 11], [5, 22], [6, 23], [10, 37], [25, 82]]) {
+      expect(d(WARDEN_TROOP, { str }).damage).toBe(damage);
+    }
+    for (const t of [ranged, mage]) {
+      expect(d(t, { str: 6 }).damage).toBe(t.base.damage + 8);
+      expect(d(t, { vit: 5 }).maxHp).toBe(t.base.maxHp + 30);
+      expect(d(t, { int: 5 }).magicAttack).toBe(t.base.magicAttack + 15);
+    }
+    expect(d(ranged, { dex: 5 }).damage).toBe(ranged.base.damage + 15);
+    expect(d(mage, { dex: 5 }).castSpeedPct).toBe(mage.base.castSpeedPct + 15);
+    expect(d(WARDEN_TROOP, { dex: 10 }).hit).toBe((WARDEN_TROOP.base.hit ?? 10) + 10);
   });
 
   it('spell formulas: 13 damage at 6 MATK and an 800 ms cast at +25%', () => {
@@ -191,7 +200,7 @@ describe('critical hits and attack speed in the encounter', () => {
   });
 
   it('crit rolls are seeded: same seed, same fight; LUK snapshot feeds the roll', () => {
-    const heroStats = deriveStats(WARDEN_TROOP, withAttr({ luk: 50 }));
+    const heroStats = deriveStats(WARDEN_TROOP, withAttr({ luk: 170 }));
     const run = (seed: number) => runToCompletion(createEncounter(setup('vein-guard'), { seed, heroStats })).events;
     const a = run(seedFromString('run-1'));
     expect(run(seedFromString('run-1'))).toEqual(a);
@@ -204,12 +213,12 @@ describe('critical hits and attack speed in the encounter', () => {
   it('AGI scales windup, impact and recovery in the simulation and the visuals', () => {
     const heroStats = deriveStats(WARDEN_TROOP, withAttr({ agi: 25 }));
     const enc = createEncounter(setup('vein-guard'), { heroStats });
-    expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.75);
+    expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.53);
     while (!enc.events.some((e) => e.type === 'hit' && e.attacker === 'warden')) stepEncounter(enc);
     const hit = wardenHits(enc)[0];
     const start = enc.events.find((e) => e.type === 'attack-start' && e.attackId === hit.attackId)!;
-    expect(hit.t - start.t).toBeGreaterThanOrEqual(200 / 0.75);
-    expect(hit.t - start.t).toBeLessThan(200 / 0.75 + 17);
+    expect(hit.t - start.t).toBeGreaterThanOrEqual(200 / 0.53);
+    expect(hit.t - start.t).toBeLessThan(200 / 0.53 + 17);
     // The impact frame (index 2) shows when the scaled impact lands.
     expect(resolvePose(enc.actors[0])).toMatchObject({ action: 'attack', index: 2 });
   });
@@ -340,6 +349,22 @@ describe('skill points, respec, and migration', () => {
     expect(lv5Wizard.maxMp).toBeGreaterThan(lv1Wizard.maxMp ?? 0);
   });
 
+  it('accelerates native HP and offense through level 30 and continues with fixed gains afterward', () => {
+    const atLevel = (troop: TroopDef, level: number, attrs = zero) =>
+      deriveStats(troop, attrs, undefined, undefined, undefined, undefined, level);
+    expect(atLevel(WARDEN_TROOP, 2)).toMatchObject({ maxHp: 44, damage: 8 });
+    expect(atLevel(WIZARD_TROOP, 2).maxHp).toBe(Math.round(WIZARD_TROOP.base.maxHp + 2.5));
+    expect(atLevel(WARDEN_TROOP, 20)).toMatchObject({ maxHp: 127, damage: 31 });
+    const lv30 = atLevel(WARDEN_TROOP, 30);
+    expect(lv30).toMatchObject({ maxHp: 184, damage: 46 });
+    expect(atLevel(WIZARD_TROOP, 30).magicAttack).toBe(47);
+    expect(atLevel(WARDEN_TROOP, 31)).toMatchObject({ maxHp: 190, damage: 47 });
+    expect(atLevel(WARDEN_TROOP, 50)).toMatchObject({ maxHp: 305, damage: 75 });
+    expect(atLevel(WARDEN_TROOP, 100)).toMatchObject({ maxHp: 609, damage: 149 });
+    expect(atLevel(WARDEN_TROOP, 30, withAttr({ str: 5, vit: 5 })))
+      .toMatchObject({ maxHp: lv30.maxHp + 30, damage: lv30.damage + 15 });
+  });
+
   it('sets, clamps, and normalizes hudScale', () => {
     const base = createProgression();
     expect(base.hudScale).toBe(HUD_SCALE_DEFAULT);
@@ -352,21 +377,6 @@ describe('skill points, respec, and migration', () => {
     expect(normalizeProgression({}).hudScale).toBe(HUD_SCALE_DEFAULT);
     expect(normalizeProgression({ hudScale: 0.8 }).hudScale).toBe(0.8);
     expect(normalizeProgression({ hudScale: 99 }).hudScale).toBe(HUD_SCALE_MAX);
-  });
-
-  it('trainAll spends all full batches of Grave Marks and resolves level-ups', () => {
-    const base = createProgression();
-    expect(trainAll({ ...base, marks: 9 })).toEqual({ ok: false, reason: 'insufficient-marks' });
-
-    const res = trainAll({ ...base, marks: 45 });
-    expect(res.ok).toBe(true);
-    if (!res.ok) return;
-    expect(res.trainings).toBe(4);
-    expect(res.marksSpent).toBe(40);
-    expect(res.xp).toBe(100);
-    expect(res.state.marks).toBe(5);
-    expect(res.levelsGained).toBeGreaterThanOrEqual(1);
-    expect(res.state.level).toBe(1 + res.levelsGained);
   });
 
   it('claimGuildWarReward credits rewards idempotently and advances guildWarRank', () => {

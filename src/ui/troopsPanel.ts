@@ -734,7 +734,7 @@ export function mountTroopsPanel(
     const kit = RECRUIT_KIT[id] ?? id;
     const troop = ROSTER.find((entry) => entry.id === kit)!;
     const prog = getTroopProgress(p, kit);
-    const draft = renderAttributes(kit, prog);
+    const draft = renderAttributes(kit, prog, troop.role);
     const savedBase = deriveStats(troop, draft.savedAttributes, p.equipped[kit], p.customEquipStats, p.itemTemper, p, prog.level);
     const draftBase = deriveStats(troop, draft.attributes, p.equipped[kit], p.customEquipStats, p.itemTemper, p, prog.level);
     const savedStats = kit === id ? savedBase : recruitStats(id, savedBase);
@@ -776,6 +776,7 @@ export function mountTroopsPanel(
         rows: [
           ['Damage', `${number(stats.damage)}${fmtDelta(stats.damage, savedStats.damage)}`],
           ['Magic Attack', `${number(stats.magicAttack)}${fmtDelta(stats.magicAttack, savedStats.magicAttack)}`],
+          ['Hit', `${number(stats.hit ?? 0)}${fmtDelta(stats.hit ?? 0, savedStats.hit ?? 0)}`],
           ['Crit Chance', `${number(Math.min(100, stats.critChancePct))}%${fmtDelta(Math.min(100, stats.critChancePct), Math.min(100, savedStats.critChancePct), '%')}`],
           ['Crit Damage', `${number(stats.critDamagePct)}%${fmtDelta(stats.critDamagePct, savedStats.critDamagePct, '%')}`],
           ['Attack Range', `${number(stats.range)} tiles`],
@@ -790,6 +791,7 @@ export function mountTroopsPanel(
           ['Mana Regen / 10s', `${number(manaRegenPerTick(stats))} MP${fmtDelta(manaRegenPerTick(stats), manaRegenPerTick(savedStats))}`],
           ['DEF', `${number(stats.def ?? 0)}${fmtDelta(stats.def ?? 0, savedStats.def ?? 0)}`],
           ['MDEF', `${number(stats.mdef ?? 0)}${fmtDelta(stats.mdef ?? 0, savedStats.mdef ?? 0)}`],
+          ['Flee', `${number(stats.flee ?? 0)}${fmtDelta(stats.flee ?? 0, savedStats.flee ?? 0)}`],
         ],
       },
       {

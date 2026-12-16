@@ -29,6 +29,8 @@ export function cloneDevConfig(cfg: DevConfig): DevConfig {
     featureGatingEnabled: cfg.featureGatingEnabled,
     unlockAllFieldStages: cfg.unlockAllFieldStages,
     bypassRankHeroGates: cfg.bypassRankHeroGates,
+    miningSiteOpenToAll: cfg.miningSiteOpenToAll,
+    cryptAdminPreview: cfg.cryptAdminPreview,
     featureOverrides: { ...cfg.featureOverrides },
   };
 }
@@ -41,6 +43,8 @@ export function countConfigChanges(saved: DevConfig, draft: DevConfig): number {
   if (saved.featureGatingEnabled !== draft.featureGatingEnabled) diff++;
   if (saved.unlockAllFieldStages !== draft.unlockAllFieldStages) diff++;
   if (saved.bypassRankHeroGates !== draft.bypassRankHeroGates) diff++;
+  if (saved.miningSiteOpenToAll !== draft.miningSiteOpenToAll) diff++;
+  if (saved.cryptAdminPreview !== draft.cryptAdminPreview) diff++;
   const keys = new Set([...Object.keys(saved.featureOverrides), ...Object.keys(draft.featureOverrides)]);
   for (const k of keys) {
     if ((saved.featureOverrides[k] ?? 'auto') !== (draft.featureOverrides[k] ?? 'auto')) {
@@ -316,6 +320,20 @@ export function renderLiveConfigTab(args: LiveConfigTabRenderArgs): string {
               <small class="muted">Unlock all 5 Active Party Slots and all Shop hero classes regardless of Adventurer Rank.</small>
             </div>
             <input type="checkbox" id="cfg-bypassRankHeroGates" data-bool-key="bypassRankHeroGates" ${draftConfig.bypassRankHeroGates ? 'checked' : ''} />
+          </label>
+          <label class="toggle-row" for="cfg-cryptAdminPreview">
+            <div>
+              <strong>Crypt Admin Preview</strong>
+              <small class="muted">When enabled, verified admins can enter the Crypt.</small>
+            </div>
+            <input type="checkbox" id="cfg-cryptAdminPreview" data-bool-key="cryptAdminPreview" ${draftConfig.cryptAdminPreview ? 'checked' : ''} />
+          </label>
+          <label class="toggle-row" for="cfg-miningSiteOpenToAll">
+            <div>
+              <strong>Mining Site Open to Everyone</strong>
+              <small class="muted">When ON, all players can access the standalone Raid Mining Site. When OFF, it is Admin-only.</small>
+            </div>
+            <input type="checkbox" id="cfg-miningSiteOpenToAll" data-bool-key="miningSiteOpenToAll" ${draftConfig.miningSiteOpenToAll ? 'checked' : ''} />
           </label>
         </div>
       </section>

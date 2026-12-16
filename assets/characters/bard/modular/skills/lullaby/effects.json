@@ -1,0 +1,111 @@
+{
+  "name": "Lullaby",
+  "classId": "bard",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "sources": [
+    "status/sleep",
+    "water/ripples"
+  ],
+  "timing": {
+    "sleepCheckMs": 110,
+    "naturalExpiryPlaysWakeNote": false
+  },
+  "effects": {
+    "lavender-note-ripple": {
+      "file": "lavender-note-ripple.png",
+      "frameSize": {
+        "width": 192,
+        "height": 112
+      },
+      "frameCount": 7,
+      "pivot": {
+        "x": 96,
+        "y": 58
+      },
+      "anchor": "cast-ground-center",
+      "layer": "below-actors",
+      "cueFrames": {
+        "castStart": 0,
+        "sleepCheck": 2
+      },
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "rows": [
+        "all"
+      ],
+      "playback": "once"
+    },
+    "crescent-sleep-glyph": {
+      "file": "crescent-sleep-glyph.png",
+      "frameSize": {
+        "width": 28,
+        "height": 36
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 14,
+        "y": 33
+      },
+      "anchor": "confirmed-sleeper-overhead",
+      "layer": "above-actors",
+      "cueFrames": {
+        "confirmedSleepStart": 0
+      },
+      "durationMs": [
+        160,
+        160,
+        160,
+        160
+      ],
+      "rows": [
+        "all"
+      ],
+      "playback": "loop",
+      "maxActiveMs": 2000,
+      "naturalExpiry": {
+        "fadeMs": 160,
+        "finishWithinActiveWindow": true
+      }
+    },
+    "sharp-wake-note": {
+      "file": "sharp-wake-note.png",
+      "frameSize": {
+        "width": 40,
+        "height": 40
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 20,
+        "y": 20
+      },
+      "anchor": "confirmed-wake-hit-contact",
+      "layer": "above-actors",
+      "cueFrames": {
+        "wakeHit": 0
+      },
+      "durationMs": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "rows": [
+        "all"
+      ],
+      "playback": "once",
+      "trigger": "a confirmed hit that breaks sleep"
+    }
+  }
+}

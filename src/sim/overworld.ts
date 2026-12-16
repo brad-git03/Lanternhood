@@ -1,6 +1,6 @@
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
-import { findPath } from './pathing';
+import { findPath, findPath8, smoothPath, walkSegmentClear } from './pathing';
 import { nextRandom, seedFromString } from './rng';
 import { cellCenter, cellKey, cellOf, inBounds, type Cell, type RoomDef } from './room';
 import { generateFields } from './fields';
@@ -10,12 +10,14 @@ import { buildSteppeTown } from './steppeTown';
 import { generateMirewood } from './mirewood';
 import { generateFrostveil } from './frostveil';
 import { buildFrostveilTown } from './frostveilTown';
+import { buildMiningSiteMap } from './miningSite';
 import { TOWN, TOWN_PLAZA, TOWN_SIZE as LANTERNHOLD_SIZE, type TownLayout } from './town';
 
 export const MAP_NAMES = {
   town: 'Lanternhold', forest: 'Gloamroot Forest', tutorial: 'Tutorial Field', fields: 'Emberstead Fields', steppe: 'Sunscar Steppe',
   steppetown: 'Steppe Town', mirewood: 'Mirewood Fen',
   frostveil: 'Frostveil Field', frostveiltown: 'Frostveil Town',
+  miningsite: 'Mining Site',
 } as const;
 export type MapId = keyof typeof MAP_NAMES;
 /** Open wilderness maps where the active party deploys and fights roaming monsters. */
@@ -57,8 +59,8 @@ export function districtAt(c: Cell): District | undefined {
   return DISTRICTS.find((d) => d.x === x && d.y === y);
 }
 
-/** `plaza` is a fifth ground row (Frostveil Town's flagstone market square). */
-type Ground = 'road' | 'grass' | 'earth' | 'moss' | 'plaza';
+/** `plaza` is a fifth ground row (flagstone square); `meadow` is Lanternhold's wildflower grass. */
+type Ground = 'road' | 'grass' | 'earth' | 'moss' | 'plaza' | 'meadow';
 type Prop = 'cottage' | 'well' | 'stall' | 'wall' | 'pine' | 'grove' | 'ruin' | 'arch' | 'oak'
   // Sunscar Steppe flora and landmarks (assets/maps/sunscar-steppe).
   | 'acacia-tree' | 'dry-thornbush' | 'desert-agave' | 'tall-savanna-grass' | 'deadwood-stump'
@@ -98,8 +100,12 @@ export interface MapFeature {
 
 /** Placed art on authored maps (Steppe Town): enlarged buildings, fences, stalls, wells and crops. */
 export type StructureKind =
-  | 'hall' | 'guild-hall' | 'storage-house' | 'workshop' | 'training' | 'cottage' | 'watchtower' | 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'
-  | 'stall' | 'well' | 'wood-fence' | 'stone-fence' | 'crop'
+  | 'hall' | 'guild-hall' | 'storage-house' | 'workshop' | 'training'
+  | 'cottage' | 'cottage-townhouse' | 'cottage-thatch'
+  | 'watchtower' | 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'
+  | 'stall' | 'well' | 'plaza-fountain' | 'lantern-post' | 'wooden-bench'
+  | 'notice-board' | 'crates-barrels' | 'flower-bed' | 'signpost' | 'hay-log-pile'
+  | 'wood-fence' | 'stone-fence' | 'crop'
   /** A full-grown oak from the gathering kit (Frostveil Town's Frostwood Grove). */
   | 'oak'
   /** A map-art prop drawn by its manifest anchor at the footprint centre (Mirewood Fen). */
@@ -175,6 +181,7 @@ export function generateMap(id: MapId, worldSeed: number, townLayout?: TownLayou
   if (id === 'mirewood') return generateMirewood(worldSeed);
   if (id === 'frostveil') return generateFrostveil(worldSeed);
   if (id === 'frostveiltown') return buildFrostveilTown();
+  if (id === 'miningsite') return buildMiningSiteMap();
   const seed = seedFromString(`${worldSeed}:${id}`);
   const random = seededRandom(seed);
   const size = FOREST_SIZE;
@@ -237,6 +244,50 @@ export function routeWalker(walker: Walker, map: OverworldMap, goal: Cell, _owne
   const route = findPath(map.grid, cellOf(next ?? walker.pos), goal, blocked);
   if (!route) return false;
   walker.route = next ? [next, ...route] : route;
+  return true;
+}
+
+/**
+ * Route a manually clicked overworld walker using 8-way pathfinding + line-of-sight
+ * smoothing. Pivots immediately from `walker.pos`, never cuts corners between blocked
+ * tiles, and stops at the exact clicked `goal` point unless `snapToCenter` is true.
+ */
+export function routeWalkerManual(
+  walker: Walker,
+  map: OverworldMap,
+  goal: GridPoint,
+  snapToCenter = false,
+): boolean {
+  const goalCell = cellOf(goal);
+  const blocked = (c: Cell) => map.props.has(cellKey(c));
+  const walkable = (c: Cell) => inBounds(map.grid, c) && !blocked(c);
+  if (!walkable(goalCell)) return false;
+
+  const target = snapToCenter ? cellCenter(goalCell.gx, goalCell.gy) : goal;
+  if (Math.hypot(target.gx - walker.pos.gx, target.gy - walker.pos.gy) < 1e-4) {
+    walker.route = [];
+    return true;
+  }
+
+  if (walkSegmentClear(walker.pos, target, walkable)) {
+    walker.route = [target];
+    return true;
+  }
+
+  const startCell = cellOf(walker.pos);
+  const raw = findPath8(map.grid, startCell, goalCell, blocked);
+  if (!raw) return false;
+
+  const candidates: GridPoint[] = [];
+  if (raw.length > 0 && !walkSegmentClear(walker.pos, raw[0], walkable)) {
+    candidates.push(cellCenter(startCell.gx, startCell.gy));
+  }
+  candidates.push(...raw);
+  const last = candidates[candidates.length - 1];
+  if (!last || Math.hypot(target.gx - last.gx, target.gy - last.gy) > 1e-4) {
+    candidates.push(target);
+  }
+  walker.route = smoothPath(walker.pos, candidates, walkable);
   return true;
 }
 

@@ -266,17 +266,20 @@
       "length": 3
     }
   },
-  "priest-radiant-bolt": {
+  "priest-blessing": {
+    "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {},
     "damage": {
-      "base": 5,
+      "base": 0,
       "atkMul": 0,
-      "matkMul": 0.8,
+      "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": null,
     "speed": {
-      "projectileSpeed": 7,
+      "projectileSpeed": 0,
       "baseCastMs": 0,
       "castMsPerLevel": 0
     },
@@ -285,12 +288,7 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
-    "critical": true,
-    "damageType": "magic",
-    "scaling": {
-      "magicAttack": 2
-    }
+    "extra": {}
   },
   "bard-sound-wave": {
     "damage": {
@@ -495,7 +493,10 @@
       "warningMs": 0
     },
     "extra": {
-      "bonusMarks": 2
+      "bonusMarks": 2,
+      "coatDurationMs": 8000,
+      "stunChancePct": 20,
+      "stunDurationMs": 750
     },
     "critical": false,
     "damageType": "physical",
@@ -930,6 +931,17 @@
       "dex": 1.5,
       "luk": 1.5
     }
+  },
+  "warden-sword-slash": {
+    "damage": { "base": 0, "atkMul": 0.6, "matkMul": 0, "undeadMul": 1, "critDamageBonusPct": 0 },
+    "range": 0,
+    "speed": { "projectileSpeed": 10.416666666666666, "baseCastMs": 0, "castMsPerLevel": 0 },
+    "trigger": {},
+    "multiHit": { "intervalMs": 0, "warningMs": 0 },
+    "extra": { "reachTiles": 2.5, "halfWidthTiles": 0.42, "travelMs": 240 },
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {}
   },
   "warden-moon-slice": {
     "damage": {
@@ -2207,6 +2219,18 @@
       "vit": 4
     }
   },
+  "crusader-divine-retribution": {
+    "damage": { "base": 0, "atkMul": 0, "matkMul": 0, "undeadMul": 1, "critDamageBonusPct": 0 },
+    "range": 0,
+    "spread": { "shape": "rectangle", "width": 3, "length": 3 },
+    "speed": { "projectileSpeed": 0, "baseCastMs": 0, "castMsPerLevel": 0 },
+    "trigger": {},
+    "multiHit": { "intervalMs": 0, "warningMs": 0 },
+    "extra": {},
+    "critical": false,
+    "damageType": "physical",
+    "scaling": {}
+  },
   "crusader-retribution": {
     "damage": {
       "base": 0,
@@ -2758,6 +2782,38 @@
     "extra": {
       "bleedAtkPct": 10
     }
+  },
+  "samurai-youmuus-strike": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.25,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 3.25,
+    "spread": {
+      "shape": "rectangle",
+      "width": 2,
+      "length": 2
+    },
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "dashTiles": 2.5,
+      "dashMs": 150
+    },
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
   },
   "samurai-triple-slash": {
     "damage": {
@@ -5610,5 +5666,365 @@
       "warningMs": 0
     },
     "extra": {}
+  },
+  "ninja-ninpou-flame": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.2,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 4,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "gunner-gunners-determination": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "dragoon-dragons-blood": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "priest-silenctum": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "aegis-sage-volcano": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "aegis-sage-deluge": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "aegis-sage-gale": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.5,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "archer-double-strafing": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.65,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 6,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "wizard-jupitel-blast": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.55,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 6,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "brawler-grand-slam": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.15,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 1.6,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "alchemist-potion-pitcher": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.7,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "fencer-disarming-thrust": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.35,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 2.1,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "physical",
+    "scaling": {}
+  },
+  "druid-guardian-of-thorns": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.45,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "necromancer-grave-eruption": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 1.2,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
+  },
+  "cryomancer-frostbite-chain": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0.7,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 6,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {},
+    "critical": true,
+    "damageType": "magic",
+    "scaling": {}
   }
 }

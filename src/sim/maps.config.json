@@ -124,5 +124,15 @@
     "heroRespawnMs": 5000,
     "heroAggroRange": 6.0,
     "monsters": []
+  },
+  "miningsite": {
+    "id": "miningsite",
+    "name": "Mining Site",
+    "maxMonsters": 0,
+    "respawnMinMs": 0,
+    "respawnMaxMs": 0,
+    "heroRespawnMs": 5000,
+    "heroAggroRange": 6.0,
+    "monsters": []
   }
 }

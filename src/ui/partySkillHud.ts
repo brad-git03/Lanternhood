@@ -69,7 +69,7 @@ function createTroopCard(actor: Combatant, portraitId: string, canFollow: boolea
   card.setAttribute('aria-label', `${actor.name} skills`);
   card.innerHTML = `
     <div class="psh-troop-heading">
-      <div class="psh-identity"><p class="psh-status" hidden></p></div>
+      <div class="psh-identity"><p class="psh-status"></p></div>
       <span class="psh-troop-level"></span>
     </div>
     <div class="psh-vitals">
@@ -120,13 +120,11 @@ function createSkillTile(skill: SkillDef, retreat: boolean, key?: string) {
   if (icon) button.querySelector('.psh-skill-icon')!.append(icon);
   const tag = button.querySelector<HTMLElement>('.psh-key')!;
   tag.textContent = retreat ? 'Dash' : key ?? '';
-  button.title = `${skill.name} · ${skill.description}`;
+  button.title = skill.name;
   return {
     button, skill, retreat,
     level: button.querySelector<HTMLElement>('.psh-skill-level')!,
     state: button.querySelector<HTMLElement>('.psh-skill-state')!,
-    rank: SKILL_MIN_LEVEL,
-    cooldownMs: skill.cooldownMs,
   };
 }
 
@@ -143,31 +141,15 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
   element.innerHTML = `
     <div class="psh-header">
       <button type="button" class="psh-mode" aria-label="Manual casting"></button>
-      <button type="button" class="psh-details" aria-haspopup="dialog">Skill details</button>
     </div>
     <div class="psh-roster" role="group" aria-label="Choose a troop"></div>
     <div class="psh-groups"></div>`;
   const mode = element.querySelector<HTMLButtonElement>('.psh-mode')!;
-  const details = element.querySelector<HTMLButtonElement>('.psh-details')!;
   const roster = element.querySelector<HTMLElement>('.psh-roster')!;
   const groups = element.querySelector<HTMLElement>('.psh-groups')!;
 
-  // Keep the modal outside the stage so the overlay and keyboard focus work in both scenes.
-  const dialog = document.createElement('dialog');
-  dialog.className = 'psh-dialog';
-  dialog.setAttribute('aria-label', 'Skill details');
-  dialog.innerHTML = `
-    <div class="psh-dialog-header">
-      <h2></h2>
-      <form method="dialog"><button type="submit">Close</button></form>
-    </div>
-    <div class="psh-dialog-list"></div>`;
-  document.getElementById('app')!.append(dialog);
-  const dialogTitle = dialog.querySelector<HTMLElement>('h2')!;
-  const dialogList = dialog.querySelector<HTMLElement>('.psh-dialog-list')!;
   const hotkeys = new Map<string, () => boolean>();
   let signature = '';
-  let detailsSignature = '';
   let cards: TroopCard[] = [];
   let selectedId: string | undefined;
 
@@ -181,38 +163,7 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
     }
   }
 
-  function showDetails(): void {
-    const card = cards.find(({ actorId }) => actorId === selectedId);
-    if (!card) return;
-    const title = `${card.owner.textContent} · ${card.level.textContent}`;
-    const nextSignature = JSON.stringify([card.actorId, title, card.tiles.map(({ skill, rank, cooldownMs }) => [skill.id, rank, cooldownMs])]);
-    if (nextSignature === detailsSignature) return;
-    detailsSignature = nextSignature;
-    text(dialogTitle, title);
-    dialogList.replaceChildren();
-    if (card.tiles.length === 0) {
-      dialogList.textContent = 'No active skills equipped.';
-      return;
-    }
-    for (const tile of card.tiles) {
-      const row = document.createElement('div');
-      row.className = 'psh-detail-row';
-      row.innerHTML = '<span></span><div><strong></strong><small></small><p></p></div>';
-      const icon = skillIcon(tile.skill.id);
-      if (icon) row.firstElementChild!.append(icon);
-      row.querySelector('strong')!.textContent = tile.skill.name;
-      const cooldown = `${Number((tile.cooldownMs / 1000).toFixed(1))}s cooldown`;
-      row.querySelector('small')!.textContent = `Skill level ${tile.rank} · ${cooldown}${tile.retreat ? ' · Retreat' : ''}`;
-      row.querySelector('p')!.textContent = tile.skill.description;
-      dialogList.append(row);
-    }
-  }
-
   mode.addEventListener('click', options.toggleMode);
-  details.addEventListener('click', () => {
-    showDetails();
-    dialog.showModal();
-  });
 
   function render(encounter: Encounter, heroes: readonly Combatant[], progress: Progression, view: RenderOptions = {}): void {
     const manual = encounter.skillMode === 'manual';
@@ -268,9 +219,9 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
       const dead = actor.hp <= 0;
       text(card.level, `Lv ${troop.level}`);
       if (options.follow) attribute(card.owner, 'aria-pressed', String(index === view.followedIndex));
-      card.status.hidden = !dead;
       const respawn = view.respawns?.[actor.id];
-      if (dead) text(card.status, respawn != null ? `Respawn ${(Math.max(0, respawn) / 1000).toFixed(1)}s` : 'Down');
+      const troopStatus = respawn != null ? `Respawn ${(Math.max(0, respawn) / 1000).toFixed(1)}s` : 'Down';
+      text(card.status, dead ? troopStatus : '');
       setVital(card.bars[0], card.captions[0], actor.hp, actor.stats.maxHp);
       setVital(card.bars[1], card.captions[1], dead ? 0 : actor.mp, actor.stats.maxMp ?? 0);
       setVital(card.bars[2], card.captions[2], troop.xp, xpToNext(troop.level));
@@ -282,19 +233,17 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
         const unavailable = dead || encounter.winner !== null || Boolean(actor.exitPath);
         const cooldown = `${(Math.ceil(remaining / 100) / 10).toFixed(1)}s`;
         const ready = !unavailable && manual && !queued && remaining <= 0;
-        tile.rank = tile.retreat ? SKILL_MIN_LEVEL : encounter.skillLevels[id] ?? SKILL_MIN_LEVEL;
-        tile.cooldownMs = state?.cooldownMs ?? tile.skill.cooldownMs;
-        text(tile.level, `Lv ${tile.rank}`);
+        const rank = tile.retreat ? SKILL_MIN_LEVEL : encounter.skillLevels[id] ?? SKILL_MIN_LEVEL;
+        text(tile.level, `Lv ${rank}`);
         text(tile.state, unavailable ? '' : queued ? 'Queued' : remaining > 0 ? cooldown : '');
         attribute(tile.button, 'aria-disabled', String(!ready));
         const status = unavailable ? 'Unavailable' : queued ? 'Queued' : remaining > 0 ? 'Cooling down' : manual ? 'Ready' : 'Auto-cast';
-        attribute(tile.button, 'aria-label', `${actor.name}, ${tile.skill.name}, skill level ${tile.rank}, ${status}`);
+        attribute(tile.button, 'aria-label', `${actor.name}, ${tile.skill.name}, skill level ${rank}, ${status}`);
         tile.button.classList.toggle('is-cooling', remaining > 0);
         tile.button.classList.toggle('is-queued', queued);
         tile.button.classList.toggle('is-unavailable', unavailable);
       }
     });
-    if (dialog.open) showDetails();
   }
 
   return {
@@ -302,7 +251,6 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
     castHotkey: (key: string) => hotkeys.get(key)?.() ?? false,
     hide() {
       element.hidden = true;
-      if (dialog.open) dialog.close();
     },
   };
 }

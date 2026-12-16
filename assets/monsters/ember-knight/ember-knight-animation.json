@@ -1,0 +1,70 @@
+{
+  "id": "ember-knight",
+  "name": "Ember Knight",
+  "frameSize": {
+    "width": 224,
+    "height": 224
+  },
+  "groundAnchor": {
+    "x": 112,
+    "y": 170
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "ember-knight-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "durationMs": [
+        230,
+        180,
+        180,
+        240,
+        180,
+        180
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6
+    },
+    "walk": {
+      "durationMs": [
+        120,
+        110,
+        110,
+        120,
+        110,
+        110
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6
+    },
+    "attack": {
+      "durationMs": [
+        140,
+        110,
+        170,
+        60,
+        150,
+        160
+      ],
+      "playback": "once",
+      "framesPerDirection": 6,
+      "impactIndex": 4
+    },
+    "death": {
+      "durationMs": [
+        120,
+        130,
+        160,
+        110,
+        120,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 6
+    }
+  }
+}

@@ -1,3 +1,6 @@
+import blessingArt from '../../assets/characters/priest/modular/skills/blessing.json';
+import blessingCast from '../../assets/characters/priest/modular/skills/blessing-cast.png';
+import blessingAura from '../../assets/characters/priest/modular/skills/blessing-aura.png';
 import druidFx from '../../assets/characters/druid/modular/skills/skill-effects.json';
 import necromancerFx from '../../assets/characters/necromancer/modular/skills/skill-effects.json';
 import cryomancerFx from '../../assets/characters/cryomancer/modular/skills/skill-effects.json';
@@ -33,6 +36,24 @@ import merchantAppraiseMarkHit from '../../assets/characters/merchant/modular/sk
 import merchantCoinShockwave from '../../assets/characters/merchant/modular/skills/merchant-coin-shockwave.png';
 import merchantCoinRain from '../../assets/characters/merchant/modular/skills/merchant-coin-rain.png';
 import merchantCoinStunHalo from '../../assets/characters/merchant/modular/skills/merchant-coin-stun-halo.png';
+import divineWardArt from '../../assets/characters/crusader/modular/skills/divine-retribution/effects.json';
+import divineWardRing from '../../assets/characters/crusader/modular/skills/divine-retribution/ward-floor-ring.png';
+import divineWardGlint from '../../assets/characters/crusader/modular/skills/divine-retribution/ally-shield-glint.png';
+import divineWardFlash from '../../assets/characters/crusader/modular/skills/divine-retribution/ranged-hit-flash.png';
+import { activeDivineWard, divineWardProtection } from '../sim/divineRetribution';
+import youmuuArt from '../../assets/characters/samurai/modular/skills/youmuus-strike/effects.json';
+import youmuuWake from '../../assets/characters/samurai/modular/skills/youmuus-strike/dash-wake.png';
+import youmuuSpin from '../../assets/characters/samurai/modular/skills/youmuus-strike/landing-spin.png';
+import youmuuContact from '../../assets/characters/samurai/modular/skills/youmuus-strike/edge-contact.png';
+import swordSlashArt from '../../assets/characters/lantern-warden/modular/skills/sword-slash/effects.json';
+import swordSlashSheen from '../../assets/characters/lantern-warden/modular/skills/sword-slash/blade-sheen.png';
+import swordSlashWave from '../../assets/characters/lantern-warden/modular/skills/sword-slash/forward-crescent.png';
+import swordSlashContact from '../../assets/characters/lantern-warden/modular/skills/sword-slash/secondary-contact.png';
+import baseWardenGrips from '../../assets/characters/lantern-warden/modular/weapon-grips.json';
+import greedCombatArt from '../../assets/characters/merchant/modular/skills/greed-is-good-combat/effects.json';
+import greedWrap from '../../assets/characters/merchant/modular/skills/greed-is-good-combat/axe-gold-wrap.png';
+import greedContact from '../../assets/characters/merchant/modular/skills/greed-is-good-combat/fire-contact.png';
+import greedCoin from '../../assets/characters/merchant/modular/skills/greed-is-good-combat/coin-stun.png';
 import merchantGreedPop from '../../assets/characters/merchant/modular/skills/merchant-greed-pop.png';
 import rogueFx from '../../assets/characters/rogue/modular/skills/skill-effects.json';
 import rogueThrustFx from '../../assets/characters/rogue/modular/skills/rogue-thrust-impact.png';
@@ -92,7 +113,6 @@ import gunnerSmoke from '../../assets/characters/gunner/modular/gunner-gunsmoke.
 import mendHeal from '../../assets/characters/priest/modular/skills/priest-mend-heal.png';
 import mendMote from '../../assets/characters/priest/modular/skills/priest-mend-mote.png';
 import radiantBolt from '../../assets/characters/priest/modular/skills/priest-radiant-bolt.png';
-import radiantCross from '../../assets/characters/priest/modular/skills/priest-radiant-cross.png';
 import radiantImpact from '../../assets/characters/priest/modular/skills/priest-radiant-impact.png';
 import sanctuary from '../../assets/characters/priest/modular/skills/priest-sanctuary.png';
 import arcaneWard from '../../assets/characters/wizard/modular/skills/wizard-arcane-ward.png';
@@ -193,6 +213,10 @@ import serpentFireResidue from '../../assets/monsters/two-headed-serpent/serpent
 import serpentIceResidue from '../../assets/monsters/two-headed-serpent/serpent-frost-residue.png';
 import { SKILL_TUNING } from '../sim/combatSkills';
 import { WARDEN_SKILL_META, type WardenSkillClip } from '../sim/class';
+import { newSkillArt } from '../sim/newSkillArt';
+import type { NewSkillFx } from '../sim/newSkills';
+import { GUNNER_GRIPS } from '../sim/class/gunner';
+import { newSkillTextures } from './newSkillArt';
 import { clipLengthMs, DIRECTIONS, frameAt } from '../sim/clips';
 import type { Combatant, Encounter, EncounterEvent } from '../sim/encounter';
 import { project } from '../sim/iso';
@@ -235,6 +259,12 @@ export interface FxSheet {
 const sheet = (key: string, url: string, spec: Omit<FxSheet, 'key' | 'url'>): FxSheet => ({
   key, url, ...spec,
 });
+const newSkillSheets: Readonly<Record<string, FxSheet>> = Object.fromEntries(
+  Object.entries(newSkillArt).map(([key, art]) => [key, sheet('fx-new-' + key.replace('/', '-'), newSkillTextures[key], {
+    frameSize: art.frameSize, frameCount: art.frameCount, origin: art.pivot,
+    frameMs: art.durationMs[0], durationMs: [...art.durationMs],
+  })]),
+);
 const flatSheet = (
   key: string, url: string,
   spec: { frameWidth: number; frameHeight: number; frameCount: number; frameMs: number; origin: { x: number; y: number } },
@@ -301,7 +331,6 @@ const reaperActiveSheets = Object.fromEntries(Object.entries(reaperActiveArt).ma
     frameSize: meta.frameSize, frameCount: meta.frames, frameMs: meta.frameMs, origin: meta.origin,
   }),
 ])) as Record<ReaperActiveFx, FxSheet>;
-const reaperDashRows = ['se', 'sw', 'nw', 'ne'] as const;
 
 const dragoonActiveUrls = import.meta.glob<string>('../../assets/characters/dragoon/modular/skills/*.png', {
   eager: true, query: '?url', import: 'default',
@@ -381,7 +410,61 @@ const sigil = regentKit.castEffect;
 const sigilMs = sigil.durationMs.reduce((total, ms) => total + ms, 0);
 const frozenRow = frozenStatusJson.rows[0];
 
+export const MERCHANT_GREED_WRAP = greedCombatArt.effects['axe-gold-wrap'];
+const greedContactArt = greedCombatArt.effects['fire-contact'];
+const greedCoinArt = greedCombatArt.effects['coin-stun'];
+
+const wardRingArt = divineWardArt.effects['ward-floor-ring'];
+const wardGlintArt = divineWardArt.effects['ally-shield-glint'];
+const wardFlashArt = divineWardArt.effects['ranged-hit-flash'];
+
+export const WARDEN_SWORD_SHEEN = swordSlashArt.effects['blade-sheen'];
+const swordSlashWaveArt = swordSlashArt.effects['forward-crescent'];
+const swordSlashContactArt = swordSlashArt.effects['secondary-contact'];
+
+const youmuuWakeArt = youmuuArt.effects['dash-wake'];
+const youmuuSpinArt = youmuuArt.effects['landing-spin'];
+const youmuuContactArt = youmuuArt.effects['edge-contact'];
+
 export const FX = {
+  youmuuWake: sheet('fx-samurai-youmuu-wake', youmuuWake, {
+    ...youmuuWakeArt, origin: youmuuWakeArt.pivot, frameMs: youmuuWakeArt.durationMs[0],
+  }),
+  youmuuSpin: sheet('fx-samurai-youmuu-spin', youmuuSpin, {
+    ...youmuuSpinArt, origin: youmuuSpinArt.pivot, frameMs: youmuuSpinArt.durationMs[0],
+  }),
+  youmuuContact: sheet('fx-samurai-youmuu-contact', youmuuContact, {
+    ...youmuuContactArt, origin: youmuuContactArt.pivot, frameMs: youmuuContactArt.durationMs[0],
+  }),
+  swordSlashSheen: sheet('fx-warden-sword-slash-sheen', swordSlashSheen, {
+    ...WARDEN_SWORD_SHEEN, origin: WARDEN_SWORD_SHEEN.pivot, frameMs: WARDEN_SWORD_SHEEN.durationMs[0],
+  }),
+  swordSlashWave: sheet('fx-warden-sword-slash-wave', swordSlashWave, {
+    ...swordSlashWaveArt, origin: swordSlashWaveArt.pivot, frameMs: swordSlashWaveArt.durationMs[0],
+  }),
+  swordSlashContact: sheet('fx-warden-sword-slash-contact', swordSlashContact, {
+    ...swordSlashContactArt, origin: swordSlashContactArt.pivot, frameMs: swordSlashContactArt.durationMs[0],
+  }),
+  divineWardRing: sheet('fx-divine-retribution-ring', divineWardRing, {
+    ...wardRingArt, origin: wardRingArt.pivot, frameMs: wardRingArt.durationMs[0],
+  }),
+  divineWardGlint: sheet('fx-divine-retribution-glint', divineWardGlint, {
+    ...wardGlintArt, origin: wardGlintArt.pivot, frameMs: wardGlintArt.durationMs[0],
+  }),
+  divineWardFlash: sheet('fx-divine-retribution-block', divineWardFlash, {
+    ...wardFlashArt, origin: wardFlashArt.pivot, frameMs: wardFlashArt.durationMs[0],
+  }),
+  greedWrap: sheet('fx-merchant-greed-wrap', greedWrap, {
+    ...MERCHANT_GREED_WRAP, origin: MERCHANT_GREED_WRAP.pivot, frameMs: MERCHANT_GREED_WRAP.durationMs[0],
+  }),
+  greedFireContact: sheet('fx-merchant-greed-fire-contact', greedContact, {
+    ...greedContactArt, origin: greedContactArt.pivot, frameMs: greedContactArt.durationMs[0],
+  }),
+  greedCoinStun: sheet('fx-merchant-greed-coin-stun', greedCoin, {
+    ...greedCoinArt, origin: greedCoinArt.pivot, frameMs: greedCoinArt.durationMs[0],
+  }),
+  blessingCast: sheet('fx-priest-blessing-cast', blessingCast, blessingArt.effects['blessing-cast']),
+  blessingAura: sheet('fx-priest-blessing-aura', blessingAura, blessingArt.effects['blessing-aura']),
   zeroTelegraph: sheet('fx-absolute-zero-telegraph', zeroTelegraph, absoluteZeroArt['tile-telegraph']),
   zeroEruption: sheet('fx-absolute-zero-eruption', zeroEruption, absoluteZeroArt['tile-eruption']),
   zeroSnow: sheet('fx-absolute-zero-snow', zeroSnow, absoluteZeroArt['channel-snow']),
@@ -437,7 +520,6 @@ export const FX = {
   mendHeal: sheet('fx-mend-heal', mendHeal, priestFx.mend.heal),
   sanctuary: sheet('fx-sanctuary', sanctuary, priestFx.sanctuary.shield),
   radiantBolt: sheet('fx-radiant-bolt', radiantBolt, priestFx['radiant-bolt'].projectile),
-  radiantCross: sheet('fx-radiant-cross', radiantCross, priestFx['radiant-bolt'].targetMark),
   radiantImpact: sheet('fx-radiant-impact', radiantImpact, priestFx['radiant-bolt'].impact),
   soundWave: flatSheet('fx-bard-sound-wave', bardSoundWave, bardFx.effects['sound-wave']),
   discord: flatSheet('fx-bard-discord', bardDiscord, bardFx.effects.discord),
@@ -989,7 +1071,7 @@ export function preloadSkillFx(scene: Phaser.Scene): void {
       { frameWidth: fx.frameSize.width, frameHeight: fx.frameSize.height });
   }
   preloadUltimateFx(scene);
-  for (const f of [...Object.values(FX), ...Object.values(samuraiFx), ...Object.values(samuraiActiveSheets), ...Object.values(ALCHEMIST_FX_SHEETS), ...Object.values(alchemistActiveSheets), ...Object.values(FENCER_FX_SHEETS), ...Object.values(feintSheets), ...Object.values(supportSheets), ...Object.values(retreatSheets).flatMap((fx) => Object.values(fx)), ...Object.values(reaperActiveSheets), ...Object.values(dragoonActiveSheets), ...Object.values(sageSheets)]) {
+  for (const f of [...Object.values(newSkillSheets), ...Object.values(FX), ...Object.values(samuraiFx), ...Object.values(samuraiActiveSheets), ...Object.values(ALCHEMIST_FX_SHEETS), ...Object.values(alchemistActiveSheets), ...Object.values(FENCER_FX_SHEETS), ...Object.values(feintSheets), ...Object.values(supportSheets), ...Object.values(retreatSheets).flatMap((fx) => Object.values(fx)), ...Object.values(reaperActiveSheets), ...Object.values(dragoonActiveSheets), ...Object.values(sageSheets)]) {
     if (!scene.textures.exists(f.key)) {
       scene.load.spritesheet(f.key, f.url, { frameWidth: f.frameSize.width, frameHeight: f.frameSize.height });
     }
@@ -1110,12 +1192,13 @@ function effectSkillId(enc: Encounter, event: EncounterEvent): string | undefine
  */
 export class SkillFxView {
   private anims: Anim[] = [];
+  private divineWards = new Map<string, Phaser.GameObjects.Sprite>();
+  private divineGlints = new Map<string, Phaser.GameObjects.Sprite>();
   private sageOverlays = new Map<string, Phaser.GameObjects.Sprite>();
   private sageFlares = new Map<string, number>();
   private motes: { sprite: Phaser.GameObjects.Sprite; fx: FxSheet; t0: number; arrive: number; from: { x: number; y: number }; target: string }[] = [];
   private hail: { sprite: Phaser.GameObjects.Sprite; fx: FxSheet; impact: FxSheet; start: number; at: { x: number; y: number } }[] = [];
   private storms = new Map<number, { anim: Anim; source: string; released: boolean }>();
-  private crosses = new Map<string, Anim>();
   private shields = new Map<string, Anim>();
   private fencerMarks = new Map<string, Anim>();
   private serpentSigils = new Map<number, {
@@ -1229,6 +1312,102 @@ export class SkillFxView {
     return anim;
   }
 
+  private playNewSkill(enc: Encounter, e: NewSkillFx): void {
+    const art = newSkillArt[e.key];
+    const original = newSkillSheets[e.key];
+    if (!art || !original) return;
+    const first = e.firstFrame ?? 0;
+    const frameCount = e.frameCount ?? art.frameCount;
+    const fx = { ...original, frameCount, durationMs: original.durationMs?.slice(first, first + frameCount) };
+    const facing = art.rows.indexOf(e.facing ?? 'all');
+    const frameOffset = Math.max(0, facing) * art.frameCount + first;
+    const scale = 2 * this.fxScale;
+
+    const position = (battle: Encounter, ground: { gx: number; gy: number }, follow = false) => {
+      const caster = battle.actors.find((actor) => actor.id === (follow ? e.follow : e.source));
+      const base = project(battle.room.projection, follow && caster ? caster.pos : ground);
+      const anchor = caster?.anim.groundAnchor;
+      let socket = e.socket;
+      if (caster && e.key === 'determination/amber-weapon-glint') {
+        const pose = resolvePose(caster, battle.timeMs);
+        const clip = pose.gunnerSkillClip ?? pose.action;
+        const gun = GUNNER_GRIPS[clip as keyof typeof GUNNER_GRIPS];
+        const grips = gun?.grips?.[pose.direction];
+        socket = grips?.[pose.index]?.lock;
+      }
+      if (socket && anchor) return { x: base.x + (socket.x - anchor.x) * scale, y: base.y + (socket.y - anchor.y) * scale };
+      if (e.source && (e.key === 'silenctum/snapped-rune' || e.key === 'dragons-blood/halberd-release-glint'
+        || e.key === 'death-wish/scythe-crescent')) {
+        const live = this.origin(e.source);
+        if (live) return live;
+      }
+      return { x: base.x, y: base.y - (e.height ?? 0) * this.fxScale };
+    };
+
+    const start = position(enc, e.at, !!e.follow);
+    const dest = e.to ? project(enc.room.projection, e.to) : undefined;
+    const end = dest && { x: dest.x, y: dest.y - (e.toHeight ?? e.height ?? 0) * this.fxScale };
+    const angle = end ? Math.atan2(end.y - start.y, end.x - start.x) : 0;
+    const isWake = e.key === 'death-wish/dash-wake';
+    const wakeOrigin = isWake ? project(enc.room.projection, e.at) : undefined;
+    const animation = this.play(fx, start.x, start.y, e.t, {
+      frameOffset,
+      loop: e.loop ?? art.playback === 'loop',
+      track: (battle, sprite) => {
+        if (battle !== enc) return false;
+        const age = battle.timeMs - e.t;
+        if (e.untilMs !== undefined && battle.timeMs >= e.untilMs) return false;
+        if (e.travelMs !== undefined && age >= e.travelMs) return false;
+        const actor = e.follow ? battle.actors.find((entry) => entry.id === e.follow && entry.hp > 0 && entry.state !== 'gone') : undefined;
+        if (e.follow && !actor) return false;
+        if (actor) {
+          const status = actor.newSkillStatus;
+          if (e.key === 'death-wish/taunt-chevron' && actor.taunt?.untilMs !== e.untilMs) return false;
+          if (e.key === 'death-wish/guard-outline' && actor.deathArrivalGuardUntilMs !== e.untilMs) return false;
+          if (e.key === 'lullaby/crescent-sleep-glyph' && status?.sleepUntil !== e.untilMs) return false;
+          if (e.key === 'silenctum/crossed-speech-rune' && status?.silenceUntil !== e.untilMs) return false;
+          if (e.key === 'disarming-thrust/broken-sword-mark' && status?.disarmUntil !== e.untilMs) return false;
+          if (e.key.startsWith('frostbite-chain/freeze-shell') && actor.freezeUntilMs !== e.untilMs) return false;
+          if (e.key.startsWith('guardian-of-thorns/thorn-guard-loop') && status?.thorns?.until !== e.untilMs) return false;
+        }
+        let point = e.follow ? position(battle, e.at, true) : start;
+        if (wakeOrigin) {
+          const attack = actor?.attack;
+          if (!attack || attack.id !== e.attackId || attack.hitApplied || !attack.deathArrival
+            || attack.elapsedMs >= attack.impactMs * .84) return false;
+          sprite.setScale(Math.min(1, Math.hypot(point.x - wakeOrigin.x, point.y - wakeOrigin.y) / 60));
+        }
+        if (end && e.travelMs) {
+          const t = Math.max(0, Math.min(1, age / e.travelMs));
+          const ally = e.toActor && battle.actors.find((other) => other.id === e.toActor && other.hp > 0);
+          const landing = ally ? project(battle.room.projection, ally.pos) : end;
+          point = { x: start.x + (landing.x - start.x) * t,
+            y: start.y + (landing.y - start.y) * t - 4 * t * (1 - t) * (e.lobHeight ?? 0) * this.fxScale };
+        }
+        sprite.setPosition(Math.round(point.x), Math.round(point.y));
+        const groundY = project(battle.room.projection, actor ? actor.pos : e.at).y;
+        if (art.layer === 'below-actors' || art.layer === 'behind-actor' || isWake) {
+          sprite.setDepth(this.options.stormCircleDepth ?? groundY - 100);
+        } else if (art.layer === 'actor-front-overlay') sprite.setDepth(groundY + .25);
+        if (e.untilMs !== undefined && e.fadeMs) sprite.setAlpha(Math.min(1, (e.untilMs - battle.timeMs) / e.fadeMs));
+        return true;
+      },
+    }, 1 / this.fxScale);
+    if (art.rows[0] === 'right') animation.sprite.setRotation(angle);
+    if (wakeOrigin && end && e.facing) {
+      const forward = Math.atan2(end.y - wakeOrigin.y, end.x - wakeOrigin.x);
+      const basis = { se: [32,16], sw: [-32,16], nw: [-32,-16], ne: [32,-16] }[e.facing];
+      animation.sprite.setRotation(forward - Math.atan2(basis[1], basis[0]));
+    }
+    if (e.strength !== undefined) {
+      if (isWake) animation.sprite.setScale(Math.max(.1, e.strength));
+      else {
+        const gain = Math.round((.58 + .42 * Math.max(0, Math.min(1, e.strength))) * 255);
+        animation.sprite.setTint(gain * 0x010101);
+      }
+    }
+  }
+
   private playFollowing(fx: FxSheet, enc: Encounter, actor: string, time: number, offsetY = 0, options: Partial<Anim> = {}): Anim | undefined {
     const g = this.ground(enc, actor);
     if (g) return this.play(fx, g.x, g.y + offsetY, time, { follow: actor, offsetY, ...options });
@@ -1264,6 +1443,7 @@ export class SkillFxView {
     if (this.lastUltimateEncounter !== enc) {
       this.lastUltimateEncounter = enc;
       this.clearSageOverlays();
+      this.clearDivineWards();
       for (const a of this.anims) if (a.lantern) a.sprite.destroy();
       this.consumed = 0;
       this.ultimateFx.clear();
@@ -1275,6 +1455,7 @@ export class SkillFxView {
     this.consume(enc);
     this.update(enc);
     this.syncSageOverlays(enc);
+    this.syncDivineWards(enc);
     this.ultimateFx.update(enc, this.options.stormCircleDepth ?? -4000);
   }
 
@@ -1406,18 +1587,20 @@ export class SkillFxView {
           else if (cw === 'mirebloom-staff-wand') this.playWeaponFx(cw, 'mirebloom-spores', enc, e.actor, null, e.t, true);
           else if (cw === 'sunpetal-scepter') this.playWeaponFx(cw, 'sunpetal-motes', enc, e.actor, null, e.t, true);
 
-          if (e.skillId === 'priest-radiant-bolt') {
-            // The holy cross hovers over the target from early in the windup until impact.
-            const g = this.ground(enc, e.target);
-            if (!g) break;
-            const startMs = e.t + 100;
-            const markOffset = -priestFx['radiant-bolt'].targetMark.heightAboveGroundPx * this.fxScale;
-            const cross = this.equippedEffect(caster, 'radiant-cross') ?? FX.radiantCross;
-            const a = this.play(cross, g.x, g.y + markOffset, startMs,
-              { loop: true, range: [0, 3], follow: e.target, offsetY: markOffset });
-            a.sprite.setVisible(false);
-            this.crosses.get(e.target)?.sprite.destroy();
-            this.crosses.set(e.target, a);
+          break;
+        }
+        case 'priest-blessing': {
+          for (const id of e.targets) {
+            const track: Anim['track'] = (next, sprite) => {
+              const target = next.actors.find((actor) => actor.id === id);
+              if (!target || target.hp <= 0 || target.blessing?.untilMs !== e.untilMs
+                || target.blessing.source !== e.source || next.timeMs >= e.untilMs) return false;
+              sprite.setDepth(project(next.room.projection, target.pos).y + 1);
+              return true;
+            };
+            this.playFollowing(FX.blessingCast, enc, id, e.t, 0, { track });
+            this.playFollowing(FX.blessingAura, enc, id, e.t + FX.blessingCast.frameCount * FX.blessingCast.frameMs,
+              0, { track, loop: true });
           }
           break;
         }
@@ -1573,6 +1756,7 @@ export class SkillFxView {
           break;
         }
         case 'freeze': {
+          if (e.skillId === 'cryomancer-frostbite-chain') break;
           const g = this.ground(enc, e.target);
           if (g) {
             if (e.skillId === ABSOLUTE_ZERO.id) {
@@ -1586,6 +1770,27 @@ export class SkillFxView {
                 },
               })?.sprite.setAlpha(0.82).setScale(2 * this.fxScale);
             } else this.playFollowing(FX.frozenStatus, enc, e.target, e.t, 0, { loop: true, untilMs: e.freezeUntilMs });
+          }
+          break;
+        }
+        case 'divine-ward-block': {
+          const p = project(enc.room.projection, e.at);
+          const from = project(enc.room.projection, e.from);
+          const flash = this.play(FX.divineWardFlash, p.x, p.y - CHEST * this.fxScale, e.t);
+          flash.sprite.setRotation(Math.atan2(from.y - p.y, from.x - p.x));
+          break;
+        }
+        case 'greed-combat-hit': {
+          const point = project(enc.room.projection, e.at);
+          this.play(FX.greedFireContact, point.x, point.y - CHEST * this.fxScale, e.t);
+          const stunUntil = e.stunUntilMs;
+          if (stunUntil !== undefined) {
+            const victim = enc.actors.find((actor) => actor.id === e.target);
+            const height = (victim?.anim.groundAnchor.y ?? 45) * 2 * this.fxScale;
+            this.playFollowing(FX.greedCoinStun, enc, e.target, e.t, -height, {
+              track: (battle) => battle.timeMs < stunUntil && battle.actors.some((actor) =>
+                actor.id === e.target && actor.hp > 0 && actor.stunUntilMs === stunUntil),
+            });
           }
           break;
         }
@@ -1974,19 +2179,7 @@ export class SkillFxView {
         case 'death-arrival-start': {
           const g = project(enc.room.projection, e.from);
           this.play(reaperActiveSheets['mist-dissolve'], g.x, g.y, e.t);
-          const trail = reaperActiveSheets['mist-dash'];
-          const row = reaperDashRows.indexOf(e.facing);
-          this.playFollowing(trail, enc, e.source, e.t, 0, {
-            frameOffset: row * trail.frameCount,
-            playbackRate: trail.frameCount * trail.frameMs / Math.max(1, e.windupMs),
-            track: (battle) => !!battle.actors.find((a) => a.id === e.source && a.hp > 0
-              && a.attack?.deathArrival && !a.attack.hitApplied),
-          });
-          break;
-        }
-        case 'death-arrival-slash': {
-          const g = project(enc.room.projection, e.at);
-          this.play(reaperActiveSheets['deaths-arrival'], g.x, g.y, e.t);
+          // The Death Wish wake follows resolved dash movement cues.
           break;
         }
         case 'blood-pact': {
@@ -2180,6 +2373,91 @@ export class SkillFxView {
         case 'heartseeker-cut': {
           const g = this.ground(enc, e.target);
           if (g) this.playSamurai('heartseeker-cut', g.x, g.y - CHEST * this.fxScale, e.t);
+          break;
+        }
+        case 'youmuu-wake': {
+          const projection = enc.room.projection;
+          const from = project(projection, e.from);
+          const to = project(projection, e.to);
+          const [dx, dy] = youmuuArt.directions[e.facing];
+          const rotation = Math.atan2(to.y - from.y, to.x - from.x) - Math.atan2(dy, dx);
+          this.play(FX.youmuuWake, from.x, from.y, e.t, {
+            frameOffset: youmuuWakeArt.rows.indexOf(e.facing) * FX.youmuuWake.frameCount,
+            track: (battle, sprite) => {
+              const actor = battle.actors.find((entry) => entry.id === e.source);
+              if (!actor || actor.hp <= 0 || actor.attack?.id !== e.attackId || actor.attack.youmuu?.landing) return false;
+              const point = project(battle.room.projection, actor.pos);
+              const travelled = Math.hypot(point.x - from.x, point.y - from.y);
+              // The authored wake extends at most 54 px behind its pivot.
+              sprite.setPosition(Math.round(point.x), Math.round(point.y))
+                .setScale(Math.min(1, travelled / 54)).setRotation(rotation).setDepth(point.y - 1);
+              return true;
+            },
+          }, 1 / this.fxScale);
+          break;
+        }
+        case 'youmuu-spin': {
+          const point = project(enc.room.projection, e.at);
+          this.play(FX.youmuuSpin, point.x, point.y, e.t, {
+            playbackRate: 0,
+            track: (battle) => battle.actors.some((actor) => actor.id === e.source && actor.hp > 0
+              && actor.attack?.id === e.attackId && !actor.attack.hitApplied),
+          }, 1 / this.fxScale).sprite.setScale(
+            enc.room.projection.halfW / (youmuuArt.tileSize.width / 2),
+            enc.room.projection.halfH / (youmuuArt.tileSize.height / 2),
+          );
+          break;
+        }
+        case 'youmuu-impact': {
+          const point = project(enc.room.projection, e.at);
+          const hitIndex = youmuuSpinArt.cueFrames.landingHit;
+          const lead = youmuuSpinArt.durationMs.slice(0, hitIndex).reduce((sum, ms) => sum + ms, 0);
+          this.play(FX.youmuuSpin, point.x, point.y, e.t - lead, {
+            track: e.confirmed ? undefined : (battle, sprite) => {
+              if (battle.timeMs < e.t + youmuuSpinArt.durationMs[hitIndex]) sprite.setTint(0xff8da9);
+              else sprite.clearTint();
+              return true;
+            },
+          }, 1 / this.fxScale).sprite.setScale(
+            enc.room.projection.halfW / (youmuuArt.tileSize.width / 2),
+            enc.room.projection.halfH / (youmuuArt.tileSize.height / 2),
+          );
+          break;
+        }
+        case 'youmuu-contact': {
+          const point = project(enc.room.projection, e.at);
+          this.play(FX.youmuuContact, point.x, point.y - CHEST * this.fxScale, e.t, {}, 1 / this.fxScale);
+          break;
+        }
+        case 'new-skill-fx':
+          this.playNewSkill(enc, e);
+          break;
+        case 'sword-slash-release': {
+          const from = project(enc.room.projection, e.from);
+          const grip = baseWardenGrips.frames[e.facing].attack[WARDEN_SWORD_SHEEN.referenceSword.index];
+          const actorScale = 2 * this.fxScale;
+          const angle = grip.angleDegrees * Math.PI / 180;
+          const tip = WARDEN_SWORD_SHEEN.referenceSword.bladeTipFromHilt.x;
+          const origin = this.origin(e.source);
+          const ground = this.ground(enc, e.source);
+          const offset = origin && ground ? { x: origin.x - ground.x, y: origin.y - ground.y }
+            : { x: (grip.x - 24 + Math.cos(angle) * tip) * actorScale,
+              y: (grip.y - 45 + Math.sin(angle) * tip) * actorScale };
+          this.play(FX.swordSlashWave, from.x + offset.x, from.y + offset.y, e.t, {
+            frameOffset: swordSlashWaveArt.rows.indexOf(e.facing) * FX.swordSlashWave.frameCount,
+            track: (battle, sprite) => {
+              const wave = battle.swordSlashWaves?.find((entry) => entry.id === e.id);
+              if (!wave) return false;
+              const pos = project(battle.room.projection, wave.pos);
+              sprite.setPosition(Math.round(pos.x + offset.x), Math.round(pos.y + offset.y));
+              return true;
+            },
+          }, 1 / this.fxScale);
+          break;
+        }
+        case 'sword-slash-contact': {
+          const point = project(enc.room.projection, e.at);
+          this.play(FX.swordSlashContact, point.x, point.y - CHEST * this.fxScale, e.t, {}, 1 / this.fxScale);
           break;
         }
         case 'moon-slice': {
@@ -2545,7 +2823,6 @@ export class SkillFxView {
           if (e.skillId === 'samurai-scarlet-crescent' && e.projectileId !== undefined) {
             proj = SKILL_PROJECTILES['scarlet-main'];
           } else if (e.skillId === 'wizard-firebolt') proj = resolveSkillProjectile('firebolt', attacker?.equippedWeaponId, this.scene.textures);
-          else if (e.skillId === 'priest-radiant-bolt') proj = resolveSkillProjectile('radiant', attacker?.equippedWeaponId, this.scene.textures);
           else if (e.projectileId !== undefined && attacker?.archer) {
             const arrow = e.skillId === 'archer-piercing-shot' ? 'archer-piercing-arrow'
               : e.skillId === 'archer-pinning-shot' ? 'archer-pinning-arrow' : 'archer-arrow';
@@ -2562,11 +2839,6 @@ export class SkillFxView {
             const g = this.ground(enc, e.target);
             const impactScale = e.skillId === 'wizard-firebolt' ? this.wizardImpactScale : 1;
             if (g) this.play(proj.impact, g.x, g.y - CHEST * this.fxScale, e.t, {}, proj.scale * impactScale);
-          }
-          if (e.skillId === 'priest-radiant-bolt') {
-            // The cross flashes and fades on impact.
-            const cross = this.crosses.get(e.target);
-            if (cross) { cross.loop = false; cross.range = undefined; cross.t0 = e.t - 4 * cross.fx.frameMs; this.crosses.delete(e.target); }
           }
           const aw = attacker?.equippedWeaponId;
           if (aw) {
@@ -2620,17 +2892,9 @@ export class SkillFxView {
           }
           break;
         }
-        case 'projectile-expire': {
-          for (const [id, cross] of this.crosses) {
-            if (!enc.actors.some((a) => a.id === id && a.state !== 'dead')) { cross.sprite.destroy(); this.crosses.delete(id); }
-          }
-          break;
-        }
         case 'wave-start': {
           for (const a of this.anims) if (a.lantern) a.sprite.destroy();
           // Pending effects end with the wave.
-          for (const c of this.crosses.values()) c.sprite.destroy();
-          this.crosses.clear();
           for (const s of this.storms.values()) s.anim.sprite.destroy();
           this.storms.clear();
           this.warningTiles.clear();
@@ -2638,8 +2902,6 @@ export class SkillFxView {
         }
         case 'outcome': {
           for (const a of this.anims) if (a.lantern && a.lanternReplace) a.sprite.destroy();
-          for (const c of this.crosses.values()) c.sprite.destroy();
-          this.crosses.clear();
           this.warningTiles.clear();
           break;
         }
@@ -2876,9 +3138,74 @@ export class SkillFxView {
 
   private forget(a: Anim): void {
     for (const [k, v] of this.storms) if (v.anim === a) this.storms.delete(k);
-    for (const [k, v] of this.crosses) if (v === a) this.crosses.delete(k);
     for (const [k, v] of this.shields) if (v === a) this.shields.delete(k);
     for (const [k, v] of this.fencerMarks) if (v === a) this.fencerMarks.delete(k);
+  }
+
+  private syncDivineWards(enc: Encounter): void {
+    const now = enc.timeMs;
+    const projection = enc.room.projection;
+    const range = wardRingArt.ranges;
+    const introMs = (range.drawIn[1] + 1) * wardRingArt.durationMs[0];
+    const loopMs = (range.activeLoop[1] - range.activeLoop[0] + 1) * wardRingArt.durationMs[range.activeLoop[0]];
+    const fadeMs = (range.fade[1] - range.fade[0] + 1) * wardRingArt.durationMs[range.fade[0]];
+    const rings = new Set<string>();
+    const glints = new Set<string>();
+    let protectionPresent = false;
+    for (const caster of enc.actors) {
+      const ward = caster.divineWard;
+      if (!ward || enc.winner || caster.hp <= 0 || caster.state === 'dead' || caster.state === 'gone' || caster.state === 'leaving'
+        || now >= ward.endsAt + fadeMs) continue;
+      const active = Boolean(activeDivineWard(enc, caster));
+      protectionPresent ||= active;
+      rings.add(caster.id);
+      const fx = FX.divineWardRing;
+      let ring = this.divineWards.get(caster.id);
+      if (!ring) {
+        ring = this.scene.add.sprite(0, 0, fx.key, 0)
+          .setOrigin(fx.origin.x / fx.frameSize.width, fx.origin.y / fx.frameSize.height)
+          .setScale(projection.halfW / 32, projection.halfH / 16)
+          .setDepth(this.options.stormCircleDepth ?? -4_000);
+        this.divineWards.set(caster.id, ring);
+      }
+      const point = project(projection, caster.pos);
+      const elapsed = Math.max(0, now - ward.startedAt);
+      const index = !active ? range.fade[0] + Math.floor((now - ward.endsAt) / wardRingArt.durationMs[range.fade[0]])
+        : elapsed < introMs ? Math.floor(elapsed / fx.frameMs)
+          : range.activeLoop[0] + Math.floor(((elapsed - introMs) % loopMs) / wardRingArt.durationMs[range.activeLoop[0]]);
+      ring.setPosition(Math.round(point.x), Math.round(point.y)).setFrame(index);
+    }
+    if (protectionPresent) for (const ally of enc.actors) {
+      const ward = divineWardProtection(enc, ally);
+      if (!ward) continue;
+      glints.add(ally.id);
+      const fx = FX.divineWardGlint;
+      let glint = this.divineGlints.get(ally.id);
+      if (!glint) {
+        glint = this.scene.add.sprite(0, 0, fx.key, 0)
+          .setOrigin(fx.origin.x / fx.frameSize.width, fx.origin.y / fx.frameSize.height)
+          .setScale(2 * this.fxScale);
+        this.divineGlints.set(ally.id, glint);
+      }
+      const point = project(projection, ally.pos);
+      const frame = Math.floor((now - ward.startedAt) / fx.frameMs) % fx.frameCount;
+      glint.setPosition(Math.round(point.x + 5 * this.fxScale), Math.round(point.y - CHEST * this.fxScale))
+        .setDepth(point.y + 1).setFrame(frame);
+    }
+    for (const [sprites, keep] of [[this.divineWards, rings], [this.divineGlints, glints]] as const) {
+      for (const [id, sprite] of sprites) {
+        if (keep.has(id)) continue;
+        sprite.destroy();
+        sprites.delete(id);
+      }
+    }
+  }
+
+  private clearDivineWards(): void {
+    for (const sprites of [this.divineWards, this.divineGlints]) {
+      for (const sprite of sprites.values()) sprite.destroy();
+      sprites.clear();
+    }
   }
 
   private clearSageOverlays(): void {
@@ -3017,13 +3344,14 @@ export class SkillFxView {
   }
 
   destroy(): void {
+    this.clearDivineWards();
     this.clearSageOverlays();
     this.ultimateFx.clear();
     for (const a of this.anims) (a.container ?? a.sprite).destroy();
     for (const m of this.motes) m.sprite.destroy();
     for (const h of this.hail) h.sprite.destroy();
     this.anims = []; this.motes = []; this.hail = [];
-    this.storms.clear(); this.crosses.clear(); this.shields.clear(); this.fencerMarks.clear();
+    this.storms.clear(); this.shields.clear(); this.fencerMarks.clear();
     for (const sigil of this.serpentSigils.values()) sigil.graphics.destroy();
     this.serpentSigils.clear();
     this.voidVisual = undefined;

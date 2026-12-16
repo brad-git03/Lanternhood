@@ -1,0 +1,41 @@
+{
+  "frameWidth": 288,
+  "frameHeight": 224,
+  "anchor": [
+    144,
+    191
+  ],
+  "rows": [
+    1,
+    5,
+    7,
+    11
+  ],
+  "clips": {
+    "idle": {
+      "frames": 16,
+      "frameMs": 110,
+      "loop": true,
+      "atlasFirstRow": 0
+    },
+    "walk": {
+      "frames": 16,
+      "frameMs": 65,
+      "loop": true,
+      "atlasFirstRow": 4
+    },
+    "attack": {
+      "frames": 24,
+      "frameMs": 45,
+      "loop": false,
+      "atlasFirstRow": 8,
+      "impactIndex": 14
+    },
+    "die": {
+      "frames": 24,
+      "frameMs": 70,
+      "loop": false,
+      "atlasFirstRow": 12
+    }
+  }
+}

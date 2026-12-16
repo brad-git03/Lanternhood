@@ -1,0 +1,107 @@
+{
+  "name": "Silenctum",
+  "classId": "priest",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "sources": [
+    "holy/halo",
+    "arcane/rune-circle",
+    "impacts/parry"
+  ],
+  "timing": {
+    "interruptCheckMs": 45,
+    "snapOnConfirmedCancellation": true,
+    "overheadWhileSilenced": true
+  },
+  "effects": {
+    "ivory-blue-seal": {
+      "file": "ivory-blue-seal.png",
+      "frameSize": {
+        "width": 192,
+        "height": 112
+      },
+      "frameCount": 6,
+      "pivot": {
+        "x": 96,
+        "y": 57
+      },
+      "anchor": "target-ground-center",
+      "layer": "below-actors",
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "sealStart": 0,
+        "interruptCheck": 1
+      },
+      "rows": [
+        "all"
+      ],
+      "playback": "once"
+    },
+    "snapped-rune": {
+      "file": "snapped-rune.png",
+      "frameSize": {
+        "width": 44,
+        "height": 44
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 22,
+        "y": 22
+      },
+      "anchor": "cancelled-spell-origin",
+      "layer": "above-actors",
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "cueFrames": {
+        "confirmedInterrupt": 0
+      },
+      "rows": [
+        "all"
+      ],
+      "playback": "once"
+    },
+    "crossed-speech-rune": {
+      "file": "crossed-speech-rune.png",
+      "frameSize": {
+        "width": 26,
+        "height": 28
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 13,
+        "y": 26
+      },
+      "anchor": "silenced-caster-overhead",
+      "layer": "above-actors",
+      "durationMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "cueFrames": {
+        "silenceStart": 0
+      },
+      "rows": [
+        "all"
+      ],
+      "playback": "loop",
+      "activeMs": 2000
+    }
+  }
+}

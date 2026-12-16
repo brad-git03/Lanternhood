@@ -1,0 +1,62 @@
+{
+  "cavern-stalagmite": {
+    "image": "cavern-stalagmite.png",
+    "frameSize": {
+      "width": 104,
+      "height": 112
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 52,
+      "y": 78
+    }
+  },
+  "mining-lantern-post": {
+    "image": "mining-lantern-post.png",
+    "frameSize": {
+      "width": 64,
+      "height": 96
+    },
+    "footprint": [
+      1,
+      1
+    ],
+    "groundAnchor": {
+      "x": 32,
+      "y": 84
+    }
+  },
+  "mine-tool-crate": {
+    "image": "mine-tool-crate.png",
+    "frameSize": {
+      "width": 96,
+      "height": 84
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 48,
+      "y": 62
+    }
+  },
+  "raid-gate-arch": {
+    "image": "raid-gate-arch.png",
+    "frameSize": {
+      "width": 184,
+      "height": 192
+    },
+    "footprint": [
+      4,
+      2
+    ],
+    "groundAnchor": {
+      "x": 92,
+      "y": 146
+    }
+  }
+}

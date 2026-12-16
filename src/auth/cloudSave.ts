@@ -31,21 +31,18 @@ export function summarizeSave(p: Progression, updatedAt?: string): SaveSummary {
   };
 }
 
-/**
- * Returns true when two progression states represent meaningfully different saves
- * (so we only prompt the player on login when there is an actual local-vs-cloud difference).
- */
+function orderedSaveJson(save: Progression): string {
+  return JSON.stringify(save, (_key, value: unknown) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+    const record = value as Record<string, unknown>;
+    return Object.fromEntries(Object.keys(record).sort().map((key) => [key, record[key]]));
+  });
+}
+
+// A reload can happen before an autosave. Preserve the choice to keep local progress
+// even when the only changes are things such as worker goods or a loot drop.
 export function savesSubstantiallyDiffer(local: Progression, cloud: Progression): boolean {
-  if (!local.onboarded) return false;
-  if (local.playerUid !== cloud.playerUid) return true;
-  if (local.playerName !== cloud.playerName) return true;
-  if (local.level !== cloud.level || local.xp !== cloud.xp) return true;
-  if (local.marks !== cloud.marks) return true;
-  if (local.cryptHighestCleared !== cloud.cryptHighestCleared) return true;
-  if (local.claimedRuns.length !== cloud.claimedRuns.length) return true;
-  if (JSON.stringify(local.activeParty) !== JSON.stringify(cloud.activeParty)) return true;
-  if (JSON.stringify(local.materials) !== JSON.stringify(cloud.materials)) return true;
-  return false;
+  return local.onboarded && orderedSaveJson(local) !== orderedSaveJson(cloud);
 }
 
 export async function fetchCloudSave(userId: string): Promise<{ ok: true; record: CloudSaveRecord | null } | { ok: false; error: string }> {
@@ -77,12 +74,14 @@ export async function fetchCloudSave(userId: string): Promise<{ ok: true; record
   }
 }
 
-export async function uploadCloudSave(userId: string, state: Progression): Promise<{ ok: true; updatedAt: string } | { ok: false; error: string }> {
-  const client = getSupabaseClient();
-  if (!client) return { ok: false, error: 'Cloud save service is not configured.' };
+type CloudSaveResult = { ok: true; updatedAt: string } | { ok: false; error: string };
 
-  const updatedAt = new Date().toISOString();
+export async function uploadCloudSave(userId: string, state: Progression): Promise<CloudSaveResult> {
   try {
+    const client = getSupabaseClient();
+    if (!client) return { ok: false, error: 'Cloud save service is not configured.' };
+
+    const updatedAt = new Date().toISOString();
     const { error } = await client
       .from('player_saves')
       .upsert(
@@ -107,35 +106,57 @@ export interface CloudSyncState {
   lastError: string | null;
 }
 
+const AUTOSAVE_MS = 25_000;
+
+interface SyncSession {
+  userId: string;
+  store: ProgressionStore;
+  unsubscribe: () => void;
+  timer: ReturnType<typeof setTimeout> | null;
+}
+
+function reachedMilestone(saved: Progression, previous: Progression): boolean {
+  return (!previous.onboarded && saved.onboarded)
+    || saved.claimedRuns.length > previous.claimedRuns.length
+    || saved.claimedMiningRuns.length > previous.claimedMiningRuns.length
+    || saved.claimedRaids.length > previous.claimedRaids.length
+    || saved.claimedGuildWars.length > previous.claimedGuildWars.length
+    || saved.journalChapter > previous.journalChapter
+    || saved.adventurerRank > previous.adventurerRank
+    || saved.gacha.summons > previous.gacha.summons
+    || Object.entries(saved.lanternQuests).some(([id, quest]) => quest.claimed && !previous.lanternQuests[id]?.claimed)
+    || Object.entries(saved.fieldStagesCleared).some(([map, stage]) => stage > (previous.fieldStagesCleared[map] ?? 0))
+    || Object.entries(saved.troopProgress).some(([id, troop]) => troop.level > (previous.troopProgress[id]?.level ?? 1));
+}
+
 export class CloudSaveSyncManager {
-  private userId: string | null = null;
-  private store: ProgressionStore | null = null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
-  private syncing = false;
-  private pending = false;
-  private attached = false;
+  private session: SyncSession | null = null;
+  private inFlight: { session: SyncSession; snapshot: Progression; result: Promise<CloudSaveResult> } | null = null;
   private listeners: ((s: CloudSyncState) => void)[] = [];
   state: CloudSyncState = { status: 'idle', lastSyncedAt: null, lastError: null };
 
+  get active(): boolean {
+    return this.session !== null;
+  }
+
   start(userId: string, store: ProgressionStore): void {
-    this.userId = userId;
-    this.store = store;
-    if (!this.attached) {
-      this.attached = true;
-      store.onChange(() => {
-        if (!this.userId) return;
-        this.scheduleSync();
-      });
-    }
+    if (this.session?.userId === userId && this.session.store === store) return;
+    if (this.session) this.stop();
+    const unsubscribe = store.onCommit((saved, previous) => {
+      if (reachedMilestone(saved, previous)) void this.flush(session);
+      else this.scheduleSync(session);
+    });
+    const session: SyncSession = { userId, store, unsubscribe, timer: null };
+    this.session = session;
   }
 
   stop(): void {
-    this.userId = null;
-    if (this.timer) {
-      clearTimeout(this.timer);
-      this.timer = null;
+    if (this.session) {
+      this.session.unsubscribe();
+      this.clearTimer(this.session);
+      this.session = null;
     }
-    this.setState({ status: 'idle', lastSyncedAt: this.state.lastSyncedAt, lastError: null });
+    this.setState({ status: 'idle', lastSyncedAt: null, lastError: null });
   }
 
   onStatusChange(fn: (s: CloudSyncState) => void): () => void {
@@ -145,38 +166,55 @@ export class CloudSaveSyncManager {
     };
   }
 
-  private scheduleSync(): void {
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      void this.syncNow();
-    }, 2500);
+  private scheduleSync(session: SyncSession): void {
+    // Start the batch clock on the first commit. More commits share the same deadline.
+    if (session.timer !== null) return;
+    session.timer = setTimeout(() => {
+      session.timer = null;
+      void this.flush(session);
+    }, AUTOSAVE_MS);
   }
 
-  async syncNow(): Promise<{ ok: true; updatedAt: string } | { ok: false; error: string }> {
-    if (!this.userId || !this.store) {
-      return { ok: false, error: 'Not signed in.' };
+  private clearTimer(session: SyncSession): void {
+    if (session.timer !== null) {
+      clearTimeout(session.timer);
+      session.timer = null;
     }
-    if (this.syncing) {
-      this.pending = true;
-      return { ok: true, updatedAt: this.state.lastSyncedAt ?? new Date().toISOString() };
-    }
-    this.syncing = true;
-    this.setState({ ...this.state, status: 'syncing', lastError: null });
-    const res = await uploadCloudSave(this.userId, this.store.state);
-    this.syncing = false;
+  }
 
-    if (res.ok) {
-      this.setState({ status: 'synced', lastSyncedAt: res.updatedAt, lastError: null });
-    } else {
-      this.setState({ ...this.state, status: 'error', lastError: res.error });
-    }
+  syncNow(): Promise<CloudSaveResult> {
+    return this.flush(this.session);
+  }
 
-    if (this.pending && this.userId) {
-      this.pending = false;
-      this.scheduleSync();
+  private async flush(session: SyncSession | null): Promise<CloudSaveResult> {
+    while (session && this.session === session) {
+      const snapshot = session.store.state;
+      if (this.inFlight) {
+        if (this.inFlight.session === session && this.inFlight.snapshot === snapshot) {
+          return this.inFlight.result;
+        }
+        await this.inFlight.result;
+        continue;
+      }
+
+      this.clearTimer(session);
+      const result = uploadCloudSave(session.userId, snapshot).then((res) => {
+        this.inFlight = null;
+        if (this.session === session) {
+          if (res.ok) {
+            this.setState({ status: 'synced', lastSyncedAt: res.updatedAt, lastError: null });
+          } else {
+            this.scheduleSync(session);
+            this.setState({ ...this.state, status: 'error', lastError: res.error });
+          }
+        }
+        return res;
+      });
+      this.inFlight = { session, snapshot, result };
+      this.setState({ ...this.state, status: 'syncing', lastError: null });
+      return result;
     }
-    return res;
+    return { ok: false, error: 'Not signed in.' };
   }
 
   private setState(next: CloudSyncState): void {

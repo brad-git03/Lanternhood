@@ -1,11 +1,17 @@
-import { ATTACK_ICONS, getItemIconUrl, GRAVE_MARK_URL } from '../game/assets';
+import { ATTACK_ICONS, BOSS_SPOILS_CARD_ART, getItemIconUrl, GRAVE_MARK_URL } from '../game/assets';
+import { sound } from '../game/audio';
+import cyanCrystalIconUrl from '../../assets/ui/cyan-crystal-icon.png';
+import purpleCrystalIconUrl from '../../assets/ui/purple-crystal-icon.png';
+import mvpBadgeUrl from '../../assets/ui/mvp.png';
 import type { OverworldScene } from '../game/OverworldScene';
 import type { ProgressionStore } from '../game/save';
 import {
   buildBossRaidReward,
-  collectAllBossRaidDrops,
+  buildBossSpoilsReveal,
+  openBossReliquary,
   RAID_BOSSES,
   type BossRaidState,
+  type BossSpoilsCard,
   type RaidBossId,
 } from '../sim/bossRaid';
 import { claimBossRaidReward } from '../sim/progression';
@@ -88,23 +94,31 @@ export function mountBossRaidUi(
   `;
   appRoot.append(selector);
 
-  // 4. Victory / Defeat Result Dialog
+  // 4. Victory / Defeat Pixel-Art Spoils Reveal Dialog
   const resultDialog = document.createElement('dialog');
   resultDialog.id = 'boss-raid-result';
-  resultDialog.className = 'boss-raid-modal';
+  resultDialog.className = 'boss-raid-modal br-spoils-dialog';
   resultDialog.setAttribute('aria-labelledby', 'br-result-title');
   resultDialog.innerHTML = `
-    <header class="br-modal-header">
-      <div>
-        <h2 id="br-result-title">Raid Complete</h2>
-        <p class="br-modal-sub" id="br-result-sub"></p>
+    <div class="br-spoils-shell">
+      <span class="br-rivet br-rivet-tl" aria-hidden="true"></span>
+      <span class="br-rivet br-rivet-tr" aria-hidden="true"></span>
+      <span class="br-rivet br-rivet-bl" aria-hidden="true"></span>
+      <span class="br-rivet br-rivet-br" aria-hidden="true"></span>
+
+      <div class="br-ribbon-wrap">
+        <div class="br-ribbon-tail br-ribbon-tail-l" aria-hidden="true"></div>
+        <div class="br-ribbon-banner">
+          <h2 id="br-result-title">RAID COMPLETE</h2>
+        </div>
+        <div class="br-ribbon-tail br-ribbon-tail-r" aria-hidden="true"></div>
       </div>
-    </header>
-    <div class="br-result-drops" id="br-result-drops"></div>
-    <div class="br-result-actions">
-      <button type="button" id="br-fight-again" class="highlight">Fight Again</button>
-      <button type="button" id="br-choose-boss">Choose Boss</button>
-      <button type="button" id="br-return-town">Return to Town</button>
+
+      <span id="br-saved-pill" class="br-saved-pill">✓ SAVED</span>
+
+      <div id="br-bounty-bar" class="br-bounty-bar" aria-label="Guaranteed Bounty"></div>
+      <div class="br-card-tray" id="br-result-drops"></div>
+      <div class="br-spoils-footer" id="br-result-actions"></div>
     </div>
   `;
   appRoot.append(resultDialog);
@@ -114,6 +128,10 @@ export function mountBossRaidUi(
   let lastPrepSig = '';
   let lastResultRunId: string | null = null;
   let lastBossId: RaidBossId = RAID_BOSSES[0].id;
+  let lastDroppedCardByRun = new Map<string, { id: string; name: string; isNew: boolean } | null>();
+  let spoilsState: Array<BossSpoilsCard & { flipped: boolean; cracking: boolean; upgraded: boolean }> = [];
+  let cascadeTimers: number[] = [];
+  let isCascading = false;
 
   const bossNameEl = hud.querySelector<HTMLElement>('#br-boss-name')!;
   const bossPhaseEl = hud.querySelector<HTMLElement>('#br-boss-phase')!;
@@ -193,21 +211,151 @@ export function mountBossRaidUi(
     syncPrep(world.getBossRaid());
   });
 
-  resultDialog.querySelector('#br-fight-again')!.addEventListener('click', () => {
-    resultDialog.close();
-    lastResultRunId = null;
-    onEnterBossArena(lastBossId);
-  });
+  function clearCascade(): void {
+    for (const t of cascadeTimers) window.clearTimeout(t);
+    cascadeTimers = [];
+    isCascading = false;
+  }
 
-  resultDialog.querySelector('#br-choose-boss')!.addEventListener('click', () => {
-    resultDialog.close();
-    renderBossGrid();
-    selector.showModal();
-  });
+  const actionsEl = resultDialog.querySelector<HTMLElement>('#br-result-actions')!;
+  const dropsEl = resultDialog.querySelector<HTMLElement>('#br-result-drops')!;
+  const bountyEl = resultDialog.querySelector<HTMLElement>('#br-bounty-bar')!;
+  const savedPillEl = resultDialog.querySelector<HTMLElement>('#br-saved-pill')!;
 
-  resultDialog.querySelector('#br-return-town')!.addEventListener('click', () => {
-    resultDialog.close();
-    onTravel('town');
+  const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+  function playRaritySfx(rarity: BossSpoilsCard['rarity']): void {
+    if (rarity === 'mythic') sound.play('battle_boss-wave');
+    else if (rarity === 'rare') sound.play('hero_priest_radiant-impact');
+    else if (rarity === 'uncommon') sound.play('combat_buff-apply');
+    else sound.play('worker_item-collect');
+  }
+
+  function renderSpoilsFooter(isDefeat = false): void {
+    const allDone = isDefeat || spoilsState.length === 0 || spoilsState.every((c) => c.flipped);
+    if (!allDone) {
+      actionsEl.innerHTML = `
+        <button type="button" id="br-reveal-all" class="br-brass-btn">
+          ${isCascading ? 'SKIP ANIMATION' : 'REVEAL ALL'}
+        </button>
+      `;
+      actionsEl.querySelector('#br-reveal-all')?.addEventListener('click', () => revealAllCards());
+      return;
+    }
+
+    actionsEl.innerHTML = `
+      <button type="button" id="br-fight-again" class="br-brass-btn">FIGHT AGAIN</button>
+      <button type="button" id="br-choose-boss" class="br-iron-btn">CHOOSE BOSS</button>
+      <button type="button" id="br-return-town" class="br-iron-btn">RETURN TO TOWN</button>
+    `;
+    actionsEl.querySelector('#br-fight-again')?.addEventListener('click', () => {
+      clearCascade();
+      resultDialog.close();
+      lastResultRunId = null;
+      onEnterBossArena(lastBossId);
+    });
+    actionsEl.querySelector('#br-choose-boss')?.addEventListener('click', () => {
+      clearCascade();
+      resultDialog.close();
+      renderBossGrid();
+      selector.showModal();
+    });
+    actionsEl.querySelector('#br-return-town')?.addEventListener('click', () => {
+      clearCascade();
+      resultDialog.close();
+      onTravel('town');
+    });
+  }
+
+  function updateSpoilsCardDom(idx: number, showLightning = false): void {
+    const scene = dropsEl.querySelector<HTMLElement>(`[data-spoil-idx="${idx}"]`);
+    const c = spoilsState[idx];
+    if (!scene || !c) return;
+    const shownRarity = (c.flipped || c.upgraded) ? c.rarity : (c.fakeRarity ?? c.rarity);
+    scene.classList.remove('rarity-common', 'rarity-uncommon', 'rarity-rare', 'rarity-mythic');
+    scene.classList.add(`rarity-${shownRarity}`);
+    scene.classList.toggle('is-cracking', c.cracking);
+    scene.classList.toggle('is-flipped', c.flipped);
+
+    const oldCrack = scene.querySelector('.br-crack-overlay');
+    if (oldCrack) oldCrack.remove();
+    if (showLightning && !prefersReducedMotion()) {
+      const overlay = document.createElement('div');
+      overlay.className = 'br-crack-overlay';
+      const strokeMain = c.rarity === 'mythic' ? '#ff4d45' : '#f5c443';
+      const strokeBright = c.rarity === 'mythic' ? '#ffc2b8' : '#fff6c4';
+      overlay.innerHTML = `
+        <svg viewBox="0 0 96 136" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="48,0 40,34 58,52 36,92 54,110 46,136" fill="none" stroke="${strokeBright}" stroke-width="3.5"/>
+          <polyline points="8,46 42,58 88,36" fill="none" stroke="${strokeMain}" stroke-width="2.5"/>
+        </svg>
+      `;
+      scene.appendChild(overlay);
+    }
+    renderSpoilsFooter(false);
+  }
+
+  function flipSpoilsCard(idx: number, instant = false): void {
+    const c = spoilsState[idx];
+    if (!c || c.flipped || c.cracking) return;
+    const doFakeout = Boolean(c.fakeRarity) && !instant && !prefersReducedMotion();
+    if (doFakeout) {
+      c.cracking = true;
+      sound.play('hero_priest_radiant-windup');
+      updateSpoilsCardDom(idx, true);
+      const t = window.setTimeout(() => {
+        c.cracking = false;
+        c.upgraded = true;
+        c.flipped = true;
+        playRaritySfx(c.rarity);
+        updateSpoilsCardDom(idx, false);
+      }, 360);
+      cascadeTimers.push(t);
+    } else {
+      c.upgraded = true;
+      c.flipped = true;
+      if (!instant) playRaritySfx(c.rarity);
+      updateSpoilsCardDom(idx, false);
+    }
+  }
+
+  function revealAllCards(): void {
+    if (isCascading) {
+      clearCascade();
+      spoilsState.forEach((c, idx) => {
+        c.cracking = false;
+        if (!c.flipped) flipSpoilsCard(idx, true);
+      });
+      sound.play('hero_priest_radiant-impact');
+      renderSpoilsFooter(false);
+      return;
+    }
+    const remaining = spoilsState
+      .map((c, idx) => ({ c, idx }))
+      .filter(({ c }) => !c.flipped && !c.cracking);
+    if (remaining.length === 0) return;
+
+    isCascading = true;
+    renderSpoilsFooter(false);
+    remaining.forEach(({ idx }, order) => {
+      const t = window.setTimeout(() => {
+        flipSpoilsCard(idx, false);
+        if (order === remaining.length - 1) {
+          const doneTimer = window.setTimeout(() => {
+            isCascading = false;
+            renderSpoilsFooter(false);
+          }, 380);
+          cascadeTimers.push(doneTimer);
+        }
+      }, order * 130);
+      cascadeTimers.push(t);
+    });
+  }
+
+  dropsEl.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-flip-idx]');
+    if (!btn) return;
+    flipSpoilsCard(Number(btn.dataset.flipIdx), false);
   });
 
   function syncPrep(raid: BossRaidState | undefined): void {
@@ -249,26 +397,87 @@ export function mountBossRaidUi(
     if (lastResultRunId === raid.runId) return;
     lastResultRunId = raid.runId;
     lastBossId = raid.bossDef.id;
+    clearCascade();
     const titleEl = resultDialog.querySelector<HTMLElement>('#br-result-title')!;
-    const subEl = resultDialog.querySelector<HTMLElement>('#br-result-sub')!;
-    const dropsEl = resultDialog.querySelector<HTMLElement>('#br-result-drops')!;
 
     if (raid.phase === 'victory') {
-      titleEl.textContent = `${raid.bossDef.name} Defeated!`;
-      subEl.textContent = 'Item shower rewards have been banked to your inventory.';
-      dropsEl.innerHTML = raid.drops.map((d) => {
-        const iconUrl = d.kind === 'marks' ? GRAVE_MARK_URL : getItemIconUrl(d.itemId);
+      const droppedCard = lastDroppedCardByRun.get(raid.runId) ?? null;
+      const spoils = buildBossSpoilsReveal(raid, droppedCard);
+      spoilsState = spoils.cards.map((c) => ({ ...c, flipped: false, cracking: false, upgraded: false }));
+
+      titleEl.textContent = `${raid.bossDef.name.toUpperCase()} DEFEATED`;
+      savedPillEl.hidden = false;
+      bountyEl.hidden = false;
+
+      const bountyItems: string[] = [];
+      if (spoils.bounty.marks > 0) {
+        bountyItems.push(`
+          <span class="br-bounty-item is-marks">
+            <img src="${GRAVE_MARK_URL}" width="20" height="20" alt="">
+            <span>+${spoils.bounty.marks}</span>
+          </span>
+        `);
+      }
+      if (spoils.bounty.cyan > 0) {
+        bountyItems.push(`
+          <span class="br-bounty-item is-cyan">
+            <img src="${cyanCrystalIconUrl}" width="20" height="20" alt="">
+            <span>+${spoils.bounty.cyan}</span>
+          </span>
+        `);
+      }
+      if (spoils.bounty.purple > 0) {
+        bountyItems.push(`
+          <span class="br-bounty-item is-purple">
+            <img src="${purpleCrystalIconUrl}" width="20" height="20" alt="">
+            <span>+${spoils.bounty.purple}</span>
+          </span>
+        `);
+      }
+      bountyEl.innerHTML = bountyItems.join('');
+
+      dropsEl.className = `br-card-tray br-card-count-${Math.min(5, Math.max(1, spoilsState.length))}`;
+      dropsEl.innerHTML = spoilsState.map((c, idx) => {
+        const shownRarity = c.fakeRarity ?? c.rarity;
+        const frameUrl = BOSS_SPOILS_CARD_ART.frames[c.rarity];
+        const iconUrl = c.isMonsterCard ? mvpBadgeUrl : getItemIconUrl(c.itemId);
         return `
-          <div class="br-drop-chip rarity-${d.rarity}">
-            ${iconUrl ? `<img src="${iconUrl}" width="20" height="20" alt="">` : ''}
-            <span>${d.name} ×${d.qty}</span>
+          <div class="br-card-scene rarity-${shownRarity}" data-spoil-idx="${idx}">
+            <div class="br-card-beam" aria-hidden="true"></div>
+            <button type="button" class="br-card-inner" data-flip-idx="${idx}" aria-label="Reveal Spoils Card ${idx + 1}">
+              <div class="br-card-face br-card-back">
+                <img class="br-card-art-bg" src="${BOSS_SPOILS_CARD_ART.back}" alt="">
+              </div>
+              <div class="br-card-face br-card-front">
+                <img class="br-card-art-bg" src="${frameUrl}" alt="">
+                <div class="br-card-content">
+                  <div class="br-card-badges">
+                    <span class="br-card-rarity-tag">${c.rarity.toUpperCase()}</span>
+                    ${c.fakeRarity ? '<span class="br-card-upgrade-tag">UPGRADED</span>' : ''}
+                    ${!c.fakeRarity && c.badge ? `<span class="br-card-new-tag">${c.badge}</span>` : ''}
+                  </div>
+                  <div class="br-card-icon-wrap">
+                    ${iconUrl ? `<img class="br-card-icon" src="${iconUrl}" alt="">` : ''}
+                  </div>
+                  <div class="br-card-label">
+                    <strong class="br-card-name">${c.name}</strong>
+                    <span class="br-card-qty">${c.qty > 1 ? `×${c.qty}` : c.category}</span>
+                  </div>
+                </div>
+              </div>
+            </button>
           </div>
         `;
       }).join('');
+      renderSpoilsFooter(false);
     } else {
-      titleEl.textContent = 'Party Defeated';
-      subEl.textContent = `${raid.bossDef.name} overwhelmed your squad.`;
-      dropsEl.innerHTML = '<p class="br-defeat-note">Adjust your formation or upgrade gear/skills and try again.</p>';
+      spoilsState = [];
+      titleEl.textContent = 'PARTY DEFEATED';
+      savedPillEl.hidden = true;
+      bountyEl.hidden = true;
+      dropsEl.className = 'br-card-tray is-defeat';
+      dropsEl.innerHTML = `<p class="br-defeat-note">${raid.bossDef.name} overwhelmed your squad. Adjust your formation or upgrade gear/skills and try again.</p>`;
+      renderSpoilsFooter(true);
     }
     if (!resultDialog.open) resultDialog.showModal();
   }
@@ -280,15 +489,20 @@ export function mountBossRaidUi(
     const bossId = raid.bossDef.id;
     const cardDef = getMonsterCard(bossId);
     const droppedCard = cardDef && nextRandom(seedFromString(`${raid.runId}:card:${bossId}`)).value < BOSS_RAID_CARD_DROP_CHANCE
-      ? cardDef.monsterId
+      ? cardDef
       : null;
     const beforeAlbum = store.state.monsterAlbum;
-    const cardEvents = droppedCard ? [{ id: droppedCard, isNew: !beforeAlbum.unlocked.includes(droppedCard) }] : [];
+    const isNewCard = droppedCard ? !beforeAlbum.unlocked.includes(droppedCard.monsterId) : false;
+    lastDroppedCardByRun.set(
+      raid.runId,
+      droppedCard ? { id: droppedCard.monsterId, name: droppedCard.name, isNew: isNewCard } : null,
+    );
+    const cardEvents = droppedCard ? [{ id: droppedCard.monsterId, isNew: isNewCard }] : [];
     void store.commit((p) => {
       const base = claimBossRaidReward(p, raid.runId, reward);
       let next = base.ok ? base.state : p;
       next = recordMonsterKills(next, { [bossId]: 1 }).state;
-      if (droppedCard) next = collectMonsterCards(next, [droppedCard]).state;
+      if (droppedCard) next = collectMonsterCards(next, [droppedCard.monsterId]).state;
       return { ok: true, state: next };
     }).then((res) => {
       if (!res.ok) return;
@@ -337,10 +551,11 @@ export function mountBossRaidUi(
           ? 'Boss is casting Raid Slam…'
           : raid.bossDef.title;
     } else if (raid.phase === 'shower') {
-      const left = raid.drops.filter((d) => !d.collected).length;
-      bossSubEl.textContent = `Item Shower! Tap drops to collect (${left} remaining)`;
+      bossSubEl.textContent = raid.reliquaryPhase === 'crack' || raid.reliquaryPhase === 'open'
+        ? 'Opening Boss Reliquary…'
+        : 'Boss defeated! Tap Reliquary to open';
     } else if (raid.phase === 'victory') {
-      bossSubEl.textContent = 'Victory! All drops collected.';
+      bossSubEl.textContent = 'Victory! Spoils banked to inventory.';
       showResult(raid);
     } else if (raid.phase === 'defeat') {
       bossSubEl.textContent = 'Party defeated.';
@@ -350,10 +565,10 @@ export function mountBossRaidUi(
     syncPrep(raid);
   });
 
-  // Expose quick collect-all on sub text click during shower
+  // Clicking sub text during Reliquary drop also opens the Reliquary
   bossSubEl.addEventListener('click', () => {
     const raid = world.getBossRaid();
-    if (raid?.phase === 'shower') collectAllBossRaidDrops(raid);
+    if (raid?.phase === 'shower') openBossReliquary(raid);
   });
 
   return {

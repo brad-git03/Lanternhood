@@ -106,6 +106,25 @@
       "level": 2
     }
   },
+  "warden-sword-slash": {
+    "id": "warden-sword-slash",
+    "hitCount": 1,
+    "troopId": "warden",
+    "name": "Sword Slash",
+    "kind": "active",
+    "category": "buff",
+    "element": "forcedNeutral",
+    "enabled": true,
+    "cooldownMs": 24000,
+    "manaCost": 12,
+    "maxLevel": 5,
+    "powerPerLevelPct": 15,
+    "baseCost": { "cyan": 2, "purple": 1 },
+    "costStep": { "cyan": 2, "purple": 1 },
+    "effectPerLevel": "+15% of the secondary wave's base damage per rank",
+    "description": "For 5 seconds, basic swings send a Forced Neutral wave 2.5 tiles forward. It hits secondary enemies in a narrow line for 60% ATK at rank 1.",
+    "prereq": { "skillId": "warden-sweeping-cut", "level": 2 }
+  },
   "warden-moon-slice": {
     "id": "warden-moon-slice",
     "hitCount": 1,
@@ -371,18 +390,17 @@
       "level": 3
     }
   },
-  "priest-radiant-bolt": {
-    "id": "priest-radiant-bolt",
+  "priest-blessing": {
+    "id": "priest-blessing",
     "hitCount": 1,
     "troopId": "priest",
-    "name": "Radiant Bolt",
+    "name": "Blessing",
     "kind": "active",
-    "category": "single",
-    "element": "holy",
+    "category": "buff",
     "enabled": true,
-    "cooldownMs": 6000,
-    "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "cooldownMs": 24000,
+    "maxLevel": 5,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 1,
       "purple": 2
@@ -391,8 +409,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% radiant damage per level",
-    "description": "Holy beam of lantern light, 150% damage to Undead and 125% to Shadow.",
+    "effectPerLevel": "+2 percentage points to both bonuses per rank",
+    "description": "Grants the entire party bonus physical damage and movement speed for 15 seconds.",
     "manaCost": 12,
     "prereq": {
       "skillId": "priest-fireball",
@@ -672,7 +690,7 @@
     "kind": "passive",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 0,
+    "cooldownMs": 24000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -684,8 +702,8 @@
       "purple": 2
     },
     "effectPerLevel": "+15% bonus greed yield per level",
-    "description": "Extracts bonus Grave Marks when clearing crypt encounters.",
-    "manaCost": 10,
+    "description": "Coats the axe for 8 seconds on a basic swing. Empowered hits have a 20% chance to stun for 0.75 seconds. Also grants bonus Grave Marks on crypt victory.",
+    "manaCost": 0,
     "prereq": {
       "skillId": "merchant-appraise-weakness",
       "level": 2
@@ -1857,7 +1875,7 @@
     "effectPerLevel": "+15% nova damage per level",
     "description": "Holy burst hitting foes in 2 tiles (Holy: 150% vs Undead).",
     "prereq": {
-      "skillId": "priest-radiant-bolt",
+      "skillId": "priest-blessing",
       "level": 2
     }
   },
@@ -1937,7 +1955,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% lullaby damage per level",
-    "description": "Slows a dangerous enemy attack cadence by 30% for 3 s.",
+    "description": "Send out a lullaby ripple that weakens the target and can put nearby enemies to sleep for 2 seconds. Damage wakes sleeping targets.",
     "prereq": {
       "skillId": "bard-discord",
       "level": 2
@@ -2356,6 +2374,24 @@
       "skillId": "crusader-enrage-call",
       "level": 2
     }
+  },
+  "crusader-divine-retribution": {
+    "id": "crusader-divine-retribution",
+    "hitCount": 1,
+    "troopId": "crusader",
+    "name": "Divine Retribution",
+    "kind": "active",
+    "category": "buff",
+    "enabled": true,
+    "cooldownMs": 24000,
+    "manaCost": 12,
+    "maxLevel": 5,
+    "powerPerLevelPct": 15,
+    "baseCost": { "cyan": 2, "purple": 1 },
+    "costStep": { "cyan": 2, "purple": 1 },
+    "effectPerLevel": "+15% of the base ranged mitigation per level",
+    "description": "For 6 seconds, a 3 × 3 ward follows the Crusader and reduces ranged damage to allies inside by 25% at level 1.",
+    "prereq": { "skillId": "crusader-divine-intervention", "level": 2 }
   },
   "crusader-retribution": {
     "id": "crusader-retribution",
@@ -2808,6 +2844,30 @@
     },
     "description": "Launch two crimson crescents up to 4 tiles, each dealing 70% ATK. Hits inflict Bleed for 3 s.",
     "effectPerLevel": "+15% strike damage per level."
+  },
+  "samurai-youmuus-strike": {
+    "id": "samurai-youmuus-strike",
+    "hitCount": 1,
+    "troopId": "samurai",
+    "name": "Youmuu’s Strike",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 16000,
+    "manaCost": 8,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 2
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Dash up to 2.5 tiles, then strike enemies inside a 2 × 2 square at your landing point for 125% ATK at rank 1.",
+    "effectPerLevel": "+15% landing damage per level."
   },
   "samurai-triple-slash": {
     "id": "samurai-triple-slash",
@@ -5112,5 +5172,365 @@
       "cyan": 2,
       "purple": 1
     }
+  },
+  "ninja-ninpou-flame": {
+    "id": "ninja-ninpou-flame",
+    "hitCount": 1,
+    "troopId": "ninja",
+    "name": "Ninpou Flame",
+    "kind": "active",
+    "category": "aoe",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 12000,
+    "manaCost": 8,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Warn the target area for 350 ms, then erupt once for 120% ATK as Fire.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "gunner-gunners-determination": {
+    "id": "gunner-gunners-determination",
+    "hitCount": 1,
+    "troopId": "gunner",
+    "name": "Gunner’s Determination",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 18000,
+    "manaCost": 6,
+    "maxLevel": 10,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Charge your weapon and gain 20 percentage points of critical chance for 6 seconds.",
+    "effectPerLevel": "Fixed effect."
+  },
+  "dragoon-dragons-blood": {
+    "id": "dragoon-dragons-blood",
+    "hitCount": 1,
+    "troopId": "dragoon",
+    "name": "Dragon’s Blood",
+    "kind": "passive",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 0,
+    "manaCost": 0,
+    "maxLevel": 1,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "At 50% HP or below, skill damage rises as HP falls, up to 25% at 1 HP.",
+    "effectPerLevel": "Fixed effect."
+  },
+  "priest-silenctum": {
+    "id": "priest-silenctum",
+    "hitCount": 1,
+    "troopId": "priest",
+    "name": "Silenctum",
+    "kind": "active",
+    "category": "debuff",
+    "element": "holy",
+    "enabled": true,
+    "cooldownMs": 18000,
+    "manaCost": 9,
+    "maxLevel": 10,
+    "powerPerLevelPct": 0,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Close a seal around enemies, interrupt active spell casts and silence targets for 2 seconds.",
+    "effectPerLevel": "Fixed effect."
+  },
+  "aegis-sage-volcano": {
+    "id": "aegis-sage-volcano",
+    "hitCount": 3,
+    "troopId": "aegis-sage",
+    "name": "Volcano",
+    "kind": "active",
+    "category": "aoe",
+    "element": "fire",
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 9,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Open a 3-second field. Three Fire pulses deal 50% MATK each.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "aegis-sage-deluge": {
+    "id": "aegis-sage-deluge",
+    "hitCount": 3,
+    "troopId": "aegis-sage",
+    "name": "Deluge",
+    "kind": "active",
+    "category": "aoe",
+    "element": "water",
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 9,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Open a 3-second field. Three Water pulses deal 50% MATK each.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "aegis-sage-gale": {
+    "id": "aegis-sage-gale",
+    "hitCount": 3,
+    "troopId": "aegis-sage",
+    "name": "Gale",
+    "kind": "active",
+    "category": "aoe",
+    "element": "wind",
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 9,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Open a 3-second field. Three Wind pulses deal 50% MATK each.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "archer-double-strafing": {
+    "id": "archer-double-strafing",
+    "hitCount": 2,
+    "troopId": "archer",
+    "name": "Double Strafing",
+    "kind": "active",
+    "category": "single",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 8000,
+    "manaCost": 5,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Release two arrows 100 ms apart at one enemy. Each deals 65% ATK on contact.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "wizard-jupitel-blast": {
+    "id": "wizard-jupitel-blast",
+    "hitCount": 1,
+    "troopId": "wizard",
+    "name": "Jupitel Blast",
+    "kind": "active",
+    "category": "single",
+    "element": "wind",
+    "enabled": true,
+    "cooldownMs": 11000,
+    "manaCost": 8,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Launch a lightning orb that strikes one target for 155% MATK as Wind.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "brawler-grand-slam": {
+    "id": "brawler-grand-slam",
+    "hitCount": 1,
+    "troopId": "brawler",
+    "name": "Grand Slam",
+    "kind": "active",
+    "category": "aoe",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 13000,
+    "manaCost": 7,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Slam the ground for 115% ATK and mark affected enemies to take 5% more melee damage for 5 seconds.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "alchemist-potion-pitcher": {
+    "id": "alchemist-potion-pitcher",
+    "hitCount": 1,
+    "troopId": "alchemist",
+    "name": "Potion Pitcher",
+    "kind": "active",
+    "category": "buff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 8,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Lob a tonic that heals allies in a 2.5 × 2.5 tile area for 70% MATK each. Auto-casts on the best healing cluster when at least two allies in the splash are below 80% HP.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "fencer-disarming-thrust": {
+    "id": "fencer-disarming-thrust",
+    "hitCount": 1,
+    "troopId": "fencer",
+    "name": "Disarming Thrust",
+    "kind": "active",
+    "category": "debuff",
+    "element": "neutral",
+    "enabled": true,
+    "cooldownMs": 12000,
+    "manaCost": 6,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Thrust for 135% ATK. Affected targets deal 15% less physical damage for 4 seconds.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "druid-guardian-of-thorns": {
+    "id": "druid-guardian-of-thorns",
+    "hitCount": 1,
+    "troopId": "druid",
+    "name": "Guardian of Thorns",
+    "kind": "active",
+    "category": "buff",
+    "element": "earth",
+    "enabled": true,
+    "cooldownMs": 16000,
+    "manaCost": 9,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Guard an ally for 5 seconds. They take 10% less melee damage and retaliate for 45% MATK up to three times per cast.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "necromancer-grave-eruption": {
+    "id": "necromancer-grave-eruption",
+    "hitCount": 1,
+    "troopId": "necromancer",
+    "name": "Grave Eruption",
+    "kind": "active",
+    "category": "aoe",
+    "element": "earth",
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 9,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Erupt in a 3 × 3 tile area for 120% MATK. Interrupt and launch eligible regular enemies for 0.3 seconds, then grant them 6 seconds of hard-control immunity.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
+  },
+  "cryomancer-frostbite-chain": {
+    "id": "cryomancer-frostbite-chain",
+    "hitCount": 4,
+    "troopId": "cryomancer",
+    "name": "Frostbite Chain",
+    "kind": "active",
+    "category": "aoe",
+    "element": "water",
+    "enabled": true,
+    "cooldownMs": 14000,
+    "manaCost": 9,
+    "maxLevel": 10,
+    "powerPerLevelPct": 15,
+    "baseCost": {
+      "cyan": 3,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "description": "Strike for 70% MATK, then bounce to up to three different enemies for 55%, 45%, and 35% MATK. The eligible first target has a 40% chance to Freeze for 1 second. Regular enemies hit without freezing are slowed by 25% for 2 seconds.",
+    "effectPerLevel": "Improves damage or healing by 15% per level."
   }
 }

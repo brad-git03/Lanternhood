@@ -27,9 +27,19 @@ const SIZES: Record<Exclude<StructureKind, 'scenery' | 'oak'>, { w: number; h: n
   workshop: { w: 3, h: 3, scale: 1.5 },
   training: { w: 3, h: 3, scale: 1.5 },
   cottage: { w: 2, h: 2, scale: 2 },
+  'cottage-townhouse': { w: 2, h: 2, scale: 2 },
+  'cottage-thatch': { w: 2, h: 2, scale: 2 },
   watchtower: { w: 1, h: 1, scale: 1.35 },
   stall: { w: 1, h: 1, scale: 1.4 },
   well: { w: 1, h: 1, scale: 1.25 },
+  'plaza-fountain': { w: 2, h: 2, scale: 1 },
+  'lantern-post': { w: 1, h: 1, scale: 1 },
+  'wooden-bench': { w: 1, h: 1, scale: 1 },
+  'notice-board': { w: 1, h: 1, scale: 1 },
+  'crates-barrels': { w: 1, h: 1, scale: 1 },
+  'flower-bed': { w: 1, h: 1, scale: 1 },
+  signpost: { w: 1, h: 1, scale: 1 },
+  'hay-log-pile': { w: 1, h: 1, scale: 1 },
   'wood-fence': { w: 1, h: 1, scale: 1 },
   'stone-fence': { w: 1, h: 1, scale: 1 },
   crop: { w: 1, h: 1, scale: 1.5 },
@@ -47,17 +57,6 @@ export const STEPPE_TOWN_FARMS: FarmLot[] = [
  * matching the art's entrance socket (`approachCell` scaled to the enlarged footprint).
  */
 export const STEPPE_TOWN_STORAGE = { at: { gx: 15, gy: 29 } as Cell, door: { gx: 19, gy: 30 } as Cell };
-
-/** A sandstone quarry on the open steppe west of the wall, worked by rented miners. */
-export const STEPPE_TOWN_QUARRY = {
-  name: 'Sunstone Quarry',
-  min: { gx: 1, gy: 27 } as Cell,
-  max: { gx: 5, gy: 32 } as Cell,
-  rocks: [
-    { gx: 2, gy: 28, prop: 'sandstone-boulders-a' },
-    { gx: 2, gy: 31, prop: 'sandstone-boulders-b' },
-  ] as const,
-};
 
 export interface SteppeTownMap extends OverworldMap {
   plaza: Cell;
@@ -130,8 +129,6 @@ export function buildSteppeTown(opts?: { ignoreOverride?: boolean }): SteppeTown
   paint('road', 15, 33, 30, 33);                  // south service cross lane
   paint('earth', 19, 29, 20, 32);                 // storage house hand-in yard
   reserve(19, 29, 20, 32);
-  paint('earth', 3, 24, 3, 26);                   // path from Sunstone Quarry to W gate road
-  reserve(3, 24, 3, 26);
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) if (ground[gy][gx] === 'road') reserved.add(cellKey({ gx, gy }));
   reserve(22, 0, 23, N - 1);
   reserve(0, 22, N - 1, 23);
@@ -143,13 +140,6 @@ export function buildSteppeTown(opts?: { ignoreOverride?: boolean }): SteppeTown
   addOasis(0, 8);
   paint('grass', 33, 13, 38, 20);
   reserve(33, 13, 38, 20);
-
-  // ---- Quarry: sandstone boulders on cracked earth, kept clear of scrub.
-  {
-    const { min, max } = STEPPE_TOWN_QUARRY;
-    paint('moss', min.gx, min.gy, max.gx, max.gy);
-    reserve(min.gx, min.gy, max.gx, max.gy);
-  }
 
   // ---- Town wall: stone fences, watchtowers on the corners and flanking each gate.
   for (const [gx, gy] of [
@@ -236,7 +226,7 @@ export function buildSteppeTown(opts?: { ignoreOverride?: boolean }): SteppeTown
     const h = hash(gx, gy);
     const roll = h % 1000;
     const town = gx >= WALL_MIN && gx <= WALL_MAX && gy >= WALL_MIN && gy <= WALL_MAX;
-    let prop: MapTile['prop'] = STEPPE_TOWN_QUARRY.rocks.find((r) => r.gx === gx && r.gy === gy)?.prop;
+    let prop: MapTile['prop'];
     if (!prop && !reserved.has(key) && !blocked.has(key)) {
       const edge = Math.min(gx, gy, N - 1 - gx, N - 1 - gy);
       if (town) {
@@ -253,7 +243,7 @@ export function buildSteppeTown(opts?: { ignoreOverride?: boolean }): SteppeTown
     tiles.push({ gx, gy, ground: ground[gy][gx], variant: h % 4, flipped: (h >> 3) % 2 === 1, ...(prop ? { prop } : {}) });
   }
 
-  const labels = [...STEPPE_TOWN_FARMS, STEPPE_TOWN_QUARRY]
+  const labels = [...STEPPE_TOWN_FARMS]
     .map((f) => ({ text: f.name, at: { gx: (f.min.gx + f.max.gx + 1) / 2, gy: f.min.gy - 0.2 } }));
   const base: SteppeTownMap = {
     id: 'steppetown', size: N, tiles, props, features, structures, labels,

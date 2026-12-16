@@ -1,0 +1,163 @@
+{
+  "name": "Volcano / Deluge / Gale",
+  "classId": "aegis-sage",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "pivot": {
+    "x": 112,
+    "y": 80
+  },
+  "timing": {
+    "fieldDrawMs": 300,
+    "fieldActiveMs": 3000,
+    "fieldFadeMs": 200,
+    "pulseStartOffsetsFromActiveMs": [
+      0,
+      1000,
+      2000
+    ],
+    "hitOffsetFromPulseStartMs": 45
+  },
+  "effects": {
+    "shared-field-aura": {
+      "file": "shared-field-aura.png",
+      "frameSize": {
+        "width": 224,
+        "height": 128
+      },
+      "frameCount": 13,
+      "pivot": {
+        "x": 112,
+        "y": 80
+      },
+      "rows": [
+        "all"
+      ],
+      "anchor": "field-ground-center",
+      "layer": "below-actors",
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        150,
+        150,
+        150,
+        150,
+        50,
+        50,
+        50,
+        50
+      ],
+      "cueFrames": {
+        "drawStart": 0,
+        "loopStart": 5,
+        "loopEnd": 8,
+        "fadeStart": 9
+      },
+      "loop": {
+        "first": 5,
+        "last": 8,
+        "activeMs": 3000
+      }
+    },
+    "volcano-pulse": {
+      "file": "volcano-pulse.png",
+      "frameSize": {
+        "width": 224,
+        "height": 176
+      },
+      "frameCount": 7,
+      "pivot": {
+        "x": 112,
+        "y": 80
+      },
+      "rows": [
+        "all"
+      ],
+      "anchor": "field-ground-center",
+      "layer": "actor-overlay",
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "pulseStart": 0,
+        "hit": 1
+      },
+      "source": "fire/flame-pillar"
+    },
+    "deluge-pulse": {
+      "file": "deluge-pulse.png",
+      "frameSize": {
+        "width": 224,
+        "height": 176
+      },
+      "frameCount": 7,
+      "pivot": {
+        "x": 112,
+        "y": 80
+      },
+      "rows": [
+        "all"
+      ],
+      "anchor": "field-ground-center",
+      "layer": "actor-overlay",
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "pulseStart": 0,
+        "hit": 1
+      },
+      "source": "water/wave-crash"
+    },
+    "gale-pulse": {
+      "file": "gale-pulse.png",
+      "frameSize": {
+        "width": 224,
+        "height": 176
+      },
+      "frameCount": 7,
+      "pivot": {
+        "x": 112,
+        "y": 80
+      },
+      "rows": [
+        "all"
+      ],
+      "anchor": "field-ground-center",
+      "layer": "actor-overlay",
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "pulseStart": 0,
+        "hit": 1
+      },
+      "source": "nature/leaf-storm"
+    }
+  }
+}

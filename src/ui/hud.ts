@@ -1,4 +1,3 @@
-import { attributeEditorMarkup, mountAttributeEditor } from './attributeEditor';
 import { isDevToolsEnabled, onAdminAccessChange } from './admin';
 import { getSkillCombatConfig } from '../sim/combatSkills';
 import { ultimateDetails } from '../sim/skillTree';
@@ -18,13 +17,12 @@ import {
   cryptCleared, DUNGEON_NAME, formatLabel, highestUnlocked, LEVELS, levelStatus, waveLabel,
 } from '../sim/dungeon';
 import {
-  getTroopProgress, respecSkills, setHidePartyCards, SKILL_RESPEC_COST, skillLevel, skillPrereqMet, train, trainAll, TRAINING_OFFER, upgradeSkill, xpToNext, type Progression,
+  getTroopProgress, respecSkills, setHidePartyCards, SKILL_RESPEC_COST, skillLevel, skillPrereqMet, upgradeSkill, xpToNext, type Progression,
 } from '../sim/progression';
 import { combatPowerBreakdown } from '../sim/combatPower';
-import { hpRegenPerTick, manaRegenPerTick } from '../sim/characters';
 import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, skillPowerPct, skillsForTroop } from '../sim/skills';
 import { ENCHANT_PROCS } from '../sim/enchanting';
-import { deriveStats, LUCK_MULTIPLIER, ROSTER, troopCycleMs } from '../sim/troops';
+import { deriveStats, ROSTER } from '../sim/troops';
 
 const names: Record<string, string> = {
   warden: 'Warden', wizard: 'Wizard', priest: 'Priest', bard: 'Bard', merchant: 'Merchant', rogue: 'Rogue',
@@ -64,11 +62,21 @@ export function describeCombatEvent(e: EncounterEvent, nameOf: (id: string) => s
     case 'storm-windup': return `${t}s  Storm Rain sigil forms`;
     case 'storm-mark': return `${t}s  Storm Rain marks the ground`;
     case 'storm-volley': return `${t}s  Storm Rain volley ${e.volley + 1}`;
+    case 'priest-blessing': return `${t}s  ${nameOf(e.source)} blesses the party`;
     case 'battle-song': return `${t}s  ${nameOf(e.source)} rallies ${e.targets.length} allies with Battle Song`;
     case 'discord-debuff': return `${t}s  ${nameOf(e.target)} weakened by Discord`;
     case 'appraise-mark': return `${t}s  ${nameOf(e.source)} appraises ${nameOf(e.target)} (+${e.bonusPct}% dmg taken)`;
     case 'coin-burst': return `${t}s  ${nameOf(e.source)} stuns ${nameOf(e.target)} with Coin Burst`;
     case 'freeze': return `${t}s  ${nameOf(e.target)} is frozen`;
+    case 'youmuu-wake':
+    case 'youmuu-spin':
+    case 'youmuu-impact':
+    case 'youmuu-contact':
+    case 'new-skill-fx':
+    case 'sword-slash-release':
+    case 'sword-slash-contact': return '';
+    case 'divine-ward-block': return `${t}s  Divine Retribution blocks ${e.prevented} ranged damage for ${nameOf(e.target)}`;
+    case 'greed-combat-hit': return e.stunUntilMs === undefined ? '' : `${t}s  ${nameOf(e.source)} stuns ${nameOf(e.target)} with Greed is Good`;
     case 'greed-pop': return `${t}s  ${nameOf(e.source)} triggers Greed is Good (+${e.bonusMarks} Marks)`;
     case 'evasion': return `${t}s  ${nameOf(e.actor)} activates Evasion`;
     case 'smoke-veil': return `${t}s  ${nameOf(e.actor)} vanishes in Smoke Veil`;
@@ -222,7 +230,6 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
           <span class="mode-label">AUTOMODE</span>
         </button>
         <button id="skills-toggle" class="highlight" type="button" aria-haspopup="dialog">Skill Troops</button>
-        <button id="status-toggle" class="highlight" type="button" aria-controls="status-panel" aria-expanded="false">Status</button>
       </div>
     </div>
     <div class="xp-line">
@@ -320,51 +327,6 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
       </div>
       </div>
     </dialog>
-    <dialog id="status-panel" class="dungeon-dialog status-dialog" aria-labelledby="status-modal-title">
-      <div class="scroll-sheet">
-      <div class="skills-header">
-        <div>
-          <h2 id="status-modal-title">Status &amp; Training</h2>
-          <p class="skills-subtitle">Train with Grave Marks and allocate individual character attributes.</p>
-        </div>
-        <button id="status-close" class="skills-close" type="button" aria-label="Close Status">×</button>
-      </div>
-      <div class="training">
-        <img src="${GRAVE_MARK_URL}" width="24" height="24" alt="">
-        <div class="training-copy"><strong>Training <span id="troop-level-badge" class="points">Lv 1 · 0 / 100 XP</span></strong>
-          <span>${TRAINING_OFFER.price} Grave Marks for ${TRAINING_OFFER.xp} XP</span></div>
-        <div class="training-actions">
-          <button id="train" class="highlight" type="button">Train</button>
-          <button id="train-all" class="highlight" type="button">Train All</button>
-        </div>
-        <span id="train-notice" class="notice" role="status" aria-live="polite"></span>
-      </div>
-      <div class="status-layout">
-        <section class="attributes" aria-labelledby="attr-title">
-          <div class="section-heading">
-            <h2 id="attr-title">Character attributes</h2>
-            <span id="points" class="points" aria-live="polite"></span>
-          </div>
-          ${attributeEditorMarkup}
-        </section>
-        <section class="troop" aria-labelledby="troop-title">
-          <div class="section-heading"><h2 id="troop-title">Character stats</h2></div>
-          <label class="stack">Character
-            <select id="troop">${ROSTER.map((t) =>
-              `<option value="${t.id}">${t.name} · ${t.role[0].toUpperCase()}${t.role.slice(1)}${t.previewOnly ? ' · Example' : ''}</option>`).join('')}
-            </select>
-          </label>
-          <p id="troop-scaling" class="muted"></p>
-          <dl id="troop-stats" class="combat-stats" aria-live="polite"></dl>
-          <p class="muted small">Point spends apply from the next encounter.</p>
-        </section>
-      </div>
-      <div class="skills-footer">
-        <p class="muted small">Each character levels up and keeps their own attribute build.</p>
-        <button id="status-done" type="button">Close</button>
-      </div>
-      </div>
-    </dialog>
     <details id="qa"${isDevToolsEnabled() ? '' : ' hidden'}>
       <summary>Animation QA</summary>
       <div class="hud-row">
@@ -399,14 +361,8 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
   const pauseBtn = $<HTMLButtonElement>('pause');
   const skillModeBtn = $<HTMLButtonElement>('skill-mode-toggle');
   const stepBtn = $<HTMLButtonElement>('step');
-  const statusBtn = $<HTMLButtonElement>('status-toggle');
   const skillsBtn = $<HTMLButtonElement>('skills-toggle');
   const skillsModal = $<HTMLDialogElement>('skills-modal');
-  const panel = $<HTMLDialogElement>('status-panel');
-  document.getElementById('app')?.append(panel);
-  const trainBtn = $<HTMLButtonElement>('train');
-  const trainAllBtn = $<HTMLButtonElement>('train-all');
-  const notice = $('train-notice');
 
   // ---- controls ----
   pauseBtn.addEventListener('click', () => {
@@ -420,19 +376,6 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     const next = scene.skillMode === 'auto' ? 'manual' : 'auto';
     scene.setSkillMode(next);
   });
-  statusBtn.addEventListener('click', () => {
-    if (panel.open) panel.close();
-    else panel.showModal();
-    statusBtn.setAttribute('aria-expanded', String(panel.open));
-  });
-  $('status-close').addEventListener('click', () => panel.close());
-  $('status-done').addEventListener('click', () => panel.close());
-  panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); });
-  panel.addEventListener('close', () => {
-    statusBtn.setAttribute('aria-expanded', 'false');
-    document.getElementById('floating-status-btn')?.classList.remove('active');
-  });
-
   // ---- Skill Troops modal ----
   let selectedSkillTroop = ROSTER[0].id;
   let skillsOpener: HTMLElement | null = null;
@@ -507,35 +450,6 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
       renderProgress();
     }
   });
-  const selectedTroopId = () => $<HTMLSelectElement>('troop').value || 'warden';
-  trainBtn.addEventListener('click', async () => {
-    trainBtn.disabled = true;
-    trainAllBtn.disabled = true;
-    const troopId = selectedTroopId();
-    const r = await store.commit((p) => train(p, troopId));
-    const tp = r.ok ? getTroopProgress(r.state, troopId) : null;
-    notice.textContent = !r.ok
-      ? 'Not enough Grave Marks.'
-      : r.levelsGained > 0 && tp
-        ? `Level ${tp.level} reached. ${plural(tp.unspentPoints, 'stat point')} available.`
-        : `${r.xp} XP gained.`;
-    renderProgress();
-  });
-  trainAllBtn.addEventListener('click', async () => {
-    trainBtn.disabled = true;
-    trainAllBtn.disabled = true;
-    const troopId = selectedTroopId();
-    const r = await store.commit((p) => trainAll(p, troopId));
-    const tp = r.ok ? getTroopProgress(r.state, troopId) : null;
-    notice.textContent = !r.ok
-      ? 'Not enough Grave Marks.'
-      : r.levelsGained > 0 && tp
-        ? `Level ${tp.level} reached. +${r.xp} XP (${r.marksSpent} Marks). ${plural(tp.unspentPoints, 'stat point')} available.`
-        : `+${r.xp} XP gained (${r.trainings}× · ${r.marksSpent} Marks).`;
-    renderProgress();
-  });
-  const renderAttributes = mountAttributeEditor(panel.querySelector('.attribute-editor')!, store, () => renderProgress());
-  $('troop').addEventListener('change', () => renderProgress(store.state));
 
   onAdminAccessChange((isAdmin) => {
     $('qa').hidden = !isAdmin;
@@ -812,24 +726,16 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
   function renderProgress(p: Progression = store.state): void {
     const cp = combatPowerBreakdown(p);
     const cpEl = $('combat-power');
-    setText(cpEl, `CP: ${cp.total}`);
-    cpEl.title = `Stats: ${cp.stats} · Skills: ${cp.skills}`;
+    const buffSuffix = cp.buffDelta > 0 ? ` (+${cp.buffDelta.toLocaleString()})` : '';
+    setText(cpEl, `CP: ${cp.total.toLocaleString()}${buffSuffix}`);
+    cpEl.title = `Stats: ${cp.stats.toLocaleString()} · Gear/Cards: ${cp.gearEffects.toLocaleString()} · Skills: ${cp.skills.toLocaleString()} · Rank: ${cp.adventurerRank.toLocaleString()}${cp.buffDelta > 0 ? ` · Alchemy Buff: +${cp.buffDelta.toLocaleString()}` : ''}`;
     setText($('marks'), String(p.marks));
     $('wallet').setAttribute('aria-label', plural(p.marks, 'Grave Mark'));
-    const troopId = selectedTroopId();
-    const tp = getTroopProgress(p, troopId);
+    const tp = getTroopProgress(p, p.activeParty[0]);
     const need = xpToNext(tp.level);
     setText($('level'), `Level ${tp.level}`);
     setText($('xp-copy'), `${tp.xp} / ${need} XP`);
     setBar($('xp-bar'), tp.xp, need, `Experience toward level ${tp.level + 1}`);
-    setText($('troop-level-badge'), `Lv ${tp.level} · ${tp.xp} / ${need} XP`);
-    const batches = Math.floor(p.marks / TRAINING_OFFER.price);
-    trainBtn.disabled = batches < 1;
-    trainAllBtn.disabled = batches < 1;
-    trainAllBtn.textContent = batches > 0 ? `Train All (${batches}×)` : 'Train All';
-    const draft = renderAttributes(troopId, tp);
-    setText($('points'), `${plural(draft.remaining, 'point')} available`);
-    renderTroop(p, draft.attributes);
     renderSkillsModal(p);
   }
 
@@ -931,34 +837,6 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
         </div>
       </li>`;
     }).join('');
-  }
-
-  function renderTroop(p: Progression, draft?: ReturnType<typeof renderAttributes>['attributes']): void {
-    const troop = ROSTER.find((t) => t.id === $<HTMLSelectElement>('troop').value) ?? ROSTER[0];
-    const prog = getTroopProgress(p, troop.id);
-    const s = deriveStats(troop, draft ?? prog.attributes, p.equipped[troop.id], p.customEquipStats, p.itemTemper, p, prog.level);
-    const role = `${troop.role[0].toUpperCase()}${troop.role.slice(1)}`;
-    setText($('troop-scaling'), `${role} · ${LUCK_MULTIPLIER[troop.role]}× Luck`);
-    const rows: [string, string][] = [
-      ['Max HP', `${s.maxHp}`],
-      ['Max MP', `${s.maxMp ?? 0}`],
-      ['Mana Regen / 10s', `${fmt(manaRegenPerTick(s))} MP`],
-      ['HP Regen / 10s', `${fmt(hpRegenPerTick(s))} HP`],
-      ['Damage', `${s.damage}`],
-      ['Magic attack (MATK)', `${s.magicAttack}`],
-      ['DEF', `${s.def ?? 0}`],
-      ['MDEF', `${s.mdef ?? 0}`],
-      ['Hit (accuracy)', `${s.hit ?? 0}`],
-      ['Flee (dodge)', `${s.flee ?? 0}`],
-      ['Attack speed', `${s.attackSpeedPct >= 0 ? '+' : ''}${fmt(s.attackSpeedPct)}%`],
-      ['Cast speed', `+${fmt(s.castSpeedPct)}%`],
-      ['Critical chance', `${fmt(Math.min(100, s.critChancePct))}%`],
-      ['Critical damage', `${fmt(s.critDamagePct)}%`],
-      ['Attack range', `${fmt(s.range)} tiles`],
-      ['Move speed', `${fmt(s.moveSpeed)} tiles/s`],
-      ['Attack cycle', `${(troopCycleMs(troop, s) / 1000).toFixed(2)} s`],
-    ];
-    $('troop-stats').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   }
 
   let lastEventCount = -1;

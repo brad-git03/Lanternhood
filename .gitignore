@@ -14,3 +14,6 @@ Thumbs.db
 *.jks
 *.keystore
 android-signing/
+
+# Local-only staging & NPC design pipeline (never commit or deploy)
+local/

@@ -57,6 +57,7 @@
         topBar: document.querySelector('#preview-hud'),
         store,
         onGoTarget: (target) => { action.textContent = `In the game, this opens ${target}.`; },
+        onVisitQuestNpc: (npc) => { action.textContent = `In the game, this opens the quest giver ${npc}.`; },
       });
       tracker.openJournal(view === 'fresh' || view === 'achievements' ? 'achievements' : 'overview');
     </script>

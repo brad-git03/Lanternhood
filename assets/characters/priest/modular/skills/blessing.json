@@ -1,0 +1,42 @@
+{
+  "id": "priest-blessing",
+  "name": "Blessing",
+  "conveys": [
+    "attackDamage",
+    "movementSpeed"
+  ],
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "effects": {
+    "blessing-cast": {
+      "file": "blessing-cast.png",
+      "frameSize": {
+        "width": 112,
+        "height": 112
+      },
+      "origin": {
+        "x": 56,
+        "y": 83
+      },
+      "frameCount": 14,
+      "frameMs": 70,
+      "playback": "once"
+    },
+    "blessing-aura": {
+      "file": "blessing-aura.png",
+      "frameSize": {
+        "width": 112,
+        "height": 112
+      },
+      "origin": {
+        "x": 56,
+        "y": 83
+      },
+      "frameCount": 16,
+      "frameMs": 75,
+      "playback": "loop"
+    }
+  }
+}

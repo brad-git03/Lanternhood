@@ -296,12 +296,19 @@ export async function updatePassword(newPassword: string, confirmPassword: strin
   }
 }
 
-export async function signOutAccount(): Promise<SimpleAuthResult> {
+export async function signOutAccount(scope: 'global' | 'local' = 'global'): Promise<SimpleAuthResult> {
   const client = getSupabaseClient();
   if (!client) return { ok: true };
   try {
-    const { error } = await client.auth.signOut();
-    if (error) return { ok: false, error: mapAuthError(error.message) };
+    const { error } = await client.auth.signOut({ scope });
+    if (error) {
+      // Local sign-out can clear this device's session before server revocation fails.
+      if (scope === 'local') {
+        const current = await client.auth.getSession();
+        if (!current.error && !current.data.session) return { ok: true };
+      }
+      return { ok: false, error: mapAuthError(error.message) };
+    }
     return { ok: true };
   } catch {
     return { ok: false, error: 'Could not sign out right now.' };

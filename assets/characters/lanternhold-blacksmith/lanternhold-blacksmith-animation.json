@@ -1,0 +1,95 @@
+{
+  "id": "lanternhold-blacksmith",
+  "name": "Lanternhold Blacksmith",
+  "role": "npc",
+  "biome": "lanternhold",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "lanternhold-blacksmith-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        260,
+        150,
+        210,
+        150
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        80,
+        75,
+        65,
+        80,
+        75,
+        65
+      ],
+      "playback": "loop"
+    },
+    "hammer": {
+      "framesPerDirection": 5,
+      "durationMs": [
+        130,
+        150,
+        115,
+        90,
+        145
+      ],
+      "playback": "loop",
+      "impactIndex": 3
+    }
+  },
+  "workProp": {
+    "file": "lanternhold-blacksmith-anvil.png",
+    "size": {
+      "width": 32,
+      "height": 32
+    },
+    "strikeAnchor": {
+      "x": 13,
+      "y": 14
+    },
+    "impactPoint": {
+      "se": {
+        "x": 36,
+        "y": 34
+      },
+      "sw": {
+        "x": 11,
+        "y": 34
+      },
+      "nw": {
+        "x": 11,
+        "y": 34
+      },
+      "ne": {
+        "x": 36,
+        "y": 34
+      }
+    },
+    "spark": {
+      "file": "lanternhold-blacksmith-forge-spark.png",
+      "frameSize": {
+        "width": 24,
+        "height": 24
+      },
+      "frameCount": 4,
+      "startFrame": 3
+    }
+  }
+}

@@ -143,6 +143,27 @@ export function getRaidBossDef(id: RaidBossId): RaidBossDef {
 }
 
 export type BossRaidPhase = 'preparing' | 'fighting' | 'shower' | 'victory' | 'defeat';
+export type ReliquaryPhase = 'drop' | 'idle' | 'crack' | 'open';
+export type SpoilsRarity = 'common' | 'uncommon' | 'rare' | 'mythic';
+
+export interface BossSpoilsCard {
+  id: string;
+  itemId: string;
+  name: string;
+  category: string;
+  qty: number;
+  rarity: SpoilsRarity;
+  fakeRarity?: SpoilsRarity;
+  isMonsterCard?: boolean;
+  monsterCardId?: string;
+  badge?: string;
+}
+
+export interface BossSpoilsReveal {
+  bounty: { marks: number; cyan: number; purple: number };
+  cards: BossSpoilsCard[];
+  highestRarity: SpoilsRarity;
+}
 
 export interface TelegraphedAoe {
   id: string;
@@ -179,6 +200,9 @@ export interface BossRaidState {
   activeAoes: TelegraphedAoe[];
   drops: BossRaidDrop[];
   showerElapsedMs: number;
+  reliquaryPhase: ReliquaryPhase;
+  reliquaryElapsedMs: number;
+  reliquaryPos: GridPoint;
   rewardClaimed: boolean;
   rngState: number;
   aoeSeq: number;
@@ -190,7 +214,10 @@ const AOE_COOLDOWN_P1_MS = 7500;
 const AOE_COOLDOWN_P2_MS = 5500;
 const AOE_WINDUP_MS = 2000;
 const AOE_RADIUS = 1.9;
-const SHOWER_AUTO_COLLECT_MS = 2600;
+export const RELIQUARY_DROP_MS = 620;
+export const RELIQUARY_AUTO_OPEN_MS = 1200;
+export const RELIQUARY_CRACK_MS = 420;
+export const RELIQUARY_OPEN_MS = 460;
 
 function rand(state: { rngState: number }): number {
   const r = nextRandom(state.rngState);
@@ -323,6 +350,9 @@ export function createBossRaid(
     activeAoes: [],
     drops: [],
     showerElapsedMs: 0,
+    reliquaryPhase: 'drop',
+    reliquaryElapsedMs: 0,
+    reliquaryPos: cellCenter(arena.bossSpawn.gx, arena.bossSpawn.gy),
     rewardClaimed: false,
     rngState: seed || 1,
     aoeSeq: 0,
@@ -486,7 +516,17 @@ export function stepBossRaid(raid: BossRaidState, dt: number = STEP_MS, dropBonu
 
   if (raid.phase === 'shower') {
     raid.showerElapsedMs += dt;
-    if (raid.showerElapsedMs >= SHOWER_AUTO_COLLECT_MS) {
+    raid.reliquaryElapsedMs += dt;
+    if (raid.reliquaryPhase === 'drop' && raid.reliquaryElapsedMs >= RELIQUARY_DROP_MS) {
+      raid.reliquaryPhase = 'idle';
+      raid.reliquaryElapsedMs = 0;
+    } else if (raid.reliquaryPhase === 'idle' && raid.reliquaryElapsedMs >= RELIQUARY_AUTO_OPEN_MS) {
+      raid.reliquaryPhase = 'crack';
+      raid.reliquaryElapsedMs = 0;
+    } else if (raid.reliquaryPhase === 'crack' && raid.reliquaryElapsedMs >= RELIQUARY_CRACK_MS) {
+      raid.reliquaryPhase = 'open';
+      raid.reliquaryElapsedMs = 0;
+    } else if (raid.reliquaryPhase === 'open' && raid.reliquaryElapsedMs >= RELIQUARY_OPEN_MS) {
       collectAllBossRaidDrops(raid);
     }
     return;
@@ -506,12 +546,15 @@ export function stepBossRaid(raid: BossRaidState, dt: number = STEP_MS, dropBonu
     return;
   }
 
-  // Check boss death -> trigger item shower!
+  // Check boss death -> drop Boss Reliquary!
   if (!boss || boss.hp <= 0 || raid.encounter.winner === 'hero') {
     const bossPos = boss?.pos ?? cellCenter(raid.arena.bossSpawn.gx, raid.arena.bossSpawn.gy);
     raid.activeAoes = [];
     raid.drops = rollBossShowerDrops(raid, bossPos, dropBonusPct);
     raid.showerElapsedMs = 0;
+    raid.reliquaryPhase = 'drop';
+    raid.reliquaryElapsedMs = 0;
+    raid.reliquaryPos = { ...bossPos };
     raid.phase = 'shower';
     return;
   }
@@ -691,6 +734,120 @@ export function collectAllBossRaidDrops(raid: BossRaidState): void {
   if (raid.phase === 'shower') {
     raid.phase = 'victory';
   }
+}
+
+export function openBossReliquary(raid: BossRaidState): boolean {
+  if (raid.phase !== 'shower') return false;
+  if (raid.reliquaryPhase === 'drop' || raid.reliquaryPhase === 'idle') {
+    raid.reliquaryPhase = 'crack';
+    raid.reliquaryElapsedMs = 0;
+    return true;
+  }
+  return false;
+}
+
+const RARITY_ORDER: Record<SpoilsRarity, number> = {
+  common: 0,
+  uncommon: 1,
+  rare: 2,
+  mythic: 3,
+};
+
+function toSpoilsRarity(r: DropRarity): SpoilsRarity {
+  if (r === 'epic') return 'mythic';
+  if (r === 'rare' || r === 'uncommon' || r === 'common') return r;
+  return 'common';
+}
+
+function classifyDropCategory(itemId: string, equipPool: readonly string[]): string {
+  if (equipPool.includes(itemId)) return 'Boss Gear';
+  if (itemId.startsWith('potion-')) return 'Consumable';
+  if (itemId.includes('shard')) return 'Crystal Shard';
+  return 'Boss Material';
+}
+
+export function buildBossSpoilsReveal(
+  raid: BossRaidState,
+  droppedCard?: { id: string; name: string; isNew: boolean } | null,
+): BossSpoilsReveal {
+  let marks = 0;
+  let cyan = 0;
+  let purple = 0;
+
+  const grouped = new Map<string, BossSpoilsCard>();
+  for (const d of raid.drops) {
+    if (d.kind === 'marks') {
+      marks += d.qty;
+    } else if (d.kind === 'cyan') {
+      cyan += d.qty;
+    } else if (d.kind === 'purple') {
+      purple += d.qty;
+    } else {
+      const existing = grouped.get(d.itemId);
+      if (existing) {
+        existing.qty += d.qty;
+      } else {
+        grouped.set(d.itemId, {
+          id: `spoil-${d.itemId}`,
+          itemId: d.itemId,
+          name: d.name,
+          category: classifyDropCategory(d.itemId, raid.bossDef.equipPool),
+          qty: d.qty,
+          rarity: toSpoilsRarity(d.rarity),
+        });
+      }
+    }
+  }
+
+  // Sort headline items: Rare/Mythic/Boss Gear first, keep up to 4 item cards (+1 if Boss Card dropped = 5)
+  const itemCards = [...grouped.values()].sort((a, b) => {
+    const rd = RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity];
+    if (rd !== 0) return rd;
+    const aGear = a.category === 'Boss Gear' ? 1 : 0;
+    const bGear = b.category === 'Boss Gear' ? 1 : 0;
+    return bGear - aGear;
+  }).slice(0, 4);
+
+  // Arrange so lower rarities appear on the left and marquee drops build toward the right
+  itemCards.reverse();
+
+  const cards: BossSpoilsCard[] = [...itemCards];
+  if (droppedCard) {
+    cards.push({
+      id: `spoil-card-${droppedCard.id}`,
+      itemId: droppedCard.id,
+      name: `${droppedCard.name} Card`,
+      category: 'Boss Card',
+      qty: 1,
+      rarity: 'mythic',
+      isMonsterCard: true,
+      monsterCardId: droppedCard.id,
+      badge: droppedCard.isNew ? 'NEW' : undefined,
+    });
+  }
+
+  // Deterministic ~40% visual upgrade fake-out for Rare/Mythic cards (pure theater, odds untouched)
+  for (const card of cards) {
+    if (card.rarity === 'rare' || card.rarity === 'mythic') {
+      const roll = nextRandom(seedFromString(`${raid.runId}:fake:${card.id}`)).value;
+      if (roll < 0.42) {
+        card.fakeRarity = card.rarity === 'mythic' ? 'uncommon' : 'common';
+      }
+    }
+  }
+
+  let highestRarity: SpoilsRarity = (cyan > 0 || purple > 0) ? 'rare' : 'uncommon';
+  for (const card of cards) {
+    if (RARITY_ORDER[card.rarity] > RARITY_ORDER[highestRarity]) {
+      highestRarity = card.rarity;
+    }
+  }
+
+  return {
+    bounty: { marks, cyan, purple },
+    cards,
+    highestRarity,
+  };
 }
 
 export function buildBossRaidReward(raid: BossRaidState): BossRaidReward {

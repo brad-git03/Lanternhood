@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildBossRaidReward,
+  buildBossSpoilsReveal,
   collectBossRaidDrop,
   createBossRaid,
+  openBossReliquary,
   RAID_BOSSES,
+  RELIQUARY_CRACK_MS,
+  RELIQUARY_OPEN_MS,
   startBossRaidFight,
   stepBossRaid,
   swapRaidPartySlots,
@@ -197,5 +201,39 @@ describe('bossRaid simulation', () => {
       'hollow-regent',
       'abyssal-reaper',
     ]);
+  });
+
+  it('opens the Boss Reliquary on tap and builds deterministic Spoils Reveal cards', () => {
+    const p = createProgression();
+    const raid = createBossRaid('hollow-regent', p, { seed: 99, runId: 'reliquary-test-1' });
+    startBossRaidFight(raid);
+    const boss = raid.encounter.actors.find((a) => a.monster === 'hollow-regent')!;
+    boss.hp = 0;
+    boss.state = 'dead';
+    stepBossRaid(raid);
+
+    expect(raid.phase).toBe('shower');
+    expect(raid.reliquaryPhase).toBe('drop');
+    expect(openBossReliquary(raid)).toBe(true);
+    expect(raid.reliquaryPhase).toBe('crack');
+
+    const steps = Math.ceil((RELIQUARY_CRACK_MS + RELIQUARY_OPEN_MS) / STEP_MS) + 2;
+    for (let i = 0; i < steps && raid.phase === 'shower'; i++) {
+      stepBossRaid(raid, STEP_MS);
+    }
+    expect(raid.phase).toBe('victory');
+
+    const spoilsA = buildBossSpoilsReveal(raid, { id: 'hollow-regent', name: 'Hollow Regent', isNew: true });
+    const spoilsB = buildBossSpoilsReveal(raid, { id: 'hollow-regent', name: 'Hollow Regent', isNew: true });
+    expect(spoilsA).toEqual(spoilsB);
+    expect(spoilsA.bounty.marks).toBe(raid.bossDef.marksReward);
+    expect(spoilsA.cards.length).toBeGreaterThanOrEqual(2);
+    expect(spoilsA.cards.length).toBeLessThanOrEqual(5);
+    expect(spoilsA.highestRarity).toBe('mythic');
+    expect(spoilsA.cards[spoilsA.cards.length - 1]).toMatchObject({
+      isMonsterCard: true,
+      rarity: 'mythic',
+      badge: 'NEW',
+    });
   });
 });

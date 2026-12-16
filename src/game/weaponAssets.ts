@@ -36,6 +36,7 @@ interface RawWeaponJson {
   name: string;
   class?: string;
   classId?: string;
+  weaponTemplate?: { width: number; pivot: { x: number; y: number } };
   frameSize?: { width: number; height: number };
   overlays?: Record<string, string | RawOverlayEntry>;
   effects?: Record<string, RawEffectEntry>;
@@ -63,6 +64,7 @@ export interface WeaponVisualDef {
   id: string;
   name: string;
   troopId: string;
+  bladeLength?: number;
   frameSize: { width: number; height: number };
   overlays: Record<string, WeaponOverlayDef>;
   effects: Record<string, WeaponEffectDef>;
@@ -172,7 +174,8 @@ function buildWeaponVisuals(): Record<string, WeaponVisualDef> {
       };
     }
 
-    result[id] = { id, name: raw.name, troopId, frameSize, overlays, effects };
+    const bladeLength = raw.weaponTemplate?.pivot && raw.weaponTemplate.width - raw.weaponTemplate.pivot.x - 1;
+    result[id] = { id, name: raw.name, troopId, frameSize, overlays, effects, bladeLength };
   }
   return result;
 }

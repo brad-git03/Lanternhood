@@ -22,6 +22,8 @@ export const AREA_SKILLS: ReadonlySet<string> = new Set([
   'sporefall-bloom', 'void-singularity', 'void-singularity-tick', 'raid-slam',
   'wizard-storm-rain', 'wizard-meteor-storm', 'wizard-frost-nova', 'wizard-thunderstorm',
   'merchant-power-swing', 'ninja-shuriken-overthrow', 'ninja-shuriken-sparks',
+  'samurai-youmuus-strike',  'ninja-ninpou-flame', 'aegis-sage-volcano', 'aegis-sage-deluge', 'aegis-sage-gale',
+  'brawler-grand-slam', 'necromancer-grave-eruption', 'cryomancer-frostbite-chain',
   'brawler-spinning-kick', 'aegis-sage-arcane-downpour', 'alchemist-catalytic-reaction',
 ]);
 

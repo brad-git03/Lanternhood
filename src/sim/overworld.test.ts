@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  advanceWalker, createWalker, ensureWalkerWalkable, FOREST_ENTRANCE, FOREST_SIZE, generateMap, roamTown, routeWalker, TOWN_CENTER, TOWN_SIZE,
+  advanceWalker, createWalker, ensureWalkerWalkable, FOREST_ENTRANCE, FOREST_SIZE, generateMap, roamTown, routeWalker, routeWalkerManual, TOWN_CENTER, TOWN_SIZE,
 } from './overworld';
+import { findPath8, walkSegmentClear } from './pathing';
 import { placeAmongRanked, sortIsoDepths } from './iso';
 import { buyTownDistrict, createProgression, normalizeProgression } from './progression';
 import { cellKey, cellOf } from './room';
@@ -43,7 +44,7 @@ describe('procedural maps', () => {
     expect(routeWalker(troop, map, goal, [])).toBe(true);
     advanceWalker(troop, 30_000);
     expect(cellOf(troop.pos)).toEqual(goal);
-    expect(routeWalker(troop, map, { gx: 6, gy: 2 }, [])).toBe(false); // a cottage
+    expect(routeWalker(troop, map, { gx: 7, gy: 2 }, [])).toBe(false); // a cottage
   });
 });
 
@@ -129,5 +130,86 @@ describe('isometric depth sorting & walker obstacle safety', () => {
     roamTown(walker, map, [], () => 0.5, 16);
     expect(walker.walkMs).toBe(0);
     expect(walker.route).toEqual([]);
+  });
+});
+
+describe('manual diagonal smooth walking', () => {
+  it('walks straight diagonally to the exact clicked point across open ground', () => {
+    const map = generateMap('town', 209);
+    const walker = createWalker(TOWN_CENTER, 3);
+    const target = { gx: TOWN_CENTER.gx - 1.75, gy: TOWN_CENTER.gy + 1.25 };
+    expect(routeWalkerManual(walker, map, target)).toBe(true);
+    expect(walker.route).toEqual([target]);
+    advanceWalker(walker, 5_000);
+    expect(walker.pos.gx).toBeCloseTo(target.gx, 5);
+    expect(walker.pos.gy).toBeCloseTo(target.gy, 5);
+  });
+
+  it('never cuts diagonally between two blocked tiles in findPath8 or routeWalkerManual', () => {
+    // 4x4 room with two diagonal blockers at (1, 0) and (0, 1) sealing off (0, 0) from (1, 1)
+    const room = {
+      bounds: { minGx: 0, maxGx: 3, minGy: 0, maxGy: 3 },
+      walls: [{ gx: 1, gy: 0 }, { gx: 0, gy: 1 }],
+    };
+    expect(findPath8(room, { gx: 0, gy: 0 }, { gx: 1, gy: 1 })).toBeNull();
+
+    // Open corner at (1, 1) blocked: path from (0, 0) to (2, 2) must go around, never through (1, 1)
+    const cornerRoom = {
+      bounds: { minGx: 0, maxGx: 3, minGy: 0, maxGy: 3 },
+      walls: [{ gx: 1, gy: 1 }],
+    };
+    const path = findPath8(cornerRoom, { gx: 0, gy: 0 }, { gx: 2, gy: 2 });
+    expect(path).not.toBeNull();
+    for (let i = 0; i < path!.length; i++) {
+      const prev = i === 0 ? { gx: 0.5, gy: 0.5 } : path![i - 1];
+      expect(walkSegmentClear(prev, path![i], (c) => !(c.gx === 1 && c.gy === 1))).toBe(true);
+    }
+  });
+
+  it('smooths routes around Lanternhold buildings with every segment clear and stops at exact point', () => {
+    const map = generateMap('town', 209);
+    const walker = createWalker(TOWN_CENTER, 3);
+    const target = { gx: 7.2, gy: 3.8 }; // far end of the west lane around buildings
+    expect(routeWalkerManual(walker, map, target)).toBe(true);
+    expect(walker.route.length).toBeGreaterThan(1);
+    const walkable = (c: { gx: number; gy: number }) =>
+      c.gx >= 0 && c.gy >= 0 && c.gx < map.size && c.gy < map.size && !map.props.has(cellKey(c));
+    let prev = walker.pos;
+    for (const wp of walker.route) {
+      expect(walkSegmentClear(prev, wp, walkable)).toBe(true);
+      prev = wp;
+    }
+    advanceWalker(walker, 30_000);
+    expect(walker.pos.gx).toBeCloseTo(target.gx, 5);
+    expect(walker.pos.gy).toBeCloseTo(target.gy, 5);
+  });
+
+  it('pivots immediately from current position on mid-walk re-click and ignores blocked clicks', () => {
+    const map = generateMap('town', 209);
+    const walker = createWalker(TOWN_CENTER, 3);
+    const first = { gx: TOWN_CENTER.gx + 2.8, gy: TOWN_CENTER.gy + 0.3 };
+    expect(routeWalkerManual(walker, map, first)).toBe(true);
+    advanceWalker(walker, 300); // partway along the first segment
+    const midPos = { ...walker.pos };
+    expect(midPos.gx).toBeGreaterThan(TOWN_CENTER.gx + 0.5);
+    expect(midPos.gx).toBeLessThan(first.gx);
+
+    // Blocked click (a cottage) is ignored and keeps the existing route intact.
+    expect(routeWalkerManual(walker, map, { gx: 7.3, gy: 2.4 })).toBe(false);
+    expect(walker.route).toEqual([first]);
+
+    // New walkable click pivots immediately instead of finishing `first`.
+    const second = { gx: TOWN_CENTER.gx - 0.8, gy: TOWN_CENTER.gy + 1.2 };
+    expect(routeWalkerManual(walker, map, second)).toBe(true);
+    expect(walker.route[0]).not.toEqual(first);
+    expect(walker.route[walker.route.length - 1]).toEqual(second);
+  });
+
+  it('snaps to tile center when snapToCenter is true (building and NPC approaches)', () => {
+    const map = generateMap('town', 209);
+    const walker = createWalker(TOWN_CENTER, 3);
+    const approach = { gx: TOWN_CENTER.gx - 2, gy: TOWN_CENTER.gy + 1 };
+    expect(routeWalkerManual(walker, map, approach, true)).toBe(true);
+    expect(walker.route).toEqual([{ gx: approach.gx + 0.5, gy: approach.gy + 0.5 }]);
   });
 });

@@ -1,5 +1,22 @@
 # The Last Lantern
 
+## Production workflow
+
+For every game feature, decision, bug or test, first read [.codex/README.md](.codex/README.md) and check the private [Notion production board](https://app.notion.com/p/4373ac64abf581f4b516d5fe9eab4142?pvs=204). Follow its phases and record results. The lead is the sole writer. Keep unrelated questions lightweight.
+
+### Specialist agents
+
+**Specialist agents: OFF**
+
+- **OFF** · The lead handles review, implementation, QA, and Notion updates directly. A request to use a named agent or role for a specific task enables that review for that task only.
+- **ON** · For substantive decisions or changes, use one relevant specialist per task by default. Keep the brief focused and the report concise. Delegate more only when the user requests it. Routine work stays with the lead.
+
+Use this setting for all delegation decisions on this project, including the routing step in .codex/README.md. Treat a missing or unrecognized setting as OFF. To change the default across project chats, change the setting above. A temporary request to use or skip agents takes precedence for the current task.
+
+### Terminal output
+
+Prefer explicit RTK commands for supported, interactive reads where a summary is useful, such as `rtk git status` and `rtk git log -10`. In managed Windows shells where RTK is missing from PATH, check the user WinGet package directory under `%USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages` for the installed `rtk-ai.rtk` executable. Use native commands when RTK is unavailable, the native output is already concise, or exact output is needed for tests, debugging, or parsing. Use the underlying command for actions that require separate authorization. This project uses explicit invocation in PowerShell and does not require an automatic hook.
+
 This file is the project handoff for coding agents. The workspace contains a Phaser, TypeScript, and Vite crypt fight prototype, along with art assets and asset tooling.
 
 ## Done · Combat stats and HUD

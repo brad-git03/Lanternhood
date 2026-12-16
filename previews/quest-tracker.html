@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quest Tracker · The Last Lantern</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font: 14px/1.45 system-ui, sans-serif;
+    --gold: #f5cf8a;
+    --cream: #fff4df;
+    --muted: #c5b9a5;
+    --line: #e4bf8236;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #14120f; color: var(--cream); }
+  button, select { color: inherit; font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  main { max-width: 1440px; margin: auto; padding: 22px clamp(12px, 4vw, 56px) 30px; }
+  .page-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end;
+    gap: 12px 24px; margin-bottom: 19px;
+  }
+  .brand { margin: 0 0 3px; color: var(--gold); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+  h1 { margin: 0; font: 400 clamp(29px, 4vw, 44px)/1.1 Georgia, serif; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--muted); font-size: 12px; }
+  .controls button, .controls select, .journal-close {
+    min-height: 36px; padding: 5px 10px; border: 1px solid var(--line);
+    border-radius: 5px; background: #242019;
+  }
+  .controls button:hover, .journal-close:hover { border-color: var(--gold); color: var(--gold); }
+  .controls label { display: flex; align-items: center; gap: 7px; }
+  .controls input { width: 74px; accent-color: var(--gold); }
+  .scene {
+    --tint: .72;
+    position: relative; isolation: isolate; display: grid; align-items: start;
+    min-height: clamp(500px, 55vw, 740px); padding: clamp(13px, 2.6vw, 36px);
+    overflow: hidden; border: 1px solid #826543; border-radius: 10px; background: #333921;
+  }
+  .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .scene::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(0deg, #0d0d0b9c, transparent 24%);
+  }
+  .tracker {
+    width: min(100%, 343px); border: 1px solid #d6aa6f8c; border-radius: 8px;
+    background: linear-gradient(150deg, rgb(33 27 21 / var(--tint)), rgb(21 19 16 / var(--tint)));
+    box-shadow: 0 12px 25px #0d080546, inset 0 1px #ffe3b525;
+    backdrop-filter: blur(2px); text-shadow: 0 1px 3px #0b0805, 0 0 6px #0b0805;
+  }
+  .tracker-head {
+    min-height: 44px; display: flex; align-items: center; gap: 8px;
+    padding: 0 12px;
+  }
+  .tracker-body { border-top: 1px solid var(--line); }
+  .rank {
+    padding: 2px 6px; border-radius: 3px; background: var(--gold); color: #342314;
+    font-size: 10px; font-weight: 800; letter-spacing: .04em; text-shadow: none;
+  }
+  .rank-name { font-weight: 650; font-size: 12px; }
+  .link, .quest-title {
+    border: 0; background: transparent; text-align: start; text-shadow: inherit;
+  }
+  .link { margin-inline-start: auto; padding: 5px 0 5px 6px; color: var(--gold); font-size: 12px; }
+  .link:hover, .quest-title:hover { color: var(--gold); text-decoration: underline; }
+  .collapse {
+    display: grid; place-items: center; flex: 0 0 32px; min-height: 32px;
+    padding: 0; border: 1px solid var(--line); border-radius: 4px;
+    background: #17130f45; color: var(--gold); font-size: 18px; line-height: 1;
+  }
+  .collapse:hover { border-color: var(--gold); background: #55402780; }
+  .tracker section { padding: 9px 12px 11px; }
+  .tracker section + section { border-top: 1px solid var(--line); }
+  .section-title {
+    margin: 0 0 4px; color: var(--gold); font: 600 16px/1.25 Georgia, serif;
+    letter-spacing: .025em;
+  }
+  .quests, .objectives { list-style: none; padding: 0; margin: 0; }
+  .quests > li + li { margin-top: 5px; }
+  .quest-title {
+    display: grid; grid-template-columns: 10px minmax(0, 1fr); align-items: baseline; gap: 5px;
+    width: 100%; min-height: 25px; padding: 1px 0; font-weight: 700; font-size: 13px;
+  }
+  .quest-title::before { content: "›"; color: var(--gold); font-size: 17px; line-height: 1; }
+  .main-quest { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: baseline; }
+  .objective {
+    display: grid; grid-template-columns: 7px minmax(0, 1fr) auto; align-items: baseline;
+    gap: 6px; margin-inline-start: 15px; min-height: 22px; font-size: 12px; color: #f5e9d6;
+  }
+  .objective::before { content: "•"; color: #e5c49d; }
+  .count { color: var(--gold); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ready, .objective.ready .count, .journal-card .ready { color: #c5f793; }
+  .objective.ready::before { content: "✓"; color: inherit; }
+  .map-label { align-self: end; margin: 0; color: #fff3d7; font: 18px Georgia, serif; text-shadow: 0 2px 5px #000; }
+  dialog {
+    width: min(500px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: 20px;
+    border: 1px solid #b08a5d; border-radius: 9px; background: #201a14; color: var(--cream);
+  }
+  dialog::backdrop { background: #100e0be0; }
+  .journal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  dialog h2, dialog h3 { margin: 0; font-family: Georgia, serif; }
+  dialog h3 { font-size: 17px; }
+  .journal-card { margin-top: 12px; padding: 11px; border: 1px solid var(--line); border-radius: 5px; }
+  .journal-card p { margin: 4px 0 0; color: var(--muted); }
+  .journal-card[data-selected] { border-color: var(--gold); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
+  @media (max-width: 480px) {
+    main { padding-top: 15px; }
+    .page-head { margin-bottom: 13px; }
+    .controls { gap: 7px 12px; }
+    .scene { min-height: 480px; }
+    .scene-art { object-position: 38% center; }
+    .quest-title { min-height: 28px; }
+  }
+</style>
+<main>
+  <header class="page-head">
+    <div>
+      <p class="brand">The Last Lantern</p>
+      <h1>Quest tracker</h1>
+    </div>
+    <div class="controls" aria-label="Mockup controls">
+      <label>Backdrop
+        <select id="backdrop">
+          <option value="fields">Emberstead Fields</option>
+          <option value="forest">Gloamroot Forest</option>
+        </select>
+      </label>
+      <label>Opacity <input id="opacity" type="range" min="60" max="95" value="72"></label>
+      <button id="simulate" type="button">Simulate a kill</button>
+    </div>
+  </header>
+  <div class="scene">
+    <img class="scene-art" src="../assets/ui/loading/maps/fields.webp" alt="">
+    <aside class="tracker" aria-label="Quest tracker">
+      <header class="tracker-head">
+        <span class="rank">RANK 6</span>
+        <span class="rank-name">Crypt Delver</span>
+        <button class="link" data-open-journal aria-haspopup="dialog">Journal <span aria-hidden="true">›</span></button>
+        <button class="collapse" id="collapse-tracker" type="button" aria-label="Collapse quest tracker"
+          title="Collapse quest tracker" aria-expanded="true" aria-controls="tracker-body"><span aria-hidden="true">−</span></button>
+      </header>
+      <div class="tracker-body" id="tracker-body">
+      <section aria-labelledby="main-heading">
+        <h2 class="section-title" id="main-heading">Main Quest</h2>
+        <div class="main-quest">
+          <button class="quest-title" data-open-journal="serpent" aria-haspopup="dialog">Slay the Two-Headed Serpent</button>
+          <span class="count">0/1</span>
+        </div>
+      </section>
+      <section aria-labelledby="lanternhold-heading">
+        <h2 class="section-title" id="lanternhold-heading">Lanternhold Quests</h2>
+        <ul class="quests">
+          <li>
+            <button class="quest-title" data-open-journal="trailhead" aria-haspopup="dialog">Trouble at the Trailhead</button>
+            <ul class="objectives">
+              <li class="objective" data-hunt-progress><span>Earthlimes · Emberstead Fields 01–02</span><span class="count" data-kills>0/3</span></li>
+              <li class="objective ready" id="return-to-scout" hidden><span>Return to the Lantern Scout</span></li>
+            </ul>
+          </li>
+          <li>
+            <button class="quest-title" data-open-journal="basket" aria-haspopup="dialog">The Kitchen’s Herb Basket</button>
+            <ul class="objectives">
+              <li class="objective ready"><span>Red Herbs</span><span class="count">2/2</span></li>
+              <li class="objective"><span>Blue Herbs</span><span class="count">0/2</span></li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      </div>
+    </aside>
+    <p class="map-label">Emberstead Fields</p>
+  </div>
+</main>
+<p class="sr-only" id="status" role="status"></p>
+<dialog id="journal" aria-labelledby="journal-title">
+  <header class="journal-head">
+    <h2 id="journal-title" tabindex="-1">Adventurer’s Journal</h2>
+    <form method="dialog"><button class="journal-close">Close</button></form>
+  </header>
+  <article class="journal-card" id="serpent" tabindex="-1">
+    <h3>Slay the Two-Headed Serpent</h3>
+    <p>Emberstead Fields 05 · 0/1</p>
+    <p>Unlocks The Crypt and Gloamroot Forest.</p>
+  </article>
+  <article class="journal-card" id="trailhead" tabindex="-1">
+    <h3>Trouble at the Trailhead</h3>
+    <p data-hunt-progress>Earthlimes · Emberstead Fields 01–02 · <span data-kills>0/3</span></p>
+    <p id="trailhead-status">Quest giver · Lantern Scout</p>
+  </article>
+  <article class="journal-card" id="basket" tabindex="-1">
+    <h3>The Kitchen’s Herb Basket</h3>
+    <p class="ready">Red Herbs · 2/2</p>
+    <p>Blue Herbs · 0/2</p>
+    <p>Quest giver · Lanternhold Apothecary</p>
+  </article>
+</dialog>
+<script>
+  const scene = document.querySelector('.scene');
+  const backdrop = document.querySelector('#backdrop');
+  const opacity = document.querySelector('#opacity');
+  const simulate = document.querySelector('#simulate');
+  const collapse = document.querySelector('#collapse-tracker');
+  const trackerBody = document.querySelector('#tracker-body');
+  const journal = document.querySelector('#journal');
+  const journalTitle = document.querySelector('#journal-title');
+  const returnToScout = document.querySelector('#return-to-scout');
+  const trailheadStatus = document.querySelector('#trailhead-status');
+  const status = document.querySelector('#status');
+  const counters = document.querySelectorAll('[data-kills]');
+  const huntProgress = document.querySelectorAll('[data-hunt-progress]');
+  let kills = 0;
+
+  collapse.addEventListener('click', () => {
+    const expanded = trackerBody.hidden;
+    const label = expanded ? 'Collapse quest tracker' : 'Expand quest tracker';
+    trackerBody.hidden = !expanded;
+    collapse.setAttribute('aria-expanded', String(expanded));
+    collapse.setAttribute('aria-label', label);
+    collapse.title = label;
+    collapse.firstElementChild.textContent = expanded ? '−' : '+';
+  });
+
+  backdrop.addEventListener('change', () => {
+    scene.querySelector('.scene-art').src = `../assets/ui/loading/maps/${backdrop.value}.webp`;
+    scene.querySelector('.map-label').textContent = backdrop.selectedOptions[0].textContent;
+  });
+  opacity.addEventListener('input', () => scene.style.setProperty('--tint', opacity.valueAsNumber / 100));
+  simulate.addEventListener('click', () => {
+    kills = kills === 3 ? 0 : kills + 1;
+    const complete = kills === 3;
+    counters.forEach(counter => { counter.textContent = `${kills}/3`; });
+    huntProgress.forEach(objective => objective.classList.toggle('ready', complete));
+    returnToScout.hidden = !complete;
+    trailheadStatus.classList.toggle('ready', complete);
+    trailheadStatus.textContent = complete ? 'Return to the Lantern Scout' : 'Quest giver · Lantern Scout';
+    simulate.textContent = complete ? 'Reset progress' : 'Simulate a kill';
+    status.textContent = complete ? 'Three of three Earthlimes. Return to the Lantern Scout.' : `Earthlimes defeated: ${kills} of 3.`;
+  });
+
+  document.querySelectorAll('[data-open-journal]').forEach(button => {
+    button.addEventListener('click', () => {
+      journal.querySelector('[data-selected]')?.removeAttribute('data-selected');
+      const card = document.getElementById(button.dataset.openJournal);
+      card?.setAttribute('data-selected', '');
+      journal.showModal();
+      (card ?? journalTitle).focus();
+    });
+  });
+</script>
+</html>

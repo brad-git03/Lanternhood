@@ -1,0 +1,170 @@
+{
+  "name": "Divine Retribution",
+  "skillId": "crusader-divine-retribution",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "holy/divine-shield",
+    "arcane/rune-circle",
+    "impacts/shield-block"
+  ],
+  "timing": {
+    "activeWindowMs": 6000,
+    "activeStartsAt": "drawInStart",
+    "fadeStartsAtMs": 6000,
+    "allyGlint": "hide as soon as ally leaves protection",
+    "rangedFlash": "confirmed ranged mitigation only"
+  },
+  "effects": {
+    "ward-floor-ring": {
+      "file": "ward-floor-ring.png",
+      "pivot": {
+        "x": 112,
+        "y": 64
+      },
+      "anchor": "wardCenterGround",
+      "layer": "ground-below-actors",
+      "rows": [
+        "all"
+      ],
+      "frameSize": {
+        "width": 224,
+        "height": 128
+      },
+      "frameCount": 14,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        150,
+        150,
+        150,
+        150,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "drawIn": 0,
+        "loopStart": 6,
+        "loopEnd": 9,
+        "fadeStart": 10,
+        "fadeEnd": 13
+      },
+      "footprint": {
+        "widthTiles": 3,
+        "lengthTiles": 3,
+        "projectedWidth": 192,
+        "projectedHeight": 96
+      },
+      "ranges": {
+        "drawIn": [
+          0,
+          5
+        ],
+        "activeLoop": [
+          6,
+          9
+        ],
+        "fade": [
+          10,
+          13
+        ]
+      }
+    },
+    "ally-shield-glint": {
+      "file": "ally-shield-glint.png",
+      "pivot": {
+        "x": 24,
+        "y": 28
+      },
+      "anchor": "protectedAllyTorso",
+      "layer": "above-actor",
+      "rows": [
+        "all"
+      ],
+      "frameSize": {
+        "width": 48,
+        "height": 56
+      },
+      "frameCount": 4,
+      "durationMs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "cueFrames": {
+        "protectionEnter": 0,
+        "loopStart": 0,
+        "loopEnd": 3
+      },
+      "playback": "loop"
+    },
+    "ranged-hit-flash": {
+      "file": "ranged-hit-flash.png",
+      "pivot": {
+        "x": 28,
+        "y": 28
+      },
+      "anchor": "mitigatedContact",
+      "layer": "above-actors",
+      "rows": [
+        "all"
+      ],
+      "frameSize": {
+        "width": 56,
+        "height": 56
+      },
+      "frameCount": 4,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "cueFrames": {
+        "confirmedMitigation": 0
+      },
+      "aim": {
+        "nativeVector": [
+          1,
+          0
+        ],
+        "toward": "incomingShotSource"
+      }
+    }
+  }
+}

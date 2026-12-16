@@ -1,0 +1,110 @@
+{
+  "frameWidth": 288,
+  "frameHeight": 288,
+  "anchor": [
+    144,
+    232
+  ],
+  "rows": [
+    1,
+    5,
+    7,
+    11
+  ],
+  "clips": {
+    "idle": {
+      "frames": 16,
+      "frameMs": 110,
+      "loop": true,
+      "atlasFirstRow": 0
+    },
+    "walk": {
+      "frames": 24,
+      "frameMs": 45,
+      "loop": true,
+      "atlasFirstRow": 4,
+      "footfallIndices": [
+        0,
+        12
+      ],
+      "cycleTravelPx": [
+        [
+          48,
+          -24
+        ],
+        [
+          48,
+          24
+        ],
+        [
+          -48,
+          24
+        ],
+        [
+          -48,
+          -24
+        ]
+      ]
+    },
+    "attack": {
+      "frames": 24,
+      "loop": false,
+      "atlasFirstRow": 8,
+      "twoHandedFrames": [
+        3,
+        20
+      ],
+      "impactIndex": 15,
+      "impactOffsets": [
+        [
+          68,
+          -34
+        ],
+        [
+          68,
+          34
+        ],
+        [
+          -68,
+          34
+        ],
+        [
+          -68,
+          -34
+        ]
+      ],
+      "durationMs": [
+        70,
+        90,
+        90,
+        140,
+        110,
+        90,
+        80,
+        70,
+        60,
+        60,
+        80,
+        160,
+        50,
+        40,
+        30,
+        90,
+        60,
+        80,
+        130,
+        90,
+        80,
+        70,
+        60,
+        60
+      ]
+    },
+    "die": {
+      "frames": 24,
+      "frameMs": 70,
+      "loop": false,
+      "atlasFirstRow": 12
+    }
+  }
+}

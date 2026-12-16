@@ -6,9 +6,9 @@ import { buyShopOffer } from './shopCatalog';
 import { createTownWork, syncTownRoster } from './townWork';
 import { HERB_FIELD } from './town';
 import {
-  activeWorkers, assignWorker, CARRY_LIMIT, fireWorker, isMapUnlocked, liveAssignments, RENTAL_OFFERS, rentWorker,
-  rollTrait, SITE_BY_ID, siteItem, STARTER_CONTRACT_MS, tickWorkers, TIERED_RENTAL_OFFERS, TRAIT_CHANCE,
-  workerCapacity,
+  activateMiningSite, activeWorkers, assignWorker, CARRY_LIMIT, fireWorker, isMapUnlocked, liveAssignments,
+  RAID_MINING_SITE_ID, RENTAL_OFFERS, rentWorker, rollTrait, SITE_BY_ID, siteItem, STARTER_CONTRACT_MS,
+  tickWorkers, TIERED_RENTAL_OFFERS, TRAIT_CHANCE, workerCapacity,
 } from './workers';
 
 const T0 = 1_000_000;
@@ -53,14 +53,14 @@ describe('rented workers', () => {
   });
 
   it('renting debits Grave Marks, supports tiered shifts, auto-assigns, respects capacity, and rolls traits', () => {
-    let p = unlocked(2);
+    let p = ok(activateMiningSite(unlocked(2), T0));
     const r = rentWorker(p, 'miner', T0, [0.99, 0], 'standard');
     p = ok(r);
     expect(p.marks).toBe(500 - TIERED_RENTAL_OFFERS.miner.standard.price);
     const miner = Object.values(p.town.workers).find((w) => w.kind === 'miner')!;
     expect(miner.traitId).toBeNull();
     expect(miner.expiresAtMs - miner.hiredAtMs).toBe(TIERED_RENTAL_OFFERS.miner.standard.durationMs);
-    expect(miner.siteId).toBe('crypt-vein');
+    expect(miner.siteId).toBe(RAID_MINING_SITE_ID);
     expect(rollTrait('miner', TRAIT_CHANCE - 0.01, 0)).not.toBeNull();
     expect(rollTrait('miner', TRAIT_CHANCE, 0)).toBeNull();
     // Chapter II capacity is 4 (3 starter + 1 miner = full).
@@ -80,7 +80,7 @@ describe('rented workers', () => {
   it('gates worker maps by featureGates and validates map, unlock, and site kind', () => {
     const ch2 = unlocked(2);
     expect(isMapUnlocked(ch2, 'town')).toBe(true);
-    expect(isMapUnlocked(ch2, 'crypt')).toBe(true);
+    expect(isMapUnlocked(ch2, 'miningsite')).toBe(false);
     expect(isMapUnlocked(ch2, 'steppetown')).toBe(false);
     expect(isMapUnlocked(ch2, 'frostveiltown')).toBe(false);
     expect(assignWorker(ch2, 'farmer-1', 'steppetown', 'steppe-sunroot', T0)).toEqual({ ok: false, reason: 'map-locked' });
@@ -88,7 +88,7 @@ describe('rented workers', () => {
     const p = ok(rentWorker(unlocked(5), 'miner', T0, [0.99, 0]));
     const miner = Object.values(p.town.workers).find((w) => w.kind === 'miner')!;
     expect(assignWorker(p, miner.id, 'town', null, T0)).toEqual({ ok: false, reason: 'unknown-map' });
-    expect(assignWorker({ ...p, cryptHighestCleared: 0 }, miner.id, 'crypt', 'crypt-vein', T0)).toEqual({ ok: false, reason: 'map-locked' });
+    expect(assignWorker(p, miner.id, 'miningsite', RAID_MINING_SITE_ID, T0)).toEqual({ ok: false, reason: 'map-locked' });
     expect(assignWorker(p, 'farmer-1', 'frostveiltown', 'frost-pond', T0)).toEqual({ ok: false, reason: 'incompatible-lot' });
     expect(ok(assignWorker(p, 'farmer-1', 'frostveiltown', 'frost-grove', T0)).town.workers['farmer-1'].siteId).toBe('frost-grove');
   });
@@ -105,15 +105,15 @@ describe('rented workers', () => {
     // Verify site specialization patterns differ across regions.
     const sunroot = [0, 1, 2, 3].map((n) => siteItem(SITE_BY_ID['steppe-sunroot'], n));
     expect(sunroot.filter((x) => x === 'redHerb')).toHaveLength(3);
-    const rimestone = [0, 1, 2, 3].map((n) => siteItem(SITE_BY_ID['frost-quarry'], n));
-    expect(rimestone.filter((x) => x === 'purpleCrystal')).toHaveLength(3);
+    const frostGrove = [0, 1, 2, 3].map((n) => siteItem(SITE_BY_ID['frost-grove'], n));
+    expect(frostGrove.filter((x) => x === 'oakLog')).toHaveLength(3);
   });
 
   it('gathers on elapsed time, deterministically, and stops at the contract end', () => {
-    let p = ok(rentWorker(unlocked(6), 'miner', T0, [0.99, 0]));
+    let p = ok(activateMiningSite(unlocked(6), T0, { durationMs: 4 * 60 * 60_000 }));
+    p = ok(rentWorker(p, 'miner', T0, [0.99, 0]));
     const id = Object.values(p.town.workers).find((w) => w.kind === 'miner')!.id;
-    p = ok(assignWorker(p, id, 'crypt', 'crypt-vein', T0));
-    const interval = SITE_BY_ID['crypt-vein'].intervalMs;
+    const interval = SITE_BY_ID[RAID_MINING_SITE_ID].intervalMs;
     expect(tickWorkers(p, T0 + interval - 1).state.town.pendingGoods[id]).toBeUndefined();
     const a = tickWorkers(p, T0 + interval * 3);
     expect(a.state.town.pendingGoods[id]).toEqual({ cyanCrystal: 2, purpleCrystal: 1 });
@@ -126,9 +126,9 @@ describe('rented workers', () => {
   });
 
   it('expired workers vanish but keep their materials claimable; claiming routes crystals and clears them', () => {
-    let p = ok(rentWorker(unlocked(6), 'miner', T0, [0.99, 0]));
+    let p = ok(activateMiningSite(unlocked(6), T0, { durationMs: 4 * 60 * 60_000 }));
+    p = ok(rentWorker(p, 'miner', T0, [0.99, 0]));
     const id = Object.values(p.town.workers).find((w) => w.kind === 'miner')!.id;
-    p = ok(assignWorker(p, id, 'crypt', 'crypt-vein', T0));
     p = tickWorkers(p, T0 + RENTAL_OFFERS.miner.durationMs + 1).state;
     expect(activeWorkers(p.town.workers).some((w) => w.id === id)).toBe(false);
     const before = p.materials;

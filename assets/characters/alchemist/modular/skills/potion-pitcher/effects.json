@@ -1,0 +1,215 @@
+{
+  "name": "Potion Pitcher",
+  "classId": "alchemist",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "pickups/potion",
+    "holy/heal-aoe"
+  ],
+  "timing": {
+    "projectilePath": "short lob to chosen ally",
+    "ripple": "ground position of the impact ally",
+    "motes": "once per ally with confirmed healing"
+  },
+  "effects": {
+    "flask-release-glint": {
+      "file": "flask-release-glint.png",
+      "frameSize": {
+        "width": 56,
+        "height": 56
+      },
+      "pivot": {
+        "x": 28,
+        "y": 28
+      },
+      "frameCount": 4,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "anchor": "live-throwing-hand",
+      "layer": "weapon-overlay",
+      "cueFrames": {
+        "release": 0
+      },
+      "playback": "once",
+      "reference": {
+        "action": "tonic-toss",
+        "frame": 4,
+        "sockets": {
+          "se": {
+            "x": 46,
+            "y": 26
+          },
+          "sw": {
+            "x": 17,
+            "y": 26
+          },
+          "nw": {
+            "x": 16,
+            "y": 26
+          },
+          "ne": {
+            "x": 47,
+            "y": 26
+          }
+        }
+      }
+    },
+    "spinning-tonic-flask": {
+      "file": "spinning-tonic-flask.png",
+      "frameSize": {
+        "width": 44,
+        "height": 44
+      },
+      "pivot": {
+        "x": 22,
+        "y": 22
+      },
+      "frameCount": 8,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "lob-projectile-center",
+      "layer": "projectile",
+      "cueFrames": {
+        "flightStart": 0
+      },
+      "playback": "loop"
+    },
+    "flask-shatter": {
+      "file": "flask-shatter.png",
+      "frameSize": {
+        "width": 64,
+        "height": 64
+      },
+      "pivot": {
+        "x": 32,
+        "y": 44
+      },
+      "frameCount": 5,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "ally-ground-landing",
+      "layer": "above-actors",
+      "cueFrames": {
+        "landing": 0
+      },
+      "playback": "once"
+    },
+    "healing-ripple": {
+      "file": "healing-ripple.png",
+      "frameSize": {
+        "width": 160,
+        "height": 96
+      },
+      "pivot": {
+        "x": 80,
+        "y": 51
+      },
+      "frameCount": 7,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "ally-ground-landing",
+      "layer": "below-actors",
+      "cueFrames": {
+        "landing": 0
+      },
+      "playback": "once"
+    },
+    "rising-heal-motes": {
+      "file": "rising-heal-motes.png",
+      "frameSize": {
+        "width": 56,
+        "height": 64
+      },
+      "pivot": {
+        "x": 28,
+        "y": 47
+      },
+      "frameCount": 6,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "confirmed-healed-ally-torso",
+      "layer": "above-actors",
+      "cueFrames": {
+        "healed": 0
+      },
+      "playback": "once"
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "name": "Jupitel Blast",
+  "classId": "wizard",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "lightning/ball-lightning",
+    "lightning/chain-lightning"
+  ],
+  "timing": {
+    "projectilePath": "straight at a fixed height above the interpolated ground",
+    "contact": "resolved projectile contact"
+  },
+  "effects": {
+    "staff-cast-flash": {
+      "file": "staff-cast-flash.png",
+      "frameSize": {
+        "width": 56,
+        "height": 56
+      },
+      "pivot": {
+        "x": 28,
+        "y": 28
+      },
+      "frameCount": 4,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "anchor": "live-staff-spell-origin",
+      "layer": "weapon-overlay",
+      "cueFrames": {
+        "release": 0
+      },
+      "playback": "once",
+      "reference": {
+        "action": "cast",
+        "frame": 2,
+        "sockets": {
+          "se": {
+            "x": 30.55055384052104,
+            "y": 30.425461103345576
+          },
+          "sw": {
+            "x": 16.44944615947896,
+            "y": 30.425461103345576
+          },
+          "nw": {
+            "x": 0.6968865307423595,
+            "y": 15.976094556912265
+          },
+          "ne": {
+            "x": 46.30311346925764,
+            "y": 15.976094556912265
+          }
+        }
+      }
+    },
+    "lightning-orb": {
+      "file": "lightning-orb.png",
+      "frameSize": {
+        "width": 64,
+        "height": 32
+      },
+      "pivot": {
+        "x": 40,
+        "y": 16
+      },
+      "frameCount": 4,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "right"
+      ],
+      "anchor": "projectile-center",
+      "layer": "projectile",
+      "cueFrames": {
+        "flightStart": 0
+      },
+      "playback": "loop",
+      "rotation": "actual projected flight"
+    },
+    "fork-lightning-contact": {
+      "file": "fork-lightning-contact.png",
+      "frameSize": {
+        "width": 80,
+        "height": 80
+      },
+      "pivot": {
+        "x": 40,
+        "y": 41
+      },
+      "frameCount": 6,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "target-torso",
+      "layer": "above-actors",
+      "cueFrames": {
+        "contact": 0
+      },
+      "playback": "once"
+    }
+  }
+}

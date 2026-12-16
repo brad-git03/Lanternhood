@@ -60,7 +60,6 @@ const SKILL_HIT: Record<string, string | null> = {
   'wizard-firebolt': 'hero_wizard_firebolt-impact',
   'wizard-storm-rain': null,
   'wizard-meteor-storm': null,
-  'priest-radiant-bolt': 'hero_priest_radiant-impact',
   'bard-discord': null,
   'bard-resonant-chord': 'hero_bard_discord',
   'merchant-coin-burst': null,
@@ -122,7 +121,6 @@ const SKILL_CAST: Record<string, string> = {
   'warden-tempered-strike': 'hero_warden_tempered-windup',
   'warden-lantern-guard': 'hero_warden_lantern-guard',
   'wizard-firebolt': 'hero_wizard_channel',
-  'priest-radiant-bolt': 'hero_priest_radiant-windup',
   'rogue-backstab': 'hero_rogue_backstab-blink',
   'ninja-shuriken-fan': 'hero_ninja_shuriken-fan',
   'samurai-crimson-iaido': 'hero_warden_tempered-windup',
@@ -385,6 +383,7 @@ export class CombatSfx {
             else if (e.skillId === 'rogue-phantom-backstep' || e.skillId === 'reaper-wraith-drift') sound.play('hero_rogue_backstab-blink');
           }
           break;
+        case 'priest-blessing': sound.play('hero_priest_sanctuary'); break;
         case 'guardian-angel': sound.play('hero_priest_sanctuary'); break;
         case 'killing-intent': sound.play('hero_rogue_backstab-blink'); break;
         case 'catalytic-impact': sound.play('hero_alchemist_flask-shatter'); break;

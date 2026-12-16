@@ -1,13 +1,17 @@
 // Compact HUD Objective Tracker + Tabbed Adventurer's Journal modal
-// (Main Chapters I–VI, Crypt Milestones, Optional & Endgame Achievements, and Adventurer Rank EXP).
+// (Main Chapters I–V, Crypt Milestones, Optional & Endgame Achievements, and Adventurer Rank EXP).
 
-import { GRAVE_MARK_URL } from '../game/assets';
+import { GRAVE_MARK_URL, ITEM_ICON_URLS, MENU_ICON_URLS } from '../game/assets';
+import journalEmblem from '../../assets/ui/logo/lanternhood-emblem.png';
+import huntArt from '../../assets/cards/earthlime.webp';
+import achievementsIcon from '../../assets/ui/menu-icons/status-cartoon.png';
 import type { ProgressionStore } from '../game/save';
 import {
   ADVENTURER_RANK_TIERS,
   adventurerRankFromXp,
   bountyMarksReward,
   bountyRankXpReward,
+  canPromoteAdventurerRank,
   countClaimableJournalTasks,
   evaluateAchievements,
   evaluateCryptMilestones,
@@ -29,13 +33,18 @@ import {
 import { onDevConfigChange } from '../sim/devConfig';
 import { getEquipmentDef } from '../sim/equipment';
 import { featureLockTooltip, isFeatureUnlocked, type FeatureId } from '../sim/featureGates';
-import { claimDailyBounty, claimRankTask, resetTutorialForReplay, setActiveTitle } from '../sim/progression';
+import { DROP_NAME } from '../sim/gacha';
+import { claimDailyBounty, claimRankTask, continueToChapterTwo, resetTutorialForReplay, setActiveTitle } from '../sim/progression';
+import { evaluateLanternQuest, LANTERN_QUEST_NPCS, LANTERN_QUESTS, type LanternQuestNpc } from '../sim/lanternQuests';
+import { lanternQuestCards } from './lanternQuests';
+import './journal.css';
 
 export interface QuestTrackerOptions {
   appRoot: HTMLElement;
   topBar: HTMLElement;
   store: ProgressionStore;
   onGoTarget: (target: TaskGoTarget) => void;
+  onVisitQuestNpc: (npc: LanternQuestNpc) => void;
   onReplayTutorial?: () => void;
 }
 
@@ -46,12 +55,32 @@ export interface QuestTrackerHandle {
 
 const JOURNAL_SECTIONS = {
   chapters: 'Chapters',
+  quests: 'Lanternhold Quests',
   bounties: 'Daily Bounties',
   milestones: 'Crypt Milestones',
   achievements: 'Achievements',
 } as const;
 
 export type JournalTab = 'overview' | keyof typeof JOURNAL_SECTIONS;
+
+const JOURNAL_TABS = {
+  overview: { label: 'Overview', icon: MENU_ICON_URLS.home },
+  quests: { label: 'Quests', icon: MENU_ICON_URLS.map },
+  bounties: { label: 'Bounties', icon: MENU_ICON_URLS.raid },
+  achievements: { label: 'Achievements', icon: achievementsIcon },
+} as const;
+type JournalPane = keyof typeof JOURNAL_TABS;
+
+const JOURNAL_SECTION_TARGETS = {
+  chapters: { pane: 'quests', heading: 'rj-chapter' },
+  quests: { pane: 'quests', heading: 'rj-lantern-heading' },
+  milestones: { pane: 'achievements', heading: 'rj-milestones-heading' },
+  achievements: { pane: 'achievements', heading: 'rj-achievements-heading' },
+  bounties: { pane: 'bounties', heading: 'rj-bounties-heading' },
+} as const;
+
+const OBJECTIVE_TABS = { chapter: 'chapters', milestone: 'milestones', achievement: 'achievements' } as const;
+const TRACKED_LANTERN_QUEST_LIMIT = 3;
 
 const ACHIEVEMENT_FEATURES: Partial<Record<TaskGoTarget, FeatureId>> = {
   'fields-01': 'fields',
@@ -67,33 +96,42 @@ export function mountQuestTracker({
   topBar,
   store,
   onGoTarget,
+  onVisitQuestNpc,
   onReplayTutorial,
 }: QuestTrackerOptions): QuestTrackerHandle {
   const tracker = document.createElement('aside');
   tracker.id = 'quest-tracker';
   tracker.className = 'quest-tracker';
-  tracker.setAttribute('aria-label', 'Current objective');
+  tracker.setAttribute('aria-label', 'Quest tracker');
   tracker.innerHTML = `
-    <button type="button" id="quest-tracker-head" class="qt-head" aria-label="Open Adventurer’s Journal"
-      aria-haspopup="dialog" aria-controls="rank-journal-modal">
-      <span class="qt-rank-pill" id="qt-rank-pill">Rank 1</span>
-      <span class="qt-chapter" id="qt-chapter">Lantern Initiate</span>
-      <span class="qt-claim-dot" id="qt-claim-dot" hidden>0</span>
-      <span class="qt-journal-link">Journal <span aria-hidden="true">›</span></span>
-    </button>
-    <div class="qt-rank-xp-mini" title="Adventurer Rank EXP"><i id="qt-rank-xp-fill"></i></div>
-    <div class="qt-body" id="qt-body">
-      <div class="qt-title-row">
-        <strong class="qt-task-title" id="qt-task-title"></strong>
-        <span class="qt-progress-text" id="qt-progress-text">0 / 1</span>
-      </div>
-      <div class="qt-bar"><i id="qt-bar-fill"></i></div>
-      <div class="qt-footer">
-        <span class="qt-reward" id="qt-reward"></span>
-        <button type="button" id="quest-tracker-action" class="qt-action-btn">Go</button>
-      </div>
-      <div class="qt-retry-row" id="qt-retry-row" hidden>
-        <span id="qt-retry-msg">Save failed.</span>
+    <header class="qt-header">
+      <button type="button" id="quest-tracker-head" class="qt-head" aria-label="Open Adventurer’s Journal"
+        aria-haspopup="dialog" aria-controls="rank-journal-modal">
+        <span class="qt-rank-pill" id="qt-rank-pill">Rank 1</span>
+        <span class="qt-chapter" id="qt-chapter">Lantern Initiate</span>
+        <span class="qt-claim-dot" id="qt-claim-dot" hidden>0</span>
+        <span class="qt-journal-link">Journal <span aria-hidden="true">›</span></span>
+      </button>
+      <button type="button" id="qt-toggle" class="qt-toggle" aria-label="Collapse quest tracker"
+        title="Collapse quest tracker" aria-expanded="true" aria-controls="qt-body"><span aria-hidden="true">−</span></button>
+    </header>
+    <div id="qt-body">
+      <section class="qt-section" id="qt-main" aria-labelledby="qt-main-heading">
+        <h2 class="qt-section-title" id="qt-main-heading">Main Quest</h2>
+        <div class="qt-title-row">
+          <button type="button" class="qt-task-title" id="qt-task-title" aria-haspopup="dialog"></button>
+          <span class="qt-progress-text" id="qt-progress-text"></span>
+        </div>
+        <div class="qt-claim-state is-complete" id="qt-main-ready" hidden>READY TO CLAIM</div>
+        <button type="button" id="quest-tracker-action" class="qt-action-btn" hidden></button>
+      </section>
+      <section class="qt-section" id="qt-lantern" aria-labelledby="qt-lantern-heading" hidden>
+        <h2 class="qt-section-title" id="qt-lantern-heading">Lanternhold Quests</h2>
+        <ul class="qt-quest-list" id="qt-lantern-list"></ul>
+        <button type="button" class="qt-view-all" id="qt-view-all" aria-haspopup="dialog" hidden>View all in Journal</button>
+      </section>
+      <div class="qt-retry-row" id="qt-retry-row" role="status" hidden>
+        <span>Save failed.</span>
         <button type="button" id="qt-retry-btn" class="qt-retry-btn">Retry save</button>
       </div>
     </div>
@@ -113,42 +151,44 @@ export function mountQuestTracker({
   journal.className = 'rank-journal-dialog';
   journal.setAttribute('aria-labelledby', 'rank-journal-title');
   journal.innerHTML = `
-    <div class="scroll-sheet rank-journal-sheet">
+    <div class="rank-journal-sheet">
       <header class="rj-header">
+        <img class="rj-emblem" src="${journalEmblem}" alt="">
         <h2 id="rank-journal-title" tabindex="-1">Adventurer’s Journal</h2>
+        <div class="rj-xp-panel">
+          <div class="rj-xp-top">
+            <strong id="rj-rank-name">Rank 1 · Lantern Initiate</strong>
+            <span id="rj-xp-text"></span>
+          </div>
+          <progress class="rj-xp-bar" id="rj-xp-fill" aria-labelledby="rj-xp-text" value="0" max="100"></progress>
+        </div>
         <button type="button" id="rj-close" class="rj-close-btn" aria-label="Close journal">×</button>
       </header>
 
-      <div class="rj-xp-panel" id="rj-rank">
-        <div class="rj-xp-top">
-          <strong id="rj-rank-name">Rank 1 · Lantern Initiate</strong>
-          <span id="rj-xp-text"></span>
-        </div>
-        <div class="rj-xp-bar" aria-hidden="true"><i id="rj-xp-fill"></i></div>
-      </div>
-      <div class="rj-section-header" id="rj-section-header" hidden>
-        <button type="button" class="rj-back" data-rj-tab="overview"><span aria-hidden="true">‹</span> Back to Overview</button>
-        <h3 id="rj-section-title" tabindex="-1"></h3>
-      </div>
+      <nav class="rj-tabs" aria-label="Journal sections" role="tablist">
+        ${Object.entries(JOURNAL_TABS).map(([id, { label, icon }]) => `
+          <button type="button" class="rj-tab" id="rj-tab-${id}" data-rj-tab="${id}" role="tab"
+            aria-controls="rj-pane-${id}" aria-selected="${id === 'overview'}" tabindex="${id === 'overview' ? 0 : -1}">
+            <img src="${icon}" alt=""><span>${label}</span>
+            ${id === 'overview' ? '' : `<span class="rj-section-count" id="rj-badge-${id}" hidden></span>`}
+          </button>
+        `).join('')}
+      </nav>
 
+      <div class="rj-scroll">
       <div class="rj-save-error" id="rj-save-error" hidden>
         <span id="rj-save-error-msg">Could not save reward.</span>
         <button type="button" id="rj-save-retry" class="rj-task-btn highlight">Retry save</button>
       </div>
 
-      <div class="rj-pane" data-rj-pane="overview">
+      <p class="rj-claim-feedback" id="rj-claim-feedback" role="status" hidden></p>
+      <div class="rj-pane" id="rj-pane-overview" data-rj-pane="overview" role="tabpanel" aria-labelledby="rj-tab-overview" tabindex="0">
         <section class="rj-next-quest" id="rj-next-quest" aria-labelledby="rj-next-heading"></section>
-        <nav aria-labelledby="rj-browse-title">
-          <h3 id="rj-browse-title">Browse the Journal</h3>
-          <div class="rj-section-grid">
-            ${Object.entries(JOURNAL_SECTIONS).map(([id, label]) => `
-              <button type="button" class="rj-section-tile" data-rj-tab="${id}">
-                <span>${label}</span>
-                <span class="rj-section-count" id="rj-badge-${id}" hidden></span>
-              </button>
-            `).join('')}
-          </div>
-        </nav>
+        <section class="rj-reward-summary" aria-labelledby="rj-reward-heading">
+          <img src="${MENU_ICON_URLS.bag}" alt="">
+          <div><h3 id="rj-reward-heading">Rewards</h3><p id="rj-reward-note"></p></div>
+          <button class="rj-task-btn" type="button" id="rj-view-rewards" hidden>View reward</button>
+        </section>
         <details class="rj-details">
           <summary>Rank details and guide</summary>
           <div id="rj-next-milestone" hidden></div>
@@ -157,33 +197,48 @@ export function mountQuestTracker({
         </details>
       </div>
 
-      <div class="rj-pane" data-rj-pane="chapters" hidden>
+      <div class="rj-pane" id="rj-pane-quests" data-rj-pane="quests" role="tabpanel" aria-labelledby="rj-tab-quests" tabindex="0" hidden>
+        <div class="rj-group-heading">
+          <h3>Main Quests</h3>
+          <button class="rj-task-btn" type="button" data-rj-section="quests">Lanternhold Quests ↓</button>
+        </div>
         <div class="rj-rank-strip" id="rj-rank-strip"></div>
-        <h4 id="rj-chapter"></h4>
+        <h4 id="rj-chapter" tabindex="-1"></h4>
         <p class="rj-summary" id="rj-summary"></p>
         <div class="rj-tasks" id="rj-tasks"></div>
         <section class="rj-unlocks" id="rj-unlocks">
           <h3>Chapter Completion Unlocks</h3>
           <ul id="rj-unlocks-list"></ul>
         </section>
+        <section class="rj-subsection" aria-labelledby="rj-lantern-heading">
+          <h3 id="rj-lantern-heading" tabindex="-1">Lanternhold Quests</h3>
+          <p class="rj-summary">Talk to people in Lanternhold to take quests and collect their rewards.</p>
+          <div class="rj-tasks" id="rj-lantern-quests"></div>
+        </section>
       </div>
 
-      <div class="rj-pane" data-rj-pane="bounties" hidden>
+      <div class="rj-pane" id="rj-pane-bounties" data-rj-pane="bounties" role="tabpanel" aria-labelledby="rj-tab-bounties" tabindex="0" hidden>
+        <h3 id="rj-bounties-heading" tabindex="-1">Daily Bounties</h3>
         <p class="rj-summary" id="rj-bounties-summary">New bounties arrive at local midnight.</p>
         <div class="rj-tasks" id="rj-bounties-list"></div>
       </div>
 
-      <div class="rj-pane" data-rj-pane="milestones" hidden>
-        <p class="rj-summary">Clear Crypt levels to earn rewards and unlock new activities.</p>
-        <div class="rj-tasks" id="rj-milestones-list"></div>
-      </div>
-
-      <div class="rj-pane" data-rj-pane="achievements" hidden>
+      <div class="rj-pane" id="rj-pane-achievements" data-rj-pane="achievements" role="tabpanel" aria-labelledby="rj-tab-achievements" tabindex="0" hidden>
+        <div class="rj-group-heading">
+          <h3 id="rj-achievements-heading" tabindex="-1">Achievements</h3>
+          <button class="rj-task-btn" type="button" data-rj-section="milestones">Crypt Milestones ↓</button>
+        </div>
         <div id="rj-achievements-list"></div>
         <details class="rj-details" id="rj-completed" hidden>
           <summary id="rj-completed-label"></summary>
           <ul id="rj-completed-list"></ul>
         </details>
+        <section class="rj-subsection" aria-labelledby="rj-milestones-heading">
+          <h3 id="rj-milestones-heading" tabindex="-1">Crypt Milestones</h3>
+          <p class="rj-summary">Clear Crypt levels to earn milestone rewards.</p>
+          <div class="rj-tasks" id="rj-milestones-list"></div>
+        </section>
+      </div>
       </div>
     </div>
   `;
@@ -192,28 +247,32 @@ export function mountQuestTracker({
   const rankPill = tracker.querySelector<HTMLElement>('#qt-rank-pill')!;
   const chapterEl = tracker.querySelector<HTMLElement>('#qt-chapter')!;
   const claimDotEl = tracker.querySelector<HTMLElement>('#qt-claim-dot')!;
-  const rankXpFillEl = tracker.querySelector<HTMLElement>('#qt-rank-xp-fill')!;
   const bodyEl = tracker.querySelector<HTMLElement>('#qt-body')!;
-  const taskTitleEl = tracker.querySelector<HTMLElement>('#qt-task-title')!;
+  const mainSection = tracker.querySelector<HTMLElement>('#qt-main')!;
+  const mainHeading = tracker.querySelector<HTMLElement>('#qt-main-heading')!;
+  const mainReady = tracker.querySelector<HTMLElement>('#qt-main-ready')!;
+  const taskTitleEl = tracker.querySelector<HTMLButtonElement>('#qt-task-title')!;
   const progressTextEl = tracker.querySelector<HTMLElement>('#qt-progress-text')!;
-  const barFillEl = tracker.querySelector<HTMLElement>('#qt-bar-fill')!;
-  const rewardEl = tracker.querySelector<HTMLElement>('#qt-reward')!;
+  const lanternSection = tracker.querySelector<HTMLElement>('#qt-lantern')!;
+  const lanternList = tracker.querySelector<HTMLElement>('#qt-lantern-list')!;
+  const viewAll = tracker.querySelector<HTMLButtonElement>('#qt-view-all')!;
   const actionBtn = tracker.querySelector<HTMLButtonElement>('#quest-tracker-action')!;
   const headBtn = tracker.querySelector<HTMLButtonElement>('#quest-tracker-head')!;
+  const toggleBtn = tracker.querySelector<HTMLButtonElement>('#qt-toggle')!;
   const retryRow = tracker.querySelector<HTMLElement>('#qt-retry-row')!;
-  const retryMsg = tracker.querySelector<HTMLElement>('#qt-retry-msg')!;
   const retryBtn = tracker.querySelector<HTMLButtonElement>('#qt-retry-btn')!;
 
   const rjChapter = journal.querySelector<HTMLElement>('#rj-chapter')!;
   const rjTitle = journal.querySelector<HTMLElement>('#rank-journal-title')!;
-  const rjSheet = journal.querySelector<HTMLElement>('.rank-journal-sheet')!;
-  const rjRank = journal.querySelector<HTMLElement>('#rj-rank')!;
-  const rjSectionHeader = journal.querySelector<HTMLElement>('#rj-section-header')!;
-  const rjSectionTitle = journal.querySelector<HTMLElement>('#rj-section-title')!;
+  const rjScroll = journal.querySelector<HTMLElement>('.rj-scroll')!;
   const rjNextQuest = journal.querySelector<HTMLElement>('#rj-next-quest')!;
+  const rjRewardHeading = journal.querySelector<HTMLElement>('#rj-reward-heading')!;
+  const rjRewardNote = journal.querySelector<HTMLElement>('#rj-reward-note')!;
+  const rjViewRewards = journal.querySelector<HTMLButtonElement>('#rj-view-rewards')!;
+  const rjClaimFeedback = journal.querySelector<HTMLElement>('#rj-claim-feedback')!;
   const rjRankName = journal.querySelector<HTMLElement>('#rj-rank-name')!;
   const rjXpText = journal.querySelector<HTMLElement>('#rj-xp-text')!;
-  const rjXpFill = journal.querySelector<HTMLElement>('#rj-xp-fill')!;
+  const rjXpFill = journal.querySelector<HTMLProgressElement>('#rj-xp-fill')!;
   const rjNextMilestone = journal.querySelector<HTMLElement>('#rj-next-milestone')!;
   const rjTitlesRow = journal.querySelector<HTMLElement>('#rj-titles-row')!;
   const rjStrip = journal.querySelector<HTMLElement>('#rj-rank-strip')!;
@@ -222,6 +281,7 @@ export function mountQuestTracker({
   const rjUnlocks = journal.querySelector<HTMLElement>('#rj-unlocks')!;
   const rjUnlocksList = journal.querySelector<HTMLElement>('#rj-unlocks-list')!;
   const rjBountiesList = journal.querySelector<HTMLElement>('#rj-bounties-list')!;
+  const rjLanternQuests = journal.querySelector<HTMLElement>('#rj-lantern-quests')!;
   const rjMilestonesList = journal.querySelector<HTMLElement>('#rj-milestones-list')!;
   const rjAchievementsList = journal.querySelector<HTMLElement>('#rj-achievements-list')!;
   const rjCompleted = journal.querySelector<HTMLDetailsElement>('#rj-completed')!;
@@ -232,7 +292,7 @@ export function mountQuestTracker({
   const rjSaveError = journal.querySelector<HTMLElement>('#rj-save-error')!;
   const rjSaveErrorMsg = journal.querySelector<HTMLElement>('#rj-save-error-msg')!;
   const rjSaveRetry = journal.querySelector<HTMLButtonElement>('#rj-save-retry')!;
-  const rewardBadges = Array.from(journal.querySelectorAll<HTMLElement>('.rj-section-count'));
+  const tabs = Array.from(journal.querySelectorAll<HTMLButtonElement>('.rj-tab'));
   const panes = Array.from(journal.querySelectorAll<HTMLElement>('[data-rj-pane]'));
 
   let toastTimer: number | undefined;
@@ -240,18 +300,38 @@ export function mountQuestTracker({
   let failedClaimTaskId: string | null = null;
   let overviewHtml = '';
   let achievementsHtml = '';
+  let lanternQuestsHtml = '';
+  let trackedQuestsHtml = '';
+  let activePane: JournalPane = 'overview';
 
-  function setTab(tab: JournalTab): void {
-    rjRank.hidden = tab !== 'overview';
-    rjSectionHeader.hidden = tab === 'overview';
-    rjSectionTitle.textContent = tab === 'overview' ? '' : JOURNAL_SECTIONS[tab];
+  function setTab(tab: JournalPane): void {
+    activePane = tab;
     for (const pane of panes) {
       pane.hidden = pane.dataset.rjPane !== tab;
     }
-    rjSheet.scrollTop = 0;
+    for (const button of tabs) {
+      const selected = button.dataset.rjTab === tab;
+      button.tabIndex = selected ? 0 : -1;
+      button.setAttribute('aria-selected', String(selected));
+    }
+    rjScroll.scrollTop = 0;
+  }
+
+  function focusSection(section: keyof typeof JOURNAL_SECTION_TARGETS, taskId?: string): void {
+    const { pane, heading } = JOURNAL_SECTION_TARGETS[section];
+    const card = taskId && journal.querySelector<HTMLElement>(
+      `[data-rj-pane="${pane}"] [data-journal-task="${CSS.escape(taskId)}"]`,
+    );
+    const target = card || journal.querySelector<HTMLElement>(`#${heading}`)!;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'nearest' });
   }
 
   function showToast(title: string, subtitle: string): void {
+    if (journal.open) {
+      rjClaimFeedback.hidden = false;
+      rjClaimFeedback.textContent = `${title} ${subtitle}`;
+    }
     toast.innerHTML = `<strong>${title}</strong><span>${subtitle}</span>`;
     toast.hidden = false;
     toast.classList.add('is-visible');
@@ -324,6 +404,27 @@ export function mountQuestTracker({
     }
   }
 
+  async function handleContinue(): Promise<void> {
+    if (claiming) return;
+    claiming = true;
+    try {
+      const result = await store.commit(continueToChapterTwo);
+      if (result.ok) {
+        showToast('Chapter II unlocked', 'Workers and Gloamroot Forest are available.');
+      } else if (result.reason === 'save-failed') {
+        showToast('Could not continue', 'Try Continue to Chapter II again.');
+      } else {
+        showToast('Chapter I checkpoint', 'Claim all Chapter I rewards and deploy two heroes.');
+      }
+    } catch {
+      showToast('Could not continue', 'Try Continue to Chapter II again.');
+    } finally {
+      claiming = false;
+      refresh();
+      if (journal.open) journal.querySelector<HTMLButtonElement>('[data-continue-chapter]')?.focus();
+    }
+  }
+
   function renderBountyCards(bounties: EvaluatedDailyBounty[]): string {
     return bounties.map((b) => {
       const pct = Math.round((b.current / Math.max(1, b.target)) * 100);
@@ -334,7 +435,7 @@ export function mountQuestTracker({
           ? `<button type="button" class="rj-task-btn highlight" data-claim-bounty="${b.def.id}">Claim Reward</button>`
           : `<button type="button" class="rj-task-btn" data-go-target="${b.def.goTarget}">${b.def.goLabel}</button>`;
       return `
-        <div class="rj-task-card ${b.claimed ? 'is-claimed' : b.canClaim ? 'is-claimable' : ''}">
+        <div class="rj-task-card ${b.claimed ? 'is-claimed' : b.canClaim ? 'is-claimable' : ''}" data-journal-task="${b.def.id}" tabindex="-1">
           <div class="rj-task-main">
             <div class="rj-task-top">
               <strong>${b.def.title}</strong>
@@ -353,11 +454,11 @@ export function mountQuestTracker({
     }).join('');
   }
 
-  function formatRewardHtml(task: EvaluatedTask['def'], showNames = false): string {
+  function formatRewardHtml(task: EvaluatedTask['def']): string {
     const parts: string[] = [];
     const marks = taskMarksReward(task);
     if (marks > 0) {
-      parts.push(`<span class="qt-reward-chip"><img src="${GRAVE_MARK_URL}" width="12" height="12" alt="">+${marks}${showNames ? ' Grave Marks' : ''}</span>`);
+      parts.push(`<span class="qt-reward-chip"><img src="${GRAVE_MARK_URL}" width="12" height="12" alt="">+${marks} Grave Marks</span>`);
     }
     if (task.reward.rankXp > 0) {
       parts.push(`<span class="qt-reward-chip is-xp">+${task.reward.rankXp} Rank XP</span>`);
@@ -373,7 +474,12 @@ export function mountQuestTracker({
         ? starterWeaponForHero(store.state.starterHeroId)
         : task.reward.itemId;
       const eq = getEquipmentDef(resolved);
-      if (eq) parts.push(`<span class="qt-reward-chip is-item">+ ${eq.name}</span>`);
+      const icon = ITEM_ICON_URLS[resolved];
+      if (eq) parts.push(`<span class="qt-reward-chip is-item">${icon ? `<img src="${icon}" width="16" height="16" alt="">` : ''}${eq.name}</span>`);
+    }
+    for (const [id, quantity] of Object.entries(task.reward.extraItems ?? {})) {
+      const icon = ITEM_ICON_URLS[id];
+      parts.push(`<span class="qt-reward-chip is-item">${icon ? `<img src="${icon}" width="16" height="16" alt="">` : ''}${quantity} ${DROP_NAME[id] ?? id}</span>`);
     }
     if (task.reward.title) {
       parts.push(`<span class="qt-reward-chip is-title">Title: ${task.reward.title}</span>`);
@@ -388,6 +494,9 @@ export function mountQuestTracker({
     if (t.claimed) return '<span class="rj-task-done">Claimed ✓</span>';
     if (t.canClaim) {
       return `<button type="button" class="rj-task-btn highlight" data-claim-task="${t.def.id}">Claim reward</button>`;
+    }
+    if (t.def.questNpc) {
+      return `<button type="button" class="rj-task-btn" data-lq-npc="${t.def.questNpc}">${t.def.goLabel}</button>`;
     }
     const feature = t.def.kind === 'achievement' ? ACHIEVEMENT_FEATURES[t.def.goTarget] : undefined;
     if (feature && !isFeatureUnlocked(feature, store.state)) {
@@ -406,20 +515,44 @@ export function mountQuestTracker({
     </div>`;
   }
 
-  function renderOverview(chapterTasks: EvaluatedTask[]): void {
-    const task = chapterTasks.find((t) => !t.claimed);
-    const html = task
-      ? `<span class="rj-quest-label">${task.canClaim ? 'Reward ready' : 'Next main quest'}</span>
-         <h3 id="rj-next-heading">${task.def.title}</h3>
-         <p>${task.def.description}</p>
-         ${!task.canClaim && task.target > 1 ? objectiveProgress(task) : ''}
-         ${task.canClaim ? `<div class="rj-task-rewards">${formatRewardHtml(task.def, true)}</div>` : ''}
-         ${taskAction(task, true)}`
-      : '<h3 id="rj-next-heading">Main chapters complete</h3><p>Browse the Journal for more goals and rewards.</p>';
+  function renderOverview(task: EvaluatedTask | null, chapterTitle: string): void {
+    const firstHunt = task?.def.id === 'r1-hunt-fields-01';
+    const context = task?.def.kind === 'chapter'
+      ? `Main Quest · ${chapterTitle.split(' · ')[0]}`
+      : task?.def.kind === 'milestone' ? 'Crypt Milestone' : 'Achievement';
+    const art = firstHunt ? huntArt : task?.def.kind === 'chapter' ? MENU_ICON_URLS.map : achievementsIcon;
+    const checkpoint = store.state.journalChapter === 1 && canPromoteAdventurerRank(store.state);
+    const html = checkpoint
+      ? `<div class="rj-feature-copy">${chapterCheckpointHtml()}</div>`
+      : task
+      ? `<div class="rj-feature-copy">
+           <span class="rj-quest-label">${context}</span>
+           <h3 id="rj-next-heading">${task.def.title}</h3>
+           <p>${task.def.description}</p>
+           <div class="rj-feature-progress">
+             <span class="rj-progress-state${task.canClaim ? ' is-ready' : ''}">${task.canClaim ? 'Ready to claim' : 'In progress'}</span>
+             <span id="rj-feature-count">${task.current} of ${task.target}${firstHunt ? ' defeated' : ' complete'}</span>
+             <progress value="${task.current}" max="${task.target}" aria-labelledby="rj-next-heading rj-feature-count"></progress>
+           </div>
+           <div class="rj-task-rewards">${formatRewardHtml(task.def)}</div>
+           ${taskAction(task, true)}
+         </div>
+         <img class="rj-feature-art${firstHunt ? ' is-illustration' : ''}" src="${art}" alt="">`
+      : '<div class="rj-feature-copy"><h3 id="rj-next-heading">You’re all caught up</h3><p>Check Bounties for new daily goals.</p></div>';
     if (overviewHtml !== html) {
       overviewHtml = html;
       rjNextQuest.innerHTML = html;
     }
+  }
+
+  function chapterCheckpointHtml(): string {
+    const deployed = Math.min(store.state.activeParty.length, 2);
+    const ready = deployed === 2;
+    return `<h3>Chapter I Checkpoint</h3>
+      <p>✓ Chapter I rewards claimed, including the Gate Scout’s patrol.</p>
+      <p>Heroes deployed ${deployed}/2</p>
+      ${ready ? '<button type="button" class="rj-task-btn highlight" data-continue-chapter>Continue to Chapter II</button>'
+        : '<button type="button" class="rj-task-btn" data-go-target="deploy-party">Deploy a second hero</button>'}`;
   }
 
   function renderAchievements(): void {
@@ -433,14 +566,14 @@ export function mountQuestTracker({
     });
     const others = inProgress.filter((t) => t !== suggested);
     const card = (t: EvaluatedTask) => `
-      <article class="rj-achievement${t.canClaim ? ' is-claimable' : ''}">
+      <article class="rj-achievement${t.canClaim ? ' is-claimable' : ''}" data-journal-task="${t.def.id}" tabindex="-1">
         <h5>${t.def.title}</h5>
         ${t.canClaim ? '' : `<p>${t.def.description}</p>`}
         ${!t.canClaim && t.target > 1 ? objectiveProgress(t) : ''}
         ${!t.canClaim && t.def.id === 'ach-right-element'
           ? '<details class="rj-details"><summary>How to do this</summary>Try a Holy attack against a Skeleton.</details>'
           : ''}
-        <div class="rj-task-rewards">${formatRewardHtml(t.def, true)}</div>
+        <div class="rj-task-rewards">${formatRewardHtml(t.def)}</div>
         ${taskAction(t)}
       </article>`;
     const section = (title: string, entries: EvaluatedTask[]) => entries.length
@@ -455,7 +588,7 @@ export function mountQuestTracker({
         ? '<p class="rj-summary">You’re caught up on available achievements.</p>'
         : `<div class="rj-complete-note">
              <p>Keep going in Chapter 1 to unlock achievements.</p>
-             <button type="button" class="rj-task-btn" data-rj-tab="chapters">Go to Chapters</button>
+             <button type="button" class="rj-task-btn" data-rj-section="chapters">Go to Main Quests</button>
            </div>`;
     if (achievementsHtml !== html) {
       achievementsHtml = html;
@@ -473,15 +606,15 @@ export function mountQuestTracker({
     return tasks.map((t) => {
       const pct = Math.round((t.current / Math.max(1, t.target)) * 100);
       return `
-        <div class="rj-task-card ${t.claimed ? 'is-claimed' : t.canClaim ? 'is-claimable' : ''}">
+        <div class="rj-task-card ${t.claimed ? 'is-claimed' : t.canClaim ? 'is-claimable' : ''}" data-journal-task="${t.def.id}" tabindex="-1">
           <div class="rj-task-main">
             <div class="rj-task-top">
               <strong>${t.def.stepCode ? `${t.def.stepCode} · ` : ''}${t.def.title}</strong>
-              <span>${t.current} / ${t.target}</span>
+              <span class="${t.current >= t.target ? 'is-complete' : ''}">${t.current} / ${t.target}</span>
             </div>
             <p>${t.def.description}</p>
             <div class="qt-bar"><i style="width:${pct}%"></i></div>
-            <div class="rj-task-rewards">${formatRewardHtml(t.def, true)}</div>
+            <div class="rj-task-rewards">${formatRewardHtml(t.def)}</div>
           </div>
           <div class="rj-task-cta">${taskAction(t)}</div>
         </div>
@@ -504,7 +637,7 @@ export function mountQuestTracker({
     const xpPct = xpStatus.isMax
       ? 100
       : Math.round((xpStatus.xpIntoRank / Math.max(1, xpStatus.xpForNextRank)) * 100);
-    rjXpFill.style.width = `${xpPct}%`;
+    rjXpFill.value = xpPct;
 
     const nextMilestone = ADVENTURER_RANK_TIERS.find((t) => t.rank > xpStatus.rank && t.milestoneLabel);
     if (nextMilestone?.milestoneLabel) {
@@ -526,11 +659,18 @@ export function mountQuestTracker({
     }
 
     const counts = countClaimableJournalTasks(p);
-    for (const badge of rewardBadges) {
-      const key = badge.id.slice('rj-badge-'.length) as keyof typeof JOURNAL_SECTIONS;
-      const count = counts[key];
-      badge.textContent = `${count} reward${count === 1 ? '' : 's'} ready`;
+    const readyTownQuests = LANTERN_QUESTS.filter((quest) => evaluateLanternQuest(p, quest).status === 'ready');
+    const tabCounts = {
+      quests: counts.chapters + readyTownQuests.length,
+      bounties: counts.bounties,
+      achievements: counts.achievements + counts.milestones,
+    };
+    for (const [tab, count] of Object.entries(tabCounts)) {
+      const badge = journal.querySelector<HTMLElement>(`#rj-badge-${tab}`)!;
+      badge.textContent = String(count);
       badge.hidden = count === 0;
+      const label = JOURNAL_TABS[tab as keyof typeof tabCounts].label;
+      badge.parentElement!.setAttribute('aria-label', count ? `${label}, ${count} reward${count === 1 ? '' : 's'} ready` : label);
     }
 
     // Failed save banner
@@ -541,20 +681,20 @@ export function mountQuestTracker({
       rjSaveError.hidden = true;
     }
 
-    // Chapters tab
     rjStrip.innerHTML = JOURNAL_CHAPTERS.map((c) => {
       const cls = c.rank < p.journalChapter ? 'is-done' : c.rank === p.journalChapter ? 'is-current' : 'is-future';
       return `<span class="rj-rank-node ${cls}" title="${c.chapter}">Ch.${c.rank}</span>`;
     }).join('');
     rjSummary.textContent = allChaptersDone
-      ? 'All six chapters complete! Every region and Guild War is open to your command.'
+      ? 'All five chapters complete! Guild War is open.'
       : chDef.summary;
 
     const chapterTasks = evaluateRankTasks(p, p.journalChapter);
-    renderOverview(chapterTasks);
-    rjTasks.innerHTML = renderTaskCards(
+    renderOverview(getActiveObjective(p), chDef.chapter);
+    const checkpoint = p.journalChapter === 1 && canPromoteAdventurerRank(p);
+    rjTasks.innerHTML = (checkpoint ? `<article class="rj-task-card"><div class="rj-task-main">${chapterCheckpointHtml()}</div></article>` : '') + renderTaskCards(
       chapterTasks,
-      `You have completed all Main Chapters. Continue claiming Daily Bounties, Crypt Milestones, and Achievements to reach Rank ${MAX_ADVENTURER_RANK} · Master of the Lantern!`,
+      `Continue claiming Daily Bounties and Achievements to reach Rank ${MAX_ADVENTURER_RANK}.`,
     );
 
     if (!allChaptersDone && chDef.unlocksText.length > 0) {
@@ -568,13 +708,36 @@ export function mountQuestTracker({
     const bounties = evaluateDailyBounties(p, localDateKey());
     rjBountiesList.innerHTML = renderBountyCards(bounties);
 
+    const sideQuestCards = lanternQuestCards(p);
+    if (sideQuestCards !== lanternQuestsHtml) {
+      lanternQuestsHtml = sideQuestCards;
+      rjLanternQuests.innerHTML = sideQuestCards;
+    }
+
     // Crypt Milestones tab
     const milestones = evaluateCryptMilestones(p);
+    rjMilestonesList.closest('section')!.hidden = milestones.length === 0;
+    journal.querySelector<HTMLElement>('[data-rj-section="milestones"]')!.hidden = milestones.length === 0;
     rjMilestonesList.innerHTML = renderTaskCards(milestones, 'No Crypt milestones available yet.');
 
     renderAchievements();
+    const readyTotal = counts.total + readyTownQuests.length;
+    const readySection = counts.chapters ? 'chapters' : readyTownQuests.length ? 'quests'
+      : counts.bounties ? 'bounties' : counts.achievements ? 'achievements' : 'milestones';
+    const readyLists = {
+      chapters: rjTasks, quests: rjLanternQuests, bounties: rjBountiesList,
+      achievements: rjAchievementsList, milestones: rjMilestonesList,
+    };
+    rjRewardHeading.textContent = readyTotal ? `${readyTotal} reward${readyTotal === 1 ? '' : 's'} ready` : 'Rewards';
+    rjRewardNote.textContent = readyTotal
+      ? 'View the next reward you can collect.'
+      : 'Rewards you can claim will appear here.';
+    rjViewRewards.hidden = readyTotal === 0;
+    rjViewRewards.dataset.rjSection = readySection;
+    rjViewRewards.dataset.rjTask = readyLists[readySection].querySelector<HTMLElement>('.is-claimable')?.dataset.journalTask ?? '';
     if (journal.open && focused && !focused.isConnected) {
-      const fallback = rjSectionHeader.hidden ? rjNextQuest.querySelector('button') ?? rjTitle : rjSectionTitle;
+      const selectedTab = tabs.find((tab) => tab.dataset.rjTab === activePane);
+      const fallback = (activePane === 'overview' && rjNextQuest.querySelector('button')) || selectedTab || rjTitle;
       (failedClaimTaskId ? rjSaveRetry : fallback).focus({ preventScroll: true });
     }
   }
@@ -582,35 +745,45 @@ export function mountQuestTracker({
   function refresh(): void {
     const p = store.state;
     const xpStatus = adventurerRankFromXp(p.adventurerRankXp, p.adventurerRank);
-    const counts = countClaimableJournalTasks(p);
+    const lanternQuests = LANTERN_QUESTS.map((quest) => evaluateLanternQuest(p, quest));
+    const readyQuests = lanternQuests.filter(({ status }) => status === 'ready');
+    const trackedQuests = [...readyQuests, ...lanternQuests.filter(({ status }) => status === 'active')];
+    const readyCount = countClaimableJournalTasks(p).total + readyQuests.length;
 
     rankPill.textContent = `Rank ${xpStatus.rank}`;
     chapterEl.textContent = xpStatus.tier.name;
-    claimDotEl.textContent = String(counts.total);
-    claimDotEl.hidden = counts.total === 0;
-    headBtn.setAttribute('aria-label', counts.total > 0
-      ? `Open Adventurer’s Journal, ${counts.total} rewards ready to claim`
+    claimDotEl.textContent = String(readyCount);
+    claimDotEl.hidden = readyCount === 0;
+    headBtn.setAttribute('aria-label', readyCount > 0
+      ? `Open Adventurer’s Journal, ${readyCount} rewards ready to claim`
       : 'Open Adventurer’s Journal');
 
-    const xpPct = xpStatus.isMax
-      ? 100
-      : Math.round((xpStatus.xpIntoRank / Math.max(1, xpStatus.xpForNextRank)) * 100);
-    rankXpFillEl.style.width = `${xpPct}%`;
-
     const active = getActiveObjective(p);
-    if (!active) {
-      bodyEl.hidden = true;
-      tracker.classList.remove('is-claimable');
-    } else {
-      bodyEl.hidden = false;
+    const checkpoint = p.journalChapter === 1 && canPromoteAdventurerRank(p);
+    mainSection.hidden = !active && !checkpoint;
+    actionBtn.hidden = checkpoint || !active || p.tutorialCompleted || p.journalChapter > 1;
+    if (checkpoint) {
+      const deployed = Math.min(p.activeParty.length, 2);
+      mainHeading.textContent = 'Main Quest';
+      taskTitleEl.textContent = 'Chapter I Checkpoint';
+      taskTitleEl.dataset.qtTab = 'chapters';
+      delete taskTitleEl.dataset.qtTask;
+      taskTitleEl.classList.toggle('is-complete', deployed === 2);
+      mainReady.hidden = true;
+      progressTextEl.classList.toggle('is-complete', deployed === 2);
+      progressTextEl.textContent = `${deployed}/2 deployed`;
+    } else if (active) {
+      mainHeading.textContent = active.def.kind === 'chapter' ? 'Main Quest' : JOURNAL_SECTIONS[OBJECTIVE_TABS[active.def.kind]];
       taskTitleEl.textContent = active.def.stepCode
         ? `${active.def.stepCode} · ${active.def.title}`
         : active.def.title;
-      progressTextEl.textContent = `${active.current} / ${active.target}`;
-      const pct = Math.round((active.current / Math.max(1, active.target)) * 100);
-      barFillEl.style.width = `${pct}%`;
-      rewardEl.innerHTML = formatRewardHtml(active.def);
-      tracker.classList.toggle('is-claimable', active.canClaim);
+      taskTitleEl.dataset.qtTab = OBJECTIVE_TABS[active.def.kind];
+      taskTitleEl.dataset.qtTask = active.def.id;
+      taskTitleEl.classList.toggle('is-complete', active.canClaim);
+      mainReady.hidden = !active.canClaim;
+      const completed = active.current >= active.target;
+      progressTextEl.classList.toggle('is-complete', completed);
+      progressTextEl.textContent = `${completed ? '✓ ' : ''}${active.current}/${active.target}`;
       const resolvedGo = active.def.resolveGo
         ? active.def.resolveGo(p)
         : { target: active.def.goTarget, label: active.def.goLabel };
@@ -621,20 +794,76 @@ export function mountQuestTracker({
       actionBtn.dataset.goTarget = resolvedGo.target;
     }
 
-    if (failedClaimTaskId) {
-      retryRow.hidden = false;
-      retryMsg.textContent = 'Save failed.';
-    } else {
-      retryRow.hidden = true;
+    const trackedHtml = trackedQuests.slice(0, TRACKED_LANTERN_QUEST_LIMIT).map(({ quest, counts, status }) => `
+      <li>
+        <button type="button" class="qt-task-title${status === 'ready' ? ' is-complete' : ''}"
+          data-qt-task="${quest.id}" aria-haspopup="dialog">${quest.title}</button>
+        <ul class="qt-objectives">${counts.map(({ label, current, target }) => `
+          <li${current >= target ? ' class="is-complete"' : ''}>
+            <span>${label}</span><strong class="qt-progress-text">${Math.min(current, target)}/${target}</strong>
+          </li>`).join('')}
+        </ul>
+        ${status === 'ready' ? `<div class="qt-turn-in is-complete">
+          <strong class="qt-claim-state">READY TO CLAIM</strong>
+          <div>Return to ${LANTERN_QUEST_NPCS[quest.npc].name}</div>
+        </div>` : ''}
+      </li>`).join('');
+    const focusedQuest = lanternList.contains(document.activeElement)
+      ? (document.activeElement as HTMLButtonElement).dataset.qtTask : undefined;
+    lanternSection.hidden = trackedQuests.length === 0;
+    viewAll.hidden = trackedQuests.length <= TRACKED_LANTERN_QUEST_LIMIT;
+    if (trackedQuestsHtml !== trackedHtml) {
+      trackedQuestsHtml = trackedHtml;
+      lanternList.innerHTML = trackedHtml;
+      if (focusedQuest) {
+        const button = lanternList.querySelector<HTMLButtonElement>(`[data-qt-task="${CSS.escape(focusedQuest)}"]`);
+        (button ?? headBtn).focus({ preventScroll: true });
+      }
     }
+    retryRow.hidden = !failedClaimTaskId;
 
     if (journal.open) renderJournal();
   }
 
   headBtn.addEventListener('click', () => openJournal());
+  toggleBtn.addEventListener('click', () => {
+    const expanded = bodyEl.hidden;
+    const label = expanded ? 'Collapse quest tracker' : 'Expand quest tracker';
+    bodyEl.hidden = !expanded;
+    toggleBtn.setAttribute('aria-expanded', String(expanded));
+    toggleBtn.setAttribute('aria-label', label);
+    toggleBtn.title = label;
+    toggleBtn.querySelector('span')!.textContent = expanded ? '−' : '+';
+  });
+  taskTitleEl.addEventListener('click', () => {
+    openJournal(taskTitleEl.dataset.qtTab as JournalTab, taskTitleEl.dataset.qtTask);
+  });
+  lanternList.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const questId = event.target.closest<HTMLButtonElement>('[data-qt-task]')?.dataset.qtTask;
+    if (questId) openJournal('quests', questId);
+  });
+  viewAll.addEventListener('click', () => openJournal('quests'));
   rjClose.addEventListener('click', () => journal.close());
   journal.addEventListener('click', (event) => {
     if (event.target === journal) journal.close();
+  });
+
+  journal.querySelector('.rj-tabs')!.addEventListener('keydown', (event: Event) => {
+    if (!(event instanceof KeyboardEvent)) return;
+    const index = tabs.findIndex((tab) => tab === event.target);
+    if (index < 0) return;
+    const indices: Record<string, number> = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    if (!Object.hasOwn(indices, event.key)) return;
+    event.preventDefault();
+    const tab = tabs[indices[event.key]];
+    setTab(tab.dataset.rjTab as JournalPane);
+    tab.focus();
   });
 
   rjReplayBtn.addEventListener('click', () => {
@@ -661,15 +890,26 @@ export function mountQuestTracker({
 
   journal.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
-    const tab = event.target.closest<HTMLButtonElement>('[data-rj-tab]')?.dataset.rjTab as JournalTab | undefined;
+    const tab = event.target.closest<HTMLButtonElement>('[data-rj-tab]');
     if (tab) {
-      setTab(tab);
-      (tab === 'overview' ? rjTitle : rjSectionTitle).focus({ preventScroll: true });
+      setTab(tab.dataset.rjTab as JournalPane);
+      tab.focus({ preventScroll: true });
+      return;
+    }
+    const sectionButton = event.target.closest<HTMLButtonElement>('[data-rj-section]');
+    if (sectionButton?.dataset.rjSection) {
+      const section = sectionButton.dataset.rjSection as keyof typeof JOURNAL_SECTION_TARGETS;
+      setTab(JOURNAL_SECTION_TARGETS[section].pane);
+      focusSection(section, sectionButton.dataset.rjTask);
       return;
     }
     const claimBtn = event.target.closest<HTMLButtonElement>('[data-claim-task]');
     if (claimBtn?.dataset.claimTask) {
       void handleClaim(claimBtn.dataset.claimTask);
+      return;
+    }
+    if (event.target.closest('[data-continue-chapter]')) {
+      void handleContinue();
       return;
     }
     const bountyBtn = event.target.closest<HTMLButtonElement>('[data-claim-bounty]');
@@ -683,6 +923,12 @@ export function mountQuestTracker({
       onGoTarget(goBtn.dataset.goTarget as TaskGoTarget);
       return;
     }
+    const npcBtn = event.target.closest<HTMLButtonElement>('[data-lq-npc]');
+    if (npcBtn?.dataset.lqNpc) {
+      journal.close();
+      onVisitQuestNpc(npcBtn.dataset.lqNpc as LanternQuestNpc);
+      return;
+    }
     const titleBtn = event.target.closest<HTMLButtonElement>('[data-select-title]');
     if (titleBtn?.dataset.selectTitle) {
       const picked = titleBtn.dataset.selectTitle;
@@ -691,11 +937,13 @@ export function mountQuestTracker({
     }
   });
 
-  function openJournal(tab: JournalTab = 'overview'): void {
-    setTab(tab);
+  function openJournal(tab: JournalTab = 'overview', taskId?: string): void {
+    rjClaimFeedback.hidden = true;
+    setTab(tab === 'overview' ? tab : JOURNAL_SECTION_TARGETS[tab].pane);
     renderJournal();
     if (!journal.open) journal.showModal();
-    (tab === 'overview' ? rjTitle : rjSectionTitle).focus({ preventScroll: true });
+    if (tab === 'overview') rjTitle.focus({ preventScroll: true });
+    else focusSection(tab, taskId);
   }
 
   store.onChange(() => refresh());

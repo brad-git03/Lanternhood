@@ -28,8 +28,8 @@ export const MAX_WORKER_CAPACITY = 8;
 export const WORKER_CAPACITY = BASE_WORKER_CAPACITY;
 /** Items a worker carries before walking them to the town storage house. */
 export const CARRY_LIMIT = 3;
-/** Maps whose sites deliver loads to a town storage house. */
-export const STORAGE_MAPS: ReadonlySet<string> = new Set(['town', 'steppetown', 'frostveiltown']);
+/** Maps whose sites deliver loads to a storage house or cart. */
+export const STORAGE_MAPS: ReadonlySet<string> = new Set(['town', 'steppetown', 'frostveiltown', 'miningsite']);
 /** Chance a newly rented worker arrives with a unique trait. */
 export const TRAIT_CHANCE = 0.2;
 /** Free starter contracts granted when Workers unlocks at Chapter III. */
@@ -93,14 +93,41 @@ export const WORKER_TRAITS: readonly WorkerTrait[] = [
 ];
 export const TRAIT_BY_ID: Readonly<Record<string, WorkerTrait>> = Object.fromEntries(WORKER_TRAITS.map((t) => [t.id, t]));
 
-export type WorkMapId = 'town' | 'steppetown' | 'frostveiltown' | 'crypt';
+export type WorkMapId = 'town' | 'steppetown' | 'frostveiltown' | 'miningsite';
 export interface WorkMap { id: WorkMapId; name: string; unlockHint?: string }
 export const WORK_MAPS: readonly WorkMap[] = [
   { id: 'town', name: 'Lanternhold', unlockHint: 'Unlock Lanternhold (Chapter II)' },
   { id: 'steppetown', name: 'Steppe Town', unlockHint: 'Unlock Steppe Town (Chapter IV)' },
   { id: 'frostveiltown', name: 'Frostveil Town', unlockHint: 'Unlock Frostveil Town (Chapter VI)' },
-  { id: 'crypt', name: 'The Crypt', unlockHint: 'Clear Crypt Level 1' },
+  { id: 'miningsite', name: 'Mining Site', unlockHint: 'Complete a Dungeon Raid to open a Mining Site' },
 ];
+
+export type MiningSiteStatus = 'ready' | 'active' | 'closed';
+export type CrystalMaterial = 'cyanCrystal' | 'purpleCrystal';
+
+export interface MiningSiteState {
+  id: string;
+  name: string;
+  themeId: string;
+  tier: number;
+  status: MiningSiteStatus;
+  /** Total open duration once the first miner is deployed (ms). */
+  durationMs: number;
+  /** Epoch ms when the raid cleared and opened this site. */
+  activatedAtMs: number;
+  /** Epoch ms when the first miner was deployed (starts the countdown), or null while ready. */
+  startedAtMs: number | null;
+  /** Epoch ms when the site closes, or null while ready. */
+  endsAtMs: number | null;
+  /** Crystal output pattern for this raid difficulty. */
+  pattern: readonly CrystalMaterial[];
+  /** Base ms per crystal gathered before miner speed bonuses. */
+  intervalMs: number;
+}
+
+export const DEFAULT_MINING_SITE_DURATION_MS = 2 * 60 * 60_000;
+export const DEFAULT_MINING_SITE_INTERVAL_MS = 180_000;
+export const RAID_MINING_SITE_ID = 'raid-mining-site';
 
 export type SiteKind = 'crop' | 'wood' | 'fish' | 'ore';
 export interface WorkSite {
@@ -151,10 +178,6 @@ export const WORK_SITES: readonly WorkSite[] = [
     id: 'steppe-oasis', mapId: 'steppetown', name: 'Palm Oasis', kind: 'fish', intervalMs: 240_000,
     pattern: ['salmon', 'salmon', 'goldSalmon'], specialty: '33% Gold Salmon',
   },
-  {
-    id: 'steppe-quarry', mapId: 'steppetown', name: 'Sunstone Quarry', kind: 'ore', intervalMs: 240_000,
-    pattern: ['cyanCrystal', 'cyanCrystal', 'cyanCrystal', 'purpleCrystal'], specialty: '75% Cyan Crystals',
-  },
   // Frostveil Town (Chapter VI high-tier: fastest town & rarest ratios)
   {
     id: 'frost-herb', mapId: 'frostveiltown', name: 'Frostherb Field', kind: 'crop', intervalMs: 240_000,
@@ -168,14 +191,10 @@ export const WORK_SITES: readonly WorkSite[] = [
     id: 'frost-pond', mapId: 'frostveiltown', name: 'Frozen Pond', kind: 'fish', intervalMs: 210_000,
     pattern: ['salmon', 'goldSalmon'], specialty: '50% Gold Salmon',
   },
+  // Standalone Raid Mining Site (activated by clearing a Dungeon Raid; timer starts on first miner deploy)
   {
-    id: 'frost-quarry', mapId: 'frostveiltown', name: 'Rimestone Quarry', kind: 'ore', intervalMs: 210_000,
-    pattern: ['purpleCrystal', 'purpleCrystal', 'purpleCrystal', 'cyanCrystal'], specialty: '75% Purple Crystals',
-  },
-  // The Crypt (Chapter III + Level 1 clear: fastest crystals)
-  {
-    id: 'crypt-vein', mapId: 'crypt', name: 'Crystal Vein', kind: 'ore', intervalMs: 180_000,
-    pattern: ['cyanCrystal', 'purpleCrystal'], specialty: 'Fastest Cyan & Purple Crystals',
+    id: RAID_MINING_SITE_ID, mapId: 'miningsite', name: 'Raid Mining Site', kind: 'ore', intervalMs: DEFAULT_MINING_SITE_INTERVAL_MS,
+    pattern: ['cyanCrystal', 'purpleCrystal'], specialty: 'Respawning Cyan & Purple Crystals',
   },
 ];
 export const SITE_BY_ID: Readonly<Record<string, WorkSite>> = Object.fromEntries(WORK_SITES.map((s) => [s.id, s]));
@@ -186,6 +205,8 @@ export interface RentedWorker {
   name: string;
   hiredAtMs: number;
   expiresAtMs: number;
+  /** Miners only: when unassigned or waiting for a Mining Site, remaining contract ms is frozen here. */
+  pausedRemainingMs?: number | null;
   traitId: string | null;
   mapId: WorkMapId;
   siteId: string | null;
@@ -213,12 +234,28 @@ export interface WorkerSaveView {
     pendingGoods: Record<string, Partial<Record<WorkMaterial, number>>>;
     pendingStartedAtMs: number | null;
     starterCrewGranted?: boolean;
+    miningSite?: MiningSiteState | null;
   };
 }
 
-export type WorkerUnlockView = Pick<WorkerSaveView, 'cryptHighestCleared' | 'journalChapter' | 'adventurerRank' | 'claimedRankTasks'>;
+export type WorkerUnlockView = Pick<WorkerSaveView, 'cryptHighestCleared' | 'journalChapter' | 'adventurerRank' | 'claimedRankTasks'> & {
+  town?: { miningSite?: MiningSiteState | null };
+};
+
+export function isMiningSiteOpen(site: MiningSiteState | null | undefined, nowMs?: number): boolean {
+  if (!site) return false;
+  if (site.status === 'ready') return true;
+  if (site.status === 'active') {
+    if (nowMs === undefined || site.endsAtMs === null) return true;
+    return nowMs < site.endsAtMs;
+  }
+  return false;
+}
 
 export function isMapUnlocked(p: WorkerUnlockView, mapId: WorkMapId): boolean {
+  if (mapId === 'miningsite') {
+    return isMiningSiteOpen(p.town?.miningSite);
+  }
   const chapter = p.journalChapter ?? p.adventurerRank ?? 1;
   const ctx = {
     journalChapter: chapter,
@@ -226,10 +263,21 @@ export function isMapUnlocked(p: WorkerUnlockView, mapId: WorkMapId): boolean {
     claimedRankTasks: [...(p.claimedRankTasks ?? [])],
     adventurerRank: p.adventurerRank ?? chapter,
   };
-  if (mapId === 'crypt') {
-    return p.cryptHighestCleared >= 1 && isFeatureUnlocked('crypt', ctx);
-  }
   return isFeatureUnlocked(mapId, ctx);
+}
+
+/** Remaining contract ms for a worker (uses frozen `pausedRemainingMs` when a Miner is on standby). */
+export function workerRemainingMs(w: RentedWorker, nowMs: number): number {
+  if (w.departed) return 0;
+  if (w.kind === 'miner' && typeof w.pausedRemainingMs === 'number' && Number.isFinite(w.pausedRemainingMs)) {
+    return Math.max(0, w.pausedRemainingMs);
+  }
+  return Math.max(0, w.expiresAtMs - nowMs);
+}
+
+/** True when a Miner's contract timer is currently paused/reserved. */
+export function isWorkerPaused(w: RentedWorker): boolean {
+  return w.kind === 'miner' && !w.departed && typeof w.pausedRemainingMs === 'number' && w.pausedRemainingMs > 0;
 }
 
 /** Dynamic worker slot cap: 4 base, +2 for Steppe Town, +2 for Frostveil Town (max 8). */
@@ -289,12 +337,14 @@ export function createWorker(
   kind: WorkerKind, seq: number, nowMs: number, durationMs: number, traitId: string | null, name?: string,
   mapId?: WorkMapId, siteId: string | null = null,
 ): RentedWorker {
+  const pausedRemainingMs = kind === 'miner' && siteId === null ? durationMs : null;
   return {
     id: `${kind}-${seq}`,
     kind,
     name: name ?? NAMES[(seq * 7 + kind.length) % NAMES.length],
     hiredAtMs: nowMs,
     expiresAtMs: nowMs + durationMs,
+    pausedRemainingMs,
     traitId,
     mapId: mapId ?? defaultMapFor(kind),
     siteId,
@@ -322,7 +372,121 @@ export function rollTrait(kind: WorkerKind, chanceRoll: number, pickRoll: number
 
 type Result<T> = { ok: true; state: T; worker?: RentedWorker } | { ok: false; reason: string };
 
-/** Rent a worker: debit Grave Marks, auto-assign to best unlocked site, and roll its trait. */
+/** Activate a new Mining Site (called after clearing a Dungeon Raid, or via Admin test trigger). */
+export function activateMiningSite<T extends WorkerSaveView>(
+  p: T,
+  nowMs: number,
+  opts?: {
+    id?: string;
+    name?: string;
+    themeId?: string;
+    tier?: number;
+    durationMs?: number;
+    intervalMs?: number;
+    pattern?: readonly CrystalMaterial[];
+    forceReplace?: boolean;
+  },
+): { ok: true; state: T; site: MiningSiteState } | { ok: false; reason: string } {
+  const existing = p.town.miningSite;
+  if (existing && isMiningSiteOpen(existing, nowMs) && !opts?.forceReplace) {
+    return { ok: false, reason: 'mining-site-already-open' };
+  }
+  const tier = Math.max(1, Math.floor(opts?.tier ?? 1));
+  const durationMs = Math.max(60_000, Math.floor(opts?.durationMs ?? DEFAULT_MINING_SITE_DURATION_MS));
+  const intervalMs = Math.max(15_000, Math.floor(opts?.intervalMs ?? DEFAULT_MINING_SITE_INTERVAL_MS));
+  const pattern: readonly CrystalMaterial[] = opts?.pattern && opts.pattern.length > 0
+    ? [...opts.pattern]
+    : ['cyanCrystal', 'purpleCrystal'];
+  const site: MiningSiteState = {
+    id: opts?.id ?? `raid-site-${nowMs}`,
+    name: opts?.name ?? `Cleared Raid Cavern (Tier ${tier})`,
+    themeId: opts?.themeId ?? 'crypt-cavern',
+    tier,
+    status: 'ready',
+    durationMs,
+    activatedAtMs: nowMs,
+    startedAtMs: null,
+    endsAtMs: null,
+    pattern,
+    intervalMs,
+  };
+  // If replacing an open site, settle & pause any currently deployed miners back to Standby first.
+  const settled = existing && existing.status === 'active'
+    ? closeMiningSiteNow(p, nowMs)
+    : p;
+  return {
+    ok: true,
+    site,
+    state: {
+      ...settled,
+      town: { ...settled.town, miningSite: site },
+    },
+  };
+}
+
+/** Close the active Mining Site immediately, banking any due crystals and pausing deployed Miners. */
+export function closeMiningSiteNow<T extends WorkerSaveView>(p: T, nowMs: number, expiredOut?: RentedWorker[]): T {
+  const site = p.town.miningSite;
+  if (!site) return p;
+  const closeAt = site.endsAtMs !== null ? Math.min(nowMs, site.endsAtMs) : nowMs;
+  const workers = { ...p.town.workers };
+  const pendingGoods = { ...p.town.pendingGoods };
+  let pendingStartedAtMs = p.town.pendingStartedAtMs;
+
+  for (const w of Object.values(p.town.workers)) {
+    if (w.departed || w.kind !== 'miner' || w.siteId !== RAID_MINING_SITE_ID) continue;
+    const due = itemsDue(w, closeAt, site, true);
+    let next = w;
+    if (due > 0) {
+      const bag = { ...(pendingGoods[w.id] ?? {}) };
+      const yieldPct = workerBonus(w).yieldPct;
+      let rng = seedFromString(`${w.id}:${w.siteSinceMs}`) ^ w.produced;
+      for (let i = 0; i < due; i++) {
+        const n = w.produced + i;
+        const item = site.pattern[n % site.pattern.length];
+        let qty = 1 + Math.floor(yieldPct / 100);
+        const rem = yieldPct % 100;
+        if (rem > 0) {
+          const roll = nextRandom(rng >>> 0);
+          rng = roll.state;
+          if (roll.value * 100 < rem) qty += 1;
+        }
+        bag[item] = (bag[item] ?? 0) + qty;
+      }
+      pendingGoods[w.id] = bag;
+      pendingStartedAtMs ??= closeAt;
+      next = { ...next, produced: w.produced + due };
+    }
+    const remMs = Math.max(0, next.expiresAtMs - closeAt);
+    if (remMs > 0) {
+      workers[w.id] = {
+        ...next,
+        siteId: null,
+        siteSinceMs: closeAt,
+        produced: 0,
+        pausedRemainingMs: remMs,
+      };
+    } else {
+      expiredOut?.push(next);
+      const hasGoods = Object.values(pendingGoods[w.id] ?? {}).some((q) => (q ?? 0) > 0);
+      if (hasGoods) workers[w.id] = { ...next, departed: true, siteId: null, pausedRemainingMs: null };
+      else delete workers[w.id];
+    }
+  }
+
+  return {
+    ...p,
+    town: {
+      ...p.town,
+      workers,
+      pendingGoods,
+      pendingStartedAtMs,
+      miningSite: { ...site, status: 'closed', endsAtMs: closeAt },
+    },
+  };
+}
+
+/** Rent a worker: debit Grave Marks, auto-assign to best unlocked site (or Standby for Miners if no site is open), and roll its trait. */
 export function rentWorker<T extends WorkerSaveView>(
   p: T, kind: WorkerKind, nowMs: number, rolls: [number, number], tier: ContractTier = 'short',
 ): Result<T> {
@@ -332,6 +496,16 @@ export function rentWorker<T extends WorkerSaveView>(
   if (p.marks < offer.price) return { ok: false, reason: 'insufficient-marks' };
   const seq = p.town.workerSeq;
   const best = bestUnlockedSiteFor(p, kind);
+  // If hiring a miner while a Mining Site is ready, start the site timer automatically on deploy.
+  let miningSite = p.town.miningSite ?? null;
+  if (kind === 'miner' && best?.id === RAID_MINING_SITE_ID && miningSite && miningSite.status === 'ready') {
+    miningSite = {
+      ...miningSite,
+      status: 'active',
+      startedAtMs: nowMs,
+      endsAtMs: nowMs + miningSite.durationMs,
+    };
+  }
   const worker = createWorker(
     kind, seq, nowMs, offer.durationMs, rollTrait(kind, rolls[0], rolls[1]),
     undefined, best?.mapId ?? defaultMapFor(kind), best?.id ?? null,
@@ -342,7 +516,7 @@ export function rentWorker<T extends WorkerSaveView>(
     state: {
       ...p,
       marks: p.marks - offer.price,
-      town: { ...p.town, workerSeq: seq + 1, workers: { ...p.town.workers, [worker.id]: worker } },
+      town: { ...p.town, miningSite, workerSeq: seq + 1, workers: { ...p.town.workers, [worker.id]: worker } },
     },
   };
 }
@@ -356,15 +530,47 @@ export function assignWorker<T extends WorkerSaveView>(
   if (!WORK_MAPS.some((m) => m.id === mapId) || !mapsForKind(w.kind).some((m) => m.id === mapId)) {
     return { ok: false, reason: 'unknown-map' };
   }
-  if (!isMapUnlocked(p, mapId)) return { ok: false, reason: 'map-locked' };
+  if (siteId !== null && !isMapUnlocked(p, mapId)) return { ok: false, reason: 'map-locked' };
   if (siteId !== null) {
     const site = SITE_BY_ID[siteId];
     if (!site || site.mapId !== mapId) return { ok: false, reason: 'unknown-lot' };
     if (SITE_WORKER[site.kind] !== w.kind) return { ok: false, reason: 'incompatible-lot' };
   }
   if (w.mapId === mapId && w.siteId === siteId) return { ok: true, state: p };
-  const next: RentedWorker = { ...w, mapId, siteId, siteSinceMs: nowMs, produced: 0 };
-  return { ok: true, state: { ...p, town: { ...p.town, workers: { ...p.town.workers, [id]: next } } } };
+
+  let miningSite = p.town.miningSite ?? null;
+  let next: RentedWorker;
+  if (w.kind === 'miner') {
+    if (siteId === null) {
+      // Recall miner to Standby: freeze remaining contract time.
+      const remMs = workerRemainingMs(w, nowMs);
+      next = { ...w, mapId, siteId: null, siteSinceMs: nowMs, produced: 0, pausedRemainingMs: remMs };
+    } else {
+      // Deploy miner to Mining Site: resume contract from pausedRemainingMs, and start site timer if 'ready'.
+      const remMs = workerRemainingMs(w, nowMs);
+      if (remMs <= 0) return { ok: false, reason: 'contract-expired' };
+      if (miningSite && miningSite.status === 'ready') {
+        miningSite = {
+          ...miningSite,
+          status: 'active',
+          startedAtMs: nowMs,
+          endsAtMs: nowMs + miningSite.durationMs,
+        };
+      }
+      next = {
+        ...w,
+        mapId,
+        siteId,
+        siteSinceMs: nowMs,
+        produced: 0,
+        expiresAtMs: nowMs + remMs,
+        pausedRemainingMs: null,
+      };
+    }
+  } else {
+    next = { ...w, mapId, siteId, siteSinceMs: nowMs, produced: 0 };
+  }
+  return { ok: true, state: { ...p, town: { ...p.town, miningSite, workers: { ...p.town.workers, [id]: next } } } };
 }
 
 /** Dismiss a worker now. Their unclaimed materials are lost. */
@@ -393,56 +599,85 @@ export function siteItem(site: WorkSite, n: number): WorkMaterial {
 export const usesStorage = (site: WorkSite) => STORAGE_MAPS.has(site.mapId);
 
 /**
- * Items a worker has earned by `nowMs`, capped at the contract end. Each item takes
- * one interval. At a town with a storage house, items count once a full load of `CARRY_LIMIT`
- * is stored (one load every `CARRY_LIMIT` intervals); when the contract ends, the load still
- * being carried counts too.
+ * Items a worker has earned by `nowMs`, capped at the contract end (and Mining Site end for Miners).
+ * Each item takes one interval. At a town with a storage house (or Mining Site cart), items count
+ * once a full load of `CARRY_LIMIT` is stored (one load every `CARRY_LIMIT` intervals); when the
+ * contract or Mining Site ends, the load still being carried counts too.
  */
-export function itemsDue(w: RentedWorker, nowMs: number): number {
+export function itemsDue(
+  w: RentedWorker,
+  nowMs: number,
+  miningSite?: MiningSiteState | null,
+  forceFinalCarry = false,
+): number {
   const site = w.siteId ? SITE_BY_ID[w.siteId] : undefined;
-  if (!site || w.departed) return 0;
-  const end = Math.min(nowMs, w.expiresAtMs);
+  if (!site || w.departed || isWorkerPaused(w)) return 0;
+  const isRaidSite = w.siteId === RAID_MINING_SITE_ID;
+  const siteEnd = isRaidSite && miningSite?.endsAtMs != null ? miningSite.endsAtMs : Infinity;
+  const capEnd = Math.min(w.expiresAtMs, siteEnd);
+  const end = Math.min(nowMs, capEnd);
   const worked = Math.max(0, end - w.siteSinceMs);
-  const interval = site.intervalMs / (1 + workerBonus(w).speedPct / 100);
+  const baseInterval = isRaidSite && miningSite ? miningSite.intervalMs : site.intervalMs;
+  const interval = baseInterval / (1 + workerBonus(w).speedPct / 100);
   const gathered = Math.floor(worked / interval);
-  const counted = usesStorage(site) && nowMs < w.expiresAtMs
+  const settling = forceFinalCarry || nowMs >= capEnd;
+  const counted = usesStorage(site) && !settling
     ? CARRY_LIMIT * Math.floor(worked / (interval * CARRY_LIMIT))
     : gathered;
   return Math.max(0, counted - w.produced);
 }
 
-/** Progress (0..1) toward a worker's next item, or next stored load at a storage town. */
-export function nextItemProgress(w: RentedWorker, nowMs: number): number {
+/** Progress (0..1) toward a worker's next item, or next stored load at a storage town / Mining Site. */
+export function nextItemProgress(w: RentedWorker, nowMs: number, miningSite?: MiningSiteState | null): number {
   const site = w.siteId ? SITE_BY_ID[w.siteId] : undefined;
-  if (!site || w.departed) return 0;
-  const interval = (site.intervalMs / (1 + workerBonus(w).speedPct / 100)) * (usesStorage(site) ? CARRY_LIMIT : 1);
-  const worked = Math.max(0, Math.min(nowMs, w.expiresAtMs) - w.siteSinceMs);
+  if (!site || w.departed || isWorkerPaused(w)) return 0;
+  const isRaidSite = w.siteId === RAID_MINING_SITE_ID;
+  const baseInterval = isRaidSite && miningSite ? miningSite.intervalMs : site.intervalMs;
+  const interval = (baseInterval / (1 + workerBonus(w).speedPct / 100)) * (usesStorage(site) ? CARRY_LIMIT : 1);
+  const siteEnd = isRaidSite && miningSite?.endsAtMs != null ? miningSite.endsAtMs : Infinity;
+  const worked = Math.max(0, Math.min(nowMs, w.expiresAtMs, siteEnd) - w.siteSinceMs);
   return (worked % interval) / interval;
 }
 
 /**
- * Advance unified real-time/offline gathering and end expired contracts. Returns `changed: false`
- * when nothing is due, so callers can skip saving. Deterministic for a given save and `nowMs`.
+ * Advance unified real-time/offline gathering, close expired Mining Sites (pausing miners' remaining
+ * contract time), and end expired contracts. Returns `changed: false` when nothing is due.
  */
-export function tickWorkers<T extends WorkerSaveView>(p: T, nowMs: number): { changed: boolean; state: T; expired: RentedWorker[] } {
+export function tickWorkers<T extends WorkerSaveView>(p: T, nowMs: number): { changed: boolean; state: T; expired: RentedWorker[]; siteClosed?: boolean } {
   let changed = false;
-  const workers = { ...p.town.workers };
-  const pendingGoods = { ...p.town.pendingGoods };
-  let pendingStartedAtMs = p.town.pendingStartedAtMs;
+  let siteClosed = false;
+  let current: T = p;
+
   const expired: RentedWorker[] = [];
 
-  for (const w of Object.values(p.town.workers)) {
+  // If the active Mining Site timer has ended, settle all deployed miners and pause their remaining time.
+  const ms = current.town.miningSite;
+  if (ms && ms.status === 'active' && ms.endsAtMs !== null && nowMs >= ms.endsAtMs) {
+    current = closeMiningSiteNow(current, ms.endsAtMs, expired);
+    changed = true;
+    siteClosed = true;
+  }
+
+  const miningSite = current.town.miningSite ?? null;
+  const workers = { ...current.town.workers };
+  const pendingGoods = { ...current.town.pendingGoods };
+  let pendingStartedAtMs = current.town.pendingStartedAtMs;
+
+  for (const w of Object.values(current.town.workers)) {
     if (w.departed) continue;
+    // Paused Miners freeze their contract clock until deployed into a Mining Site.
+    if (isWorkerPaused(w)) continue;
     let next = w;
-    const due = itemsDue(w, nowMs);
+    const due = itemsDue(w, nowMs, miningSite);
     if (due > 0) {
       const site = SITE_BY_ID[w.siteId!];
+      const pattern = w.siteId === RAID_MINING_SITE_ID && miningSite ? miningSite.pattern : site.pattern;
       const bag = { ...(pendingGoods[w.id] ?? {}) };
       const yieldPct = workerBonus(w).yieldPct;
       let rng = seedFromString(`${w.id}:${w.siteSinceMs}`) ^ w.produced;
       for (let i = 0; i < due; i++) {
         const n = w.produced + i;
-        const item = siteItem(site, n);
+        const item = pattern[n % pattern.length];
         let qty = 1 + Math.floor(yieldPct / 100);
         const rem = yieldPct % 100;
         if (rem > 0) {
@@ -460,15 +695,20 @@ export function tickWorkers<T extends WorkerSaveView>(p: T, nowMs: number): { ch
     if (nowMs >= w.expiresAtMs) {
       expired.push(next);
       const hasGoods = Object.values(pendingGoods[w.id] ?? {}).some((q) => (q ?? 0) > 0);
-      if (hasGoods) workers[w.id] = { ...next, departed: true, siteId: null };
+      if (hasGoods) workers[w.id] = { ...next, departed: true, siteId: null, pausedRemainingMs: null };
       else delete workers[w.id];
       changed = true;
     } else if (next !== w) {
       workers[w.id] = next;
     }
   }
-  if (!changed) return { changed, state: p, expired };
-  return { changed, expired, state: { ...p, town: { ...p.town, workers, pendingGoods, pendingStartedAtMs } } };
+  if (!changed) return { changed, state: current, expired, siteClosed };
+  return {
+    changed,
+    expired,
+    siteClosed,
+    state: { ...current, town: { ...current.town, workers, pendingGoods, pendingStartedAtMs } },
+  };
 }
 
 /** Lanternhold visual assignments: every active worker assigned to a Lanternhold lot. */
@@ -490,25 +730,62 @@ export function liveBonuses(workers: Record<string, RentedWorker>): Record<strin
   return out;
 }
 
-export function normalizeWorker(raw: unknown): RentedWorker | null {
+export function normalizeMiningSite(raw: unknown): MiningSiteState | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Partial<MiningSiteState>;
+  if (typeof r.id !== 'string' || !r.id) return null;
+  const status: MiningSiteStatus = r.status === 'ready' || r.status === 'active' || r.status === 'closed' ? r.status : 'closed';
+  const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
+  const optNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
+  const pattern: CrystalMaterial[] = Array.isArray(r.pattern)
+    ? r.pattern.filter((c): c is CrystalMaterial => c === 'cyanCrystal' || c === 'purpleCrystal')
+    : [];
+  return {
+    id: r.id,
+    name: typeof r.name === 'string' && r.name ? r.name.slice(0, 48) : 'Cleared Raid Cavern',
+    themeId: typeof r.themeId === 'string' && r.themeId ? r.themeId : 'crypt-cavern',
+    tier: Math.max(1, num(r.tier, 1)),
+    status,
+    durationMs: Math.max(60_000, num(r.durationMs, DEFAULT_MINING_SITE_DURATION_MS)),
+    activatedAtMs: num(r.activatedAtMs, 0),
+    startedAtMs: optNum(r.startedAtMs),
+    endsAtMs: optNum(r.endsAtMs),
+    pattern: pattern.length > 0 ? pattern : ['cyanCrystal', 'purpleCrystal'],
+    intervalMs: Math.max(15_000, num(r.intervalMs, DEFAULT_MINING_SITE_INTERVAL_MS)),
+  };
+}
+
+export function normalizeWorker(raw: unknown, nowMs = Date.now()): RentedWorker | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Partial<RentedWorker>;
   if (typeof r.id !== 'string' || !r.kind || !WORKER_KINDS.includes(r.kind)) return null;
   const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
   const hiredAtMs = num(r.hiredAtMs, 0);
+  const expiresAtMs = num(r.expiresAtMs, hiredAtMs);
   const mapId = WORK_MAPS.some((m) => m.id === r.mapId) && mapsForKind(r.kind).some((m) => m.id === r.mapId)
     ? r.mapId! : defaultMapFor(r.kind);
   const site = typeof r.siteId === 'string' ? SITE_BY_ID[r.siteId] : undefined;
   const siteOk = site && site.mapId === mapId && SITE_WORKER[site.kind] === r.kind;
+  const resolvedSiteId = siteOk ? site.id : null;
+  // Migrate retired-quarry miners cleanly into Standby with their remaining time paused.
+  let pausedRemainingMs: number | null = null;
+  if (r.kind === 'miner' && r.departed !== true && resolvedSiteId === null) {
+    if (typeof r.pausedRemainingMs === 'number' && Number.isFinite(r.pausedRemainingMs) && r.pausedRemainingMs >= 0) {
+      pausedRemainingMs = Math.floor(r.pausedRemainingMs);
+    } else {
+      pausedRemainingMs = Math.max(0, expiresAtMs - nowMs);
+    }
+  }
   return {
     id: r.id,
     kind: r.kind,
     name: typeof r.name === 'string' && r.name ? r.name.slice(0, 24) : WORKER_KIND_LABELS[r.kind],
     hiredAtMs,
-    expiresAtMs: num(r.expiresAtMs, hiredAtMs),
+    expiresAtMs,
+    pausedRemainingMs,
     traitId: typeof r.traitId === 'string' && TRAIT_BY_ID[r.traitId] ? r.traitId : null,
     mapId,
-    siteId: siteOk ? site.id : null,
+    siteId: resolvedSiteId,
     siteSinceMs: num(r.siteSinceMs, hiredAtMs),
     produced: num(r.produced, 0),
     departed: r.departed === true,

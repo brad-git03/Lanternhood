@@ -1,0 +1,293 @@
+/* The Journal shares My Party's wood, gold and dark card palette. */
+#rank-journal-modal {
+  --scroll-ink: #faeddb;
+  --scroll-muted: #d2c3b6;
+  --scroll-card: #30282d;
+  --scroll-card-strong: #563e37;
+  --scroll-border: #9a694a;
+  --scroll-line: #574347;
+  --journal-fill: #f3cc83;
+  --journal-track: #18151b;
+  --journal-tint: #3d332b;
+  --journal-soft: #211e24;
+  --journal-green: #afe4a9;
+  --journal-gutter: clamp(8px, 2.5vmin, 24px);
+  box-sizing: border-box;
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: min(1060px, calc(100dvw - 2 * var(--journal-gutter) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: min(800px, calc(100dvh - 2 * var(--journal-gutter) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  overflow: hidden;
+  border: 3px solid var(--scroll-border);
+  background: #2b252a;
+  box-shadow: 0 0 0 2px #241916, 0 18px 55px #0a080bc0;
+  color-scheme: dark;
+}
+
+#rank-journal-modal::before,
+#rank-journal-modal::after { content: none; }
+
+#rank-journal-modal .rank-journal-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+}
+
+#rank-journal-modal .rj-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(150px, 275px) auto;
+  align-items: center;
+  gap: 8px 14px;
+  flex: none;
+  margin: 0;
+  padding: 14px 18px;
+  background: linear-gradient(#593c32, #3e2824);
+  border-bottom: 2px solid #251a19;
+  box-shadow: inset 0 2px #ae7957;
+}
+
+#rank-journal-modal .rj-header h2 {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: #ffebbf;
+  font-size: clamp(20px, 4vw, 34px);
+  text-align: start;
+  text-shadow: none;
+}
+
+.rj-emblem {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+#rank-journal-modal .rj-xp-panel { margin: 0; }
+#rank-journal-modal .rj-xp-top { font-size: 12px; }
+#rank-journal-modal .rj-xp-top strong { color: var(--journal-fill); }
+#rank-journal-modal .rj-close-btn { width: 44px; }
+
+#rank-journal-modal .rj-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: none;
+  gap: 5px;
+  padding: 6px;
+  border-bottom: 2px solid #805541;
+  background: #3e2824;
+}
+
+#rank-journal-modal button {
+  border: 1px solid #835949;
+  border-radius: 2px;
+  background: #573b35;
+  color: var(--scroll-ink);
+  cursor: pointer;
+}
+
+#rank-journal-modal button:hover:enabled { background: #6e4a3e; }
+
+#rank-journal-modal button:is(.highlight, [aria-selected='true']) {
+  border-color: #ffe1ad;
+  background: #d5a676;
+  color: #261a19;
+  box-shadow: inset 0 2px #f2cca0;
+}
+
+#rank-journal-modal button:is(.highlight, [aria-selected='true']):hover:enabled { background: #e8bd8a; }
+
+#rank-journal-modal :is(button, summary, [role='tabpanel']):focus-visible {
+  outline: 2px solid #ffebb2;
+  outline-offset: -2px;
+}
+
+#rank-journal-modal .rj-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 4px;
+  font: 700 17px/1.1 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.rj-tab img, .rj-reward-summary img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+#rank-journal-modal .rj-section-count {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  min-height: 18px;
+  padding-inline: 2px;
+  border: 1px solid #b5844b;
+  border-radius: 3px;
+  background: #472a20;
+  color: #ffebbf;
+  font: 700 11px/1 system-ui, sans-serif;
+}
+
+.rj-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-border) transparent;
+  padding: clamp(12px, 2.5vw, 24px);
+}
+
+#rank-journal-modal .rj-next-quest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(130px, 20vw, 205px);
+  align-items: center;
+  gap: clamp(14px, 3vw, 26px);
+  padding: clamp(14px, 2.8vw, 24px);
+  border: 1px solid #825e43;
+  background: radial-gradient(ellipse at 45% 0%, #42342d, var(--journal-soft) 75%);
+}
+
+.rj-feature-copy { display: grid; justify-items: start; gap: 8px; }
+#rank-journal-modal .rj-quest-label { color: var(--journal-fill); }
+.rj-feature-copy p { color: var(--scroll-muted); }
+
+.rj-feature-art {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  padding: 20%;
+  border: 1px solid #69513f;
+  background: radial-gradient(#58402e, var(--journal-soft) 70%);
+  image-rendering: pixelated;
+}
+
+.rj-feature-art.is-illustration {
+  padding: 0;
+  border: 0;
+  object-fit: cover;
+  object-position: center 36%;
+  image-rendering: auto;
+}
+
+.rj-feature-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: baseline;
+  width: 100%;
+  margin-block: 7px;
+  font-size: 14px;
+}
+
+.rj-progress-state { color: var(--journal-fill); font-weight: 700; }
+
+#rank-journal-modal progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  appearance: none;
+  border: 1px solid #69524b;
+  border-radius: 2px;
+  background: var(--journal-track);
+  overflow: hidden;
+}
+
+.rj-feature-progress progress { grid-column: 1 / -1; }
+#rank-journal-modal progress::-webkit-progress-bar { background: var(--journal-track); }
+#rank-journal-modal progress::-webkit-progress-value { background: linear-gradient(#efcc83, #b9844f); }
+#rank-journal-modal progress::-moz-progress-bar { background: var(--journal-fill); }
+
+.rj-reward-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 12px;
+}
+
+#rank-journal-modal .rj-reward-summary,
+#rank-journal-modal :is(.rj-task-card, .rj-achievement, .rj-unlocks, .rj-complete-note) {
+  border: 1px solid var(--scroll-line);
+  background: var(--journal-soft);
+  box-shadow: inset 0 1px #4a3935;
+}
+
+#rank-journal-modal :is(.rj-task-card, .rj-achievement).is-claimable {
+  border-color: #8f7652;
+  background: var(--journal-tint);
+}
+
+#rank-journal-modal .rj-pane h3 {
+  margin: 0 0 6px;
+  color: #ffebbf;
+  font: 700 23px/1.1 'Pixelify Sans', system-ui, sans-serif;
+}
+
+#rank-journal-modal .rj-feature-copy h3 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+#rank-journal-modal .rj-group-heading h3 { margin: 0; }
+
+.rj-reward-summary p { margin: 0; color: var(--scroll-muted); }
+.rj-group-heading { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.rj-subsection { margin-top: 22px; }
+#rank-journal-modal .rj-rank-node.is-done { background: #2e4635; color: var(--journal-green); }
+
+#rank-journal-modal :is(.rj-progress-state.is-ready, .rj-task-done, .rj-task-top .is-complete, .lq-objectives .is-complete, .lq-state[data-state='ready'], .lq-state[data-state='claimed']) {
+  color: var(--journal-green);
+}
+
+#rank-journal-modal .rj-task-rewards .qt-reward-chip {
+  border: 1px solid #624a45;
+  background: var(--scroll-card);
+  color: var(--scroll-ink);
+}
+
+#rank-journal-modal .lq-objectives li { background: var(--scroll-card); }
+#rank-journal-modal .rj-save-error { background: #482a26; color: #ffddd5; }
+
+.rj-claim-feedback {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid #49634c;
+  color: var(--journal-green);
+  background: #23352b;
+}
+
+@media (max-width: 650px) {
+  #rank-journal-modal .rj-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding: 8px 10px;
+  }
+
+  #rank-journal-modal .rj-emblem { width: 28px; height: 28px; }
+  #rank-journal-modal .rj-close-btn { grid-row: 1; grid-column: 3; width: 44px; }
+  #rank-journal-modal .rj-xp-panel { grid-row: 2; grid-column: 1 / -1; }
+  #rank-journal-modal .rj-tabs { grid-template-columns: 1fr .85fr .9fr 1.25fr; }
+  #rank-journal-modal .rj-tab { flex-direction: column; gap: 4px; min-height: 50px; font: 700 11px/1.1 system-ui, sans-serif; }
+  .rj-tab > span:not(.rj-section-count) { white-space: nowrap; letter-spacing: normal; }
+  #rank-journal-modal .rj-tab img { width: 17px; height: 17px; }
+  #rank-journal-modal .rj-section-count { position: absolute; top: 2px; right: 2px; }
+  #rank-journal-modal .rj-next-quest { grid-template-columns: minmax(0, 1fr); }
+  .rj-feature-art { display: none; }
+  .rj-feature-art.is-illustration { display: block; grid-row: 1; aspect-ratio: 3.35; }
+  #rank-journal-modal .rj-feature-copy .rj-task-btn { justify-self: stretch; }
+  .rj-reward-summary { grid-template-columns: auto minmax(0, 1fr); }
+  .rj-reward-summary .rj-task-btn { grid-column: 1 / -1; }
+  #rank-journal-modal .rj-task-card { align-items: stretch; flex-direction: column; }
+  #rank-journal-modal .rj-task-cta { align-self: stretch; }
+  #rank-journal-modal .rj-task-cta button { width: 100%; }
+}
+
+@media (max-height: 450px) {
+  #rank-journal-modal .rj-header { padding-block: 5px; }
+  #rank-journal-modal .rj-tabs { padding-block: 3px; }
+}

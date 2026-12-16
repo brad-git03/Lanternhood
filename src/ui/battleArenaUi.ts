@@ -237,13 +237,14 @@ export function mountBattleArena(
       const roster = editors[side];
       for (const [index, editor] of roster.entries()) {
         const build = editor.build();
-        const name = ARENA_CLASSES.find(({ id }) => id === build.classId)?.name;
+        const cls = ARENA_CLASSES.find(({ id }) => id === build.classId);
+        const name = cls?.name;
         const preview = editor.element.querySelector('[data-stat-preview]')!;
         let cp = 'Check stats';
         try {
           const stats = arenaBuildStats(build);
           preview.textContent = `${number.format(stats.maxHp)} HP · ${number.format(stats.damage)} ATK · ${number.format(stats.magicAttack)} MATK`;
-          const score = combatStatsPower(stats);
+          const score = combatStatsPower(stats, cls?.role ?? 'melee');
           totals[side] += score;
           cp = `${number.format(score)} CP`;
         } catch {

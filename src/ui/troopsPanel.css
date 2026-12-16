@@ -22,6 +22,17 @@
   --tp-down: #ff6b6b;
   --tp-mixed: #f5c451;
 }
+#troops-modal {
+  --party-gutter: clamp(8px, 2.5vmin, 24px);
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: min(1120px, calc(100dvw - 2 * var(--party-gutter) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  height: min(780px, calc(100dvh - 2 * var(--party-gutter) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  overflow: hidden;
+}
 .troops-frame {
   height: 100%;
   display: flex;
@@ -47,6 +58,22 @@
   overflow: hidden;
   border-top: 2px solid #55372d;
 }
+#troops-modal .troops-shell {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#troops-modal .troops-sidebar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 6px;
+  gap: 4px;
+  overflow: visible;
+  border-right: 0;
+  border-bottom: 2px solid #55372d;
+}
+#troops-modal .troops-tab { justify-content: center; }
+#troops-modal .troops-main { overscroll-behavior: contain; }
+#troops-modal .inventory-header { flex: none; }
 .troops-sidebar {
   display: flex;
   flex-direction: column;
@@ -851,18 +878,21 @@
 /* ============================================================================
    TAB 2: STATS (3-Column Pedestal + Radar | Attributes | Derived Combat Stats)
    ============================================================================ */
+#troops-panel-stats:not([hidden]) {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
 .troops-stats-grid {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: 1 0 auto;
   display: grid;
-  grid-template-columns: minmax(230px, 0.82fr) minmax(300px, 1.12fr) minmax(280px, 1.06fr);
+  grid-template-columns: minmax(215px, 0.8fr) minmax(290px, 1.25fr) minmax(245px, 0.95fr);
   gap: 12px;
 }
 .troops-stats-hero {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  overflow-y: auto;
 }
 .stats-hero-head {
   display: flex;
@@ -1002,16 +1032,11 @@
   white-space: nowrap;
 }
 .troops-stats-attrs .attribute-editor {
-  flex: 1 1 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 .troops-stats-attrs .attribute-editor-list {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1083,6 +1108,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 0;
   padding-top: 6px;
   border-top: 1px solid var(--tp-line);
 }
@@ -1115,6 +1141,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
+  margin-top: 0;
   align-items: center;
 }
 .attr-save-btn {
@@ -1156,15 +1183,9 @@
   color: var(--tp-up);
 }
 .troops-stats-groups {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-right: 2px;
-  scrollbar-width: thin;
-  scrollbar-color: #6b5340 #121117;
 }
 .troops-stat-group dl {
   margin: 0;
@@ -1729,7 +1750,7 @@
 }
 #troops-strip-equipment {
   align-self: flex-start;
-  max-width: min(100%, 1044px);
+  max-width: 100%;
   padding: 3px;
   gap: 6px;
   border: 0;
@@ -1752,28 +1773,15 @@
 #troops-equipment-pane {
   flex: none;
   width: 100%;
-  max-width: 1044px;
-  container-type: inline-size;
+  container: armory / inline-size;
 }
 .equip-armory-grid {
   display: grid;
-  grid-template-columns: minmax(340px, 2fr) minmax(0, 3fr);
-  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
-.equip-items {
-  display: grid;
-  grid-template-columns: minmax(174px, 0.62fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 10px;
-}
-.equip-item-detail {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.equip-items.is-skins { grid-template-columns: minmax(0, 1fr); }
-.equip-items.is-skins .equip-item-detail { display: none; }
+.equip-armory-grid.is-skins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.equip-armory-grid.is-skins .equip-inspector-pane { display: none; }
 
 /* Rarity Borders & Text */
 .rarity-common { border-color: #5b5868 !important; }
@@ -1787,7 +1795,8 @@
 
 /* Loadout */
 .equip-armory-grid .equip-paperdoll-col {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 .equip-pd-head {
@@ -1815,7 +1824,7 @@
   margin-top: 2px;
 }
 .equip-armory-grid .equip-paperdoll {
-  grid-template-columns: minmax(94px, 0.96fr) minmax(0, 1.04fr);
+  grid-template-columns: minmax(70px, 0.65fr) minmax(0, 1.35fr);
   align-items: center;
   gap: 10px;
 }
@@ -1833,7 +1842,7 @@
 .equip-slot-square {
   position: relative;
   display: grid;
-  grid-template-columns: 25px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
   gap: 3px;
   min-height: 36px;
@@ -1867,15 +1876,15 @@
   overflow-wrap: anywhere;
 }
 .equip-slot-square .equip-slot-icon {
-  width: 25px;
-  height: 25px;
+  width: 20px;
+  height: 20px;
   display: grid;
   place-items: center;
   border: 0;
   background: transparent;
 }
 .equip-slot-square .equip-slot-icon svg { width: 18px; height: 18px; }
-.equip-slot-square .equip-item-icon { width: 25px; height: 25px; }
+.equip-slot-square .equip-item-icon { width: 20px; height: 20px; }
 .equip-armory-grid .equip-pedestal {
   width: 100%;
   height: auto;
@@ -1900,6 +1909,7 @@
   display: grid;
   grid-template-columns: 1.2fr 1fr 0.85fr;
   gap: 6px;
+  margin-top: auto;
 }
 .equip-qa-btn {
   min-height: 36px;
@@ -1931,6 +1941,7 @@
   flex-direction: column;
   gap: 10px;
 }
+.equip-inspector-body { flex: 1 1 auto; }
 .equip-inspector-empty {
   font-size: 12px;
   color: #9e9182;
@@ -2022,7 +2033,7 @@
   line-height: 1.35;
   color: #b7a592;
 }
-.equip-insp-actions { display: flex; }
+.equip-insp-actions { display: flex; margin-top: auto; }
 .equip-insp-cta {
   width: 100%;
   min-height: 36px;
@@ -2087,7 +2098,7 @@
   color: var(--tp-up);
   font-weight: 700;
 }
-.equip-item-detail > .equip-custom-box { padding: 0; }
+.equip-inspector-pane > .equip-custom-box { padding: 0; }
 .equip-custom-box[hidden] { display: none; }
 .equip-custom-box summary {
   padding: 10px;
@@ -2107,7 +2118,6 @@
 /* Gear bag and skins */
 .equip-armory-grid .equip-bag-pane {
   grid-area: auto;
-  display: grid;
   gap: 8px;
 }
 .equip-armory-grid .equip-bag-pane > .equip-bag-head {
@@ -2151,10 +2161,10 @@
 .equip-armory-grid .equip-bag-pane > .equip-bag-grid {
   --equip-cell-gap: 4px;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 54px));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-content: start;
   gap: var(--equip-cell-gap);
-  max-height: 350px;
+  max-height: 400px;
   overflow: auto;
   padding: 3px;
   scrollbar-gutter: stable;
@@ -2226,6 +2236,7 @@
   justify-content: flex-start;
   flex-wrap: wrap;
   gap: 5px 10px;
+  margin-top: auto;
   padding-top: 6px;
   border-top: 1px solid var(--tp-line);
   font-size: 11px;
@@ -2240,7 +2251,7 @@
   font-size: 12px;
   color: #c5b4a1;
 }
-.equip-armory-grid .equip-items.is-skins .equip-bag-grid {
+.equip-armory-grid.is-skins .equip-bag-grid {
   grid-template-columns: minmax(0, 1fr);
   scrollbar-gutter: auto;
 }
@@ -2284,25 +2295,51 @@
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
     max-height: 300px;
   }
-  .troops-stats-grid {
-    grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.15fr);
-    flex: 0 0 auto;
-  }
-  .troops-stats-derived {
-    grid-column: 1 / -1;
-  }
-  .troops-stats-groups {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    overflow: visible;
-  }
   .troops-skills-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     flex: 0 0 auto;
   }
   .skill-tree-viewport { min-height: 340px; }
   .skill-inspector-card { grid-column: 1 / -1; }
+}
+
+@media (min-width: 901px) {
+  #troops-strip-stats { padding-block: 5px; }
+  #troops-strip-stats .troop-strip-card { padding-block: 3px; }
+  #troops-strip-stats .strip-sprite-box { width: 32px; height: 32px; }
+  #troops-strip-stats .troops-walk-sm { width: 30px; height: 30px; }
+  #troops-strip-stats .strip-meta {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 6px;
+    line-height: 1.2;
+  }
+  #troops-strip-stats .strip-meta strong { grid-column: 1 / -1; }
+  .troops-stats-grid > .troops-card { padding: 10px; gap: 8px; }
+  .troops-stats-grid .stats-pedestal-stage { height: 112px; }
+  .troops-stats-grid .stats-radar-wrap { max-width: 168px; }
+  .troops-stats-attrs .attribute-editor,
+  .troops-stats-groups { gap: 6px; }
+  .troops-stats-attrs .attribute-editor-list { gap: 4px; }
+  .troops-stats-attrs .attribute-editor-list li { padding: 4px 8px; gap: 6px; }
+  .troops-stats-attrs .attr-meta strong { font-size: 12px; line-height: 1.2; }
+  .troops-stats-attrs .attr-meta small { line-height: 1.2; }
+  .troops-stats-attrs .attr-val { font-size: 13px; }
+  .troops-stats-attrs .attr-btns button { width: 28px; height: 28px; }
+  .troops-stats-attrs .attribute-save button { min-height: 32px; }
+  .troops-stat-group h4 { margin-bottom: 3px; }
+  .troops-stat-group dl > div { padding-block: 2px; font-size: 12px; line-height: 1.2; }
+}
+
+@media (max-width: 900px) {
+  .troops-stats-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .troops-stats-derived { grid-column: 1 / -1; }
+  .troops-stats-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .troops-stats-attrs .attr-btns button { width: 40px; height: 40px; }
 }
 
 @media (max-width: 760px) {
@@ -2368,6 +2405,9 @@
 }
 
 @media (max-width: 420px) {
+  #troops-modal .inventory-header { gap: 8px; }
+  #troops-modal .inventory-header img { width: 32px; height: 32px; }
+  #troops-modal .troops-header-pill { margin-right: 0; }
   .troops-content { padding: 8px; gap: 8px; }
   .troops-card, .equip-card { padding: 10px; }
   .troop-strip-card { min-width: 112px; padding: 4px 8px 4px 5px; }
@@ -2418,16 +2458,15 @@
   }
 }
 
-@container (max-width: 875px) {
-  .equip-armory-grid { grid-template-columns: minmax(0, 1fr); }
-  .equip-paperdoll-col { max-width: 460px; }
-}
-@container (max-width: 545px) {
-  .equip-items { grid-template-columns: minmax(0, 1fr); }
+@container armory (max-width: 779px) {
+  .equip-armory-grid, .equip-armory-grid.is-skins { grid-template-columns: minmax(0, 1fr); }
   .equip-insp-head { flex-direction: row; }
+  .equip-armory-grid .equip-bag-pane > .equip-bag-grid {
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  }
+  .equip-armory-grid.is-skins .equip-bag-pane > .equip-bag-grid { grid-template-columns: minmax(0, 1fr); }
 }
-@container (max-width: 365px) {
-  .equip-armory-grid .equip-paperdoll { grid-template-columns: minmax(83px, 1fr) minmax(0, 1.7fr); }
+@container armory (max-width: 340px) {
   .equip-quick-actions { grid-template-columns: 1fr 1fr; }
   .equip-qa-btn.is-primary { grid-column: 1 / -1; }
 }

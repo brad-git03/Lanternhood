@@ -19,6 +19,7 @@ import {
   setAdventurerRank,
   setTutorialCompleted,
 } from '../sim/progression';
+import { activateMiningSite } from '../sim/workers';
 import { isAdminMode, isDevToolsEnabled, onAdminAccessChange, onAdminModeChange, setAdminMode } from './admin';
 
 export interface DevControlPanelHandle {
@@ -129,6 +130,13 @@ export function mountDevControlPanel(
             </span>
             <input id="dev-bypass-rank-hero" type="checkbox">
           </label>
+          <label class="dev-toggle-row">
+            <span>
+              <strong>Mining Site Open to Everyone</strong>
+              <small>When ON, all players can access the standalone Mining Site feature. When OFF, it is Admin-only.</small>
+            </span>
+            <input id="dev-mining-site-open" type="checkbox">
+          </label>
         </div>
 
         <div class="dev-block">
@@ -145,6 +153,7 @@ export function mountDevControlPanel(
             <button type="button" id="dev-skip-tutorial" class="dev-btn-ghost">Skip Tutorial</button>
             <button type="button" id="dev-grant-marks" class="dev-btn-ghost">+100 Grave Marks</button>
             <button type="button" id="dev-grant-xp" class="dev-btn-ghost">+200 Party XP</button>
+            <button type="button" id="dev-activate-mining-site" class="dev-btn-ghost">Activate Mining Site (2h)</button>
           </div>
         </div>
       </section>
@@ -171,6 +180,7 @@ export function mountDevControlPanel(
   const gatingToggle = dialog.querySelector<HTMLInputElement>('#dev-gating-enabled')!;
   const stagesToggle = dialog.querySelector<HTMLInputElement>('#dev-unlock-stages')!;
   const bypassRankHeroToggle = dialog.querySelector<HTMLInputElement>('#dev-bypass-rank-hero')!;
+  const miningSiteOpenToggle = dialog.querySelector<HTMLInputElement>('#dev-mining-site-open')!;
   const currentRankEl = dialog.querySelector<HTMLElement>('#dev-current-rank')!;
   const gatesList = dialog.querySelector<HTMLElement>('#dev-gates-list')!;
   const statusEl = dialog.querySelector<HTMLElement>('#dev-status')!;
@@ -191,6 +201,7 @@ export function mountDevControlPanel(
     gatingToggle.checked = cfg.featureGatingEnabled;
     stagesToggle.checked = cfg.unlockAllFieldStages;
     bypassRankHeroToggle.checked = cfg.bypassRankHeroGates;
+    miningSiteOpenToggle.checked = cfg.miningSiteOpenToAll;
     currentRankEl.textContent = `${store.state.adventurerRank} · ${getRankTier(store.state.adventurerRank).name} (${store.state.adventurerRankXp} EXP · Ch.${store.state.journalChapter})`;
 
     for (const btn of dialog.querySelectorAll<HTMLButtonElement>('[data-set-rank]')) {
@@ -293,6 +304,24 @@ export function mountDevControlPanel(
     updateDevConfig({ bypassRankHeroGates: bypassRankHeroToggle.checked });
     setStatus(bypassRankHeroToggle.checked ? 'Rank Slot & Hero Gates bypassed (all 5 slots & 20 heroes unlocked).' : 'Rank Slot & Hero Gates follow Adventurer Rank.');
     onRefreshAll();
+  });
+
+  miningSiteOpenToggle.addEventListener('change', () => {
+    updateDevConfig({ miningSiteOpenToAll: miningSiteOpenToggle.checked });
+    setStatus(miningSiteOpenToggle.checked ? 'Mining Site is now OPEN to everyone.' : 'Mining Site is now Admin-only.');
+    onRefreshAll();
+  });
+
+  dialog.querySelector<HTMLButtonElement>('#dev-activate-mining-site')!.addEventListener('click', () => {
+    const now = Date.now();
+    void store.commit((p) => {
+      const res = activateMiningSite(p, now, { forceReplace: true });
+      return res.ok ? { ok: true, state: res.state } : { ok: false, reason: res.reason };
+    }).then(() => {
+      setStatus('Activated a 2h Raid Mining Site (timer starts when the first Miner is deployed).');
+      render();
+      onRefreshAll();
+    });
   });
 
   gatesList.addEventListener('change', (event) => {

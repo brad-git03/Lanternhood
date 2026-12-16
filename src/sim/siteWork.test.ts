@@ -44,7 +44,7 @@ describe('town site work', () => {
   });
 
   it('a load is gathered, carried to storage and counts as it is handed in', () => {
-    for (const [kind, siteId] of [['farmer', 'steppe-sunroot'], ['farmer', 'frost-grove'], ['fisherman', 'frost-pond'], ['miner', 'steppe-quarry']] as const) {
+    for (const [kind, siteId] of [['farmer', 'steppe-sunroot'], ['farmer', 'frost-grove'], ['fisherman', 'frost-pond']] as const) {
       const w = at(kind, siteId);
       const map = MAPS[SITE_BY_ID[siteId].mapId as keyof typeof MAPS];
       const T = siteIntervalMs(w) * CARRY_LIMIT;
@@ -65,7 +65,7 @@ describe('town site work', () => {
   });
 
   it('when a contract ends mid-load, the items being carried still count', () => {
-    const w = { ...at('miner', 'frost-quarry'), expiresAtMs: T0 + siteIntervalMs(at('miner', 'frost-quarry')) * 2.5 };
+    const w = { ...at('farmer', 'frost-grove'), expiresAtMs: T0 + siteIntervalMs(at('farmer', 'frost-grove')) * 2.5 };
     expect(itemsDue(w, w.expiresAtMs - 1)).toBe(0);
     expect(itemsDue(w, w.expiresAtMs)).toBe(2);
   });
@@ -84,7 +84,7 @@ describe('town site work', () => {
   it('crews take separate lanes and skip Lanternhold, departed and expired workers', () => {
     const a = at('fisherman', 'frost-pond', 1);
     const b = at('fisherman', 'frost-pond', 2);
-    const gone = { ...at('miner', 'frost-quarry', 3), departed: true };
+    const gone = { ...at('farmer', 'frost-grove', 3), departed: true };
     const lantern = { ...at('farmer', 'frost-herb', 4), mapId: 'town' as const, siteId: 'herb-field' };
     const crew = siteCrew([b, a, gone, lantern], 'frostveiltown', T0);
     expect(crew.map((c) => [c.worker.id, c.slot])).toEqual([['fisherman-1', 0], ['fisherman-2', 1]]);
@@ -95,11 +95,11 @@ describe('town site work', () => {
 describe('herb plots at the town crop fields', () => {
   const cropCells = (map: (typeof MAPS)[keyof typeof MAPS]) => (map.structures ?? []).filter((s) => s.kind === 'crop').map((s) => cellKey(s.at));
 
-  it('stay bare with no farmer, or with only wood, fishing and quarry workers', () => {
+  it('stay bare with no farmer, or with only wood and fishing workers', () => {
     for (const map of Object.values(MAPS)) {
       expect(herbPlots([], map, T0 + 600_000).size).toBe(0);
     }
-    const others = [at('farmer', 'frost-grove', 1), at('fisherman', 'frost-pond', 2), at('miner', 'frost-quarry', 3)];
+    const others = [at('farmer', 'frost-grove', 1), at('fisherman', 'frost-pond', 2)];
     expect(herbPlots(others, MAPS.frostveiltown, T0 + 600_000).size).toBe(0);
   });
 

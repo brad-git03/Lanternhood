@@ -179,7 +179,12 @@ export class SkillDemoView extends Phaser.Scene {
       const lanternDuration = id === 'necromancer-army-of-the-dead' || id === 'necromancer-raise-skeleton' ? 14_000
         : id === 'druid-garden-of-eden' || id === 'cryomancer-absolute-zero' ? 10_500
         : id === 'druid-rejuvenation' || id === 'cryomancer-frozen-ground' ? 7800 : 0;
-      const loopMs = lanternDuration || (id === 'rogue-killing-intent' ? 7400 : id === 'priest-guardian-angel' ? 6500
+      const newField = id === 'aegis-sage-volcano' || id === 'aegis-sage-deluge' || id === 'aegis-sage-gale';
+      const newSkillDuration = newField ? 5200 : id === 'gunner-gunners-determination' ? 7900
+        : id === 'druid-guardian-of-thorns' || id === 'fencer-disarming-thrust' || id === 'brawler-grand-slam' ? 6500
+          : id === 'bard-lullaby' || id === 'priest-silenctum' || id === 'reaper-deaths-arrival' ? 4200
+            : id === 'cryomancer-frostbite-chain' ? 4100 : 0;
+      const loopMs = newSkillDuration || lanternDuration || (id === 'rogue-killing-intent' ? 7400 : id === 'priest-guardian-angel' ? 6500
         : id === 'dragoon-dragons-spirit' || id === 'alchemist-experimental-elixir' ? 9500
         : id === 'reaper-blood-pact' ? 7600
         : id === 'aegis-sage-arcane-barrier' ? 6500 : isUltimate(id) ? Math.max(4200, ultimateDurationMs(id,this.selection.skillLevel ?? 1) + 2100) : longCast ? 4200 : LOOP_MS);

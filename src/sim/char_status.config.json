@@ -10,6 +10,7 @@
       "warden-lantern-guard",
       "warden-sweeping-cut",
       "warden-moon-slice",
+      "warden-sword-slash",
       "warden-lantern-flare",
       "warden-shielded-lunge",
       "warden-ember-resolve",
@@ -38,6 +39,7 @@
     "name": "Wizard",
     "role": "mage",
     "skillIds": [
+      "wizard-jupitel-blast",
       "wizard-arcane-blink",
       "wizard-fireball",
       "wizard-firebolt",
@@ -72,12 +74,13 @@
     "name": "Priest",
     "role": "mage",
     "skillIds": [
+      "priest-silenctum",
       "priest-divine-passage",
       "priest-fireball",
       "priest-mend",
       "priest-guardian-angel",
       "priest-sanctuary",
-      "priest-radiant-bolt",
+      "priest-blessing",
       "priest-purifying-light",
       "priest-consecrated-nova",
       "priest-devotion",
@@ -208,6 +211,7 @@
     "name": "Ninja",
     "role": "ranged",
     "skillIds": [
+      "ninja-ninpou-flame",
       "ninja-substitution-step",
       "ninja-shuriken-throw",
       "ninja-shuriken-fan",
@@ -242,6 +246,7 @@
     "name": "Brawler",
     "role": "melee",
     "skillIds": [
+      "brawler-grand-slam",
       "brawler-recoil-step",
       "brawler-jab-cross",
       "brawler-flurry-of-blows",
@@ -284,6 +289,7 @@
       "crusader-bastion-of-faith",
       "crusader-consecrated-ground",
       "crusader-divine-intervention",
+      "crusader-divine-retribution",
       "crusader-retribution",
       "crusader-devotion"
     ],
@@ -310,6 +316,7 @@
     "name": "Gunner",
     "role": "ranged",
     "skillIds": [
+      "gunner-gunners-determination",
       "gunner-recoil-vault",
       "gunner-carbine-shot",
       "gunner-buckshot-blast",
@@ -377,6 +384,7 @@
     "name": "Archer",
     "role": "ranged",
     "skillIds": [
+      "archer-double-strafing",
       "archer-windstep",
       "archer-pinning-shot",
       "archer-piercing-shot",
@@ -410,6 +418,7 @@
     "name": "Dragoon",
     "role": "melee",
     "skillIds": [
+      "dragoon-dragons-blood",
       "dragoon-wyvern-vault",
       "dragoon-halberd-thrust",
       "dragoon-skyward-leap",
@@ -449,6 +458,7 @@
       "samurai-triple-slash",
       "samurai-blade-reversal",
       "samurai-scarlet-crescent",
+      "samurai-youmuus-strike",
       "samurai-death-mark",
       "samurai-crimson-iaido",
       "samurai-blade-rhythm",
@@ -478,6 +488,7 @@
     "name": "Alchemist",
     "role": "mage",
     "skillIds": [
+      "alchemist-potion-pitcher",
       "alchemist-vapor-burst",
       "alchemist-flask-toss",
       "alchemist-miasma-pool",
@@ -512,6 +523,9 @@
     "name": "Aegis Sage",
     "role": "mage",
     "skillIds": [
+      "aegis-sage-volcano",
+      "aegis-sage-deluge",
+      "aegis-sage-gale",
       "aegis-sage-runic-shift",
       "aegis-sage-gold-dart",
       "aegis-sage-arcane-downpour",
@@ -546,6 +560,7 @@
     "name": "Fencer",
     "role": "melee",
     "skillIds": [
+      "fencer-disarming-thrust",
       "fencer-fleche-sidestep",
       "fencer-rapier-thrust",
       "fencer-piercing-lunge",
@@ -580,6 +595,7 @@
     "name": "Druid",
     "role": "mage",
     "skillIds": [
+      "druid-guardian-of-thorns",
       "druid-petal-drift",
       "druid-nature-bolt",
       "druid-rejuvenation",
@@ -615,6 +631,7 @@
     "name": "Necromancer",
     "role": "mage",
     "skillIds": [
+      "necromancer-grave-eruption",
       "necromancer-spectral-passage",
       "necromancer-soul-bolt",
       "necromancer-raise-skeleton",
@@ -650,6 +667,7 @@
     "name": "Cryomancer",
     "role": "mage",
     "skillIds": [
+      "cryomancer-frostbite-chain",
       "cryomancer-frost-slide",
       "cryomancer-ice-shard",
       "cryomancer-frost-lance",

@@ -738,13 +738,17 @@ export function openAuthModal(opts: OpenAuthModalOptions): void {
 
 export type SaveResolutionChoice = 'cloud' | 'local' | 'fresh';
 
-export function openSaveConflictModal(opts: {
+type SaveConflictOptions = {
   host: HTMLElement;
   mode: 'conflict' | 'link-guest';
   username: string;
   local: SaveSummary;
   cloud?: SaveSummary;
-}): Promise<SaveResolutionChoice> {
+};
+
+export function openSaveConflictModal(opts: SaveConflictOptions & { fromSettings: true }): Promise<'cloud' | 'local' | 'cancel'>;
+export function openSaveConflictModal(opts: SaveConflictOptions): Promise<SaveResolutionChoice>;
+export function openSaveConflictModal(opts: SaveConflictOptions & { fromSettings?: true }): Promise<SaveResolutionChoice | 'cancel'> {
   return new Promise((resolve) => {
     document.getElementById('save-conflict-modal')?.remove();
 
@@ -767,7 +771,9 @@ export function openSaveConflictModal(opts: {
           <p class="auth-verify-copy">
             ${isConflict
               ? 'We found both a Cloud Save on your account and a different Local Save on this device. Choose which progress to keep:'
-              : 'Your new account has no cloud save yet, and this device has an existing Local Guest Save. Would you like to upload it to your account or start fresh?'}
+              : opts.fromSettings
+                ? 'This account has no cloud save yet. You can upload the save from this device or cancel sign-in.'
+                : 'Your new account has no cloud save yet, and this device has an existing Local Guest Save. Would you like to upload it to your account or start fresh?'}
           </p>
 
           <div class="save-choice-grid">
@@ -795,7 +801,7 @@ export function openSaveConflictModal(opts: {
               <span class="save-choice-cta">${isConflict ? 'Keep Local & Overwrite Cloud ▸' : 'Link & Upload Local Save ▸'}</span>
             </button>
 
-            ${!isConflict ? `
+            ${!isConflict && !opts.fromSettings ? `
               <button id="choose-fresh-save" type="button" class="save-choice-card">
                 <span class="save-choice-tag">NEW ADVENTURE</span>
                 <strong class="save-choice-name">${escapeHtml(opts.username)}</strong>
@@ -808,12 +814,13 @@ export function openSaveConflictModal(opts: {
               </button>
             ` : ''}
           </div>
+          ${opts.fromSettings ? '<button id="cancel-save-choice" type="button" class="auth-link-btn" autofocus>Cancel sign-in</button>' : ''}
         </div>
       </div>
     `;
 
     opts.host.appendChild(dialog);
-    const finish = (choice: SaveResolutionChoice) => {
+    const finish = (choice: SaveResolutionChoice | 'cancel') => {
       dialog.close();
       dialog.remove();
       resolve(choice);
@@ -822,8 +829,10 @@ export function openSaveConflictModal(opts: {
     dialog.querySelector('#choose-cloud-save')?.addEventListener('click', () => finish('cloud'));
     dialog.querySelector('#choose-local-save')?.addEventListener('click', () => finish('local'));
     dialog.querySelector('#choose-fresh-save')?.addEventListener('click', () => finish('fresh'));
+    dialog.querySelector('#cancel-save-choice')?.addEventListener('click', () => finish('cancel'));
     dialog.addEventListener('cancel', (e) => {
       e.preventDefault();
+      if (opts.fromSettings) finish('cancel');
     });
 
     dialog.showModal();

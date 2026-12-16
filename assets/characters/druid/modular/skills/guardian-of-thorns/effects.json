@@ -1,0 +1,204 @@
+{
+  "name": "Guardian of Thorns",
+  "classId": "druid",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "nature/thorns",
+    "nature/vine-whip"
+  ],
+  "timing": {
+    "guard": "chosen ally while buff is active",
+    "retaliation": "aim from guarded ally at confirmed melee attacker"
+  },
+  "effects": {
+    "thorn-guard-raise-back": {
+      "file": "thorn-guard-raise-back.png",
+      "frameSize": {
+        "width": 112,
+        "height": 96
+      },
+      "pivot": {
+        "x": 56,
+        "y": 67
+      },
+      "frameCount": 4,
+      "durationMs": [
+        65,
+        65,
+        65,
+        65
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "protected-ally-feet",
+      "layer": "below-actors",
+      "cueFrames": {
+        "guardStart": 0
+      },
+      "playback": "once"
+    },
+    "thorn-guard-loop-back": {
+      "file": "thorn-guard-loop-back.png",
+      "frameSize": {
+        "width": 112,
+        "height": 96
+      },
+      "pivot": {
+        "x": 56,
+        "y": 67
+      },
+      "frameCount": 4,
+      "durationMs": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "protected-ally-feet",
+      "layer": "below-actors",
+      "cueFrames": {
+        "activeStart": 0
+      },
+      "playback": "loop"
+    },
+    "thorn-guard-raise-front": {
+      "file": "thorn-guard-raise-front.png",
+      "frameSize": {
+        "width": 112,
+        "height": 96
+      },
+      "pivot": {
+        "x": 56,
+        "y": 67
+      },
+      "frameCount": 4,
+      "durationMs": [
+        65,
+        65,
+        65,
+        65
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "protected-ally-feet",
+      "layer": "actor-front-overlay",
+      "cueFrames": {
+        "guardStart": 0
+      },
+      "playback": "once"
+    },
+    "thorn-guard-loop-front": {
+      "file": "thorn-guard-loop-front.png",
+      "frameSize": {
+        "width": 112,
+        "height": 96
+      },
+      "pivot": {
+        "x": 56,
+        "y": 67
+      },
+      "frameCount": 4,
+      "durationMs": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "protected-ally-feet",
+      "layer": "actor-front-overlay",
+      "cueFrames": {
+        "activeStart": 0
+      },
+      "playback": "loop"
+    },
+    "retaliation-thorn-flick": {
+      "file": "retaliation-thorn-flick.png",
+      "frameSize": {
+        "width": 80,
+        "height": 56
+      },
+      "pivot": {
+        "x": 19,
+        "y": 28
+      },
+      "frameCount": 6,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "right"
+      ],
+      "anchor": "protected-ally-retaliation-origin",
+      "layer": "above-actors",
+      "cueFrames": {
+        "retaliation": 0
+      },
+      "playback": "once",
+      "rotation": "actual projected attacker bearing"
+    },
+    "thorn-contact-spark": {
+      "file": "thorn-contact-spark.png",
+      "frameSize": {
+        "width": 40,
+        "height": 40
+      },
+      "pivot": {
+        "x": 20,
+        "y": 20
+      },
+      "frameCount": 4,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "melee-attacker-contact",
+      "layer": "above-actors",
+      "cueFrames": {
+        "contact": 0
+      },
+      "playback": "once"
+    }
+  }
+}

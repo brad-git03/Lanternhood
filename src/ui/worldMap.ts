@@ -195,6 +195,11 @@ const worldOne = {
       outline: 'M744 686 L760 677 L777 674 L785 639 L799 649 L805 627 L820 603 L834 639 L839 649 L846 635 L863 643 L873 655 L882 644 L901 633 L920 631 L936 643 L947 652 L960 656 L967 670 L984 660 L997 666 L1003 647 L1012 644 L1021 673 L1039 681 L1052 680 L1056 703 L1071 710 L1072 745 L1060 766 L1030 775 L1004 795 L967 793 L947 809 L921 803 L888 805 L860 795 L829 786 L810 771 L785 765 L763 749 L748 722 Z',
       description: 'A ten-level dungeon with crystal mining after a clear.',
     },
+    miningsite: {
+      kind: 'dungeon', x: 72.5, y: 74.5,
+      outline: 'M1050 715 L1115 685 L1180 715 L1165 785 L1095 805 L1045 770 Z',
+      description: 'A cleared raid cavern where rented Miners extract respawning crystals into the central Storage Cart.',
+    },
   } satisfies Record<Exclude<Location, 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena'>, Destination>,
 };
 type AtlasLocation = keyof typeof worldOne.destinations;
@@ -430,7 +435,7 @@ export function mountWorldMap(
 
   function destinationVisibility(id: AtlasLocation): 'unlocked' | 'locked' | 'hidden' {
     if (id === 'home' || !store) return 'unlocked';
-    return resolveFeatureVisibility(id as MapFeatureId, store.state);
+    return resolveFeatureVisibility(id as MapFeatureId, store.state, undefined, isVerifiedAdmin());
   }
 
   function renderFieldStages(mapId: WildMapId): void {

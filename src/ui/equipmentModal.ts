@@ -67,7 +67,7 @@ import { elementPillHtml } from './elementPill';
 import { UI_ICONS } from './icons';
 
 const EQUIPMENT_PREVIEW = { size: 288, scale: 3, groundY: 240 };
-const BAG_DISPLAY_CELLS = 36;
+const BAG_DISPLAY_CELLS = 42;
 const LOADOUT_SLOTS: readonly EquipSlot[] = ['weapon', 'helm', 'armor', 'boots', 'accessory1', 'accessory2', 'ammo'];
 
 const KIND_ICONS: Record<EquipKind, string> = {
@@ -181,40 +181,36 @@ export function mountEquipmentPane(
         </div>
       </section>
 
-      <div class="equip-items">
-        <div class="equip-item-detail">
-          <section class="equip-card equip-inspector-pane" aria-label="Item inspector">
-            <div class="equip-section-title">Selected Item</div>
-            <div id="equip-inspector-body" class="equip-inspector-body"></div>
-          </section>
-          <details id="equip-custom-box" class="equip-card equip-custom-box" hidden>
-            <summary><strong>Custom Stats</strong><small>Admin</small></summary>
-            <div id="equip-custom-body"></div>
-          </details>
-        </div>
+      <section class="equip-card equip-inspector-pane" aria-label="Item inspector">
+        <div class="equip-section-title">Selected Item</div>
+        <div id="equip-inspector-body" class="equip-inspector-body"></div>
+        <details id="equip-custom-box" class="equip-card equip-custom-box" hidden>
+          <summary><strong>Custom Stats</strong><small>Admin</small></summary>
+          <div id="equip-custom-body"></div>
+        </details>
+      </section>
 
-        <section class="equip-card equip-bag-pane" aria-label="Gear inventory">
-          <div class="equip-bag-head">
-            <strong id="equip-bag-title" class="equip-section-title">WEAPON BAG</strong>
-            <div class="equip-bag-actions">
-              <label id="equip-all-weapons-wrap" class="equip-all-weapons" style="display:none;">
-                <input id="equip-all-weapons-chk" type="checkbox">
-                <span>All classes</span>
-              </label>
-              <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all weapons for any character and edit custom stats" hidden>Admin: Off</button>
-            </div>
+      <section class="equip-card equip-bag-pane" aria-label="Gear inventory">
+        <div class="equip-bag-head">
+          <strong id="equip-bag-title" class="equip-section-title">WEAPON BAG</strong>
+          <div class="equip-bag-actions">
+            <label id="equip-all-weapons-wrap" class="equip-all-weapons" style="display:none;">
+              <input id="equip-all-weapons-chk" type="checkbox">
+              <span>All classes</span>
+            </label>
+            <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all weapons for any character and edit custom stats" hidden>Admin: Off</button>
           </div>
-          <div id="equip-bag-slots" class="equip-bag-slots" role="tablist" aria-label="Gear slot tabs"></div>
-          <div id="equip-skins-note" class="equip-skins-note" hidden></div>
-          <p id="equip-bag-empty" class="equip-empty-msg" hidden>No compatible gear for this slot.</p>
-          <div id="equip-bag-grid" class="equip-bag-grid" role="group" aria-labelledby="equip-bag-title"></div>
-          <div class="equip-bag-legend" id="equip-bag-legend" aria-hidden="true">
-            <span><i class="up">▲</i> Better</span>
-            <span><i class="down">▼</i> Worse</span>
-            <span><i class="mixed">◆</i> Trade-off</span>
-          </div>
-        </section>
-      </div>
+        </div>
+        <div id="equip-bag-slots" class="equip-bag-slots" role="tablist" aria-label="Gear slot tabs"></div>
+        <div id="equip-skins-note" class="equip-skins-note" hidden></div>
+        <p id="equip-bag-empty" class="equip-empty-msg" hidden>No compatible gear for this slot.</p>
+        <div id="equip-bag-grid" class="equip-bag-grid" role="group" aria-labelledby="equip-bag-title"></div>
+        <div class="equip-bag-legend" id="equip-bag-legend" aria-hidden="true">
+          <span><i class="up">▲</i> Better</span>
+          <span><i class="down">▼</i> Worse</span>
+          <span><i class="mixed">◆</i> Trade-off</span>
+        </div>
+      </section>
     </div>
   `;
 
@@ -235,7 +231,7 @@ export function mountEquipmentPane(
   const allWeaponsChk = container.querySelector<HTMLInputElement>('#equip-all-weapons-chk')!;
   const bagGridEl = container.querySelector<HTMLElement>('#equip-bag-grid')!;
   const bagEmptyEl = container.querySelector<HTMLElement>('#equip-bag-empty')!;
-  const itemsEl = bagGridEl.closest<HTMLElement>('.equip-items')!;
+  const armoryGridEl = bagGridEl.closest<HTMLElement>('.equip-armory-grid')!;
   const customBoxEl = container.querySelector<HTMLDetailsElement>('#equip-custom-box')!;
   const customBodyEl = container.querySelector<HTMLElement>('#equip-custom-body')!;
   const bagLegendEl = container.querySelector<HTMLElement>('#equip-bag-legend')!;
@@ -689,7 +685,7 @@ export function mountEquipmentPane(
       return canTroopEquip(troop.id, troop.role, selectedSlot, item);
     });
 
-    itemsEl.classList.toggle('is-skins', bagView === 'skins');
+    armoryGridEl.classList.toggle('is-skins', bagView === 'skins');
     if (bagView === 'skins') {
       renderSkins(p, troop);
       return compatible;

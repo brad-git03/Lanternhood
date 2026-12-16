@@ -17,6 +17,10 @@ export interface DevConfig {
   unlockAllFieldStages: boolean;
   /** When true, bypasses Adventurer Rank gates on Active Party Slots (1–5) and Shop Hero unlocks. */
   bypassRankHeroGates: boolean;
+  /** When true, the standalone Mining Site feature is open to all players; when false, admin-only. */
+  miningSiteOpenToAll: boolean;
+  /** Allows verified admins to enter the Crypt while it is being redesigned. */
+  cryptAdminPreview: boolean;
   /** Per-feature visibility overrides keyed by FeatureId. */
   featureOverrides: Record<string, FeatureOverride>;
 }
@@ -31,6 +35,8 @@ export const DEFAULT_DEV_CONFIG: Readonly<DevConfig> = Object.freeze({
   featureGatingEnabled: true,
   unlockAllFieldStages: false,
   bypassRankHeroGates: false,
+  miningSiteOpenToAll: false,
+  cryptAdminPreview: false,
   featureOverrides: {},
 });
 
@@ -66,6 +72,8 @@ export function normalizeDevConfig(raw: unknown): DevConfig {
     featureGatingEnabled: typeof obj.featureGatingEnabled === 'boolean' ? obj.featureGatingEnabled : true,
     unlockAllFieldStages: typeof obj.unlockAllFieldStages === 'boolean' ? obj.unlockAllFieldStages : false,
     bypassRankHeroGates: typeof obj.bypassRankHeroGates === 'boolean' ? obj.bypassRankHeroGates : false,
+    miningSiteOpenToAll: typeof obj.miningSiteOpenToAll === 'boolean' ? obj.miningSiteOpenToAll : false,
+    cryptAdminPreview: obj.cryptAdminPreview === true,
     featureOverrides: overrides,
   };
 }

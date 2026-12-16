@@ -1,0 +1,145 @@
+{
+  "name": "Youmuu’s Strike",
+  "classId": "samurai",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "moves/dash-strike",
+    "melee/spin-slash",
+    "melee/double-slash"
+  ],
+  "timing": {
+    "spinStartsMsBeforeHit": 40,
+    "contact": "one emission per confirmed landing target"
+  },
+  "effects": {
+    "dash-wake": {
+      "file": "dash-wake.png",
+      "frameSize": {
+        "width": 112,
+        "height": 72
+      },
+      "frameCount": 5,
+      "pivot": {
+        "x": 56,
+        "y": 51
+      },
+      "anchor": "actual-dash-position",
+      "layer": "below-actors",
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "cueFrames": {
+        "dashStart": 0
+      },
+      "path": {
+        "maxTiles": 2.5,
+        "stopAtResolvedEndpoint": true,
+        "clipBeforeOrigin": true,
+        "samples": "actual traversed path",
+        "contact": false
+      }
+    },
+    "landing-spin": {
+      "file": "landing-spin.png",
+      "frameSize": {
+        "width": 160,
+        "height": 112
+      },
+      "frameCount": 7,
+      "pivot": {
+        "x": 80,
+        "y": 70
+      },
+      "anchor": "resolved-landing-ground-center",
+      "layer": "actor-overlay",
+      "rows": [
+        "all"
+      ],
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "cueFrames": {
+        "spinStart": 0,
+        "landingHit": 1,
+        "whiteEdge": 1
+      },
+      "footprint": {
+        "widthTiles": 2,
+        "heightTiles": 2,
+        "diamondWidthPx": 128,
+        "diamondHeightPx": 64
+      }
+    },
+    "edge-contact": {
+      "file": "edge-contact.png",
+      "frameSize": {
+        "width": 40,
+        "height": 40
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 20,
+        "y": 20
+      },
+      "anchor": "confirmed-landing-target-contact",
+      "layer": "above-actors",
+      "rows": [
+        "all"
+      ],
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "cueFrames": {
+        "confirmedContact": 0
+      }
+    }
+  }
+}

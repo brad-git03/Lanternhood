@@ -1,4 +1,4 @@
-import { lanternKey, preloadLanternClasses } from './assets';
+import { BOSS_RELIQUARY_ART, lanternKey, preloadLanternClasses } from './assets';
 import { isLanternClass, LANTERN_KITS } from '../sim/class/lanternhood';
 import dummyIdle from '../../assets/monsters/training-dummy/training-dummy-idle.png';
 import { stepArenaBattle, type ArenaBattle } from '../sim/battleArena';
@@ -23,6 +23,8 @@ import mirewoodFlora from '../../assets/maps/mirewood-fen/flora/flora.json';
 import mirewoodLandmarks from '../../assets/maps/mirewood-fen/landmarks/landmarks.json';
 import frostveilTiles from '../../assets/maps/frostveil-tundra/tileset.png';
 import frostveilTownTiles from '../../assets/generated/frostveil-town/tileset.png';
+import miningSiteTiles from '../../assets/maps/mining-site/tileset.png';
+import { MINING_SITE_CART, MINING_SITE_ENTRANCE, type MiningSiteMap } from '../sim/miningSite';
 import frostveilLake from '../../assets/maps/frostveil-tundra/water/frozen-ice-lake.png';
 import frostveilBuildings from '../../assets/maps/frostveil-town/buildings/buildings.json';
 import { FROSTVEIL_TOWN_PLAZA } from '../sim/frostveilTown';
@@ -37,9 +39,15 @@ import {
   FIELDS_STEP_MS, createFieldsEncounter, stepFieldsEncounter, type FieldDropEvent, type FieldsEncounter,
 } from '../sim/fieldsEncounter';
 import type { FieldStage } from '../sim/fieldStages';
+import type { LanternQuestNpc } from '../sim/lanternQuests';
+import { LANTERN_NPC_ART, preloadLanternNpcArt, type LanternNpcArt } from './lanternNpcArt';
 import {
-  collectBossRaidDrop,
+  buildBossSpoilsReveal,
   createBossRaid,
+  openBossReliquary,
+  RELIQUARY_CRACK_MS,
+  RELIQUARY_DROP_MS,
+  RELIQUARY_OPEN_MS,
   startBossRaidFight,
   stepBossRaid,
   swapRaidPartySlots,
@@ -55,7 +63,9 @@ import {
   type GuildWarState,
 } from '../sim/guildWar';
 import { CRYSTAL_META, CRYSTAL_SHEETS, crystalSheetKey } from './assets';
-import { STEP_MS } from '../sim/encounter';
+import { formatDamagePopup, type DamagePopupSpec } from './damagePopup';
+import type { Element } from '../sim/elements';
+import { STEP_MS, type Team } from '../sim/encounter';
 import wizardWalk from '../../assets/characters/wizard/modular/wizard-body-walk-4dir.png';
 import priestWalk from '../../assets/characters/priest/modular/priest-body-walk-4dir.png';
 import bardWalk from '../../assets/generated/character-outlines/bard/modular/bard-body-walk-4dir.png';
@@ -82,7 +92,7 @@ import {
 } from '../sim/iso';
 import {
   advanceWalker, createWalker, FOREST_ENTRANCE,
-  generateMap, isWildMap, roamTown, routeWalker, TOWN_CENTER, type MapId, type MapTile, type OverworldMap,
+  generateMap, isWildMap, roamTown, routeWalkerManual, TOWN_CENTER, type MapId, type MapTile, type OverworldMap,
   type Walker,
 } from '../sim/overworld';
 import { cellCenter, cellKey, cellOf, type Cell } from '../sim/room';
@@ -92,10 +102,11 @@ import { consumeBattleEvents, createBattleStatsForEncounter, type GuildWarBattle
 import { createTownWork, stepTownWork, syncTownRoster, type GoodsId, type TownWork, type WorkerBonus, type WorkerRest } from '../sim/townWork';
 import { TownView } from './TownView';
 import { SiteWorkView } from './SiteWorkView';
+import { MiningSiteView } from './MiningSiteView';
 import { TownChatterView, type ChatSpeaker } from './TownChatterView';
 import { createChatter, isChatMap, isChatting, resetChatter, stepChatter, type ChatParticipant } from '../sim/townChatter';
 import { herbPlots, type HerbStage } from '../sim/siteWork';
-import type { RentedWorker } from '../sim/workers';
+import type { MiningSiteState, RentedWorker, WorkMaterial } from '../sim/workers';
 import { createBuildingSprite, preloadBuildingArt, registerBuildingAnimations } from './buildingArt';
 import { ACTOR_SCALE, ActorView, SKILL_ICON_POPUP_OFFSET } from './ActorView';
 import { LevelUpEffect, preloadLevelUpFx } from './levelUpFx';
@@ -151,9 +162,9 @@ const sceneryOrigins: Record<string, { x: number; y: number }> = Object.fromEntr
  * their 5-frame idle strips and loop them; everything is anchored at its manifest ground anchor.
  */
 const sceneryManifests = import.meta.glob<Record<string, { frameSize: { width: number; height: number }; groundAnchor: { x: number; y: number } }>>(
-  '../../assets/maps/{frostveil-tundra,frostveil-town}/{flora,landmarks,props,buildings}/*.json', { eager: true, import: 'default' },
+  '../../assets/maps/{frostveil-tundra,frostveil-town,mining-site}/{flora,landmarks,props,buildings}/*.json', { eager: true, import: 'default' },
 );
-const sceneryImages = import.meta.glob<string>('../../assets/maps/{frostveil-tundra,frostveil-town}/{flora,landmarks,props}/*.png', { eager: true, import: 'default', query: '?url' });
+const sceneryImages = import.meta.glob<string>('../../assets/maps/{frostveil-tundra,frostveil-town,mining-site}/{flora,landmarks,props}/*.png', { eager: true, import: 'default', query: '?url' });
 const sceneryIdleStrips = import.meta.glob<string>('../../assets/maps/frostveil-town/buildings/*-idle.png', { eager: true, import: 'default', query: '?url' });
 const folderOf = (path: string) => path.split('/').slice(-3, -2)[0];
 for (const [path, manifest] of Object.entries(sceneryManifests)) {
@@ -164,7 +175,7 @@ for (const [path, manifest] of Object.entries(sceneryManifests)) {
 const sceneryKey = (art: string) => (art.includes('/') ? `scenery-${art}` : `map-prop-${art}`);
 const terrainRows: Record<string, Partial<Record<MapTile['ground'], number>>> = {
   home: { grass: 0, road: 1, plaza: 1, moss: 2, earth: 3 },
-  town: { road: 0, grass: 1, earth: 2, moss: 1 },
+  town: { road: 0, grass: 1, earth: 2, moss: 1, plaza: 3, meadow: 4 },
   forest: { road: 0, grass: 1, earth: 0, moss: 2 },
   // Tutorial Field & Emberstead Fields: meadow grass, trail earth, forest floor (assets/generated/fields).
   tutorial: { road: 1, grass: 0, earth: 1, moss: 2 },
@@ -179,8 +190,10 @@ const terrainRows: Record<string, Partial<Record<MapTile['ground'], number>>> = 
   frostveil: { road: 1, grass: 0, earth: 1, moss: 2 },
   // Frostveil Town: the tundra rows plus frost-dusted cobble (road) and flagstone (plaza).
   frostveiltown: { grass: 0, earth: 1, moss: 2, road: 3, plaza: 4 },
+  // Standalone Raid Mining Site: slate cavern stone (grass), worn miner path (earth), crystal bedrock (moss).
+  miningsite: { grass: 0, earth: 1, moss: 2, road: 1 },
 };
-const mapBackground = { town: '#080a0e', forest: '#0d1718', tutorial: '#0c1410', fields: '#0c1410', steppe: '#17110a', steppetown: '#17110a', mirewood: '#08100d', frostveil: '#0c1218', frostveiltown: '#0c1218' };
+const mapBackground = { town: '#080a0e', forest: '#0d1718', tutorial: '#0c1410', fields: '#0c1410', steppe: '#17110a', steppetown: '#17110a', mirewood: '#08100d', frostveil: '#0c1218', frostveiltown: '#0c1218', miningsite: '#070a10' };
 const panKeys: Record<string, readonly [number, number]> = {
   ArrowLeft: [-70, 0], ArrowRight: [70, 0], ArrowUp: [0, -70], ArrowDown: [0, 70],
 };
@@ -190,6 +203,15 @@ const MAX_ZOOM = 3;
 const ZOOM_STEPS = [MIN_OVERWORLD_ZOOM, 1.25, 1.5, 2, 2.5, 3] as const;
 
 import { AEGIS_SAGE_ANIM } from '../sim/class/aegisSage';
+
+const QUEST_NPC_PLACEMENT = {
+  'lantern-scout': { at: { gx: 18, gy: 3 }, approach: { gx: 19, gy: 3 }, sheet: 'archer', label: 'Gate Scout' },
+  'lanternhold-apothecary': { at: { gx: 16, gy: 28 }, approach: { gx: 16, gy: 29 }, label: 'Apothecary' },
+  'lanternhold-lantern-keeper': { at: { gx: 18, gy: 25 }, approach: { gx: 19, gy: 25 }, label: 'Bridge Lantern Keeper' },
+  'lanternhold-blacksmith': { at: { gx: 32, gy: 16 }, approach: { gx: 32, gy: 17 }, label: 'Blacksmith' },
+} as const;
+
+type TownAction = 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house' | LanternQuestNpc;
 
 interface WalkerView {
   grimoire?: Phaser.GameObjects.Sprite;
@@ -202,6 +224,8 @@ interface WalkerView {
   /** Off-duty townsfolk: the spot they return to after chatting. */
   home?: Cell;
   levelUp?: LevelUpEffect;
+  questNpc?: { id: LanternQuestNpc; label: Phaser.GameObjects.Text };
+  npcArt?: LanternNpcArt;
 }
 
 export class OverworldScene extends Phaser.Scene {
@@ -268,7 +292,10 @@ export class OverworldScene extends Phaser.Scene {
   private townView!: TownView;
   /** Rented workers drawn at Steppe Town and Frostveil Town sites (time-based gathering). */
   private siteWorkView!: SiteWorkView;
+  private miningSiteView!: MiningSiteView;
   private siteWorkers: RentedWorker[] = [];
+  private miningSiteState: MiningSiteState | null = null;
+  private miningSitePending: Record<string, Partial<Record<WorkMaterial, number>>> = {};
   private townWork: TownWork = createTownWork();
   private townAssignments: Record<string, string | null> = {};
   private townAccumulator = 0;
@@ -287,7 +314,9 @@ export class OverworldScene extends Phaser.Scene {
   private toolShopListener?: () => void;
   private blacksmithListener?: () => void;
   private alchemyListener?: () => void;
-  private pendingBuildingAction: { cell: Cell; kind: 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house' } | null = null;
+  private pendingBuildingAction: { cell: Cell; kind: TownAction } | null = null;
+  private questNpcListener?: (npc: LanternQuestNpc) => void;
+  private questNpcMarkers: Partial<Record<LanternQuestNpc, string>> = {};
   private interactiveStructures: { kind: 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'; at: Cell; w: number; h: number; sprite: Phaser.GameObjects.Sprite }[] = [];
   private selectedLot?: WorkLot;
   // ---- Active party & Emberstead Fields deployment ----
@@ -348,10 +377,17 @@ export class OverworldScene extends Phaser.Scene {
   }>();
   private arenaSkillFx: SkillFxView | null = null;
   private bossRaidAoeGfx?: Phaser.GameObjects.Graphics;
-  private bossRaidDrops = new Map<string, {
-    beacon: Phaser.GameObjects.Sprite | null;
-    icon: Phaser.GameObjects.Image | null;
-  }>();
+  private bossReliquary?: {
+    sprite: Phaser.GameObjects.Sprite;
+    fxGfx: Phaser.GameObjects.Graphics;
+    lastPhase: string;
+    slamSfxPlayed: boolean;
+    burstSfxPlayed: boolean;
+    particles: Array<{
+      x: number; y: number; vx: number; vy: number;
+      life: number; maxLife: number; size: number; color: number;
+    }>;
+  };
   private bossRaidRewardFired = false;
   private readonly arenaSfx = new CombatSfx(() => !!(this.bossRaid || this.dummyTest || this.battleArena) && !this.sys.isSleeping());
   private bossRaidTickListener?: (raid: BossRaidState | undefined) => void;
@@ -402,7 +438,9 @@ export class OverworldScene extends Phaser.Scene {
     this.sharedTextureKeys ??= new Set(this.textures.getTextureKeys());
     HomeView.preload(this.load);
     TownView.preload(this.load);
+    preloadLanternNpcArt(this.load);
     SiteWorkView.preload(this);
+    MiningSiteView.preload(this);
     preloadBuildingArt(this.load);
     preloadLevelUpFx(this);
     this.load.spritesheet('town-tiles', townTiles, { frameWidth: 64, frameHeight: 32 });
@@ -419,6 +457,7 @@ export class OverworldScene extends Phaser.Scene {
     this.load.spritesheet('mirewood-tiles', mirewoodTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet('frostveil-tiles', frostveilTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet('frostveiltown-tiles', frostveilTownTiles, { frameWidth: 64, frameHeight: 32 });
+    this.load.spritesheet('miningsite-tiles', miningSiteTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.image('frostveil-ice-lake', frostveilLake);
     for (const [path, url] of Object.entries(sceneryImages)) {
       this.load.image(sceneryKey(`${folderOf(path)}/${path.split('/').pop()!.replace('.png', '')}`), url);
@@ -572,6 +611,7 @@ export class OverworldScene extends Phaser.Scene {
     this.homeView = new HomeView(this);
     this.townView = new TownView(this);
     this.siteWorkView = new SiteWorkView(this);
+    this.miningSiteView = new MiningSiteView(this);
     this.chatterView = new TownChatterView(this);
     this.initialized = true;
     this.cameras.main.setRoundPixels(true);
@@ -707,6 +747,20 @@ export class OverworldScene extends Phaser.Scene {
     this.siteWorkers = [...workers];
   }
 
+  /** Sync active Raid Mining Site state and staged crystals for live Storage Cart & crystal rendering. */
+  setMiningSiteData(
+    site: MiningSiteState | null | undefined,
+    pendingGoods: Record<string, Partial<Record<WorkMaterial, number>>>,
+  ): void {
+    this.miningSiteState = site ?? null;
+    this.miningSitePending = pendingGoods;
+  }
+
+  /** Callback invoked when the player clicks the central Storage Cart in the Mining Site. */
+  setMiningSiteCartClickHandler(cb: (() => void) | null): void {
+    this.miningSiteView?.setCartClickHandler(cb);
+  }
+
   /** Harvested goods, reported once each per worker as they bring them in. */
   onTownGoods(
     fn: (
@@ -733,8 +787,41 @@ export class OverworldScene extends Phaser.Scene {
     this.blacksmithListener = fn;
   }
 
+  openTownBlacksmith(): void {
+    this.blacksmithListener?.();
+  }
+
   onAlchemy(fn: () => void): void {
     this.alchemyListener = fn;
+  }
+
+  onLanternQuestNpc(fn: (npc: LanternQuestNpc) => void): void {
+    this.questNpcListener = fn;
+  }
+
+  setLanternQuestMarkers(markers: Partial<Record<LanternQuestNpc, string>>): void {
+    this.questNpcMarkers = markers;
+    for (const { questNpc } of this.townsfolk) {
+      if (questNpc) questNpc.label.setText(this.questNpcLabel(questNpc.id));
+    }
+  }
+
+  visitLanternQuestNpc(id: LanternQuestNpc): void {
+    const leader = this.people[0];
+    if (!this.initialized || this.mapId !== 'town' || this.sys.isSleeping() || !leader) return;
+    const { at, approach } = QUEST_NPC_PLACEMENT[id];
+    const p = project(this.projection, townWalkerGround(cellCenter(at.gx, at.gy)));
+    this.setFollowTarget(null);
+    this.centerCamera(p.x, p.y);
+    const here = cellOf(leader.walker.pos);
+    if (here.gx === approach.gx && here.gy === approach.gy) {
+      leader.walker.route = [];
+      this.pendingBuildingAction = null;
+      this.triggerBuildingListener(id);
+    } else if (routeWalkerManual(leader.walker, this.map, approach, true)) {
+      this.pendingBuildingAction = { cell: approach, kind: id };
+      this.goal?.setVisible(false);
+    }
   }
 
   selectLot(lot: WorkLot | undefined): void {
@@ -1049,11 +1136,11 @@ export class OverworldScene extends Phaser.Scene {
 
   clearBossRaid(): void {
     if (this.bossRaid) this.clearArenaCombatViews();
-    for (const d of this.bossRaidDrops.values()) {
-      d.beacon?.destroy();
-      d.icon?.destroy();
+    if (this.bossReliquary) {
+      this.bossReliquary.sprite.destroy();
+      this.bossReliquary.fxGfx.destroy();
+      this.bossReliquary = undefined;
     }
-    this.bossRaidDrops.clear();
     this.bossRaidAoeGfx?.destroy();
     this.bossRaidAoeGfx = undefined;
     this.bossRaid = undefined;
@@ -1379,6 +1466,7 @@ export class OverworldScene extends Phaser.Scene {
       this.mapId === 'town' ? cellCenter(TOWN_CENTER.gx, TOWN_CENTER.gy) :
       this.mapId === 'steppetown' ? cellCenter(STEPPE_TOWN_PLAZA.gx, STEPPE_TOWN_PLAZA.gy) :
       this.mapId === 'frostveiltown' ? cellCenter(FROSTVEIL_TOWN_PLAZA.gx, FROSTVEIL_TOWN_PLAZA.gy) :
+      this.mapId === 'miningsite' ? MINING_SITE_CART.center :
         this.mapId === 'home' ? cellCenter(HOME_RALLY.gx, HOME_RALLY.gy) :
           this.people[0]?.walker.pos ?? cellCenter((this.map as FieldsMap).entrance?.gx ?? FIELDS_ENTRANCE.gx, (this.map as FieldsMap).entrance?.gy ?? FIELDS_ENTRANCE.gy);
     const { x, y } = project(this.projection, c);
@@ -1591,8 +1679,8 @@ export class OverworldScene extends Phaser.Scene {
       this.drainArenaEvents();
       this.syncArenaViews();
       this.drawBossRaidAoes();
-      this.syncBossRaidDrops();
-      if (this.bossRaid.phase === 'victory' && !this.bossRaidRewardFired) {
+      this.syncBossRaidDrops(dt);
+      if ((this.bossRaid.phase === 'shower' || this.bossRaid.phase === 'victory') && !this.bossRaidRewardFired) {
         this.bossRaidRewardFired = true;
         this.bossRaidRewardListener?.(this.bossRaid);
       }
@@ -1646,7 +1734,17 @@ export class OverworldScene extends Phaser.Scene {
       this.siteWorkView.sync(this.map, this.projection, this.siteWorkers, now);
       this.syncHerbPlots(now);
     }
-    const inTown = this.mapId === 'town' || this.mapId === 'steppetown' || this.mapId === 'frostveiltown' || this.mapId === 'home';
+    if (this.mapId === 'miningsite') {
+      this.miningSiteView.sync(
+        this.map as MiningSiteMap,
+        this.projection,
+        this.miningSiteState,
+        this.siteWorkers,
+        this.miningSitePending,
+        Date.now(),
+      );
+    }
+    const inTown = this.mapId === 'town' || this.mapId === 'steppetown' || this.mapId === 'frostveiltown' || this.mapId === 'miningsite' || this.mapId === 'home';
     const leader = this.people[0]?.walker;
     const trail = this.marchTrail;
     if (leader && trail) advanceWalker(leader, dt, (pos) => trail.record(pos, this.people.length - 1));
@@ -1772,6 +1870,7 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.initialized) return 'default';
 
     const p = this.cameras.main.getWorldPoint(x, y);
+    if (this.pickLanternQuestNpc(p.x, p.y)) return 'hover';
     const enemySets: Array<[readonly { id: string; team: string; hp: number }[], Map<string, ActorView>]> = [];
     if (this.fieldsEnc) enemySets.push([this.fieldsEnc.encounter.actors, this.fieldsViews]);
     if (this.raid) enemySets.push([this.raid.encounter.actors, this.raidViews]);
@@ -1785,12 +1884,8 @@ export class OverworldScene extends Phaser.Scene {
       }
     }
 
-    if (this.bossRaid) {
-      for (const drop of this.bossRaid.drops) {
-        if (!drop.collected && this.bossRaidDrops.get(drop.dropId)?.icon?.getBounds().contains(p.x, p.y)) {
-          return 'hover';
-        }
-      }
+    if (this.bossRaid?.phase === 'shower' && this.bossReliquary?.sprite.getBounds().contains(p.x, p.y)) {
+      return 'hover';
     }
 
     const c = cellOf(screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY));
@@ -1815,7 +1910,8 @@ export class OverworldScene extends Phaser.Scene {
   private pick(x: number, y: number): void {
     if (this.battleArena) return;
     const p = this.cameras.main.getWorldPoint(x, y);
-    const c = cellOf(screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY));
+    const rawGrid = screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY);
+    const c = cellOf(rawGrid);
     if (this.guildWar) {
       if (this.guildWar.phase === 'fighting' && issueGuildWarMove(this.guildWar, cellCenter(c.gx, c.gy))) {
         const pt = project(this.projection, cellCenter(c.gx, c.gy));
@@ -1826,6 +1922,11 @@ export class OverworldScene extends Phaser.Scene {
     }
     if (this.mapId === 'home' && this.raid) return;
     if (this.mapId === 'town') {
+      const npc = this.pickLanternQuestNpc(p.x, p.y);
+      if (npc) {
+        this.visitLanternQuestNpc(npc);
+        return;
+      }
       const fid = this.townView.pickFeature(p.x, p.y);
       const feat = (fid !== undefined ? this.map.town?.features.find((f) => f.id === fid) : undefined)
         ?? this.map.town?.features.find((f) => c.gx >= f.at.gx && c.gx < f.at.gx + f.w && c.gy >= f.at.gy && c.gy < f.at.gy + f.h);
@@ -1837,9 +1938,8 @@ export class OverworldScene extends Phaser.Scene {
       if (lotAt(c)) {
         // Tap a work lot to manage its farmers.
         this.lotListener?.(lotAt(c));
-      } else if (this.people[0] && routeWalker(this.people[0].walker, this.map, c, [])) {
-        const ground = cellCenter(c.gx, c.gy);
-        const pt = project(this.projection, townWalkerGround(ground));
+      } else if (this.people[0] && routeWalkerManual(this.people[0].walker, this.map, rawGrid)) {
+        const pt = project(this.projection, townWalkerGround(rawGrid));
         this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
         this.goal.setPosition(pt.x, pt.y).setVisible(true);
       }
@@ -1852,25 +1952,24 @@ export class OverworldScene extends Phaser.Scene {
         return;
       }
       this.pendingBuildingAction = null;
-      if (routeWalker(this.people[0].walker, this.map, c, [])) {
-        const ground = cellCenter(c.gx, c.gy);
-        const pt = project(this.projection, ground);
+      if (routeWalkerManual(this.people[0].walker, this.map, rawGrid)) {
+        const pt = project(this.projection, rawGrid);
         this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
         this.goal.setPosition(pt.x, pt.y).setVisible(true);
       }
-    } else if (this.people[0] && routeWalker(this.people[0].walker, this.map, c, [])) {
+    } else if (this.people[0] && routeWalkerManual(this.people[0].walker, this.map, rawGrid)) {
       this.pendingBuildingAction = null;
-      const ground = cellCenter(c.gx, c.gy);
-      const pt = project(this.projection, ground);
+      const pt = project(this.projection, rawGrid);
       this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
       this.goal.setPosition(pt.x, pt.y).setVisible(true);
     }
   }
 
-  private triggerBuildingListener(kind: 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'): void {
+  private triggerBuildingListener(kind: TownAction): void {
     if (kind === 'tool-shop') this.toolShopListener?.();
-    else if (kind === 'blacksmith-forgery') this.blacksmithListener?.();
-    else this.alchemyListener?.();
+    else if (kind === 'blacksmith-forgery') this.openTownBlacksmith();
+    else if (kind === 'alchemy-house') this.alchemyListener?.();
+    else this.questNpcListener?.(kind);
   }
 
   private approachBuilding(
@@ -1901,7 +2000,7 @@ export class OverworldScene extends Phaser.Scene {
       return;
     }
     for (const target of candidates) {
-      if (routeWalker(leader, this.map, target, [])) {
+      if (routeWalkerManual(leader, this.map, target, true)) {
         this.pendingBuildingAction = { cell: target, kind };
         const ground = cellCenter(target.gx, target.gy);
         const pt = project(this.projection, useTownGround ? townWalkerGround(ground) : ground);
@@ -1931,7 +2030,8 @@ export class OverworldScene extends Phaser.Scene {
   /** Where the party appears on maps they walk around (not the wilds). */
   private partyStart(): Cell {
     return this.mapId === 'town' ? TOWN_CENTER : this.mapId === 'steppetown' ? STEPPE_TOWN_PLAZA
-      : this.mapId === 'frostveiltown' ? FROSTVEIL_TOWN_PLAZA : FOREST_ENTRANCE;
+      : this.mapId === 'frostveiltown' ? FROSTVEIL_TOWN_PLAZA
+      : this.mapId === 'miningsite' ? MINING_SITE_ENTRANCE : FOREST_ENTRANCE;
   }
 
   private spawnOverworldParty(start: Cell, leader = createWalker(start, 3), trail = new FormationTrail(leader.pos)): void {
@@ -1943,7 +2043,7 @@ export class OverworldScene extends Phaser.Scene {
     this.clearTownsfolk();
     this.marchTrail = trail;
     this.marchFollowers = this.activeParty.slice(1).map(() => new FormationFollower());
-    const inTown = this.mapId === 'town' || this.mapId === 'steppetown' || this.mapId === 'frostveiltown' || this.mapId === 'home';
+    const inTown = this.mapId === 'town' || this.mapId === 'steppetown' || this.mapId === 'frostveiltown' || this.mapId === 'miningsite' || this.mapId === 'home';
     for (let i = 0; i < this.activeParty.length; i++) {
       const sheet = this.sheetForTroopId(this.activeParty[i]);
       const walker = i === 0
@@ -1960,6 +2060,7 @@ export class OverworldScene extends Phaser.Scene {
     this.stopChatter();
     for (const person of this.townsfolk) {
       person.levelUp?.destroy();
+      person.questNpc?.label.destroy();
       person.view.destroy();
     }
     this.townsfolk = [];
@@ -1985,6 +2086,7 @@ export class OverworldScene extends Phaser.Scene {
       views.set(id, person);
     });
     this.townsfolk.forEach((person, i) => {
+      if (person.questNpc) return;
       const id = `folk-${i}`;
       participants.push({ id, classId: this.chatClass(person.sheet), walker: person.walker, home: person.home });
       views.set(id, person);
@@ -2010,6 +2112,8 @@ export class OverworldScene extends Phaser.Scene {
     if (this.bossRaid || this.guildWar) return;
     if (this.mapId !== 'town' && this.mapId !== 'steppetown' && this.mapId !== 'frostveiltown') return;
 
+    if (this.mapId === 'town') this.spawnLanternQuestNpcs();
+
     const activeSheets = new Set(this.activeParty.map((id) => this.sheetForTroopId(id)));
     const benchSheets = Object.keys(TROOP_IDLE_SPRITES)
       .map((id) => this.sheetForTroopId(id))
@@ -2018,6 +2122,8 @@ export class OverworldScene extends Phaser.Scene {
 
     const candidates = this.map.tiles
       .filter((t) => (t.ground === 'road' || t.ground === 'plaza') && !this.map.props.has(cellKey(t)))
+      .filter((t) => this.mapId !== 'town' || !Object.values(QUEST_NPC_PLACEMENT).some(({ at, approach }) =>
+        cellKey(t) === cellKey(at) || cellKey(t) === cellKey(approach)))
       .map((t) => ({ cell: t, dist: Math.abs(t.gx - center.gx) + Math.abs(t.gy - center.gy) }))
       .filter((x) => x.dist >= 2 && x.dist <= 12)
       .sort((a, b) => a.dist - b.dist || a.cell.gy - b.cell.gy || a.cell.gx - b.cell.gx);
@@ -2047,7 +2153,45 @@ export class OverworldScene extends Phaser.Scene {
     }
   }
 
+  private questNpcLabel(id: LanternQuestNpc): string {
+    const marker = this.questNpcMarkers[id];
+    return marker ? `${marker}  ${QUEST_NPC_PLACEMENT[id].label}` : QUEST_NPC_PLACEMENT[id].label;
+  }
+
+  private spawnLanternQuestNpcs(): void {
+    for (const id of Object.keys(QUEST_NPC_PLACEMENT) as LanternQuestNpc[]) {
+      const { at } = QUEST_NPC_PLACEMENT[id];
+      const walker = createWalker(at, 0);
+      const person = id === 'lantern-scout' ? this.makePerson(QUEST_NPC_PLACEMENT[id].sheet, walker, false)
+        : this.makeAuthoredTownNpc(LANTERN_NPC_ART[id], walker);
+      const label = this.add.text(person.view.x, person.view.y - 37, this.questNpcLabel(id), {
+        fontFamily: 'system-ui, sans-serif', fontSize: '10px', fontStyle: 'bold', color: '#ffe0a1',
+        backgroundColor: '#17151d', padding: { x: 4, y: 2 },
+      }).setOrigin(0.5, 1).setDepth(10_000);
+      person.questNpc = { id, label };
+      this.townsfolk.push(person);
+    }
+  }
+
+  private makeAuthoredTownNpc(art: LanternNpcArt, walker: Walker): WalkerView {
+    const { frameSize, groundAnchor } = art;
+    const shadow = this.add.ellipse(0, -1, 17, 7, 0x090912, 0.4);
+    const sprite = this.add.sprite(0, 0, art.id, 0)
+      .setOrigin(groundAnchor.x / frameSize.width, groundAnchor.y / frameSize.height);
+    const view = this.add.container(0, 0, [shadow, sprite]);
+    const person = { walker, view, sprite, sheet: art.id, npcArt: art };
+    this.drawPerson(person);
+    return person;
+  }
+
+  private pickLanternQuestNpc(x: number, y: number): LanternQuestNpc | undefined {
+    if (this.mapId !== 'town') return undefined;
+    return this.townsfolk.find(({ questNpc, sprite }) => questNpc
+      && (questNpc.label.getBounds().contains(x, y) || sprite.getBounds().contains(x, y)))?.questNpc?.id;
+  }
+
   private buildMap(): void {
+    this.pendingBuildingAction = null;
     // A deployment belongs to one wild map; leaving it withdraws the party.
     if (this.fieldsEnc && this.fieldsEnc.mapId !== this.mapId) {
       this.clearFieldsParty();
@@ -2056,6 +2200,7 @@ export class OverworldScene extends Phaser.Scene {
     if (this.mapId === 'home') {
       this.townView.clear();
       this.siteWorkView.clear();
+      this.miningSiteView.clear();
       this.projection = HOME_PROJECTION;
       this.cameras.main.setBackgroundColor('#0c1410').setSize(this.scale.width, this.scale.height);
       this.drawHome();
@@ -2066,6 +2211,7 @@ export class OverworldScene extends Phaser.Scene {
     this.homeView.clear();
     this.townView.clear();
     this.siteWorkView.clear();
+    this.miningSiteView.clear();
     this.map = this.battleArena?.map ?? this.dummyArena ?? (this.guildWar
       ? this.guildWar.map
       : this.bossRaid
@@ -2255,14 +2401,7 @@ export class OverworldScene extends Phaser.Scene {
           const p = project(this.projection, target.pos);
           const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
           const y = p.y - 28 - iconOffset;
-          if (ev.critical) {
-            this.spawnCritPopup(p.x, y, `-${ev.hpLost}`);
-          } else if (ev.elementPct === 0) {
-            this.spawnFloatingText(p.x, y, 'Immune', '#b8c0cc');
-          } else {
-            const color = target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
-            this.spawnDamagePopup(p.x, y, `-${ev.hpLost}`, color);
-          }
+          this.spawnHitPopup(p.x, y, ev, target.team);
         }
       }
     }
@@ -2274,7 +2413,7 @@ export class OverworldScene extends Phaser.Scene {
           if (ev.type === 'hall-hit') {
             sound.play('raid_hall-hit');
             const p = project(this.projection, this.raid.townHall.pos);
-            this.spawnFloatingText(p.x, p.y - 56, `-${ev.hpLost}`, '#ff6b6b');
+            this.spawnFloatingText(p.x, p.y - 56, `${ev.hpLost}`, '#ff6b6b');
           } else if (ev.type === 'hall-regen') {
             sound.play('raid_hall-regen');
             const p = project(this.projection, this.raid.townHall.pos);
@@ -2413,14 +2552,7 @@ export class OverworldScene extends Phaser.Scene {
           const p = project(this.projection, target.pos);
           const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
           const y = p.y - 28 - iconOffset;
-          if (ev.critical) {
-            this.spawnCritPopup(p.x, y, `-${ev.hpLost}`);
-          } else if (ev.elementPct === 0) {
-            this.spawnFloatingText(p.x, y, 'Immune', '#b8c0cc');
-          } else {
-            const color = target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
-            this.spawnDamagePopup(p.x, y, `-${ev.hpLost}`, color);
-          }
+          this.spawnHitPopup(p.x, y, ev, target.team);
         }
       }
     }
@@ -2516,6 +2648,7 @@ export class OverworldScene extends Phaser.Scene {
     x0: number,
     y0: number,
     critical: boolean,
+    baseAlpha = 1,
   ): void {
     const seq = this.popupBounceSeq++;
     const dir = seq % 2 === 0 ? 1 : -1;
@@ -2542,25 +2675,48 @@ export class OverworldScene extends Phaser.Scene {
           ? 0.78 + (punch - 0.78) * (popT / 0.45)
           : punch - (punch - 1) * ((popT - 0.45) / 0.55);
         const fade = Math.max(0, ageMs - holdMs) / fadeMs;
-        obj.setPosition(Math.round(bx), Math.round(by)).setScale(scale).setAlpha(Math.max(0, 1 - fade));
+        obj.setPosition(Math.round(bx), Math.round(by)).setScale(scale).setAlpha(baseAlpha * Math.max(0, 1 - fade));
       },
       onComplete: () => obj.destroy(),
     });
   }
 
-  private spawnDamagePopup(x: number, y: number, value: string, color: string): void {
-    const label = this.add.text(Math.round(x), Math.round(y), value, {
-      fontFamily: 'Georgia, serif',
-      fontSize: '14px',
-      fontStyle: 'bold',
-      color,
-      stroke: '#090b12',
-      strokeThickness: 3,
-    }).setOrigin(0.5).setDepth(5000);
-    this.animateBouncyPopup(label, Math.round(x), Math.round(y), false);
+  private spawnHitPopup(
+    x: number,
+    y: number,
+    ev: { hpLost: number; critical?: boolean; element?: Element; elementPct?: number },
+    targetTeam: Team,
+  ): void {
+    const spec = formatDamagePopup({
+      hpLost: ev.hpLost,
+      targetTeam,
+      critical: ev.critical,
+      element: ev.element,
+      elementPct: ev.elementPct,
+      baseFontSize: ev.critical ? 16 : 14,
+    });
+    if (spec.kind === 'immune') {
+      this.spawnFloatingText(x, y, spec.text, spec.color);
+    } else if (spec.kind === 'crit') {
+      this.spawnCritPopup(x, y, spec);
+    } else {
+      this.spawnDamagePopup(x, y, spec);
+    }
   }
 
-  private spawnCritPopup(x: number, y: number, value: string): void {
+  private spawnDamagePopup(x: number, y: number, spec: DamagePopupSpec): void {
+    const label = this.add.text(Math.round(x), Math.round(y), spec.text, {
+      fontFamily: 'Georgia, serif',
+      fontSize: `${spec.fontSize}px`,
+      fontStyle: 'bold',
+      color: spec.color,
+      stroke: '#090b12',
+      strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(5000).setAlpha(spec.alpha);
+    this.animateBouncyPopup(label, Math.round(x), Math.round(y), false, spec.alpha);
+  }
+
+  private spawnCritPopup(x: number, y: number, spec: DamagePopupSpec): void {
     const style = (size: number, color: string): Phaser.Types.GameObjects.Text.TextStyle => ({
       fontFamily: 'Georgia, serif',
       fontSize: `${size}px`,
@@ -2569,7 +2725,7 @@ export class OverworldScene extends Phaser.Scene {
       stroke: '#090b12',
       strokeThickness: 3,
     });
-    const num = this.add.text(0, 0, value, style(16, '#fff4dc')).setOrigin(0.5, 0.5);
+    const num = this.add.text(0, 0, spec.text, style(spec.fontSize, spec.color)).setOrigin(0.5, 0.5);
     const crit = this.add.text(0, 0, 'CRIT', style(9, '#fff4dc')).setOrigin(0.5, 1);
     const groupW = Math.max(num.width, crit.width);
     const burstW = Math.max(40, Math.ceil((groupW + 10) / 0.6));
@@ -2578,8 +2734,8 @@ export class OverworldScene extends Phaser.Scene {
     const burst = this.add.image(0, cy, 'crit-burst').setDisplaySize(burstW, burstH).setOrigin(0.5, 0.5);
     num.setPosition(0, cy + 4);
     crit.setPosition(0, Math.round(cy + 4 - num.height / 2 + 4));
-    const box = this.add.container(Math.round(x), Math.round(y), [burst, num, crit]).setDepth(5000);
-    this.animateBouncyPopup(box, Math.round(x), Math.round(y), true);
+    const box = this.add.container(Math.round(x), Math.round(y), [burst, num, crit]).setDepth(5000).setAlpha(spec.alpha);
+    this.animateBouncyPopup(box, Math.round(x), Math.round(y), true, spec.alpha);
   }
 
   private spawnLootPopups(ev: FieldDropEvent): void {
@@ -2721,8 +2877,14 @@ export class OverworldScene extends Phaser.Scene {
     return person;
   }
 
-  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, grimoire }: WalkerView): void {
+  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, grimoire, npcArt }: WalkerView): void {
     const p = project(this.projection, this.mapId === 'town' ? townWalkerGround(walker.pos) : walker.pos);
+    if (npcArt) {
+      const row = npcArt.rows.indexOf(walker.facing);
+      sprite.setFrame(row * npcArt.clip.framesPerDirection + frameAt(npcArt.clip, this.time.now));
+      view.setPosition(Math.round(p.x), Math.round(p.y));
+      return;
+    }
     const row = DIRECTIONS.indexOf(walker.facing);
     const walking = walker.walkMs > 0;
     const walkFrames = sheet === 'ninja' || sheet === 'brawler' || sheet === 'crusader' || sheet === 'gunner' || sheet === 'reaper' || sheet === 'dragoon' || sheet === 'alchemist' || sheet === 'fencer' ? 6 : 4;
@@ -3133,14 +3295,7 @@ export class OverworldScene extends Phaser.Scene {
         const g = project(this.projection, target.pos);
         const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
         const y = this.battleArena ? g.y - target.anim.groundAnchor.y - 30 : g.y - 28 - iconOffset;
-        if (ev.critical) {
-          this.spawnCritPopup(g.x, y, `-${ev.hpLost}`);
-        } else if (ev.elementPct === 0) {
-          this.spawnFloatingText(g.x, y, 'Immune', '#b8c0cc');
-        } else {
-          const color = target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
-          this.spawnDamagePopup(g.x, y, `-${ev.hpLost}`, color);
-        }
+        this.spawnHitPopup(g.x, y, ev, target.team);
       }
     }
   }
@@ -3166,62 +3321,200 @@ export class OverworldScene extends Phaser.Scene {
     }
   }
 
-  private syncBossRaidDrops(): void {
+  private syncBossRaidDrops(dtMs: number): void {
     if (!this.bossRaid || (this.bossRaid.phase !== 'shower' && this.bossRaid.phase !== 'victory')) return;
     const raid = this.bossRaid;
-    const arcMs = 450;
-    const t = Math.min(1, raid.showerElapsedMs / arcMs);
+    const pt = project(this.projection, raid.reliquaryPos);
+    const cx = Math.round(pt.x);
+    const cy = Math.round(pt.y);
 
-    for (const drop of raid.drops) {
-      let entry = this.bossRaidDrops.get(drop.dropId);
-      if (!entry && !drop.collected) {
-        const toPt = project(this.projection, drop.to);
-        const bKey = lootBeaconKey(beaconRarityForDrop(drop.rarity));
-        const beacon = this.textures.exists(bKey)
-          ? this.add.sprite(Math.round(toPt.x), Math.round(toPt.y), bKey, 0)
-            .setOrigin(
-              LOOT_BEACONS.groundAnchor.x / LOOT_BEACONS.frameWidth,
-              LOOT_BEACONS.groundAnchor.y / LOOT_BEACONS.frameHeight,
-            )
-            .setDepth(4998)
-          : null;
-        const texKey = `item-${drop.itemId}`;
-        const icon = this.textures.exists(texKey)
-          ? this.add.image(Math.round(toPt.x), Math.round(toPt.y), texKey)
-            .setDisplaySize(18, 18)
-            .setOrigin(0.5, 0.5)
-            .setDepth(4999)
-            .setInteractive({ useHandCursor: true })
-          : null;
-        icon?.on('pointerdown', () => {
-          collectBossRaidDrop(raid, drop.dropId);
-          this.syncBossRaidDrops();
+    const spoils = buildBossSpoilsReveal(raid);
+    const palette = spoils.highestRarity === 'mythic'
+      ? { main: 0xff4d45, bright: 0xffc2b8 }
+      : spoils.highestRarity === 'rare'
+        ? { main: 0xf5c443, bright: 0xfff3b8 }
+        : spoils.highestRarity === 'uncommon'
+          ? { main: 0xc280ff, bright: 0xf0d4ff }
+          : { main: 0x5bb8ff, bright: 0xc8f0ff };
+
+    if (!this.bossReliquary && this.textures.exists(BOSS_RELIQUARY_ART.key)) {
+      const fxGfx = this.add.graphics().setDepth(4997);
+      const sprite = this.add.sprite(cx, cy, BOSS_RELIQUARY_ART.key, 0)
+        .setOrigin(BOSS_RELIQUARY_ART.anchorX, BOSS_RELIQUARY_ART.anchorY)
+        .setDepth(4999)
+        .setInteractive({ useHandCursor: true });
+      sprite.on('pointerdown', () => {
+        if (openBossReliquary(raid)) {
+          sound.play('hero_priest_radiant-windup');
           this.bossRaidTickListener?.(raid);
+        }
+      });
+      this.bossReliquary = {
+        sprite,
+        fxGfx,
+        lastPhase: '',
+        slamSfxPlayed: false,
+        burstSfxPlayed: false,
+        particles: [],
+      };
+    }
+
+    const rel = this.bossReliquary;
+    if (!rel) return;
+
+    const dt = Math.min(0.05, Math.max(0.001, dtMs / 1000));
+    const tMs = raid.reliquaryElapsedMs;
+    const rPhase = raid.phase === 'victory' ? 'victory' : raid.reliquaryPhase;
+
+    if (rPhase !== rel.lastPhase) {
+      if (rPhase === 'crack') {
+        sound.play('hero_priest_radiant-windup');
+      } else if (rPhase === 'open' && !rel.burstSfxPlayed) {
+        rel.burstSfxPlayed = true;
+        sound.play('hero_priest_radiant-impact');
+        for (let i = 0; i < 24; i++) {
+          const ang = -Math.PI * 0.12 - Math.random() * Math.PI * 0.76;
+          const spd = 45 + Math.random() * 95;
+          rel.particles.push({
+            x: cx + (Math.random() - 0.5) * 18,
+            y: cy - 22,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            size: i % 3 === 0 ? 4 : 3,
+            color: i % 3 === 0 ? 0xffffff : i % 2 === 0 ? palette.bright : palette.main,
+          });
+        }
+      }
+      rel.lastPhase = rPhase;
+    }
+
+    let frame = 0;
+    let ox = 0;
+    let oy = 0;
+    let sx = 1;
+    let sy = 1;
+    let ringScale = 1;
+    let ringAlpha = 0.7;
+    let pillarW = 28;
+    let pillarAlpha = 0.6;
+
+    if (rPhase === 'drop') {
+      const fallMs = RELIQUARY_DROP_MS * 0.48;
+      if (tMs < fallMs) {
+        const p = tMs / fallMs;
+        oy = -135 * (1 - p * p);
+        sx = 0.92;
+        sy = 1.1;
+        ringScale = 0.5 + 0.5 * p;
+        ringAlpha = 0.2 + 0.4 * p;
+        pillarAlpha = 0.2;
+      } else {
+        if (!rel.slamSfxPlayed) {
+          rel.slamSfxPlayed = true;
+          sound.play('ui_marks-gain');
+          for (let i = 0; i < 12; i++) {
+            const ang = (Math.PI * 2 * i) / 12;
+            const spd = 24 + Math.random() * 34;
+            rel.particles.push({
+              x: cx + Math.cos(ang) * 12,
+              y: cy + Math.sin(ang) * 6,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd * 0.45 - 6,
+              life: 0.36 + Math.random() * 0.16,
+              maxLife: 0.52,
+              size: 3,
+              color: i % 3 === 0 ? palette.main : 0x9b9384,
+            });
+          }
+        }
+        const b = Math.min(1, (tMs - fallMs) / (RELIQUARY_DROP_MS - fallMs));
+        if (b < 0.5) {
+          const s = Math.sin((b / 0.5) * Math.PI);
+          sx = 1 + 0.18 * s;
+          sy = 1 - 0.16 * s;
+        }
+        ringScale = 1 + 0.1 * Math.sin(b * Math.PI);
+        ringAlpha = 0.85;
+      }
+    } else if (rPhase === 'idle') {
+      const seq = [0, 1, 2, 1];
+      frame = seq[Math.floor(tMs / 190) % seq.length];
+      const pulse = 0.5 + 0.5 * Math.sin((tMs / 1000) * 4.5);
+      ringScale = 0.98 + 0.05 * pulse;
+      ringAlpha = 0.6 + 0.3 * pulse;
+      pillarW = 24 + 10 * pulse;
+      pillarAlpha = 0.55 + 0.3 * pulse;
+      if (Math.random() < dt * 12) {
+        rel.particles.push({
+          x: cx + (Math.random() - 0.5) * 38,
+          y: cy - 16 - Math.random() * 14,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -(18 + Math.random() * 24),
+          life: 0.55 + Math.random() * 0.35,
+          maxLife: 0.9,
+          size: 2,
+          color: Math.random() < 0.35 ? palette.bright : palette.main,
         });
-        entry = { beacon, icon };
-        this.bossRaidDrops.set(drop.dropId, entry);
       }
+    } else if (rPhase === 'crack') {
+      const p = Math.min(1, tMs / RELIQUARY_CRACK_MS);
+      frame = p < 0.45 ? 2 : 3;
+      ox = Math.round(Math.sin(tMs * 0.08) * (2.5 + 4 * p));
+      sx = 1 + 0.07 * p;
+      sy = 1 + 0.07 * p;
+      pillarW = 32 + 22 * p;
+      pillarAlpha = 0.8 + 0.3 * p;
+    } else if (rPhase === 'open') {
+      const p = Math.min(1, tMs / RELIQUARY_OPEN_MS);
+      frame = p < 0.2 ? 4 : p < 0.4 ? 5 : p < 0.85 ? 6 : 7;
+      pillarW = 54;
+      pillarAlpha = Math.max(0, 1 - p);
+      ringAlpha = Math.max(0.25, 0.9 - p * 0.6);
+    } else {
+      frame = 7;
+      pillarAlpha = 0.12;
+      ringAlpha = 0.25;
+      rel.sprite.disableInteractive();
+    }
 
-      if (!entry) continue;
-      if (drop.collected) {
-        entry.beacon?.destroy();
-        entry.icon?.destroy();
-        this.bossRaidDrops.delete(drop.dropId);
-        continue;
-      }
+    rel.sprite
+      .setFrame(frame)
+      .setPosition(Math.round(cx + ox), Math.round(cy + oy))
+      .setScale(sx, sy);
 
-      const fromPt = project(this.projection, drop.from);
-      const toPt = project(this.projection, drop.to);
-      const curX = fromPt.x + (toPt.x - fromPt.x) * t;
-      const arcLift = Math.sin(Math.PI * t) * 38;
-      const itemOffset = LOOT_BEACONS.itemAnchor.y - LOOT_BEACONS.groundAnchor.y;
-      const curY = fromPt.y + (toPt.y - fromPt.y) * t - arcLift + itemOffset * t;
+    rel.particles = rel.particles.filter((pt) => {
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      return pt.life > 0;
+    });
 
-      entry.icon?.setPosition(Math.round(curX), Math.round(curY));
-      if (entry.beacon) {
-        entry.beacon.setVisible(t >= 0.85);
-        entry.beacon.setFrame(Math.floor(raid.showerElapsedMs / LOOT_BEACONS.frameMs) % LOOT_BEACONS.frameCount);
-      }
+    const g = rel.fxGfx;
+    g.clear();
+    // Runic floor ring
+    g.lineStyle(2, palette.main, ringAlpha);
+    g.strokeEllipse(cx, cy - 2, 92 * ringScale, 46 * ringScale);
+    g.lineStyle(1, palette.bright, ringAlpha * 0.75);
+    g.strokeEllipse(cx, cy - 2, 78 * ringScale, 39 * ringScale);
+
+    // Stepped vertical pixel light pillar
+    if (pillarAlpha > 0.02) {
+      const h = 220;
+      g.fillStyle(palette.main, 0.2 * pillarAlpha);
+      g.fillRect(Math.round(cx - pillarW / 2), cy - h, Math.round(pillarW), h - 4);
+      g.fillStyle(palette.main, 0.35 * pillarAlpha);
+      g.fillRect(Math.round(cx - pillarW * 0.28), cy - h, Math.round(pillarW * 0.56), h - 4);
+      g.fillStyle(palette.bright, 0.5 * pillarAlpha);
+      g.fillRect(Math.round(cx - pillarW * 0.12), cy - h, Math.round(pillarW * 0.24), h - 4);
+    }
+
+    // Pixel embers / burst particles
+    for (const pt of rel.particles) {
+      const a = Math.max(0, Math.min(1, pt.life / pt.maxLife));
+      g.fillStyle(pt.color, a);
+      g.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
     }
   }
 
@@ -3374,14 +3667,7 @@ export class OverworldScene extends Phaser.Scene {
         this.triggerHitReactionFor(this.guildWarViews, enc, ev);
         const g = project(this.projection, target.pos);
         const y = g.y - (target.id === 'crystal-seal' ? 54 : 28);
-        if (ev.critical) {
-          this.spawnCritPopup(g.x, y, `-${ev.hpLost}`);
-        } else if (ev.elementPct === 0) {
-          this.spawnFloatingText(g.x, y, 'Immune', '#b8c0cc');
-        } else {
-          const color = target.team === 'hero' ? '#ff9a85' : '#ffe2a0';
-          this.spawnDamagePopup(g.x, y, `-${ev.hpLost}`, color);
-        }
+        this.spawnHitPopup(g.x, y, ev, target.team);
       }
     }
   }

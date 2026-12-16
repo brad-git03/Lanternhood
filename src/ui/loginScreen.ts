@@ -124,8 +124,8 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
     let topBanner: { text: string; tone: 'ok' | 'error' } | null = null;
     let mounted = false;
 
-    const finishToHome = (account: AuthAccount | null) => {
-      if (account) {
+    const finishToHome = (account: AuthAccount | null, enableCloudSync = true) => {
+      if (account && enableCloudSync) {
         cloudSync.start(account.userId, store);
       } else {
         cloudSync.stop();
@@ -148,15 +148,15 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
       const cloudRes = await fetchCloudSave(account.userId);
       if (!cloudRes.ok) {
         if (statusEl) {
-          statusEl.textContent = `Could not reach cloud saves (${cloudRes.error}). Continuing with local save.`;
+          statusEl.textContent = `Could not check cloud saves. Playing locally with sync paused. ${cloudRes.error}`;
           statusEl.dataset.tone = 'error';
         }
         if (store.state.onboarded) {
-          finishToHome(account);
+          finishToHome(account, false);
         } else {
-          openOnboardingModal(store, root, () => finishToHome(account), {
+          openOnboardingModal(store, root, () => finishToHome(account, false), {
             defaultName: account.username,
-            accountLabel: `synced to @${account.username}`,
+            accountLabel: `sync paused for @${account.username}`,
           });
         }
         return;

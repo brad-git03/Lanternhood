@@ -1,0 +1,41 @@
+{
+  "id": "cottage-townhouse",
+  "name": "Timber Townhouse",
+  "pixelsPerWorldPixel": 1,
+  "frameSize": {
+    "width": 153,
+    "height": 176
+  },
+  "groundAnchor": {
+    "x": 76,
+    "y": 138
+  },
+  "footprint": {
+    "widthTiles": 1,
+    "heightTiles": 1,
+    "origin": "minimum-grid-corner",
+    "centerOffset": {
+      "gx": 0.5,
+      "gy": 0.5
+    },
+    "cells": [
+      {
+        "gx": 0,
+        "gy": 0
+      }
+    ],
+    "referenceTilePixels": {
+      "width": 64,
+      "height": 32
+    }
+  },
+  "idle": {
+    "file": "cottage-townhouse-idle.png",
+    "framesPerRow": 1,
+    "durationMs": [
+      1000
+    ],
+    "playback": "loop",
+    "animatedElements": []
+  }
+}

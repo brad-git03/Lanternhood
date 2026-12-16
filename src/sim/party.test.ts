@@ -101,7 +101,7 @@ describe('caster projectiles', () => {
   it('Cast Speed shortens the windup to release; the cast pose still reaches the release frame', () => {
     const attrs = { ...createProgression().attributes, dex: 25 };
     const wiz = deriveStats(WIZARD_TROOP, attrs);
-    expect(wiz.castSpeedPct).toBe(25);
+    expect(wiz.castSpeedPct).toBe(75);
     const enc = createEncounter(sturdy, { troopStats: { wizard: wiz } });
     // Put Firebolt on cooldown so the Wizard casts its basic fireball here.
     const wizard = enc.actors.find((a) => a.id === 'wizard')!;
@@ -110,19 +110,19 @@ describe('caster projectiles', () => {
     const rel = ofType(enc, 'cast-release').find((e) => e.caster === 'wizard')!;
     const start = ofType(enc, 'attack-start').find((e) => e.attackId === rel.attackId)!;
     const base = impactTimeMs(CASTER_KITS.wizard.anim.clips.attack);
-    expect(rel.t - start.t).toBeGreaterThanOrEqual(base / 1.25 - 1e-6);
-    expect(rel.t - start.t).toBeLessThan(base / 1.25 + 17);
+    expect(rel.t - start.t).toBeGreaterThanOrEqual(base / 1.75 - 1e-6);
+    expect(rel.t - start.t).toBeLessThan(base / 1.75 + 17);
     expect(resolvePose(wizard)).toMatchObject({ action: 'attack', index: 2 });
     expect(wizard.lastAttackActivationMs).toBe(rel.t);
     expect(attackCycleMs(wizard)).toBeCloseTo(troopCycleMs(WIZARD_TROOP, wiz));
     expect(troopCycleMs(WIZARD_TROOP, wiz)).toBeLessThan(troopCycleMs(WIZARD_TROOP, deriveStats(WIZARD_TROOP, createProgression().attributes)));
   });
 
-  it('Priest and Wizard are mages: 1.5× Luck and INT adds MATK', () => {
+  it('Priest and Wizard get milestone crit chance and INT adds MATK', () => {
     const attrs = { ...createProgression().attributes, luk: 10, int: 2 };
     for (const t of [WIZARD_TROOP, PRIEST_TROOP]) {
       const s = deriveStats(t, attrs);
-      expect(s).toMatchObject({ critChancePct: 15, critDamagePct: 175, magicAttack: t.base.magicAttack + 2 });
+      expect(s).toMatchObject({ critChancePct: 3, critDamagePct: 175, magicAttack: t.base.magicAttack + 2 });
     }
   });
 });

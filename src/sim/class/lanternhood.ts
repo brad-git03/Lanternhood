@@ -32,4 +32,7 @@ export const LANTERN_KITS = Object.fromEntries(LANTERN_CLASSES.map((id) => {
 
 export const SKELETON_WARRIOR_ANIM = animation('skeleton-warrior', skeleton);
 export const lanternAction = (classId: LanternClass, skillId?: string | null) =>
-  skillId?.startsWith(classId + '-') ? skillId.slice(classId.length + 1) : 'attack';
+  skillId === 'cryomancer-frostbite-chain' ? 'frost-lance'
+    : skillId === 'druid-guardian-of-thorns' ? 'barkskin'
+    : skillId === 'necromancer-grave-eruption' ? 'bone-prison'
+    : skillId?.startsWith(classId + '-') ? skillId.slice(classId.length + 1) : 'attack';

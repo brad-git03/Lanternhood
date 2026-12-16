@@ -1,7 +1,18 @@
+import { REAPER_SCYTHE_GRIPS } from './class/reaper';
+import { NEW_ACTIVE_IDS, NEW_SKILL_IDS } from './newSkillIds';
+import { emitNewSkillFx, newSkillAfterHit, newSkillDamageMultiplier, newSkillHealthChanged, releaseNewSkill,
+  newSkillAt, stepNewSkills, newSkillBaseAmount, inCenteredSquare, GRAND_SLAM_RADIUS, POTION_PITCHER_WIDTH,
+  POTION_PITCHER_AUTO_HP, THORN_GUARD_MELEE_REDUCTION,
+  type NewSkillFx, type NewSkillHooks, type NewSkillQueue, type NewSkillStatus } from './newSkills';
+import { newSkillManifests } from './newSkillArt';
 import { LANTERN_KITS, SKELETON_WARRIOR_ANIM, isLanternClass, lanternAction, type LanternClass } from './class/lanternhood';
 import { LANTERN_AREAS, LANTERN_ULTIMATES, lanternBark, chooseLanternSkill, clearLantern, lanternBlessedMpReducePct, lanternCastSpeedBonusPct, lanternChill, lanternCurse, lanternDeath,
   lanternDr, lanternFrozenHeartCritPct, lanternFx, lanternPrisonSlow, lanternRooted, releaseLantern, stepLantern, summonAttack,
   summonHaste, type LanternEncounter, type LanternFx, type LanternState, type SkeletonSummon } from './lanternhoodCombat';
+import { BLESSING_ID, BLESSING_DURATION_MS, blessingAtRank } from './priestBlessing';
+import { DIVINE_RETRIBUTION, DIVINE_WARD_STATUS, divineWardProtection, type DivineWard } from './divineRetribution';
+import youmuuArt from '../../assets/characters/samurai/modular/skills/youmuus-strike/effects.json';
+import { SWORD_SLASH, SWORD_SLASH_AXES, SWORD_SLASH_COMBAT, type SwordSlashWave } from './swordSlash';
 import { AEGIS_SAGE_ANIM, AEGIS_SAGE_CLIPS, AEGIS_SAGE_SOCKETS } from './class/aegisSage';
 import { RETREAT_AUTO_RANGE, RETREAT_BY_CLASS, RETREAT_BY_ID, retreatProgress,
   type EmergencyRetreat, type RetreatProfile } from './emergencyRetreats';
@@ -52,7 +63,7 @@ import { isSkillEnabled, SKILL_BY_ID, skillElement, skillHitCount } from './skil
 import { elementPct, MONSTER_SKILL_ELEMENTS, resolveAttackElement, type Element } from './elements';
 import type { ClipDef } from './clips';
 import { WARDEN_ANIM } from './class';
-import { DIRECTIONS, clipLengthMs, impactTimeMs, strikeTimings, type ActorAnimDef, type Direction } from './clips';
+import { DIRECTIONS, clipLengthMs, frameAt, impactTimeMs, strikeTimings, type ActorAnimDef, type Direction } from './clips';
 import { facingFromGridDelta, facingFromScreenDelta, project, type GridPoint } from './iso';
 import { findPath, walkSegmentClear } from './pathing';
 import { nextRandom } from './rng';
@@ -75,7 +86,7 @@ export interface AttackInProgress {
   id: number;
   targetId: string;
   elapsedMs: number;
-  deathArrival?: { from: GridPoint; to: GridPoint; facing: Direction };
+  deathArrival?: { from: GridPoint; to: GridPoint; facing: Direction; wakeStarted?: boolean };
   impactMs: number;
   lengthMs: number;
   /** Attack speed factor: clip time runs this many times faster than real time. */
@@ -119,6 +130,8 @@ export interface AttackInProgress {
   /** Locked target area for boss AoE casts (Solar Rupture / Sporefall Bloom / Glacial Shatter), marked on cast start. */
   kharokCast?: { skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter'; center: GridPoint; cells: { gx: number; gy: number }[] };
   voidWindup?: true;
+  swordSlashFacing?: Direction;
+  youmuu?: { from: GridPoint; to: GridPoint; facing: Direction; dashMs: number; started: boolean; landing?: GridPoint };
   absoluteZero?: { startedAt: number; cells: GridPoint[] };
   vharokCast?: { skillId: VharokSkillId; startedAt: number; cells: { gx: number; gy: number }[]; origin: GridPoint; targetPos: GridPoint };
   vharokPhaseTransition?: { startedAt: number };
@@ -130,6 +143,7 @@ export interface AttackInProgress {
 }
 
 export interface Combatant {
+  newSkillStatus?: NewSkillStatus;
   lantern?: LanternState;
   summon?: SkeletonSummon;
   ultimatePoseId?: number;
@@ -238,6 +252,8 @@ export interface Combatant {
   kharokCastReadyAt?: number;
   /** Optional active/cooling-down class skills shown alongside the basic attack icon. */
   skillStates?: SkillCastState[];
+  /** Cooldowns that continue after the skill is removed from the live loadout. */
+  unequippedSkillCooldowns?: Map<string, SkillCastState>;
   /** Skill power multipliers snapshotted from saved skill levels (1 = level 1). */
   skillPower: Record<string, number>;
   basicSkillId?: string;
@@ -258,6 +274,11 @@ export interface Combatant {
     damagePct: number; reductionPct: number; manaPerTick: number;
   };
   dragonsSpiritUntilMs?: number;
+  swordSlashUntilMs?: number;
+  divineWard?: DivineWard;
+  greedCoatUntilMs?: number;
+  blessingRank?: number;
+  blessing?: { source: string; untilMs: number; damagePct: number; movePct: number };
   songBuff?: { attackSpeedPct: number; castSpeedPct: number; untilMs: number;
     tailwind?: { startedAt: number; extended: boolean } } | null;
   /** Hymn of Focus: bonus crit chance. */
@@ -338,6 +359,7 @@ export interface SageShotCue {
 }
 
 export type EncounterEvent =
+  | NewSkillFx
   | LanternFx
   | { t: number; type: 'skill-activate'; actor: string; skillId: string }
   | { t: number; type: 'arena-stun'; target: string; durationMs: number; skillId?: string }
@@ -402,11 +424,17 @@ export type EncounterEvent =
   | { t: number; type: 'storm-windup'; stormId: number; source: string; skillId?: 'wizard-storm-rain' | 'wizard-meteor-storm'; center: GridPoint; cells: { gx: number; gy: number }[]; untilMs: number }
   | { t: number; type: 'storm-mark'; stormId: number; source: string; skillId?: 'wizard-storm-rain' | 'wizard-meteor-storm'; center: GridPoint; cells: { gx: number; gy: number }[] }
   | { t: number; type: 'storm-volley'; stormId: number; volley: number; skillId?: 'wizard-storm-rain' | 'wizard-meteor-storm' }
+  | { t: number; type: 'priest-blessing'; source: string; targets: string[]; untilMs: number }
   | { t: number; type: 'battle-song'; source: string; targets: string[]; untilMs: number }
   | { t: number; type: 'discord-debuff'; source: string; target: string; untilMs: number }
   | { t: number; type: 'appraise-mark'; source: string; target: string; bonusPct: number; untilMs: number }
   | { t: number; type: 'coin-burst'; source: string; target: string; stunUntilMs: number }
   | { t: number; type: 'freeze'; source: string; target: string; skillId?: string; freezeUntilMs: number }
+  | { t: number; type: 'sword-slash-release'; source: string; id: number; from: GridPoint; facing: Direction }
+  | { t: number; type: 'sword-slash-contact'; target: string; at: GridPoint }
+  | { t: number; type: 'divine-ward-block'; target: string; at: GridPoint; from: GridPoint; prevented: number }
+  | { t: number; type: 'greed-combat-hit'; source: string; target: string;
+      at: GridPoint; stunUntilMs?: number }
   | { t: number; type: 'greed-pop'; source: string; bonusMarks: number }
   | { t: number; type: 'evasion'; actor: string; untilMs: number; skillId: 'rogue-evasion' | 'rogue-shadow-step' }
   | { t: number; type: 'smoke-veil'; actor: string }
@@ -458,6 +486,10 @@ export type EncounterEvent =
   | { t: number; type: 'iaido-charge'; source: string; attackId: number; aim: GridPoint; chargeMs: number }
   | { t: number; type: 'iaido-slashes'; source: string; target: GridPoint; facing: Direction; timeScale: number }
   | { t: number; type: 'iaido-dash'; source: string; facing: Direction; from: GridPoint; to: GridPoint }
+  | { t: number; type: 'youmuu-wake'; source: string; attackId: number; facing: Direction; from: GridPoint; to: GridPoint }
+  | { t: number; type: 'youmuu-spin'; source: string; attackId: number; at: GridPoint }
+  | { t: number; type: 'youmuu-impact'; at: GridPoint; confirmed: boolean }
+  | { t: number; type: 'youmuu-contact'; target: string; at: GridPoint }
   | { t: number; type: 'crimson-iaido'; source: string; hitTargets: GridPoint[]; finisherMs: number }
   | { t: number; type: 'blade-rhythm'; actor: string; untilMs: number }
   | { t: number; type: 'heartseeker-cut'; actor: string; target: string }
@@ -518,6 +550,7 @@ export interface PendingVolatileHits {
 }
 
 export interface Encounter {
+  newSkillQueue?: NewSkillQueue;
   lantern?: LanternEncounter;
   arenaDuel?: boolean;
   /** Reachable combat targets picked this step, tracked only in wild encounters. */
@@ -554,6 +587,7 @@ export interface Encounter {
   miasmaPools: MiasmaPool[];
   pendingVolatileHits: PendingVolatileHits[];
   /** Cascading domino stages for boss AoE casts (Solar Rupture / Sporefall Bloom / Glacial Shatter). */
+  swordSlashWaves?: SwordSlashWave[];
   pendingDominoes: PendingBossDomino[];
   voidSingularity?: VoidSingularity;
   nextEffectId: number;
@@ -916,7 +950,10 @@ function equipSkills(
   const unlockedUltimates = Object.values(SKILL_BY_ID).filter((skill) => skill.ultimate &&
     skill.troopId === troop && (levels[skill.id] ?? 0) > 0).map(({ id }) => id);
   const retreat = RETREAT_BY_CLASS[baseId];
-  const liveAll = baseSkills && [...baseSkills, ...unlockedUltimates, ...(retreat ? [retreat.id] : [])].filter(isSkillEnabled);
+  const newSkills = requireUnlocked || equippedActiveSkills?.[baseId]
+    ? NEW_SKILL_IDS.filter((id) => SKILL_BY_ID[id].troopId === troop) : [];
+  const liveAll = baseSkills && [...new Set([...baseSkills, ...newSkills, ...unlockedUltimates, ...(retreat ? [retreat.id] : [])])]
+    .filter((id) => isSkillEnabled(id) && (!NEW_SKILL_IDS.some((key) => key === id) || newSkills.includes(id as typeof NEW_SKILL_IDS[number])));
   if (!liveAll) return;
   const slots = equippedActiveSkills?.[baseId]
     ?? (baseId === 'aegis-sage'
@@ -935,6 +972,7 @@ function equipSkills(
     });
   }
   actor.basicSkillId = BASIC_SKILL[troop];
+  if (troop === 'priest') actor.blessingRank = levels[BLESSING_ID] ?? 1;
   if (troop === 'aegis-sage') actor.arcaneWisdomCharges = 0;
   for (const id of [actor.basicSkillId, ...live]) {
     actor.skillPower[id] = skillPower(levels, id) * skillBuildMultiplier(id, actor.stats);
@@ -1099,7 +1137,7 @@ export function createEncounter(setup: EncounterSetup, opts: EncounterOptions = 
 /**
  * Re-apply saved skill levels and Active Skill Hotkeys to the hero troops of a running encounter,
  * so long-lived fights (wild maps, the dummy test) pick up loadout changes without a redeploy.
- * Skills that stay equipped keep their remaining cooldown; newly equipped skills start ready.
+ * Cooldowns belong to the troop and skill, even while the skill is unequipped.
  */
 export function syncSkillLoadout(
   enc: Encounter,
@@ -1116,7 +1154,17 @@ export function syncSkillLoadout(
     const charges = actor.arcaneWisdomCharges;
     equipSkills(actor, enc.skillLevels, undefined, Boolean(enc.requireUnlockedSkills), equippedActiveSkills);
     if (charges !== undefined) actor.arcaneWisdomCharges = charges;
-    actor.skillStates = actor.skillStates?.map((s) => prev.get(s.skillId) ?? s);
+    actor.skillStates = actor.skillStates?.map((state) => {
+      const saved = prev.get(state.skillId) ?? actor.unequippedSkillCooldowns?.get(state.skillId);
+      actor.unequippedSkillCooldowns?.delete(state.skillId);
+      prev.delete(state.skillId);
+      return saved ?? state;
+    });
+    for (const state of prev.values()) {
+      if (state.remainingMs <= 0) continue;
+      actor.unequippedSkillCooldowns ??= new Map();
+      actor.unequippedSkillCooldowns.set(state.skillId, state);
+    }
     const after = actor.skillStates ?? [];
     if (after.length !== before.length || after.some((s, i) => s.skillId !== before[i]?.skillId)) changed = true;
   }
@@ -1371,6 +1419,7 @@ function startNextWave(enc: Encounter): void {
     enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'encounter-over' });
   }
   enc.projectiles = [];
+  enc.swordSlashWaves = undefined;
   enc.storms = [];
   enc.pendingHeals = [];
   enc.miasmaPools = [];
@@ -1513,6 +1562,11 @@ function applyContactHits(count: number, ...hit: Parameters<typeof applyHit>): R
   return result;
 }
 
+const DIRECT_RANGED_SKILLS: ReadonlySet<string> = new Set([
+  'gunner-buckshot-blast', 'gunner-backstep-shot', 'gunner-bullet-rain', 'gunner-lead-hail',
+  'archer-volley', 'archer-sharpshoot',
+]);
+
 /** Resolve one hit: physical Hit vs Flee roll, seeded crit roll, damage, clamp, event, death. */
 function applyHit(
   enc: Encounter, attackerId: string, attackId: number, target: Combatant,
@@ -1537,7 +1591,9 @@ function applyHit(
     });
     return;
   }
-  let baseDmg = offense.damage;
+  const blessing = attacker?.blessing;
+  let baseDmg = !magic && !secondary && blessing && blessing.untilMs > enc.timeMs
+    ? offense.damage * (1 + blessing.damagePct / 100) : offense.damage;
   const cardHit = {
     magic,
     projectile: offense.projectile || projectileId !== undefined,
@@ -1545,7 +1601,10 @@ function applyHit(
   };
   const opposingHit = !secondary && attacker && attacker.team !== target.team;
   const enemyArea = Boolean(attacker && attacker.team !== target.team && skillId && (AREA_SKILLS.has(skillId) || LANTERN_AREAS.includes(skillId)));
-  if (opposingHit) baseDmg *= cardAttackMultiplier(enc, attacker, target, cardHit);
+  if (opposingHit) {
+    baseDmg *= cardAttackMultiplier(enc, attacker, target, cardHit);
+    baseDmg *= newSkillDamageMultiplier(attacker, target, enc.timeMs, skillId, cardHit.melee);
+  }
   const spirit = attacker && (attacker.dragonsSpiritUntilMs ?? 0) > enc.timeMs
     ? skillStatusEffect('dragoon-dragons-spirit') : undefined;
   if (spirit && !magic && attacker?.team !== target.team) baseDmg *= 1 + spirit.value / 100;
@@ -1558,8 +1617,14 @@ function applyHit(
       baseDmg *= 1 + Math.min(eye.maxBonusPct, eye.bonusPct * attacker.skillPower['archer-eagle-eye']) / 100;
     }
   }
-  if (!secondary && attacker?.discordDebuff && enc.timeMs <= attacker.discordDebuff.untilMs) {
-    baseDmg = Math.max(1, Math.round(baseDmg * (1 - Math.min(SKILL_CAPS.discordPct, attacker.discordDebuff.reductionPct) / 100)));
+  if (!secondary && attacker) {
+    const discord = attacker.discordDebuff && enc.timeMs <= attacker.discordDebuff.untilMs
+      ? attacker.discordDebuff : undefined;
+    const disarm = !magic && opposingHit && (attacker.newSkillStatus?.disarmUntil ?? 0) > enc.timeMs ? 15 : 0;
+    if (discord || (disarm > 0 && baseDmg > 0)) {
+      const outgoingCut = Math.max(Math.min(SKILL_CAPS.discordPct, discord?.reductionPct ?? 0), disarm);
+      baseDmg = Math.max(1, Math.round(baseDmg * (1 - outgoingCut / 100)));
+    }
   }
   const appraisal = !secondary && target.appraiseMark && enc.timeMs <= target.appraiseMark.untilMs ? target.appraiseMark.bonusPct : 0;
   const preyMark = !secondary && target.archerMark && enc.timeMs <= target.archerMark.untilMs ? target.archerMark.bonusPct : 0;
@@ -1598,7 +1663,8 @@ function applyHit(
   const killingIntent = attacker && (attacker.killingIntentUntilMs ?? 0) > enc.timeMs
     ? skillStatusEffect('rogue-killing-intent') : undefined;
   const eligible = (!secondary || secondaryCanCrit) && baseDmg > 0 && (config?.critical ?? true);
-  const critical = eligible && rollCritical(enc, { critChancePct: offense.critChancePct + (killingIntent?.modifiers.critChancePct ?? 0) + (spirit?.modifiers.critChancePct ?? 0) + steadyAimBonus + focusCritBonus + fencerCritBonus + (attacker?.samuraiWill && attacker.samuraiWill.untilMs > enc.timeMs ? attacker.samuraiWill.crit : 0) });
+  const critical = eligible && rollCritical(enc, { critChancePct: offense.critChancePct
+    + ((attacker?.newSkillStatus?.determinationUntil ?? 0) > enc.timeMs ? 20 : 0) + (killingIntent?.modifiers.critChancePct ?? 0) + (spirit?.modifiers.critChancePct ?? 0) + steadyAimBonus + focusCritBonus + fencerCritBonus + (attacker?.samuraiWill && attacker.samuraiWill.untilMs > enc.timeMs ? attacker.samuraiWill.crit : 0) });
   const impaleDist = !secondary && critical && !offense.ultimateProcs?.crit && skillId !== 'dragoon-dragon-dash' && attacker?.dragoon && attacker.skillPower['dragoon-impale']
     ? dist(attacker.pos, target.pos)
     : -1;
@@ -1633,6 +1699,9 @@ function applyHit(
       remaining *= 1 - target.grandSymphony.reductionPct / 100;
     }
     if ((target.guardianAngelUntilMs ?? 0) > enc.timeMs) remaining *= 1 - skillStatusEffect('priest-guardian-angel').value / 100;
+    if (opposingHit && cardHit.melee && (target.newSkillStatus?.thorns?.until ?? 0) > enc.timeMs) {
+      remaining *= 1 - THORN_GUARD_MELEE_REDUCTION;
+    }
     if (barrier) remaining *= 1 - barrier.bossReduction;
     if (target.guard && enc.timeMs <= target.guard.untilMs) {
       remaining *= 1 - target.guard.reduction;
@@ -1678,6 +1747,19 @@ function applyHit(
     }
   }
   if (opposingHit) taken = cardHeavyHitReduction(enc, target, taken);
+  // Resolve the ward on the remaining ranged damage before Devotion redirects it.
+  const ranged = cardHit.projectile || (skillId !== undefined && DIRECT_RANGED_SKILLS.has(skillId));
+  if (opposingHit && ranged && taken > 0 && !offense.ignoreDefense) {
+    const ward = divineWardProtection(enc, target);
+    const mitigated = ward ? Math.round(taken * (1 - ward.reductionPct / 100)) : taken;
+    if (mitigated < taken) {
+      const projectile = projectileId === undefined ? undefined : enc.projectiles.find((p) => p.id === projectileId);
+      const origin = projectile && dist(projectile.pos, target.pos) > 0.02 ? projectile.pos : attacker.pos;
+      enc.events.push({ t: enc.timeMs, type: 'divine-ward-block', target: target.id,
+        at: { ...target.pos }, from: { ...origin }, prevented: taken - mitigated });
+      taken = mitigated;
+    }
+  }
   const redirect = taken >= 2 && !target.trainingDummy ? devotionRedirect(enc, target, taken) : undefined;
   if (redirect) {
     taken -= redirect.redirected;
@@ -1688,6 +1770,7 @@ function applyHit(
   }
   if (!target.trainingDummy) target.hp = Math.max(0, hpBefore - taken);
   const hpLost = target.trainingDummy ? taken : hpBefore - target.hp;
+  if (hpLost > 0) newSkillHealthChanged(enc, target, hpBefore);
   if (hpLost > 0 && lanternBark(target, enc.timeMs)) {
     lanternFx(enc, 'druid', 'barkskin-chip', target.pos, { actor: target.id });
   }
@@ -1719,6 +1802,9 @@ function applyHit(
   if (opposingHit && killingIntent && !immune && damage > 0) {
     const facing = facingFromGridDelta(target.pos.gx - attacker.pos.gx, target.pos.gy - attacker.pos.gy, attacker.facing);
     enc.events.push({ t: enc.timeMs, type: 'killing-intent-hit', at: { ...target.pos }, facing, critical });
+  }
+  if (!secondary && hpLost > 0 && attacker && attacker.team !== target.team) {
+    newSkillAfterHit(enc, newSkillHooks(enc), attacker, target, attackId, skillId, cardHit.melee);
   }
   const allowances = offense.ultimateProcs;
   const spendHit = !secondary && (!allowances || (!allowances.hit && hpLost > 0));
@@ -1959,6 +2045,7 @@ function skillManaCost(actor: Combatant, id: string, now = 0): number {
 }
 
 function skillReady(actor: Combatant, id: string, now = 0): boolean {
+  if ((actor.newSkillStatus?.silenceUntil ?? 0) > now && castingSpell(actor, id)) return false;
   const st = actor.skillStates?.find((s) => s.skillId === id);
   if (!st || st.remainingMs > 0) return false;
   const cost = skillManaCost(actor, id, now);
@@ -2177,6 +2264,232 @@ function inMarkedCells(cells: readonly GridPoint[], point: GridPoint): boolean {
   return cells.some((entry) => entry.gx === cell.gx && entry.gy === cell.gy);
 }
 
+const SUPPORT_INJURED_TETHER_RATIO = 0.8;
+const SAGE_WARD_LOW_HP_RATIO = 0.75;
+
+function isSupportClass(actor: Combatant): boolean {
+  return actor.caster === 'priest'
+    || Boolean(actor.bard)
+    || Boolean(actor.alchemist)
+    || actor.anim === AEGIS_SAGE_ANIM
+    || actor.anim.id === 'druid';
+}
+
+function blessedMoveSpeed(actor: Combatant, now: number): number {
+  const blessing = actor.blessing;
+  return blessing && blessing.untilMs > now ? actor.stats.moveSpeed * (1 + blessing.movePct / 100) : actor.stats.moveSpeed;
+}
+
+function supportAllies(enc: Encounter, actor: Combatant): Combatant[] {
+  return enc.actors.filter((a) =>
+    a.team === actor.team && !a.summon && a.sealOwner === undefined && a.id !== 'crystal-seal' && living(a));
+}
+
+function byHpRatio(a: Combatant, b: Combatant): number {
+  return (a.hp / a.stats.maxHp) - (b.hp / b.stats.maxHp) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+function pickSageWardTarget(enc: Encounter, actor: Combatant, requireRange: boolean): Combatant | undefined {
+  const foes = enemiesOf(enc, actor);
+  const manual = actor.team === 'hero' && enc.skillMode === 'manual';
+  return supportAllies(enc, actor)
+    .filter((ally) => {
+      if (ally === actor) return false;
+      if (requireRange && !withinSkillRange(actor, ally, SAGE.ward)) return false;
+      if (manual) return true;
+      const targetedByFoe = foes.some((foe) => foe.attack?.targetId === ally.id);
+      const lowHp = ally.hp / ally.stats.maxHp < SAGE_WARD_LOW_HP_RATIO;
+      const frontlineEngaged = ally.stats.range < 2 && (Boolean(ally.attack) || targetedByFoe);
+      return lowHp || targetedByFoe || frontlineEngaged;
+    })
+    .sort((a, b) => {
+      const aLow = a.hp / a.stats.maxHp < SAGE_WARD_LOW_HP_RATIO ? 1 : 0;
+      const bLow = b.hp / b.stats.maxHp < SAGE_WARD_LOW_HP_RATIO ? 1 : 0;
+      if (aLow !== bLow) return bLow - aLow;
+      if (aLow) return byHpRatio(a, b);
+      return Number(Boolean(b.crusader)) - Number(Boolean(a.crusader)) || byHpRatio(a, b);
+    })[0];
+}
+
+function isTeamInCombat(enc: Encounter, actor: Combatant, target: Combatant | null): boolean {
+  if (enc.winner !== null || enc.waveClearedAt !== null) return false;
+  const allies = supportAllies(enc, actor);
+  if (enc.fieldTargets) {
+    if (target) return true;
+    if (allies.some((a) => Boolean(a.attack) || Boolean(enc.fieldTargets!.get(a)))) return true;
+    return enc.actors.some((foe) =>
+      foe.team !== actor.team && living(foe)
+      && (enc.fieldTargets!.get(foe)?.team === actor.team
+        || (foe.attack !== null && allies.some((a) => a.id === foe.attack!.targetId))));
+  }
+  const foes = enemiesOf(enc, actor);
+  if (foes.length === 0) return false;
+  return allies.some((a) =>
+    Boolean(a.attack)
+    || foes.some((f) => dist(a.pos, f.pos) <= Math.max(a.stats.aggroRange, f.stats.aggroRange)));
+}
+
+type SupportAction =
+  | { kind: 'cast'; skillId: string; target: Combatant; ultimate?: boolean }
+  | { kind: 'approach'; skillId: string; target: Combatant; desiredRange: number; requiresLos: boolean };
+
+function pickSupportAction(enc: Encounter, actor: Combatant, inCombat: boolean): SupportAction | null {
+  const manual = actor.team === 'hero' && enc.skillMode === 'manual';
+  const allies = supportAllies(enc, actor);
+  const lowestAlly = [...allies].sort(byHpRatio)[0] ?? actor;
+  const hasSkill = (id: string) =>
+    skillReady(actor, id, enc.timeMs)
+    && (!manual || enc.queuedSkills.some((q) => q.actorId === actor.id && q.skillId === id));
+  const targeted = (
+    skillId: string, ally: Combatant, requiresLos = false, customRange?: number, ultimate = false,
+  ): SupportAction => {
+    const range = customRange ?? (SKILL_COMBAT_BY_ID[skillId]?.range ?? actor.stats.range);
+    const inRange = range === 0 || dist(actor.pos, ally.pos) <= range + 1e-9;
+    const clear = !requiresLos || lineClear(enc.room, actor.pos, ally.pos);
+    if (inRange && clear) return { kind: 'cast', skillId, target: ally, ultimate };
+    return { kind: 'approach', skillId, target: ally, desiredRange: Math.max(0.75, range * 0.85), requiresLos };
+  };
+
+  // Tier 1: Emergency heals, saves & defensive shields (heals work even between fights).
+  if (actor.caster === 'priest') {
+    if (hasSkill('priest-renovatio')) {
+      const injured = allies
+        .filter((a) => (manual ? a.hp < a.stats.maxHp : a.hp / a.stats.maxHp < SKILL_TUNING.purifyingLight.hpBelow))
+        .sort(byHpRatio)[0];
+      if (injured) {
+        const radius = (SKILL_COMBAT_BY_ID['priest-renovatio']?.spread?.width ?? 4.5) / 2;
+        if (dist(actor.pos, injured.pos) <= radius - 0.1) {
+          return { kind: 'cast', skillId: 'priest-renovatio', target: actor, ultimate: true };
+        }
+        return { kind: 'approach', skillId: 'priest-renovatio', target: injured, desiredRange: Math.max(0.75, radius - 0.35), requiresLos: false };
+      }
+    }
+    if (hasSkill('priest-mend')) {
+      const ally = manual ? lowestAlly : mendTarget(enc, actor.team);
+      if (ally) return targeted('priest-mend', ally);
+    }
+    if (hasSkill('priest-purifying-light')) {
+      const hurt = allies
+        .filter((a) => manual || a.bleed || a.scarletBleed || a.discordDebuff || a.hp / a.stats.maxHp < SKILL_TUNING.purifyingLight.hpBelow)
+        .sort(byHpRatio)[0];
+      if (hurt) return targeted('priest-purifying-light', hurt);
+    }
+  }
+
+  if (actor.alchemist && hasSkill('alchemist-tonic-toss')) {
+    const injured = allies
+      .filter((a) => manual || a.hp / a.stats.maxHp < SKILL_TUNING.tonicToss.allyHpBelow)
+      .sort(byHpRatio)[0];
+    if (injured) return targeted('alchemist-tonic-toss', injured);
+  }
+
+  if (actor.anim.id === 'druid') {
+    for (const id of ['druid-garden-of-eden', 'druid-bloom', 'druid-rejuvenation'] as const) {
+      if (!hasSkill(id)) continue;
+      const injured = allies.filter((a) => manual || a.hp / a.stats.maxHp < 0.9).sort(byHpRatio)[0];
+      if (injured) return targeted(id, injured, true);
+    }
+    if ((inCombat || manual) && hasSkill('druid-barkskin')) {
+      const injured = allies.filter((a) => manual || a.hp / a.stats.maxHp < 0.8).sort(byHpRatio)[0];
+      if (injured) return targeted('druid-barkskin', injured, true);
+    }
+  }
+
+  if (actor.anim === AEGIS_SAGE_ANIM && (inCombat || manual) && hasSkill(SAGE.ward)) {
+    const wardTarget = pickSageWardTarget(enc, actor, false);
+    if (wardTarget) return targeted(SAGE.ward, wardTarget);
+  }
+
+  // Tier 2: Party & support buffs (fire as soon as any ally is in combat, or when manually queued).
+  if (inCombat || manual) {
+    if (actor.caster === 'priest' && hasSkill(BLESSING_ID)
+      && (manual || !actor.blessing || actor.blessing.untilMs <= enc.timeMs)) {
+      return { kind: 'cast', skillId: BLESSING_ID, target: actor };
+    }
+    if (actor.bard) {
+      if (hasSkill('bard-grand-symphony')) return { kind: 'cast', skillId: 'bard-grand-symphony', target: actor, ultimate: true };
+      if (hasSkill('bard-battle-song')) return { kind: 'cast', skillId: 'bard-battle-song', target: actor };
+      if (hasSkill('bard-hymn-of-focus')) return { kind: 'cast', skillId: 'bard-hymn-of-focus', target: actor };
+    }
+    if (actor.anim.id === 'druid' && hasSkill('druid-natures-blessing')) {
+      if (manual || allies.some((a) => a.hp < a.stats.maxHp * 0.9)) {
+        return { kind: 'cast', skillId: 'druid-natures-blessing', target: actor };
+      }
+    }
+    if (actor.alchemist && hasSkill('alchemist-experimental-elixir')) {
+      return { kind: 'cast', skillId: 'alchemist-experimental-elixir', target: actor };
+    }
+    if (actor.anim === AEGIS_SAGE_ANIM && hasSkill(SAGE.enlightenment)) {
+      return { kind: 'cast', skillId: SAGE.enlightenment, target: actor };
+    }
+  }
+
+  return null;
+}
+
+function computeSupportTether(enc: Encounter, actor: Combatant): { anchor: GridPoint; radius: number } | null {
+  const others = supportAllies(enc, actor).filter((a) => a !== actor);
+  if (others.length === 0) return null;
+  const radius = actor.anim.id === 'druid' || actor.anim === AEGIS_SAGE_ANIM ? 4.0 : 5.0;
+  const injured = others
+    .filter((a) => a.hp / a.stats.maxHp < SUPPORT_INJURED_TETHER_RATIO)
+    .sort(byHpRatio)[0];
+  if (injured) return { anchor: injured.pos, radius };
+  let gx = 0;
+  let gy = 0;
+  for (const ally of others) {
+    gx += ally.pos.gx;
+    gy += ally.pos.gy;
+  }
+  return { anchor: { gx: gx / others.length, gy: gy / others.length }, radius };
+}
+
+function moveSupportToward(
+  enc: Encounter, actor: Combatant, goal: GridPoint, stopDist: number,
+  dt: number, combatDt: number, raid?: RaidSlamWarnings,
+): void {
+  const d = dist(actor.pos, goal);
+  if (d <= stopDist + 1e-6) { setState(actor, 'idle'); return; }
+  if (lanternRooted(actor, enc.timeMs) || (actor.rootUntilMs && enc.timeMs < actor.rootUntilMs)) {
+    setState(actor, 'idle');
+    return;
+  }
+  const slow = actor.archerSlow && actor.archerSlow.untilMs > enc.timeMs ? actor.archerSlow.factor : 1;
+  const chill = actor.boss ? chillMultiplier(actor, enc.timeMs) : 1;
+  const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs)) * combatDt) / 1000;
+  const step = Math.min(speedStep, Math.max(0, d - stopDist));
+  const footprint = actor.anim.footprintTiles;
+  let moveGoal: GridPoint = goal;
+  if (!lineClear(enc.room, actor.pos, goal, footprint)) {
+    const path = findPath(enc.room, cellOf(actor.pos), cellOf(goal), undefined, CHASE_PATH_NODES);
+    if (path && path.length > 0) moveGoal = path[0];
+  }
+  const gd = dist(actor.pos, moveGoal);
+  const ux = gd > 1e-9 ? (moveGoal.gx - actor.pos.gx) / gd : 0;
+  const uy = gd > 1e-9 ? (moveGoal.gy - actor.pos.gy) / gd : 0;
+  const moveStep = Math.min(step, gd);
+  const p = enc.room.projection;
+  actor.facing = facingFromScreenDelta(p, (ux - uy) * p.halfW, (ux + uy) * p.halfH, actor.facing);
+  const next = { gx: actor.pos.gx + ux * moveStep, gy: actor.pos.gy + uy * moveStep };
+  let reentersWarning: ((pos: GridPoint) => boolean) | undefined;
+  if (actor.retreatAvoidWarnings) {
+    const active = retreatWarnings(enc, actor, dt, raid).filter(({ id }) => actor.retreatAvoidWarnings!.includes(id));
+    actor.retreatAvoidWarnings = active.length ? active.map(({ id }) => id) : undefined;
+    const outside = active.filter((warning) => !warning.covers(actor.pos));
+    if (outside.length) reentersWarning = (pos) => outside.some((warning) => warning.covers(pos));
+  }
+  if (reentersWarning?.(next)) { setState(actor, 'idle'); return; }
+  if (canStand(enc.room, next, footprint)) {
+    actor.pos.gx = next.gx;
+    actor.pos.gy = next.gy;
+  } else {
+    tryNudge(enc.room, actor, ux * moveStep, uy * moveStep);
+  }
+  actor.blockedMs = 0;
+  setState(actor, 'walk');
+  actor.walkMs += combatDt;
+}
+
 function chooseSageSkill(enc: Encounter, actor: Combatant, focus: Combatant): { skillId: string | null; target: Combatant } {
   const enemy = enemiesOf(enc, actor);
   const cluster = skillReady(actor, SAGE.downpour) ? enemy.filter((foe) => withinSkillRange(actor, foe, SAGE.downpour))
@@ -2184,15 +2497,10 @@ function chooseSageSkill(enc: Encounter, actor: Combatant, focus: Combatant): { 
       const cells = skillAreaCells(SKILL_COMBAT_BY_ID[SAGE.downpour].spread!, foe.pos);
       return { foe, count: enemy.filter((other) => inMarkedCells(cells, other.pos)).length };
     }).sort((a, b) => b.count - a.count)[0] : undefined;
-  const ward = skillReady(actor, SAGE.ward) ? enc.actors.filter((ally) => ally.team === actor.team && ally !== actor && living(ally)
-    && ally.stats.range < 2 && withinSkillRange(actor, ally, SAGE.ward)
-    && (ally.attack || enemy.some((foe) => foe.attack?.targetId === ally.id)))
-    .sort((a, b) => Number(Boolean(b.crusader)) - Number(Boolean(a.crusader))
-
-      || a.hp / a.stats.maxHp - b.hp / b.stats.maxHp)[0] : undefined;
+  const ward = skillReady(actor, SAGE.ward) ? pickSageWardTarget(enc, actor, true) : undefined;
   const choices: Record<string, Combatant | undefined> = {
-    [SAGE.enlightenment]: actor,
     [SAGE.ward]: ward,
+    [SAGE.enlightenment]: actor,
     [SAGE.downpour]: cluster && cluster.count >= SKILL_COMBAT_BY_ID[SAGE.downpour].trigger.minTargets! ? cluster.foe : undefined,
     [SAGE.imprisonment]: withinSkillRange(actor, focus, SAGE.imprisonment) ? focus : undefined,
   };
@@ -2382,7 +2690,7 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
   if (actor.team === 'hero' && enc.skillMode === 'manual') {
     const ally = lowestHpHero(enc) ?? actor;
     const queued = consumeQueuedSkill(enc, actor, undefined, (id) => {
-      if (RETREAT_BY_ID[id]) return false;
+      if (RETREAT_BY_ID[id] || (id !== 'bard-lullaby' && NEW_ACTIVE_IDS.has(id))) return false;
       if (id === fang) return !!fangTarget;
       if (id === 'priest-guardian-angel') return false;
       if (id === 'rogue-killing-intent') return false;
@@ -2390,6 +2698,7 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
       if (id === catalytic) return !!reactionTarget;
       if (id === elixir) return !!actor.alchemist;
       if (id === spirit) return !!actor.dragoon;
+      if (id === YOUMUU_STRIKE) return false;
       if (id === 'samurai-scarlet-crescent') return canReach(id) && lineClear(enc.room, actor.pos, target.pos);
       return id !== 'samurai-blade-reversal' && id !== 'fencer-riposte' && id !== 'reaper-deaths-arrival' && id !== 'reaper-blood-pact'
         && canReach(id, id === 'priest-mend' || id === 'alchemist-tonic-toss' ? ally : target);
@@ -2454,7 +2763,6 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
     if (!ally && enoughTargets(novaCount, SKILL_TUNING.consecratedNova.minTargets) && ready('priest-consecrated-nova')) {
       return { skillId: 'priest-consecrated-nova', target };
     }
-    if (!ally && ready('priest-radiant-bolt')) return { skillId: 'priest-radiant-bolt', target };
   }
   if (actor.bard) {
     if (ready('bard-battle-song')) return { skillId: 'bard-battle-song', target };
@@ -2649,13 +2957,13 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
     }
   }
   if (actor.alchemist) {
-    if (ready(elixir, actor)) return { skillId: elixir, target: actor };
     if (skillReady(actor, 'alchemist-tonic-toss')) {
-      const injured = skillAllies(enc, actor.team)
+      const injured = supportAllies(enc, actor)
         .filter((h) => h.hp / h.stats.maxHp < SKILL_TUNING.tonicToss.allyHpBelow && canReach('alchemist-tonic-toss', h))
         .sort((a, b) => a.hp / a.stats.maxHp - b.hp / b.stats.maxHp)[0];
       if (injured) return { skillId: 'alchemist-tonic-toss', target: injured };
     }
+    if (ready(elixir, actor)) return { skillId: elixir, target: actor };
     if (reactionTarget && activePoisons(reactionTarget, enc.timeMs).length > 0) return { skillId: catalytic, target: reactionTarget };
     if (ready('alchemist-miasma-pool')) {
       return { skillId: 'alchemist-miasma-pool', target };
@@ -2785,6 +3093,7 @@ function startAttack(
   serpentCast?: AttackInProgress['serpentCast'],
   kharokCast?: AttackInProgress['kharokCast'],
 ): void {
+  if ((actor.newSkillStatus?.silenceUntil ?? 0) > enc.timeMs && castingSpell(actor, skillId)) return;
   if (skillId === 'dragoon-dragons-spirit') {
     const effect = skillStatusEffect(skillId);
     const untilMs = enc.timeMs + effect.durationMs;
@@ -2819,7 +3128,7 @@ function startAttack(
   const skillClip: WardenSkillClip | null = skillId === 'warden-tempered-strike' ? 'tempered-strike'
     : (skillId === 'warden-sweeping-cut' || skillId === 'warden-moon-slice') ? 'sweeping-cut' : null;
   const bardSkillClip: BardSkillClip | null = skillId === 'bard-battle-song' ? 'battle-song'
-    : skillId === 'bard-discord' ? 'discord' : null;
+    : skillId === 'bard-discord' || skillId === 'bard-lullaby' ? 'discord' : null;
   const merchantSkillClip: MerchantSkillClip | null = skillId === 'merchant-appraise-weakness' ? 'appraise-weakness'
     : skillId === 'merchant-coin-burst' ? 'coin-burst' : null;
   const rogueSkillClip: RogueSkillClip | null = skillId === 'rogue-backstab' ? 'backstab'
@@ -2829,7 +3138,7 @@ function startAttack(
     : skillId === 'brawler-spinning-kick' ? 'spinning-kick' : null;
   const crusaderSkillClip: CrusaderSkillClip | null = skillId === 'crusader-enrage-call' ? 'enrage-call'
     : skillId === 'crusader-judgement-smite' ? 'judgement-smite'
-      : skillId === 'crusader-bastion-of-faith' ? 'bastion-of-faith' : null;
+      : skillId === 'crusader-bastion-of-faith' || skillId === DIVINE_RETRIBUTION ? 'bastion-of-faith' : null;
   const gunnerSkillClip: GunnerSkillClip | null = (skillId === 'gunner-buckshot-blast' || skillId === 'gunner-bullet-rain') ? 'buckshot'
     : skillId === 'gunner-armor-piercing-round' ? 'armor-piercing' : null;
   const reaperSkillClip: ReaperSkillClip | null = (skillId === 'reaper-blood-harvest' || skillId === 'reaper-crimson-eclipse' || skillId === 'reaper-deaths-arrival') ? 'blood-harvest'
@@ -2837,16 +3146,17 @@ function startAttack(
   const dragoonSkillClip: DragoonSkillClip | null = skillId === 'dragoon-skyward-leap' ? 'skyward-leap'
     : skillId === 'dragoon-piercing-skewer' || skillId === 'dragoon-dragon-fang' ? 'piercing-skewer'
       : skillId === 'dragoon-dragonrend-sweep' ? 'dragonrend-sweep' : null;
-  const samuraiSkillClip: SamuraiSkillClip | null = (skillId === 'samurai-triple-slash' || skillId === 'samurai-blade-reversal' || skillId === 'samurai-scarlet-crescent') ? 'triple-slash'
+  const samuraiSkillClip: SamuraiSkillClip | null = (skillId === YOUMUU_STRIKE || skillId === 'samurai-triple-slash' || skillId === 'samurai-blade-reversal' || skillId === 'samurai-scarlet-crescent') ? 'triple-slash'
     : skillId === 'samurai-death-mark' ? 'death-mark'
       : skillId === 'samurai-crimson-iaido' ? 'crimson-iaido' : null;
-  const alchemistSkillClip: AlchemistSkillClip | null = skillId === 'alchemist-experimental-elixir' ? 'experimental-elixir'
+  const alchemistSkillClip: AlchemistSkillClip | null = skillId === 'alchemist-potion-pitcher' ? 'tonic-toss'
+    : skillId === 'alchemist-experimental-elixir' ? 'experimental-elixir'
     : skillId === 'alchemist-catalytic-reaction' || skillId === 'alchemist-miasma-pool' ? 'miasma-pool'
     : skillId === 'alchemist-tonic-toss' ? 'tonic-toss'
       : skillId === 'alchemist-volatile-flask' ? 'volatile-flask' : null;
   const feint = skillId === 'fencer-feinting-step' ? planFeint(enc, actor, target) : undefined;
   if (skillId === 'fencer-feinting-step' && !feint) return;
-  const fencerSkillClip: FencerSkillClip | null = skillId === 'fencer-piercing-lunge' ? 'piercing-lunge'
+  const fencerSkillClip: FencerSkillClip | null = (skillId === 'fencer-piercing-lunge' || skillId === 'fencer-disarming-thrust') ? 'piercing-lunge'
     : skillId === 'fencer-riposte' ? 'riposte'
       : skillId === 'fencer-en-garde' ? 'en-garde' : null;
   const samuraiBasicClip = actor.samurai && !skillId ? actor.samuraiNextHand ?? 'attack-main' : undefined;
@@ -2889,7 +3199,14 @@ function startAttack(
       .slice(0, SAMURAI_CLIP_META['crimson-iaido'].dashIndex).reduce((sum, ms) => sum + ms, 0) / rawTiming.timeScale,
     from: { ...actor.pos }, aim: { ...target.pos }, dashed: false, hits: new Map<string, GridPoint>(),
   } : undefined;
-  const timing = iaido ? {
+  const youmuu = skillId === YOUMUU_STRIKE ? planYoumuu(enc, actor, target) : undefined;
+  if (skillId === YOUMUU_STRIKE && !youmuu) return;
+  const timing = youmuu ? {
+    ...rawTiming,
+    impactMs: youmuu.dashMs + YOUMUU_SPIN_LEAD_MS,
+    lengthMs: youmuu.dashMs + YOUMUU_SPIN_DURATION_MS,
+    windupScale: rawTiming.impactClipMs / (youmuu.dashMs + YOUMUU_SPIN_LEAD_MS),
+  } : iaido ? {
     ...rawTiming, castMs: chargeMs,
     impactMs: chargeMs + rawTiming.impactClipMs / rawTiming.timeScale,
     lengthMs: chargeMs + clipLengthMs(SAMURAI_SKILL_CLIPS['crimson-iaido']) / rawTiming.timeScale,
@@ -2909,7 +3226,7 @@ function startAttack(
   } else if (actor.brawler && (!skillId || brawlerSkillClip === 'flurry')) {
     hitClip = clipOverride ?? actor.anim.clips.attack;
     hitIndices = brawlerSkillClip === 'flurry' ? BRAWLER_FLURRY_INDICES : BRAWLER_ATTACK_INDICES;
-  } else if (samuraiSkillClip === 'triple-slash' || samuraiSkillClip === 'crimson-iaido') {
+  } else if (!youmuu && (samuraiSkillClip === 'triple-slash' || samuraiSkillClip === 'crimson-iaido')) {
     hitClip = SAMURAI_SKILL_CLIPS[samuraiSkillClip];
     const impacts = SAMURAI_CLIP_META[samuraiSkillClip].impactIndices;
     hitIndices = skillId === 'samurai-scarlet-crescent' ? impacts.slice(0, 2) : impacts;
@@ -2921,7 +3238,7 @@ function startAttack(
     index: 0,
   } : undefined;
   let lunge: AttackInProgress['lunge'];
-  if (fencerSkillClip === 'piercing-lunge') {
+  if (fencerSkillClip === 'piercing-lunge' && skillId !== 'fencer-disarming-thrust') {
     const d = dist(actor.pos, target.pos);
     const dir = d > 1e-9 ? { gx: (target.pos.gx - actor.pos.gx) / d, gy: (target.pos.gy - actor.pos.gy) / d } : { gx: 0, gy: 0 };
     const length = Math.max(0, Math.min(SKILL_TUNING.fencer.lunge.dashTiles, d - actor.stats.range * 0.6));
@@ -2955,7 +3272,7 @@ function startAttack(
     gunnerSkillClip,
     reaperSkillClip,
     dragoonSkillClip,
-    samuraiSkillClip, samuraiBasicClip, iaido,
+    samuraiSkillClip, samuraiBasicClip, iaido, youmuu,
     alchemistSkillClip, sageCast,
     ...(lanternClip ? { lanternCenter: { ...target.pos } } : {}),
     fencerSkillClip,
@@ -2965,11 +3282,21 @@ function startAttack(
     ...(kharokCast ? { kharokCast } : {}),
     ...(stormTarget ? { stormTarget } : {}),
     strikes,
+    ...(!skillId && actor.basicSkillId === 'warden-sword-swing' ? { swordSlashFacing: actor.facing } : {}),
   };
+  if (skillId === 'brawler-grand-slam') {
+    emitNewSkillFx(enc, 'grand-slam/fist-windup', actor.pos, { source: actor.id, follow: actor.id, facing: actor.facing,
+      socket: newSkillManifests['grand-slam'].effects['fist-windup'].reference.sockets[actor.facing] });
+  }
   if (iaido) enc.events.push({
     t: enc.timeMs, type: 'iaido-charge', source: actor.id, attackId: actor.attack.id, aim: iaido.aim, chargeMs,
   });
   if (skillId !== 'rogue-killing-intent') actor.attacksStarted++;
+  if (!skillId && actor.merchant && enc.winner === null && canAttack(actor, target)
+    && skillReady(actor, 'merchant-greed-is-good', enc.timeMs)) {
+    actor.greedCoatUntilMs = enc.timeMs + SKILL_TUNING.greedIsGood.coatDurationMs;
+    startCooldown(enc, actor, 'merchant-greed-is-good');
+  }
   setState(actor, 'attack');
   actor.stateMs = 0;
   if (skillId) {
@@ -3197,15 +3524,15 @@ function resolveSerpentCast(
  * Single-target hits, projectiles that home on the target, and moves onto the target are left out.
  */
 const RESOLVES_WITHOUT_TARGET: ReadonlySet<string> = new Set([
-  'warden-sweeping-cut', 'warden-moon-slice', 'warden-lantern-flare',
+  SWORD_SLASH, 'warden-sweeping-cut', 'warden-moon-slice', 'warden-lantern-flare',
   'wizard-frost-nova',
   'priest-consecrated-nova',
-  'bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord',
+  BLESSING_ID, 'bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord',
   'merchant-greataxe-cleave',
   'rogue-fan-of-knives',
   'ninja-shuriken-fan', 'ninja-caltrops',
   'brawler-spinning-kick', 'brawler-charging-wave', 'brawler-iron-guard',
-  'crusader-enrage-call', 'crusader-shield-slam', 'crusader-consecrated-ground',
+  DIVINE_RETRIBUTION, 'crusader-enrage-call', 'crusader-shield-slam', 'crusader-consecrated-ground',
   'gunner-buckshot-blast', 'gunner-bullet-rain',
   'reaper-blood-harvest', 'reaper-crimson-eclipse', 'reaper-deaths-arrival',
   'archer-volley',
@@ -3362,7 +3689,151 @@ const lanternHooks: Parameters<typeof releaseLantern>[1] = {
   },
 };
 
+export const YOUMUU_STRIKE = 'samurai-youmuus-strike';
+const YOUMUU_COMBAT = SKILL_COMBAT_BY_ID[YOUMUU_STRIKE];
+const YOUMUU_SPIN = youmuuArt.effects['landing-spin'];
+const YOUMUU_SPIN_LEAD_MS = YOUMUU_SPIN.durationMs.slice(0, YOUMUU_SPIN.cueFrames.landingHit)
+  .reduce((sum, ms) => sum + ms, 0);
+const YOUMUU_SPIN_DURATION_MS = YOUMUU_SPIN.durationMs.reduce((sum, ms) => sum + ms, 0);
+
+function inYoumuuSquare(center: GridPoint, point: GridPoint): boolean {
+  return Math.abs(center.gx - point.gx) < YOUMUU_SPIN.footprint.widthTiles / 2
+    && Math.abs(center.gy - point.gy) < YOUMUU_SPIN.footprint.heightTiles / 2;
+}
+
+function planYoumuu(enc: Encounter, actor: Combatant, target: Combatant): AttackInProgress['youmuu'] {
+  const from = { ...actor.pos };
+  const distance = dist(from, target.pos);
+  const reach = Math.min(YOUMUU_COMBAT.extra.dashTiles, distance - 0.65);
+  if (reach <= 0 || distance > YOUMUU_COMBAT.range!) return;
+  const dir = { gx: (target.pos.gx - from.gx) / distance, gy: (target.pos.gy - from.gy) / distance };
+  const at = (length: number): GridPoint => ({ gx: from.gx + dir.gx * length, gy: from.gy + dir.gy * length });
+  const footprint = actor.anim.footprintTiles ?? 1;
+  const clear = (length: number) => lineClear(enc.room, from, at(length), footprint);
+  let length = reach;
+  if (!clear(reach)) {
+    let lo = 0;
+    while (length - lo > 1 / 256) {
+      const mid = (length + lo) / 2;
+      if (clear(mid)) lo = mid;
+      else length = mid;
+    }
+    length = lo;
+  }
+  // The dash crosses enemies. Leave room to stand at the endpoint.
+  while (length > 0 && enc.actors.some((other) =>
+    other !== actor && living(other) && dist(other.pos, at(length)) < 0.52)) length -= 0.05;
+  if (length <= 0.05) return;
+  return { from, to: at(length), facing: actor.facing,
+    dashMs: YOUMUU_COMBAT.extra.dashMs * length / YOUMUU_COMBAT.extra.dashTiles, started: false };
+}
+
+function stepYoumuu(enc: Encounter, actor: Combatant, attack: AttackInProgress): void {
+  const dash = attack.youmuu!;
+  if (dash.landing) return;
+  const progress = Math.min(1, attack.elapsedMs / dash.dashMs);
+  const next = { gx: dash.from.gx + (dash.to.gx - dash.from.gx) * progress,
+    gy: dash.from.gy + (dash.to.gy - dash.from.gy) * progress };
+  const clear = lineClear(enc.room, actor.pos, next, actor.anim.footprintTiles ?? 1);
+  if (clear) {
+    actor.pos = next;
+    if (!dash.started) {
+      dash.started = true;
+      enc.events.push({ t: enc.timeMs, type: 'youmuu-wake', source: actor.id, attackId: attack.id,
+        facing: dash.facing, from: dash.from, to: dash.to });
+    }
+  }
+  if (progress < 1 - 1e-9 && clear) return;
+  dash.landing = { ...actor.pos };
+  attack.impactMs = attack.elapsedMs + YOUMUU_SPIN_LEAD_MS;
+  attack.lengthMs = attack.elapsedMs + YOUMUU_SPIN_DURATION_MS;
+  attack.windupScale = attack.impactClipMs / attack.impactMs;
+  enc.events.push({ t: enc.timeMs, type: 'youmuu-spin', source: actor.id, attackId: attack.id, at: dash.landing });
+}
+
+function tryYoumuu(enc: Encounter, actor: Combatant, target: Combatant): boolean {
+  if (!skillReady(actor, YOUMUU_STRIKE, enc.timeMs)) return false;
+  const manual = actor.team === 'hero' && enc.skillMode === 'manual';
+  if (manual && !enc.queuedSkills.some((cue) => cue.actorId === actor.id && cue.skillId === YOUMUU_STRIKE)) return false;
+  const dash = planYoumuu(enc, actor, target);
+  if (!dash || (!manual && !enemiesOf(enc, actor).some((foe) =>
+    inYoumuuSquare(dash.to, foe.pos) && lineClear(enc.room, dash.to, foe.pos)))) return false;
+  if (manual && !consumeQueuedSkill(enc, actor, YOUMUU_STRIKE)) return false;
+  faceToward(enc, actor, target.pos);
+  startAttack(enc, actor, target, YOUMUU_STRIKE);
+  return true;
+}
+
+function castingSpell(actor: Combatant, skillId: string | null): boolean {
+  if (!skillId) return Boolean(actor.caster || actor.bard || actor.anim === AEGIS_SAGE_ANIM || isLanternClass(actor.anim.id));
+  return skillId !== 'alchemist-potion-pitcher' && (SKILL_COMBAT_BY_ID[skillId]?.damageType === 'magic'
+    || Boolean(actor.caster) || isLanternClass(actor.anim.id) || actor.anim === AEGIS_SAGE_ANIM);
+}
+
+function newSkillHooks(enc: Encounter): NewSkillHooks {
+  return {
+    alive: living, enemy: canAttack,
+    clear: (a, b) => lineClear(enc.room, a, b),
+    hit: (actor, id, target, skillId, damage, projectile, secondary) => {
+      const barrier = actor.boss === null && AREA_SKILLS.has(skillId) && barrierAt(enc, target);
+      const result = applyHit(enc, actor.id, id, target, { ...actor.stats, damage, projectile }, undefined, skillId, secondary);
+      return !!result && !result.immune && !barrier;
+    },
+    heal: (actor, target, amount, skillId) => {
+      const healed = Math.min(target.stats.maxHp - target.hp,
+        receivedHealing(target, amount, enc.timeMs));
+      if (healed <= 0) return false;
+      target.hp += healed;
+      enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: actor.id, target: target.id,
+        skillId, amount: healed, hpAfter: target.hp });
+      return true;
+    },
+    tryFreeze: (actor, target, ms, skillId, chancePct) => canApplyHardCc(enc, target, ms, skillId)
+      && rollCombatChance(enc, chancePct) && applyFreeze(enc, actor.id, target, ms, skillId),
+    launch: (target, ms, skillId) => {
+      if (!canApplyHardCc(enc, target, ms, skillId)) return false;
+      target.attack = null;
+      setState(target, 'idle');
+      const until = enc.timeMs + ms;
+      (target.newSkillStatus ??= {}).airborneUntil = until;
+      target.stunResistUntilMs = until + SKILL_CAPS.ccImmunityMs;
+      return true;
+    },
+    interrupt: (target) => { target.attack = null; setState(target, 'idle'); },
+    isSpell: castingSpell,
+    spellSocket: (target) => {
+      if (!target.attack) return undefined;
+      const time = attackClipTime(target.attack);
+      if (target.caster) {
+        const kit = CASTER_KITS[target.caster];
+        const grip = kit.grips[target.facing].attack[frameAt(kit.anim.clips.attack, time)];
+        if (!grip) return undefined;
+        const a = grip.angleDegrees * Math.PI / 180;
+        const u = (kit.wand.spellOrigin.x - kit.wand.cuffPivot.x) * (grip.flipX ? -1 : 1);
+        const v = kit.wand.spellOrigin.y - kit.wand.cuffPivot.y;
+        return { x: grip.x + u * Math.cos(a) - v * Math.sin(a), y: grip.y + u * Math.sin(a) + v * Math.cos(a) };
+      }
+      if (isLanternClass(target.anim.id)) {
+        const kit = LANTERN_KITS[target.anim.id];
+        const action = lanternAction(target.anim.id, target.attack.skillId);
+        const clip = kit.clips[action];
+        const pose = clip && kit.sockets[target.facing][action]?.[frameAt(clip, time)];
+        return pose?.spellOrigin ?? pose?.equipmentTip;
+      }
+      return undefined;
+    },
+  };
+}
+
 function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, target: Combatant): void {
+  if (atk.skillId && NEW_ACTIVE_IDS.has(atk.skillId)) {
+    releaseNewSkill(enc, newSkillHooks(enc), actor, atk, target, atk.skillId);
+    return;
+  }
+  if (atk.skillId && actor.skillPower['dragoon-dragons-blood'] && actor.hp * 2 <= actor.stats.maxHp) {
+    emitNewSkillFx(enc, 'dragons-blood/halberd-release-glint', actor.pos, { source: actor.id, facing: actor.facing, height: 25,
+      strength: Math.max(0, 1 - (actor.hp - 1) * 2 / actor.stats.maxHp) });
+  }
   if (isLanternClass(actor.anim.id)) {
     const kit = LANTERN_KITS[actor.anim.id];
     const action = lanternAction(actor.anim.id, atk.skillId);
@@ -3382,6 +3853,9 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     case SAGE.imprisonment:
     case SAGE.ward:
       releaseSageSkill(enc, actor, atk, target, atk.skillId);
+      return;
+    case SWORD_SLASH:
+      actor.swordSlashUntilMs = enc.timeMs + SWORD_SLASH_COMBAT.durationMs;
       return;
     case 'warden-tempered-strike': {
       const dmg = Math.round(actor.stats.damage * SKILL_TUNING.temperedStrike.damageMul * power(atk.skillId));
@@ -3415,12 +3889,15 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       });
       return;
     }
-    case 'priest-radiant-bolt': {
-      const t = SKILL_TUNING.radiantBolt;
-      releaseProjectile(enc, actor, atk, target, {
-        visual: 'radiant', skillId: atk.skillId, speed: t.speed, undeadMul: t.undeadMul,
-        damage: Math.round((t.base + actor.stats.magicAttack * t.matk) * power(atk.skillId)),
-      });
+    case BLESSING_ID: {
+      const untilMs = enc.timeMs + BLESSING_DURATION_MS;
+      const bonuses = blessingAtRank(actor.blessingRank ?? 1);
+      const targets = [];
+      for (const ally of supportAllies(enc, actor)) {
+        ally.blessing = { source: actor.id, untilMs, ...bonuses };
+        targets.push(ally.id);
+      }
+      enc.events.push({ t: enc.timeMs, type: 'priest-blessing', source: actor.id, targets, untilMs });
       return;
     }
     case 'wizard-storm-rain':
@@ -3807,19 +4284,6 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       enc.events.push({ t: enc.timeMs, type: 'battle-song', source: actor.id, targets, untilMs });
       return;
     }
-    case 'bard-lullaby': {
-      const t = SKILL_TUNING.lullaby;
-      const p = power(atk.skillId);
-      releaseProjectile(enc, actor, atk, target, {
-        visual: 'discord', skillId: atk.skillId, speed: t.speed, undeadMul: 1,
-        damage: Math.round((t.base + actor.stats.magicAttack * t.matk) * p),
-        debuff: {
-          reductionPct: Math.min(skillStatusEffect(atk.skillId).modifiers.maxReductionPct,
-            Math.round(skillStatusEffect(atk.skillId).value * p)), durationMs: t.durationMs
-        },
-      });
-      return;
-    }
     case 'merchant-bribe-distract': {
       const t = SKILL_TUNING.bribeDistract;
       const p = power(atk.skillId);
@@ -3921,6 +4385,10 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       }
       return;
     }
+    case DIVINE_RETRIBUTION:
+      actor.divineWard = { startedAt: enc.timeMs, endsAt: enc.timeMs + DIVINE_WARD_STATUS.durationMs,
+        reductionPct: Math.round(DIVINE_WARD_STATUS.value * power(DIVINE_RETRIBUTION)) };
+      return;
     case 'crusader-divine-intervention': {
       const t = SKILL_TUNING.divineIntervention;
       const amount = Math.max(1, Math.round(actor.stats.maxHp * t.shieldFraction * power(atk.skillId)));
@@ -3960,13 +4428,19 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const rule = SKILL_COMBAT_BY_ID[atk.skillId];
       const dmg = actor.stats.damage * rule.damage.atkMul * power(atk.skillId);
       actor.deathArrivalGuardUntilMs = enc.timeMs + rule.statusEffect.modifiers.reductionMs;
-      enc.events.push({ t: enc.timeMs, type: 'death-arrival-slash', source: actor.id,
-        at: { ...actor.pos }, facing: atk.deathArrival?.facing ?? actor.facing });
+      const facing = atk.deathArrival?.facing ?? actor.facing;
+      enc.events.push({ t: enc.timeMs, type: 'death-arrival-slash', source: actor.id, at: { ...actor.pos }, facing });
+      const slashGrip = REAPER_SCYTHE_GRIPS[facing]['blood-harvest'][frameAt(REAPER_SKILL_CLIPS['blood-harvest'], attackClipTime(atk))]?.leadGrip;
+      emitNewSkillFx(enc, 'death-wish/scythe-crescent', actor.pos, { source: actor.id, facing, socket: slashGrip });
+      emitNewSkillFx(enc, 'death-wish/landing-dust-ring', actor.pos);
+      emitNewSkillFx(enc, 'death-wish/guard-outline', actor.pos, { follow: actor.id, loop: true, untilMs: actor.deathArrivalGuardUntilMs });
       for (const foe of enemiesOf(enc, actor)) {
         if (!inSkillArea(atk.skillId, actor.pos, foe.pos) || !lineClear(enc.room, actor.pos, foe.pos)) continue;
         const result = hit(foe, { ...actor.stats, damage: dmg });
         if (result && !result.immune && living(foe)) {
           foe.taunt = { targetId: actor.id, untilMs: enc.timeMs + rule.statusEffect.durationMs };
+          emitNewSkillFx(enc, 'death-wish/taunt-chevron', foe.pos,
+            { follow: foe.id, height: 55, loop: true, untilMs: foe.taunt.untilMs });
         }
       }
       return;
@@ -4151,6 +4625,24 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       hit(target, { ...actor.stats, damage: dmg });
       return;
     }
+    case YOUMUU_STRIKE: {
+      const center = atk.youmuu?.landing;
+      if (!center) return;
+      const damage = Math.round(actor.stats.damage * YOUMUU_COMBAT.damage.atkMul * power(YOUMUU_STRIKE));
+      let confirmed = false;
+      for (const foe of enemiesOf(enc, actor)) {
+        if (!inYoumuuSquare(center, foe.pos) || !lineClear(enc.room, center, foe.pos)) continue;
+        const at = { ...foe.pos };
+        const blocked = actor.boss === null && !!barrierAt(enc, foe);
+        const result = applyHit(enc, actor.id, atk.id, foe, { ...actor.stats, damage }, undefined, YOUMUU_STRIKE);
+        if (result && !result.immune && !blocked) {
+          confirmed = true;
+          enc.events.push({ t: enc.timeMs, type: 'youmuu-contact', target: foe.id, at });
+        }
+      }
+      enc.events.push({ t: enc.timeMs, type: 'youmuu-impact', at: center, confirmed });
+      return;
+    }
     case 'samurai-crimson-iaido': {
       const iaido = atk.iaido!;
       const t = SKILL_TUNING.crimsonIaido;
@@ -4218,7 +4710,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
         exposeTarget(enc, actor, target);
       } else if (!target.boss && enc.timeMs >= (actor.lungeRefundReadyAt ?? 0)) {
         // A kill refunds half the cooldown, at most once per lockout, never from bosses.
-        const st = actor.skillStates?.find((x) => x.skillId === atk.skillId);
+        const st = actor.skillStates?.find((x) => x.skillId === atk.skillId)
+          ?? actor.unequippedSkillCooldowns?.get(atk.skillId);
         if (st) {
           const ms = Math.round(st.cooldownMs * t.killRefundPct / 100);
           st.remainingMs = Math.max(0, st.remainingMs - ms);
@@ -4365,10 +4858,72 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       } else {
         if (atk.samuraiBasicClip) actor.samuraiNextHand = atk.samuraiBasicClip === 'attack-main' ? 'attack-off' : 'attack-main';
         const dmg = basicPower === 1 ? actor.stats.damage : Math.round(actor.stats.damage * basicPower);
-        hit(target, { ...actor.stats, damage: dmg });
+        const landed = hit(target, { ...actor.stats, damage: dmg });
+        if (!atk.skillId && actor.merchant && (actor.greedCoatUntilMs ?? 0) > enc.timeMs && landed && !landed.immune) {
+          const { stunDurationMs, stunChancePct } = SKILL_TUNING.greedIsGood;
+          const stunned = target.hp > 0 && canApplyHardCc(enc, target, stunDurationMs)
+            && rollCombatChance(enc, stunChancePct) && applyStun(enc, target, stunDurationMs, 'merchant-greed-is-good');
+          enc.events.push({ t: enc.timeMs, type: 'greed-combat-hit', source: actor.id, target: target.id,
+            at: { ...target.pos }, ...(stunned ? { stunUntilMs: target.stunUntilMs! } : {}) });
+        }
       }
     }
   }
+}
+
+function launchSwordSlash(enc: Encounter, actor: Combatant, attack: AttackInProgress, facing: Direction): void {
+  const from = { ...actor.pos };
+  const axis = SWORD_SLASH_AXES[facing];
+  const reach = SWORD_SLASH_COMBAT.extra.reachTiles;
+  const coordinate = axis.gx === 0 ? from.gy : from.gx;
+  const sign = axis.gx || axis.gy;
+  const firstEdge = sign > 0 ? Math.floor(coordinate) + 1 - coordinate : coordinate - Math.floor(coordinate);
+  let maxDistance = reach;
+  // The trajectory runs on one grid axis. Test each tile it would enter.
+  for (let edge = firstEdge; edge < reach; edge++) {
+    const beyond = edge + 1e-6;
+    if (!isFloor(enc.room, cellOf({ gx: from.gx + axis.gx * beyond, gy: from.gy + axis.gy * beyond }))) {
+      maxDistance = Math.max(0, edge - 1e-6);
+      break;
+    }
+  }
+  if (maxDistance <= 0) return;
+  const id = attack.id;
+  (enc.swordSlashWaves ??= []).push({ id, source: actor.id, primary: attack.targetId, from, pos: from, axis,
+    startedAt: enc.timeMs, maxDistance, distance: 0,
+    damage: actor.stats.damage * SWORD_SLASH_COMBAT.damage.atkMul * (actor.skillPower[SWORD_SLASH] ?? 1),
+    contacts: new Set<string>() });
+  enc.events.push({ t: enc.timeMs, type: 'sword-slash-release', source: actor.id, id, from, facing });
+}
+
+function stepSwordSlashWaves(enc: Encounter): void {
+  const speed = SWORD_SLASH_COMBAT.speed.projectileSpeed;
+  const halfWidth = SWORD_SLASH_COMBAT.extra.halfWidthTiles;
+  enc.swordSlashWaves = enc.swordSlashWaves?.filter((wave) => {
+    const caster = enc.actors.find((actor) => actor.id === wave.source);
+    if (!caster || enc.winner) return false;
+    const distance = Math.min(wave.maxDistance, (enc.timeMs - wave.startedAt) * speed / 1000);
+    if (distance <= wave.distance) return true;
+    const { from, axis } = wave;
+    for (const foe of enc.actors) {
+      if (!living(foe) || !canAttack(caster, foe) || foe.id === wave.primary || wave.contacts.has(foe.id)) continue;
+      const x = foe.pos.gx - from.gx, y = foe.pos.gy - from.gy;
+      const along = x * axis.gx + y * axis.gy;
+      if (along <= 0 || along < wave.distance - 1e-6 || along > distance + 1e-6
+        || Math.abs(x * axis.gy - y * axis.gx) > halfWidth) continue;
+      const contact = { gx: from.gx + axis.gx * along, gy: from.gy + axis.gy * along };
+      if (!lineClear(enc.room, contact, foe.pos)) continue;
+      wave.contacts.add(foe.id);
+      const result = applyHit(enc, wave.source, wave.id, foe,
+        { damage: wave.damage, critChancePct: 0, critDamagePct: 100, projectile: true },
+        undefined, SWORD_SLASH, true);
+      if (result && !result.immune) enc.events.push({ t: enc.timeMs, type: 'sword-slash-contact',
+        target: foe.id, at: { ...foe.pos } });
+    }
+    wave.distance = distance;
+    wave.pos = { gx: from.gx + axis.gx * distance, gy: from.gy + axis.gy * distance };
+    return distance + 1e-6 < wave.maxDistance;
+  });
 }
 
 /** Storm volleys and Mend heals on the fixed clock. */
@@ -4782,7 +5337,7 @@ function stepLeaving(enc: Encounter, actor: Combatant, dt: number): void {
   const path = actor.exitPath!;
   setState(actor, 'leaving');
   actor.walkMs += dt;
-  let budget = (actor.stats.moveSpeed * dt) / 1000;
+  let budget = (blessedMoveSpeed(actor, enc.timeMs) * dt) / 1000;
   while (budget > 0 && path.length > 0) {
     const next = path[0];
     const dx = next.gx - actor.pos.gx;
@@ -4949,7 +5504,7 @@ function skipSeparation(actor: Combatant, caughtByVoid?: Set<Combatant>): boolea
   if (!living(actor) || actor.state === 'gone' || actor.exitPath !== null) return true;
   if (caughtByVoid?.has(actor)) return true;
   if (actor.archerRetreat || actor.emergencyRetreat) return true;
-  if (actor.attack && (actor.attack.lunge || actor.attack.feint || actor.attack.iaido)) return true;
+  if (actor.attack && (actor.attack.lunge || actor.attack.feint || actor.attack.iaido || actor.attack.youmuu)) return true;
   return false;
 }
 
@@ -5903,8 +6458,101 @@ function stepDamageOverTime(
   return enc.timeMs > effect.untilMs || actor.hp <= 0 ? null : effect;
 }
 
+function tryNewActive(enc: Encounter, actor: Combatant, target: Combatant | null): boolean {
+  const manual = actor.team === 'hero' && enc.skillMode === 'manual';
+  const canReach = (id: string, unit: Combatant) =>
+    withinSkillRange(actor, unit, id) && lineClear(enc.room, actor.pos, unit.pos);
+  const pendingPhysical = (foe: Combatant) => {
+    if (!foe.attack || foe.attack.hitApplied) return false;
+    const skillId = foe.attack.skillId;
+    const rule = SKILL_COMBAT_BY_ID[skillId ?? foe.basicSkillId ?? ''];
+    return rule ? rule.damageType === 'physical' : !isMagicAttack(foe, skillId ?? undefined);
+  };
+  const pendingMelee = (foe: Combatant) => pendingPhysical(foe) && foe.stats.range < 2
+    && !DIRECT_RANGED_SKILLS.has(foe.attack?.skillId ?? '');
+  const candidate = (id: string): Combatant | null => {
+    if (!NEW_ACTIVE_IDS.has(id) || !skillReady(actor, id, enc.timeMs)) return null;
+    if (id === 'gunner-gunners-determination') return target || manual ? actor : null;
+    const support = id === 'alchemist-potion-pitcher' || id === 'druid-guardian-of-thorns';
+    if (support) {
+      const allies = enc.actors.filter((ally) => ally.team === actor.team && living(ally));
+      const reachable = allies.filter((ally) => canReach(id, ally));
+      const byHealth = (a: Combatant, b: Combatant) => a.hp / a.stats.maxHp - b.hp / b.stats.maxHp;
+      if (!manual && id === 'alchemist-potion-pitcher') {
+        const amount = newSkillBaseAmount(actor, id);
+        let best: Combatant | null = null;
+        let bestHealing = 0;
+        for (const center of reachable) {
+          const splash = allies.filter((ally) => inCenteredSquare(center.pos, ally.pos, POTION_PITCHER_WIDTH));
+          if (splash.filter((ally) => ally.hp < ally.stats.maxHp * POTION_PITCHER_AUTO_HP).length < 2) continue;
+          const healing = splash.reduce((total, ally) => total + Math.min(ally.stats.maxHp - ally.hp,
+            receivedHealing(ally, amount, enc.timeMs)), 0);
+          if (healing > bestHealing || (best && healing === bestHealing && byHealth(center, best) < 0)) {
+            best = center;
+            bestHealing = healing;
+          }
+        }
+        return best;
+      }
+      return reachable.filter((ally) =>
+        (id !== 'alchemist-potion-pitcher' || ally.hp < ally.stats.maxHp)
+        && (id !== 'druid-guardian-of-thorns' || (ally.newSkillStatus?.thorns?.until ?? 0) <= enc.timeMs)
+        && (manual || enemiesOf(enc, actor).some((foe) =>
+          foe.attack?.targetId === ally.id && pendingMelee(foe))))
+        .sort(byHealth)[0] ?? null;
+    }
+    if (!manual && id === 'brawler-grand-slam') {
+      const enemies = enemiesOf(enc, actor);
+      const centers = enemies.filter((foe) => canReach(id, foe)).sort((a, b) =>
+        Number(b === target) - Number(a === target));
+      return centers.find((center) => enemies.some((foe) => foe !== center
+        && dist(center.pos, foe.pos) <= GRAND_SLAM_RADIUS && lineClear(enc.room, center.pos, foe.pos)))
+        ?? centers.find((center) => enc.actors.some((ally) => ally !== actor && ally.team === actor.team
+          && living(ally) && ally.stats.range < 2 && !isMagicAttack(ally, ally.basicSkillId ?? undefined)
+          && dist(ally.pos, center.pos) <= ally.stats.range && lineClear(enc.room, ally.pos, center.pos)))
+        ?? null;
+    }
+    if (!manual && id === 'fencer-disarming-thrust') {
+      const frontline = enc.actors.filter((ally) => ally.team === actor.team && living(ally) && ally.stats.range < 2);
+      const threat = enemiesOf(enc, actor).filter((foe) => canReach(id, foe) && pendingPhysical(foe)
+        && frontline.some((ally) => foe.attack?.targetId === ally.id))
+        .sort((a, b) => b.stats.damage - a.stats.damage)[0];
+      if (threat) return threat;
+    }
+    if (!target || !canReach(id, target)) return null;
+    if (!manual && id === 'priest-silenctum' && (!target.attack || target.attack.hitApplied
+      || !castingSpell(target, target.attack.skillId) || target.boss)) return null;
+    return target;
+  };
+  if (manual) {
+    const id = consumeQueuedSkill(enc, actor, undefined, (id) => candidate(id) !== null);
+    if (!id) return false;
+    const aim = candidate(id);
+    if (!aim) return false;
+    if (aim !== actor) faceToward(enc, actor, aim.pos);
+    startAttack(enc, actor, aim, id);
+    return true;
+  }
+  for (const state of actor.skillStates ?? []) {
+    // Keep the established auto-selection order for Lullaby.
+    if (state.skillId === 'bard-lullaby') continue;
+    const aim = candidate(state.skillId);
+    if (!aim) continue;
+    if (aim !== actor) faceToward(enc, actor, aim.pos);
+    startAttack(enc, actor, aim, state.skillId);
+    return true;
+  }
+  return false;
+}
+
 function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: number, caughtByVoid = false, raid?: RaidSlamWarnings): void {
   actor.stateMs += dt;
+  if (actor.unequippedSkillCooldowns) {
+    for (const [id, state] of actor.unequippedSkillCooldowns) {
+      state.remainingMs = Math.max(0, state.remainingMs - dt);
+      if (state.remainingMs === 0) actor.unequippedSkillCooldowns.delete(id);
+    }
+  }
   if (actor.state === 'dead' || actor.state === 'gone') return;
   const { stats } = actor;
   const maxMp = stats.maxMp ?? 0;
@@ -5942,6 +6590,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   for (const st of actor.skillStates ?? []) st.remainingMs = Math.max(0, st.remainingMs - dt);
   if (actor.shield && enc.timeMs > actor.shield.untilMs) actor.shield = null;
   if (actor.guard && enc.timeMs > actor.guard.untilMs) actor.guard = null;
+  if (actor.blessing && enc.timeMs >= actor.blessing.untilMs) actor.blessing = undefined;
   if (actor.songBuff && enc.timeMs > actor.songBuff.untilMs) actor.songBuff = null;
   if (actor.bladeRhythm && enc.timeMs >= actor.bladeRhythm.untilMs) actor.bladeRhythm = undefined;
   if (actor.experimentalElixirUntilMs !== undefined && actor.experimentalElixirUntilMs <= enc.timeMs) {
@@ -5954,7 +6603,8 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   if (actor.riposte && enc.timeMs > actor.riposte.untilMs) {
     // No hit landed in the guard window: refund half of Riposte's cooldown.
     if (!actor.riposte.hitTaken) {
-      const st = actor.skillStates?.find((x) => x.skillId === 'fencer-riposte');
+      const st = actor.skillStates?.find((x) => x.skillId === 'fencer-riposte')
+        ?? actor.unequippedSkillCooldowns?.get('fencer-riposte');
       if (st) {
         const ms = Math.round(st.cooldownMs * SKILL_TUNING.fencer.riposte.missRefundPct / 100);
         st.remainingMs = Math.max(0, st.remainingMs - ms);
@@ -5984,7 +6634,8 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     actor.freezeUntilMs = null;
     actor.freezeSkillId = undefined;
   }
-  if ((actor.stunUntilMs && enc.timeMs < actor.stunUntilMs) || (actor.freezeUntilMs && enc.timeMs < actor.freezeUntilMs)) return;
+  if ((actor.stunUntilMs && enc.timeMs < actor.stunUntilMs) || (actor.freezeUntilMs && enc.timeMs < actor.freezeUntilMs)
+    || (actor.newSkillStatus?.sleepUntil ?? 0) > enc.timeMs || (actor.newSkillStatus?.airborneUntil ?? 0) > enc.timeMs) return;
 
   if (caughtByVoid || actor.attack?.voidWindup) return;
   const pactId = 'reaper-blood-pact';
@@ -6035,13 +6686,22 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
         : atk.vharokPhaseTransition
           ? enc.timeMs - atk.vharokPhaseTransition.startedAt
           : atk.elapsedMs + combatDt;
+    if (atk.youmuu) stepYoumuu(enc, actor, atk);
     if (atk.lunge) stepLunge(enc, actor, atk);
     if (atk.feint && !atk.hitApplied) stepFeint(enc, actor, atk);
     if (atk.deathArrival && !atk.hitApplied) {
       const { from, to } = atk.deathArrival;
       const progress = Math.max(0, Math.min(1, (atk.elapsedMs / atk.impactMs - 0.15) / 0.69));
       const next = { gx: from.gx + (to.gx - from.gx) * progress, gy: from.gy + (to.gy - from.gy) * progress };
-      if (lineClear(enc.room, actor.pos, next, actor.anim.footprintTiles)) actor.pos = next;
+      if (lineClear(enc.room, actor.pos, next, actor.anim.footprintTiles) && dist(actor.pos, next) > 1e-6) {
+        actor.pos = next;
+        if (!atk.deathArrival.wakeStarted) {
+          atk.deathArrival.wakeStarted = true;
+          emitNewSkillFx(enc, 'death-wish/dash-wake', from, {
+            facing: atk.deathArrival.facing, to, source: actor.id, follow: actor.id, attackId: atk.id, loop: true,
+          });
+        }
+      }
     }
     if (atk.dragoonSkillClip === 'skyward-leap') {
       const clipTime = attackClipTime(atk);
@@ -6084,6 +6744,8 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
           actor.lastAttackActivationMs = enc.timeMs;
           resolveCue(enc, actor, atk, target ?? locked ?? actor);
         }
+        if (atk.swordSlashFacing && (actor.swordSlashUntilMs ?? 0) > enc.timeMs
+          && enc.winner === null && actor.hp > 0) launchSwordSlash(enc, actor, atk, atk.swordSlashFacing);
       }
     }
     const strikes = atk.strikes;
@@ -6115,11 +6777,14 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
 
   const guardian = 'priest-guardian-angel';
   if (actor.caster === 'priest' && actor.cooldownMs <= 0 && enc.winner === null && enc.waveClearedAt === null && skillReady(actor, guardian)) {
-    const ally = guardianAngelTarget(enc, actor);
-    if (ally && (actor.team !== 'hero' || enc.skillMode === 'auto' || consumeQueuedSkill(enc, actor, guardian))) {
-      faceToward(enc, actor, ally.pos);
-      startAttack(enc, actor, ally, guardian);
-      return;
+    const manual = actor.team === 'hero' && enc.skillMode === 'manual';
+    if (manual || isTeamInCombat(enc, actor, null)) {
+      const ally = guardianAngelTarget(enc, actor);
+      if (ally && (!manual || consumeQueuedSkill(enc, actor, guardian))) {
+        faceToward(enc, actor, ally.pos);
+        startAttack(enc, actor, ally, guardian);
+        return;
+      }
     }
   }
 
@@ -6138,7 +6803,72 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     }
   }
   if (target && actor.fencer && tryRiposte(enc, actor)) return;
+
+  // Support-first AI: prioritize heals/shields/buffs and stay tethered to allies.
+  let supportTether: { anchor: GridPoint; radius: number } | null = null;
+  if (isSupportClass(actor) && enc.winner === null && enc.waveClearedAt === null) {
+    const inCombat = isTeamInCombat(enc, actor, target);
+    const supportAction = pickSupportAction(enc, actor, inCombat);
+    if (supportAction) {
+      if (supportAction.kind === 'cast') {
+        if (actor.cooldownMs <= 0) {
+          const manual = actor.team === 'hero' && enc.skillMode === 'manual';
+          if (!manual || consumeQueuedSkill(enc, actor, supportAction.skillId)) {
+            if (supportAction.ultimate && isUltimate(supportAction.skillId)) {
+              startUltimate(enc, actor, supportAction.target, supportAction.skillId, { ...supportAction.target.pos });
+            } else {
+              if (supportAction.target !== actor) faceToward(enc, actor, supportAction.target.pos);
+              startAttack(enc, actor, supportAction.target, supportAction.skillId);
+            }
+            return;
+          }
+        } else {
+          // Wait briefly in place during recovery so the ready heal/buff fires immediately.
+          setState(actor, 'idle');
+          return;
+        }
+      } else {
+        const needsSight = supportAction.requiresLos && !lineClear(enc.room, actor.pos, supportAction.target.pos);
+        const stopDist = needsSight ? 0.75 : supportAction.desiredRange;
+        moveSupportToward(enc, actor, supportAction.target.pos, stopDist, dt, combatDt, raid);
+        return;
+      }
+    }
+    if (inCombat) {
+      supportTether = computeSupportTether(enc, actor);
+      if (supportTether && dist(actor.pos, supportTether.anchor) > supportTether.radius) {
+        moveSupportToward(enc, actor, supportTether.anchor, supportTether.radius * 0.75, dt, combatDt, raid);
+        return;
+      }
+    }
+  }
+
   if (target && tryUltimate(enc, actor, target)) return;
+  if (actor.cooldownMs <= 0 && enc.winner === null && enc.waveClearedAt === null
+    && tryNewActive(enc, actor, target)) return;
+
+  if (actor.crusader && actor.cooldownMs <= 0 && enc.winner === null && enc.waveClearedAt === null
+    && skillReady(actor, DIVINE_RETRIBUTION, enc.timeMs)) {
+    const manual = actor.team === 'hero' && enc.skillMode === 'manual';
+    const ready = manual ? consumeQueuedSkill(enc, actor, DIVINE_RETRIBUTION)
+      : enemiesOf(enc, actor).some((foe) => foe.stats.range >= 2
+        && dist(foe.pos, actor.pos) <= Math.max(actor.stats.aggroRange, foe.stats.range));
+    if (ready) {
+      startAttack(enc, actor, actor, DIVINE_RETRIBUTION);
+      return;
+    }
+  }
+
+  if (actor.basicSkillId === 'warden-sword-swing' && actor.cooldownMs <= 0
+    && enc.winner === null && enc.waveClearedAt === null && skillReady(actor, SWORD_SLASH, enc.timeMs)) {
+    const manual = actor.team === 'hero' && enc.skillMode === 'manual';
+    const canCast = manual ? consumeQueuedSkill(enc, actor, SWORD_SLASH)
+      : target && dist(actor.pos, target.pos) <= actor.stats.range + 0.5;
+    if (canCast) {
+      startAttack(enc, actor, actor, SWORD_SLASH);
+      return;
+    }
+  }
 
   const intent = 'rogue-killing-intent';
   if (actor.rogue && actor.cooldownMs <= 0 && enc.winner === null && enc.waveClearedAt === null
@@ -6147,6 +6877,9 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     startAttack(enc, actor, actor, intent);
     return;
   }
+
+  if (target && actor.samurai && actor.cooldownMs <= 0 && enc.winner === null
+    && enc.waveClearedAt === null && tryYoumuu(enc, actor, target)) return;
 
   if (target && actor.reaper && actor.cooldownMs <= 0 && enc.winner === null && enc.waveClearedAt === null
     && tryDeathArrival(enc, actor)) return;
@@ -6172,25 +6905,6 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     enc.events.push({ t: enc.timeMs, type: 'smoke-veil', actor: actor.id });
     startAttack(enc, actor, target, 'ninja-smoke-veil');
     return;
-  }
-
-  // Mend doesn't wait for an enemy in range: heal a struggling ally as soon as it's ready.
-  if ((target || enc.fieldTargets) && actor.caster === 'priest' && actor.cooldownMs <= 0 && skillReady(actor, 'priest-mend')) {
-    if (actor.team === 'hero' && enc.skillMode === 'manual') {
-      const ally = lowestHpHero(enc) ?? actor;
-      if (withinSkillRange(actor, ally, 'priest-mend') && consumeQueuedSkill(enc, actor, 'priest-mend')) {
-        faceToward(enc, actor, ally.pos);
-        startAttack(enc, actor, ally, 'priest-mend');
-        return;
-      }
-    } else {
-      const ally = mendTarget(enc, actor.team);
-      if (ally && withinSkillRange(actor, ally, 'priest-mend')) {
-        faceToward(enc, actor, ally.pos);
-        startAttack(enc, actor, ally, 'priest-mend');
-        return;
-      }
-    }
   }
 
   if (!target) { setState(actor, 'idle'); return; }
@@ -6280,7 +6994,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     const slow = actor.archerSlow && actor.archerSlow.untilMs > enc.timeMs ? actor.archerSlow.factor : 1;
     const chill = actor.boss ? chillMultiplier(actor, enc.timeMs) : 1;
     if (lanternRooted(actor, enc.timeMs) || (actor.rootUntilMs && enc.timeMs < actor.rootUntilMs)) { setState(actor, 'idle'); return; }
-    const speedStep = (actor.stats.moveSpeed * Math.min(slow * chill, lanternChill(actor, enc.timeMs)) * combatDt) / 1000;
+    const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs)) * combatDt) / 1000;
     const step = fieldEngagement ? speedStep : Math.min(speedStep, d - reach * 0.9);
     const footprint = actor.anim.footprintTiles;
     let moveGoal: GridPoint = fieldEngagement?.goal ?? target.pos;
@@ -6330,6 +7044,12 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     const sy = (ux + uy) * p.halfH;
     actor.facing = facingFromScreenDelta(p, sx, sy, actor.facing);
     const next = { gx: actor.pos.gx + ux * moveStep, gy: actor.pos.gy + uy * moveStep };
+    if (supportTether
+      && dist(next, supportTether.anchor) > supportTether.radius
+      && dist(next, supportTether.anchor) > dist(actor.pos, supportTether.anchor)) {
+      setState(actor, 'idle');
+      return;
+    }
     let reentersWarning: ((pos: GridPoint) => boolean) | undefined;
     if (actor.retreatAvoidWarnings) {
       const active = retreatWarnings(enc, actor, dt, raid).filter(({ id }) => actor.retreatAvoidWarnings!.includes(id));
@@ -6426,6 +7146,8 @@ export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidS
   }
   resolveActorSeparation(enc, dt, caughtByVoid);
   stepProjectiles(enc, dt);
+  stepSwordSlashWaves(enc);
+  stepNewSkills(enc);
   stepSageCasts(enc);
   stepLantern(enc, lanternHooks);
   stepSkillEffects(enc);
@@ -6453,6 +7175,7 @@ export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidS
         enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'encounter-over' });
       }
       enc.projectiles = [];
+      enc.swordSlashWaves = undefined;
       enc.storms = [];
       enc.pendingHeals = [];
       enc.miasmaPools = [];
@@ -6499,30 +7222,44 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
   const id = skill?.troopId === classId && hasSkillDemo(skill.id) ? skill.id : '';
   const canPlay = Boolean(id);
   const greedy = id === 'merchant-greed-is-good';
-  const heal = ['druid-rejuvenation', 'druid-bloom', 'druid-garden-of-eden'].includes(id) || id === 'priest-mend' || id === 'priest-purifying-light' || id === 'alchemist-tonic-toss';
-  const allySkill = heal || id === 'druid-barkskin' || id === 'priest-guardian-angel' || id === SAGE.ward || ['bard-inspiring-aura', 'bard-battle-song', 'bard-hymn-of-focus', 'crusader-divine-intervention', 'bard-grand-symphony'].includes(id);
+  const thornDemo = id === 'druid-guardian-of-thorns';
+  const lullabyDemo = id === 'bard-lullaby';
+  const heal = ['druid-rejuvenation', 'druid-bloom', 'druid-garden-of-eden', 'alchemist-potion-pitcher'].includes(id) || id === 'priest-mend' || id === 'priest-purifying-light' || id === 'alchemist-tonic-toss';
+  const allySkill = heal || id === DIVINE_RETRIBUTION || id === BLESSING_ID || id === 'druid-barkskin' || id === 'priest-guardian-angel' || id === SAGE.ward || ['bard-inspiring-aura', 'bard-battle-song', 'bard-hymn-of-focus', 'crusader-divine-intervention', 'bard-grand-symphony'].includes(id);
   const ranged = isLanternClass(classId) || ['wizard', 'priest', 'bard', 'ninja', 'gunner', 'alchemist', 'aegis-sage', 'archer'].includes(classId);
   const incoming = ['warden-lantern-guard', 'priest-sanctuary', 'brawler-counter-stance', 'fencer-masterful-parry'].includes(id);
   const self = ['druid-natures-blessing', 'cryomancer-frozen-heart', 'alchemist-experimental-elixir', 'dragoon-dragons-spirit', 'reaper-blood-pact', SAGE.enlightenment, SAGE.barrier, 'wizard-arcane-ward', 'crusader-bastion-of-faith', 'crusader-enrage-call', 'brawler-iron-guard', 'fencer-en-garde'].includes(id);
   const closeRange = id === 'wizard-frost-nova' || incoming;
-  const distance = id === 'merchant-power-swing' || id === 'warden-sword-spin' ? 1.05 : id === 'priest-renovatio' ? 1.8
+  const distance = id === YOUMUU_STRIKE ? 3.15 : id === SWORD_SLASH ? 0.65 : id === 'merchant-power-swing' || id === 'warden-sword-spin' ? 1.05 : id === 'priest-renovatio' ? 1.8
     : id === 'fencer-feinting-step' ? 1.2 : id === 'samurai-scarlet-crescent' ? 3.3 : id === 'dragoon-dragon-fang' ? 1.85 : id === 'reaper-deaths-arrival' ? 3.4 : id === 'archer-quickstep' ? 1.15 : id === 'fencer-piercing-lunge' ? 3.2 : ranged && !closeRange ? 3 : 1.55;
   const heroPos = { gx: self || !canPlay ? 0 : -distance / 2, gy: 0 };
   const targetPos = { gx: distance / 2, gy: 0 };
   const facing = 'se';
   const idleStats = { aggroRange: 0, recoveryMs: 10_000 };
   const enemies: EnemySpawn[] = [];
-  if (canPlay && !self && !allySkill) {
+  if (canPlay && !self && (!allySkill || id === 'alchemist-potion-pitcher')) {
     enemies.push({
       id: 'skeleton', kind: 'skeleton', pos: targetPos, facing: 'nw',
       stats: { ...idleStats, ...(id === 'alchemist-acid-juggling' ? { element: 'earth' as const } : {}), maxHp: greedy || id === 'alchemist-volatile-brew' ? 1 : 2000, damage: 12 },
       ...(id === 'warden-tempered-strike' || incoming ? { boss: 'mini' } : {})
     });
-    if (id === 'archer-piercing-shot') enemies.push({
+    if (id === SWORD_SLASH) enemies.push({
+      id: 'skeleton-2', kind: 'skeleton', facing: 'nw',
+      pos: { gx: heroPos.gx + 2.3, gy: heroPos.gy }, stats: { ...idleStats, maxHp: 2000 }
+    });
+    else if (id === 'archer-piercing-shot') enemies.push({
       id: 'skeleton-2', kind: 'skeleton', facing: 'nw',
       pos: { gx: targetPos.gx + 1, gy: targetPos.gy }, stats: { ...idleStats, maxHp: 2000 }
     });
-    else if (skill?.category === 'aoe') enemies.push({
+    else if (id === 'cryomancer-frostbite-chain') {
+      for (const [i, pos] of [
+        { gx: targetPos.gx + .5, gy: -1.2 }, { gx: targetPos.gx - .8, gy: -1.95 },
+        { gx: targetPos.gx - 1.65, gy: -.92 },
+      ].entries()) enemies.push({
+        id: 'skeleton-' + (i + 2), kind: 'skeleton', facing: 'sw', pos,
+        stats: { ...idleStats, maxHp: 2000 },
+      });
+    } else if (skill?.category === 'aoe' || lullabyDemo) enemies.push({
       id: 'skeleton-2', kind: 'skeleton', facing: 'sw',
       pos: { gx: targetPos.gx - 0.35, gy: -0.85 }, stats: { ...idleStats, ...(id === 'alchemist-acid-juggling' ? { element: 'earth' as const } : {}), maxHp: 2000 }
     });
@@ -6536,13 +7273,29 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
     stats: { ...idleStats, critChancePct: id === 'rogue-evasion' || id === 'reaper-grim-momentum' || id === 'dragoon-impale' || id === 'samurai-heartseeker' || id === 'fencer-duelists-precision' ? 100 : 0 }
   });
   enc.actors = [hero, ...enc.actors.filter((actor) => actor.team === 'crypt')];
+  if (id === 'priest-silenctum' && enc.actors[1]) {
+    const previous = enc.actors[1];
+    enc.actors[1] = createClassCombatant({ id: previous.id, classId: 'wizard', name: 'Wizard',
+      team: 'crypt', pos: targetPos, facing: 'nw', stats: { ...idleStats, maxHp: 2000 } });
+  }
   const target = enc.actors[1];
-  if (allySkill || id === 'priest-renovatio' || id === 'crusader-devotion') {
+  if (allySkill || thornDemo || lullabyDemo || id === 'priest-renovatio' || id === 'crusader-devotion') {
     const ally = createClassCombatant({
       id: 'warden', classId: 'warden', team: 'hero',
-      pos: isUltimate(id) ? { gx: heroPos.gx + 0.8, gy: heroPos.gy + 0.5 } : targetPos, facing: 'sw', stats: idleStats
+      pos: isUltimate(id) ? { gx: heroPos.gx + 0.8, gy: heroPos.gy + 0.5 }
+        : thornDemo || lullabyDemo ? { gx: targetPos.gx - .71, gy: targetPos.gy + .42 }
+          : id === 'alchemist-potion-pitcher' ? { gx: targetPos.gx - .25, gy: .75 } : targetPos,
+      facing: thornDemo || lullabyDemo ? 'ne' : 'sw', stats: idleStats
     });
-    if (heal || id === 'priest-guardian-angel' || id === 'priest-renovatio') ally.hp = Math.ceil(ally.stats.maxHp * 0.35);
+    if (heal || id === 'priest-guardian-angel' || id === 'priest-renovatio') {
+      ally.hp = Math.ceil(ally.stats.maxHp * 0.35);
+      if (id === 'alchemist-potion-pitcher') {
+        const second = createClassCombatant({ id: 'archer', classId: 'archer', team: 'hero',
+          pos: { gx: targetPos.gx - .75, gy: 1.35 }, facing: 'sw', stats: idleStats });
+        second.hp = Math.ceil(second.stats.maxHp * .65);
+        enc.actors.push(second);
+      }
+    }
     enc.actors.push(ally);
     if (id === 'bard-grand-symphony') {
       enc.actors.push(createClassCombatant({
@@ -6562,6 +7315,40 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
 
   function play(): void {
     if (!canPlay) return;
+    if (NEW_ACTIVE_IDS.has(id) || id === 'dragoon-dragons-blood') {
+      const ally = enc.actors.find((unit) => unit.id !== hero.id && unit.team === 'hero');
+      if (id === 'gunner-gunners-determination') {
+        hero.stats.aggroRange = 6;
+        hero.stats.recoveryMs = 530;
+      }
+      if (id === 'dragoon-dragons-blood' && target) {
+        const previous = hero.hp;
+        hero.hp = Math.floor(hero.stats.maxHp / 3);
+        newSkillHealthChanged(enc, hero, previous);
+        startAttack(enc, hero, target, 'dragoon-piercing-skewer');
+        return;
+      }
+      if (id === 'priest-silenctum' && target) {
+        target.attack = null;
+        startAttack(enc, target, hero, 'wizard-firebolt');
+        if (target.attack) {
+          (target.attack as AttackInProgress).impactMs = 1800;
+          (target.attack as AttackInProgress).lengthMs = 2000;
+        }
+      }
+      const castTarget = id === 'alchemist-potion-pitcher' || thornDemo ? ally ?? hero
+        : id === 'gunner-gunners-determination' ? hero : target ?? hero;
+      if (castTarget !== hero) faceToward(enc, hero, castTarget.pos);
+      startAttack(enc, hero, castTarget, id);
+      if (ally && target && thornDemo) {
+        newSkillAt(enc, 1050, () => { faceToward(enc, target, ally.pos); startAttack(enc, target, ally, null); });
+      }
+      if (ally && target && lullabyDemo) {
+        ally.stats.hit = 1000;
+        newSkillAt(enc, 1050, () => { faceToward(enc, ally, target.pos); startAttack(enc, ally, target, null); });
+      }
+      return;
+    }
     const retreat = RETREAT_BY_ID[id];
     if (retreat) {
       beginEmergencyRetreat(enc, hero, retreat, target ?? null);
@@ -6611,7 +7398,16 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
       return;
     }
     switch (id) {
+      case YOUMUU_STRIKE:
+        if (target) {
+          faceToward(enc, hero, target.pos);
+          startAttack(enc, hero, target, YOUMUU_STRIKE);
+        }
+        break;
       case 'reaper-deaths-arrival':
+        // Use neutral training opponents so the preview can show the confirmed-hit taunt.
+        for (const foe of enemiesOf(enc, hero)) foe.stats.element = 'neutral';
+        hero.stats.hit = 1000;
         hero.stats.aggroRange = SKILL_COMBAT_BY_ID[id].range! + SKILL_COMBAT_BY_ID[id].aoeRange;
         queueManualSkill(enc, hero.id, id);
         tryDeathArrival(enc, hero);
@@ -6619,6 +7415,15 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
       case 'reaper-blood-pact':
         hero.hp = Math.floor(hero.stats.maxHp * 0.6);
         startBloodPact(enc, hero);
+        break;
+      case SWORD_SLASH:
+        hero.stats.recoveryMs = 600;
+        hero.stats.aggroRange = 4;
+        startAttack(enc, hero, hero, id);
+        break;
+      case BLESSING_ID:
+      case DIVINE_RETRIBUTION:
+        startAttack(enc, hero, hero, id);
         break;
       case 'priest-guardian-angel': {
         const ally = guardianAngelTarget(enc, hero);

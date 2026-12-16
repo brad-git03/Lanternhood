@@ -197,7 +197,7 @@ const SKILL_TEASE: Record<string, readonly string[]> = {
   'wizard-frost-nova': ['Brr... Frost Nova!'],
   'wizard-ignite': ['A little spark, that is all.'],
   'priest-mend': ['Hold still, let me Mend that.'],
-  'priest-radiant-bolt': ['Radiant Bolt! The dead hate it.'],
+  'priest-blessing': ['Blessing for the whole party!'],
   'priest-purifying-light': ['Purifying Light, just for you.'],
   'priest-consecrated-nova': ['Hallowed ground, coming up!'],
   'bard-battle-song': ['A Battle Song for you!'],

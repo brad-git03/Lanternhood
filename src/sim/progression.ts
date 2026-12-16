@@ -9,8 +9,9 @@ import { fitFormationPattern, type FormationCell } from './formationPattern';
 import { createHome, normalizeHome, type Home } from './home';
 import { WORK_LOTS } from './town';
 import { WORK_RULES, type GoodsId, type WorkerRest } from './townWork';
-import { assignWorker, normalizeWorker, starterCrew, WORK_MATERIALS, type RentedWorker, type WorkMaterial } from './workers';
+import { assignWorker, normalizeMiningSite, normalizeWorker, starterCrew, WORK_MATERIALS, type MiningSiteState, type RentedWorker, type WorkMaterial } from './workers';
 import { MAX_ACTIVE_PARTY, ownedTroopCounts, SHOP_OFFER_BY_ID } from './shop';
+import { BLESSING_ID, LEGACY_RADIANT_BOLT } from './priestBlessing';
 import { normalizeManuals, type ActiveManuals } from './manuals';
 import { isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, SKILLS, skillUpgradeCost } from './skills';
 import { RECRUIT_KIT } from './troops';
@@ -23,6 +24,7 @@ import {
   bountyMarksReward,
   bountyRankXpReward,
   clampAdventurerRank,
+  canPromoteAdventurerRank,
   clampJournalChapter,
   DAILY_BOUNTY_BY_ID,
   evaluateAchievements,
@@ -43,8 +45,13 @@ import {
   type DailyBountyState,
 } from './adventurerRank';
 import { getDevConfig, type DevConfig } from './devConfig';
+import {
+  evaluateLanternQuest, LANTERN_QUESTS, normalizeLanternQuests,
+  type LanternQuestLog, type LanternQuestNpc, type LanternQuestRewardChoice,
+} from './lanternQuests';
 import { clampFieldStage, fieldStageKey, getFieldStageDef, type FieldStage } from './fieldStages';
 import type { WildMapId } from './overworld';
+import type { MonsterKind } from './monsters';
 import {
   EQUIP_SLOTS,
   EQUIP_STAT_KEYS,
@@ -199,6 +206,7 @@ export interface Progression {
   visitedLocations: string[];
   /** Daily Bounty Board progress & claims for the current local calendar day. */
   dailyBounties?: DailyBountyState;
+  lanternQuests: LanternQuestLog;
 }
 
 export interface JournalFlags {
@@ -223,6 +231,8 @@ export interface TownSave {
   rests: Record<string, WorkerRest>;
   /** True once the free 24-hour starter crew has been granted (when Workers unlocks at Chapter III). */
   starterCrewGranted?: boolean;
+  /** Currently active/ready/closed Raid Mining Site instance, or null if none opened. */
+  miningSite?: MiningSiteState | null;
 }
 
 export function createTownSave(): TownSave {
@@ -234,6 +244,7 @@ export function createTownSave(): TownSave {
     pendingStartedAtMs: null,
     rests: {},
     starterCrewGranted: false,
+    miningSite: null,
   };
 }
 
@@ -369,6 +380,55 @@ export function claimAllTownGoods(p: Progression): Applied | Rejection {
   };
 }
 
+/**
+ * Claim only the crystals currently staged in the Mining Site Storage Cart (early claim or post-close),
+ * leaving farmers' and fishermen's town goods untouched.
+ */
+export function claimMiningSiteCrystals(p: Progression): Applied | Rejection {
+  let cyan = 0;
+  let purple = 0;
+  const pendingGoods: Record<string, Partial<Record<WorkMaterial, number>>> = {};
+  for (const [workerId, items] of Object.entries(p.town.pendingGoods)) {
+    const rest: Partial<Record<WorkMaterial, number>> = {};
+    for (const g of WORK_MATERIALS) {
+      const qty = Math.max(0, Math.floor(items[g] ?? 0));
+      if (qty <= 0) continue;
+      if (g === 'cyanCrystal') cyan += qty;
+      else if (g === 'purpleCrystal') purple += qty;
+      else rest[g] = qty;
+    }
+    if (Object.keys(rest).length > 0) pendingGoods[workerId] = rest;
+  }
+  if (cyan + purple === 0) return { ok: false, reason: 'nothing-to-claim' };
+  const workers: Record<string, RentedWorker> = {};
+  for (const [id, w] of Object.entries(p.town.workers)) {
+    if (w.departed && !pendingGoods[id]) continue;
+    workers[id] = w;
+  }
+  const hasPending = Object.keys(pendingGoods).length > 0;
+  return {
+    ok: true,
+    state: {
+      ...p,
+      materials: {
+        ...p.materials,
+        cyanCrystal: p.materials.cyanCrystal + cyan,
+        purpleCrystal: p.materials.purpleCrystal + purple,
+      },
+      town: {
+        ...p.town,
+        workers,
+        pendingGoods,
+        pendingStartedAtMs: hasPending ? p.town.pendingStartedAtMs : null,
+      },
+      journalFlags: p.journalFlags?.workerDelivered
+        ? p.journalFlags
+        : { ...p.journalFlags, workerDelivered: true },
+      dailyBounties: bumpDailyBountyState(p.dailyBounties, 'workerClaims', 1),
+    },
+  };
+}
+
 /** Bank monster drop / loot items into the player's bag inventory. */
 export function addLootItems(p: Progression, drops: Record<string, number>): Applied | Rejection {
   const next = { ...p.items };
@@ -389,10 +449,11 @@ function normalizeTownSave(raw: unknown, nowMs = Date.now()): TownSave {
     workerBonuses?: Record<string, { yieldPct?: unknown; speedPct?: unknown }>;
   };
   const base = createTownSave();
+  base.miningSite = normalizeMiningSite(r.miningSite);
   if (r.workers && typeof r.workers === 'object') {
     base.workers = {};
     for (const rawWorker of Object.values(r.workers)) {
-      const w = normalizeWorker(rawWorker);
+      const w = normalizeWorker(rawWorker, nowMs);
       if (w) base.workers[w.id] = w;
     }
     base.workerSeq = Math.max(nonNegInt(r.workerSeq, 0), Object.keys(base.workers).length + 1);
@@ -476,7 +537,6 @@ export interface Materials { cyanCrystal: number; purpleCrystal: number }
 /** Provisional balance defaults from COMBAT_AND_UI.md. */
 export const DUNGEON_REWARD_MARKS = 10;
 export const DEFAULT_PLAYER_NAME = 'Xynezak';
-export const TRAINING_OFFER = { price: 10, xp: 25 } as const;
 export const POINTS_PER_LEVEL = 1;
 export const SKILL_POINTS_PER_LEVEL = 1;
 export const SKILL_RESPEC_COST = 25;
@@ -498,7 +558,7 @@ export function createTroopProgress(
   const level = Math.max(1, nonNegInt(seed?.level, 1));
   const rawSlots = Array.isArray(seed?.activeSkillSlots) ? seed.activeSkillSlots : [];
   const activeSkillSlots: (string | null)[] = Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, (_, i) => {
-    const val = rawSlots[i];
+    const val = rawSlots[i] === LEGACY_RADIANT_BOLT ? BLESSING_ID : rawSlots[i];
     return typeof val === 'string' && val.length > 0 ? val : null;
   });
   return {
@@ -612,10 +672,75 @@ export function createProgression(): Progression {
     visitedLocations: [],
     rosterOwnershipV2: false,
     dailyBounties: { dateKey: '', progress: {}, claimedIds: [] },
+    lanternQuests: {},
   };
 }
 
 export type Rejection = { ok: false; reason: string };
+
+export function acceptLanternQuest(p: Progression, id: string, npc: LanternQuestNpc): Applied | Rejection {
+  const quest = LANTERN_QUESTS.find((def) => def.id === id && def.npc === npc);
+  if (!quest) return { ok: false, reason: 'wrong-quest-giver' };
+  if (evaluateLanternQuest(p, quest).status !== 'available') return { ok: false, reason: 'quest-unavailable' };
+  return { ok: true, state: { ...p, lanternQuests: { ...p.lanternQuests, [id]: { kills: 0, claimed: false } } } };
+}
+
+export function recordLanternQuestHunt(
+  p: Progression, map: WildMapId, stage: FieldStage, killsByKind: Partial<Record<MonsterKind, number>>,
+): Progression {
+  let next = p;
+  for (const { id, objective } of LANTERN_QUESTS) {
+    if (objective.kind !== 'hunt' || objective.map !== map || !objective.stages.includes(stage)) continue;
+    const entry = p.lanternQuests[id];
+    const count = killsByKind[objective.monster] ?? 0;
+    if (!entry || entry.claimed || entry.kills >= objective.target || !Number.isSafeInteger(count) || count < 1) continue;
+    const kills = Math.min(entry.kills + count, objective.target);
+    next = { ...next, lanternQuests: { ...next.lanternQuests, [id]: { ...entry, kills } } };
+  }
+  return next;
+}
+
+export function claimLanternQuest(
+  p: Progression, id: string, npc: LanternQuestNpc, choice?: LanternQuestRewardChoice,
+): Applied | Rejection {
+  const quest = LANTERN_QUESTS.find((def) => def.id === id && def.npc === npc);
+  if (!quest) return { ok: false, reason: 'wrong-quest-giver' };
+  const { status, marks } = evaluateLanternQuest(p, quest);
+  if (status !== 'ready') return { ok: false, reason: status === 'claimed' ? 'already-claimed' : 'quest-not-ready' };
+  if (quest.reward.choice && choice !== 'equipment' && choice !== 'crystals') {
+    return { ok: false, reason: 'quest-reward-choice-required' };
+  }
+
+  const goods = { ...p.town.goods };
+  const materials = { ...p.materials };
+  if (quest.objective.kind === 'delivery') {
+    for (const { id: materialId, target } of quest.objective.goods) {
+      if (materialId === 'cyanCrystal' || materialId === 'purpleCrystal') materials[materialId] -= target;
+      else goods[materialId] -= target;
+    }
+  }
+  materials.cyanCrystal += quest.reward.cyan ?? 0;
+  if (choice === 'crystals') materials.purpleCrystal += quest.reward.choice?.purple ?? 0;
+  let next: Progression = {
+    ...p,
+    marks: p.marks + marks,
+    materials,
+    town: { ...p.town, goods },
+    lanternQuests: { ...p.lanternQuests, [id]: { ...p.lanternQuests[id], claimed: true } },
+  };
+  const equipment = quest.reward.equipment ?? (choice === 'equipment' ? quest.reward.choice?.equipment : undefined);
+  const item = equipment ?? quest.reward.item;
+  if (item) {
+    const loot = addLootItems(next, { [item]: 1 });
+    if (!loot.ok) return loot;
+    next = loot.state;
+    if (equipment) {
+      const marked = markUnseenEquipUpgrades(next, [equipment]);
+      if (marked.ok) next = marked.state;
+    }
+  }
+  return { ok: true, state: next };
+}
 
 export interface GachaSave {
   /** Class-banner summons since the last Sworn Hero or better. */
@@ -683,6 +808,13 @@ export function claimLevelClear(
   if (level > p.cryptHighestCleared + 1) return { ok: false, reason: 'locked' };
   if (p.claimedRuns.includes(runId)) return { ok: false, reason: 'already-claimed' };
   const highest = Math.max(p.cryptHighestCleared, level);
+  let lanternQuests = p.lanternQuests;
+  for (const { id, objective } of LANTERN_QUESTS) {
+    if (objective.kind !== 'delivery' || objective.cryptLevel !== level) continue;
+    const entry = lanternQuests[id];
+    if (!entry || entry.claimed || entry.cryptCleared) continue;
+    lanternQuests = { ...lanternQuests, [id]: { ...entry, cryptCleared: true } };
+  }
   return {
     ok: true,
     marks,
@@ -693,6 +825,7 @@ export function claimLevelClear(
       claimedRuns: [...p.claimedRuns, runId],
       cryptHighestCleared: highest,
       dailyBounties: bumpDailyBountyState(p.dailyBounties, 'cryptClears', 1),
+      lanternQuests,
     },
   };
 }
@@ -903,46 +1036,6 @@ export function addPartyCombatXp(
     if (res.levelsGained > 0) leveledUp.push(id);
   }
   return { state, leveledUp };
-}
-
-function resolveTrainArgs(
-  troopIdOrOffer?: string | { price: number; xp: number },
-  offerArg?: { price: number; xp: number },
-): { troopId: string; offer: { price: number; xp: number } } {
-  if (typeof troopIdOrOffer === 'string') {
-    return { troopId: troopIdOrOffer, offer: offerArg ?? TRAINING_OFFER };
-  }
-  return { troopId: DEFAULT_TROOP_ID, offer: troopIdOrOffer ?? TRAINING_OFFER };
-}
-
-/** Spend Grave Marks on Training for one character: debit, add XP and resolve level-ups together. */
-export function train(
-  p: Progression,
-  troopIdOrOffer?: string | { price: number; xp: number },
-  offerArg?: { price: number; xp: number },
-): Applied<{ xp: number; levelsGained: number; troopId: string }> | Rejection {
-  const { troopId, offer } = resolveTrainArgs(troopIdOrOffer, offerArg);
-  if (!(troopId in CHARACTERS)) return { ok: false, reason: 'unknown-troop' };
-  if (p.marks < offer.price) return { ok: false, reason: 'insufficient-marks' };
-  const { state, levelsGained } = addXp({ ...p, marks: p.marks - offer.price }, offer.xp, troopId);
-  return { ok: true, state, xp: offer.xp, levelsGained, troopId };
-}
-
-/** Spend all full training batches affordable with current Grave Marks on one character. */
-export function trainAll(
-  p: Progression,
-  troopIdOrOffer?: string | { price: number; xp: number },
-  offerArg?: { price: number; xp: number },
-): Applied<{ trainings: number; marksSpent: number; xp: number; levelsGained: number; troopId: string }> | Rejection {
-  const { troopId, offer } = resolveTrainArgs(troopIdOrOffer, offerArg);
-  if (!(troopId in CHARACTERS)) return { ok: false, reason: 'unknown-troop' };
-  if (offer.price <= 0) return { ok: false, reason: 'invalid-offer' };
-  const trainings = Math.floor(p.marks / offer.price);
-  if (trainings < 1) return { ok: false, reason: 'insufficient-marks' };
-  const marksSpent = trainings * offer.price;
-  const xp = trainings * offer.xp;
-  const { state, levelsGained } = addXp({ ...p, marks: p.marks - marksSpent }, xp, troopId);
-  return { ok: true, state, trainings, marksSpent, xp, levelsGained, troopId };
 }
 
 export type AttributeAllocation = Partial<Record<Attribute, number>>;
@@ -1479,6 +1572,12 @@ export function normalizeProgression(raw: unknown): Progression {
         ? (r.adminSkillRanks as Record<string, unknown>)
         : {};
       for (const [sid, val] of Object.entries(r.skillLevels as Record<string, unknown>)) {
+        if (sid === LEGACY_RADIANT_BOLT && typeof val === 'number' && Number.isInteger(val)) {
+          const cap = SKILL_BY_ID[BLESSING_ID].maxLevel;
+          const admin = nonNegInt(rawAdmin[sid], 0);
+          const refund = Math.max(0, Math.min(10, val) - Math.max(cap, admin));
+          if (refund > 0) troopProgress.priest.unspentSkillPoints += refund;
+        }
         if (!isEmergencyRetreatSkill(sid)) continue;
         const def = SKILL_BY_ID[sid];
         if (!def || typeof val !== 'number' || !Number.isInteger(val) || val < 1) continue;
@@ -1652,6 +1751,7 @@ export function normalizeProgression(raw: unknown): Progression {
     fieldStageKills: normalizeIntRecord(r.fieldStageKills, 0, 1_000_000),
     visitedLocations: [...new Set(strings(r.visitedLocations))],
     dailyBounties: normalizeDailyBounties(r.dailyBounties),
+    lanternQuests: normalizeLanternQuests(r.lanternQuests),
   };
 }
 
@@ -1856,18 +1956,25 @@ export function claimRankTask(
     }
     const afterTasks = evaluateRankTasks(next, next.journalChapter);
     if (
-      next.journalChapter < JOURNAL_ALL_CHAPTERS_DONE
+      next.journalChapter > 1 && next.journalChapter < JOURNAL_ALL_CHAPTERS_DONE
       && afterTasks.length > 0
       && afterTasks.every((t) => t.claimed)
     ) {
       next = {
         ...next,
         journalChapter: clampJournalChapter(next.journalChapter + 1),
-        ...(next.journalChapter === 1 ? { tutorialCompleted: true } : {}),
       };
     }
   }
   return { ok: true, state: next };
+}
+
+export function continueToChapterTwo(p: Progression): Applied | Rejection {
+  if (p.journalChapter !== 1) return { ok: false, reason: 'wrong-rank' };
+  if (!canPromoteAdventurerRank(p) || p.activeParty.length < 2) {
+    return { ok: false, reason: 'not-completed' };
+  }
+  return { ok: true, state: { ...p, journalChapter: 2, tutorialCompleted: true } };
 }
 
 export function setTutorialCompleted(p: Progression, completed: boolean): Applied | Rejection {
@@ -2067,12 +2174,12 @@ function computeSkillCrystalRefund(raw: unknown): { cyan: number; purple: number
   const refund = { cyan: 0, purple: 0 };
   if (!raw || typeof raw !== 'object') return refund;
   for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
-    const def = SKILL_BY_ID[id];
+    const def = SKILL_BY_ID[id === LEGACY_RADIANT_BOLT ? BLESSING_ID : id];
     if (!def || def.kind === 'basic') continue;
     if (typeof val !== 'number' || !Number.isInteger(val) || val <= SKILL_MIN_LEVEL) continue;
-    const capped = Math.min(def.maxLevel, val);
+    const capped = Math.min(id === LEGACY_RADIANT_BOLT ? 10 : def.maxLevel, val);
     for (let lvl = SKILL_MIN_LEVEL; lvl < capped; lvl++) {
-      const cost = skillUpgradeCost(def, lvl);
+      const cost = skillUpgradeCost(id === LEGACY_RADIANT_BOLT ? { ...def, maxLevel: 10 } : def, lvl);
       if (cost) {
         refund.cyan += cost.cyan;
         refund.purple += cost.purple;
@@ -2085,11 +2192,12 @@ function computeSkillCrystalRefund(raw: unknown): { cyan: number; purple: number
 function normalizeSkillLevels(raw: unknown): Record<string, number> {
   if (!raw || typeof raw !== 'object') return {};
   const out: Record<string, number> = {};
-  for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
+  for (const [savedId, val] of Object.entries(raw as Record<string, unknown>)) {
+    const id = savedId === LEGACY_RADIANT_BOLT ? BLESSING_ID : savedId;
     const def = SKILL_BY_ID[id];
     if (!def || isInnateSkill(def)) continue;
     if (typeof val === 'number' && Number.isInteger(val) && val >= 1) {
-      out[id] = Math.min(def.maxLevel, val);
+      out[id] = Math.max(out[id] ?? 0, Math.min(def.maxLevel, val));
     }
   }
   return out;

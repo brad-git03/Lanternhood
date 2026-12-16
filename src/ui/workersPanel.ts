@@ -9,10 +9,10 @@ import type { ProgressionStore } from '../game/save';
 import { claimAllTownGoods, ensureStarterCrew } from '../sim/progression';
 import { WORK_LOTS } from '../sim/town';
 import {
-  activeWorkers, assignWorker, CONTRACT_TIER_LABELS, fireWorker, isMapUnlocked, liveAssignments, liveBonuses,
+  activeWorkers, assignWorker, CONTRACT_TIER_LABELS, fireWorker, isMapUnlocked, isWorkerPaused, liveAssignments, liveBonuses,
   mapsForKind, nextItemProgress, rentWorker, SITE_BY_ID, siteRatePerHour, sitesFor, tickWorkers,
   TIERED_RENTAL_OFFERS, TRAIT_BY_ID, TRAIT_CHANCE, usesStorage, WORK_MAPS, WORK_MATERIALS,
-  workerBonus, workerCapacity, WORKER_KIND_LABELS, type ContractTier, type RentedWorker, type WorkerKind,
+  workerBonus, workerCapacity, workerRemainingMs, WORKER_KIND_LABELS, type ContractTier, type RentedWorker, type WorkerKind,
   type WorkMapId, type WorkMaterial,
 } from '../sim/workers';
 import type { Location } from './overworld';
@@ -185,10 +185,11 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
   }
 
   function liveStatus(w: RentedWorker, now: number): { label: string; cls: string } {
+    if (isWorkerPaused(w)) return { label: 'Standby (Paused)', cls: 'is-resting' };
     if (!w.siteId) return { label: 'Resting', cls: 'is-resting' };
     const site = SITE_BY_ID[w.siteId];
-    const pct = Math.floor(nextItemProgress(w, now) * 100);
-    // At towns with a storage house, items count once a load is stored.
+    const pct = Math.floor(nextItemProgress(w, now, store.state.town.miningSite) * 100);
+    // At towns with a storage house (and the Mining Site Storage Cart), items count once a load is stored.
     if (site && usesStorage(site)) return { label: `Next delivery · ${pct}%`, cls: 'is-working' };
     return { label: `Gathering · ${pct}%`, cls: 'is-working' };
   }
@@ -374,9 +375,11 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
     for (const card of activeList.querySelectorAll<HTMLElement>('[data-worker]')) {
       const w = p.town.workers[card.dataset.worker!];
       if (!w) continue;
-      const left = Math.max(0, w.expiresAtMs - now);
+      const left = workerRemainingMs(w, now);
       const span = Math.max(1, w.expiresAtMs - w.hiredAtMs);
-      card.querySelector('[data-remaining]')!.textContent = `${clock(left)} left`;
+      card.querySelector('[data-remaining]')!.textContent = isWorkerPaused(w)
+        ? `${clock(left)} saved`
+        : `${clock(left)} left`;
       const bar = card.querySelector<HTMLElement>('[data-contract-bar]')!;
       bar.style.width = `${Math.round((left / span) * 100)}%`;
       bar.classList.toggle('is-low', left < 10 * 60_000);
@@ -419,9 +422,10 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
 
   // ---------- Save + live sim ----------
   function applySave(): void {
-    const { workers, rests } = store.state.town;
+    const { workers, rests, miningSite, pendingGoods } = store.state.town;
     scene.setTownAssignments(liveAssignments(workers), rests, liveBonuses(workers));
     scene.setSiteWorkers(Object.values(workers));
+    scene.setMiningSiteData(miningSite, pendingGoods);
     updateBadge();
     if (dialog.open) render();
   }
@@ -477,7 +481,7 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
     const hasGoods = Object.values(items).some((q) => (q ?? 0) > 0);
     $('#wk-fire-title', fireDialog).textContent = `Fire ${w.name}?`;
     $('[data-fire-body]', fireDialog).innerHTML = `
-      <div class="wk-fire-who">${workerPortrait(w.kind, 64)}<div><strong>${esc(w.name)}</strong><span>${WORKER_KIND_LABELS[w.kind]} · ${clock(w.expiresAtMs - Date.now())} left on contract</span></div></div>
+      <div class="wk-fire-who">${workerPortrait(w.kind, 64)}<div><strong>${esc(w.name)}</strong><span>${WORKER_KIND_LABELS[w.kind]} · ${clock(workerRemainingMs(w, Date.now()))} left on contract</span></div></div>
       <p>${esc(w.name)} will leave immediately. The rental fee is not refunded.</p>
       ${hasGoods
         ? `<div class="wk-fire-warning"><strong>⚠ Unclaimed materials will vanish:</strong><div class="wk-gather-mats">${materialChips(items, '', 28)}</div><span>Claim them first to keep them.</span></div>`
@@ -590,7 +594,7 @@ export function mountWorkersPanel(button: HTMLButtonElement, scene: OverworldSce
   return (location) => {
     if (location !== town && dialog.open) dialog.close();
     town = location;
-    button.hidden = town !== 'town' && town !== 'steppetown' && town !== 'frostveiltown';
+    button.hidden = town !== 'town' && town !== 'steppetown' && town !== 'frostveiltown' && town !== 'miningsite';
     updateBadge();
   };
 }

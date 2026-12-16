@@ -8,7 +8,7 @@ interface BuildingKit {
   idle: { durationMs: number[] };
 }
 
-const kinds = ['hall', 'workshop', 'training', 'watchtower', 'cottage', 'guild-hall', 'storage-house', 'tool-shop', 'blacksmith-forgery', 'alchemy-house'] as const;
+const kinds = ['hall', 'workshop', 'training', 'watchtower', 'cottage', 'cottage-townhouse', 'cottage-thatch', 'guild-hall', 'storage-house', 'tool-shop', 'blacksmith-forgery', 'alchemy-house'] as const;
 const manifests = import.meta.glob<BuildingKit>('../../assets/buildings/*/*-animation.json', { eager: true, import: 'default' });
 const sheets = import.meta.glob<string>('../../assets/buildings/*/*-idle.png', { eager: true, import: 'default', query: '?url' });
 const artByKind = new Map<string, BuildingKit>(kinds.map((kind) => [kind, manifests[`../../assets/buildings/${kind}/${kind}-animation.json`]]));

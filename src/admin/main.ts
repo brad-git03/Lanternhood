@@ -1180,7 +1180,7 @@ function bindEvents(): void {
 
   appRoot.querySelectorAll<HTMLInputElement>('[data-bool-key]').forEach((cb) => {
     cb.addEventListener('change', () => {
-      const key = cb.dataset.boolKey as 'featureGatingEnabled' | 'unlockAllFieldStages' | 'bypassRankHeroGates';
+      const key = cb.dataset.boolKey as 'featureGatingEnabled' | 'unlockAllFieldStages' | 'bypassRankHeroGates' | 'miningSiteOpenToAll' | 'cryptAdminPreview';
       state.draftConfig = normalizeDevConfig({ ...state.draftConfig, [key]: cb.checked });
       state.configSaveNotice = null;
       render();

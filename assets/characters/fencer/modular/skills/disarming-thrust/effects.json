@@ -1,0 +1,157 @@
+{
+  "name": "Disarming Thrust",
+  "classId": "fencer",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "melee/thrust",
+    "impacts/parry"
+  ],
+  "timing": {
+    "hitAtkMultiplier": 1.35,
+    "physicalDamageReductionPct": 15,
+    "debuffMs": 4000
+  },
+  "effects": {
+    "rapier-tip-streak": {
+      "file": "rapier-tip-streak.png",
+      "frameSize": {
+        "width": 96,
+        "height": 64
+      },
+      "pivot": {
+        "x": 48,
+        "y": 32
+      },
+      "frameCount": 5,
+      "durationMs": [
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "anchor": "live-rapier-tip",
+      "layer": "weapon-overlay",
+      "cueFrames": {
+        "release": 0
+      },
+      "playback": "once",
+      "reference": {
+        "action": "piercing-lunge",
+        "frame": 5,
+        "sockets": {
+          "se": {
+            "x": 89,
+            "y": 69,
+            "angleDegrees": 26.56505117707799
+          },
+          "sw": {
+            "x": 6,
+            "y": 69,
+            "angleDegrees": 153.43494882292202
+          },
+          "nw": {
+            "x": 6,
+            "y": 37,
+            "angleDegrees": -153.43494882292202
+          },
+          "ne": {
+            "x": 89,
+            "y": 37,
+            "angleDegrees": -26.56505117707799
+          }
+        }
+      }
+    },
+    "silver-contact": {
+      "file": "silver-contact.png",
+      "frameSize": {
+        "width": 44,
+        "height": 44
+      },
+      "pivot": {
+        "x": 22,
+        "y": 22
+      },
+      "frameCount": 4,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "resolved-hit-contact",
+      "layer": "above-actors",
+      "cueFrames": {
+        "hit": 0
+      },
+      "playback": "once"
+    },
+    "broken-sword-mark": {
+      "file": "broken-sword-mark.png",
+      "frameSize": {
+        "width": 28,
+        "height": 30
+      },
+      "pivot": {
+        "x": 14,
+        "y": 15
+      },
+      "frameCount": 4,
+      "durationMs": [
+        160,
+        160,
+        160,
+        160
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "affected-enemy-overhead",
+      "layer": "above-actors",
+      "cueFrames": {
+        "disarmStart": 0
+      },
+      "playback": "loop",
+      "activeMs": 4000
+    }
+  }
+}

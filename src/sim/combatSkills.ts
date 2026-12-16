@@ -13,11 +13,11 @@ import { SKILL_BY_ID, skillHitCount, skillPowerPct } from './skills';
 import { effectiveCastMs } from './troops';
 
 export type LiveSkillId =
-  | 'warden-tempered-strike' | 'warden-lantern-guard' | 'warden-sweeping-cut' | 'warden-moon-slice'
+  | 'warden-tempered-strike' | 'warden-lantern-guard' | 'warden-sweeping-cut' | 'warden-moon-slice' | 'warden-sword-slash'
   | 'warden-lantern-flare' | 'warden-shielded-lunge' | 'warden-ember-resolve'
   | 'wizard-firebolt' | 'wizard-storm-rain' | 'wizard-meteor-storm' | 'wizard-arcane-ward'
   | 'wizard-ignite' | 'wizard-frost-nova' | 'wizard-arcane-conduit'
-  | 'priest-guardian-angel' | 'priest-mend' | 'priest-sanctuary' | 'priest-radiant-bolt'
+  | 'priest-guardian-angel' | 'priest-mend' | 'priest-sanctuary' | 'priest-blessing'
   | 'priest-purifying-light' | 'priest-consecrated-nova' | 'priest-devotion'
   | 'bard-battle-song' | 'bard-discord' | 'bard-resonant-chord' | 'bard-inspiring-aura'
   | 'bard-hymn-of-focus' | 'bard-lullaby' | 'bard-encore'
@@ -30,12 +30,12 @@ export type LiveSkillId =
   | 'brawler-flurry-of-blows' | 'brawler-spinning-kick' | 'brawler-charging-wave' | 'brawler-counter-stance'
   | 'brawler-concussive-blow' | 'brawler-iron-guard' | 'brawler-combo-rhythm'
   | 'crusader-enrage-call' | 'crusader-judgement-smite' | 'crusader-shield-slam' | 'crusader-bastion-of-faith'
-  | 'crusader-consecrated-ground' | 'crusader-divine-intervention' | 'crusader-retribution'
+  | 'crusader-consecrated-ground' | 'crusader-divine-intervention' | 'crusader-divine-retribution' | 'crusader-retribution'
   | 'gunner-buckshot-blast' | 'gunner-armor-piercing-round' | 'gunner-bullet-rain' | 'gunner-quick-reload'
   | 'gunner-incendiary-round' | 'gunner-backstep-shot' | 'gunner-steady-aim'
   | 'reaper-deaths-arrival' | 'reaper-blood-pact' | 'reaper-blood-harvest' | 'reaper-crimson-eclipse' | 'reaper-executioners-mark' | 'reaper-grim-momentum'
   | 'dragoon-dragon-fang' | 'dragoon-dragons-spirit' | 'dragoon-skyward-leap' | 'dragoon-piercing-skewer' | 'dragoon-dragonrend-sweep' | 'dragoon-tailwind-stride' | 'dragoon-impale'
-  | 'samurai-blade-reversal' | 'samurai-scarlet-crescent' | 'samurai-triple-slash' | 'samurai-death-mark' | 'samurai-crimson-iaido' | 'samurai-blade-rhythm' | 'samurai-heartseeker'
+  | 'samurai-youmuus-strike' | 'samurai-blade-reversal' | 'samurai-scarlet-crescent' | 'samurai-triple-slash' | 'samurai-death-mark' | 'samurai-crimson-iaido' | 'samurai-blade-rhythm' | 'samurai-heartseeker'
   | 'alchemist-catalytic-reaction' | 'alchemist-experimental-elixir' | 'alchemist-miasma-pool' | 'alchemist-tonic-toss' | 'alchemist-volatile-flask' | 'alchemist-volatile-brew' | 'alchemist-alchemical-haste'
   | 'archer-pinning-shot' | 'archer-piercing-shot' | 'archer-volley' | 'archer-quickstep'
   | 'aegis-sage-arcane-downpour' | 'aegis-sage-runic-imprisonment' | 'aegis-sage-arcane-enlightenment' | 'aegis-sage-aegis-ward' | 'aegis-sage-arcane-wisdom' | 'aegis-sage-mystic-resistance' | 'aegis-sage-aether-recovery'
@@ -50,20 +50,20 @@ const lanternSkills = Object.fromEntries(LANTERN_CLASSES.map(id => [id, CHARACTE
 
 export const LIVE_SKILLS: Record<'warden' | 'wizard' | 'priest' | 'bard' | 'merchant' | 'rogue' | 'ninja' | 'brawler' | 'crusader' | 'gunner' | 'reaper' | 'dragoon' | 'samurai' | 'alchemist' | 'aegis-sage' | 'archer' | 'fencer' | LanternClass, string[]> = {
   ...lanternSkills,
-  warden: ['warden-sweeping-cut', 'warden-moon-slice', 'warden-lantern-flare', 'warden-shielded-lunge', 'warden-tempered-strike', 'warden-lantern-guard', 'warden-ember-resolve'],
+  warden: ['warden-sweeping-cut', 'warden-sword-slash', 'warden-moon-slice', 'warden-lantern-flare', 'warden-shielded-lunge', 'warden-tempered-strike', 'warden-lantern-guard', 'warden-ember-resolve'],
   wizard: ['wizard-storm-rain', 'wizard-meteor-storm', 'wizard-frost-nova', 'wizard-ignite', 'wizard-firebolt', 'wizard-arcane-ward', 'wizard-arcane-conduit'],
-  priest: ['priest-guardian-angel', 'priest-mend', 'priest-purifying-light', 'priest-consecrated-nova', 'priest-radiant-bolt', 'priest-sanctuary', 'priest-devotion'],
+  priest: ['priest-guardian-angel', 'priest-mend', 'priest-purifying-light', 'priest-consecrated-nova', 'priest-blessing', 'priest-sanctuary', 'priest-devotion'],
   bard: ['bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord', 'bard-lullaby', 'bard-discord', 'bard-inspiring-aura', 'bard-encore'],
   merchant: ['merchant-appraise-weakness', 'merchant-greataxe-cleave', 'merchant-bribe-distract', 'merchant-heavy-overhead', 'merchant-coin-burst', 'merchant-greed-is-good', 'merchant-war-chest'],
   rogue: ['rogue-killing-intent', 'rogue-backstab', 'rogue-venom-coating', 'rogue-shadow-step', 'rogue-fan-of-knives', 'rogue-evasion', 'rogue-lethality'],
   ninja: ['ninja-shuriken-sparks', 'ninja-shadow-star', 'ninja-kunai-barrage', 'ninja-caltrops', 'ninja-shuriken-fan', 'ninja-smoke-veil', 'ninja-shadow-reflex'],
   brawler: ['brawler-spinning-kick', 'brawler-charging-wave', 'brawler-concussive-blow', 'brawler-iron-guard', 'brawler-flurry-of-blows', 'brawler-counter-stance', 'brawler-combo-rhythm'],
-  crusader: ['crusader-enrage-call', 'crusader-divine-intervention', 'crusader-consecrated-ground', 'crusader-shield-slam', 'crusader-judgement-smite', 'crusader-bastion-of-faith', 'crusader-retribution'],
+  crusader: ['crusader-enrage-call', 'crusader-divine-intervention', 'crusader-divine-retribution', 'crusader-consecrated-ground', 'crusader-shield-slam', 'crusader-judgement-smite', 'crusader-bastion-of-faith', 'crusader-retribution'],
   gunner: ['gunner-armor-piercing-round', 'gunner-backstep-shot', 'gunner-bullet-rain', 'gunner-incendiary-round', 'gunner-buckshot-blast', 'gunner-quick-reload', 'gunner-steady-aim'],
   archer: ['archer-quickstep', 'archer-piercing-shot', 'archer-volley', 'archer-marked-prey', 'archer-pinning-shot', 'archer-eagle-eye'],
   reaper: ['reaper-deaths-arrival', 'reaper-blood-pact', 'reaper-crimson-eclipse', 'reaper-blood-harvest', 'reaper-executioners-mark', 'reaper-grim-momentum'],
   dragoon: ['dragoon-dragons-spirit', 'dragoon-dragon-fang', 'dragoon-dragonrend-sweep', 'dragoon-piercing-skewer', 'dragoon-skyward-leap', 'dragoon-tailwind-stride', 'dragoon-impale'],
-  samurai: ['samurai-blade-reversal', 'samurai-scarlet-crescent', 'samurai-triple-slash', 'samurai-crimson-iaido', 'samurai-death-mark', 'samurai-blade-rhythm', 'samurai-heartseeker'],
+  samurai: ['samurai-blade-reversal', 'samurai-scarlet-crescent', 'samurai-youmuus-strike', 'samurai-triple-slash', 'samurai-crimson-iaido', 'samurai-death-mark', 'samurai-blade-rhythm', 'samurai-heartseeker'],
   'aegis-sage': ['aegis-sage-arcane-downpour', 'aegis-sage-runic-imprisonment', 'aegis-sage-arcane-enlightenment', 'aegis-sage-aegis-ward', 'aegis-sage-arcane-wisdom', 'aegis-sage-mystic-resistance', 'aegis-sage-aether-recovery'],
   fencer: ['fencer-en-garde', 'fencer-feinting-step', 'fencer-piercing-lunge', 'fencer-riposte', 'fencer-duelists-precision', 'fencer-masterful-parry', 'fencer-exploit-weakness'],
   alchemist: ['alchemist-tonic-toss', 'alchemist-experimental-elixir', 'alchemist-catalytic-reaction', 'alchemist-miasma-pool', 'alchemist-volatile-flask', 'alchemist-volatile-brew', 'alchemist-alchemical-haste'],
@@ -269,12 +269,6 @@ export const SKILL_TUNING = {
     healMatk: cfg('priest-sanctuary').extra.healMatk ?? 0.35,
     spread: cfg('priest-sanctuary').spread!,
   },
-  radiantBolt: {
-    base: cfg('priest-radiant-bolt').damage.base,
-    matk: cfg('priest-radiant-bolt').damage.matkMul,
-    undeadMul: cfg('priest-radiant-bolt').damage.undeadMul,
-    speed: cfg('priest-radiant-bolt').speed.projectileSpeed,
-  },
   soundWave: {
     base: cfg('bard-sound-wave').damage.base,
     matk: cfg('bard-sound-wave').damage.matkMul,
@@ -306,6 +300,9 @@ export const SKILL_TUNING = {
   },
   greedIsGood: {
     bonusMarks: cfg('merchant-greed-is-good').extra.bonusMarks ?? 2,
+    coatDurationMs: cfg('merchant-greed-is-good').extra.coatDurationMs,
+    stunChancePct: cfg('merchant-greed-is-good').extra.stunChancePct,
+    stunDurationMs: cfg('merchant-greed-is-good').extra.stunDurationMs,
   },
   backstab: {
     damageMul: cfg('rogue-backstab').damage.atkMul,

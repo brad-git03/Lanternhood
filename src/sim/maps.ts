@@ -72,6 +72,7 @@ export const MAPS: Record<MapId, MapConfig> = {
   frostveiltown: buildMapConfig('frostveiltown'),
   forest: buildMapConfig('forest'),
   town: buildMapConfig('town'),
+  miningsite: buildMapConfig('miningsite'),
 };
 
 /** Look up a map's spawn and respawn configuration by map ID. */

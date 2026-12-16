@@ -1,0 +1,154 @@
+{
+  "name": "Grave Eruption",
+  "classId": "necromancer",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "nature/earth-spike",
+    "impacts/ground-slam"
+  ],
+  "timing": {
+    "launch": "bone eruption frame 2",
+    "liftStreak": "only for confirmed airborne targets"
+  },
+  "effects": {
+    "grave-cracks": {
+      "file": "grave-cracks.png",
+      "frameSize": {
+        "width": 192,
+        "height": 112
+      },
+      "pivot": {
+        "x": 96,
+        "y": 55
+      },
+      "frameCount": 5,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "target-group-ground-center",
+      "layer": "below-actors",
+      "cueFrames": {
+        "windup": 0
+      },
+      "playback": "once"
+    },
+    "vertical-bone-eruption": {
+      "file": "vertical-bone-eruption.png",
+      "frameSize": {
+        "width": 192,
+        "height": 144
+      },
+      "pivot": {
+        "x": 96,
+        "y": 92
+      },
+      "frameCount": 7,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "target-group-ground-center",
+      "layer": "actor-overlay",
+      "cueFrames": {
+        "eruption": 0,
+        "launch": 1
+      },
+      "playback": "once"
+    },
+    "low-grave-dust": {
+      "file": "low-grave-dust.png",
+      "frameSize": {
+        "width": 176,
+        "height": 96
+      },
+      "pivot": {
+        "x": 88,
+        "y": 51
+      },
+      "frameCount": 6,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "target-group-ground-center",
+      "layer": "below-actors",
+      "cueFrames": {
+        "launch": 0
+      },
+      "playback": "once"
+    },
+    "airborne-lift-streak": {
+      "file": "airborne-lift-streak.png",
+      "frameSize": {
+        "width": 48,
+        "height": 64
+      },
+      "pivot": {
+        "x": 24,
+        "y": 48
+      },
+      "frameCount": 4,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "confirmed-airborne-target-feet",
+      "layer": "above-actors",
+      "cueFrames": {
+        "launch": 0
+      },
+      "playback": "once"
+    }
+  }
+}

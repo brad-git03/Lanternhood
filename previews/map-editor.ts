@@ -156,11 +156,13 @@ const TILE_SETS: Record<
   town: {
     url: townTilesUrl,
     bg: '#080a0e',
-    rows: { road: 0, grass: 1, earth: 2, moss: 1 },
+    rows: { road: 0, grass: 1, earth: 2, moss: 1, plaza: 3, meadow: 4 },
     grounds: [
       { id: 'grass', label: 'Town Grass' },
       { id: 'road', label: 'Cobblestone' },
       { id: 'earth', label: 'Dirt Trail' },
+      { id: 'plaza', label: 'Plaza Flagstone' },
+      { id: 'meadow', label: 'Wildflower Meadow' },
     ],
   },
   steppetown: {
@@ -236,6 +238,8 @@ function initCatalog(): void {
     { kind: 'alchemy-house', name: 'Alchemy House', w: 4, h: 4, scale: 1, biomes: ['home', 'town', 'steppetown'] },
     { kind: 'watchtower', name: 'Watchtower', w: 1, h: 1, scale: 1.15, biomes: ['home', 'town', 'steppetown'] },
     { kind: 'cottage', name: 'Cottage', w: 2, h: 2, scale: 1.65, biomes: ['home', 'town', 'steppetown'] },
+    { kind: 'cottage-townhouse', name: 'Timber Townhouse', w: 2, h: 2, scale: 1.65, biomes: ['home', 'town', 'steppetown'] },
+    { kind: 'cottage-thatch', name: 'Thatch Cottage', w: 2, h: 2, scale: 1.65, biomes: ['home', 'town', 'steppetown'] },
   ];
   for (const b of buildingDefs) {
     const manifest = buildingManifests[`../assets/buildings/${b.kind}/${b.kind}-animation.json`];
@@ -296,9 +300,17 @@ function initCatalog(): void {
     const name = p.split('/').pop()!.slice(0, -4);
     classicUrlByName.set(name, url);
   }
-  const classicDefs: { kind: string; name: string; cat: AssetCategory; biomes: TownChoice[]; layer: SavedMapItem['layer']; art?: string }[] = [
+  const classicDefs: { kind: string; name: string; cat: AssetCategory; biomes: TownChoice[]; layer: SavedMapItem['layer']; art?: string; w?: number; h?: number; offsetY?: number }[] = [
     { kind: 'stall', name: 'Market Stall', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure' },
     { kind: 'well', name: 'Stone Well', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure' },
+    { kind: 'plaza-fountain', name: 'Plaza Fountain', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure', w: 2, h: 2, offsetY: 22 },
+    { kind: 'lantern-post', name: 'Lantern Post', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure' },
+    { kind: 'wooden-bench', name: 'Wooden Bench', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure' },
+    { kind: 'notice-board', name: 'Notice Board', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure' },
+    { kind: 'crates-barrels', name: 'Crates & Barrels', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure' },
+    { kind: 'flower-bed', name: 'Flower Bed', cat: 'nature', biomes: ['home', 'town'], layer: 'structure', offsetY: 14 },
+    { kind: 'signpost', name: 'Signpost', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure' },
+    { kind: 'hay-log-pile', name: 'Hay & Log Pile', cat: 'prop', biomes: ['home', 'town', 'steppetown'], layer: 'structure' },
     { kind: 'pine', name: 'Pine Tree', cat: 'nature', biomes: ['home', 'town'], layer: 'structure', art: 'pine' },
     { kind: 'grove', name: 'Pine Grove', cat: 'nature', biomes: ['town'], layer: 'structure', art: 'grove' },
     { kind: 'arch', name: 'Forest Arch', cat: 'prop', biomes: [], layer: 'structure', art: 'arch' },
@@ -307,7 +319,7 @@ function initCatalog(): void {
   for (const c of classicDefs) {
     const url = classicUrlByName.get(c.kind);
     if (!url) continue;
-    registerSpec(`prop:${c.kind}`, { url, originX: 0.5, originY: 1, baseScale: 1, offsetY: 7 });
+    registerSpec(`prop:${c.kind}`, { url, originX: 0.5, originY: 1, baseScale: 1, offsetY: c.offsetY ?? 7 });
     catalog.push({
       id: `prop:${c.kind}`,
       name: c.name,
@@ -316,8 +328,8 @@ function initCatalog(): void {
       layer: c.layer,
       kind: c.art ? 'scenery' : c.kind,
       art: c.art,
-      w: 1,
-      h: 1,
+      w: c.w ?? 1,
+      h: c.h ?? 1,
       defaultScale: 1,
     });
   }
@@ -1140,7 +1152,7 @@ function computeOverlapCells(): Set<string> {
   const overlaps = new Set<string>();
   for (const item of state.items) {
     const spec = specForItem(item);
-    if (spec?.waterLayer || item.kind === 'crop' || item.kind === 'tall-savanna-grass') continue;
+    if (spec?.waterLayer || item.kind === 'crop' || item.kind === 'tall-savanna-grass' || item.kind === 'flower-bed') continue;
     for (let x = item.at.gx; x < item.at.gx + item.w; x++) {
       for (let y = item.at.gy; y < item.at.gy + item.h; y++) {
         const k = `${x},${y}`;

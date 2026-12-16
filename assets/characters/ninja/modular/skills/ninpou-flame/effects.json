@@ -1,0 +1,80 @@
+{
+  "name": "Ninpou Flame",
+  "classId": "ninja",
+  "element": "fire",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "sources": [
+    "fire/flame-pillar",
+    "fire/fire-ring"
+  ],
+  "timing": {
+    "warningMs": 350,
+    "hitCount": 1
+  },
+  "effects": {
+    "ember-warning": {
+      "file": "ember-warning.png",
+      "frameSize": {
+        "width": 176,
+        "height": 96
+      },
+      "frameCount": 5,
+      "pivot": {
+        "x": 88,
+        "y": 52
+      },
+      "anchor": "target-ground-center",
+      "layer": "below-actors",
+      "rows": [
+        "all"
+      ],
+      "playback": "once",
+      "durationMs": [
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "cueFrames": {
+        "warningStart": 0
+      }
+    },
+    "fire-pillar": {
+      "file": "fire-pillar.png",
+      "frameSize": {
+        "width": 192,
+        "height": 192
+      },
+      "frameCount": 8,
+      "pivot": {
+        "x": 96,
+        "y": 149
+      },
+      "anchor": "target-ground-center",
+      "layer": "actor-overlay",
+      "rows": [
+        "all"
+      ],
+      "playback": "once",
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "impact": 0
+      }
+    }
+  }
+}

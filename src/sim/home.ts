@@ -29,9 +29,14 @@ export const HOME_RAID_SPAWNS: readonly Cell[] = [
 ];
 
 export type HomeStructureKind =
-  | 'hall' | 'guild-hall' | 'storage-house' | 'workshop' | 'training' | 'cottage' | 'watchtower'
+  | 'hall' | 'guild-hall' | 'storage-house' | 'workshop' | 'training'
+  | 'cottage' | 'cottage-townhouse' | 'cottage-thatch' | 'watchtower'
   | 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'
-  | 'stall' | 'well' | 'wood-fence' | 'oak' | 'scenery';
+  | 'stall' | 'well' | 'plaza-fountain' | 'lantern-post' | 'wooden-bench'
+  | 'notice-board' | 'crates-barrels' | 'flower-bed' | 'signpost' | 'hay-log-pile'
+  | 'wood-fence' | 'oak' | 'scenery';
+
+const NON_BLOCKING_HOME_KINDS: ReadonlySet<HomeStructureKind> = new Set(['flower-bed']);
 
 const SIZES: Record<Exclude<HomeStructureKind, 'scenery' | 'oak'>, { w: number; h: number; scale: number }> = {
   hall: { w: 4, h: 3, scale: 1.35 },
@@ -43,9 +48,19 @@ const SIZES: Record<Exclude<HomeStructureKind, 'scenery' | 'oak'>, { w: number; 
   workshop: { w: 2, h: 2, scale: 1.1 },
   training: { w: 2, h: 2, scale: 1.1 },
   cottage: { w: 2, h: 2, scale: 1 },
+  'cottage-townhouse': { w: 2, h: 2, scale: 1 },
+  'cottage-thatch': { w: 2, h: 2, scale: 1 },
   watchtower: { w: 1, h: 1, scale: 1.15 },
   stall: { w: 1, h: 1, scale: 1.25 },
   well: { w: 1, h: 1, scale: 1.2 },
+  'plaza-fountain': { w: 2, h: 2, scale: 1 },
+  'lantern-post': { w: 1, h: 1, scale: 1 },
+  'wooden-bench': { w: 1, h: 1, scale: 1 },
+  'notice-board': { w: 1, h: 1, scale: 1 },
+  'crates-barrels': { w: 1, h: 1, scale: 1 },
+  'flower-bed': { w: 1, h: 1, scale: 1 },
+  signpost: { w: 1, h: 1, scale: 1 },
+  'hay-log-pile': { w: 1, h: 1, scale: 1 },
   'wood-fence': { w: 1, h: 1, scale: 1 },
 };
 
@@ -79,6 +94,7 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
   };
 
   const structures: MapStructure[] = [];
+  const occupied = new Set<string>();
   const blocked = new Set<string>();
   const reserved = new Set<string>();
 
@@ -95,13 +111,15 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
     extra: Partial<MapStructure> = {},
   ) => {
     const { w, h, scale } = SIZES[kind];
+    const walkable = NON_BLOCKING_HOME_KINDS.has(kind);
     for (let x = gx; x < gx + w; x++) {
       for (let y = gy; y < gy + h; y++) {
         const k = cellKey({ gx: x, gy: y });
-        if (!inside(x, y) || blocked.has(k)) {
+        if (!inside(x, y) || occupied.has(k)) {
           throw new Error(`Emberstead: ${kind} at ${gx},${gy} overlaps`);
         }
-        blocked.add(k);
+        occupied.add(k);
+        if (!walkable) blocked.add(k);
         reserved.add(k);
       }
     }
@@ -110,7 +128,8 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
 
   const addTree = (kind: 'oak' | 'pine', gx: number, gy: number) => {
     const k = cellKey({ gx, gy });
-    if (!inside(gx, gy) || blocked.has(k) || reserved.has(k)) return;
+    if (!inside(gx, gy) || occupied.has(k) || reserved.has(k)) return;
+    occupied.add(k);
     blocked.add(k);
     reserved.add(k);
     if (kind === 'oak') {
@@ -127,17 +146,17 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
   // Inner flagstone avenues
   paint('road', 17, 3, 18, 32);
   paint('road', 3, 17, 32, 18);
-  // Central Market Plaza (10 × 10 open flagstone square for clear character visibility)
+  // Central Market Plaza (10 × 10 open flagstone square; stage 14..22, 15..22 unobstructed)
   paint('plaza', 13, 13, 22, 22);
 
   // Civic & district connecting lanes
-  paint('road', 10, 8, 16, 9);   // Town Hall courtyard
+  paint('road', 8, 8, 16, 9);    // Town Hall & Guild Hall courtyard
   paint('road', 13, 10, 14, 12); // Plaza-to-Town-Hall approach
   paint('road', 19, 10, 29, 10); // NE craft lane (Blacksmith -> Storage / Alchemy)
-  paint('road', 11, 20, 12, 24); // SW Tool Shop frontage connecting to plaza
+  paint('road', 11, 19, 12, 25); // SW Tool Shop frontage connecting West Ave, Plaza & SW lane
   paint('road', 6, 25, 16, 25);  // SW cottage lane
-  paint('road', 19, 25, 28, 25); // SE residential lane
-  paint('road', 25, 19, 25, 26); // SE cross lane from east avenue
+  paint('road', 19, 24, 28, 24); // SE residential lane
+  paint('road', 26, 19, 26, 25); // SE village green cross-path from East Ave to well
 
   // Timber plank porches ('moss' maps to planks row 2 in Emberstead tileset)
   paint('moss', 21, 9, 24, 9);   // Blacksmith Forgery porch
@@ -149,21 +168,32 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
   reserve(16, 0, 19, N - 1);
   reserve(0, 16, N - 1, 19);
   reserve(12, 12, 23, 23);
-  reserve(9, 8, 16, 12);
+  reserve(8, 8, 16, 12);
 
-  // ---- Central Market Plaza Props (tucked on the upper NW/NE rim) ----
-  add('well', 15, 13);
+  // ---- Grand Plaza Upper Rim & Perimeter (Stage 14..22, 15..22 100% Clear) ----
+  add('plaza-fountain', 17, 13);
   add('stall', 13, 14);
   add('stall', 21, 13, { flipped: true });
+  add('stall', 13, 19);
+  add('wooden-bench', 15, 13);
+  add('wooden-bench', 20, 13, { flipped: true });
+  add('flower-bed', 16, 14);
+  add('flower-bed', 19, 14, { flipped: true });
+  add('lantern-post', 12, 13);
+  add('lantern-post', 23, 13, { flipped: true });
+  add('lantern-post', 13, 22);
+  add('lantern-post', 23, 22, { flipped: true });
 
-  // ---- Watchtowers & Wood Fence Wings Flanking the 4 Raid Entrances ----
-  // North entrance
+  // ---- Watchtowers, Wood Fence Wings & Gate Lanterns at 4 Raid Entrances ----
+  // North entrance (lantern-scout 18,3 & approach 19,3 unobstructed)
   add('watchtower', 16, 2);
   add('watchtower', 19, 2);
   add('wood-fence', 14, 2, { facing: 0 });
   add('wood-fence', 15, 2, { facing: 0 });
   add('wood-fence', 20, 2, { facing: 0 });
   add('wood-fence', 21, 2, { facing: 0 });
+  add('lantern-post', 16, 4);
+  add('lantern-post', 19, 4, { flipped: true });
   // South entrance
   add('watchtower', 16, 33);
   add('watchtower', 19, 33);
@@ -171,6 +201,8 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
   add('wood-fence', 15, 33, { facing: 0 });
   add('wood-fence', 20, 33, { facing: 0 });
   add('wood-fence', 21, 33, { facing: 0 });
+  add('lantern-post', 16, 31);
+  add('lantern-post', 19, 31, { flipped: true });
   // West entrance
   add('watchtower', 2, 16);
   add('watchtower', 2, 19);
@@ -178,6 +210,8 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
   add('wood-fence', 2, 15, { facing: 1 });
   add('wood-fence', 2, 20, { facing: 1 });
   add('wood-fence', 2, 21, { facing: 1 });
+  add('lantern-post', 4, 16);
+  add('lantern-post', 4, 19, { flipped: true });
   // East entrance
   add('watchtower', 33, 16);
   add('watchtower', 33, 19);
@@ -185,34 +219,57 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
   add('wood-fence', 33, 15, { facing: 1 });
   add('wood-fence', 33, 20, { facing: 1 });
   add('wood-fence', 33, 21, { facing: 1 });
+  add('lantern-post', 31, 16);
+  add('lantern-post', 31, 19, { flipped: true });
 
-  // ---- NW Quadrant (Top): Civic Hearth (Main Town Hall, Guild Hall, Training, Workshop) ----
+  // ---- NW Quadrant (Top): Civic Hearth with Generous Forecourt ----
   add('hall', 10, 5);
   add('guild-hall', 4, 4);
-  add('training', 5, 10);
-  add('workshop', 9, 10);
+  add('training', 4, 11);
+  add('workshop', 9, 11);
+  add('notice-board', 15, 7);
+  add('signpost', 16, 10);
+  add('crates-barrels', 8, 12);
+  add('flower-bed', 10, 8);
+  add('flower-bed', 13, 8, { flipped: true });
 
-  // ---- NE Quadrant (Right): Craft & Alchemy (Blacksmith Forgery, Storage, Alchemy House) ----
+  // ---- NE Quadrant (Right): Craft & Alchemy with 3-Tile Lanes ----
   add('blacksmith-forgery', 21, 5);
   add('storage-house', 28, 5);
   add('alchemy-house', 27, 11);
+  add('crates-barrels', 27, 7, { flipped: true });
+  add('crates-barrels', 31, 7);
+  add('signpost', 20, 11);
+  add('flower-bed', 25, 12);
+  add('flower-bed', 25, 13, { flipped: true });
 
-  // ---- SW Quadrant (Left): Tool Shop & West Cottages ----
+  // ---- SW Quadrant (Left): Tool Shop & 2 Spacious Garden Homes ----
   add('tool-shop', 7, 21);
-  add('cottage', 4, 26);
-  add('cottage', 9, 28);
-  add('cottage', 13, 27);
+  add('crates-barrels', 6, 23);
+  add('cottage-thatch', 4, 28);
+  add('hay-log-pile', 3, 27);
   add('wood-fence', 6, 27, { facing: 0 });
+  add('flower-bed', 6, 29);
+  add('cottage-townhouse', 12, 28, { flipped: true });
+  add('wooden-bench', 15, 26);
+  add('flower-bed', 14, 29, { flipped: true });
 
-  // ---- SE Quadrant (Bottom): Low-Profile Residential Quarter & Open Lawns ----
-  add('cottage', 27, 21);
-  add('cottage', 30, 24);
-  add('cottage', 21, 27);
-  add('cottage', 25, 27);
-  add('cottage', 29, 28);
-  add('cottage', 23, 31);
-  add('wood-fence', 23, 28, { facing: 0 });
-  add('wood-fence', 27, 28, { facing: 0 });
+  // ---- SE Quadrant (Bottom): Low-Profile Village Green & 4 Spacious Homes ----
+  add('cottage-townhouse', 21, 25);
+  add('cottage', 29, 21, { flipped: true });
+  add('cottage-thatch', 29, 28, { flipped: true });
+  add('cottage', 22, 31);
+  add('well', 26, 26);
+  add('wooden-bench', 25, 25);
+  add('signpost', 19, 23);
+  add('hay-log-pile', 31, 30, { flipped: true });
+  add('wood-fence', 20, 26, { facing: 1 });
+  add('wood-fence', 31, 27, { facing: 0 });
+  add('flower-bed', 27, 26);
+  add('flower-bed', 23, 26);
+  add('flower-bed', 28, 22, { flipped: true });
+  add('flower-bed', 28, 29);
+  add('flower-bed', 24, 32, { flipped: true });
 
   // Keep the village interior clear of border trees
   reserve(3, 3, N - 4, N - 4);
@@ -231,10 +288,11 @@ export function buildHomeTown(opts?: { ignoreOverride?: boolean }): OverworldMap
       }
     }
   }
-  // A few hand-placed village shade oaks in outer grassy corners
-  for (const [gx, gy] of [[3, 9], [15, 4], [26, 3], [32, 9], [3, 23], [6, 31], [32, 21], [27, 32]]) {
+  // 8 hand-placed village shade oaks in outer grassy corners
+  for (const [gx, gy] of [[3, 9], [15, 4], [26, 3], [32, 9], [3, 23], [8, 32], [32, 23], [27, 33]]) {
     const k = cellKey({ gx, gy });
-    if (!blocked.has(k)) {
+    if (!occupied.has(k)) {
+      occupied.add(k);
       blocked.add(k);
       structures.push({ kind: 'oak', at: { gx, gy }, w: 1, h: 1, flipped: hash(gx, gy) % 2 === 1 });
     }

@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mycelion, the Bog Sovereign</title>
+<style>
+body{background:#12111b;color:#faf0cf;font:16px system-ui;margin:5vw auto;width:94%;max-width:1440px}
+small,output{color:#55efcc;font: bold 15px monospace;letter-spacing:2px}
+h1{font: bold clamp(26px,4vw,52px) Georgia;margin:12px 0 32px}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:20px 0}
+section{text-align:center;background:#272538;padding:18px 0;color:#76ddce}
+canvas{display:block;width:100%;image-rendering:pixelated}
+button,select{font:inherit;color:inherit;background:#282536;border:1px solid #514962;padding:10px 16px;cursor:pointer;margin:3px}
+.active{background:#76ddce;color:#16141e}
+input{width:100%;accent-color:#55efcc;margin:18px 0}
+output{margin-left:10px}
+@media(max-width:1050px){main{grid-template-columns:1fr 1fr}}
+</style>
+<small>THE LAST LANTERN &nbsp; / &nbsp; MIREWOOD FEN &nbsp; / &nbsp; ISOMETRIC STUDY</small>
+<h1>Mycelion, the Bog Sovereign</h1>
+<nav></nav><label><input type="checkbox" checked id="smooth" style="width:auto"> Additional poses</label>
+<main></main>
+<button id="play">Pause</button><button id="prev">Previous</button><button id="next">Next</button>
+<select id="speed" aria-label="Speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select>
+<output></output>
+<input aria-label="Frame" type="range" min="0" max="7" value="0">
+<script>
+const find=s=>document.querySelector(s), img=new Image(), range=find('input[type=range]')
+const views=[5,7,11,1].map(h=>{
+ const el=document.createElement('section')
+ el.innerHTML=h+' o’clock<canvas width="144" height="144"></canvas>'
+ find('main').append(el)
+ return el.lastChild.getContext('2d')
+})
+let clip=0,i=0,playing=true,last=0
+const times=[[[240,240,240,240],[120,110,120,120,110,120],[120,130,140,65,135,125,110],[110,125,135,65,130,120,105],[95,105,115,125,130,135,0]],[[48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48],[40,40,40,55,55,40,40,40,40,40,40,55,55,40,40,40],[40,40,40,43,44,43,47,46,47,65,45,45,45,42,41,42,110],[55,55,42,41,42,45,45,45,65,43,44,43,40,40,40,105],[48,47,53,52,58,57,42,41,42,43,44,43,45,45,45,0]]]
+const durations=()=>times[+find("#smooth").checked][clip],count=()=>durations().length
+function draw(){
+ views.forEach((ctx,r)=>{
+ ctx.clearRect(0,0,144,144)
+ ctx.strokeStyle='#393649';ctx.lineWidth=.5;ctx.beginPath()
+ for(let j=-3;j<=5;j++){ctx.moveTo(0,6+j*32);ctx.lineTo(144,78+j*32);ctx.moveTo(0,78+j*32);ctx.lineTo(144,6+j*32)}
+ ctx.stroke();ctx.fillStyle="#14131f";ctx.beginPath();ctx.ellipse(72,126,43,13,0,0,Math.PI*2);ctx.fill()
+ ctx.drawImage(img,i*144,r*144,144,144,0,0,144,144)
+ })
+ range.max=count()-1
+ range.value=i
+ find('output').value=(i+1)+' / '+count()+((clip===2||clip===3)&&i===(find('#smooth').checked?(clip===2?9:8):3)?(clip===2?' • IMPACT':' • RELEASE'):'')
+}
+function run(v){playing=v;find('#play').textContent=v?'Pause':'Play';last=performance.now()}
+;['Idle','Walk','Attack','Cast','Death'].forEach((name,j)=>{
+ const btn=document.createElement('button')
+ btn.textContent=name
+ btn.onclick=()=>{find('.active')?.classList.remove('active');btn.classList.add('active');clip=j;i=0;run(false);img.src=(find('#smooth').checked?'smooth/':'')+'mycelion-'+name.toLowerCase()+'-4dir.png'}
+ find('nav').append(btn)
+})
+find('#play').onclick=()=>run(!playing)
+function step(n){run(false);i=(n+count())%count();draw()}
+find('#prev').onclick=()=>step(i-1)
+find('#next').onclick=()=>step(i+1)
+range.oninput=()=>step(+range.value)
+function tick(now){
+ const ms=(durations()[i]||850)/find('#speed').value
+ if(playing && now-last>=ms){last=now-(now-last)%ms;i=(i+1)%count();draw()}
+ requestAnimationFrame(tick)
+}
+img.onload=()=>{draw();run(true)}
+find('#smooth').onchange=()=>find('.active').click()
+find('nav button').click();requestAnimationFrame(tick)
+</script>

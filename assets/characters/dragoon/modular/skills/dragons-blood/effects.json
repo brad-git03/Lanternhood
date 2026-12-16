@@ -1,0 +1,191 @@
+{
+  "name": "Dragon’s Blood",
+  "classId": "dragoon",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "status/rage",
+    "fire/spirit-flame"
+  ],
+  "brightness": {
+    "input": "normalized bonus strength from combat tuning",
+    "clamp": [
+      0,
+      1
+    ],
+    "interpolation": "linear",
+    "operation": "multiply RGB; retain alpha",
+    "minRgbMultiplier": 0.58,
+    "maxRgbMultiplier": 1
+  },
+  "effects": {
+    "scarlet-scale-flare": {
+      "file": "scarlet-scale-flare.png",
+      "frameSize": {
+        "width": 72,
+        "height": 72
+      },
+      "frameCount": 5,
+      "pivot": {
+        "x": 36,
+        "y": 50
+      },
+      "anchor": "dragoon-feet",
+      "layer": "below-actors",
+      "rows": [
+        "all"
+      ],
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "cueFrames": {
+        "healthThresholdCrossed": 0
+      },
+      "playback": "once",
+      "trigger": {
+        "compare": "previousHpRatio > 0.5 && currentHpRatio <= 0.5"
+      }
+    },
+    "red-afterstroke": {
+      "file": "red-afterstroke.png",
+      "frameSize": {
+        "width": 40,
+        "height": 40
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 20,
+        "y": 20
+      },
+      "anchor": "confirmed-empowered-skill-contact",
+      "layer": "above-actors",
+      "rows": [
+        "all"
+      ],
+      "durationMs": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "confirmedHit": 0
+      },
+      "playback": "once"
+    },
+    "halberd-release-glint": {
+      "file": "halberd-release-glint.png",
+      "frameSize": {
+        "width": 32,
+        "height": 32
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 16,
+        "y": 16
+      },
+      "anchor": "equipped-halberd-spear-tip",
+      "layer": "weapon-overlay",
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "empoweredSkillRelease": 0
+      },
+      "playback": "once",
+      "optional": true,
+      "reference": {
+        "action": "piercing-skewer",
+        "frame": 3,
+        "anglesAndSockets": {
+          "se": {
+            "spearTip": {
+              "x": 90,
+              "y": 76
+            },
+            "shaftAxis": {
+              "x": 17,
+              "y": 8
+            },
+            "angleDegrees": 25.201123645475075
+          },
+          "sw": {
+            "spearTip": {
+              "x": 21,
+              "y": 76
+            },
+            "shaftAxis": {
+              "x": -17,
+              "y": 8
+            },
+            "angleDegrees": 154.79887635452494
+          },
+          "nw": {
+            "spearTip": {
+              "x": 13,
+              "y": 45
+            },
+            "shaftAxis": {
+              "x": -23,
+              "y": -11
+            },
+            "angleDegrees": -154.4400348281762
+          },
+          "ne": {
+            "spearTip": {
+              "x": 98,
+              "y": 45
+            },
+            "shaftAxis": {
+              "x": 23,
+              "y": -11
+            },
+            "angleDegrees": -25.559965171823812
+          }
+        },
+        "register": "place at the live spear tip and rotate by the live shaft angle minus the reference shaft angle"
+      }
+    }
+  }
+}

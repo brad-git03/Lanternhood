@@ -1,10 +1,11 @@
-// Adventurer's Journal (Main Chapters I–V · 50 steps, Crypt Milestone, Optional Achievements),
+// Adventurer's Journal (Main Chapters I–V · 52 steps, Crypt Milestone, Optional Achievements),
 // Daily Bounty Board, and Adventurer Rank EXP ladder (Ranks 1–30).
 // See CHAPTER_PROGRESSION.md for the living chapter/feature/XP specification.
 // Pure simulation module (no Phaser).
 
 import { applyMarksRate, getDevConfig, type DevConfig } from './devConfig';
 import type { Progression, StarterHeroId } from './progression';
+import type { LanternQuestNpc } from './lanternQuests';
 
 export const MIN_ADVENTURER_RANK = 1;
 export const MAX_ADVENTURER_RANK = 30;
@@ -12,6 +13,7 @@ export type AdventurerRank = number;
 
 export const MIN_JOURNAL_CHAPTER = 1;
 export const MAX_JOURNAL_CHAPTER = 5;
+export const CHAPTER_ONE_NPC_QUEST_ID = 'chapter-one-last-patrol';
 /** 1..5 = active chapter in progress; 6 = all 5 main chapters completed. */
 export const JOURNAL_ALL_CHAPTERS_DONE = 6;
 export type JournalChapterNum = 1 | 2 | 3 | 4 | 5;
@@ -51,7 +53,7 @@ export interface AdventurerRankTier {
 /**
  * 30-Rank Adventurer Rank EXP Ladder.
  * - Ch 1 (Emberstead & Lanternhold): 700 XP → Rank 5 mid-chapter (Slot 2), finishes Rank 6.
- * - Ch 2 (The Crypt & Workers): 1,100 XP → cumulative 1,800 XP (Rank 10, Slot 3).
+ * - Ch 2 (Lanternhold Preparations): 1,100 XP → cumulative 1,800 XP (Rank 10, Slot 3).
  * - Ch 3 (Sunscar Steppe & Steppe Town): 2,500 XP → cumulative 4,300 XP (Rank 15, Slot 4).
  * - Ch 4 (Mirewood Fen): 2,300 XP → cumulative 6,600 XP (Rank 18).
  * - Ch 5 (Frostveil Field & Town): 1,900 XP → cumulative 8,500 XP (Rank 20, Slot 5).
@@ -173,7 +175,6 @@ export type TaskGoTarget =
   | 'crypt'
   | 'bag'
   | 'troops'
-  | 'status'
   | 'shop'
   | 'summon'
   | 'workers'
@@ -200,6 +201,8 @@ export interface RankTaskReward {
 }
 
 export interface RankTaskDef {
+  /** Optional shortcut to a quest giver in Lanternhold. */
+  questNpc?: LanternQuestNpc;
   id: string;
   kind: JournalTaskKind;
   /** Chapter number (1..5) for main chapter tasks; 0 for milestones and optional achievements. */
@@ -278,14 +281,6 @@ function maxHeroLevel(p: Progression): number {
   return best;
 }
 
-function maxSkillLevel(p: Progression): number {
-  let best = 1;
-  for (const lvl of Object.values(p.skillLevels)) {
-    if (lvl > best) best = lvl;
-  }
-  return best;
-}
-
 function maxTemperLevel(p: Progression): number {
   let best = 0;
   for (const lvl of Object.values(p.itemTemper)) {
@@ -334,7 +329,7 @@ function hasDefeatedSovereignsChosen(p: Progression): boolean {
 /**
  * Main Chapters I–V (50 sequential steps, 8,500 total Rank XP → Rank 20):
  * - Ch 1 (700 XP): Emberstead & Lanternhold → Rank 5 at 1-6 (Slot 2), Rank 6 at 1-10 (Two-Headed Serpent)
- * - Ch 2 (1,100 XP): The Crypt & Workers → cumulative 1,800 XP (Rank 10, Slot 3) at 2-10 (Crypt Lv 5)
+ * - Ch 2 (1,100 XP): Lanternhold Preparations → cumulative 1,800 XP (Rank 10, Slot 3) at 2-10
  * - Ch 3 (2,500 XP): Sunscar Steppe & Steppe Town → cumulative 4,300 XP (Rank 15, Slot 4) at 3-10 (Kharok)
  * - Ch 4 (2,300 XP): Mirewood Fen → cumulative 6,600 XP (Rank 18) at 4-10 (Mycelion)
  * - Ch 5 (1,900 XP): Frostveil Field & Town → cumulative 8,500 XP (Rank 20, Slot 5) at 5-10 (Skarr)
@@ -344,8 +339,8 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
     rank: 1,
     title: 'Emberstead & Lanternhold',
     chapter: 'Chapter I · Emberstead & Lanternhold',
-    summary: 'Begin in Tutorial Field, open Lanternhold Town, clear Emberstead 01–04, and slay the Two-Headed Serpent in Stage 05.',
-    unlocksText: ['Emberstead Fields, Lanternhold & Monster Album (1-3)', 'Party Slot 2 (Rank 5 at 1-6)', 'The Crypt & Gloamroot Forest (1-10)'],
+    summary: 'Begin in Tutorial Field, clear Emberstead 01–04, and complete the Gate Scout’s last patrol.',
+    unlocksText: ['Emberstead Fields, Lanternhold & Monster Album (1-5)', 'Party Slot 2 (Rank 5 at 1-8)', 'Workers & Gloamroot Forest'],
     tasks: [
       {
         id: 'r1-hunt-fields-01',
@@ -495,83 +490,88 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         kind: 'chapter',
         rank: 1,
         stepCode: '1-12',
-        title: 'Slay the Two-Headed Serpent',
-        description: 'Clear Emberstead Fields Stage 05 and defeat the Two-Headed Serpent.',
-        goTarget: 'fields-05',
-        goLabel: 'Go to Fields 05',
+        title: 'Report to the Gate Scout',
+        description: 'After clearing Emberstead 04, accept The Scout’s Last Patrol in Lanternhold. Defeat 4 Crypt Skeletons in Emberstead 03–04 and report back to the Scout.',
+        goTarget: 'town',
+        goLabel: 'Visit the Gate Scout',
+        questNpc: 'lantern-scout',
         reward: { marks: 50, rankXp: 60 },
-        unlockNote: 'The Crypt & Gloamroot Forest',
-        progress: (p) => ({ current: (p.fieldStagesCleared?.fields ?? 0) >= 5 ? 1 : 0, target: 1 }),
+        unlockNote: 'Chapter I checkpoint',
+        progress: (p) => ({ current: p.lanternQuests[CHAPTER_ONE_NPC_QUEST_ID]?.claimed ? 1 : 0, target: 1 }),
       },
     ],
   },
   {
     rank: 2,
-    title: 'The Crypt & Workers',
-    chapter: 'Chapter II · The Crypt & Workers',
-    summary: 'Delve into The Crypt Levels 1–5, deploy miners, put Workers to work, and earn Rank 10 (Party Slot 3).',
-    unlocksText: ['Workers & Crypt Mining (2-1)', 'Party Slot 3 · Rare Tier I Heroes (Rank 10)', 'Boss Raid & Sunscar Steppe (2-10)'],
+    title: 'Lanternhold Preparations',
+    chapter: 'Chapter II · Lanternhold Preparations',
+    summary: 'Put Lanternhold’s Workers to work, help the town, and ready a two-hero party for Sunscar Steppe.',
+    unlocksText: ['Workers', 'Party Slot 3 (Rank 10)', 'Boss Raid, Sunscar Steppe & Steppe Town'],
     tasks: [
       {
         id: 'c2-crypt-1',
         kind: 'chapter',
         rank: 2,
         stepCode: '2-1',
-        title: 'Enter the Dark',
-        description: 'Enter The Crypt dungeon and conquer Level 1.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'Put Workers to Work',
+        description: 'Assign a worker to a work site in Lanternhold.',
+        goTarget: 'workers',
+        goLabel: 'Open Workers',
         reward: { marks: 30, rankXp: 100 },
-        unlockNote: 'Workers & Crypt Mining',
-        progress: (p) => ({ current: p.cryptHighestCleared >= 1 ? 1 : 0, target: 1 }),
+        progress: (p) => ({
+          current: Object.values(p.town.workers).some((worker) => worker.mapId === 'town' && worker.siteId !== null && !worker.departed)
+            || hasWorkerDelivery(p) ? 1 : 0,
+          target: 1,
+        }),
       },
       {
         id: 'c2-first-mine',
         kind: 'chapter',
         rank: 2,
         stepCode: '2-2',
-        title: 'Crystal Extraction',
-        description: 'Deploy a miner after a Crypt victory and complete 1 mining expedition.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'First Delivery',
+        description: 'Collect the first batch of gathered materials from Workers.',
+        goTarget: 'workers',
+        goLabel: 'Open Workers',
         reward: { marks: 20, rankXp: 90, cyanCrystals: 3, purpleCrystals: 2 },
-        progress: (p) => ({ current: p.claimedMiningRuns.length >= 1 ? 1 : 0, target: 1 }),
+        progress: (p) => ({ current: hasWorkerDelivery(p) ? 1 : 0, target: 1 }),
       },
       {
         id: 'c2-first-worker',
         kind: 'chapter',
         rank: 2,
         stepCode: '2-3',
-        title: 'Put Workers to Work',
-        description: 'Assign a Worker and collect your first batch of gathered materials.',
-        goTarget: 'workers',
-        goLabel: 'Open Workers',
+        title: 'Supplies for the Kitchen',
+        description: 'Deliver the requested herbs to the Herb Field Apothecary and claim The Kitchen’s Herb Basket.',
+        goTarget: 'town',
+        goLabel: 'Visit the Apothecary',
+        questNpc: 'lanternhold-apothecary',
         reward: { marks: 20, rankXp: 90 },
-        progress: (p) => ({ current: hasWorkerDelivery(p) ? 1 : 0, target: 1 }),
+        progress: (p) => ({ current: p.lanternQuests['easy-herb-basket']?.claimed ? 1 : 0, target: 1 }),
       },
       {
         id: 'c2-skill-upgrade',
         kind: 'chapter',
         rank: 2,
         stepCode: '2-4',
-        title: 'Sharpen Your Skills',
-        description: 'Use Crypt crystals to upgrade any troop skill to Level 2.',
+        title: 'Ready Your Skills',
+        description: 'Equip an active skill on a deployed hero.',
         goTarget: 'troops',
-        goLabel: 'Open Troops',
+        goLabel: 'Open Skills',
         reward: { marks: 20, rankXp: 100 },
-        progress: (p) => ({ current: hasUpgradedSkill(p) ? 1 : 0, target: 1 }),
+        progress: (p) => ({ current: p.activeParty.filter((id) => p.troopProgress[id]?.activeSkillSlots.some(Boolean)).length, target: 1 }),
       },
       {
         id: 'c2-crypt-2',
         kind: 'chapter',
         rank: 2,
         stepCode: '2-5',
-        title: 'Deeper Tombs',
-        description: 'Conquer The Crypt Level 2.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'Arms for Two',
+        description: 'Equip a weapon on two deployed heroes.',
+        goTarget: 'troops',
+        goLabel: 'Open Equipment',
         reward: { marks: 30, rankXp: 110 },
-        progress: (p) => ({ current: Math.min(2, p.cryptHighestCleared), target: 2 }),
+        progress: (p) => ({ current: p.activeParty.filter((id) => Boolean(p.equipped[id]?.weapon)).length, target: 2 }),
       },
       {
         id: 'c2-temper-gear',
@@ -590,12 +590,13 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         kind: 'chapter',
         rank: 2,
         stepCode: '2-7',
-        title: 'Hall of Bones',
-        description: 'Conquer The Crypt Level 3.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'Lumber for the Bridge',
+        description: 'Deliver three Wood Logs to the Bridge Lantern Keeper and claim Crates for the Bridge.',
+        goTarget: 'town',
+        goLabel: 'Visit the Lantern Keeper',
+        questNpc: 'lanternhold-lantern-keeper',
         reward: { marks: 35, rankXp: 120 },
-        progress: (p) => ({ current: Math.min(3, p.cryptHighestCleared), target: 3 }),
+        progress: (p) => ({ current: p.lanternQuests['easy-bridge-crates']?.claimed ? 1 : 0, target: 1 }),
       },
       {
         id: 'c2-hero-lv5',
@@ -614,25 +615,25 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         kind: 'chapter',
         rank: 2,
         stepCode: '2-9',
-        title: 'Warden of the Vault',
-        description: 'Conquer The Crypt Level 4.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'Armor for the Road',
+        description: 'Equip a helm or body armor on a deployed hero.',
+        goTarget: 'troops',
+        goLabel: 'Open Equipment',
         reward: { marks: 40, rankXp: 130 },
-        progress: (p) => ({ current: Math.min(4, p.cryptHighestCleared), target: 4 }),
+        progress: (p) => ({ current: p.activeParty.some((id) => p.equipped[id]?.helm || p.equipped[id]?.armor) ? 1 : 0, target: 1 }),
       },
       {
         id: 'c2-crypt-5',
         kind: 'chapter',
         rank: 2,
         stepCode: '2-10',
-        title: 'Deep Delver',
-        description: 'Clear The Crypt Level 5 to reach Rank 10 and open the desert frontier.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'Ready for Sunscar',
+        description: 'Raise two deployed heroes to Level 5.',
+        goTarget: 'troops',
+        goLabel: 'Open Troops',
         reward: { marks: 60, rankXp: 150 },
-        unlockNote: 'Boss Raid, Sunscar Steppe & Steppe Town',
-        progress: (p) => ({ current: Math.min(5, p.cryptHighestCleared), target: 5 }),
+        unlockNote: 'Rank 10, Boss Raid, Sunscar Steppe & Steppe Town',
+        progress: (p) => ({ current: p.activeParty.filter((id) => (p.troopProgress[id]?.level ?? 1) >= 5).length, target: 2 }),
       },
     ],
   },
@@ -805,12 +806,12 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         kind: 'chapter',
         rank: 4,
         stepCode: '4-3',
-        title: 'Crypt Depths VI',
-        description: 'Conquer The Crypt Level 6.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'Fen Veterans',
+        description: 'Raise two deployed heroes to Level 8.',
+        goTarget: 'troops',
+        goLabel: 'Open Troops',
         reward: { marks: 50, rankXp: 200 },
-        progress: (p) => ({ current: Math.min(6, p.cryptHighestCleared), target: 6 }),
+        progress: (p) => ({ current: p.activeParty.filter((id) => (p.troopProgress[id]?.level ?? 1) >= 8).length, target: 2 }),
       },
       {
         id: 'c4-mirewood-02',
@@ -877,12 +878,12 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         kind: 'chapter',
         rank: 4,
         stepCode: '4-9',
-        title: 'Crypt Depths VIII',
-        description: 'Conquer The Crypt Level 8.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'Reinforce the Vanguard',
+        description: 'Temper any equipment to +2 at the Blacksmith.',
+        goTarget: 'town',
+        goLabel: 'Go to Lanternhold',
         reward: { marks: 65, rankXp: 250 },
-        progress: (p) => ({ current: Math.min(8, p.cryptHighestCleared), target: 8 }),
+        progress: (p) => ({ current: maxTemperLevel(p), target: 2 }),
       },
       {
         id: 'c4-mirewood-05',
@@ -948,11 +949,11 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         rank: 5,
         stepCode: '5-4',
         title: 'Mastered Arts',
-        description: 'Upgrade any troop skill to Level 5.',
+        description: 'Equip active skills on three deployed heroes.',
         goTarget: 'troops',
-        goLabel: 'Open Troops',
+        goLabel: 'Open Skills',
         reward: { marks: 55, rankXp: 180 },
-        progress: (p) => ({ current: Math.min(5, maxSkillLevel(p)), target: 5 }),
+        progress: (p) => ({ current: p.activeParty.filter((id) => p.troopProgress[id]?.activeSkillSlots.some(Boolean)).length, target: 3 }),
       },
       {
         id: 'c5-frostveil-03',
@@ -971,12 +972,12 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         kind: 'chapter',
         rank: 5,
         stepCode: '5-6',
-        title: 'Threshold of the Sovereign',
-        description: 'Conquer The Crypt Level 9.',
-        goTarget: 'crypt',
-        goLabel: 'Enter Crypt',
+        title: 'Winter Veterans',
+        description: 'Raise three deployed heroes to Level 10.',
+        goTarget: 'troops',
+        goLabel: 'Open Troops',
         reward: { marks: 65, rankXp: 190 },
-        progress: (p) => ({ current: Math.min(9, p.cryptHighestCleared), target: 9 }),
+        progress: (p) => ({ current: p.activeParty.filter((id) => (p.troopProgress[id]?.level ?? 1) >= 10).length, target: 3 }),
       },
       {
         id: 'c5-frostveil-04',
@@ -1007,12 +1008,15 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
         kind: 'chapter',
         rank: 5,
         stepCode: '5-9',
-        title: 'Masterwork Forging',
-        description: 'Temper any piece of equipment to +3 at the Blacksmith.',
-        goTarget: 'frostveiltown',
-        goLabel: 'Go to Frostveil Town',
+        title: 'The Winter Armory',
+        description: 'Equip a helm or body armor on three deployed heroes.',
+        goTarget: 'troops',
+        goLabel: 'Open Equipment',
         reward: { marks: 75, rankXp: 210 },
-        progress: (p) => ({ current: Math.min(3, maxTemperLevel(p)), target: 3 }),
+        progress: (p) => ({
+          current: p.activeParty.filter((id) => p.equipped[id]?.helm || p.equipped[id]?.armor).length,
+          target: 3,
+        }),
       },
       {
         id: 'c5-frostveil-05',
@@ -1031,7 +1035,7 @@ export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
   },
 ];
 
-/** Independent Endgame Crypt Milestone (200 Rank XP; Crypt Lv 5 is now Chapter II finale 2-10). */
+/** Independent Endgame Crypt Milestone (200 Rank XP; legacy clears remain claimable). */
 export const CRYPT_MILESTONES: readonly RankTaskDef[] = [
   {
     id: 'ms-crypt-10',
@@ -1042,7 +1046,7 @@ export const CRYPT_MILESTONES: readonly RankTaskDef[] = [
     goTarget: 'crypt',
     goLabel: 'Enter Crypt',
     reward: { marks: 100, rankXp: 200 },
-    isAvailable: (p) => p.journalChapter >= 2 || p.cryptHighestCleared >= 1,
+    isAvailable: (p) => p.cryptHighestCleared >= 10,
     progress: (p) => ({ current: Math.min(10, p.cryptHighestCleared), target: 10 }),
   },
 ];
@@ -1082,7 +1086,7 @@ export const JOURNAL_ACHIEVEMENTS: readonly RankTaskDef[] = [
     goTarget: 'crypt',
     goLabel: 'Enter Crypt',
     reward: { marks: 0, rankXp: 50, cyanCrystals: 3, purpleCrystals: 2 },
-    isAvailable: (p) => p.journalChapter >= 2 || p.claimedMiningRuns.length > 0,
+    isAvailable: (p) => p.claimedMiningRuns.length > 0,
     progress: (p) => ({ current: p.claimedMiningRuns.length >= 1 ? 1 : 0, target: 1 }),
   },
   {
@@ -1118,7 +1122,7 @@ export const JOURNAL_ACHIEVEMENTS: readonly RankTaskDef[] = [
     goTarget: 'boss-raid',
     goLabel: 'Boss Raid',
     reward: { marks: 40, rankXp: 90, title: 'Raid Breaker' },
-    isAvailable: (p) => p.journalChapter >= 3 || p.cryptHighestCleared >= 5 || hasBossRaidWin(p),
+    isAvailable: (p) => p.journalChapter >= 3 || hasBossRaidWin(p),
     progress: (p) => ({ current: hasBossRaidWin(p) ? 1 : 0, target: 1 }),
   },
   {
@@ -1206,7 +1210,7 @@ export function evaluateRankTasks(p: Progression, chapter: number = p.journalCha
 }
 
 export function evaluateCryptMilestones(p: Progression): EvaluatedTask[] {
-  return evaluateTaskList(p, CRYPT_MILESTONES);
+  return evaluateTaskList(p, CRYPT_MILESTONES).filter((task) => task.available || task.claimed);
 }
 
 export function evaluateAchievements(p: Progression): EvaluatedTask[] {
@@ -1380,7 +1384,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     goTarget: 'boss-raid',
     goLabel: 'Boss Raid',
     reward: { marks: 35, rankXp: 45 },
-    isEligible: (p) => p.journalChapter >= 3 || p.cryptHighestCleared >= 5,
+    isEligible: (p) => p.journalChapter >= 3,
   },
   {
     id: 'bounty-banner-clash',
@@ -1432,7 +1436,7 @@ function hashDateKey(dateKey: string): number {
 
 /** Deterministically select 3 daily bounties for the given local dateKey and player unlocks. */
 export function getDailyBountiesForDate(p: Progression, dateKey: string): DailyBountyDef[] {
-  const eligible = DAILY_BOUNTY_POOL.filter((b) => !b.isEligible || b.isEligible(p));
+  const eligible = DAILY_BOUNTY_POOL.filter((b) => b.goTarget !== 'crypt' && (!b.isEligible || b.isEligible(p)));
   if (eligible.length <= DAILY_BOUNTY_SLOTS) return eligible;
 
   // Deterministic seeded shuffle by dateKey so all 3 slots rotate cleanly each day.

@@ -8,10 +8,10 @@ import minerKit from '../../assets/characters/miner/modular/animation-and-equipm
 import { clipLengthMs, type ClipDef, type Direction } from './clips';
 import { facingFromGridDelta } from './iso';
 import { findPath } from './pathing';
-import { FROSTVEIL_LOTS, FROSTVEIL_QUARRY, FROSTVEIL_STORAGE, FROSTWOOD_OAKS } from './frostveilTown';
+import { FROSTVEIL_LOTS, FROSTVEIL_STORAGE, FROSTWOOD_OAKS } from './frostveilTown';
 import type { OverworldMap } from './overworld';
 import { cellKey, type Cell } from './room';
-import { STEPPE_TOWN_FARMS, STEPPE_TOWN_QUARRY, STEPPE_TOWN_STORAGE, type FarmLot } from './steppeTown';
+import { STEPPE_TOWN_FARMS, STEPPE_TOWN_STORAGE, type FarmLot } from './steppeTown';
 import { CARRY_LIMIT, SITE_BY_ID, usesStorage, workerBonus, type RentedWorker, type SiteKind } from './workers';
 
 /** One place a worker stands: a cell centre, the facing, and what they work on there. */
@@ -65,26 +65,6 @@ function shoreLanes(map: OverworldMap, area: { at: Cell; w: number; h: number },
   return spots.map((s) => [s]);
 }
 
-/**
- * An open cell beside each rock, facing it; one lane per rock. The rock's front faces (south-west,
- * then south-east on screen) come first, so the miner stands in view instead of behind the boulder.
- */
-function rockLanes(map: OverworldMap, rocks: readonly Cell[], size: number): SiteLane[] {
-  const lanes: SiteLane[] = [];
-  for (const r of rocks) {
-    const options: SiteSpot[] = [];
-    for (let i = 0; i < size; i++) {
-      options.push({ pos: { gx: r.gx + i + 0.5, gy: r.gy + size + 0.5 }, facing: 'ne', target: { gx: r.gx + i, gy: r.gy + size - 1 } });
-    }
-    for (let i = 0; i < size; i++) {
-      options.push({ pos: { gx: r.gx + size + 0.5, gy: r.gy + i + 0.5 }, facing: 'nw', target: { gx: r.gx + size - 1, gy: r.gy + i } });
-    }
-    const spot = options.find((o) => !map.props.has(cellKey({ gx: Math.floor(o.pos.gx), gy: Math.floor(o.pos.gy) })));
-    if (spot) lanes.push([spot]);
-  }
-  return lanes;
-}
-
 const memo = new Map<string, SiteLane[]>();
 
 /** Lanes for a time-based site on its built map; empty for sites drawn elsewhere (Lanternhold, the Crypt). */
@@ -115,8 +95,6 @@ export function siteLanes(map: OverworldMap, siteId: string): SiteLane[] {
       if (pond) lanes = shoreLanes(map, pond);
       break;
     }
-    case 'steppe-quarry': lanes = rockLanes(map, STEPPE_TOWN_QUARRY.rocks, 1); break;
-    case 'frost-quarry': lanes = rockLanes(map, FROSTVEIL_QUARRY.rocks, 2); break;
   }
   memo.set(key, lanes);
   return lanes;

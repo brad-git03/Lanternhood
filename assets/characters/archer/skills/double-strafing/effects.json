@@ -1,0 +1,164 @@
+{
+  "name": "Double Strafing",
+  "classId": "archer",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "moves/arrow-shot",
+    "projectiles/arrow",
+    "impacts/hit-spark"
+  ],
+  "timing": {
+    "shotCount": 2,
+    "previewReleaseIntervalMs": 100
+  },
+  "criticalFeedback": "reuse normal critical hit feedback",
+  "effects": {
+    "bow-socket-glint": {
+      "file": "bow-socket-glint.png",
+      "frameSize": {
+        "width": 56,
+        "height": 56
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 28,
+        "y": 28
+      },
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "anchor": "archer-bow-launch-socket",
+      "layer": "weapon-overlay",
+      "durationMs": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "cueFrames": {
+        "shotRelease": 0
+      },
+      "playback": "once",
+      "reference": {
+        "action": "attack",
+        "frame": 3,
+        "sockets": {
+          "se": {
+            "launch": {
+              "x": 40,
+              "y": 32
+            },
+            "angleDegrees": 26.56505117707799
+          },
+          "sw": {
+            "launch": {
+              "x": 7,
+              "y": 32
+            },
+            "angleDegrees": 153.43494882292202
+          },
+          "nw": {
+            "launch": {
+              "x": 10,
+              "y": 22
+            },
+            "angleDegrees": -153.43494882292202
+          },
+          "ne": {
+            "launch": {
+              "x": 37,
+              "y": 22
+            },
+            "angleDegrees": -26.56505117707799
+          }
+        }
+      }
+    },
+    "aimed-arrow": {
+      "file": "aimed-arrow.png",
+      "frameSize": {
+        "width": 48,
+        "height": 16
+      },
+      "frameCount": 3,
+      "pivot": {
+        "x": 45,
+        "y": 8
+      },
+      "rows": [
+        "right"
+      ],
+      "anchor": "projectile-tip",
+      "layer": "projectile",
+      "durationMs": [
+        40,
+        40,
+        40
+      ],
+      "cueFrames": {
+        "flightStart": 0
+      },
+      "playback": "loop",
+      "rotation": "atan2 of actual projected flight delta, with right as zero radians"
+    },
+    "impact-spark": {
+      "file": "impact-spark.png",
+      "frameSize": {
+        "width": 36,
+        "height": 36
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 18,
+        "y": 18
+      },
+      "rows": [
+        "all"
+      ],
+      "anchor": "resolved-hit-contact",
+      "layer": "above-actors",
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "cueFrames": {
+        "confirmedHit": 0
+      },
+      "playback": "once"
+    }
+  }
+}

@@ -76,7 +76,11 @@ export class Expedition {
   }) => void) | null = null;
   private listeners: (() => void)[] = [];
 
-  constructor(private readonly scene: CryptScene, private readonly store: ProgressionStore) {
+  constructor(
+    private readonly scene: CryptScene,
+    private readonly store: ProgressionStore,
+    private readonly canAccessPreview: () => boolean,
+  ) {
     scene.onChange(() => this.tick());
   }
 
@@ -109,6 +113,7 @@ export class Expedition {
    * reward is still saving (or waiting for a retry).
    */
   get canChooseDungeon(): boolean {
+    if (!this.canAccessPreview()) return false;
     if (this.phase === 'mining') return false;
     if (this.phase === 'cleared' && this.clear?.state !== 'saved' && this.clear?.state !== 'already-credited') return false;
     if (this.phase === 'results' && (this.result?.save === 'saving' || this.result?.save === 'failed')) return false;
@@ -169,6 +174,7 @@ export class Expedition {
 
   /** Start one run of a Crypt level with a fresh party and a fresh run ID. */
   startLevel(level: number): boolean {
+    if (!this.canAccessPreview()) return false;
     if (!this.canChooseDungeon && this.phase !== 'defeated') return false;
     if (!isUnlocked(level, this.store.state.cryptHighestCleared)) return false;
     this.phase = 'fighting';
@@ -263,6 +269,7 @@ export class Expedition {
    * left through the entrance. Then the player can deploy a miner or move on.
    */
   get canDeploy(): boolean {
+    if (!this.canAccessPreview()) return false;
     if (this.phase !== 'cleared' || !this.scene.mining || this.scene.mining.deployed) return false;
     if (this.troopsLeaving) return false;
     return this.scene.encounter.actors.every((a) => a.state !== 'dead' || a.stateMs >= clipLengthMs(a.anim.clips.death));

@@ -67,6 +67,7 @@ export class TownView {
   private fishermen = new Map<string, { container: Phaser.GameObjects.Container; line: Phaser.GameObjects.Graphics; hook: Phaser.GameObjects.Image }>();
   private storage: Phaser.GameObjects.Sprite[] = [];
   private fx: { obj: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Alpha & Phaser.GameObjects.Components.Transform; t0: number; kind: 'item' | 'seed'; y0: number }[] = [];
+  private ambientFx: { obj: Phaser.GameObjects.Arc; kind: 'lantern' | 'sparkle'; phase: number; baseAlpha: number; baseScale: number }[] = [];
   private lotOutline: Phaser.GameObjects.Graphics | null = null;
   private consumed = 0;
   /** Last seen action per fisherman, so each cast, bite and catch sounds once. */
@@ -108,10 +109,40 @@ export class TownView {
       if ((f.kind === 'river' || f.kind === 'river-bridge') && !riverContinuation(f, town.size)) {
         sprite.setMask(mapMask);
       }
-      if (f.kind === 'pine' || f.kind === 'grove' || f.kind === 'cottage' || f.kind === 'stall' || f.kind === 'well') {
+      if (
+        f.kind === 'pine' || f.kind === 'grove' || f.kind === 'cottage' || f.kind === 'cottage-townhouse' || f.kind === 'cottage-thatch'
+        || f.kind === 'stall' || f.kind === 'well' || f.kind === 'plaza-fountain' || f.kind === 'lantern-post'
+        || f.kind === 'wooden-bench' || f.kind === 'notice-board' || f.kind === 'crates-barrels' || f.kind === 'signpost' || f.kind === 'hay-log-pile'
+      ) {
         const center = project(proj, { gx: f.at.gx + f.w / 2, gy: f.at.gy + f.h / 2 });
         const s = f.scale ?? 1;
-        add(this.scene.add.ellipse(center.x, center.y + 1, 42 * s, 17 * s, 0x090b12, 0.25).setDepth(-90));
+        const [sw, sh] = f.kind === 'plaza-fountain' ? [102, 42]
+          : f.kind === 'lantern-post' || f.kind === 'signpost' ? [26, 11]
+          : [42, 17];
+        add(this.scene.add.ellipse(center.x, center.y + 1, sw * s, sh * s, 0x090b12, 0.25).setDepth(-90));
+      }
+      if (f.kind === 'lantern-post') {
+        const center = project(proj, { gx: f.at.gx + f.w / 2, gy: f.at.gy + f.h / 2 });
+        const s = f.scale ?? 1;
+        const phase = (f.at.gx * 1.7 + f.at.gy * 2.3) % (Math.PI * 2);
+        const halo = add(this.scene.add.circle(Math.round(center.x - (f.flipped ? -5 : 5) * s), Math.round(center.y - 44 * s), 16 * s, 0xffc864, 0.24)
+          .setBlendMode(Phaser.BlendModes.ADD).setDepth(sprite.depth + 2));
+        this.ambientFx.push({ obj: halo, kind: 'lantern', phase, baseAlpha: 0.24, baseScale: 1 });
+        const pool = add(this.scene.add.circle(Math.round(center.x), Math.round(center.y + 2), 20 * s, 0xffb84d, 0.11)
+          .setScale(1.35, 0.65).setBlendMode(Phaser.BlendModes.ADD).setDepth(-89));
+        this.ambientFx.push({ obj: pool, kind: 'lantern', phase: phase + 0.5, baseAlpha: 0.11, baseScale: 1 });
+      } else if (f.kind === 'plaza-fountain') {
+        const center = project(proj, { gx: f.at.gx + f.w / 2, gy: f.at.gy + f.h / 2 });
+        const s = f.scale ?? 1;
+        const finial = add(this.scene.add.circle(Math.round(center.x), Math.round(center.y - 96 * s), 13 * s, 0xffd27a, 0.26)
+          .setBlendMode(Phaser.BlendModes.ADD).setDepth(sprite.depth + 2));
+        this.ambientFx.push({ obj: finial, kind: 'lantern', phase: 0.4, baseAlpha: 0.26, baseScale: 1 });
+        const glints: [number, number, number][] = [[-22, -16, 0], [20, -14, 1.6], [-8, -6, 3.1], [12, -26, 4.7]];
+        for (const [dx, dy, ph] of glints) {
+          const sp = add(this.scene.add.circle(Math.round(center.x + dx * s), Math.round(center.y + dy * s), 2.5 * s, 0xd4f6ff, 0.6)
+            .setBlendMode(Phaser.BlendModes.ADD).setDepth(sprite.depth + 2));
+          this.ambientFx.push({ obj: sp, kind: 'sparkle', phase: ph, baseAlpha: 0.6, baseScale: 1 });
+        }
       }
       if (f.kind === 'storage') this.storage.push(sprite as Phaser.GameObjects.Sprite);
       add(sprite);
@@ -269,6 +300,7 @@ export class TownView {
     this.dropDepartedWorkers(work);
     this.consumeEvents(work, town, proj);
     this.updateFx(now);
+    this.updateAmbientFx(now);
   }
 
   skipWorkEvents(count: number): void {
@@ -342,10 +374,24 @@ export class TownView {
     });
   }
 
+  private updateAmbientFx(now: number): void {
+    const t = now * 0.001;
+    for (const fx of this.ambientFx) {
+      if (fx.kind === 'lantern') {
+        const pulse = 0.84 + 0.16 * Math.sin(t * 3.1 + fx.phase) + 0.07 * Math.sin(t * 7.3 + fx.phase * 1.7);
+        fx.obj.setAlpha(fx.baseAlpha * pulse);
+      } else {
+        const wave = Math.max(0, Math.sin(t * 2.6 + fx.phase));
+        const shimmer = wave * wave;
+        fx.obj.setAlpha(fx.baseAlpha * shimmer).setScale(0.65 + 0.55 * shimmer);
+      }
+    }
+  }
+
   getDepthEntries(): DepthEntry[] {
     const out: DepthEntry[] = [];
     for (const { image, feature: f, tieY } of this.placed) {
-      if (f.kind === 'river' || f.kind === 'river-bridge' || f.kind === 'pond') continue;
+      if (f.kind === 'river' || f.kind === 'river-bridge' || f.kind === 'pond' || f.kind === 'flower-bed') continue;
       out.push({ obj: image, box: { minGx: f.at.gx, maxGx: f.at.gx + f.w, minGy: f.at.gy, maxGy: f.at.gy + f.h, tieY } });
     }
     for (const [k, s] of this.crops) {
@@ -419,7 +465,15 @@ export class TownView {
         return this.scene.add.image(Math.round(center.x), Math.round(center.y + 9), key)
           .setOrigin(0.5, 1).setScale(scale).setAlpha(alpha).setDepth(depth(center.y + 9));
       }
+      case 'plaza-fountain':
+        return this.scene.add.image(Math.round(center.x), Math.round(center.y + 22), `map-prop-${f.kind}`)
+          .setOrigin(0.5, 1).setFlipX(!!f.flipped).setScale(scale).setAlpha(alpha).setDepth(depth(center.y + 22));
+      case 'flower-bed':
+        return this.scene.add.image(Math.round(center.x), Math.round(center.y + 14), `map-prop-${f.kind}`)
+          .setOrigin(0.5, 1).setFlipX(!!f.flipped).setScale(scale).setAlpha(alpha).setDepth(ghost ? 65_000 : -92);
       case 'pine': case 'grove': case 'stall': case 'well':
+      case 'lantern-post': case 'wooden-bench': case 'notice-board':
+      case 'crates-barrels': case 'signpost': case 'hay-log-pile':
         return this.scene.add.image(Math.round(center.x), Math.round(center.y + 7), `map-prop-${f.kind}`)
           .setOrigin(0.5, 1).setFlipX(!!f.flipped).setScale(scale).setAlpha(alpha).setDepth(depth(center.y + 7));
       default: return undefined;
@@ -450,7 +504,7 @@ export class TownView {
     for (const view of this.restViews.values()) view.root.destroy();
     this.restViews.clear();
     for (const f of this.fx) f.obj.destroy();
-    this.objects = []; this.placed = []; this.crops.clear(); this.cropBoxes.clear(); this.oaks.clear(); this.oakBoxes.clear(); this.farmers.clear(); this.farmerBoxes.clear(); this.fishermen.clear(); this.fx = []; this.storage = [];
+    this.objects = []; this.placed = []; this.crops.clear(); this.cropBoxes.clear(); this.oaks.clear(); this.oakBoxes.clear(); this.farmers.clear(); this.farmerBoxes.clear(); this.fishermen.clear(); this.fx = []; this.ambientFx = []; this.storage = [];
     this.lotOutline = null;
     this.consumed = 0;
     this.fisherActions.clear();

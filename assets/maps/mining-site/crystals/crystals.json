@@ -1,0 +1,40 @@
+{
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 54
+  },
+  "colors": [
+    "cyan",
+    "purple"
+  ],
+  "rowOrder": [
+    "full",
+    "chipped",
+    "root"
+  ],
+  "stages": [
+    "full",
+    "chipped",
+    "root"
+  ],
+  "sheetPattern": "{color}-crystal-shimmer.png",
+  "stagesPattern": "{color}-crystal-stages.png",
+  "staticPattern": "{color}-crystal-{stage}.png",
+  "shimmer": {
+    "framesPerState": 6,
+    "durationMs": [
+      720,
+      85,
+      85,
+      85,
+      85,
+      85
+    ],
+    "playback": "loop",
+    "frameOrder": "left to right within the active state row"
+  }
+}

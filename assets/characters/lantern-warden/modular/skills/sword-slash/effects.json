@@ -1,0 +1,184 @@
+{
+  "name": "Sword Slash",
+  "skillId": "warden-sword-slash",
+  "scale": 1,
+  "filtering": "nearest",
+  "element": "forcedNeutral",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "melee/sword-slash",
+    "projectiles/energy-disc",
+    "impacts/hit-spark"
+  ],
+  "timing": {
+    "buffMs": 5000,
+    "release": "basic attack release with locked facing",
+    "primaryHit": "existing sword hit",
+    "secondaryHit": "confirmed secondary targets only"
+  },
+  "effects": {
+    "blade-sheen": {
+      "file": "blade-sheen.png",
+      "frameSize": {
+        "width": 72,
+        "height": 72
+      },
+      "frameCount": 8,
+      "pivot": {
+        "x": 36,
+        "y": 36
+      },
+      "anchor": "equippedSwordHilt",
+      "layer": "weapon-overlay",
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        140,
+        140,
+        140,
+        140
+      ],
+      "cueFrames": {
+        "activation": 0,
+        "loopStart": 4,
+        "loopEnd": 7
+      },
+      "referenceSword": {
+        "template": "copper-short-sword.png",
+        "bladeTipFromHilt": {
+          "x": 18,
+          "y": 0
+        },
+        "action": "attack",
+        "index": 2,
+        "angles": {
+          "se": 37.9,
+          "sw": 142.1,
+          "nw": -150.9,
+          "ne": -29.1
+        }
+      },
+      "loop": {
+        "first": 4,
+        "last": 7
+      }
+    },
+    "forward-crescent": {
+      "file": "forward-crescent.png",
+      "frameSize": {
+        "width": 96,
+        "height": 80
+      },
+      "frameCount": 6,
+      "pivot": {
+        "x": 48,
+        "y": 40
+      },
+      "anchor": "bladeTipThenForwardPath",
+      "layer": "projectile-above-ground",
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "cueFrames": {
+        "basicRelease": 0,
+        "maxReach": 5
+      },
+      "reach": {
+        "tiles": 2.5,
+        "screenTravelPx": {
+          "se": [
+            80,
+            40
+          ],
+          "sw": [
+            -80,
+            40
+          ],
+          "nw": [
+            -80,
+            -40
+          ],
+          "ne": [
+            80,
+            -40
+          ]
+        },
+        "travelMs": 240,
+        "playback": "translate-in-world-space",
+        "tint": "none"
+      }
+    },
+    "secondary-contact": {
+      "file": "secondary-contact.png",
+      "frameSize": {
+        "width": 36,
+        "height": 36
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 18,
+        "y": 18
+      },
+      "anchor": "confirmedSecondaryHit",
+      "layer": "above-actors",
+      "rows": [
+        "all"
+      ],
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "cueFrames": {
+        "contact": 0
+      }
+    }
+  }
+}

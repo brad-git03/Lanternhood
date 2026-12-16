@@ -1,0 +1,27 @@
+{
+  "sheet": "storage-cart-sheet.png",
+  "frameSize": {
+    "width": 160,
+    "height": 156
+  },
+  "footprint": [
+    2.5,
+    2.5
+  ],
+  "groundAnchor": {
+    "x": 80,
+    "y": 124
+  },
+  "states": [
+    "empty",
+    "low",
+    "mid",
+    "full"
+  ],
+  "frames": {
+    "empty": "storage-cart-empty.png",
+    "low": "storage-cart-low.png",
+    "mid": "storage-cart-mid.png",
+    "full": "storage-cart-full.png"
+  }
+}

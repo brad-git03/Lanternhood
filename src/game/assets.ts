@@ -51,7 +51,6 @@ import menuTroopsIcon from '../../assets/ui/menu-icons/troops-cartoon.png';
 import menuBagIcon from '../../assets/ui/menu-icons/bag-cartoon.png';
 import menuShopIcon from '../../assets/ui/menu-icons/shop-cartoon.png';
 import menuSummonIcon from '../../assets/ui/menu-icons/summon-cartoon.png';
-import menuStatusIcon from '../../assets/ui/menu-icons/status-cartoon.png';
 import menuSettingsIcon from '../../assets/ui/menu-icons/settings-cartoon.png';
 import menuEquipmentIcon from '../../assets/ui/menu-icons/equipment-cartoon.png';
 import menuZoomIcon from '../../assets/ui/menu-icons/zoom-cartoon.png';
@@ -70,6 +69,7 @@ import swordSwingIcon from '../../assets/ui/skills/lantern-warden/sword-swing.pn
 import temperedStrikeIcon from '../../assets/ui/skills/lantern-warden/tempered-strike.png';
 import lanternGuardIcon from '../../assets/ui/skills/lantern-warden/lantern-guard.png';
 import sweepingCutIcon from '../../assets/ui/skills/lantern-warden/sweeping-cut.png';
+import swordSlashIcon from '../../assets/ui/skills/lantern-warden/sword-slash.png';
 import moonSliceIcon from '../../assets/ui/skills/lantern-warden/moon-slice.png';
 import wizardFireballIcon from '../../assets/ui/skills/wizard/fireball.png';
 import wizardFireboltIcon from '../../assets/ui/skills/wizard/firebolt.png';
@@ -80,7 +80,7 @@ import priestFireballIcon from '../../assets/ui/skills/priest/fireball.png';
 import guardianAngelIcon from '../../assets/ui/skills/priest/guardian-angel.png';
 import priestMendIcon from '../../assets/ui/skills/priest/mend.png';
 import priestSanctuaryIcon from '../../assets/ui/skills/priest/sanctuary.png';
-import priestRadiantBoltIcon from '../../assets/ui/skills/priest/radiant-bolt.png';
+import priestBlessingIcon from '../../assets/ui/skills/priest/blessing.png';
 import archerPinningShotIcon from '../../assets/ui/skills/archer/pinning-shot.png';
 import archerPiercingShotIcon from '../../assets/ui/skills/archer/piercing-shot.png';
 import archerVolleyIcon from '../../assets/ui/skills/archer/volley.png';
@@ -154,6 +154,7 @@ import brawlerIronGuardIcon from '../../assets/ui/skills/brawler/iron-guard.png'
 import brawlerComboRhythmIcon from '../../assets/ui/skills/brawler/combo-rhythm.png';
 import crusaderConsecratedGroundIcon from '../../assets/ui/skills/crusader/consecrated-ground.png';
 import crusaderDivineInterventionIcon from '../../assets/ui/skills/crusader/divine-intervention.png';
+import crusaderDivineRetributionIcon from '../../assets/ui/skills/crusader/divine-retribution.png';
 import crusaderRetributionIcon from '../../assets/ui/skills/crusader/retribution.png';
 import gunnerIncendiaryRoundIcon from '../../assets/ui/skills/gunner/incendiary-round.png';
 import gunnerBackstepShotIcon from '../../assets/ui/skills/gunner/backstep-shot.png';
@@ -171,6 +172,7 @@ import dragoonTailwindStrideIcon from '../../assets/ui/skills/dragoon/tailwind-s
 import dragoonImpaleIcon from '../../assets/ui/skills/dragoon/impale.png';
 import samuraiTwinKatanaIcon from '../../assets/ui/skills/samurai/twin-katana.png';
 import samuraiBladeReversalIcon from '../../assets/ui/skills/samurai/blade-reversal.png';
+import youmuusStrikeIcon from '../../assets/ui/skills/samurai/youmuus-strike.png';
 import samuraiScarletCrescentIcon from '../../assets/ui/skills/samurai/scarlet-crescent.png';
 import samuraiTripleSlashIcon from '../../assets/ui/skills/samurai/triple-slash.png';
 import samuraiDeathMarkIcon from '../../assets/ui/skills/samurai/death-mark.png';
@@ -200,7 +202,6 @@ export const MENU_ICON_URLS = {
   bag: menuBagIcon,
   shop: menuShopIcon,
   summon: menuSummonIcon,
-  status: menuStatusIcon,
   settings: menuSettingsIcon,
   equipment: menuEquipmentIcon,
   zoom: menuZoomIcon,
@@ -339,7 +340,38 @@ const ultimateIcons = Object.fromEntries(Object.entries(ultimateIconModules).map
   path.slice(path.lastIndexOf('/') + 1, -4), url,
 ]));
 
+import generatedSkillIcon0 from '../../assets/ui/skills/generated-combat/ninja-ninpou-flame.png';
+import generatedSkillIcon1 from '../../assets/ui/skills/generated-combat/gunner-gunners-determination.png';
+import generatedSkillIcon2 from '../../assets/ui/skills/generated-combat/dragoon-dragons-blood.png';
+import generatedSkillIcon3 from '../../assets/ui/skills/generated-combat/priest-silenctum.png';
+import generatedSkillIcon4 from '../../assets/ui/skills/generated-combat/aegis-sage-volcano.png';
+import generatedSkillIcon5 from '../../assets/ui/skills/generated-combat/aegis-sage-deluge.png';
+import generatedSkillIcon6 from '../../assets/ui/skills/generated-combat/aegis-sage-gale.png';
+import generatedSkillIcon7 from '../../assets/ui/skills/generated-combat/archer-double-strafing.png';
+import generatedSkillIcon8 from '../../assets/ui/skills/generated-combat/wizard-jupitel-blast.png';
+import generatedSkillIcon9 from '../../assets/ui/skills/generated-combat/brawler-grand-slam.png';
+import generatedSkillIcon10 from '../../assets/ui/skills/generated-combat/alchemist-potion-pitcher.png';
+import generatedSkillIcon11 from '../../assets/ui/skills/generated-combat/fencer-disarming-thrust.png';
+import generatedSkillIcon12 from '../../assets/ui/skills/generated-combat/druid-guardian-of-thorns.png';
+import generatedSkillIcon13 from '../../assets/ui/skills/generated-combat/necromancer-grave-eruption.png';
+import generatedSkillIcon14 from '../../assets/ui/skills/generated-combat/cryomancer-frostbite-chain.png';
+
 export const SKILL_ICONS: Readonly<Record<string, string>> = {
+  'ninja-ninpou-flame': generatedSkillIcon0,
+  'gunner-gunners-determination': generatedSkillIcon1,
+  'dragoon-dragons-blood': generatedSkillIcon2,
+  'priest-silenctum': generatedSkillIcon3,
+  'aegis-sage-volcano': generatedSkillIcon4,
+  'aegis-sage-deluge': generatedSkillIcon5,
+  'aegis-sage-gale': generatedSkillIcon6,
+  'archer-double-strafing': generatedSkillIcon7,
+  'wizard-jupitel-blast': generatedSkillIcon8,
+  'brawler-grand-slam': generatedSkillIcon9,
+  'alchemist-potion-pitcher': generatedSkillIcon10,
+  'fencer-disarming-thrust': generatedSkillIcon11,
+  'druid-guardian-of-thorns': generatedSkillIcon12,
+  'necromancer-grave-eruption': generatedSkillIcon13,
+  'cryomancer-frostbite-chain': generatedSkillIcon14,
   ...retreatIcons,
   ...ultimateIcons,
   'warden-sword-swing': swordSwingIcon,
@@ -347,6 +379,7 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'warden-lantern-guard': lanternGuardIcon,
   'warden-sweeping-cut': sweepingCutIcon,
   'warden-moon-slice': moonSliceIcon,
+  'warden-sword-slash': swordSlashIcon,
   'wizard-fireball': wizardFireballIcon,
   'wizard-firebolt': wizardFireboltIcon,
   'wizard-storm-rain': wizardStormRainIcon,
@@ -356,7 +389,7 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'priest-mend': priestMendIcon,
   'priest-guardian-angel': guardianAngelIcon,
   'priest-sanctuary': priestSanctuaryIcon,
-  'priest-radiant-bolt': priestRadiantBoltIcon,
+  'priest-blessing': priestBlessingIcon,
   'archer-pinning-shot': archerPinningShotIcon,
   'archer-piercing-shot': archerPiercingShotIcon,
   'archer-volley': archerVolleyIcon,
@@ -431,6 +464,7 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'crusader-consecrated-ground': crusaderConsecratedGroundIcon,
   'crusader-divine-intervention': crusaderDivineInterventionIcon,
   'crusader-retribution': crusaderRetributionIcon,
+  'crusader-divine-retribution': crusaderDivineRetributionIcon,
   'gunner-incendiary-round': gunnerIncendiaryRoundIcon,
   'gunner-backstep-shot': gunnerBackstepShotIcon,
   'gunner-steady-aim': gunnerSteadyAimIcon,
@@ -449,6 +483,7 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'samurai-triple-slash': samuraiTripleSlashIcon,
   'samurai-blade-reversal': samuraiBladeReversalIcon,
   'samurai-scarlet-crescent': samuraiScarletCrescentIcon,
+  'samurai-youmuus-strike': youmuusStrikeIcon,
   'samurai-death-mark': samuraiDeathMarkIcon,
   'samurai-crimson-iaido': samuraiCrimsonIaidoIcon,
   'samurai-blade-rhythm': samuraiBladeRhythmIcon,
@@ -1290,6 +1325,34 @@ export function beaconRarityForDrop(rarity: string): LootBeaconRarity {
   return 'common';
 }
 
+import bossReliquaryStripUrl from '../../assets/ui/boss-raid/boss-reliquary-strip.png';
+import bossCardBackUrl from '../../assets/ui/boss-raid/card-back.png';
+import bossCardFrameCommonUrl from '../../assets/ui/boss-raid/card-frame-common.png';
+import bossCardFrameUncommonUrl from '../../assets/ui/boss-raid/card-frame-uncommon.png';
+import bossCardFrameRareUrl from '../../assets/ui/boss-raid/card-frame-rare.png';
+import bossCardFrameMythicUrl from '../../assets/ui/boss-raid/card-frame-mythic.png';
+
+export const BOSS_RELIQUARY_KEY = 'boss-reliquary-strip';
+export const BOSS_RELIQUARY_ART = {
+  key: BOSS_RELIQUARY_KEY,
+  url: bossReliquaryStripUrl,
+  frameWidth: 96,
+  frameHeight: 96,
+  frameCount: 8,
+  anchorX: 48 / 96,
+  anchorY: 88 / 96,
+} as const;
+
+export const BOSS_SPOILS_CARD_ART = {
+  back: bossCardBackUrl,
+  frames: {
+    common: bossCardFrameCommonUrl,
+    uncommon: bossCardFrameUncommonUrl,
+    rare: bossCardFrameRareUrl,
+    mythic: bossCardFrameMythicUrl,
+  } satisfies Record<LootBeaconRarity, string>,
+} as const;
+
 export function preloadLootBeacons(scene: Phaser.Scene): void {
   for (const [rarity, url] of Object.entries(LOOT_BEACONS.urls) as [LootBeaconRarity, string][]) {
     const k = lootBeaconKey(rarity);
@@ -1299,6 +1362,12 @@ export function preloadLootBeacons(scene: Phaser.Scene): void {
         frameHeight: LOOT_BEACONS.frameHeight,
       });
     }
+  }
+  if (!scene.textures.exists(BOSS_RELIQUARY_ART.key)) {
+    scene.load.spritesheet(BOSS_RELIQUARY_ART.key, BOSS_RELIQUARY_ART.url, {
+      frameWidth: BOSS_RELIQUARY_ART.frameWidth,
+      frameHeight: BOSS_RELIQUARY_ART.frameHeight,
+    });
   }
 }
 

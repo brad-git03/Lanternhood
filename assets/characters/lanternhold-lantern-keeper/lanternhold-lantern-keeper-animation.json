@@ -1,0 +1,33 @@
+{
+  "id": "lanternhold-lantern-keeper",
+  "name": "Bridge Lantern Keeper",
+  "role": "npc",
+  "biome": "lanternhold",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "lanternhold-lantern-keeper-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        260,
+        150,
+        210,
+        150
+      ],
+      "playback": "loop"
+    }
+  }
+}

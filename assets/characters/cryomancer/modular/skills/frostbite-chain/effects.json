@@ -1,0 +1,240 @@
+{
+  "name": "Frostbite Chain",
+  "classId": "cryomancer",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "ice/ice-lance",
+    "status/frozen",
+    "status/slowed"
+  ],
+  "timing": {
+    "maxBouncesAfterFirstHit": 3,
+    "maxDistinctTargets": 4,
+    "repeatTargets": false,
+    "aim": "redirect at each resolved bounce",
+    "freeze": "ice-shell layers",
+    "slow": "low drifting frost"
+  },
+  "effects": {
+    "frost-cast-flash": {
+      "file": "frost-cast-flash.png",
+      "frameSize": {
+        "width": 56,
+        "height": 56
+      },
+      "pivot": {
+        "x": 28,
+        "y": 28
+      },
+      "frameCount": 4,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "anchor": "live-cast-spell-origin",
+      "layer": "weapon-overlay",
+      "cueFrames": {
+        "release": 0
+      },
+      "playback": "once",
+      "reference": {
+        "action": "frost-lance",
+        "frame": 3,
+        "sockets": {
+          "se": {
+            "x": 59,
+            "y": 36
+          },
+          "sw": {
+            "x": 5,
+            "y": 37
+          },
+          "nw": {
+            "x": 8,
+            "y": 24
+          },
+          "ne": {
+            "x": 54,
+            "y": 23
+          }
+        }
+      }
+    },
+    "aimed-ice-shard": {
+      "file": "aimed-ice-shard.png",
+      "frameSize": {
+        "width": 52,
+        "height": 22
+      },
+      "pivot": {
+        "x": 44,
+        "y": 11
+      },
+      "frameCount": 3,
+      "durationMs": [
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "right"
+      ],
+      "anchor": "projectile-tip",
+      "layer": "projectile",
+      "cueFrames": {
+        "travelStart": 0
+      },
+      "playback": "loop",
+      "rotation": "actual projected flight of current leg"
+    },
+    "frost-contact-burst": {
+      "file": "frost-contact-burst.png",
+      "frameSize": {
+        "width": 60,
+        "height": 60
+      },
+      "pivot": {
+        "x": 30,
+        "y": 30
+      },
+      "frameCount": 5,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "resolved-hit-contact",
+      "layer": "above-actors",
+      "cueFrames": {
+        "hit": 0
+      },
+      "playback": "once"
+    },
+    "freeze-shell-back": {
+      "file": "freeze-shell-back.png",
+      "frameSize": {
+        "width": 64,
+        "height": 80
+      },
+      "pivot": {
+        "x": 32,
+        "y": 62
+      },
+      "frameCount": 4,
+      "durationMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "confirmed-frozen-target-feet",
+      "layer": "below-actors",
+      "cueFrames": {
+        "freezeStart": 0
+      },
+      "playback": "loop",
+      "until": "Freeze ends"
+    },
+    "freeze-shell-front": {
+      "file": "freeze-shell-front.png",
+      "frameSize": {
+        "width": 64,
+        "height": 80
+      },
+      "pivot": {
+        "x": 32,
+        "y": 62
+      },
+      "frameCount": 4,
+      "durationMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "confirmed-frozen-target-feet",
+      "layer": "actor-front-overlay",
+      "cueFrames": {
+        "freezeStart": 0
+      },
+      "playback": "loop",
+      "until": "Freeze ends"
+    },
+    "slow-frost-drift": {
+      "file": "slow-frost-drift.png",
+      "frameSize": {
+        "width": 104,
+        "height": 56
+      },
+      "pivot": {
+        "x": 52,
+        "y": 35
+      },
+      "frameCount": 4,
+      "durationMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "rows": [
+        "all"
+      ],
+      "anchor": "confirmed-slowed-target-feet",
+      "layer": "below-actors",
+      "cueFrames": {
+        "slowStart": 0
+      },
+      "playback": "loop",
+      "until": "Slow ends"
+    }
+  }
+}

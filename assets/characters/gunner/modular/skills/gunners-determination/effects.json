@@ -1,0 +1,160 @@
+{
+  "name": "Gunner’s Determination",
+  "classId": "gunner",
+  "scale": 1,
+  "filtering": "nearest",
+  "tileSize": {
+    "width": 64,
+    "height": 32
+  },
+  "directionOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "directions": {
+    "se": [
+      32,
+      16
+    ],
+    "sw": [
+      -32,
+      16
+    ],
+    "nw": [
+      -32,
+      -16
+    ],
+    "ne": [
+      32,
+      -16
+    ]
+  },
+  "sources": [
+    "lightning/charge-up",
+    "status/haste"
+  ],
+  "feedback": {
+    "muzzle": "existing equipped-weapon muzzle effects",
+    "critical": "existing critical hit feedback"
+  },
+  "effects": {
+    "brass-charge-flash": {
+      "file": "brass-charge-flash.png",
+      "frameSize": {
+        "width": 72,
+        "height": 64
+      },
+      "frameCount": 6,
+      "pivot": {
+        "x": 36,
+        "y": 32
+      },
+      "anchor": "equipped-weapon-muzzle",
+      "layer": "weapon-overlay",
+      "rows": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "cueFrames": {
+        "chargeStart": 0,
+        "brassPeak": 3,
+        "muzzleClear": 4
+      },
+      "playback": "once",
+      "reference": {
+        "action": "attack",
+        "frame": 3,
+        "actorPreviewScale": 2,
+        "anglesAndSockets": {
+          "se": {
+            "muzzle": {
+              "x": 54,
+              "y": 36
+            },
+            "lock": {
+              "x": 35,
+              "y": 26
+            },
+            "angleDegrees": 27.758540601060027
+          },
+          "sw": {
+            "muzzle": {
+              "x": 9,
+              "y": 36
+            },
+            "lock": {
+              "x": 28,
+              "y": 26
+            },
+            "angleDegrees": 152.24145939893998
+          },
+          "nw": {
+            "muzzle": {
+              "x": 12,
+              "y": 17
+            },
+            "lock": {
+              "x": 27,
+              "y": 23
+            },
+            "angleDegrees": -158.19859051364818
+          },
+          "ne": {
+            "muzzle": {
+              "x": 51,
+              "y": 17
+            },
+            "lock": {
+              "x": 36,
+              "y": 23
+            },
+            "angleDegrees": -21.80140948635181
+          }
+        },
+        "register": "place pivot at the live muzzle and rotate by the live barrel angle minus the reference angle",
+        "render": "behind the existing muzzle flash"
+      }
+    },
+    "amber-weapon-glint": {
+      "file": "amber-weapon-glint.png",
+      "frameSize": {
+        "width": 24,
+        "height": 24
+      },
+      "frameCount": 4,
+      "pivot": {
+        "x": 12,
+        "y": 12
+      },
+      "anchor": "equipped-weapon-lock",
+      "layer": "weapon-overlay",
+      "rows": [
+        "all"
+      ],
+      "durationMs": [
+        160,
+        160,
+        160,
+        160
+      ],
+      "cueFrames": {
+        "loopStart": 0,
+        "peak": 2
+      },
+      "playback": "loop",
+      "activeMs": 6000
+    }
+  }
+}
