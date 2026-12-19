@@ -1,0 +1,53 @@
+.gift-dock-glyph { font: 24px/1 system-ui, sans-serif; }
+
+#gift-code-modal {
+  width: min(420px, calc(100dvw - 32px));
+}
+
+.gift-code-form {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  margin-top: 6px;
+  background: #2a1c1f;
+  border: 2px solid #23171a;
+  color: var(--bag-ink);
+}
+
+.gift-code-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: #191215;
+  border: 1px solid #916445;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+
+.gift-code-form input:focus-visible { outline: 2px solid var(--bag-brass); }
+.gift-code-form input[aria-invalid='true'] { border-color: #ffb29b; }
+.gift-code-form button { min-height: 44px; }
+#gift-code-status { min-height: 1.25em; margin: 0; color: var(--bag-muted); }
+
+.gift-code-toast {
+  position: fixed;
+  z-index: 100;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100dvw - 32px);
+  color: #ffe5b4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.gift-code-toast:not(:empty) {
+  padding: 10px 16px;
+  background: #372527;
+  border: 2px solid #b78152;
+  box-shadow: 0 4px 12px #080609c9;
+}

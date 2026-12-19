@@ -12,6 +12,7 @@
      on conflict (user_id) do nothing;
      ```
    - For the player inbox and the admin Mail tab, also run [004_mail.sql](migrations/004_mail.sql).
+   - For Redeem a Code and the superadmin Gift Codes tab, run [005_gift_codes.sql](migrations/005_gift_codes.sql) after Mail.
 3. **Configure Email Verification**:
    - Go to **Authentication → Providers → Email** and ensure **Confirm email** is enabled.
    - Go to **Authentication → URL Configuration**:

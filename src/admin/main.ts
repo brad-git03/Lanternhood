@@ -1,5 +1,6 @@
 import './admin.css';
 import { mountAdminMail } from './mailTab';
+import { mountGiftCodesTab } from './giftCodesTab';
 import {
   checkIsCurrentUserAdmin,
   fetchAdminGameConfig,
@@ -31,7 +32,7 @@ import { DEFAULT_DEV_CONFIG, normalizeDevConfig, type DevConfig, type FeatureOve
 import type { AdminAnalytics, AdminPlayerFullSave, AdminPlayerRecord } from './types';
 
 type GateState = 'loading' | 'unauthenticated' | 'forbidden' | 'ready';
-type ActiveTab = 'overview' | 'players' | 'accounts' | 'config' | 'mail';
+type ActiveTab = 'overview' | 'players' | 'accounts' | 'config' | 'mail' | 'gift-codes';
 type SortDir = 'asc' | 'desc';
 
 type PlayerSortKey =
@@ -859,6 +860,8 @@ function renderDashboard(): string {
   let tabBody = '';
   if (state.activeTab === 'mail') {
     tabBody = '<section id="admin-mail-tab" aria-label="Mail administration"></section>';
+  } else if (state.activeTab === 'gift-codes') {
+    tabBody = '<section id="admin-gift-codes-tab" aria-label="Gift code administration"></section>';
   } else if (state.dataLoading && !state.analytics) {
     tabBody = '<div class="empty-state">Loading player and account data from Supabase...</div>';
   } else if (state.dataError && !state.analytics) {
@@ -903,6 +906,7 @@ function renderDashboard(): string {
             <button type="button" class="nav-tab ${state.activeTab === 'accounts' ? 'active' : ''}" data-tab="accounts">Registered Accounts</button>
             <button type="button" class="nav-tab ${state.activeTab === 'config' ? 'active' : ''}" data-tab="config">Live Config &amp; Features${dirtyConfigCount > 0 ? ` <span class="tab-dot">${dirtyConfigCount}</span>` : ''}</button>
             <button type="button" class="nav-tab ${state.activeTab === 'mail' ? 'active' : ''}" data-tab="mail">Mail</button>
+            <button type="button" class="nav-tab ${state.activeTab === 'gift-codes' ? 'active' : ''}" data-tab="gift-codes">Gift Codes</button>
           </nav>
         </div>
 
@@ -1288,6 +1292,8 @@ function render(): void {
 
   const mailTab = appRoot.querySelector<HTMLElement>('#admin-mail-tab');
   if (mailTab) mountAdminMail(mailTab, state.players, state.isDemoMode);
+  const giftCodesTab = appRoot.querySelector<HTMLElement>('#admin-gift-codes-tab');
+  if (giftCodesTab) mountGiftCodesTab(giftCodesTab, state.isDemoMode);
 
   if (state.gate === 'ready' && state.activeTab === 'overview' && state.analytics) {
     charts.renderAll(state.analytics, {

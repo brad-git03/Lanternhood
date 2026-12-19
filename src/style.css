@@ -3596,7 +3596,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   .raid-modal::after {
     display: none;
   }
-  :is(.dungeon-dialog:not(#fields-defeat-modal):not(#dungeon-defeat):not(#dungeon-victory):not(#dungeon-conquered), .raid-modal, .inventory-dialog:not(#troops-modal, #mail-inbox), .tool-shop-dialog, .monster-album)[open] {
+  :is(.dungeon-dialog:not(#fields-defeat-modal):not(#dungeon-defeat):not(#dungeon-victory):not(#dungeon-conquered), .raid-modal, .inventory-dialog:not(#troops-modal, #mail-inbox, #gift-code-modal), .tool-shop-dialog, .monster-album)[open] {
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -3683,7 +3683,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     padding-right: env(safe-area-inset-right, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  :is(.inventory-dialog:not(#troops-modal, #mail-inbox), .tool-shop-dialog, .dungeon-dialog:not(#fields-defeat-modal):not(#dungeon-defeat):not(#dungeon-victory):not(#dungeon-conquered), .raid-modal, .monster-album)[open] {
+  :is(.inventory-dialog:not(#troops-modal, #mail-inbox, #gift-code-modal), .tool-shop-dialog, .dungeon-dialog:not(#fields-defeat-modal):not(#dungeon-defeat):not(#dungeon-victory):not(#dungeon-conquered), .raid-modal, .monster-album)[open] {
     position: fixed;
     inset: 0;
     width: 100dvw;

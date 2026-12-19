@@ -66,6 +66,28 @@ export const fetchMailAdminRole = () => mailRpc<string | null>('admin_mail_role'
 export const fetchSentMail = () => mailRpc<SentMail[]>('admin_list_mail');
 export const recallMail = (id: string) => mailRpc<null>('admin_recall_mail', { p_mail_id: id });
 
+export type GiftCodeOutcome = 'redeemed' | 'already-redeemed' | 'expired' | 'inactive' | 'invalid' | 'sign-in';
+
+export interface GiftCode {
+  code: string;
+  attachments: MailAttachment[];
+  expires_at: string;
+  deactivated_at: string | null;
+  redemption_count: number;
+}
+
+export const redeemGiftCode = (code: string) => mailRpc<GiftCodeOutcome>('redeem_gift_code', { p_code: code });
+export const fetchGiftCodes = () => mailRpc<GiftCode[]>('admin_list_gift_codes');
+export const deactivateGiftCode = (code: string) => mailRpc<null>('admin_deactivate_gift_code', { p_code: code });
+
+export function publishGiftCode(code: string, attachments: MailAttachment[], expiresAt: string) {
+  return mailRpc<null>('admin_publish_gift_code', {
+    p_code: code,
+    p_attachments: attachments,
+    p_expires_at: expiresAt,
+  });
+}
+
 export function sendMail(draft: MailDraft, identifiers: string[]) {
   return mailRpc<string>('admin_send_mail', {
     p_category: draft.category,

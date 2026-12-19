@@ -36,6 +36,7 @@ import {
 } from './pingMeter';
 import { UI_ICONS } from './icons';
 import { mountMailInbox } from './mailInbox';
+import { mountGiftCodePanel } from './giftCodePanel';
 
 export interface FloatingHudOptions {
   appRoot: HTMLElement;
@@ -193,6 +194,9 @@ export function mountFloatingHud({
           <button id="floating-mail-btn" class="dock-icon-btn" type="button" aria-label="Mail" data-tooltip="Mail" aria-haspopup="dialog" aria-controls="mail-inbox">
             <span class="mail-dock-glyph" aria-hidden="true">✉</span>
             <span id="floating-mail-badge" class="floating-badge" aria-hidden="true" hidden></span>
+          </button>
+          <button id="floating-gift-code-btn" class="dock-icon-btn" type="button" aria-label="Redeem a Code" data-tooltip="Redeem a Code" aria-haspopup="dialog" aria-controls="gift-code-modal">
+            <span class="gift-dock-glyph" aria-hidden="true">🎁</span>
           </button>
           <button id="floating-fullscreen-btn" class="dock-icon-btn mobile-only-dock-btn" type="button" aria-label="Fullscreen" data-tooltip="Fullscreen" aria-pressed="false">
             ${UI_ICONS.fullscreen}
@@ -394,6 +398,8 @@ export function mountFloatingHud({
   const settingsBtn = $<HTMLButtonElement>('floating-settings-btn');
   const mailInbox = mountMailInbox($<HTMLButtonElement>('floating-mail-btn'), $('floating-mail-badge'),
     $('mobile-mail-badge'), store, () => getAccount?.()?.userId);
+  mountGiftCodePanel($<HTMLButtonElement>('floating-gift-code-btn'), () => getAccount?.()?.userId,
+    mailInbox.refreshAfterDelivery, menuToggle);
   const fullscreenBtn = $<HTMLButtonElement>('floating-fullscreen-btn');
   const canFullscreen = Boolean(document.fullscreenEnabled || (document as unknown as { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
   if (!canFullscreen) fullscreenBtn.hidden = true;

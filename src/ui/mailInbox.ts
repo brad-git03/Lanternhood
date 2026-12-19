@@ -71,6 +71,7 @@ export function mountMailInbox(
   let busy = false;
   let loading = false;
   let refreshFailed = false;
+  let refreshQueued = false;
   let lastFetch = 0;
   let revision = 0;
   let pollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -194,6 +195,7 @@ export function mountMailInbox(
     busy = false;
     loading = false;
     refreshFailed = false;
+    refreshQueued = false;
     lastFetch = 0;
     status.textContent = '';
     delete status.dataset.refreshError;
@@ -208,6 +210,7 @@ export function mountMailInbox(
 
   async function refresh() {
     if (!userId || loading || busy) return;
+    refreshQueued = false;
     const requested = revision;
     loading = true;
     lastFetch = Date.now();
@@ -228,6 +231,12 @@ export function mountMailInbox(
       status.dataset.refreshError = 'true';
     }
     render();
+    if (refreshQueued) void refresh();
+  }
+
+  function refreshAfterDelivery() {
+    refreshQueued = true;
+    void refresh();
   }
 
   async function read(mail: InboxMail) {
@@ -366,5 +375,5 @@ export function mountMailInbox(
     else poll();
   });
   syncAccount();
-  return { syncAccount };
+  return { syncAccount, refreshAfterDelivery };
 }
