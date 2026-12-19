@@ -2996,14 +2996,21 @@ export class OverworldScene extends Phaser.Scene {
 
   private prepareScenery(): void {
     this.culler.update();
-    let focus: Phaser.GameObjects.Container | undefined = this.people[0]?.view;
-    if (isWildMap(this.mapId) && this.fieldsEnc) {
-      const actor = this.followIdx === null
-        ? this.fieldsEnc.encounter.actors.find((hero) => hero.team === 'hero' && !hero.summon && hero.hp > 0 && hero.state !== 'gone')
-        : this.getFollowedFieldsHero(this.followIdx);
-      focus = actor && actor.hp > 0 ? this.fieldsViews.get(actor.id)?.container : undefined;
+    const targets: Phaser.GameObjects.Container[] = [];
+    if (isWildMap(this.mapId)) {
+      if (this.fieldsEnc) {
+        for (const actor of this.fieldsEnc.encounter.actors) {
+          if (actor.team !== 'hero' || actor.summon || actor.hp <= 0 || actor.state === 'gone') continue;
+          const view = this.fieldsViews.get(actor.id);
+          if (view) targets.push(view.container);
+        }
+      } else {
+        for (const person of this.people) targets.push(person.view);
+      }
+    } else if (this.people[0]) {
+      targets.push(this.people[0].view);
     }
-    this.cutaway.update(focus, this.landscape, this.rankedScenery);
+    this.cutaway.update(targets, this.landscape, this.rankedScenery);
   }
 
   private drawLandscape(): void {
