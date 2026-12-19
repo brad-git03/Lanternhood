@@ -3,6 +3,8 @@ import { claimMail, deleteReadMail, fetchInbox, markMailRead, type InboxMail } f
 import type { ProgressionStore } from '../game/save';
 import { creditMail, MAIL_CATEGORIES, type MailAttachment, type MailCategory } from '../sim/mail';
 import { mailAttachmentLabel, mailMessage, mailTag } from './mailMessage';
+import './inventory.css';
+import './troopsPanel.css';
 
 const MAIL_POLL_MS = 5 * 60_000;
 type Filter = 'all' | 'rewards' | MailCategory;
@@ -16,28 +18,37 @@ export function mountMailInbox(
 ) {
   const dialog = document.createElement('dialog');
   dialog.id = 'mail-inbox';
-  dialog.className = 'dungeon-dialog mail-dialog';
+  dialog.className = 'inventory-dialog troops-dialog mail-dialog';
   dialog.setAttribute('aria-labelledby', 'mail-title');
   dialog.innerHTML = `
-    <div class="scroll-sheet mail-sheet">
-      <header class="mail-heading"><h2 id="mail-title">Mail</h2><button type="button" class="mail-close" aria-label="Close mail">×</button></header>
-      <nav class="mail-filters" aria-label="Filter mail">
-        <button type="button" data-filter="all">All</button><button type="button" data-filter="rewards">Rewards</button>
-        ${Object.entries(MAIL_CATEGORIES).map(([id, category]) => `<button type="button" data-filter="${id}">${category.label}</button>`).join('')}
-      </nav>
-      <div class="mail-layout">
-        <section class="mail-list" aria-label="Messages"></section>
-        <section class="mail-detail" aria-label="Selected message" tabindex="-1"></section>
-      </div>
-      <footer class="mail-footer">
-        <p class="mail-status" role="status"></p>
-        <div class="mail-actions">
-          <button type="button" data-action="refresh" hidden>Retry refresh</button>
-          <button type="button" data-action="claim-all">Claim all</button>
-          <button type="button" data-action="delete-read">Delete read</button>
+    <div class="inventory-frame troops-frame">
+      <header class="inventory-header">
+        <span class="mail-dock-glyph" aria-hidden="true">✉</span>
+        <h2 id="mail-title">Mail</h2>
+        <button type="button" class="inventory-close mail-close" aria-label="Close mail" autofocus>×</button>
+      </header>
+      <div class="troops-shell mail-shell">
+        <nav class="troops-sidebar mail-filters" aria-label="Filter mail">
+          <button type="button" class="troops-tab" data-filter="all">All</button>
+          <button type="button" class="troops-tab" data-filter="rewards">Rewards</button>
+          ${Object.entries(MAIL_CATEGORIES).map(([id, category]) => `<button type="button" class="troops-tab" data-filter="${id}">${category.label}</button>`).join('')}
+        </nav>
+        <div class="troops-main troops-content mail-main">
+          <div class="mail-layout">
+            <section class="troops-card mail-list" aria-label="Messages"></section>
+            <section class="troops-card mail-detail" aria-label="Selected message" tabindex="-1"></section>
+          </div>
+          <footer class="troops-card mail-footer">
+            <p class="mail-status" role="status"></p>
+            <div class="mail-actions">
+              <button type="button" class="mail-action" data-action="refresh" hidden>Retry refresh</button>
+              <button type="button" class="mail-action" data-action="delete-read">Delete read</button>
+              <button type="button" class="mail-action mail-primary" data-action="claim-all">Claim all</button>
+            </div>
+          </footer>
+          <div class="mail-toast" role="status" hidden></div>
         </div>
-      </footer>
-      <div class="mail-toast" role="status" hidden></div>
+      </div>
     </div>`;
   document.body.append(dialog);
 
@@ -45,6 +56,7 @@ export function mountMailInbox(
   const detail = dialog.querySelector<HTMLElement>('.mail-detail')!;
   const status = dialog.querySelector<HTMLElement>('.mail-status')!;
   const toast = dialog.querySelector<HTMLElement>('.mail-toast')!;
+  const filterBar = dialog.querySelector<HTMLElement>('.mail-filters')!;
   const filters = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-filter]'));
   const layout = dialog.querySelector<HTMLElement>('.mail-layout')!;
   const actions = dialog.querySelector<HTMLElement>('.mail-actions')!;
@@ -89,10 +101,12 @@ export function mountMailInbox(
     list.replaceChildren();
     detail.replaceChildren();
     layout.hidden = actions.hidden = !userId;
+    filterBar.hidden = !userId;
     for (const button of filters) {
-      button.parentElement!.hidden = !userId;
       button.disabled = busy;
-      button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+      const active = button.dataset.filter === filter;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
     }
     if (!userId) {
       status.textContent = 'Sign in to receive mail';
@@ -107,6 +121,7 @@ export function mountMailInbox(
       row.type = 'button';
       row.dataset.mailId = entry.id;
       row.className = 'mail-row';
+      row.classList.toggle('unread', !entry.read_at);
       row.disabled = busy;
       row.setAttribute('aria-pressed', String(entry.id === selected));
       const subject = document.createElement('strong');
@@ -151,7 +166,7 @@ export function mountMailInbox(
       } else if (canClaim(mail)) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'highlight';
+        button.className = 'mail-action mail-primary';
         button.dataset.action = 'claim';
         button.disabled = busy;
         button.textContent = claimFailures.has(mail.id) ? 'Retry claim' : 'Claim';
