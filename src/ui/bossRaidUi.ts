@@ -10,11 +10,13 @@ import {
   buildBossSpoilsReveal,
   openBossReliquary,
   RAID_BOSSES,
+  recordHollowCitadelVictory,
   type BossRaidState,
   type BossSpoilsCard,
   type RaidBossId,
 } from '../sim/bossRaid';
 import { claimBossRaidReward } from '../sim/progression';
+import worldOneDialogue from '../sim/worldOneDialogue.json';
 import { collectMonsterCards, diffBestiaryProgress, recordMonsterKills } from '../sim/monsterAlbum';
 import { BOSS_RAID_CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
 import { nextRandom, seedFromString } from '../sim/rng';
@@ -31,7 +33,7 @@ export function mountBossRaidUi(
   world: OverworldScene,
   store: ProgressionStore,
   onTravel: (loc: Location) => void,
-  onEnterBossArena: (bossId: RaidBossId) => void,
+  onEnterBossArena: (bossId: RaidBossId, storyFinale?: boolean) => void,
   onAlbumEvents?: (evt: {
     newlyDiscovered: MonsterCardId[];
     newlyReachedMilestones: Array<{ monsterId: MonsterCardId; kills: number }>;
@@ -122,6 +124,9 @@ export function mountBossRaidUi(
     </div>
   `;
   appRoot.append(resultDialog);
+  resultDialog.addEventListener('cancel', (event) => {
+    if (world.getBossRaid()?.storyFinale) event.preventDefault();
+  });
 
   let active = false;
   let selectedSlotIndex: number | null = null;
@@ -174,6 +179,10 @@ export function mountBossRaidUi(
   selector.querySelector('#br-modal-close')!.addEventListener('click', () => selector.close());
 
   prep.querySelector('#br-change-boss')!.addEventListener('click', () => {
+    if (world.getBossRaid()?.storyFinale) {
+      onTravel('town');
+      return;
+    }
     renderBossGrid();
     selector.showModal();
   });
@@ -362,6 +371,10 @@ export function mountBossRaidUi(
     const show = active && raid?.phase === 'preparing';
     prep.hidden = !show;
     if (!show || !raid) return;
+    const changeBoss = prep.querySelector<HTMLButtonElement>('#br-change-boss')!;
+    changeBoss.textContent = raid.storyFinale ? 'Return to Town' : 'Choose Boss';
+    prep.querySelector<HTMLButtonElement>('#br-start-fight')!.textContent = raid.storyFinale ? 'Enter the Citadel' : 'Start Raid';
+    rosterEl.hidden = Boolean(raid.storyFinale);
     const sig = `${raid.partyOrder.join(',')}|${selectedSlotIndex ?? 'none'}`;
     if (sig === lastPrepSig) return;
     lastPrepSig = sig;
@@ -393,11 +406,57 @@ export function mountBossRaidUi(
       }).join('');
   }
 
+  function showStoryResult(raid: BossRaidState): void {
+    const victory = raid.phase === 'victory';
+    const title = resultDialog.querySelector<HTMLElement>('#br-result-title')!;
+    title.textContent = victory ? 'THE HOLLOWING IS SEVERED' : 'PARTY DEFEATED';
+    savedPillEl.hidden = true;
+    bountyEl.hidden = true;
+    dropsEl.className = 'br-card-tray is-defeat';
+    dropsEl.innerHTML = victory
+      ? '<p class="br-defeat-note">Aldren: “So… the light was never mine to carry alone.”</p>'
+      : '<p class="br-defeat-note">Regroup and challenge Aldren again when you are ready.</p>';
+    actionsEl.innerHTML = victory
+      ? '<button type="button" class="br-brass-btn">Return to Lanternhold</button>'
+      : '<button type="button" class="br-brass-btn">Try again</button><button type="button" class="br-iron-btn">Return to Lanternhold</button>';
+    const [primary, secondary] = actionsEl.querySelectorAll('button');
+    primary.onclick = async () => {
+      if (!victory) {
+        resultDialog.close();
+        onEnterBossArena(raid.bossDef.id, true);
+        return;
+      }
+      primary.disabled = true;
+      try {
+        const saved = store.state.journalFlags.worldOneAldrenDefeated
+          || (await store.commit((p) => recordHollowCitadelVictory(p, raid))).ok;
+        if (saved) {
+          resultDialog.close();
+          onTravel('town');
+          return;
+        }
+      } catch {
+        // Keep the completed encounter available for a save retry.
+      }
+      primary.textContent = 'Retry save';
+      primary.disabled = false;
+    };
+    if (secondary) secondary.onclick = () => {
+      resultDialog.close();
+      onTravel('town');
+    };
+    if (!resultDialog.open) resultDialog.showModal();
+  }
+
   function showResult(raid: BossRaidState): void {
     if (lastResultRunId === raid.runId) return;
     lastResultRunId = raid.runId;
     lastBossId = raid.bossDef.id;
     clearCascade();
+    if (raid.storyFinale) {
+      showStoryResult(raid);
+      return;
+    }
     const titleEl = resultDialog.querySelector<HTMLElement>('#br-result-title')!;
 
     if (raid.phase === 'victory') {
@@ -483,7 +542,7 @@ export function mountBossRaidUi(
   }
 
   world.onBossRaidReward((raid) => {
-    if (raid.rewardClaimed) return;
+    if (raid.storyFinale || raid.rewardClaimed) return;
     raid.rewardClaimed = true;
     const reward = buildBossRaidReward(raid);
     const bossId = raid.bossDef.id;
@@ -522,17 +581,25 @@ export function mountBossRaidUi(
     lastBossId = raid.bossDef.id;
     hud.hidden = false;
     const boss = raid.encounter.actors.find((a) => a.team === 'crypt' && (a.id === raid.bossDef.id || a.boss === 'mvp'));
-    const hp = boss ? Math.max(0, boss.hp) : 0;
-    const maxHp = boss ? boss.stats.maxHp : raid.bossDef.maxHp;
+    const target = boss ?? (raid.storyFinale ? raid.encounter.actors.find((actor) => actor.id === 'citadel-forgotten-guard') : undefined);
+    const hp = target ? Math.max(0, target.hp) : 0;
+    const maxHp = target ? target.stats.maxHp : raid.bossDef.maxHp;
     const pct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0;
 
-    bossNameEl.textContent = raid.bossDef.name;
-    bossPhaseEl.textContent = raid.bossPhase === 2 ? 'Phase 2 · Enraged' : 'Phase 1';
+    bossNameEl.textContent = raid.storyFinale && !boss ? 'The King’s Forgotten Guard' : raid.bossDef.name;
+    bossPhaseEl.textContent = raid.storyFinale
+      ? (!boss ? 'Hollow Citadel' : ['The First Lanternbearer', 'The Extinguished King', 'Hollow Incarnate'][raid.bossPhase - 1])
+      : raid.bossPhase === 2 ? 'Phase 2 · Enraged' : 'Phase 1';
     bossPhaseEl.classList.toggle('is-enraged', raid.bossPhase === 2);
     bossHpEl.textContent = `${hp} / ${maxHp}`;
     bossFillEl.style.width = `${pct}%`;
 
-    if (raid.phase === 'preparing') {
+    if (raid.storyFinale && raid.phase === 'preparing') {
+      bossSubEl.textContent = worldOneDialogue[5][5].text;
+    } else if (raid.storyFinale && raid.phase === 'fighting') {
+      bossSubEl.textContent = !boss ? worldOneDialogue[5][6].text
+        : raid.bossPhase === 3 ? 'The restored seals weaken the Hollowing.' : worldOneDialogue[5][7].text;
+    } else if (raid.phase === 'preparing') {
       bossSubEl.textContent = `${raid.bossDef.biomeLabel} · Arrange your squad below`;
     } else if (raid.phase === 'fighting') {
       const castSkill = boss?.attack?.kharokCast?.skillId;
@@ -544,7 +611,9 @@ export function mountBossRaidUi(
           ? 'Sporefall Bloom'
           : castSkill === 'glacial-shatter'
             ? 'Glacial Shatter'
-            : null;
+            : castSkill === 'amber-pyre-rupture'
+              ? 'Amber-Pyre Rupture'
+              : null;
       bossSubEl.textContent = castName
         ? `Boss is casting ${castName}…`
         : raid.activeAoes.length > 0
@@ -555,7 +624,7 @@ export function mountBossRaidUi(
         ? 'Opening Boss Reliquary…'
         : 'Boss defeated! Tap Reliquary to open';
     } else if (raid.phase === 'victory') {
-      bossSubEl.textContent = 'Victory! Spoils banked to inventory.';
+      bossSubEl.textContent = raid.storyFinale ? 'The road to Lanternhold is clear.' : 'Victory! Spoils banked to inventory.';
       showResult(raid);
     } else if (raid.phase === 'defeat') {
       bossSubEl.textContent = 'Party defeated.';

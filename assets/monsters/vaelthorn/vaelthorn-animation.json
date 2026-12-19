@@ -1,0 +1,142 @@
+{
+  "id": "vaelthorn",
+  "name": "Vaelthorn, the Antlered Gloam",
+  "isBoss": true,
+  "combatRole": "hybrid-melee-cast",
+  "element": "shadow",
+  "footprint": 3,
+  "frameSize": {
+    "width": 144,
+    "height": 144
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 72,
+    "y": 135
+  },
+  "chromaKey": "#FF00FF",
+  "sheetPattern": "vaelthorn-{action}-4dir.png",
+  "turnaround": "vaelthorn-turnaround-4dir.png",
+  "clips": {
+    "idle": {
+      "durationMs": [
+        240,
+        240,
+        240,
+        240
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4
+    },
+    "walk": {
+      "durationMs": [
+        115,
+        115,
+        115,
+        115,
+        115,
+        115
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6
+    },
+    "attack": {
+      "durationMs": [
+        115,
+        125,
+        135,
+        65,
+        130,
+        120,
+        105
+      ],
+      "playback": "once",
+      "framesPerDirection": 7,
+      "impactIndex": 3,
+      "isHeavy": true
+    },
+    "cast": {
+      "durationMs": [
+        110,
+        125,
+        135,
+        65,
+        130,
+        120,
+        105
+      ],
+      "playback": "once",
+      "framesPerDirection": 7,
+      "impactIndex": 3,
+      "releaseIndex": 3,
+      "skillId": "amber-pyre-rupture"
+    },
+    "death": {
+      "durationMs": [
+        95,
+        105,
+        115,
+        125,
+        130,
+        135,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 7
+    }
+  },
+  "effects": {
+    "amber-pyre-telegraph": {
+      "file": "vaelthorn-pyre-telegraph.png",
+      "frameSize": {
+        "width": 192,
+        "height": 96
+      },
+      "frames": 4,
+      "durationMs": [
+        120,
+        130,
+        120,
+        130
+      ],
+      "groundAnchor": {
+        "x": 96,
+        "y": 48
+      },
+      "playback": "once",
+      "area": {
+        "width": 3,
+        "height": 3
+      }
+    },
+    "amber-pyre-eruption": {
+      "file": "vaelthorn-pyre-eruption.png",
+      "frameSize": {
+        "width": 192,
+        "height": 128
+      },
+      "frames": 5,
+      "durationMs": [
+        60,
+        85,
+        90,
+        95,
+        100
+      ],
+      "groundAnchor": {
+        "x": 96,
+        "y": 80
+      },
+      "playback": "once",
+      "area": {
+        "width": 3,
+        "height": 3
+      }
+    }
+  }
+}

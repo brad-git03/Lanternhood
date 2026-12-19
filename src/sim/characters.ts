@@ -42,6 +42,7 @@ export type CharacterId =
   | 'fencer' | 'druid' | 'necromancer' | 'cryomancer';
 
 export interface CombatStats {
+  troopLevel?: number;
   maxHp: number;
   damage: number;
   /** Grid distance at which an attack can start. */

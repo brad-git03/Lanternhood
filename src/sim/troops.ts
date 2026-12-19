@@ -250,6 +250,7 @@ export function deriveStats(
 
   let stats: CombatStats = {
     ...b,
+    troopLevel: level,
     maxHp: b.maxHp + hpLevels * growth.maxHp + attrs.vit * PER_POINT.vit + milestone('vit'),
     damage,
     attackSpeedPct: b.attackSpeedPct + lvls * growth.attackSpeedPct + milestone('agi'),

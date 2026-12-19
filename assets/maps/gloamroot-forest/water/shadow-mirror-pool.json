@@ -1,0 +1,29 @@
+{
+  "image": "shadow-mirror-pool.png",
+  "imageSize": {
+    "width": 352,
+    "height": 176
+  },
+  "footprint": [
+    6,
+    6
+  ],
+  "groundAnchor": {
+    "x": 176,
+    "y": 88
+  },
+  "topCorner": [
+    176,
+    -8
+  ],
+  "water": [
+    [1, 3],
+    [2, 2],
+    [2, 3],
+    [2, 4],
+    [3, 2],
+    [3, 3],
+    [3, 4],
+    [4, 2]
+  ]
+}

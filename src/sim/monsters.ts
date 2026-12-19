@@ -22,6 +22,10 @@ import cryowispJson from '../../assets/monsters/cryowisp/cryowisp-animation.json
 import skarrJson from '../../assets/monsters/skarr/skarr-animation.json';
 import hollowRegentJson from '../../assets/monsters/hollow-regent/hollow-regent-animation.json';
 import abyssalReaperJson from '../../assets/monsters/abyssal-reaper/abyssal-reaper-animation.json';
+import briarstalkerJson from '../../assets/monsters/briarstalker/briarstalker-animation.json';
+import gnarlrootSentinelJson from '../../assets/monsters/gnarlroot-sentinel/gnarlroot-sentinel-animation.json';
+import lanternshadeJson from '../../assets/monsters/lanternshade/lanternshade-animation.json';
+import vaelthornJson from '../../assets/monsters/vaelthorn/vaelthorn-animation.json';
 import { SERPENT_KIT } from './serpent';
 import monsterConfigJson from './monsters.config.json';
 import { isElement, type Element } from './elements';
@@ -51,7 +55,11 @@ export type MonsterKind =
   | 'cryowisp'
   | 'skarr'
   | 'hollow-regent'
-  | 'abyssal-reaper';
+  | 'abyssal-reaper'
+  | 'briarstalker'
+  | 'gnarlroot-sentinel'
+  | 'lanternshade'
+  | 'vaelthorn';
 
 export type DropRarity = 'common' | 'uncommon' | 'rare' | 'epic';
 
@@ -85,21 +93,26 @@ export interface MonsterConfigEntry {
 
 interface RawMonster {
   id: string;
+  isBoss?: boolean;
   footprintTiles?: number;
+  footprint?: number;
   frameSize: { width: number; height: number };
   groundAnchor: { x: number; y: number };
   rowOrder: string[];
   clips: Record<string, unknown>;
 }
 
-const anim = (raw: RawMonster): ActorAnimDef => ({
-  id: raw.id,
-  ...(raw.footprintTiles !== undefined ? { footprintTiles: raw.footprintTiles } : {}),
-  frameSize: raw.frameSize,
-  groundAnchor: raw.groundAnchor,
-  rowOrder: raw.rowOrder as Direction[],
-  clips: raw.clips as Record<Action, ClipDef>,
-});
+const anim = (raw: RawMonster): ActorAnimDef => {
+  const footprintTiles = raw.footprintTiles ?? (!raw.isBoss && raw.footprint && raw.footprint > 1 ? raw.footprint : undefined);
+  return {
+    id: raw.id,
+    ...(footprintTiles !== undefined ? { footprintTiles } : {}),
+    frameSize: raw.frameSize,
+    groundAnchor: raw.groundAnchor,
+    rowOrder: raw.rowOrder as Direction[],
+    clips: raw.clips as Record<Action, ClipDef>,
+  };
+};
 
 const ANIM_KITS: Record<MonsterKind, ActorAnimDef> = {
   skeleton: anim(skeletonJson),
@@ -124,6 +137,10 @@ const ANIM_KITS: Record<MonsterKind, ActorAnimDef> = {
   skarr: anim(skarrJson),
   'hollow-regent': anim(hollowRegentJson),
   'abyssal-reaper': anim(abyssalReaperJson),
+  briarstalker: anim(briarstalkerJson),
+  'gnarlroot-sentinel': anim(gnarlrootSentinelJson),
+  lanternshade: anim(lanternshadeJson),
+  vaelthorn: anim(vaelthornJson),
 };
 
 export interface MonsterDef {
@@ -180,6 +197,10 @@ export const MONSTERS: Record<MonsterKind, MonsterDef> = {
   skarr: buildMonsterDef('skarr'),
   'hollow-regent': buildMonsterDef('hollow-regent'),
   'abyssal-reaper': buildMonsterDef('abyssal-reaper'),
+  briarstalker: buildMonsterDef('briarstalker'),
+  'gnarlroot-sentinel': buildMonsterDef('gnarlroot-sentinel'),
+  lanternshade: buildMonsterDef('lanternshade'),
+  vaelthorn: buildMonsterDef('vaelthorn'),
 };
 
 /** Look up a monster definition by its ID. */

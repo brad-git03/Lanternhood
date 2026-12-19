@@ -1,3 +1,4 @@
+import { SoulBurstView } from './SoulBurstView';
 import blessingArt from '../../assets/characters/priest/modular/skills/blessing.json';
 import blessingCast from '../../assets/characters/priest/modular/skills/blessing-cast.png';
 import blessingAura from '../../assets/characters/priest/modular/skills/blessing-aura.png';
@@ -203,6 +204,12 @@ import skarrEruption from '../../assets/monsters/skarr/skarr-glacial-shatter-eru
 import rimefangJson from '../../assets/monsters/rimefang-wolf/rimefang-wolf-animation.json';
 import cryowispJson from '../../assets/monsters/cryowisp/cryowisp-animation.json';
 import skarrJson from '../../assets/monsters/skarr/skarr-animation.json';
+import amberHexBoltUrl from '../../assets/monsters/lanternshade/amber-hex-bolt.png';
+import amberHexImpactUrl from '../../assets/monsters/lanternshade/amber-hex-impact.png';
+import lanternshadeJson from '../../assets/monsters/lanternshade/lanternshade-animation.json';
+import vaelthornTelegraphUrl from '../../assets/monsters/vaelthorn/vaelthorn-pyre-telegraph.png';
+import vaelthornEruptionUrl from '../../assets/monsters/vaelthorn/vaelthorn-pyre-eruption.png';
+import vaelthornJson from '../../assets/monsters/vaelthorn/vaelthorn-animation.json';
 import serpentFire from '../../assets/monsters/two-headed-serpent/serpent-fire-breath.png';
 import serpentIce from '../../assets/monsters/two-headed-serpent/serpent-frost-breath.png';
 import serpentFireImpact from '../../assets/monsters/two-headed-serpent/serpent-fire-impact.png';
@@ -886,6 +893,30 @@ export const FX = {
     frameMs: skarrJson.effects['glacial-shatter-eruption'].durationMs[0],
     origin: skarrJson.effects['glacial-shatter-eruption'].groundAnchor,
   }),
+  amberHexBolt: sheet('fx-amber-hex-bolt', amberHexBoltUrl, {
+    frameSize: lanternshadeJson.effects['amber-hex-bolt'].frameSize,
+    frameCount: lanternshadeJson.effects['amber-hex-bolt'].frames,
+    frameMs: lanternshadeJson.effects['amber-hex-bolt'].durationMs[0],
+    origin: lanternshadeJson.effects['amber-hex-bolt'].groundAnchor,
+  }),
+  amberHexImpact: sheet('fx-amber-hex-impact', amberHexImpactUrl, {
+    frameSize: lanternshadeJson.effects['amber-hex-impact'].frameSize,
+    frameCount: lanternshadeJson.effects['amber-hex-impact'].frames,
+    frameMs: lanternshadeJson.effects['amber-hex-impact'].durationMs[0],
+    origin: lanternshadeJson.effects['amber-hex-impact'].groundAnchor,
+  }),
+  vaelthornTelegraph: sheet('fx-vaelthorn-telegraph', vaelthornTelegraphUrl, {
+    frameSize: vaelthornJson.effects['amber-pyre-telegraph'].frameSize,
+    frameCount: vaelthornJson.effects['amber-pyre-telegraph'].frames,
+    frameMs: vaelthornJson.effects['amber-pyre-telegraph'].durationMs[0],
+    origin: vaelthornJson.effects['amber-pyre-telegraph'].groundAnchor,
+  }),
+  vaelthornEruption: sheet('fx-vaelthorn-eruption', vaelthornEruptionUrl, {
+    frameSize: vaelthornJson.effects['amber-pyre-eruption'].frameSize,
+    frameCount: vaelthornJson.effects['amber-pyre-eruption'].frames,
+    frameMs: vaelthornJson.effects['amber-pyre-eruption'].durationMs[0],
+    origin: vaelthornJson.effects['amber-pyre-eruption'].groundAnchor,
+  }),
   vharokSlash: sheet('fx-vharok-slash', vharokSlashUrl, {
     frameSize: vharokJson.effects.slash.frameSize,
     frameCount: vharokJson.effects.slash.frames,
@@ -979,6 +1010,7 @@ export const SKILL_PROJECTILES = {
   'sand-bolt': { fx: FX.dustwispBolt, scale: 1.4, impact: null },
   'spore-bolt': { fx: FX.sporeBolt, scale: 1.4, impact: null },
   'ice-lance': { fx: FX.iceLance, scale: 1.4, impact: null },
+  'amber-hex-bolt': { fx: FX.amberHexBolt, scale: 1.4, impact: null },
   // Alchemist flasks; their splashes come from the hit and skill events.
   'catalytic-flask': { fx: alchemistActiveSheets['catalytic-flask'], scale: 1.35, impact: null },
   'basic-flask': { fx: ALCHEMIST_FX_SHEETS['basic-flask'], scale: 2, impact: null },
@@ -1210,6 +1242,7 @@ export class SkillFxView {
   private voidVisual?: { attackId: number; opened: boolean; layers: Anim[]; trailAt?: number };
   private readonly warningTiles: WarningTileOverlay;
   private readonly ultimateFx: UltimateFxView;
+  private readonly soulBurstFx: SoulBurstView;
   private lastUltimateEncounter?: Encounter;
   private consumed = 0;
 
@@ -1221,6 +1254,7 @@ export class SkillFxView {
     private readonly options: { stormCircleDepth?: number; wizardImpactScale?: number; showWarningTiles?: boolean } = {},
   ) {
     this.warningTiles = new WarningTileOverlay(scene);
+    this.soulBurstFx = new SoulBurstView(scene, options.stormCircleDepth ?? -4000);
     this.ultimateFx = new UltimateFxView(scene, 2 * fxScale, origin);
   }
 
@@ -1456,6 +1490,7 @@ export class SkillFxView {
     this.update(enc);
     this.syncSageOverlays(enc);
     this.syncDivineWards(enc);
+    this.soulBurstFx.sync(enc);
     this.ultimateFx.update(enc, this.options.stormCircleDepth ?? -4000);
   }
 
@@ -2671,6 +2706,22 @@ export class SkillFxView {
           a.sprite.setDepth(c.y + 40);
           break;
         }
+        case 'vaelthorn-pyre-mark': {
+          const c = project(enc.room.projection, e.center);
+          const depth = this.options.stormCircleDepth ?? c.y - 300;
+          this.warningTiles.add(enc, {
+            cells: e.cells, startMs: e.t, durationMs: e.warningMs, tone: 'solar', depth: depth - 1,
+          });
+          const a = this.play(FX.vaelthornTelegraph, c.x, c.y, e.t, { loop: true, untilMs: e.t + e.warningMs }, 1 / this.fxScale);
+          a.sprite.setDepth(depth);
+          break;
+        }
+        case 'vaelthorn-pyre-erupt': {
+          const c = project(enc.room.projection, e.center);
+          const a = this.play(FX.vaelthornEruption, c.x, c.y, e.t, {}, 1 / this.fxScale);
+          a.sprite.setDepth(c.y + 40);
+          break;
+        }
         case 'death': {
           const actor = enc.actors.find((a) => a.id === e.actor);
           if (actor?.monster === 'dune-stalker') {
@@ -2742,6 +2793,9 @@ export class SkillFxView {
           } else if (attacker?.monster === 'cryowisp') {
             const g = this.ground(enc, e.target);
             if (g) this.play(FX.iceImpact, g.x, g.y - CHEST * this.fxScale, e.t);
+          } else if (attacker?.monster === 'lanternshade') {
+            const g = this.ground(enc, e.target);
+            if (g) this.play(FX.amberHexImpact, g.x, g.y - CHEST * this.fxScale, e.t);
           } else if (attacker?.monster === 'skarr' && !e.skillId) {
             const g = this.ground(enc, e.target);
             if (g) this.play(FX.skarrSlam, g.x, g.y, e.t);
@@ -3344,6 +3398,7 @@ export class SkillFxView {
   }
 
   destroy(): void {
+    this.soulBurstFx.destroy();
     this.clearDivineWards();
     this.clearSageOverlays();
     this.ultimateFx.clear();

@@ -5,7 +5,7 @@ import { FENCER_SKILL_CLIPS, type FencerSkillClip } from './class/fencer';
 // Pure animation controller: maps a combatant's simulation state to the body frame
 // (and, for modular actors, the weapon grip). Used by the encounter view and by tests.
 import regent from '../../assets/monsters/hollow-regent/hollow-regent-animation.json';
-import { clipLengthMs, frameAt, frameId, type ClipDef, type Action, type Direction } from './clips';
+import { clipLengthMs, frameAt, frameId, impactTimeMs, type ClipDef, type Action, type Direction } from './clips';
 import { attackClipTime, type Combatant } from './encounter';
 import { BARD_SKILL_CLIPS, type BardSkillClip } from './class';
 import { MERCHANT_SKILL_CLIPS, type MerchantSkillClip } from './class';
@@ -57,6 +57,20 @@ export interface PoseFrame {
 
 export function resolvePose(actor: Combatant, now?: number): PoseFrame {
   const { anim } = actor;
+  const burst = actor.soulBurst?.cast;
+  if (burst && actor.hp > 0 && now !== undefined) {
+    const age = Math.max(0, now - burst.startedAt);
+    const action = age < 7250 ? 'attack' : 'idle';
+    const clip = anim.clips[action];
+    const length = clipLengthMs(clip);
+    const impact = impactTimeMs(clip);
+    const cycleAge = ((age - 1500) % 500 + 500) % 500;
+    const elapsed = age < 1000 ? age / 1000 * Math.max(0, impact - 1)
+      : age <= 6000 ? (cycleAge / 500 * length + impact) % Math.max(1, length)
+      : age < 7000 ? (age - 6000) / 1000 * impact : age < 7250 ? impact + (age - 7000) / 250 * (length - impact) : 0;
+    const index = frameAt(clip, elapsed);
+    return { action, direction: actor.facing, index, frame: frameId(anim, action, actor.facing, index) };
+  }
   if (isLanternClass(anim.id)) {
     const retreat = actor.hp > 0 ? actor.emergencyRetreat : undefined;
     const attack = actor.state === 'attack' ? actor.attack : undefined;

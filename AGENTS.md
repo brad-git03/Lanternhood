@@ -2,7 +2,16 @@
 
 ## Production workflow
 
-For every game feature, decision, bug or test, first read [.codex/README.md](.codex/README.md) and check the private [Notion production board](https://app.notion.com/p/4373ac64abf581f4b516d5fe9eab4142?pvs=204). Follow its phases and record results. The lead is the sole writer. Keep unrelated questions lightweight.
+For every game feature, decision, bug or test, first read [.codex/README.md](.codex/README.md). Follow the Notion writer setting below when using the private [production board](https://app.notion.com/p/4373ac64abf581f4b516d5fe9eab4142?pvs=204). The lead is the sole writer. Keep unrelated questions lightweight.
+
+### Notion writer
+
+**Notion writer: OFF**
+
+- **ON** · Use the private production board and record results according to the workflow.
+- **OFF** · Continue work without creating, updating, or commenting on anything in Notion, including the board, docs, and memories. Skip required board check-ins. Read-only access is available when useful. Omitted work stays unlisted unless the user explicitly asks to log it later.
+
+This setting applies to the lead and all specialists. It takes precedence over the Notion workflow steps in .codex/README.md. “Turn the Notion writer off” or “turn the Notion writer on” changes this project default. “Skip Notion for this task” or “log this task in Notion” overrides the default for that task only. Treat a missing or unrecognized setting as OFF.
 
 ### Specialist agents
 

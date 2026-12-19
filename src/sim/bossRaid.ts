@@ -1,3 +1,4 @@
+import { canEnterHollowCitadel } from './worldOne';
 // Pure Boss Raid simulation:
 // - 5 selectable raid bosses across our biome arenas (including Hollow Regent)
 // - Pre-fight party setup on west spawn slots
@@ -30,13 +31,14 @@ import {
 } from './encounter';
 import { facingFromGridDelta, type GridPoint, type IsoProjection } from './iso';
 import { MONSTERS, rollDropsFromTable, type DropRarity, type MonsterKind } from './monsters';
-import { equippedActiveSkillsMap, getTroopProgress, type BossRaidReward, type Progression } from './progression';
+import { equippedActiveSkillsMap, getTroopProgress, recordJournalFlag, type Applied, type Rejection, type BossRaidReward, type Progression } from './progression';
 import { nextRandom, seedFromString } from './rng';
 import { cellCenter, CRYPT_ROOM, type RoomDef } from './room';
 import { deriveStats, ROSTER } from './troops';
 
 export type RaidBossId =
   | 'two-headed-serpent'
+  | 'vaelthorn'
   | 'kharok'
   | 'mycelion'
   | 'skarr'
@@ -70,6 +72,19 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     addKind: 'earthliar',
     equipPool: ['ember-staff', 'oak-longbow', 'lantern-charm'],
     marksReward: 12,
+  },
+  {
+    id: 'vaelthorn',
+    name: 'Vaelthorn, the Antlered Gloam',
+    title: 'Gloamroot Sovereign',
+    biome: 'forest',
+    biomeLabel: 'Gloamroot Glade',
+    recommendedCp: 170,
+    maxHp: 4500,
+    damage: 225,
+    addKind: 'briarstalker',
+    equipPool: ['ember-staff', 'oak-longbow', 'riveted-leather-brigandine'],
+    marksReward: 15,
   },
   {
     id: 'kharok',
@@ -187,13 +202,14 @@ export interface BossRaidDrop {
 }
 
 export interface BossRaidState {
+  storyFinale?: boolean;
   runId: string;
   bossDef: RaidBossDef;
   arena: BossArenaMap;
   room: RoomDef;
   projection: IsoProjection;
   phase: BossRaidPhase;
-  bossPhase: 1 | 2;
+  bossPhase: 1 | 2 | 3;
   partyOrder: string[];
   encounter: Encounter;
   aoeCooldownMs: number;
@@ -246,6 +262,7 @@ function buildRaidEncounter(
   partyOrder: readonly string[],
   progression: Progression,
   seed: number,
+  storyFinale = false,
 ): Encounter {
   const troopStats: Record<string, CombatStats> = {};
   const troopWeapons: Record<string, string> = {};
@@ -258,7 +275,7 @@ function buildRaidEncounter(
     ROSTER[0],
     wardenProg.attributes,
     progression.equipped.warden,
-    progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum, monsterCodex: progression.monsterCodex },
+    progression.customEquipStats, storyFinale ? progression.itemTemper : undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum, monsterCodex: progression.monsterCodex },
     wardenProg.level,
   );
 
@@ -267,7 +284,7 @@ function buildRaidEncounter(
     const def = ROSTER.find((t) => t.id === baseId) ?? ROSTER[0];
     const eq = progression.equipped[baseId];
     const prog = getTroopProgress(progression, baseId);
-    const derived = deriveStats(def, prog.attributes, eq, progression.customEquipStats, undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum, monsterCodex: progression.monsterCodex }, prog.level);
+    const derived = deriveStats(def, prog.attributes, eq, progression.customEquipStats, storyFinale ? progression.itemTemper : undefined, { weaponEnchants: progression.weaponEnchants, monsterAlbum: progression.monsterAlbum, monsterCodex: progression.monsterCodex }, prog.level);
     const slot = slots[idx % slots.length];
     const pos = cellCenter(slot.gx, slot.gy);
 
@@ -297,6 +314,14 @@ function buildRaidEncounter(
     boss: 'mvp',
   };
 
+  const guardWave: EnemySpawn[] = storyFinale ? [{
+    id: 'citadel-forgotten-guard',
+    kind: 'skeleton',
+    name: 'Forgotten Guard',
+    pos: bossSpawn.pos,
+    facing: 'nw',
+    stats: { ...MONSTERS.skeleton.base, maxHp: 420, damage: 40 },
+  }] : [];
   const enc = createEncounter(
     {
       id: `boss-raid-${bossDef.id}`,
@@ -304,7 +329,7 @@ function buildRaidEncounter(
       seed,
       warden: { pos: wardenPos, facing: 'se' },
       troops,
-      waves: [[bossSpawn]],
+      waves: storyFinale ? [guardWave, [bossSpawn]] : [[bossSpawn]],
     },
     {
       room,
@@ -325,18 +350,29 @@ function buildRaidEncounter(
 export function createBossRaid(
   bossId: RaidBossId,
   progression: Progression,
-  opts: { seed?: number; runId?: string } = {},
+  opts: { seed?: number; runId?: string; storyFinale?: boolean } = {},
 ): BossRaidState {
-  const bossDef = getRaidBossDef(bossId);
+  const base = getRaidBossDef(bossId);
+  const storyFinale = opts.storyFinale === true && bossId === 'hollow-regent';
+  const bossDef: RaidBossDef = storyFinale ? {
+    ...base,
+    name: 'Aldren Veyr',
+    title: 'The Extinguished King',
+    biome: 'frostveil',
+    biomeLabel: 'Hollow Citadel',
+    maxHp: 1800,
+    damage: 48,
+  } : base;
   const seed = (opts.seed ?? seedFromString(`${progression.worldSeed ?? 1337}:${bossId}:${Date.now()}`)) >>> 0;
   const arena = generateBossArena(bossDef.biome, seed);
   const { room, projection } = buildArenaRoom(arena);
   const partyOrder = progression.activeParty.length > 0 ? [...progression.activeParty] : ['warden', 'wizard', 'priest'];
-  const encounter = buildRaidEncounter(bossDef, arena, room, partyOrder, progression, seed);
+  const encounter = buildRaidEncounter(bossDef, arena, room, partyOrder, progression, seed, storyFinale);
   const runId = opts.runId ?? `boss-raid-${bossId}-${seed}-${Date.now()}`;
 
   return {
     runId,
+    storyFinale,
     bossDef,
     arena,
     room,
@@ -376,13 +412,14 @@ export function swapRaidPartySlots(raid: BossRaidState, indexA: number, indexB: 
     raid.partyOrder,
     raid.progressionSnapshot,
     raid.rngState,
+    raid.storyFinale,
   );
   return true;
 }
 
 /** Add or remove a troop from the raid squad during preparation (minimum 1 troop). */
 export function toggleRaidPartyMember(raid: BossRaidState, troopId: string): boolean {
-  if (raid.phase !== 'preparing') return false;
+  if (raid.phase !== 'preparing' || raid.storyFinale) return false;
   const idx = raid.partyOrder.indexOf(troopId);
   if (idx >= 0) {
     if (raid.partyOrder.length <= 1) return false;
@@ -398,6 +435,7 @@ export function toggleRaidPartyMember(raid: BossRaidState, troopId: string): boo
     raid.partyOrder,
     raid.progressionSnapshot,
     raid.rngState,
+    raid.storyFinale,
   );
   return true;
 }
@@ -546,6 +584,14 @@ export function stepBossRaid(raid: BossRaidState, dt: number = STEP_MS, dropBonu
     return;
   }
 
+  if (raid.storyFinale && raid.encounter.winner === 'hero') {
+    raid.activeAoes = [];
+    raid.phase = 'victory';
+    return;
+  }
+  // The story guard wave and Aldren's death animation both resolve before victory.
+  if (raid.storyFinale && (!boss || boss.hp <= 0)) return;
+
   // Check boss death -> drop Boss Reliquary!
   if (!boss || boss.hp <= 0 || raid.encounter.winner === 'hero') {
     const bossPos = boss?.pos ?? cellCenter(raid.arena.bossSpawn.gx, raid.arena.bossSpawn.gy);
@@ -642,7 +688,7 @@ export function stepBossRaid(raid: BossRaidState, dt: number = STEP_MS, dropBonu
   }
 
   // Phase 2 transition at 50% HP
-  if (raid.bossPhase === 1 && boss.hp <= Math.ceil(boss.stats.maxHp * 0.5)) {
+  if (raid.bossPhase === 1 && boss.hp <= Math.ceil(boss.stats.maxHp * (raid.storyFinale ? 0.70 : 0.50))) {
     raid.bossPhase = 2;
     if (raid.bossDef.id === 'hollow-regent') {
       raid.aoeCooldownMs = Math.max(0, raid.aoeCooldownMs
@@ -659,6 +705,14 @@ export function stepBossRaid(raid: BossRaidState, dt: number = STEP_MS, dropBonu
     };
   }
 
+  // The restored seals briefly weaken Aldren once the corruption breaks through.
+  if (raid.storyFinale && raid.bossPhase === 2 && boss.hp <= Math.ceil(boss.stats.maxHp * 0.30)) {
+    raid.bossPhase = 3;
+    boss.stats = { ...boss.stats, damage: Math.round(boss.stats.damage * 0.78) };
+  }
+  // Once the seals reconnect, Aldren can no longer begin a new vortex.
+  if (raid.storyFinale && raid.bossPhase === 3) return;
+
   // Hollow Regent replaces the generic raid slam with its signature cast.
   raid.aoeCooldownMs -= dt;
   if (raid.bossDef.id === 'hollow-regent') {
@@ -667,7 +721,7 @@ export function stepBossRaid(raid: BossRaidState, dt: number = STEP_MS, dropBonu
       for (let offset = 0; offset < livingHeroes.length; offset++) {
         const target = livingHeroes[(first + offset) % livingHeroes.length];
         if (startVoidSingularity(raid.encounter, boss, target)) {
-          raid.aoeCooldownMs = VOID_SINGULARITY.cooldownMs[raid.bossPhase];
+          raid.aoeCooldownMs = VOID_SINGULARITY.cooldownMs[raid.bossPhase === 1 ? 1 : 2];
           break;
         }
       }
@@ -678,7 +732,7 @@ export function stepBossRaid(raid: BossRaidState, dt: number = STEP_MS, dropBonu
 
   if (raid.bossDef.id === 'skarr') {
     if (raid.aoeCooldownMs <= 1e-7) {
-      raid.aoeCooldownMs = startAbsoluteZero(raid.encounter, boss) ? ABSOLUTE_ZERO.cooldownMs[raid.bossPhase] : 0;
+      raid.aoeCooldownMs = startAbsoluteZero(raid.encounter, boss) ? ABSOLUTE_ZERO.cooldownMs[raid.bossPhase === 1 ? 1 : 2] : 0;
     }
     return;
   }
@@ -716,6 +770,12 @@ export function stepBossRaid(raid: BossRaidState, dt: number = STEP_MS, dropBonu
     }
   }
   raid.activeAoes = remainingAoes;
+}
+
+export function recordHollowCitadelVictory(p: Progression, raid: BossRaidState): Applied | Rejection {
+  if (!raid.storyFinale || raid.phase !== 'victory' || raid.encounter.winner !== 'hero'
+    || !canEnterHollowCitadel(p)) return { ok: false, reason: 'not-completed' };
+  return recordJournalFlag(p, 'worldOneAldrenDefeated');
 }
 
 export function collectBossRaidDrop(raid: BossRaidState, dropId: string): boolean {

@@ -32,9 +32,9 @@ function saved(result: Applied | Rejection) {
 }
 
 describe('Monster Album & Cards', () => {
-  it('covers all 22 configured monsters across 5 zones and matches wild zone spawns', () => {
-    expect(new Set(MONSTER_CARDS.map((card) => card.monsterId)).size).toBe(22);
-    expect(ALBUM_ZONES).toHaveLength(5);
+  it('covers all 26 configured monsters across 6 zones and matches wild zone spawns', () => {
+    expect(new Set(MONSTER_CARDS.map((card) => card.monsterId)).size).toBe(26);
+    expect(ALBUM_ZONES).toHaveLength(6);
     for (const card of MONSTER_CARDS) {
       expect(MONSTERS[card.monsterId]).toBeDefined();
       expect(card.lore.length).toBeGreaterThan(10);
@@ -198,5 +198,40 @@ describe('Monster Album & Cards', () => {
       throw new Error('No hit landed');
     }
     expect(firstHit(true)).toBe(firstHit(false) + 2);
+  });
+
+  it('activates Gloamroot Forest zone mastery and card passives in cardCombat', async () => {
+    const { cardAttackMultiplier, cardCritDamageMultiplier, cardDefenseMultiplier, cardOutgoingAtkCutPct, onCardDamageDealt, stepCardPassives } = await import('./cardCombat');
+    let p = createProgression();
+    const forestIds = getZoneCards('forest').map((c) => c.monsterId);
+    expect(forestIds).toEqual(['briarstalker', 'gnarlroot-sentinel', 'lanternshade', 'vaelthorn']);
+    p = saved(collectMonsterCards(p, forestIds));
+    expect(getZoneMasteryProgress(p.monsterAlbum, 'forest').complete).toBe(true);
+
+    const enc = createEncounter(SETUPS[0], {
+      seed: 42,
+      heroStats: { ...WARDEN_TROOP.base, monsterCardPassives: ['briarstalker', 'gnarlroot-sentinel', 'lanternshade', 'vaelthorn'] },
+    });
+    const hero = enc.actors.find((a) => a.id === 'warden')!;
+    const enemy = enc.actors.find((a) => a.team === 'crypt')!;
+
+    stepCardPassives(enc, hero, 16);
+    hero.pos = { gx: hero.pos.gx + 2, gy: hero.pos.gy };
+    stepCardPassives(enc, hero, 16);
+    expect(cardAttackMultiplier(enc, hero, enemy, { magic: false, projectile: false, melee: true })).toBeCloseTo(1.1);
+
+    expect(cardDefenseMultiplier(enc, hero, { magic: false, projectile: false, melee: true, element: 'shadow' })).toBeCloseTo(0.88);
+    expect(cardDefenseMultiplier(enc, hero, { magic: false, projectile: false, melee: true, element: 'fire' })).toBe(1);
+
+    enemy.hp = Math.floor(enemy.stats.maxHp * 0.4);
+    expect(cardCritDamageMultiplier(enc, hero, enemy, { magic: true, projectile: true, melee: false, critical: true })).toBeCloseTo(1.1);
+
+    enemy.hp = 1000;
+    enemy.stats = { ...enemy.stats, maxHp: 1000 };
+    for (let i = 0; i < 4; i++) {
+      onCardDamageDealt(enc, hero, enemy, { magic: false, projectile: false, melee: true, hpLost: 100 });
+    }
+    expect(enemy.hp).toBe(985);
+    expect(cardOutgoingAtkCutPct(enc, enemy)).toBe(8);
   });
 });

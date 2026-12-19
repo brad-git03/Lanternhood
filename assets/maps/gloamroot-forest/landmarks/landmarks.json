@@ -1,0 +1,144 @@
+{
+  "stag-rune-archway": {
+    "image": "stag-rune-archway.png",
+    "frameSize": {
+      "width": 171,
+      "height": 192
+    },
+    "footprint": [
+      4,
+      2
+    ],
+    "groundAnchor": {
+      "x": 85,
+      "y": 146
+    },
+    "topCorner": [
+      64,
+      96
+    ],
+    "pillarAnchors": [
+      {
+        "x": 48,
+        "y": 120
+      },
+      {
+        "x": 144,
+        "y": 168
+      }
+    ],
+    "centerOpeningTiles": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ]
+  },
+  "bone-totem-shrine": {
+    "image": "bone-totem-shrine.png",
+    "frameSize": {
+      "width": 80,
+      "height": 132
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 40,
+      "y": 108
+    },
+    "topCorner": [
+      52,
+      76
+    ]
+  },
+  "gloam-boulder-a": {
+    "image": "gloam-boulder-a.png",
+    "frameSize": {
+      "width": 76,
+      "height": 88
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 38,
+      "y": 66
+    },
+    "topCorner": [
+      54,
+      34
+    ]
+  },
+  "gloam-boulder-b": {
+    "image": "gloam-boulder-b.png",
+    "frameSize": {
+      "width": 112,
+      "height": 66
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 56,
+      "y": 44
+    },
+    "topCorner": [
+      56,
+      20
+    ]
+  },
+  "amber-lantern-post": {
+    "image": "amber-lantern-post.png",
+    "frameSize": {
+      "width": 35,
+      "height": 72
+    },
+    "footprint": [
+      1,
+      1
+    ],
+    "groundAnchor": {
+      "x": 17,
+      "y": 60
+    },
+    "topCorner": [
+      24,
+      44
+    ]
+  },
+  "crumbling-moss-ruin": {
+    "image": "crumbling-moss-ruin.png",
+    "frameSize": {
+      "width": 112,
+      "height": 86
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 56,
+      "y": 64
+    },
+    "topCorner": [
+      56,
+      46
+    ]
+  }
+}

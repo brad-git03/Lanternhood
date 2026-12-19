@@ -1181,6 +1181,23 @@ import vharokAttackHook from '../../assets/monsters/abyssal-reaper/abyssal-reape
 import vharokCast from '../../assets/monsters/abyssal-reaper/abyssal-reaper-cast-4dir.png';
 import vharokPhase from '../../assets/monsters/abyssal-reaper/abyssal-reaper-phase-transition-4dir.png';
 import vharokDeath from '../../assets/monsters/abyssal-reaper/abyssal-reaper-death-4dir.png';
+import briarstalkerIdle from '../../assets/monsters/briarstalker/briarstalker-idle-4dir.png';
+import briarstalkerWalk from '../../assets/monsters/briarstalker/briarstalker-walk-4dir.png';
+import briarstalkerAttack from '../../assets/monsters/briarstalker/briarstalker-attack-4dir.png';
+import briarstalkerDeath from '../../assets/monsters/briarstalker/briarstalker-death-4dir.png';
+import gnarlrootIdle from '../../assets/monsters/gnarlroot-sentinel/gnarlroot-sentinel-idle-4dir.png';
+import gnarlrootWalk from '../../assets/monsters/gnarlroot-sentinel/gnarlroot-sentinel-walk-4dir.png';
+import gnarlrootAttack from '../../assets/monsters/gnarlroot-sentinel/gnarlroot-sentinel-attack-4dir.png';
+import gnarlrootDeath from '../../assets/monsters/gnarlroot-sentinel/gnarlroot-sentinel-death-4dir.png';
+import lanternshadeIdle from '../../assets/monsters/lanternshade/lanternshade-idle-4dir.png';
+import lanternshadeWalk from '../../assets/monsters/lanternshade/lanternshade-walk-4dir.png';
+import lanternshadeAttack from '../../assets/monsters/lanternshade/lanternshade-attack-4dir.png';
+import lanternshadeDeath from '../../assets/monsters/lanternshade/lanternshade-death-4dir.png';
+import vaelthornIdle from '../../assets/monsters/vaelthorn/vaelthorn-idle-4dir.png';
+import vaelthornWalk from '../../assets/monsters/vaelthorn/vaelthorn-walk-4dir.png';
+import vaelthornAttack from '../../assets/monsters/vaelthorn/vaelthorn-attack-4dir.png';
+import vaelthornCast from '../../assets/monsters/vaelthorn/vaelthorn-cast-4dir.png';
+import vaelthornDeath from '../../assets/monsters/vaelthorn/vaelthorn-death-4dir.png';
 
 import archerCuffWalk from '../../assets/characters/archer/archer-cuff-walk-4dir.png';
 import archerCuffAttack from '../../assets/characters/archer/archer-cuff-attack-4dir.png';
@@ -1260,6 +1277,18 @@ SHEETS['hollow-regent'] = {
 SHEETS['abyssal-reaper'] = {
   idle: vharokIdle, walk: vharokWalk, hurt: vharokHurt, attack: vharokAttack,
   'attack-hook': vharokAttackHook, cast: vharokCast, 'phase-transition': vharokPhase, death: vharokDeath,
+};
+SHEETS['briarstalker'] = {
+  idle: briarstalkerIdle, walk: briarstalkerWalk, attack: briarstalkerAttack, death: briarstalkerDeath,
+};
+SHEETS['gnarlroot-sentinel'] = {
+  idle: gnarlrootIdle, walk: gnarlrootWalk, attack: gnarlrootAttack, death: gnarlrootDeath,
+};
+SHEETS['lanternshade'] = {
+  idle: lanternshadeIdle, walk: lanternshadeWalk, attack: lanternshadeAttack, death: lanternshadeDeath,
+};
+SHEETS['vaelthorn'] = {
+  idle: vaelthornIdle, walk: vaelthornWalk, attack: vaelthornAttack, cast: vaelthornCast, death: vaelthornDeath,
 };
 export const HOLLOW_REGENT_SIGIL_URL = hollowRegentSigilUrl;
 

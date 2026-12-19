@@ -1,0 +1,97 @@
+{
+  "giant-gloamwood-tree": {
+    "image": "giant-gloamwood-tree.png",
+    "frameSize": {
+      "width": 256,
+      "height": 299
+    },
+    "footprint": [
+      4,
+      4
+    ],
+    "groundAnchor": {
+      "x": 128,
+      "y": 239
+    },
+    "topCorner": [
+      128,
+      196
+    ]
+  },
+  "dusk-pine": {
+    "image": "dusk-pine.png",
+    "frameSize": {
+      "width": 88,
+      "height": 176
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 44,
+      "y": 152
+    },
+    "topCorner": [
+      64,
+      120
+    ]
+  },
+  "twisted-deadwood-tree": {
+    "image": "twisted-deadwood-tree.png",
+    "frameSize": {
+      "width": 126,
+      "height": 164
+    },
+    "footprint": [
+      2,
+      2
+    ],
+    "groundAnchor": {
+      "x": 63,
+      "y": 140
+    },
+    "topCorner": [
+      64,
+      108
+    ]
+  },
+  "briar-scrub": {
+    "image": "briar-scrub.png",
+    "frameSize": {
+      "width": 56,
+      "height": 38
+    },
+    "footprint": [
+      1,
+      1
+    ],
+    "groundAnchor": {
+      "x": 28,
+      "y": 28
+    },
+    "topCorner": [
+      28,
+      26
+    ]
+  },
+  "mossy-hollow-log": {
+    "image": "mossy-hollow-log.png",
+    "frameSize": {
+      "width": 88,
+      "height": 64
+    },
+    "footprint": [
+      2,
+      1
+    ],
+    "groundAnchor": {
+      "x": 44,
+      "y": 44
+    },
+    "topCorner": [
+      40,
+      20
+    ]
+  }
+}

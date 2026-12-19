@@ -160,6 +160,8 @@ export function describeCombatEvent(e: EncounterEvent, nameOf: (id: string) => s
     case 'kharok-rupture-erupt': return `${t}s  ${nameOf(e.source)} unleashes Solar Rupture`;
     case 'mycelion-bloom-mark': return `${t}s  ${nameOf(e.source)} telegraphs Sporefall Bloom`;
     case 'mycelion-bloom-erupt': return `${t}s  ${nameOf(e.source)} unleashes Sporefall Bloom`;
+    case 'vaelthorn-pyre-mark': return `${t}s  ${nameOf(e.source)} telegraphs Amber-Pyre Rupture`;
+    case 'vaelthorn-pyre-erupt': return `${t}s  ${nameOf(e.source)} unleashes Amber-Pyre Rupture`;
     case 'absolute-zero-windup': return `${t}s  ${nameOf(e.source)} channels Absolute Zero`;
     case 'absolute-zero-impact': return `${t}s  Absolute Zero erupts`;
     case 'absolute-zero-thaw': return `${t}s  ${nameOf(e.target)} breaks free of the ice`;

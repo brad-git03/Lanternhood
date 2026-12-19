@@ -1,7 +1,6 @@
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
 import { findPath, findPath8, smoothPath, walkSegmentClear } from './pathing';
-import { nextRandom, seedFromString } from './rng';
 import { cellCenter, cellKey, cellOf, inBounds, type Cell, type RoomDef } from './room';
 import { generateFields } from './fields';
 import { generateTutorialField } from './tutorialField';
@@ -10,6 +9,7 @@ import { buildSteppeTown } from './steppeTown';
 import { generateMirewood } from './mirewood';
 import { generateFrostveil } from './frostveil';
 import { buildFrostveilTown } from './frostveilTown';
+import { generateGloamroot, GLOAMROOT_ENTRANCE, GLOAMROOT_SIZE } from './gloamroot';
 import { buildMiningSiteMap } from './miningSite';
 import { TOWN, TOWN_PLAZA, TOWN_SIZE as LANTERNHOLD_SIZE, type TownLayout } from './town';
 
@@ -21,7 +21,7 @@ export const MAP_NAMES = {
 } as const;
 export type MapId = keyof typeof MAP_NAMES;
 /** Open wilderness maps where the active party deploys and fights roaming monsters. */
-export const WILD_MAPS = ['tutorial', 'fields', 'steppe', 'mirewood', 'frostveil'] as const;
+export const WILD_MAPS = ['tutorial', 'fields', 'forest', 'steppe', 'mirewood', 'frostveil'] as const;
 export type WildMapId = (typeof WILD_MAPS)[number];
 export const isWildMap = (id: string): id is WildMapId => (WILD_MAPS as readonly string[]).includes(id);
 /** Locations where changing the active party or formation is locked. */
@@ -32,9 +32,9 @@ export const isPartyEditLocked = (location: string): boolean => PARTY_LOCKED_LOC
 export const DISTRICT_SIZE = 8;
 /** Lanternhold is hand-authored (see town.ts); every part of it is open. */
 export const TOWN_SIZE = LANTERNHOLD_SIZE;
-export const FOREST_SIZE = 36;
+export const FOREST_SIZE = GLOAMROOT_SIZE;
 export const TOWN_CENTER: Cell = TOWN_PLAZA;
-export const FOREST_ENTRANCE: Cell = { gx: 18, gy: 4 };
+export const FOREST_ENTRANCE: Cell = GLOAMROOT_ENTRANCE;
 
 export const DISTRICTS = [
   { id: 'founders-square', name: 'Founders’ Square', x: 1, y: 1, price: 0 },
@@ -90,7 +90,7 @@ export interface OverworldMap {
 }
 
 export interface MapFeature {
-  kind: 'pond' | 'oasis' | 'ice-lake';
+  kind: 'pond' | 'oasis' | 'ice-lake' | 'gloam-pool';
   at: Cell;
   w: number;
   h: number;
@@ -145,81 +145,18 @@ function townMap(layout: TownLayout = TOWN): OverworldMap {
   };
 }
 
-function seededRandom(seed: number) {
-  return () => {
-    const roll = nextRandom(seed);
-    seed = roll.state;
-    return roll.value;
-  };
-}
-
-function forestTrails(seed: number): Set<string> {
-  const random = seededRandom(seed);
-  const trail = new Set<string>();
-  let x = FOREST_ENTRANCE.gx;
-  for (let y = 0; y < FOREST_SIZE; y++) {
-    trail.add(cellKey({ gx: x, gy: y }));
-    if (y < FOREST_ENTRANCE.gy + 2 || random() >= 0.75) continue;
-    x = Math.max(6, Math.min(FOREST_SIZE - 7, x + (random() < 0.5 ? -1 : 1)));
-    trail.add(cellKey({ gx: x, gy: y }));
-    if (y % 7 === 0) {
-      const left = random() < 0.5;
-      const end = left ? 3 : FOREST_SIZE - 4;
-      for (let branch = x; branch !== end; branch += left ? -1 : 1) trail.add(cellKey({ gx: branch, gy: y }));
-      trail.add(cellKey({ gx: end, gy: y }));
-    }
-  }
-  return trail;
-}
-
 export function generateMap(id: MapId, worldSeed: number, townLayout?: TownLayout): OverworldMap {
   if (id === 'town') return townMap(townLayout);
   if (id === 'tutorial') return generateTutorialField(worldSeed);
   if (id === 'fields') return generateFields(worldSeed);
+  if (id === 'forest') return generateGloamroot(worldSeed);
   if (id === 'steppe') return generateSteppe(worldSeed);
   if (id === 'steppetown') return buildSteppeTown();
   if (id === 'mirewood') return generateMirewood(worldSeed);
   if (id === 'frostveil') return generateFrostveil(worldSeed);
   if (id === 'frostveiltown') return buildFrostveilTown();
   if (id === 'miningsite') return buildMiningSiteMap();
-  const seed = seedFromString(`${worldSeed}:${id}`);
-  const random = seededRandom(seed);
-  const size = FOREST_SIZE;
-  const trail = forestTrails(seed);
-  const tiles: MapTile[] = [];
-  const walls: Cell[] = [];
-  const props = new Set<string>();
-  for (let gy = 0; gy < size; gy++) {
-    for (let gx = 0; gx < size; gx++) {
-      const c = { gx, gy };
-      const key = cellKey(c);
-      const variant = Math.floor(random() * 4);
-      const flipped = random() < 0.5;
-      let feature: { ground: Ground; prop?: Prop };
-      if (trail.has(key)) {
-        feature = { ground: 'earth' };
-      } else {
-        const patch = seedFromString(`${seed}:${Math.floor(gx / 4)},${Math.floor(gy / 4)}`) % 4;
-        const edge = gx === 0 || gy === 0 || gx === size - 1 || gy === size - 1;
-        const clearing = Math.abs(gx - FOREST_ENTRANCE.gx) <= 2 && Math.abs(gy - FOREST_ENTRANCE.gy) <= 2;
-        const besideTrail = trail.has(cellKey({ gx: gx - 1, gy })) || trail.has(cellKey({ gx: gx + 1, gy })) ||
-          trail.has(cellKey({ gx, gy: gy - 1 })) || trail.has(cellKey({ gx, gy: gy + 1 }));
-        const density = besideTrail ? 0.24 : edge ? 0.89 : patch === 0 ? 0.42 : 0.7;
-        const roll = random();
-        const prop = gx === FOREST_ENTRANCE.gx - 1 && gy === FOREST_ENTRANCE.gy - 1 ? 'arch' :
-          clearing ? undefined : roll < 0.018 ? 'ruin' :
-          (gx + gy) % 2 === 0 && roll < density ?
-            (random() < 0.38 ? 'grove' : 'pine') : undefined;
-        feature = { ground: patch === 0 ? 'grass' : 'moss', prop };
-      }
-      if (feature.prop) {
-        props.add(key);
-        walls.push(c);
-      }
-      tiles.push({ ...c, ...feature, variant, flipped });
-    }
-  }
-  return { id, size, tiles, props, grid: { bounds: { minGx: 0, maxGx: size - 1, minGy: 0, maxGy: size - 1 }, walls } };
+  return generateGloamroot(worldSeed);
 }
 
 export interface Walker {

@@ -105,14 +105,18 @@
   "forest": {
     "id": "forest",
     "name": "Gloamroot Forest",
-    "maxMonsters": 0,
-    "respawnMinMs": 4000,
-    "respawnMaxMs": 8000,
-    "heroRespawnMs": 5000,
+    "maxMonsters": 36,
+    "respawnMinMs": 3000,
+    "respawnMaxMs": 6000,
+    "heroRespawnMs": 15000,
     "heroAggroRange": 6.0,
     "monsters": [
-      { "kind": "treant", "weight": 2 },
-      { "kind": "earthliar", "weight": 1 }
+      { "kind": "briarstalker", "weight": 2 },
+      { "kind": "gnarlroot-sentinel", "weight": 1 },
+      { "kind": "lanternshade", "weight": 2 }
+    ],
+    "bosses": [
+      { "kind": "vaelthorn", "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
     ]
   },
   "town": {

@@ -35,6 +35,7 @@ import {
   type PingSample,
 } from './pingMeter';
 import { UI_ICONS } from './icons';
+import { mountMailInbox } from './mailInbox';
 
 export interface FloatingHudOptions {
   appRoot: HTMLElement;
@@ -104,6 +105,7 @@ export function mountFloatingHud({
         <span class="mobile-menu-symbol" aria-hidden="true"></span>
         <span class="mobile-dock-label">Menu</span>
         <span id="mobile-menu-upgrade-dot" class="equip-upgrade-dot" aria-label="New stronger equipment" hidden></span>
+        <span id="mobile-mail-badge" class="floating-badge" aria-hidden="true" hidden></span>
       </button>
     </nav>
     <nav id="floating-game-menu" class="floating-nav-dock" aria-label="Game menu" hidden>
@@ -187,6 +189,10 @@ export function mountFloatingHud({
         <div class="menu-section-grid" data-menu-grid="system">
           <button id="floating-settings-btn" class="dock-icon-btn" type="button" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog">
             <img src="${MENU_ICON_URLS.settings}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-mail-btn" class="dock-icon-btn" type="button" aria-label="Mail" data-tooltip="Mail" aria-haspopup="dialog" aria-controls="mail-inbox">
+            <span class="mail-dock-glyph" aria-hidden="true">✉</span>
+            <span id="floating-mail-badge" class="floating-badge" aria-hidden="true" hidden></span>
           </button>
           <button id="floating-fullscreen-btn" class="dock-icon-btn mobile-only-dock-btn" type="button" aria-label="Fullscreen" data-tooltip="Fullscreen" aria-pressed="false">
             ${UI_ICONS.fullscreen}
@@ -386,6 +392,8 @@ export function mountFloatingHud({
 
   mountEnchantModal(appRoot, store, $<HTMLButtonElement>('floating-enchant-btn'));
   const settingsBtn = $<HTMLButtonElement>('floating-settings-btn');
+  const mailInbox = mountMailInbox($<HTMLButtonElement>('floating-mail-btn'), $('floating-mail-badge'),
+    $('mobile-mail-badge'), store, () => getAccount?.()?.userId);
   const fullscreenBtn = $<HTMLButtonElement>('floating-fullscreen-btn');
   const canFullscreen = Boolean(document.fullscreenEnabled || (document as unknown as { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
   if (!canFullscreen) fullscreenBtn.hidden = true;
@@ -545,6 +553,7 @@ export function mountFloatingHud({
   onAdminAccessChange(() => refresh());
 
   function refresh(): void {
+    mailInbox.syncAccount();
     const p = store.state;
     applyFeatureGates();
     const loc = getLocation();
@@ -870,6 +879,7 @@ export function mountFloatingHud({
       if (result.kind === 'signed-out') {
         leaving = true;
         onAccountChange?.(null);
+        mailInbox.syncAccount();
         refreshAccountSection();
         settingsStatus.textContent = 'Signed out. Returning to login…';
         settingsStatus.className = 'save-state credited';
@@ -930,6 +940,7 @@ export function mountFloatingHud({
         }
         onAccountChange?.(account);
         cloudSync.start(account.userId, store);
+        mailInbox.syncAccount();
         signOutSyncFailed = false;
         refreshAccountSection();
         settingsStatus.textContent = `Signed in as @${account.username}. Local save uploaded.`;

@@ -48,6 +48,9 @@ export interface FieldsEncounter {
   mapId: WildMapId;
   /** Optional stage 01–05 preset active on this wild map (null = raw map config). */
   stage: FieldStage | null;
+  storyLair?: StoryBossLair;
+  storyTrail: boolean;
+  storyField?: FieldsMap['storyField'];
   /** That map's monster roster, counts and respawn timers. */
   config: MapConfig;
   entrance: Cell;
@@ -156,6 +159,28 @@ export const TUTORIAL_FIELD_TUNING = {
   dropRateScale: 1.0,
 } as const;
 
+interface StoryBossLair {
+  chapter: number;
+  boss: MonsterKind;
+  hp: number;
+  damage: number;
+}
+
+const STORY_BOSS_LAIRS: Partial<Record<WildMapId, StoryBossLair>> = {
+  forest: { chapter: 2, boss: 'vaelthorn', hp: 320, damage: 18 },
+  steppe: { chapter: 3, boss: 'kharok', hp: 500, damage: 23 },
+  mirewood: { chapter: 4, boss: 'mycelion', hp: 680, damage: 26 },
+  frostveil: { chapter: 5, boss: 'skarr', hp: 800, damage: 30 },
+};
+
+// Mirewood's repeatable elites use endgame HP pools. Use chapter-appropriate HP
+// while the player is advancing the story, including the lair's regular spawns.
+const MIREWOOD_STORY_HP: Partial<Record<MonsterKind, number>> = {
+  'sporeling-dasher': 55,
+  'blightcap-brute': 140,
+  'gloomspore-puffball': 65,
+};
+
 function makeFieldMonster(
   id: string,
   kind: MonsterKind,
@@ -164,18 +189,27 @@ function makeFieldMonster(
   boss: Combatant['boss'] = null,
   stage: FieldStage | null = null,
   mapId: WildMapId = 'fields',
+  storyLair?: StoryBossLair,
+  storyTrail = false,
 ): Combatant {
   const def = MONSTERS[kind];
   const scale = mapId === 'tutorial'
     ? TUTORIAL_FIELD_TUNING
     : (stage ? getFieldStageDef(stage) : null);
-  const stats = scale
+  // The first story clear uses the expected chapter party size. Later deployments use the farming preset.
+  const hpScale = storyLair ? 1.4 : scale && scale.hpScale * (storyTrail ? 0.90 : 1);
+  const atkScale = storyLair ? 1.15 : scale && scale.atkScale * (storyTrail ? 0.80 : 1);
+  const tuned = storyLair?.boss === kind ? storyLair : undefined;
+  const baseHp = mapId === 'mirewood' && (storyTrail || storyLair)
+    ? MIREWOOD_STORY_HP[kind] ?? def.base.maxHp
+    : def.base.maxHp;
+  const stats = hpScale != null && atkScale != null
     ? {
       ...def.base,
-      maxHp: Math.max(4, Math.round(def.base.maxHp * scale.hpScale)),
-      damage: Math.max(1, Math.round(def.base.damage * scale.atkScale)),
+      maxHp: tuned?.hp ?? Math.max(4, Math.round(baseHp * hpScale)),
+      damage: tuned?.damage ?? Math.max(1, Math.round(def.base.damage * atkScale)),
       magicAttack: def.base.magicAttack
-        ? Math.max(1, Math.round(def.base.magicAttack * scale.atkScale))
+        ? Math.max(1, Math.round(def.base.magicAttack * atkScale))
         : def.base.magicAttack,
     }
     : { ...def.base };
@@ -234,8 +268,19 @@ export function createFieldsEncounter(
   const { room, walkable, projection } = buildFieldsRoom(map);
   const effectiveStage = hasFieldStages(map.id) ? stage : null;
   const baseConfig = getMapConfig(map.id);
-  const config = effectiveStage ? applyStageToMapConfig(baseConfig, effectiveStage) : baseConfig;
-  const entrance = map.entrance ?? FIELDS_ENTRANCE;
+  const preset = effectiveStage ? applyStageToMapConfig(baseConfig, effectiveStage) : baseConfig;
+  const lair = STORY_BOSS_LAIRS[map.id];
+  const firstStoryClear = lair?.chapter === p.journalChapter && effectiveStage !== null
+    && (p.fieldStagesCleared[map.id] ?? 0) < effectiveStage;
+  const storyLair = firstStoryClear && effectiveStage === 5 ? lair : undefined;
+  const storyTrail = firstStoryClear && !storyLair && (map.id === 'mirewood' || map.id === 'frostveil');
+  const cap = storyLair ? 8 : storyTrail ? 12 : firstStoryClear && map.id === 'forest' ? 14 : preset.maxMonsters;
+  const config = preset.maxMonsters > cap ? { ...preset, maxMonsters: cap } : preset;
+  const forestStory = firstStoryClear ? map.storyField : undefined;
+  const entrance = (storyLair ? forestStory?.lairTrailhead : undefined) ?? map.entrance ?? FIELDS_ENTRANCE;
+  const nearby = storyLair || storyTrail ? [...map.spawnCells].sort((a, b) =>
+    Math.hypot(a.gx - entrance.gx, a.gy - entrance.gy)
+    - Math.hypot(b.gx - entrance.gx, b.gy - entrance.gy)) : map.spawnCells;
   const eq = p.equipped;
   const cs = p.customEquipStats;
   const tp = p.itemTemper;
@@ -283,15 +328,22 @@ export function createFieldsEncounter(
     }
   }
 
+  const storyPatrol = storyLair && forestStory
+    ? map.spawnCells.filter((cell) => Math.abs(cell.gx - entrance.gx) >= 11)
+    : effectiveStage === 1 ? forestStory?.earlySpawns : forestStory?.sanctuarySpawns;
+  const spawnCells = storyPatrol?.length ? storyPatrol : storyTrail ? nearby.slice(0, 48) : map.spawnCells;
   const fe: FieldsEncounter = {
     mapId: map.id,
     stage: effectiveStage,
+    storyLair,
+    storyTrail,
+    storyField: forestStory,
     config,
     entrance,
     encounter,
     projection,
     walkable,
-    spawnCells: map.spawnCells.length > 0 ? map.spawnCells : [entrance],
+    spawnCells: spawnCells.length ? spawnCells : [entrance],
     heroRespawns: {},
     defeated: false,
     pendingMonsterRespawns: [],
@@ -318,21 +370,24 @@ export function createFieldsEncounter(
   const facings: Combatant['facing'][] = ['se', 'sw', 'nw', 'ne'];
   const minSpawnDist = map.id === 'tutorial' ? 4 : 8;
   for (let i = 0; i < config.maxMonsters; i++) {
-    const kind = pickMapMonsterKind(config, rand(fe));
+    const kind = fe.storyField && effectiveStage === 1 && i === 0
+      ? 'briarstalker' : pickMapMonsterKind(config, rand(fe));
     if (!kind) break;
     const cell = pickSpawnCell(fe.spawnCells, fe, entranceCenter, minSpawnDist, entrance);
     const facing = facings[Math.floor(rand(fe) * facings.length)];
     const id = `field-${kind}-${fe.nextMonsterSeq++}`;
-    encounter.actors.push(makeFieldMonster(id, kind, cellCenter(cell.gx, cell.gy), facing, null, effectiveStage, map.id));
+    encounter.actors.push(makeFieldMonster(id, kind, cellCenter(cell.gx, cell.gy), facing, null, effectiveStage, map.id, storyLair, storyTrail));
   }
 
   for (const boss of config.bosses) {
     for (let i = 0; i < boss.count; i++) {
-      const cell = pickSpawnCell(fe.spawnCells, fe, entranceCenter, 12, entrance);
+      const pool = storyLair ? nearby.slice(0, 5) : fe.spawnCells;
+      const cell = storyLair && fe.storyField ? fe.storyField.bossSpawn
+        : pickSpawnCell(pool, fe, entranceCenter, 12, entrance);
       const facing = facings[Math.floor(rand(fe) * facings.length)];
       const id = `field-boss-${boss.kind}-${fe.nextMonsterSeq++}`;
       fe.bossConfigs.set(id, boss);
-      encounter.actors.push(makeFieldMonster(id, boss.kind, cellCenter(cell.gx, cell.gy), facing, 'field', effectiveStage, map.id));
+      encounter.actors.push(makeFieldMonster(id, boss.kind, cellCenter(cell.gx, cell.gy), facing, 'field', effectiveStage, map.id, storyLair));
     }
   }
 
@@ -365,6 +420,13 @@ function partyCentroid(heroes: Combatant[], entrance: Cell): GridPoint {
 }
 
 function pickRoamTarget(fe: FieldsEncounter, center: GridPoint): GridPoint {
+  if (fe.storyLair && fe.storyField) {
+    const boss = fe.encounter.actors.find((actor) => fe.bossConfigs.has(actor.id) && actor.hp > 0);
+    if (boss) {
+      const approach = cellCenter(fe.storyField.bossApproach.gx, fe.storyField.bossApproach.gy);
+      return Math.hypot(approach.gx - center.gx, approach.gy - center.gy) <= 4 ? boss.pos : approach;
+    }
+  }
   const nearby = fe.spawnCells.filter((c) => {
     const d = Math.hypot(c.gx + 0.5 - center.gx, c.gy + 0.5 - center.gy);
     return d >= 5 && d <= 15;
@@ -374,12 +436,15 @@ function pickRoamTarget(fe: FieldsEncounter, center: GridPoint): GridPoint {
   return cellCenter(chosen.gx, chosen.gy);
 }
 
-function pickMonsterRoamTarget(fe: FieldsEncounter, origin: GridPoint): GridPoint {
-  const nearby = fe.spawnCells.filter((c) => {
+function pickMonsterRoamTarget(fe: FieldsEncounter, actor: Combatant): GridPoint {
+  const origin = actor.pos;
+  const glade = fe.storyLair && fe.bossConfigs.has(actor.id) ? fe.storyField?.lairSpawns : undefined;
+  const spawnCells = glade?.length ? glade : fe.spawnCells;
+  const nearby = spawnCells.filter((c) => {
     const d = Math.hypot(c.gx + 0.5 - origin.gx, c.gy + 0.5 - origin.gy);
     return d >= 2.5 && d <= 6.5;
   });
-  const pool = nearby.length > 0 ? nearby : fe.spawnCells;
+  const pool = nearby.length > 0 ? nearby : spawnCells;
   const chosen = pool[Math.floor(rand(fe) * pool.length)] ?? cellOf(origin);
   return cellCenter(chosen.gx, chosen.gy);
 }
@@ -541,7 +606,7 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       const bossCfg = fe.bossConfigs.get(a.id);
       if (bossCfg) {
         fe.bossConfigs.delete(a.id);
-        fe.pendingBossRespawns.push({ boss: bossCfg, remainingMs: rollBossRespawnMs(bossCfg, rand(fe)) });
+        if (!fe.storyLair) fe.pendingBossRespawns.push({ boss: bossCfg, remainingMs: rollBossRespawnMs(bossCfg, rand(fe)) });
       } else {
         fe.pendingMonsterRespawns.push(rollMapRespawnMs(fe.config, rand(fe)));
       }
@@ -561,7 +626,7 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       const cell = pickSpawnCell(fe.spawnCells, fe, center, 8, fe.entrance);
       const facing = facings[Math.floor(rand(fe) * facings.length)];
       const id = `field-${kind}-${fe.nextMonsterSeq++}`;
-      enc.actors.push(makeFieldMonster(id, kind, cellCenter(cell.gx, cell.gy), facing, null, fe.stage, fe.mapId));
+      enc.actors.push(makeFieldMonster(id, kind, cellCenter(cell.gx, cell.gy), facing, null, fe.stage, fe.mapId, fe.storyLair, fe.storyTrail));
     }
   }
   for (let i = fe.pendingBossRespawns.length - 1; i >= 0; i--) {
@@ -589,7 +654,7 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       continue;
     }
     if (!roam.target) {
-      roam.target = pickMonsterRoamTarget(fe, m.pos);
+      roam.target = pickMonsterRoamTarget(fe, m);
     }
     const moved = stepActorRoamStep(m, roam.target, m.stats.moveSpeed * 0.65, stepMs, fe.walkable);
     if (!moved) {

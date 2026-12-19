@@ -38,7 +38,11 @@ const tundra: Biome = {
 const biomes: Record<OverworldMap['id'], Biome> = {
   home: { baseRow: 0, accentRow: 0, accentAt: 1, clusterAt: 0.56, trees: ['oak', 'pine'], brush: woodlandBrush, brushChance: 0.055 },
   town: { baseRow: 1, accentRow: 2, accentAt: 0.73, clusterAt: 0.47, trees: ['pine', 'oak', 'grove'], brush: woodlandBrush, brushChance: 0.035 },
-  forest: { baseRow: 2, accentRow: 1, accentAt: 0.59, clusterAt: 0.38, trees: ['pine', 'grove', 'pine', 'oak'], brush: woodlandBrush, brushChance: 0.06 },
+  forest: {
+    baseRow: 0, accentRow: 2, accentAt: 0.56, clusterAt: 0.36, brushChance: 0.08,
+    trees: ['gloamroot-forest/dusk-pine', 'gloamroot-forest/twisted-deadwood-tree'],
+    brush: ['gloamroot-forest/briar-scrub', 'gloamroot-forest/mossy-hollow-log'],
+  },
   tutorial: { baseRow: 0, accentRow: 2, accentAt: 0.59, clusterAt: 0.50, trees: ['pine', 'oak', 'grove'], brush: woodlandBrush, brushChance: 0.045 },
   fields: { baseRow: 0, accentRow: 2, accentAt: 0.59, clusterAt: 0.50, trees: ['pine', 'oak', 'grove'], brush: woodlandBrush, brushChance: 0.045 },
   steppe: savanna,

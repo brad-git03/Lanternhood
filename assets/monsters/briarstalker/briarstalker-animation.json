@@ -1,0 +1,73 @@
+{
+  "id": "briarstalker",
+  "name": "Briarstalker",
+  "combatRole": "Skirmisher / melee",
+  "element": "shadow",
+  "footprint": 1.5,
+  "frameSize": {
+    "width": 72,
+    "height": 72
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 36,
+    "y": 68
+  },
+  "chromaKey": "#FF00FF",
+  "sheetPattern": "briarstalker-{action}-4dir.png",
+  "turnaround": "briarstalker-turnaround-4dir.png",
+  "clips": {
+    "idle": {
+      "durationMs": [
+        190,
+        190,
+        190,
+        190
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4
+    },
+    "walk": {
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6
+    },
+    "attack": {
+      "durationMs": [
+        85,
+        95,
+        75,
+        55,
+        105,
+        95
+      ],
+      "playback": "once",
+      "framesPerDirection": 6,
+      "impactIndex": 3
+    },
+    "death": {
+      "durationMs": [
+        75,
+        85,
+        95,
+        105,
+        115,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 6
+    }
+  }
+}

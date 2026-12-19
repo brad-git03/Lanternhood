@@ -85,4 +85,5 @@ export const MONSTER_SKILL_ELEMENTS: Readonly<Record<string, Element>> = {
   'glacial-quake': 'water',
   'sporefall-bloom': 'poison',
   'void-singularity': 'ghost',
+  'amber-pyre-rupture': 'shadow',
 };

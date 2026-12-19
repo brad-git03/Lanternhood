@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Regent · The Last Lantern</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f9e8ca;background:radial-gradient(ellipse at top,#292029,#101016 65%) fixed;font:15px system-ui,sans-serif}
+main{width:min(1060px,96%);margin:3vh auto}
+header,nav,footer,section{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,footer{justify-content:space-between}
+small,output,figcaption{font:12px monospace;letter-spacing:.13em;color:#eeb572}
+h1{font:normal clamp(30px,5vw,48px) Georgia,serif;margin:6px 0 14px}
+button,select{font:inherit;color:inherit;background:#201d26;border:1px solid #4d4247;border-radius:5px;padding:9px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#efb563}
+button[aria-pressed=true]{background:#f4bb74;color:#221720;border-color:#f4bb74}
+article{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+figure{position:relative;margin:0;border:1px solid #41343b;border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#44323a,#211e28 58%,#18171e)}
+figure:before{content:'';position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);width:45%;height:15%;border:1px solid #c5995c55;border-radius:50%;background:radial-gradient(#080611cc,transparent 70%)}
+canvas{display:block;position:relative;width:100%;height:auto;image-rendering:pixelated}
+figcaption{position:absolute;left:10px;top:9px}
+input{accent-color:#f4bb74;flex:1;min-width:80px}
+footer{margin:14px 0;color:#c3adb0;font-size:13px}
+@media(max-width:650px){button,select{padding:8px;font-size:14px}nav{gap:4px}figcaption{font-size:10px;top:4px;left:5px}section output{width:100%;text-align:center}article{gap:4px}}
+</style>
+<main>
+<header><div><small>THE LAST LANTERN &nbsp; / &nbsp; BESTIARY</small><h1>Ember Regent</h1></div><nav aria-label="Action"></nav></header>
+<article></article>
+<section aria-label="Playback">
+<button id="play">Pause</button><button id="prev" aria-label="Previous frame">◀</button><button id="next" aria-label="Next frame">▶</button>
+<input type="range" min="0" value="0" aria-label="Frame">
+<select aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<output></output>
+</section>
+<footer><span id="info"></span><span>Space to pause · Arrow keys to step</span></footer>
+</main>
+<script>
+const kit = {"id": "ember-regent", "name": "Ember Regent", "frameSize": {"width": 256, "height": 176}, "groundAnchor": {"x": 128, "y": 136}, "rowOrder": ["se", "sw", "nw", "ne"], "sheetPattern": "../../assets/monsters/ember-regent/ember-regent-{action}-4dir.png", "clips": {"idle": {"framesPerDirection": 32, "durationMs": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50], "playback": "loop"}, "walk": {"framesPerDirection": 32, "durationMs": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50], "playback": "loop"}, "attack": {"framesPerDirection": 27, "durationMs": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50], "playback": "once", "impactIndex": 16}, "hurt": {"framesPerDirection": 6, "durationMs": [62, 63, 63, 62, 62, 63], "playback": "once"}, "death": {"framesPerDirection": 27, "durationMs": [75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75], "playback": "once"}}};
+const $ = s => document.querySelector(s);
+const {width:w,height:h} = kit.frameSize;
+const views = ['nw','ne','sw','se'].map(dir=>{
+  const panel=document.createElement('figure');
+  panel.style.setProperty('--x',kit.groundAnchor.x/w*100+'%');
+  panel.style.setProperty('--y',kit.groundAnchor.y/h*100+'%');
+  panel.innerHTML='<canvas width="'+w+'" height="'+h+'"></canvas><figcaption>'+dir.toUpperCase()+'</figcaption>';
+  $('article').append(panel);
+  return {ctx:panel.firstChild.getContext('2d'),row:kit.rowOrder.indexOf(dir)};
+});
+let action,frame,elapsed,then,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const images={}, buttons={};
+function paint(){
+  const img=images[action], clip=kit.clips[action];
+  $('input').value=frame;
+  $('output').value='FRAME '+(frame+1)+' / '+clip.framesPerDirection+(frame===clip.impactIndex?' · IMPACT':'');
+  for(const {ctx,row} of views){
+    ctx.clearRect(0,0,w,h);
+    if(img.naturalWidth)ctx.drawImage(img,frame*w,row*h,w,h,0,0,w,h);
+  }
+}
+function choose(name){
+  action=name;frame=elapsed=0;then=performance.now();
+  const clip=kit.clips[name];
+  $('input').max=clip.framesPerDirection-1;
+  $('#info').textContent=w+' × '+h+' px · '+clip.durationMs.reduce((a,b)=>a+b,0)+' ms · Looping preview';
+  for(const key in buttons)buttons[key].setAttribute('aria-pressed',key===action);
+  paint();
+}
+for(const name in kit.clips){
+  const b=buttons[name]=document.createElement('button');
+  b.textContent=name[0].toUpperCase()+name.slice(1);
+  b.onclick=()=>choose(name);
+  $('nav').append(b);
+  const img=images[name]=new Image();
+  img.onload=()=>{if(action===name){then=performance.now();paint()}};
+  img.onerror=()=>{$('#info').textContent='Could not load '+name+' sheet'};
+  img.src=kit.sheetPattern.replace('{action}',name);
+}
+function play(value){playing=value;$('#play').textContent=value?'Pause':'Play'}
+function seek(n){play(false);elapsed=0;const count=kit.clips[action].framesPerDirection;frame=(n+count)%count;paint()}
+$('#play').onclick=()=>play(!playing);
+$('#prev').onclick=()=>seek(frame-1);
+$('#next').onclick=()=>seek(frame+1);
+$('input').oninput=e=>seek(+e.target.value);
+onkeydown=e=>{
+  if(e.target.matches('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'&&!e.target.matches('button'))play(!playing);
+  else if(e.key==='ArrowLeft')seek(frame-1);
+  else if(e.key==='ArrowRight')seek(frame+1);
+  else return;
+  e.preventDefault();
+};
+function tick(now){
+  if(playing&&images[action].naturalWidth){
+    elapsed+=Math.max(0,Math.min(now-then,200))*Number($('select').value);
+    const clip=kit.clips[action],start=frame;
+    while(elapsed>=(clip.durationMs[frame]||200)){
+      elapsed-=clip.durationMs[frame]||200;
+      frame=(frame+1)%clip.framesPerDirection;
+    }
+    if(start!==frame)paint();
+  }
+  then=now;requestAnimationFrame(tick);
+}
+choose('attack');play(playing);requestAnimationFrame(tick);
+</script>
+</html>

@@ -1,3 +1,5 @@
+import { SOUL_BURST_ACTION, SOUL_BURSTS } from '../sim/soulburst/catalog';
+import { soulBurstReady } from '../sim/soulburst/combat';
 import { SKILL_ICONS } from '../game/assets';
 import type { Combatant, Encounter } from '../sim/encounter';
 import { getTroopProgress, xpToNext, type Progression } from '../sim/progression';
@@ -79,7 +81,11 @@ function createTroopCard(actor: Combatant, portraitId: string, canFollow: boolea
           <progress max="1" value="0"></progress>
         </div>`).join('')}
     </div>
-    <div class="psh-skills"></div>`;
+    <div class="psh-skills"></div>
+    <div class="psh-soul" hidden>
+      <button type="button"></button>
+      <progress max="100" value="0"></progress>
+    </div>`;
   const heading = card.querySelector<HTMLElement>('.psh-troop-heading')!;
   heading.prepend(portrait(actor, portraitId));
   const owner = document.createElement('button');
@@ -102,6 +108,9 @@ function createTroopCard(actor: Combatant, portraitId: string, canFollow: boolea
     status: card.querySelector<HTMLElement>('.psh-status')!,
     captions: [...card.querySelectorAll<HTMLElement>('.psh-vital-caption span')],
     skills: card.querySelector<HTMLElement>('.psh-skills')!,
+    soul: card.querySelector<HTMLElement>('.psh-soul')!,
+    soulButton: card.querySelector<HTMLButtonElement>('.psh-soul button')!,
+    soulMeter: card.querySelector<HTMLProgressElement>('.psh-soul progress')!,
   };
 }
 
@@ -183,6 +192,10 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
           select(actor.id);
           options.follow?.(index);
         });
+        troop.soulMeter.setAttribute('aria-label', `${actor.name} Soul Energy`);
+        troop.soulButton.addEventListener('click', () => {
+          if (!troop.soulButton.disabled) options.cast(actor.id, SOUL_BURST_ACTION);
+        });
         const tiles: SkillTile[] = [];
         for (const { skillId } of actor.skillStates ?? []) {
           const skill = SKILL_BY_ID[skillId];
@@ -225,12 +238,26 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
       setVital(card.bars[0], card.captions[0], actor.hp, actor.stats.maxHp);
       setVital(card.bars[1], card.captions[1], dead ? 0 : actor.mp, actor.stats.maxMp ?? 0);
       setVital(card.bars[2], card.captions[2], troop.xp, xpToNext(troop.level));
+      const burst = actor.soulBurst;
+      card.soul.hidden = !burst;
+      if (burst) {
+        card.soulMeter.value = Math.floor(burst.energy);
+        const cooldown = Math.max(0, Math.ceil((burst.readyAt - encounter.timeMs) / 1000));
+        const available = soulBurstReady(encounter, actor) && !burst.queued;
+        const status = dead ? 'Down' : burst.cast ? 'Casting' : burst.queued ? 'Queued'
+          : cooldown ? `${cooldown}s` : available ? (manual ? 'Ready' : 'Auto') : `${Math.floor(burst.energy)}%`;
+        const name = SOUL_BURSTS[burst.classId].name;
+        text(card.soulButton, `Soul Burst · ${status}`);
+        card.soulButton.disabled = !manual || !available;
+        card.soulButton.title = name;
+        attribute(card.soulButton, 'aria-label', `${actor.name}, Soul Burst, ${name}, ${status}`);
+      }
       for (const tile of card.tiles) {
         const id = tile.skill.id;
         const state = actor.skillStates?.find(({ skillId }) => skillId === id);
         const remaining = state?.remainingMs ?? 0;
         const queued = encounter.queuedSkills.some((entry) => entry.actorId === actor.id && entry.skillId === id);
-        const unavailable = dead || encounter.winner !== null || Boolean(actor.exitPath);
+        const unavailable = dead || encounter.winner !== null || Boolean(actor.exitPath || actor.soulBurst?.cast);
         const cooldown = `${(Math.ceil(remaining / 100) / 10).toFixed(1)}s`;
         const ready = !unavailable && manual && !queued && remaining <= 0;
         const rank = tile.retreat ? SKILL_MIN_LEVEL : encounter.skillLevels[id] ?? SKILL_MIN_LEVEL;

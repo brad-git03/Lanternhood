@@ -1,6 +1,28 @@
 # The Last Lantern · Chapter Progression & Rank XP Spec
 
-Living design & implementation reference for the **5-Chapter (52-Step) Adventurer’s Journal**, **Feature Unlock Matrix**, and **Adventurer Rank EXP Economy (Ranks 1–30)**.
+## World I · The Last Light
+
+The current [story objectives](src/sim/worldOne.ts) use the Scout patrol, Gloamroot and Vaelthorn, then the Sunscar, Mirewood and Frostveil stage clears. The First Spark is an optional tutorial. The Crypt keeps its separate preview rules. Workers, raids and preparation activities remain available through their own menus and quests.
+
+The individual task tables below are the pre-story reward reference. World I transfers their unclaimed rewards to the new objectives and keeps the same chapter Rank XP budgets. Existing paid claims offset the corresponding story rewards. Chapters II–V still advance after all required chapter claims. Chapter I retains the two-hero handoff.
+
+Chapter VI opens at the existing five-chapter completion value, which still unlocks Guild War. Its first-time story encounter uses the Hollow Regent art in a Frostveil arena variant for Aldren and the Forgotten Guard. A gameplay victory unlocks the return to Lanternhold and **A New Dawn**. The final claim records World I completion and grants **Protector of the Last Light**. The first story clear of each regional lair uses a smaller enemy group and a boss tuned to that chapter’s party size. First-clear Gloamroot groups are smaller, and Mirewood and Frostveil patrols spawn smaller groups near the trail. Mirewood’s first-clear elites use chapter-appropriate HP. Subsequent deployments use the repeatable field configuration.
+
+Gloamroot Forest is 40 × 40 tiles. The north trail passes through the stag-rune arch and splits around the Giant Gloamwood Tree and Shadow-Mirror Pool. The paths meet again at the trailhead for Vaelthorn’s southern glade. On Chapter II’s first Stage 05 clear, the party deploys at that junction and heads into the glade while regular packs patrol the flanks. Earlier stages deploy at the north gate. The forest keeps its existing stage goals and save keys.
+
+### Guaranteed campaign payout at default rates
+
+| Chapter | Rank XP | Grave Marks |
+| --- | ---: | ---: |
+| I · The Emberstead Road | 700 | 302 |
+| II · Whispers of Gloamroot | 1,100 | 310 |
+| III · The Fallen Guardian | 2,500 | 430 |
+| IV · The Kingdom Beneath the Roots | 2,300 | 570 |
+| V · The Silence of Frostveil | 1,900 | 670 |
+| VI · The Last Light | 0 | 0 |
+| **Total** | **8,500** | **2,282** |
+
+Chapter I includes 12 Marks from the required Scout patrol. The Scout introduction or optional tutorial supplies one class-appropriate starter weapon and two Rich Loam once. Chapter II supplies three Cyan and two Purple Crystals. Skarr grants **Master of the Lantern**, and **A New Dawn** grants **Protector of the Last Light**. The totals exclude combat XP, loot, repeatables and spending. The campaign unlocks shop recruitment through Rank 20 and reaches five active party slots. Shop recruitment still requires purchase.
 
 > **How to use this doc:** Whenever you add a new game feature, map, or modal and want to gate it to a specific chapter or step, update the **Feature Unlock Matrix** and matching **Chapter Step Table** below, then mirror the change in [featureGates.ts](src/sim/featureGates.ts) and [adventurerRank.ts](src/sim/adventurerRank.ts).
 

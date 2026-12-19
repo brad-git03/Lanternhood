@@ -70,48 +70,47 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     label: 'Emberstead Fields',
     category: 'map',
     unlockRank: 1,
-    requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Emberstead Fields',
+    requiresTaskId: 'w1-c1-01',
+    unlockRequirement: 'Speak to the Gate Scout to unlock Emberstead Fields',
   },
   {
     id: 'shop',
     label: 'Shop',
     category: 'dock',
     unlockRank: 1,
-    requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Shop',
+    requiresTaskId: 'w1-c1-01',
+    unlockRequirement: 'Speak to the Gate Scout to unlock Shop',
   },
   {
     id: 'summon',
     label: 'Summon',
     category: 'dock',
     unlockRank: 1,
-    requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Summon',
+    requiresTaskId: 'w1-c1-01',
+    unlockRequirement: 'Speak to the Gate Scout to unlock Summon',
   },
   {
     id: 'town',
     label: 'Lanternhold Town',
     category: 'map',
     unlockRank: 1,
-    requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Lanternhold Town',
+    unlockRequirement: 'Available from the start',
   },
   {
     id: 'monsterAlbum',
     label: 'Monster Album',
     category: 'dock',
     unlockRank: 1,
-    requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Monster Album',
+    requiresTaskId: 'w1-c1-01',
+    unlockRequirement: 'Speak to the Gate Scout to unlock Monster Album',
   },
   {
     id: 'monsterCodex',
     label: 'Monster Album',
     category: 'dock',
     unlockRank: 1,
-    requiresTaskId: 'r1-level-and-point',
-    unlockRequirement: 'Complete Step 1-5 (A Little Stronger) to unlock Monster Album',
+    requiresTaskId: 'w1-c1-01',
+    unlockRequirement: 'Speak to the Gate Scout to unlock Monster Album',
   },
 
   // The Crypt is reserved for admin preview. Gloamroot opens in Chapter II.
@@ -163,14 +162,14 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     label: 'Sunscar Steppe',
     category: 'map',
     unlockRank: 3,
-    unlockRequirement: 'Complete Chapter II · Lanternhold Preparations to unlock Sunscar Steppe',
+    unlockRequirement: 'Complete Chapter II · Whispers of Gloamroot to unlock Sunscar Steppe',
   },
   {
     id: 'steppetown',
     label: 'Steppe Town',
     category: 'map',
     unlockRank: 3,
-    unlockRequirement: 'Complete Chapter II · Lanternhold Preparations to unlock Steppe Town',
+    unlockRequirement: 'Complete Chapter II · Whispers of Gloamroot to unlock Steppe Town',
   },
 
   // Chapter 3 (Step 3-2 claimed) — Enchanting, Alchemy, Home Raids, Dummy Test
@@ -180,7 +179,7 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     category: 'dock',
     unlockRank: 3,
     requiresTaskId: 'c3-visit-steppetown',
-    unlockRequirement: 'Visit Steppe Town (Step 3-2) to unlock Enchanting',
+    unlockRequirement: 'Complete the Steppe Town briefing to unlock Enchanting',
   },
   {
     id: 'alchemy',
@@ -188,7 +187,7 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     category: 'dock',
     unlockRank: 3,
     requiresTaskId: 'c3-visit-steppetown',
-    unlockRequirement: 'Visit Steppe Town (Step 3-2) to unlock Alchemy',
+    unlockRequirement: 'Complete the Steppe Town briefing to unlock Alchemy',
   },
   {
     id: 'raids',
@@ -196,7 +195,7 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     category: 'dock',
     unlockRank: 3,
     requiresTaskId: 'c3-visit-steppetown',
-    unlockRequirement: 'Visit Steppe Town (Step 3-2) to unlock Home Raids',
+    unlockRequirement: 'Complete the Steppe Town briefing to unlock Home Raids',
   },
   {
     id: 'dummyTest',
@@ -316,7 +315,9 @@ export function resolveFeatureVisibility(
   if (def.requiresTaskId) {
     if (
       chapter > def.unlockRank
-      || (chapter === def.unlockRank && claimedTasks.includes(def.requiresTaskId))
+      || (chapter === def.unlockRank && (claimedTasks.includes(def.requiresTaskId)
+        || (def.requiresTaskId === 'w1-c1-01' && claimedTasks.includes('r1-level-and-point'))
+        || (def.requiresTaskId === 'c3-visit-steppetown' && claimedTasks.includes('w1-c3-01'))))
       || (def.requiresCryptLevel !== undefined && cryptHighestCleared >= def.requiresCryptLevel)
     ) {
       return 'unlocked';

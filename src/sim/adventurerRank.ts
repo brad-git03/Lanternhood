@@ -6,6 +6,7 @@
 import { applyMarksRate, getDevConfig, type DevConfig } from './devConfig';
 import type { Progression, StarterHeroId } from './progression';
 import type { LanternQuestNpc } from './lanternQuests';
+import { createWorldOneChapters, remainingStoryReward, worldOneComplete } from './worldOne';
 
 export const MIN_ADVENTURER_RANK = 1;
 export const MAX_ADVENTURER_RANK = 30;
@@ -16,7 +17,7 @@ export const MAX_JOURNAL_CHAPTER = 5;
 export const CHAPTER_ONE_NPC_QUEST_ID = 'chapter-one-last-patrol';
 /** 1..5 = active chapter in progress; 6 = all 5 main chapters completed. */
 export const JOURNAL_ALL_CHAPTERS_DONE = 6;
-export type JournalChapterNum = 1 | 2 | 3 | 4 | 5;
+export type JournalChapterNum = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Active party slot unlock ranks (1-indexed slots: Slot 1 = R1, Slot 2 = R5, Slot 3 = R10, Slot 4 = R15, Slot 5 = R20). */
 export const PARTY_SLOT_UNLOCK_RANKS: readonly number[] = [1, 5, 10, 15, 20];
@@ -154,6 +155,12 @@ export type TaskGoTarget =
   | 'fields-03'
   | 'fields-04'
   | 'fields-05'
+  | 'forest-01'
+  | 'forest-02'
+  | 'forest-03'
+  | 'forest-04'
+  | 'forest-05'
+  | 'hollow-citadel'
   | 'steppe-01'
   | 'steppe-02'
   | 'steppe-03'
@@ -183,7 +190,7 @@ export type TaskGoTarget =
   | 'boss-raid'
   | 'guild-war';
 
-export type JournalTaskKind = 'chapter' | 'milestone' | 'achievement';
+export type JournalTaskKind = 'chapter' | 'milestone' | 'achievement' | 'tutorial';
 
 export interface RankTaskReward {
   marks: number;
@@ -216,6 +223,8 @@ export interface RankTaskDef {
   /** Optional dynamic CTA override based on current Progression (e.g. Deploy Hero when Reserve already has heroes). */
   resolveGo?: (p: Progression) => { target: TaskGoTarget; label: string };
   reward: RankTaskReward;
+  storyBeats?: readonly { id: string; title: string; text: string }[];
+  legacyRewards?: readonly { id: string; reward: RankTaskReward }[];
   /** Optional unlock note shown alongside the reward. */
   unlockNote?: string;
   /** For optional achievements/milestones: whether the underlying activity is unlocked/visible yet. */
@@ -334,7 +343,7 @@ function hasDefeatedSovereignsChosen(p: Progression): boolean {
  * - Ch 4 (2,300 XP): Mirewood Fen → cumulative 6,600 XP (Rank 18) at 4-10 (Mycelion)
  * - Ch 5 (1,900 XP): Frostveil Field & Town → cumulative 8,500 XP (Rank 20, Slot 5) at 5-10 (Skarr)
  */
-export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = [
+const LEGACY_CHAPTERS: readonly AdventurerRankDef[] = [
   {
     rank: 1,
     title: 'Emberstead & Lanternhold',
@@ -1151,11 +1160,18 @@ export const JOURNAL_ACHIEVEMENTS: readonly RankTaskDef[] = [
   },
 ];
 
+export const JOURNAL_CHAPTERS: readonly AdventurerRankDef[] = createWorldOneChapters(LEGACY_CHAPTERS);
+
+export const TUTORIAL_TASKS: readonly RankTaskDef[] = LEGACY_CHAPTERS[0].tasks.slice(0, 5).map((task) => ({
+  ...task, kind: 'tutorial', reward: { marks: 0, rankXp: 0 },
+}));
+
 /** Backwards-compatible alias for the main chapters list. */
 export const ADVENTURER_RANKS = JOURNAL_CHAPTERS;
 
 export const ALL_JOURNAL_TASKS: readonly RankTaskDef[] = [
   ...JOURNAL_CHAPTERS.flatMap((c) => c.tasks),
+  ...TUTORIAL_TASKS,
   ...CRYPT_MILESTONES,
   ...JOURNAL_ACHIEVEMENTS,
 ];
@@ -1165,7 +1181,7 @@ export const RANK_TASK_BY_ID: Readonly<Record<string, RankTaskDef>> = Object.fro
 );
 
 export function getChapterDef(chapter: number): AdventurerRankDef {
-  const idx = Math.max(1, Math.min(MAX_JOURNAL_CHAPTER, Math.floor(chapter))) - 1;
+  const idx = Math.max(1, Math.min(JOURNAL_ALL_CHAPTERS_DONE, Math.floor(chapter))) - 1;
   return JOURNAL_CHAPTERS[idx];
 }
 
@@ -1189,10 +1205,10 @@ function evaluateTaskList(p: Progression, list: readonly RankTaskDef[]): Evaluat
   return list.map((task) => {
     const { current, target } = task.progress(p);
     const completed = current >= target;
-    const claimed = claimedSet.has(task.id);
+    const claimed = claimedSet.has(task.id) || (task.kind === 'tutorial' && claimedSet.has('guide:' + task.id));
     const available = task.isAvailable ? task.isAvailable(p) : true;
     return {
-      def: task,
+      def: task.legacyRewards ? { ...task, reward: remainingStoryReward(task, p) } : task,
       current: Math.min(target, Math.max(0, current)),
       target,
       completed,
@@ -1204,9 +1220,21 @@ function evaluateTaskList(p: Progression, list: readonly RankTaskDef[]): Evaluat
 }
 
 export function evaluateRankTasks(p: Progression, chapter: number = p.journalChapter): EvaluatedTask[] {
-  if (chapter >= JOURNAL_ALL_CHAPTERS_DONE) return [];
-  const def = getChapterDef(chapter);
-  return evaluateTaskList(p, def.tasks);
+  const tasks = evaluateTaskList(p, getChapterDef(chapter).tasks);
+  let previousClaimed = true;
+  return tasks.map((task) => {
+    const ready = previousClaimed;
+    previousClaimed &&= task.claimed;
+    return { ...task, available: ready || task.claimed, canClaim: ready && task.canClaim };
+  });
+}
+
+export function evaluateTutorialTasks(p: Progression): EvaluatedTask[] {
+  return evaluateTaskList(p, TUTORIAL_TASKS).map((t) => {
+    if (t.def.id !== 'r1-hunt-fields-01' || t.claimed || p.journalChapter > 1 || p.claimedRankTasks.includes('w1-c1-01')) return t;
+    const supplies = LEGACY_CHAPTERS[0].tasks[0].reward;
+    return { ...t, def: { ...t.def, reward: { ...t.def.reward, itemId: supplies.itemId, extraItems: supplies.extraItems } } };
+  });
 }
 
 export function evaluateCryptMilestones(p: Progression): EvaluatedTask[] {
@@ -1234,7 +1262,7 @@ export function countClaimableJournalTasks(p: Progression, nowMs = Date.now()): 
 
 /** Return the primary active objective for the compact HUD tracker (prioritizing claimable tasks). */
 export function getActiveObjective(p: Progression): EvaluatedTask | null {
-  const chapterTasks = evaluateRankTasks(p, p.journalChapter);
+  const chapterTasks = worldOneComplete(p) ? [] : evaluateRankTasks(p, p.journalChapter);
   const claimableChapter = chapterTasks.find((t) => t.canClaim);
   if (claimableChapter) return claimableChapter;
 

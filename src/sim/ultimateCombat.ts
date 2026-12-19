@@ -1,10 +1,11 @@
+import { soulHealing } from './soulburst/combat';
 import { SKILL_COMBAT_BY_ID, UNDEAD, skillCastMs } from './combatSkills';
 import type { Combatant, Encounter } from './encounter';
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
 import { cellCenter, cellOf } from './room';
 import { SKILL_BY_ID, skillHitCount, skillPowerPct } from './skills';
-import { activeExperimentalElixir, receivedHealing } from './statusEffects';
+import { activeExperimentalElixir } from './statusEffects';
 import { FENCER_SKILL_CLIPS, THOUSANDFOLD_HIT_OFFSETS_MS } from './class/fencer';
 import { BARD_SKILL_CLIPS } from './class/bard';
 import { clipLengthMs, impactTimeMs, strikeTimings } from './clips';
@@ -494,7 +495,7 @@ function hitTick(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: Ul
     fx(enc, cast, 'healing-pulse', center);
     for (const ally of enc.actors.filter((a) => a.team === actor.team && living(a) && inside(id,a.pos,center))) {
       const before = ally.hp;
-      ally.hp = Math.min(ally.stats.maxHp,ally.hp + receivedHealing(ally, Math.round(renovatioHeal(ally.stats.maxHp,actor.stats.magicAttack,cast.level)), enc.timeMs));
+      ally.hp = Math.min(ally.stats.maxHp,ally.hp + soulHealing(enc, ally, Math.round(renovatioHeal(ally.stats.maxHp,actor.stats.magicAttack,cast.level))));
       if (ally.hp > before) enc.events.push({t:enc.timeMs,type:'heal',healId:enc.nextEffectId++,source:actor.id,target:ally.id,skillId:id,amount:ally.hp-before,hpAfter:ally.hp});
       fx(enc,cast,'healing-mote',ally.pos,{target:ally.id});
     }

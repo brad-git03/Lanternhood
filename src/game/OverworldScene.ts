@@ -13,7 +13,7 @@ import { gunnerShotSockets } from '../sim/class/gunner';
 import { attachPiercingTrail, drawPiercingTrail, projectileArcPx, projectilePath, sageShotOrigin, type BarrelLead } from './projectilePath';
 import Phaser from 'phaser';
 import townTiles from '../../assets/maps/lanternhold/tileset-detail.png';
-import forestTiles from '../../assets/maps/gloamroot-forest/tileset-detail.png';
+import forestTiles from '../../assets/maps/gloamroot-forest/gloamroot-tileset.png';
 import fieldsTiles from '../../assets/generated/fields/tileset.png';
 import fieldsPond from '../../assets/maps/water-features/woodland-pond.png';
 import steppeTiles from '../../assets/maps/sunscar-steppe/tileset.png';
@@ -31,6 +31,7 @@ import { FROSTVEIL_TOWN_PLAZA } from '../sim/frostveilTown';
 import herbCropKit from '../../assets/gathering/resource-animation.json';
 import { STEPPE_TOWN_PLAZA } from '../sim/steppeTown';
 import steppeOasis from '../../assets/maps/sunscar-steppe/water/desert-oasis-pond.png';
+import gloamPool from '../../assets/maps/gloamroot-forest/water/shadow-mirror-pool.png';
 import steppeFlora from '../../assets/maps/sunscar-steppe/flora/flora.json';
 import steppeLandmarks from '../../assets/maps/sunscar-steppe/landmarks/landmarks.json';
 import oakFull from '../../assets/gathering/oak-tree/full.png';
@@ -75,7 +76,7 @@ import archerWalk from '../../assets/characters/archer/archer-walk-4dir.png';
 import { CASTER_KITS, PROJECTILE, type BardSkillClip, type CasterId } from '../sim/class';
 import type { GripTable } from '../sim/animation';
 import { clipLengthMs, DIRECTIONS, frameAt, type Action } from '../sim/clips';
-import { queueManualSkill, restoreActorsOnLevelUp, syncSkillLoadout } from '../sim/encounter';
+import { queueManualSkill, restoreActorsOnLevelUp, setSkillMode, syncSkillLoadout } from '../sim/encounter';
 import type { RogueSkillClip } from '../sim/class';
 import { ALCHEMIST_ANIM, FENCER_ANIM, SAMURAI_ANIM, SAMURAI_CLIP_META } from '../sim/class';
 import type { BrawlerSkillClip, CrusaderSkillClip, DragoonSkillClip, GunnerSkillClip, NinjaSkillClip, ReaperSkillClip } from '../sim/class';
@@ -101,6 +102,7 @@ import { GUILD_WAR_ZONES } from '../sim/guildWarMap';
 import { consumeBattleEvents, createBattleStatsForEncounter, type GuildWarBattleStats } from '../sim/guildWarStats';
 import { createTownWork, stepTownWork, syncTownRoster, type GoodsId, type TownWork, type WorkerBonus, type WorkerRest } from '../sim/townWork';
 import { TownView } from './TownView';
+import { SceneryCutaway } from './SceneryCutaway';
 import { SiteWorkView } from './SiteWorkView';
 import { MiningSiteView } from './MiningSiteView';
 import { TownChatterView, type ChatSpeaker } from './TownChatterView';
@@ -162,9 +164,9 @@ const sceneryOrigins: Record<string, { x: number; y: number }> = Object.fromEntr
  * their 5-frame idle strips and loop them; everything is anchored at its manifest ground anchor.
  */
 const sceneryManifests = import.meta.glob<Record<string, { frameSize: { width: number; height: number }; groundAnchor: { x: number; y: number } }>>(
-  '../../assets/maps/{frostveil-tundra,frostveil-town,mining-site}/{flora,landmarks,props,buildings}/*.json', { eager: true, import: 'default' },
+  '../../assets/maps/{frostveil-tundra,frostveil-town,mining-site,gloamroot-forest}/{flora,landmarks,props,buildings}/*.json', { eager: true, import: 'default' },
 );
-const sceneryImages = import.meta.glob<string>('../../assets/maps/{frostveil-tundra,frostveil-town,mining-site}/{flora,landmarks,props}/*.png', { eager: true, import: 'default', query: '?url' });
+const sceneryImages = import.meta.glob<string>('../../assets/maps/{frostveil-tundra,frostveil-town,mining-site,gloamroot-forest}/{flora,landmarks,props}/*.png', { eager: true, import: 'default', query: '?url' });
 const sceneryIdleStrips = import.meta.glob<string>('../../assets/maps/frostveil-town/buildings/*-idle.png', { eager: true, import: 'default', query: '?url' });
 const folderOf = (path: string) => path.split('/').slice(-3, -2)[0];
 for (const [path, manifest] of Object.entries(sceneryManifests)) {
@@ -176,7 +178,7 @@ const sceneryKey = (art: string) => (art.includes('/') ? `scenery-${art}` : `map
 const terrainRows: Record<string, Partial<Record<MapTile['ground'], number>>> = {
   home: { grass: 0, road: 1, plaza: 1, moss: 2, earth: 3 },
   town: { road: 0, grass: 1, earth: 2, moss: 1, plaza: 3, meadow: 4 },
-  forest: { road: 0, grass: 1, earth: 0, moss: 2 },
+  forest: { road: 1, grass: 0, earth: 1, moss: 2 },
   // Tutorial Field & Emberstead Fields: meadow grass, trail earth, forest floor (assets/generated/fields).
   tutorial: { road: 1, grass: 0, earth: 1, moss: 2 },
   fields: { road: 1, grass: 0, earth: 1, moss: 2 },
@@ -242,6 +244,8 @@ export class OverworldScene extends Phaser.Scene {
   /** Flat ground drawn into the baked chunks by drawLandscape. */
   private ground: GroundPiece[] = [];
   private culler!: ViewCuller;
+  private cutaway!: SceneryCutaway;
+  private rankedScenery: DepthEntry['obj'][] = [];
   private scenery!: OverworldScenery;
   private crispZoom = false;
   /** Static town/home depth order, reused until the static layout changes. */
@@ -453,6 +457,7 @@ export class OverworldScene extends Phaser.Scene {
     this.load.image('fields-pond', fieldsPond);
     this.load.spritesheet('steppe-tiles', steppeTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.image('steppe-oasis', steppeOasis);
+    this.load.image('gloam-pool', gloamPool);
     this.load.spritesheet('steppetown-tiles', steppeTownTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet('mirewood-tiles', mirewoodTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet('frostveil-tiles', frostveilTiles, { frameWidth: 64, frameHeight: 32 });
@@ -605,6 +610,8 @@ export class OverworldScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.WAKE, this.applyCameraZoom, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.WAKE, this.applyCameraZoom, this);
+      this.events.off(Phaser.Scenes.Events.PRE_RENDER, this.prepareScenery, this);
+      this.cutaway.destroy();
       this.scenery.clear();
     });
     registerBuildingAnimations(this);
@@ -616,8 +623,9 @@ export class OverworldScene extends Phaser.Scene {
     this.initialized = true;
     this.cameras.main.setRoundPixels(true);
     this.culler = new ViewCuller(this.cameras.main);
+    this.cutaway = new SceneryCutaway(this, this.cameras.main);
     this.scenery = new OverworldScenery(this, this.cameras.main);
-    this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => this.culler.update());
+    this.events.on(Phaser.Scenes.Events.PRE_RENDER, this.prepareScenery, this);
     // Enable a second touch pointer so two-finger pinch-to-zoom works on mobile
     // (including forced portrait-landscape mode via main.ts transformPointer).
     if (this.input.manager.pointers.length < 3) {
@@ -1070,7 +1078,7 @@ export class OverworldScene extends Phaser.Scene {
     return this.bossRaid;
   }
 
-  enterBossRaid(bossId: RaidBossId, p: Progression, opts?: { seed?: number; runId?: string }): BossRaidState {
+  enterBossRaid(bossId: RaidBossId, p: Progression, opts?: { seed?: number; runId?: string; storyFinale?: boolean }): BossRaidState {
     this.clearBattleArena();
     this.clearDummyArena();
     this.clearBossRaid();
@@ -1271,7 +1279,7 @@ export class OverworldScene extends Phaser.Scene {
   setFieldsSkillMode(mode: 'auto' | 'manual'): void {
     this.fieldsSkillMode = mode;
     if (!this.fieldsEnc) return;
-    this.fieldsEnc.encounter.skillMode = mode;
+    setSkillMode(this.fieldsEnc.encounter, mode);
     this.fieldsTickListener?.(this.fieldsEnc);
   }
 
@@ -1413,8 +1421,7 @@ export class OverworldScene extends Phaser.Scene {
       return actor ? project(this.projection, actor.pos) : null;
     }
     if (isWildMap(this.mapId) && this.fieldsEnc) {
-      const heroes = this.fieldsEnc.encounter.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone');
-      const actor = heroes[this.followIdx];
+      const actor = this.getFollowedFieldsHero(this.followIdx);
       return actor ? project(this.projection, actor.pos) : null;
     }
     const person = this.people[this.followIdx];
@@ -1458,6 +1465,7 @@ export class OverworldScene extends Phaser.Scene {
         return;
       }
     }
+    const forestLair = this.mapId === 'forest' && this.fieldsEnc?.storyLair && this.fieldsEnc.storyField;
     const c = this.overview ? { gx: this.map.size / 2, gy: this.map.size / 2 } :
       this.battleArena ? BATTLE_ARENA_CENTER :
       this.guildWar ? this.guildWar.crystal.pos :
@@ -1468,6 +1476,7 @@ export class OverworldScene extends Phaser.Scene {
       this.mapId === 'frostveiltown' ? cellCenter(FROSTVEIL_TOWN_PLAZA.gx, FROSTVEIL_TOWN_PLAZA.gy) :
       this.mapId === 'miningsite' ? MINING_SITE_CART.center :
         this.mapId === 'home' ? cellCenter(HOME_RALLY.gx, HOME_RALLY.gy) :
+          forestLair ? cellCenter(forestLair.lairTrailhead.gx, forestLair.lairTrailhead.gy) :
           this.people[0]?.walker.pos ?? cellCenter((this.map as FieldsMap).entrance?.gx ?? FIELDS_ENTRANCE.gx, (this.map as FieldsMap).entrance?.gy ?? FIELDS_ENTRANCE.gy);
     const { x, y } = project(this.projection, c);
     const atForestGate = !this.overview && this.mapId === 'forest' && cellOf(c).gy === FOREST_ENTRANCE.gy;
@@ -2191,6 +2200,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private buildMap(): void {
+    this.rankedScenery = [];
     this.pendingBuildingAction = null;
     // A deployment belongs to one wild map; leaving it withdraws the party.
     if (this.fieldsEnc && this.fieldsEnc.mapId !== this.mapId) {
@@ -2974,9 +2984,26 @@ export class OverworldScene extends Phaser.Scene {
     if (this.staticDepth?.sig !== key) this.staticDepth = { sig: key, ranks: sortIsoDepths(statics) };
     const { ranks } = this.staticDepth;
     for (let i = 0; i < staticObjs.length; i++) setDepthIfChanged(staticObjs[i], ranks[i]);
+    this.rankedScenery = staticObjs;
     for (const e of entries) {
       if (e.dynamic) setDepthIfChanged(e.obj, placeAmongRanked(e.box, statics, ranks));
     }
+  }
+
+  private getFollowedFieldsHero(index: number) {
+    return this.fieldsEnc?.encounter.actors.filter((actor) => !actor.summon && actor.team === 'hero' && actor.state !== 'gone')[index];
+  }
+
+  private prepareScenery(): void {
+    this.culler.update();
+    let focus: Phaser.GameObjects.Container | undefined = this.people[0]?.view;
+    if (isWildMap(this.mapId) && this.fieldsEnc) {
+      const actor = this.followIdx === null
+        ? this.fieldsEnc.encounter.actors.find((hero) => hero.team === 'hero' && !hero.summon && hero.hp > 0 && hero.state !== 'gone')
+        : this.getFollowedFieldsHero(this.followIdx);
+      focus = actor && actor.hp > 0 ? this.fieldsViews.get(actor.id)?.container : undefined;
+    }
+    this.cutaway.update(focus, this.landscape, this.rankedScenery);
   }
 
   private drawLandscape(): void {
@@ -3019,7 +3046,7 @@ export class OverworldScene extends Phaser.Scene {
           .setOrigin(0.5, 0.5).setScale(f.scale ?? 1).setDepth(-96));
         continue;
       }
-      const key = f.kind === 'oasis' ? 'steppe-oasis' : 'fields-pond';
+      const key = f.kind === 'oasis' ? 'steppe-oasis' : f.kind === 'gloam-pool' ? 'gloam-pool' : 'fields-pond';
       const { width, height } = this.textures.getFrame(key);
       ponds.push({ kind: 'frame', key, x: Math.round(c.x) - width / 2, y: Math.round(c.y) - height / 2, width, height });
     }

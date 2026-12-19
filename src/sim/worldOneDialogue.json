@@ -1,0 +1,314 @@
+[
+  [
+    {
+      "id": "w1-c1-01",
+      "title": "A Call at the North Gate",
+      "text": "Scout: “The last caravan turned back before the gate. Find where the road stops being safe.”"
+    },
+    {
+      "id": "w1-c1-02",
+      "title": "Beyond the Walls",
+      "text": "Scout: “Start with the outskirts. We need a clear route for the merchants.”"
+    },
+    {
+      "id": "w1-c1-03",
+      "title": "The First Patrol",
+      "text": "Scout: “Good. The first stretch is open. But our patrols never reached the next crossing.”"
+    },
+    {
+      "id": "w1-c1-04",
+      "title": "Hold the Road",
+      "text": "Scout: “You have earned the right to lead a larger expedition.”"
+    },
+    {
+      "id": "w1-c1-05",
+      "title": "Strength in Numbers",
+      "text": "Scout: “A companion may save your life. Prepare your next expedition.”"
+    },
+    {
+      "id": "w1-c1-06",
+      "title": "An Empty Crossing",
+      "text": "Journal: “An abandoned patrol post suggests the disturbance came from further north.”"
+    },
+    {
+      "id": "w1-c1-07",
+      "title": "The Road of Bones",
+      "text": "Scout: “Skeletons were seen here after dark. They are keeping the road closed.”"
+    },
+    {
+      "id": "w1-c1-08",
+      "title": "The Scout's Last Patrol",
+      "text": "Scout: “Remove the remaining threat and return with your report.”"
+    },
+    {
+      "id": "w1-c1-09",
+      "title": "A Road Reclaimed",
+      "text": "Scout: “The road is safe enough to reopen. Lanternhold owes you thanks.”"
+    },
+    {
+      "id": "w1-c1-10",
+      "title": "Whispers from the North",
+      "text": "Scout: “Two caravans vanished near Gloamroot. I fear the road was only the beginning.”"
+    }
+  ],
+  [
+    {
+      "id": "w1-c2-01",
+      "title": "A Troubling Report",
+      "text": "Scout: “Two caravans never reached our gates. Find out what happened in Gloamroot.”"
+    },
+    {
+      "id": "w1-c2-02",
+      "title": "Into the Gloom",
+      "text": "Journal: “The trail is quiet. Too quiet for a trade route.”"
+    },
+    {
+      "id": "w1-c2-03",
+      "title": "Unfamiliar Creatures",
+      "text": "Scout's dispatch: “That creature doesn't match our old patrol reports. Bring back anything unusual.”"
+    },
+    {
+      "id": "w1-c2-04",
+      "title": "Remnants of the Missing",
+      "text": "Journal: “A broken caravan badge confirms that the merchants passed through here.”"
+    },
+    {
+      "id": "w1-c2-05",
+      "title": "A Strange Discovery",
+      "text": "Journal: “An ember flickers coldly beneath the creature's remains.”"
+    },
+    {
+      "id": "w1-c2-06",
+      "title": "The Keeper's Warning",
+      "text": "Keeper: “The old sanctuary was built to contain such darkness. Its seal may be failing.”"
+    },
+    {
+      "id": "w1-c2-07",
+      "title": "The Ancient Sanctuary",
+      "text": "Journal: “The protective markings are cracked. Black residue follows the breaks.”"
+    },
+    {
+      "id": "w1-c2-08",
+      "title": "What Lies Beneath",
+      "text": "Keeper: “The corruption follows the lantern's markings. This is not a natural infestation.”"
+    },
+    {
+      "id": "w1-c2-09",
+      "title": "A Growing Threat",
+      "text": "Keeper: “A similar disturbance has been reported in Sunscar. We need to understand it before the light fails here.”"
+    },
+    {
+      "id": "w1-c2-10",
+      "title": "Beyond the Forest",
+      "text": "Scout: “Prepare for the frontier. The answers are waiting beyond the forest.”"
+    }
+  ],
+  [
+    {
+      "id": "w1-c3-01",
+      "title": "The Desert's Warning",
+      "text": "Town representative: “Our guardian has turned against us. The roads are no longer safe.”"
+    },
+    {
+      "id": "w1-c3-02",
+      "title": "Ashes of the Frontier",
+      "text": "Journal: “Destroyed outposts bear the marks of a massive stone creature.”"
+    },
+    {
+      "id": "w1-c3-03",
+      "title": "The Guardian's Wrath",
+      "text": "Keeper: “Kharok's path follows the old lantern markers. Why would a protector attack them?”"
+    },
+    {
+      "id": "w1-c3-04",
+      "title": "A Stranger's Truth",
+      "text": "Kael: “You think those lanterns keep the darkness out. They were built to keep something in.”"
+    },
+    {
+      "id": "w1-c3-05",
+      "title": "The Sacred Seal",
+      "text": "Journal: “The sanctuary is damaged, but its stone seal has split outward.”"
+    },
+    {
+      "id": "w1-c3-06",
+      "title": "Marks of Betrayal",
+      "text": "Kael: “It was weakened from within. Someone knew the language of the First Flame.”"
+    },
+    {
+      "id": "w1-c3-07",
+      "title": "March of the Colossus",
+      "text": "Keeper: “The corruption is surging toward Kharok. Be ready.”"
+    },
+    {
+      "id": "w1-c3-08",
+      "title": "The Fallen Guardian",
+      "text": "Journal: “The guardian collapses; its damaged core releases a familiar cold ember.”"
+    },
+    {
+      "id": "w1-c3-09",
+      "title": "Heart of the Colossus",
+      "text": "Kael: “This royal mark belongs to the original Lanternbearer order.”"
+    },
+    {
+      "id": "w1-c3-10",
+      "title": "The Enemy Within",
+      "text": "Keeper: “Mirewood preserved records of the founders. If any remain, we must find them.”"
+    }
+  ],
+  [
+    {
+      "id": "w1-c4-01",
+      "title": "The Forgotten Settlement",
+      "text": "Apothecary: “There was once a town in the fen. Its name disappeared from our records, but its memories may remain.”"
+    },
+    {
+      "id": "w1-c4-02",
+      "title": "Where Civilization Fell",
+      "text": "Journal: “Collapsed homes and abandoned pathways show that this was once a settlement.”"
+    },
+    {
+      "id": "w1-c4-03",
+      "title": "Echoes of the Lost",
+      "text": "Apothecary: “These belonged to ordinary people. Remember that when you enter the deeper fen.”"
+    },
+    {
+      "id": "w1-c4-04",
+      "title": "Living Corruption",
+      "text": "Journal: “The fungal growth reacts to lanternlight as if it recognizes the flame.”"
+    },
+    {
+      "id": "w1-c4-05",
+      "title": "Voices Beneath the Roots",
+      "text": "A fragmented memory: “We tried to keep everyone safe when the lantern went dark.”"
+    },
+    {
+      "id": "w1-c4-06",
+      "title": "A Kingdom's Sacrifice",
+      "text": "Apothecary: “They tried to preserve their lives through nature magic. The corruption turned the spell against them.”"
+    },
+    {
+      "id": "w1-c4-07",
+      "title": "The Heart of the Fen",
+      "text": "Keeper: “Their memories are converging on one presence. It may be the sovereign itself.”"
+    },
+    {
+      "id": "w1-c4-08",
+      "title": "Sovereign of the Forgotten",
+      "text": "Journal: “The sovereign falls, and the voices beneath the roots become still.”"
+    },
+    {
+      "id": "w1-c4-09",
+      "title": "The Last Memory",
+      "text": "A vision: a hooded founder reaches through a lantern's reflection and weakens its markings."
+    },
+    {
+      "id": "w1-c4-10",
+      "title": "The Founder Lives",
+      "text": "Keeper: “Aldren Veyr. His oath is still bound to the First Flame. He is alive somewhere in Frostveil.”"
+    }
+  ],
+  [
+    {
+      "id": "w1-c5-01",
+      "title": "Toward the Frozen North",
+      "text": "Town representative: “The monarch has closed the northern route. None who approach the stronghold return.”"
+    },
+    {
+      "id": "w1-c5-02",
+      "title": "The Silent Kingdom",
+      "text": "Journal: “Frozen lanterns mark the abandoned path to the stronghold.”"
+    },
+    {
+      "id": "w1-c5-03",
+      "title": "Frozen in Time",
+      "text": "Journal: “Ancient military records describe the founder's final expedition.”"
+    },
+    {
+      "id": "w1-c5-04",
+      "title": "The Monarch's Warning",
+      "text": "Skarr's record: “Do not break the last seal. The darkness beyond it wears a familiar face.”"
+    },
+    {
+      "id": "w1-c5-05",
+      "title": "Beneath the Ice",
+      "text": "Keeper: “The First Flame didn't remove darkness. These records say it absorbed it.”"
+    },
+    {
+      "id": "w1-c5-06",
+      "title": "The Final Seal",
+      "text": "Keeper: “Aldren took the burden himself. Skarr has been containing him all this time.”"
+    },
+    {
+      "id": "w1-c5-07",
+      "title": "The Monarch's Last Stand",
+      "text": "Journal: “The seal is failing even as Skarr fights to hold it together.”"
+    },
+    {
+      "id": "w1-c5-08",
+      "title": "Fall of the Glacial Monarch",
+      "text": "Skarr: “I held him beneath the ice for centuries. Do not let the last light die.”"
+    },
+    {
+      "id": "w1-c5-09",
+      "title": "A Guardian's Regret",
+      "text": "Keeper: “We cannot restore the prison as it was. We must sever the Hollowing's hold on Aldren.”"
+    },
+    {
+      "id": "w1-c5-10",
+      "title": "The Extinguished King",
+      "text": "Aldren's echo: “At last... the kingdom will be free of the flame.”"
+    }
+  ],
+  [
+    {
+      "id": "w1-c6-01",
+      "title": "When the Lanterns Dim",
+      "text": "Scout: “The roads are trembling again. Our lantern is dying.”"
+    },
+    {
+      "id": "w1-c6-02",
+      "title": "Defenders of the Last Light",
+      "text": "Scout: “Hold the line. Give the people time to reach shelter.”"
+    },
+    {
+      "id": "w1-c6-03",
+      "title": "The First Lanternbearer",
+      "text": "Keeper: “He carried the corruption so no one else would have to. In doing so, he became its prison.”"
+    },
+    {
+      "id": "w1-c6-04",
+      "title": "Fragments of Hope",
+      "text": "Keeper: “The seals can share the burden. We don't have to repeat his choice.”"
+    },
+    {
+      "id": "w1-c6-05",
+      "title": "One Final Expedition",
+      "text": "Garrick/Scout: “You started by protecting one road. Now you carry the hope of the kingdom.”"
+    },
+    {
+      "id": "w1-c6-06",
+      "title": "Beyond the Sacred Flame",
+      "text": "Journal: “The old sanctuary pulses with both golden fire and black flame.”"
+    },
+    {
+      "id": "w1-c6-07",
+      "title": "The King's Forgotten Guard",
+      "text": "Aldren: “Even now, my old guard refuses to abandon their oath.”"
+    },
+    {
+      "id": "w1-c6-08",
+      "title": "The Burden of Centuries",
+      "text": "Aldren: “Every flame they lit fed the prison within me. I will free them, even if they curse my name.”"
+    },
+    {
+      "id": "w1-c6-09",
+      "title": "The Extinguished King",
+      "text": "Keeper: “The seals are reconnecting. Hold fast, Lanternbearer!”"
+    },
+    {
+      "id": "w1-c6-10",
+      "title": "A New Dawn",
+      "text": "Scout: “The lanterns are burning again. This time, we will keep them alive together.”"
+    }
+  ]
+]

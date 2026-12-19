@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign’s Dominion · Ground effect</title>
+<style>
+  body { margin: 0; padding: 24px; background: #16151a; color: #eee0cd; font: 16px system-ui; }
+  main { max-width: 740px; margin: auto; }
+  h1 { font-size: 1.5rem; }
+  canvas { display: block; width: 100%; height: auto; margin-block: 16px; background: #201e23; }
+  label { margin-inline-end: 18px; }
+</style>
+<main>
+  <h1>Sovereign’s Dominion</h1>
+  <p>Ground telegraph · 7 × 7 tiles</p>
+  <label><input id="walls" type="checkbox"> Clip against walls</label>
+  <label><input id="warning" type="checkbox" checked> Show enemy warning</label>
+  <canvas id="world" width="740" height="400" aria-label="Isometric ground sigil on a seven-by-seven tile domain"></canvas>
+</main>
+<script type="module">
+const canvas = document.querySelector('#world');
+const ctx = canvas.getContext('2d');
+const walls = document.querySelector('#walls');
+const warning = document.querySelector('#warning');
+const art = new Image();
+const halfW = 35.5;
+const halfH = 18.5;
+const radius = 3;
+
+function tile(path, gx, gy) {
+  const x = canvas.width / 2 + (gx - gy) * halfW;
+  const y = canvas.height / 2 + (gx + gy) * halfH;
+  path.moveTo(x, y - halfH);
+  path.lineTo(x + halfW, y);
+  path.lineTo(x, y + halfH);
+  path.lineTo(x - halfW, y);
+  path.closePath();
+}
+
+function redraw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const mask = new Path2D();
+  for (let gx = -4; gx <= 4; gx++) {
+    for (let gy = -4; gy <= 4; gy++) {
+      const blocked = walls.checked && gx <= -2 && gy <= -2;
+      const covered = !blocked && Math.abs(gx) <= radius && Math.abs(gy) <= radius;
+      const cell = new Path2D();
+      tile(cell, gx, gy);
+      ctx.fillStyle = blocked ? '#16151a' : (gx + gy) % 2 === 0 ? '#373038' : '#312a32';
+      ctx.fill(cell);
+      ctx.strokeStyle = covered ? '#806638' : '#211d24';
+      if (covered) {
+        ctx.fillStyle = '#b4873226';
+        ctx.fill(cell);
+        tile(mask, gx, gy);
+      }
+      ctx.stroke(cell);
+    }
+  }
+  if (art.complete && art.naturalWidth) {
+    ctx.save();
+    ctx.clip(mask);
+    ctx.imageSmoothingEnabled = false;
+    const w = 7 * 2 * halfW;
+    const h = 7 * 2 * halfH;
+    ctx.drawImage(art, 185, 102, 1404, 682,
+      (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    ctx.restore();
+  }
+  if (warning.checked) {
+    const threat = new Path2D();
+    for (let x = 1; x <= 3; x++) {
+      for (let y = 0; y <= 1; y++) tile(threat, x, y);
+    }
+    ctx.fillStyle = '#f7404c46';
+    ctx.fill(threat);
+    ctx.strokeStyle = '#f57279';
+    ctx.lineWidth = 2;
+    ctx.stroke(threat);
+    ctx.lineWidth = 1;
+  }
+}
+
+walls.addEventListener('change', redraw);
+warning.addEventListener('change', redraw);
+art.addEventListener('load', redraw);
+art.src = './ground-sigil-v1.png';
+redraw();
+</script>
+</html>

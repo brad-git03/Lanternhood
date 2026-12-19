@@ -17,8 +17,8 @@ import { isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, S
 import { RECRUIT_KIT } from './troops';
 import { CHARACTERS, type CharacterId } from './characters';
 import { normalizeEnchantDraft, normalizeWeaponEnchants, type AffixPair, type EnchantDraft } from './enchanting';
-import { createMonsterAlbum, normalizeMonsterAlbum, type MonsterAlbumSave } from './monsterAlbum';
-import { createMonsterCodex, normalizeMonsterCodex, type MonsterCodexSave } from './monsterCodex';
+import { createMonsterAlbum, normalizeMonsterAlbum, recordMonsterKills, type MonsterAlbumSave } from './monsterAlbum';
+import { createMonsterCodex, normalizeMonsterCodex, recordCodexWildKills, type MonsterCodexSave } from './monsterCodex';
 import {
   adventurerRankFromXp,
   bountyMarksReward,
@@ -40,6 +40,7 @@ import {
   RANK_TASK_BY_ID,
   starterWeaponForHero,
   taskMarksReward,
+  evaluateTutorialTasks,
   type AdventurerRank,
   type DailyBountyMetric,
   type DailyBountyState,
@@ -52,6 +53,7 @@ import {
 import { clampFieldStage, fieldStageKey, getFieldStageDef, type FieldStage } from './fieldStages';
 import type { WildMapId } from './overworld';
 import type { MonsterKind } from './monsters';
+import { LAST_DEFENSE } from './worldOne';
 import {
   EQUIP_SLOTS,
   EQUIP_STAT_KEYS,
@@ -103,6 +105,8 @@ export interface Progression {
   troopProgress: Record<string, TroopProgress>;
   /** Gameplay run IDs whose dungeon reward has already been credited. */
   claimedRuns: string[];
+  /** Mail IDs credited to this save. */
+  claimedMail: string[];
   /** Material inventory. */
   materials: Materials;
   /** Gameplay run IDs whose mining reward has already been credited. */
@@ -210,6 +214,12 @@ export interface Progression {
 }
 
 export interface JournalFlags {
+  worldOneScoutMet?: boolean;
+  worldOneBriarClue?: boolean;
+  worldOneFinalBriefing?: boolean;
+  worldOneDefended?: boolean;
+  worldOneAldrenDefeated?: boolean;
+  worldOneReturned?: boolean;
   elementalAdvantageHit?: boolean;
   workerDelivered?: boolean;
   bossRaidWon?: boolean;
@@ -616,6 +626,7 @@ export function createProgression(): Progression {
     attributes: { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 },
     troopProgress: createAllTroopProgress(),
     claimedRuns: [],
+    claimedMail: [],
     materials: { cyanCrystal: 0, purpleCrystal: 0 },
     claimedMiningRuns: [],
     worldSeed: null,
@@ -1639,6 +1650,7 @@ export function normalizeProgression(raw: unknown): Progression {
     attributes: { ...wardenProgress.attributes },
     troopProgress,
     claimedRuns,
+    claimedMail: [...new Set(strings(r.claimedMail))],
     // Older saves have no materials or mining claims yet.
     materials,
     claimedMiningRuns: strings(r.claimedMiningRuns),
@@ -1729,6 +1741,12 @@ export function normalizeProgression(raw: unknown): Progression {
         ? r.journalFlags as Record<string, unknown>
         : {};
       const journalFlags: JournalFlags = {
+        ...(rawFlags.worldOneScoutMet === true ? { worldOneScoutMet: true } : {}),
+        ...(rawFlags.worldOneBriarClue === true ? { worldOneBriarClue: true } : {}),
+        ...(rawFlags.worldOneFinalBriefing === true ? { worldOneFinalBriefing: true } : {}),
+        ...(rawFlags.worldOneDefended === true ? { worldOneDefended: true } : {}),
+        ...(rawFlags.worldOneAldrenDefeated === true ? { worldOneAldrenDefeated: true } : {}),
+        ...(rawFlags.worldOneReturned === true ? { worldOneReturned: true } : {}),
         ...(rawFlags.elementalAdvantageHit === true ? { elementalAdvantageHit: true } : {}),
         ...(rawFlags.workerDelivered === true ? { workerDelivered: true } : {}),
         ...(rawFlags.bossRaidWon === true ? { bossRaidWon: true } : {}),
@@ -1868,14 +1886,45 @@ export function recordFieldKill(
   };
 }
 
+/** Apply the field simulation's resolved kills and quest evidence in one save transaction. */
+export function recordWildFieldCombat(
+  p: Progression, map: WildMapId, stage: FieldStage, kills: number,
+  monsterKills: Partial<Record<MonsterKind, number>>, bossDefeated: boolean,
+): Applied | Rejection {
+  const field = recordFieldKill(p, map, stage, kills, bossDefeated);
+  if (!field.ok) return field;
+  let next = recordLanternQuestHunt(field.state, map, stage, monsterKills);
+  next = recordCodexWildKills(next, map, monsterKills).state;
+  if (map === 'forest' && (monsterKills.briarstalker ?? 0) > 0 && next.journalChapter === 2) {
+    next = { ...next, journalFlags: { ...next.journalFlags, worldOneBriarClue: true } };
+  }
+  if (map === 'fields' && stage === 1 && kills > 0 && next.journalChapter === 6
+    && next.claimedRankTasks.includes('w1-c6-01') && !next.claimedRankTasks.includes(LAST_DEFENSE)) {
+    next = { ...next, journalFlags: { ...next.journalFlags, worldOneDefended: true } };
+  }
+  return recordMonsterKills(next, monsterKills);
+}
+
+export function recordWorldOneScoutMeeting(p: Progression): Applied | Rejection {
+  if (p.journalChapter === 1 && !p.claimedRankTasks.includes('c1-visit-town')) {
+    return recordJournalFlag(p, 'worldOneScoutMet');
+  }
+  if (p.journalChapter === 6) return recordJournalFlag(p, 'worldOneFinalBriefing');
+  return { ok: false, reason: 'wrong-rank' };
+}
+
 /** Record that the player visited a location (used by Rank tasks such as visiting Lanternhold). */
 export function recordVisitedLocation(p: Progression, loc: string): Applied | Rejection {
-  if (!loc || p.visitedLocations.includes(loc)) return { ok: false, reason: 'already-visited' };
+  if (!loc) return { ok: false, reason: 'already-visited' };
+  const visited = p.visitedLocations.includes(loc);
+  const returnsAfterAldren = loc === 'town' && p.journalFlags.worldOneAldrenDefeated && !p.journalFlags.worldOneReturned;
+  if (visited && !returnsAfterAldren) return { ok: false, reason: 'already-visited' };
   return {
     ok: true,
     state: {
       ...p,
-      visitedLocations: [...p.visitedLocations, loc],
+      visitedLocations: visited ? p.visitedLocations : [...p.visitedLocations, loc],
+      journalFlags: returnsAfterAldren ? { ...p.journalFlags, worldOneReturned: true } : p.journalFlags,
     },
   };
 }
@@ -1890,14 +1939,23 @@ export function claimRankTask(
   taskId: string,
   devConfig: DevConfig = getDevConfig(),
 ): Applied | Rejection {
-  const task = RANK_TASK_BY_ID[taskId];
-  if (!task) return { ok: false, reason: 'unknown-task' };
-  if (p.claimedRankTasks.includes(taskId)) return { ok: false, reason: 'already-claimed' };
+  const definition = RANK_TASK_BY_ID[taskId];
+  if (!definition) return { ok: false, reason: 'unknown-task' };
+  const claimId = definition.kind === 'tutorial' ? 'guide:' + taskId : taskId;
+  if (p.claimedRankTasks.includes(claimId) || p.claimedRankTasks.includes(taskId)) {
+    return { ok: false, reason: 'already-claimed' };
+  }
+  let task = definition;
 
   if (task.kind === 'chapter') {
     if (task.rank !== p.journalChapter) return { ok: false, reason: 'wrong-rank' };
     const evaluated = evaluateRankTasks(p, p.journalChapter).find((t) => t.def.id === taskId);
-    if (!evaluated || !evaluated.completed) return { ok: false, reason: 'not-completed' };
+    if (!evaluated?.canClaim) return { ok: false, reason: 'not-completed' };
+    task = evaluated.def;
+  } else if (task.kind === 'tutorial') {
+    const evaluated = evaluateTutorialTasks(p).find((t) => t.def.id === taskId && t.canClaim);
+    if (!evaluated) return { ok: false, reason: 'not-completed' };
+    task = evaluated.def;
   } else if (task.kind === 'milestone') {
     const evaluated = evaluateCryptMilestones(p).find((t) => t.def.id === taskId);
     if (!evaluated || !evaluated.completed) return { ok: false, reason: 'not-completed' };
@@ -1931,7 +1989,7 @@ export function claimRankTask(
     : p.earnedTitles;
   const activeTitle = p.activeTitle ?? (task.reward.title ?? null);
 
-  const claimedRankTasks = [...p.claimedRankTasks, taskId];
+  const claimedRankTasks = [...p.claimedRankTasks, claimId];
   let next: Progression = {
     ...p,
     marks: p.marks + marksDelta,
@@ -1949,11 +2007,10 @@ export function claimRankTask(
     activeTitle,
   };
 
+  if (task.kind === 'tutorial' && evaluateTutorialTasks(next).every((t) => t.claimed)) {
+    next = { ...next, tutorialCompleted: true };
+  }
   if (task.kind === 'chapter') {
-    // Finish the dimmed 3-step onboarding spotlight as soon as Step 1-3 is claimed.
-    if (taskId === 'r1-level-and-point' && !next.tutorialCompleted) {
-      next = { ...next, tutorialCompleted: true };
-    }
     const afterTasks = evaluateRankTasks(next, next.journalChapter);
     if (
       next.journalChapter > 1 && next.journalChapter < JOURNAL_ALL_CHAPTERS_DONE
@@ -2020,7 +2077,7 @@ export function resetTutorialForReplay(p: Progression, resetToChapter1 = false):
     state: {
       ...p,
       tutorialCompleted: false,
-      seenContextualSpotlights: [],
+      ...(resetToChapter1 ? { seenContextualSpotlights: [] } : {}),
       ...(resetToChapter1 ? { journalChapter: 1, adventurerRank: 1, adventurerRankXp: 0 } : {}),
     },
   };

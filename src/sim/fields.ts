@@ -59,6 +59,14 @@ export interface FieldsMap extends OverworldMap {
   /** Open meadow cells, clear of trees and water, for monster spawns. */
   spawnCells: Cell[];
   entrance: Cell;
+  storyField?: {
+    earlySpawns: Cell[];
+    sanctuarySpawns: Cell[];
+    lairSpawns: Cell[];
+    lairTrailhead: Cell;
+    bossSpawn: Cell;
+    bossApproach: Cell;
+  };
 }
 
 export function generateFields(worldSeed: number, size = FIELDS_SIZE): FieldsMap {

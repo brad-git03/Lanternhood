@@ -1,0 +1,75 @@
+{
+  "id": "gnarlroot-sentinel",
+  "name": "Gnarlroot Sentinel",
+  "combatRole": "Tank / brute / melee",
+  "element": "earth",
+  "footprint": 2,
+  "frameSize": {
+    "width": 96,
+    "height": 96
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 48,
+    "y": 90
+  },
+  "chromaKey": "#FF00FF",
+  "sheetPattern": "gnarlroot-sentinel-{action}-4dir.png",
+  "turnaround": "gnarlroot-sentinel-turnaround-4dir.png",
+  "clips": {
+    "idle": {
+      "durationMs": [
+        220,
+        220,
+        220,
+        220
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4
+    },
+    "walk": {
+      "durationMs": [
+        105,
+        100,
+        105,
+        105,
+        100,
+        105
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6
+    },
+    "attack": {
+      "durationMs": [
+        105,
+        115,
+        125,
+        60,
+        120,
+        110,
+        95
+      ],
+      "playback": "once",
+      "framesPerDirection": 7,
+      "impactIndex": 3,
+      "isHeavy": true
+    },
+    "death": {
+      "durationMs": [
+        85,
+        95,
+        105,
+        115,
+        125,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 6
+    }
+  }
+}

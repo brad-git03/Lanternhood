@@ -4,7 +4,7 @@
 // and dynamically mounts inside open native <dialog> modals so the dim stays in the browser top layer.
 
 import type { ProgressionStore } from '../game/save';
-import { evaluateRankTasks } from '../sim/adventurerRank';
+import { evaluateTutorialTasks } from '../sim/adventurerRank';
 import { isFeatureUnlocked } from '../sim/featureGates';
 import { countClaimableMilestones } from '../sim/monsterAlbum';
 import { markContextualSpotlightSeen, setTutorialCompleted } from '../sim/progression';
@@ -102,9 +102,9 @@ export function mountTutorialSpotlight({
 
   function computeChapter1Step(): SpotlightStep | null {
     const p = store.state;
-    if (p.tutorialCompleted || p.journalChapter > 1) return null;
+    if (p.tutorialCompleted) return null;
 
-    const tasks = evaluateRankTasks(p, 1);
+    const tasks = evaluateTutorialTasks(p);
     const t1 = tasks.find((t) => t.def.id === 'r1-hunt-fields-01');
     const t2 = tasks.find((t) => t.def.id === 'r1-equip-weapon');
     const t3 = tasks.find((t) => t.def.id === 'r1-learn-skill');
@@ -120,7 +120,7 @@ export function mountTutorialSpotlight({
     if (!dismissedWelcome && t1.current === 0 && !t1.claimed && loc === 'home' && !mapOpen && !troopsOpen && !marketOpen) {
       return {
         mode: 'welcome',
-        stepLabel: 'CHAPTER I · BEGINNER GUIDE',
+        stepLabel: 'OPTIONAL · THE FIRST SPARK',
         title: `Welcome, ${p.playerName}!`,
         body: 'Monsters are gathering beyond Emberstead. Follow these 5 quick steps to win your first hunt, equip a weapon, learn a skill, sell loot at the Market, and level up!',
       };
@@ -134,7 +134,7 @@ export function mountTutorialSpotlight({
             mode: 'spotlight',
             stepLabel: 'STEP 1 OF 5 · CLAIM REWARD',
             title: 'Close World Map',
-            body: 'First Hunt complete! Close the map so you can claim your starter weapon and loot reward.',
+            body: 'First Hunt complete! Close the map so you can complete the lesson.',
             selector: '#travel-modal .world-map-close',
           };
         }
@@ -142,7 +142,7 @@ export function mountTutorialSpotlight({
           mode: 'spotlight',
           stepLabel: 'STEP 1 OF 5 · CLAIM REWARD',
           title: 'First Hunt Complete!',
-          body: 'Click Claim Reward to collect your guaranteed starter weapon, monster drops, Grave Marks, and Rank EXP.',
+          body: 'Click Complete Lesson to finish the hunt lesson. The guide shares the Scout’s starter weapon and two pieces of Rich Loam.',
           selector: '#quest-tracker-action',
         };
       }
@@ -211,7 +211,7 @@ export function mountTutorialSpotlight({
           mode: 'spotlight',
           stepLabel: 'STEP 2 OF 5 · CLAIM REWARD',
           title: 'Weapon Equipped!',
-          body: 'Click Claim Reward to collect your Grave Marks and Adventurer Rank EXP.',
+          body: 'Click Complete Lesson to continue the guide.',
           selector: '#quest-tracker-action',
         };
       }

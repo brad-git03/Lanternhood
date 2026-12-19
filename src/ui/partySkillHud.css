@@ -354,3 +354,23 @@
 @media (pointer: coarse) {
   .psh-skill:not(.is-retreat) .psh-key { display: none; }
 }
+
+.psh-soul { margin-top: 6px; }
+.psh-soul button {
+  width: 100%;
+  min-height: 28px;
+  border: 1px solid #7963a9;
+  border-radius: 4px;
+  color: #f2e3ff;
+  background: #362759;
+  font: inherit;
+}
+.psh-soul button:disabled { background: #292136; color: #cbb9dc; }
+.psh-soul button:focus-visible { outline: 2px solid #f2e3ff; outline-offset: 2px; }
+.psh-soul progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 3px;
+  accent-color: #b295f2;
+}

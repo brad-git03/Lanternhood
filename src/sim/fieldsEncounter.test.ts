@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { resolvePose } from './animation';
 import { clipLengthMs, impactTimeMs } from './clips';
 import { stepEncounter } from './encounter';
-import { generateFields } from './fields';
+import { FIELD_STAGES, fieldStageKey, getFieldStageDef } from './fieldStages';
+import { generateFields, type FieldsMap } from './fields';
 import { generateFrostveil } from './frostveil';
 import { generateMirewood } from './mirewood';
+import { generateMap } from './overworld';
 import { generateSteppe } from './steppe';
 import {
   createFieldsEncounter, FIELDS_HERO_AGGRO_RANGE, FIELDS_HERO_RESPAWN_MS,
@@ -12,7 +14,10 @@ import {
 } from './fieldsEncounter';
 import { getMapConfig } from './maps';
 import { MONSTERS } from './monsters';
-import { addLootItems, createProgression } from './progression';
+import {
+  addLootItems, addPartyCombatXp, createProgression, equipItem, getTroopProgress,
+  normalizeProgression, recordWildFieldCombat, spendAttributes, type Progression,
+} from './progression';
 import { nextRandom } from './rng';
 import { cellCenter, cellKey, cellOf } from './room';
 import { SERPENT_KIT, type SerpentElement } from './serpent';
@@ -495,5 +500,98 @@ describe('fieldsEncounter', () => {
       { gx: 20, gy: 24 },
       { gx: 20, gy: 28 },
     ]);
+  });
+
+  it('clears the expanded Chapter II forest through Vaelthorn using automatic combat', () => {
+    const save = (result: ReturnType<typeof equipItem>): Progression => {
+      if (!result.ok) throw new Error(result.reason);
+      return result.state;
+    };
+    const initial = { ...createProgression(), journalChapter: 2, activeParty: ['warden', 'priest'] };
+    let prepared = addPartyCombatXp(initial, initial.activeParty, 1400).state;
+    prepared = save(addLootItems(prepared, { 'grave-iron-broadsword': 1, 'crypt-mail': 1, 'ember-staff': 1 }));
+    prepared = save(equipItem(prepared, 'warden', 'weapon', 'grave-iron-broadsword'));
+    prepared = save(equipItem(prepared, 'warden', 'armor', 'crypt-mail'));
+    prepared = save(equipItem(prepared, 'priest', 'weapon', 'ember-staff'));
+    for (const [hero, stat] of [['warden', 'str'], ['priest', 'int']] as const) {
+      const points = getTroopProgress(prepared, hero).unspentPoints;
+      const vit = Math.floor(points / 3);
+      prepared = save(spendAttributes(prepared, { vit, [stat]: points - vit }, hero));
+    }
+
+    for (const seed of [42, 209, 413]) {
+      let p = prepared;
+      const map = generateMap('forest', seed) as FieldsMap;
+      const story = map.storyField!;
+      for (const stage of FIELD_STAGES) {
+        for (let attempt = 0; attempt < 8 && (p.fieldStagesCleared.forest ?? 0) < stage; attempt++) {
+          const field = createFieldsEncounter(p, map, seed, seed + attempt, stage);
+          const { encounter } = field;
+          const boss = encounter.actors.find((actor) => actor.monster === 'vaelthorn');
+          const remaining = getFieldStageDef(stage).clearKillsRequired - (p.fieldStageKills[fieldStageKey('forest', stage)] ?? 0);
+          if (stage === 5) {
+            expect(cellOf(encounter.actors[0].pos)).toEqual(story.lairTrailhead);
+            expect(cellOf(boss!.pos)).toEqual(story.bossSpawn);
+          }
+          for (let frame = 0; frame < 7200 && !field.defeated; frame++) {
+            stepFieldsEncounter(field);
+            if (stage === 5 ? field.pendingBossDefeats.length : field.pendingKills >= remaining) break;
+          }
+          if (stage === 5) {
+            const firstBossHit = encounter.events.find((event) => event.type === 'hit'
+              && (event.attacker === boss?.id || event.target === boss?.id));
+            expect(firstBossHit?.t).toBeLessThan(5_000);
+            expect(field.pendingBossDefeats).toContain('Vaelthorn, the Antlered Gloam');
+          }
+          p = save(recordWildFieldCombat(p, 'forest', stage, field.pendingKills,
+            field.pendingMonsterKills, field.pendingBossDefeats.length > 0));
+        }
+        expect(p.fieldStagesCleared.forest, `seed ${seed}, stage ${stage}`).toBe(stage);
+        if (stage === 1) expect(p.journalFlags.worldOneBriarClue).toBe(true);
+        const reloaded = normalizeProgression(JSON.parse(JSON.stringify(p)));
+        expect(reloaded.fieldStagesCleared.forest).toBe(stage);
+      }
+      expect(p.journalFlags.worldOneBriarClue).toBe(true);
+      const replay = createFieldsEncounter(p, map, seed, seed, 5);
+      expect(replay.storyLair).toBeUndefined();
+      expect(replay.entrance).toEqual(map.entrance);
+    }
+  }, 30_000);
+
+  it('spawns Gloamroot Forest monsters, fires Lanternshade amber-hex-bolt, and Vaelthorn casts Amber-Pyre Rupture', () => {
+    const p = createProgression();
+    p.activeParty = ['warden', 'wizard'];
+    const map = generateMap('forest', 42) as FieldsMap;
+    expect(map.spawnCells.length).toBeGreaterThan(10);
+    const fe = createFieldsEncounter(p, map, 42, 42, 5);
+    fe.encounter.skillMode = 'manual';
+
+    const vaelthorn = fe.encounter.actors.find((a) => a.monster === 'vaelthorn');
+    expect(vaelthorn).toBeDefined();
+    expect(vaelthorn!.boss).toBe('field');
+    expect(fe.encounter.actors.some((a) => a.monster === 'briarstalker')).toBe(true);
+    expect(fe.encounter.actors.some((a) => a.monster === 'gnarlroot-sentinel')).toBe(true);
+    const lanternshade = fe.encounter.actors.find((a) => a.monster === 'lanternshade');
+    expect(lanternshade).toBeDefined();
+
+    const warden = fe.encounter.actors.find((a) => a.id === 'warden')!;
+    vaelthorn!.pos = { gx: warden.pos.gx + 2, gy: warden.pos.gy };
+    vaelthorn!.state = 'idle';
+    vaelthorn!.attack = null;
+    vaelthorn!.cooldownMs = 0;
+
+    lanternshade!.pos = { gx: warden.pos.gx, gy: warden.pos.gy + 2.5 };
+    lanternshade!.state = 'idle';
+    lanternshade!.attack = null;
+    lanternshade!.cooldownMs = 0;
+
+    for (let t = 0; t < 1800; t += FIELDS_STEP_MS) {
+      stepFieldsEncounter(fe, FIELDS_STEP_MS);
+    }
+
+    expect(fe.encounter.events.some((e) => e.type === 'vaelthorn-pyre-mark' && e.source === vaelthorn!.id)).toBe(true);
+    expect(fe.encounter.events.some((e) => e.type === 'vaelthorn-pyre-erupt' && e.source === vaelthorn!.id)).toBe(true);
+    expect(fe.encounter.events.some((e) => e.type === 'hit' && e.attacker === vaelthorn!.id && e.skillId === 'amber-pyre-rupture')).toBe(true);
+    expect(fe.encounter.events.some((e) => e.type === 'cast-release' && e.caster === lanternshade!.id)).toBe(true);
   });
 });

@@ -193,10 +193,10 @@ describe('party formations', () => {
   });
 
   it('locks party edits in wild fields and combat instances, and unlocks in safe hubs', () => {
-    for (const loc of ['fields', 'steppe', 'mirewood', 'frostveil', 'crypt', 'bossraid', 'guildwar']) {
+    for (const loc of ['fields', 'forest', 'steppe', 'mirewood', 'frostveil', 'crypt', 'bossraid', 'guildwar']) {
       expect(isPartyEditLocked(loc)).toBe(true);
     }
-    for (const loc of ['home', 'town', 'steppetown', 'frostveiltown', 'forest', 'dummytest', 'battlearena']) {
+    for (const loc of ['home', 'town', 'steppetown', 'frostveiltown', 'dummytest', 'battlearena']) {
       expect(isPartyEditLocked(loc)).toBe(false);
     }
   });

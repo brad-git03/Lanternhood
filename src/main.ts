@@ -9,14 +9,15 @@ import { ProgressionStore } from './game/save';
 import {
   addLootItems,
   leveledUpTroopIds,
-  recordFieldKill,
-  recordLanternQuestHunt,
+  recordWildFieldCombat,
+  recordWorldOneScoutMeeting,
   recordJournalFlag,
   recordVisitedLocation,
   type Progression,
 } from './sim/progression';
 import { formatFieldStageName, hasFieldStages, type FieldStage } from './sim/fieldStages';
 import type { TaskGoTarget } from './sim/adventurerRank';
+import { canEnterHollowCitadel } from './sim/worldOne';
 import { startLiveConfigSync } from './auth/liveConfig';
 import { onDevConfigChange } from './sim/devConfig';
 import { isFeatureUnlocked } from './sim/featureGates';
@@ -25,8 +26,7 @@ import { mountQuestTracker } from './ui/questTracker';
 import { mountLanternQuestNpc } from './ui/lanternQuests';
 import { evaluateLanternQuest, LANTERN_QUEST_NPCS, LANTERN_QUESTS, type LanternQuestNpc } from './sim/lanternQuests';
 import { mountTutorialSpotlight } from './ui/tutorialSpotlight';
-import { collectMonsterCards, diffBestiaryProgress, recordMonsterKills } from './sim/monsterAlbum';
-import { recordCodexWildKills } from './sim/monsterCodex';
+import { collectMonsterCards, diffBestiaryProgress } from './sim/monsterAlbum';
 import { syncFieldCardLoadout, type FieldDropEvent } from './sim/fieldsEncounter';
 import { CRYPT_ROOM } from './sim/room';
 import { DUNGEON_NAME } from './sim/dungeon';
@@ -213,12 +213,12 @@ game.events.once(Phaser.Core.Events.READY, () => {
     titleBanner.append(titleText);
     stage.append(titleBanner);
     let bannerTimer: number | undefined;
-    const showMapTitle = (where: Location) => {
-      titleText.textContent = where === 'home'
+    const showMapTitle = (where: Location, displayName?: string) => {
+      titleText.textContent = displayName ?? (where === 'home'
         ? HOME_NAME
         : isWildMap(where) && hasFieldStages(where)
           ? formatFieldStageName(LOCATION_NAMES[where], activeFieldStage)
-          : LOCATION_NAMES[where];
+          : LOCATION_NAMES[where]);
       titleBanner.classList.add('visible');
       if (bannerTimer !== undefined) window.clearTimeout(bannerTimer);
       bannerTimer = window.setTimeout(() => {
@@ -246,8 +246,8 @@ game.events.once(Phaser.Core.Events.READY, () => {
     const afterRender = () => new Promise<void>((resolve) => {
       game.events.once(Phaser.Core.Events.POST_RENDER, () => resolve());
     });
-    const switchLocation = async (where: Location, label: string, prepare: () => void) => {
-      await mapLoading.show(where, LOCATION_NAMES[where], () => {
+    const switchLocation = async (where: Location, label: string, prepare: () => void, displayName?: string) => {
+      await mapLoading.show(where, displayName ?? LOCATION_NAMES[where], () => {
         showDestination(where, label);
         prepare();
         showLocation(where);
@@ -256,7 +256,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
         raidController?.setLocation(where);
         return afterRender();
       });
-      showMapTitle(where);
+      showMapTitle(where, displayName);
     };
     const travel = async (where: Location, stage?: FieldStage) => {
       if (!ready || mapLoading.active) return;
@@ -276,7 +276,12 @@ game.events.once(Phaser.Core.Events.READY, () => {
       }
       if (where === 'dummytest' && !isVerifiedAdmin()) return;
       const nextStage: FieldStage = isWildMap(where) ? (stage ?? 1) : activeFieldStage;
-      if (location === where && (!isWildMap(where) || nextStage === activeFieldStage)) return;
+      if (location === where && (!isWildMap(where) || nextStage === activeFieldStage)) {
+        if (where === 'town' && store.state.journalFlags.worldOneAldrenDefeated && !store.state.journalFlags.worldOneReturned) {
+          void store.commit((p) => recordVisitedLocation(p, where));
+        }
+        return;
+      }
       if (isWildMap(where)) activeFieldStage = nextStage;
       const fromTemporaryMap = location === 'dummytest' || location === 'battlearena';
       const firstCryptVisit = where === 'crypt' && !enteredCrypt;
@@ -305,14 +310,14 @@ game.events.once(Phaser.Core.Events.READY, () => {
       }
       if (where === 'crypt' && !canAccessCrypt()) void travel('home');
     };
-    const enterBossArena = async (bossId: import('./sim/bossRaid').RaidBossId) => {
-      if (!ready || mapLoading.active) return;
-      await switchLocation('bossraid', 'Boss Raid arena', () => {
+    const enterBossArena = async (bossId: import('./sim/bossRaid').RaidBossId, storyFinale = false) => {
+      if (!ready || mapLoading.active || (storyFinale && !canEnterHollowCitadel(store.state))) return;
+      await switchLocation('bossraid', storyFinale ? 'Hollow Citadel' : 'Boss Raid arena', () => {
         game.scene.wake('overworld');
-        world.enterBossRaid(bossId, store.state);
+        world.enterBossRaid(bossId, store.state, { storyFinale });
         bossRaidUi?.setActive(true);
         world.recenter();
-      });
+      }, storyFinale ? 'Hollow Citadel' : undefined);
     };
     const enterGuildWar = async (tier: number) => {
       if (!ready || mapLoading.active) return;
@@ -408,13 +413,7 @@ game.events.once(Phaser.Core.Events.READY, () => {
     });
     world.onFieldsKills(({ mapId, stage, kills, monsterKills, bossDefeated }) => {
       const beforeAlbum = store.state.monsterAlbum;
-      void store.commit((p) => {
-        const afterField = recordFieldKill(p, mapId, stage ?? 1, kills, bossDefeated);
-        let next = afterField.ok ? afterField.state : p;
-        next = recordLanternQuestHunt(next, mapId, stage ?? 1, monsterKills);
-        next = recordCodexWildKills(next, mapId, monsterKills).state;
-        return recordMonsterKills(next, monsterKills);
-      }).then((res) => {
+      void store.commit((p) => recordWildFieldCombat(p, mapId, stage ?? 1, kills, monsterKills, bossDefeated)).then((res) => {
         if (!res.ok) return;
         const diff = diffBestiaryProgress(beforeAlbum, res.state.monsterAlbum);
         if (diff.newlyDiscovered.length || diff.newlyReachedMilestones.length) {
@@ -471,10 +470,11 @@ game.events.once(Phaser.Core.Events.READY, () => {
       tutorialSpotlight?.refresh();
     });
     const handleGoTarget = (target: TaskGoTarget) => {
-      const stageMatch = /^(fields|steppe|mirewood|frostveil)-0([1-5])$/.exec(target);
+      const stageMatch = /^(fields|forest|steppe|mirewood|frostveil)-0([1-5])$/.exec(target);
       if (stageMatch) {
-        void travel(stageMatch[1] as 'fields' | 'steppe' | 'mirewood' | 'frostveil', Number(stageMatch[2]) as 1 | 2 | 3 | 4 | 5);
-      } else if (target === 'tutorial') void travel('tutorial');
+        void travel(stageMatch[1] as 'fields' | 'forest' | 'steppe' | 'mirewood' | 'frostveil', Number(stageMatch[2]) as 1 | 2 | 3 | 4 | 5);
+      } else if (target === 'hollow-citadel') void enterBossArena('hollow-regent', true);
+      else if (target === 'tutorial') void travel('tutorial');
       else if (target === 'market') window.dispatchEvent(new CustomEvent('lantern:open-tool-shop'));
       else if (target === 'deploy-party') {
         if (isPartyEditLocked(location)) {
@@ -514,7 +514,25 @@ game.events.once(Phaser.Core.Events.READY, () => {
     const questNpc = mountLanternQuestNpc(
       document.getElementById('app')!, store, () => questTracker?.openJournal('quests'), () => world.openTownBlacksmith(),
     );
-    world.onLanternQuestNpc((npc) => questNpc.open(npc));
+    world.onLanternQuestNpc((npc) => {
+      const p = store.state;
+      if (npc === 'lantern-scout' && p.journalChapter === 1 && !p.journalFlags.worldOneScoutMet
+        && !p.claimedRankTasks.includes('c1-visit-town')) {
+        void store.commit(recordWorldOneScoutMeeting).then((result) => {
+          if (result.ok) questTracker?.openJournal('chapters');
+          else questNpc.open(npc);
+        });
+        return;
+      }
+      if (npc === 'lantern-scout' && p.journalChapter === 6 && !p.journalFlags.worldOneFinalBriefing) {
+        void store.commit(recordWorldOneScoutMeeting).then((result) => {
+          if (result.ok) questTracker?.openJournal('chapters');
+          else questNpc.open(npc);
+        });
+        return;
+      }
+      questNpc.open(npc);
+    });
     function refreshQuestMarkers(p: Progression): void {
       const markers: Partial<Record<LanternQuestNpc, string>> = {};
       for (const npc of Object.keys(LANTERN_QUEST_NPCS) as LanternQuestNpc[]) {
@@ -522,6 +540,11 @@ game.events.once(Phaser.Core.Events.READY, () => {
           .map((quest) => evaluateLanternQuest(p, quest).status);
         if (statuses.includes('ready')) markers[npc] = '?';
         else if (statuses.includes('available')) markers[npc] = '!';
+      }
+      if ((p.journalChapter === 1 && !p.journalFlags.worldOneScoutMet
+        && !p.claimedRankTasks.includes('c1-visit-town'))
+        || (p.journalChapter === 6 && !p.journalFlags.worldOneFinalBriefing)) {
+        markers['lantern-scout'] = '!';
       }
       world.setLanternQuestMarkers(markers);
     }

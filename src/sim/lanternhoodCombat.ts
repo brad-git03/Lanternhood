@@ -1,3 +1,4 @@
+import { soulHealing } from './soulburst/combat';
 import { SKELETON_WARRIOR_ANIM, lanternAction, type LanternClass } from './class/lanternhood';
 import { clipLengthMs, type Direction } from './clips';
 import { SKILL_COMBAT_BY_ID } from './combatSkills';
@@ -5,7 +6,6 @@ import type { CombatStats } from './characters';
 import type { AttackInProgress, Combatant, Encounter } from './encounter';
 import type { GridPoint } from './iso';
 import { cellCenter, cellOf, isFloor } from './room';
-import { receivedHealing } from './statusEffects';
 
 export type LanternFx = {
   type: 'lantern-fx'; t: number; classId: LanternClass; effect: string; at: GridPoint;
@@ -180,7 +180,7 @@ function heal(enc: Encounter, actor: Combatant, target: Combatant, amount: numbe
   const perStack = scaledFloat(4, actor.skillPower['druid-flourishing-life'], LANTERN_CAPS.flourishingLifePerStackPct);
   const bonus=Math.min(LANTERN_CAPS.druidHealBonusTotalPct,((actor.lantern?.growth??0)*perStack)+lanternBlessedHealPct(actor,enc.timeMs));
   const before=target.hp;
-  target.hp=Math.min(target.stats.maxHp,before+receivedHealing(target,Math.round(amount*(1+bonus/100)),enc.timeMs));
+  target.hp=Math.min(target.stats.maxHp,before+soulHealing(enc,target,Math.round(amount*(1+bonus/100))));
   if (target.hp<=before) return;
   enc.events.push({t:enc.timeMs,type:'heal',healId:enc.nextEffectId++,source:actor.id,target:target.id,
     skillId:id,amount:target.hp-before,hpAfter:target.hp});

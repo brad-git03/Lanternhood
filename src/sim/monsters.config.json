@@ -1750,5 +1750,234 @@
         "maxQty": 3
       }
     ]
+  },
+  "briarstalker": {
+    "id": "briarstalker",
+    "name": "Briarstalker",
+    "element": "shadow",
+    "stats": {
+      "maxHp": 44,
+      "damage": 8,
+      "range": 1.35,
+      "moveSpeed": 2.0,
+      "aggroRange": 6.5,
+      "recoveryMs": 440,
+      "attackSpeedPct": 0,
+      "critChancePct": 10,
+      "critDamagePct": 175,
+      "magicAttack": 0,
+      "castSpeedPct": 0
+    },
+    "drops": [
+      {
+        "itemId": "shadow-thorn-hide",
+        "name": "Shadow-Thorn Hide",
+        "rarity": "common",
+        "dropRate": 0.10,
+        "minQty": 1,
+        "maxQty": 2
+      },
+      {
+        "itemId": "split-bone-mask",
+        "name": "Split Bone Mask",
+        "rarity": "uncommon",
+        "dropRate": 0.05,
+        "minQty": 1,
+        "maxQty": 1
+      },
+      {
+        "itemId": "dusk-purple-shard",
+        "name": "Dusk-Dusted Purple Shard",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 1
+      },
+      {
+        "itemId": "gloamroot-dusk-stone",
+        "name": "Gloamroot Dusk Stone",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 1,
+        "wildOnly": true
+      }
+    ]
+  },
+  "gnarlroot-sentinel": {
+    "id": "gnarlroot-sentinel",
+    "name": "Gnarlroot Sentinel",
+    "element": "earth",
+    "stats": {
+      "maxHp": 82,
+      "damage": 12,
+      "range": 1.45,
+      "moveSpeed": 0.9,
+      "aggroRange": 5.5,
+      "recoveryMs": 880,
+      "attackSpeedPct": 0,
+      "critChancePct": 0,
+      "critDamagePct": 175,
+      "magicAttack": 0,
+      "castSpeedPct": 0
+    },
+    "drops": [
+      {
+        "itemId": "charred-heartwood",
+        "name": "Charred Heartwood",
+        "rarity": "common",
+        "dropRate": 0.10,
+        "minQty": 1,
+        "maxQty": 2
+      },
+      {
+        "itemId": "totem-stone-slab",
+        "name": "Totem Stone Slab",
+        "rarity": "uncommon",
+        "dropRate": 0.05,
+        "minQty": 1,
+        "maxQty": 1
+      },
+      {
+        "itemId": "amber-touched-core",
+        "name": "Amber-Touched Core",
+        "rarity": "epic",
+        "dropRate": 0.005,
+        "minQty": 1,
+        "maxQty": 1
+      },
+      {
+        "itemId": "gloamroot-dusk-stone",
+        "name": "Gloamroot Dusk Stone",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 1,
+        "wildOnly": true
+      }
+    ]
+  },
+  "lanternshade": {
+    "id": "lanternshade",
+    "name": "Lanternshade",
+    "element": "ghost",
+    "stats": {
+      "maxHp": 32,
+      "damage": 7,
+      "range": 3.6,
+      "moveSpeed": 1.35,
+      "aggroRange": 6.5,
+      "recoveryMs": 650,
+      "attackSpeedPct": 0,
+      "critChancePct": 0,
+      "critDamagePct": 175,
+      "magicAttack": 7,
+      "castSpeedPct": 0
+    },
+    "drops": [
+      {
+        "itemId": "tattered-bark-shroud",
+        "name": "Tattered Bark Shroud",
+        "rarity": "common",
+        "dropRate": 0.10,
+        "minQty": 1,
+        "maxQty": 2
+      },
+      {
+        "itemId": "flickering-wick-skull",
+        "name": "Flickering Wick-Skull",
+        "rarity": "uncommon",
+        "dropRate": 0.05,
+        "minQty": 1,
+        "maxQty": 1
+      },
+      {
+        "itemId": "loam-cyan-shard",
+        "name": "Loam-Bound Cyan Shard",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 1
+      },
+      {
+        "itemId": "gloamroot-dusk-stone",
+        "name": "Gloamroot Dusk Stone",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 1,
+        "wildOnly": true
+      }
+    ]
+  },
+  "vaelthorn": {
+    "id": "vaelthorn",
+    "name": "Vaelthorn, the Antlered Gloam",
+    "element": "shadow",
+    "isBoss": true,
+    "stats": {
+      "maxHp": 280,
+      "damage": 18,
+      "range": 1.75,
+      "moveSpeed": 0.9,
+      "aggroRange": 6.5,
+      "recoveryMs": 950,
+      "attackSpeedPct": 0,
+      "critChancePct": 10,
+      "critDamagePct": 160,
+      "magicAttack": 0,
+      "castSpeedPct": 0
+    },
+    "drops": [
+      {
+        "itemId": "woven-gloamroot-bark",
+        "name": "Woven Gloamroot Bark",
+        "rarity": "uncommon",
+        "dropRate": 0.05,
+        "minQty": 1,
+        "maxQty": 3
+      },
+      {
+        "itemId": "ribcage-amber-core",
+        "name": "Ribcage Amber Core",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 2
+      },
+      {
+        "itemId": "antlered-stag-crown",
+        "name": "Antlered Stag Crown",
+        "rarity": "epic",
+        "dropRate": 0.005,
+        "minQty": 1,
+        "maxQty": 1
+      },
+      {
+        "itemId": "loam-cyan-shard",
+        "name": "Loam-Bound Cyan Shard",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 3
+      },
+      {
+        "itemId": "dusk-purple-shard",
+        "name": "Dusk-Dusted Purple Shard",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 2
+      },
+      {
+        "itemId": "gloamroot-dusk-stone",
+        "name": "Gloamroot Dusk Stone",
+        "rarity": "rare",
+        "dropRate": 0.0075,
+        "minQty": 1,
+        "maxQty": 1,
+        "wildOnly": true
+      }
+    ]
   }
 }

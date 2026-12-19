@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcane Sage · Motion study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14131d;color:#eee6dc;font:16px system-ui;text-align:center}main{width:min(100%,1060px);margin:6vh auto;padding:16px}small,h2{font:13px monospace;color:#efc78d;text-transform:uppercase;letter-spacing:.18em}h1{font:normal 42px Georgia;margin:10px 0 30px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px}article{border:1px solid #524350;background:radial-gradient(ellipse at center,#544e60,#24212e 72%);border-radius:6px;padding:12px 0}canvas{width:min(100%,320px);image-rendering:pixelated;display:block;margin:auto}button,select{background:#2b2737;color:#ffdfab;border:1px solid #71594a;padding:9px 14px;border-radius:4px;font:inherit;cursor:pointer}footer{margin:24px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}input{accent-color:#efc78d;width:85%}output{display:block;font:13px monospace;color:#c6bdc9;margin:8px}
+</style>
+<main><small>The Last Lantern</small><h1>Arcane Sage</h1><section></section><footer><button id="toggle">Pause</button><select aria-label="Playback speed" id="speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>Normal speed</option></select><button id="size">Actual size</button></footer></main>
+<script>
+const toggle=document.querySelector('#toggle'),size=document.querySelector('#size'),speed=document.querySelector('#speed');
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, last=performance.now(),small=false;
+function play(v){playing=v;toggle.textContent=v?'Pause':'Play'}
+play(playing);toggle.onclick=()=>play(!playing);
+size.onclick=()=>{small=!small;size.textContent=small?'Enlarge':'Actual size'};
+const clips=[['Idle',40,60],['Walking',16,40],['Casting',40,50]].map(([title,n,ms],i)=>{
+ const el=document.createElement('article');
+ el.innerHTML='<h2>'+title+'</h2><canvas width="320" height="320"></canvas><input type="range" aria-label="'+title+' frame" min="0" max="'+(n-1)+'" value="0"><output></output>';
+ document.querySelector('section').append(el);
+ const img=new Image(),ctx=el.querySelector('canvas').getContext('2d'),bar=el.querySelector('input');
+ img.src=['idle','walk','cast'][i]+'.png';ctx.imageSmoothingEnabled=false;
+ let time=0;
+ bar.oninput=()=>{play(false);time=+bar.value*ms};
+ return dt=>{
+ if(playing)time=(time+dt)% (n*ms);
+ let j=Math.floor(time/ms),s=small?1:5;
+ ctx.clearRect(0,0,320,320);ctx.fillStyle='#191623';ctx.beginPath();ctx.ellipse(160,160+18*s,14*s,2*s,0,0,Math.PI*2);ctx.fill();
+ if(img.naturalWidth)ctx.drawImage(img,j%8*64,Math.floor(j/8)*64,64,64,160-32*s,160-32*s,64*s,64*s);
+ bar.value=j;el.querySelector('output').textContent=(j+1)+' / '+n;
+ }
+});
+function update(now){clips.forEach(draw=>draw((now-last)*Number(speed.value)));last=now;requestAnimationFrame(update)}
+requestAnimationFrame(update)
+</script></html>

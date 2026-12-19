@@ -1,4 +1,6 @@
-import { CARD_STATUS, receivedHealing } from './statusEffects';
+import { soulHealing } from './soulburst/combat';
+import { CARD_STATUS } from './statusEffects';
+import { elementPct, type Element } from './elements';
 import type { Combatant, Encounter } from './encounter';
 import type { MonsterCardId } from './monsterCards';
 
@@ -9,10 +11,16 @@ export interface CardCombatState {
   stationarySince: number;
   gx: number;
   gy: number;
+  pounceAnchorGx?: number;
+  pounceAnchorGy?: number;
+  pounceReadyUntil?: number;
   veilUntil?: number;
   barbUntil?: number;
   quickRecovery?: boolean;
   challenges?: Map<string, number>;
+  emberHits?: number;
+  emberTargetReadyAt?: Map<string, number>;
+  emberAtkCutUntil?: number;
   renewal?: number;
 }
 
@@ -41,6 +49,8 @@ interface CardHit {
   projectile: boolean;
   melee: boolean;
   critical?: boolean;
+  element?: Element;
+  hpLost?: number;
 }
 
 export function cardAttackMultiplier(enc: Encounter, attacker: Combatant, target: Combatant, hit: CardHit): number {
@@ -55,6 +65,14 @@ export function cardAttackMultiplier(enc: Encounter, attacker: Combatant, target
     runtime.readyAt['two-headed-serpent'] = now + 4000;
   }
   runtime.lastTarget = target.id;
+  if (!hit.magic && hit.melee && active(attacker, 'briarstalker')
+    && (runtime.pounceReadyUntil ?? 0) > now && ready(attacker, 'briarstalker', now)) {
+    percent += CARD_STATUS.briarPounce.bonusPct;
+    runtime.pounceReadyUntil = 0;
+    runtime.pounceAnchorGx = attacker.pos.gx;
+    runtime.pounceAnchorGy = attacker.pos.gy;
+    runtime.readyAt.briarstalker = now + CARD_STATUS.briarPounce.cooldownMs;
+  }
   if (!hit.magic && active(attacker, 'sunscale-scorpion') && (runtime.barbUntil ?? 0) > now) {
     percent += CARD_STATUS.scorpionBarb.bonusPct;
     runtime.barbUntil = 0;
@@ -66,6 +84,20 @@ export function cardAttackMultiplier(enc: Encounter, attacker: Combatant, target
   return 1 + percent / 100;
 }
 
+export function cardCritDamageMultiplier(enc: Encounter, attacker: Combatant, target: Combatant, hit: CardHit): number {
+  if (!hit.critical || !hit.magic || !attacker.stats.monsterCardPassives) return 1;
+  const now = enc.timeMs;
+  if (!active(attacker, 'lanternshade') || target.hp >= target.stats.maxHp * CARD_STATUS.amberBeacon.maxTargetHpRatio
+    || !ready(attacker, 'lanternshade', now)) return 1;
+  state(attacker, now).readyAt.lanternshade = now + CARD_STATUS.amberBeacon.cooldownMs;
+  return 1 + CARD_STATUS.amberBeacon.bonusPct / 100;
+}
+
+export function cardOutgoingAtkCutPct(enc: Encounter, attacker: Combatant | undefined): number {
+  if (!attacker?.cardCombat?.emberAtkCutUntil || attacker.cardCombat.emberAtkCutUntil <= enc.timeMs) return 0;
+  return CARD_STATUS.vaelthornEmber.atkCutPct;
+}
+
 export function cardDefenseMultiplier(enc: Encounter, target: Combatant, hit: CardHit): number {
   if (!target.stats.monsterCardPassives) return 1;
   const now = enc.timeMs;
@@ -75,6 +107,8 @@ export function cardDefenseMultiplier(enc: Encounter, target: Combatant, hit: Ca
   if (hit.melee && active(target, 'treant') && now - runtime.stationarySince >= 2000) percent += 10;
   if (hit.projectile && active(target, 'dustwisp') && (runtime.veilUntil ?? 0) > now) percent += CARD_STATUS.dustwispVeil.reductionPct;
   if (hit.magic && active(target, 'blightcap-brute') && target.hp > target.stats.maxHp / 2) percent += 10;
+  if ((hit.element === 'shadow' || hit.element === 'earth') && active(target, 'gnarlroot-sentinel')
+    && target.hp > target.stats.maxHp * CARD_STATUS.barkBastion.minHpRatio) percent += CARD_STATUS.barkBastion.reductionPct;
   if (active(target, 'frostback-brute') && enc.actors.filter((enemy) =>
     enemy.team !== target.team && living(enemy) && distance(enemy, target) <= 1.75).length >= 2) percent += 12;
   return 1 - percent / 100;
@@ -93,7 +127,7 @@ export function cardHeavyHitReduction(enc: Encounter, target: Combatant, taken: 
 
 function heal(enc: Encounter, source: Combatant, target: Combatant, amount: number, card: MonsterCardId): void {
   const before = target.hp;
-  target.hp = Math.min(target.stats.maxHp, target.hp + receivedHealing(target, amount, enc.timeMs));
+  target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, amount));
   if (before < target.hp) enc.events.push({
     t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: source.id, target: target.id,
     amount: target.hp - before, hpAfter: target.hp, skillId: card,
@@ -149,6 +183,29 @@ export function onCardDamageDealt(enc: Encounter, attacker: Combatant, target: C
     const challenges = runtime.challenges ??= new Map();
     if (!challenges.has(target.id)) challenges.set(target.id, now + CARD_STATUS.skarrChallenge.durationMs);
   }
+  if (active(attacker, 'vaelthorn') && (hit.hpLost ?? 0) > 0) {
+    runtime.emberHits = (runtime.emberHits ?? 0) + 1;
+    if (runtime.emberHits >= CARD_STATUS.vaelthornEmber.hitsPerProc) {
+      runtime.emberHits = 0;
+      const readyMap = runtime.emberTargetReadyAt ??= new Map();
+      if ((readyMap.get(target.id) ?? 0) <= now && living(target)) {
+        readyMap.set(target.id, now + CARD_STATUS.vaelthornEmber.cooldownMs);
+        const pct = elementPct('shadow', target.stats.element ?? 'neutral');
+        const bonusDmg = pct > 0 ? Math.max(1, Math.round((hit.hpLost ?? 0) * CARD_STATUS.vaelthornEmber.bonusShadowPct / 100 * pct / 100)) : 0;
+        if (bonusDmg > 0 && !target.trainingDummy) {
+          target.hp = Math.max(0, target.hp - bonusDmg);
+        }
+        if (bonusDmg > 0) {
+          enc.events.push({
+            t: now, type: 'hit', attackId: enc.nextAttackId++, attacker: attacker.id, target: target.id,
+            damage: bonusDmg, hpLost: bonusDmg, hpAfter: target.hp, critical: false,
+            element: 'shadow', ...(pct !== 100 ? { elementPct: pct } : {}), skillId: 'vaelthorn',
+          });
+        }
+        state(target, now).emberAtkCutUntil = now + CARD_STATUS.vaelthornEmber.durationMs;
+      }
+    }
+  }
 }
 
 export function stepCardPassives(enc: Encounter, actor: Combatant, dt: number): void {
@@ -158,6 +215,18 @@ export function stepCardPassives(enc: Encounter, actor: Combatant, dt: number): 
     runtime.gx = actor.pos.gx;
     runtime.gy = actor.pos.gy;
     runtime.stationarySince = enc.timeMs;
+  }
+  if (active(actor, 'briarstalker')) {
+    const ax = runtime.pounceAnchorGx ?? actor.pos.gx;
+    const ay = runtime.pounceAnchorGy ?? actor.pos.gy;
+    if (runtime.pounceAnchorGx === undefined) {
+      runtime.pounceAnchorGx = ax;
+      runtime.pounceAnchorGy = ay;
+    } else if (Math.hypot(actor.pos.gx - ax, actor.pos.gy - ay) >= CARD_STATUS.briarPounce.minMoveTiles) {
+      runtime.pounceReadyUntil = enc.timeMs + CARD_STATUS.briarPounce.windowMs;
+      runtime.pounceAnchorGx = actor.pos.gx;
+      runtime.pounceAnchorGy = actor.pos.gy;
+    }
   }
   if (!active(actor, 'earthlime') || actor.hp >= actor.stats.maxHp / 2 ||
     enc.timeMs - (runtime.lastHpLossAt ?? 0) < 5000) return;

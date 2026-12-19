@@ -1,0 +1,112 @@
+GLOAMROOT FOREST (24 × 24 CURSED WOODLAND)
+Game-ready 16-bit/32-bit dark-fantasy pixel art for a cursed ancient forest
+
+Generate Asset 1 (Ground Tileset) first so its palette and value range serve as the ground reference for all props, landmarks, and the forest pool.
+For every prop, attach its matching 2:1 isometric footprint guide PNG from `art-drafts/guides/gloamroot-forest/guide-*.png` (or keep a solid flat #FF00FF chroma-key background with zero border/margin).
+
+======================================================================
+SHARED ART & TECHNICAL RULES
+======================================================================
+- Projection: True orthographic 2:1 dimetric (isometric) projection. Each 1 × 1 world tile is a 64 × 32 pixel diamond (halfW = 32, halfH = 16). Ground edges rise or fall exactly 1 px vertically per 2 px horizontally. Keep tree trunks, pillars, and posts strictly plumb (vertical).
+- Style: Crisp, clustered 16-bit/32-bit dark-fantasy RPG pixel art matching *Vaelthorn, the Antlered Gloam*, *Briarstalker*, *Gnarlroot Sentinel*, and *Lanternshade*. Clean 1 px dark charcoal/indigo outlines, stepped palette shading, zero anti-aliasing, zero painterly blur, zero muddy black noise.
+- Palette & Lighting: Diffuse cool moonlit upper-left canopy light, deep moss-ash greens, charred umber bark, weathered gray totem stone, shadow-violet mist in crevices, and restrained glowing warm lantern-amber (`#F6B94D` / `#FFE082`) accents in sap veins, runes, and wisp lanterns.
+- Chroma-Key & Cleanliness: Solid flat `#FF00FF` pure magenta background (or clean alpha transparency) with zero labels, zero text, zero borders, zero baked-in ground grass pads (ground shadow/contact sits cleanly inside the footprint).
+- When using a `guide-*.png` reference: use the gray diamond ONLY to align the 2:1 ground contact footprint; do NOT draw the gray grid lines, dashed verticals, or orange highlight in the final sprite—replace the outer backdrop completely with solid flat `#FF00FF` magenta.
+
+======================================================================
+ASSET 1 — GROUND TILESET (`gloamroot-tileset.png`)
+======================================================================
+Target processed output: 256 × 96 px PNG (3 rows × 4 columns of 64 × 32 px 2:1 diamonds, 0 px spacing/margins).
+- Guide: None (flat 4×3 sheet of 64 × 32 diamonds on solid `#FF00FF` background; the processor script slices and applies exact 64 × 32 diamond alpha masks).
+- Palette & Seamlessness: All 4 variants in each row must tile seamlessly in every direction with identical edge values.
+
+Prompt for Nano Banana:
+> Crisp 16-bit dark-fantasy 2:1 isometric pixel-art ground tileset sheet for a cursed ancient forest, arranged in an exact 4-column by 3-row grid (4 variants per row, 12 tiles total, zero gaps or spacing) of flat 2:1 isometric 64×32 diamond tiles on a solid `#FF00FF` magenta background. No labels, no grid borders, no cast shadows.
+> Row 0 (top, 4 variants) — Dark Mossy Forest Floor: deep twilight evergreen-olive grass, damp forest moss clusters, subtle violet-slate shadows, and tiny muted fern/clover pixels; seamless across all 4 variants.
+> Row 1 (middle, 4 variants) — Root-Ribbed Peat Trail: packed dark umber-brown forest dirt path with subtle exposed gnarled surface roots running along 2:1 isometric diagonals, small weathered pebbles, and soft muddy wheel/boot wear.
+> Row 2 (bottom, 4 variants) — Deep Briar & Autumn Litter: darker twilight forest soil carpeted with deep moss patches, fallen russet-amber oak leaves, tangled dark briar twigs, and subtle charcoal shadow pockets.
+> Crisp pixel clusters, zero anti-aliasing, zero blur.
+
+======================================================================
+ASSET 2 — FLORA PROPS (`assets/maps/gloamroot-forest/flora/`)
+======================================================================
+
+1) GIANT ANCIENT GLOAMWOOD TREE (`giant-gloamwood-tree.png`) · CENTERPIECE
+   - Tile Footprint: 4 × 4 tiles (256 × 128 px diamond ground base)
+   - Target Processed Size: ~256 × 320 px · Ground Anchor: (128, 260) · Guide: `guide-4x4.png`
+   - Prompt:
+     > Using the attached `guide-4x4.png` purely for the 2:1 isometric 4×4 ground footprint alignment (do NOT draw the guide lines or gray diamond; output on solid flat `#FF00FF` magenta background), draw a colossal ancient cursed forest tree (*Giant Gloamwood Tree*) in crisp 16-bit dark-fantasy pixel art. Towering gnarled umber-black trunk twisting high upward into a wide sprawling canopy of deep moss-green and shadow-violet foliage laced with dark thorny vines; massive flared buttress roots gripping the 4×4 ground footprint; carved faint golden-amber sap veins glowing subtly inside cracks of the lower trunk and hollow bark; a few small hanging bone charms or dried amber moss tufts dangling from lower boughs. Tall imposing vertical silhouette (~1.25× taller than wide), upper-left twilight lighting, clean 1 px dark outline, zero anti-aliasing.
+
+2) DUSK PINE (`dusk-pine.png`)
+   - Tile Footprint: 2 × 2 tiles (128 × 64 px diamond ground base)
+   - Target Processed Size: ~128 × 176 px · Ground Anchor: (64, 152) · Guide: `guide-2x2.png`
+   - Prompt:
+     > Using `guide-2x2.png` only for the 2×2 2:1 isometric footprint alignment (output on solid `#FF00FF` magenta, no guide lines), draw a tall *Dusk Pine* tree in crisp 16-bit dark-fantasy pixel art. Layered heavy evergreen boughs in deep twilight spruce-green and muted shadow-indigo undersides, slightly crooked dark bark trunk with flared roots centered in the 2×2 diamond, subtle hanging moss strands, and a couple of tiny glowing amber sap flecks on the bark. Clean 1 px dark outline, crisp pixel clusters, zero blur.
+
+3) TWISTED DEADWOOD TREE (`twisted-deadwood-tree.png`)
+   - Tile Footprint: 2 × 2 tiles (128 × 64 px diamond ground base)
+   - Target Processed Size: ~128 × 164 px · Ground Anchor: (64, 140) · Guide: `guide-2x2.png`
+   - Prompt:
+     > Using `guide-2x2.png` only for the 2×2 2:1 isometric footprint alignment (output on solid `#FF00FF` magenta, no guide lines), draw a *Twisted Deadwood Tree* in crisp 16-bit dark-fantasy pixel art. Bleached charcoal-gray and weathered dark-brown leafless trunk splitting into crooked antler-like branches, tangled dark thorny briar vines coiled up the bark, small shelf fungi, and a tiny weathered bone-charm or faint amber lichen hanging from one crook. Clean 1 px dark outline, zero anti-aliasing.
+
+4) BRIAR SCRUB & FERNS (`briar-scrub.png`)
+   - Tile Footprint: 1 × 1 tile (64 × 32 px diamond ground base)
+   - Target Processed Size: ~56 × 52 px · Ground Anchor: (28, 42) · Guide: `guide-1x1.png`
+   - Prompt:
+     > Using `guide-1x1.png` only for the 1×1 2:1 isometric footprint alignment (output on solid `#FF00FF` magenta, no guide lines), draw a compact *Briar Scrub & Ferns* undergrowth clump in crisp 16-bit dark-fantasy pixel art. Overlapping dark forest ferns, knotted thorny blackberry/briar canes with tiny shadow-purple berries or muted amber thorns, tightly clustered inside a 1×1 tile footprint with no flat grass tile pad beneath. Clean 1 px dark outline, zero blur.
+
+5) MOSSY HOLLOW LOG (`mossy-hollow-log.png`)
+   - Tile Footprint: 2 × 1 tiles (aligned down-right along SE 2:1 axis)
+   - Target Processed Size: ~112 × 64 px · Ground Anchor: (56, 44) · Guide: `guide-2x1.png`
+   - Prompt:
+     > Using `guide-2x1.png` only for the 2×1 2:1 isometric alignment along the down-right diagonal (output on solid `#FF00FF` magenta, no guide lines), draw a fallen *Mossy Hollow Log* in crisp 16-bit dark-fantasy pixel art. Thick decayed umber bark trunk lying lengthwise down-right across the 2×1 footprint, hollowed dark interior visible at the front-right cut end, cushions of twilight moss, small russet leaves, and 2–3 tiny glowing warm-amber mushrooms growing along the ridge. Clean 1 px dark outline, zero blur.
+
+======================================================================
+ASSET 3 — LANDMARKS & RUINS (`assets/maps/gloamroot-forest/landmarks/`)
+======================================================================
+
+6) OVERGROWN STAG-RUNE ARCHWAY (`stag-rune-archway.png`)
+   - Tile Footprint: 4 × 2 tiles (2-tile clear walkable opening in the center `[1..2, 0..1]`, pillars at `[0, 0..1]` and `[3, 0..1]`)
+   - Target Processed Size: ~192 × 192 px · Ground Anchor: (96, 146) · Guide: `guide-4x2.png`
+   - Prompt:
+     > Using `guide-4x2.png` only for the 4×2 2:1 isometric alignment (output on solid `#FF00FF` magenta, no guide lines), draw an ancient *Overgrown Stag-Rune Archway* in crisp 16-bit dark-fantasy pixel art. Two heavy weathered gray-slate stone pillars straddling the middle 2-tile clear `#FF00FF` walkable archway opening (the entire opening under the arch MUST stay solid `#FF00FF` transparent), topped by a mossy keystone arch carved with a faint glowing golden-amber stag-antler sigil; thick dark briar vines, twisted roots, and small hanging bone charms draped over the stonework. Clean 1 px dark outline, plumb verticals, zero blur.
+
+7) CARVED BONE-TOTEM SHRINE (`bone-totem-shrine.png`)
+   - Tile Footprint: 2 × 2 tiles
+   - Target Processed Size: ~104 × 132 px · Ground Anchor: (52, 108) · Guide: `guide-2x2.png`
+   - Prompt:
+     > Using `guide-2x2.png` only for the 2×2 2:1 isometric footprint alignment (output on solid `#FF00FF` magenta, no guide lines), draw a *Carved Bone-Totem Shrine* in crisp 16-bit dark-fantasy pixel art (echoing the stone totems in the Vaelthorn boss shrine). A tall weathered mossy monolith carved with grim ancestral faces and glowing amber runes, ringed at its base by small mossy stones, twisted roots, a bleached deer skull offering, and tiny flickering candle/amber embers. Clean 1 px dark outline, plumb vertical pillar, zero blur.
+
+8) MOSSY FOREST BOULDER A (`gloam-boulder-a.png`)
+   - Tile Footprint: 2 × 2 tiles
+   - Target Processed Size: ~108 × 88 px · Ground Anchor: (54, 66) · Guide: `guide-2x2.png`
+   - Prompt:
+     > Using `guide-2x2.png` only for the 2×2 2:1 isometric footprint alignment (output on solid `#FF00FF` magenta, no guide lines), draw a tall jagged *Mossy Forest Boulder* (Variant A) in crisp 16-bit dark-fantasy pixel art. Angular dark slate-granite rock cluster draped with thick olive-moss blankets, creeping briar roots wrapping the base, and sharp upper-left moonlit rock facets. Clean 1 px dark outline, zero blur.
+
+9) MOSSY FOREST BOULDER B (`gloam-boulder-b.png`)
+   - Tile Footprint: 2 × 2 tiles
+   - Target Processed Size: ~112 × 74 px · Ground Anchor: (56, 52) · Guide: `guide-2x2.png`
+   - Prompt:
+     > Using `guide-2x2.png` only for the 2×2 2:1 isometric footprint alignment (output on solid `#FF00FF` magenta, no guide lines), draw a wide low *Mossy Forest Boulder* (Variant B) in crisp 16-bit dark-fantasy pixel art. Two or three interlocking weathered slate boulders sunken slightly into forest soil, half-covered in dark moss, fallen amber leaves, and a faint glowing rune scratch on one rock face. Clean 1 px dark outline, zero blur.
+
+10) AMBER WISP LANTERN POST (`amber-lantern-post.png`)
+    - Tile Footprint: 1 × 1 tile
+    - Target Processed Size: ~48 × 72 px · Ground Anchor: (24, 60) · Guide: `guide-1x1.png`
+    - Prompt:
+      > Using `guide-1x1.png` only for the 1×1 2:1 isometric footprint alignment (output on solid `#FF00FF` magenta, no guide lines), draw an *Amber Wisp Lantern Post* in crisp 16-bit dark-fantasy pixel art. A crooked gnarled dark-wood and iron signpost with a small curved branch holding a hanging wrought-iron cage lantern glowing with a warm golden-amber wisp flame, mossy stone base anchored cleanly at the center of the 1×1 tile. Clean 1 px dark outline, zero blur.
+
+11) CRUMBLING MOSS RUIN (`crumbling-moss-ruin.png`)
+    - Tile Footprint: 2 × 2 tiles
+    - Target Processed Size: ~112 × 100 px · Ground Anchor: (56, 78) · Guide: `guide-2x2.png`
+    - Prompt:
+      > Using `guide-2x2.png` only for the 2×2 2:1 isometric footprint alignment (output on solid `#FF00FF` magenta, no guide lines), draw a *Crumbling Moss Ruin* corner wall in crisp 16-bit dark-fantasy pixel art. Broken L-shaped medieval stone wall corner aligned strictly to the 2:1 isometric ground axes, missing top stones, draped in deep green moss, creeping thorny vines, and fallen stone blocks at its base. Clean 1 px dark outline, plumb verticals, zero blur.
+
+======================================================================
+ASSET 4 — WATER FEATURE (`assets/maps/gloamroot-forest/water/`)
+======================================================================
+
+12) SHADOW-MIRROR FOREST POOL (`shadow-mirror-pool.png`)
+    - Tile Footprint: 6 × 6 tiles (centered inside `352 × 176 px` exact diamond bounding box)
+    - Target Processed Size: `352 × 176 px` · Ground Anchor: `(176, 88)` · Guide: `guide-6x6.png`
+    - Prompt:
+      > Using `guide-6x6.png` only for the 6×6 2:1 isometric diamond shape alignment (output on solid `#FF00FF` magenta background with the outer diamond perimeter completely clean `#FF00FF` magenta—no guide lines), draw a *Shadow-Mirror Forest Pool* in crisp 16-bit dark-fantasy pixel art. Irregular natural woodland pond tucked inside mossy banks, gnarled submerged roots, smooth dark slate stones, lily pads, and deep ink-teal mirror water reflecting 2–3 tiny floating golden-amber wisp lights. Flat ground-level water perspective matching 2:1 isometric tiles, crisp pixel clusters, zero blur.

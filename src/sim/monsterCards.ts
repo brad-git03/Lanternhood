@@ -38,6 +38,15 @@ export const ALBUM_ZONES: readonly AlbumZoneDef[] = [
     masteryBonuses: [{ stat: 'maxHp', percent: 3 }],
   },
   {
+    id: 'forest',
+    name: 'Gloamroot Forest',
+    subtitle: 'Cursed twilight woods, gnarled roots, and amber shrines',
+    masteryBonuses: [
+      { stat: 'damage', percent: 2 },
+      { stat: 'magicAttack', percent: 2 },
+    ],
+  },
+  {
     id: 'steppe',
     name: 'Sunscar Steppe',
     subtitle: 'Scorched sandstone plains and desert canyons',
@@ -205,6 +214,24 @@ export const MONSTER_CARDS = [
     { 1: { damage: 1, magicAttack: 2 }, 2: { damage: 2, magicAttack: 3 }, 3: { damage: 3, magicAttack: 4 } },
     'Monarch’s Challenge', 'On your first damaging hit against each boss, that boss takes 10% more damage from you for 5 seconds.', 'recoveryMs',
     'The crowned tyrant of the endless snowfield, swinging a rime-forged blade forged in aurora frost.'),
+
+  // Gloamroot Forest
+  define('briarstalker', 'Briarstalker', 'forest', 'boots', 'rare',
+    { 1: { moveSpeed: 0.09, critChancePct: 1 }, 2: { moveSpeed: 0.13, critChancePct: 2 }, 3: { moveSpeed: 0.18, critChancePct: 3 } },
+    'Thorn Pounce', 'Deal 10% more physical damage on your first melee hit within 2 seconds of moving at least 1.5 tiles. 6 second cooldown.', 'moveSpeed',
+    'A briar-cloaked shadow hound that stalks the gloom behind a split stag-jaw mask.'),
+  define('gnarlroot-sentinel', 'Gnarlroot Sentinel', 'forest', 'armor', 'epic',
+    { 1: { armorFlat: 1, maxHp: 5 }, 2: { armorFlat: 2, maxHp: 7 }, 3: { armorFlat: 3, maxHp: 10 } },
+    'Bark Bastion', 'Take 12% less incoming Shadow and Earth damage before armor while above 40% HP.', 'maxHp',
+    'An ancient bark-and-totem colossus stitched together by pulsing golden sap.'),
+  define('lanternshade', 'Lanternshade', 'forest', 'accessory', 'rare',
+    { 1: { magicAttack: 1, castSpeedPct: 3 }, 2: { magicAttack: 2, castSpeedPct: 5 }, 3: { magicAttack: 3, castSpeedPct: 7 } },
+    'Amber Beacon', 'Magic critical hits deal 10% bonus damage against targets below 50% HP. 5 second cooldown.', 'castSpeedPct',
+    'A drifting dusk spirit whose caged skull-lantern guides curses straight to fading prey.'),
+  define('vaelthorn', 'Vaelthorn, the Antlered Gloam', 'forest', 'helm', 'legendary',
+    { 1: { damage: 2, magicAttack: 2, critDamagePct: 4 }, 2: { damage: 3, magicAttack: 3, critDamagePct: 6 }, 3: { damage: 4, magicAttack: 4, critDamagePct: 9 } },
+    'Sovereign’s Ember', 'Every 4th damaging hit deals 15% bonus Shadow magic damage and reduces the target’s ATK by 8% for 4 seconds. 6 second cooldown per target.', 'damage',
+    'The stag-crowned sovereign of Gloamroot whose burning ribcage core commands every shadow and root.'),
 ] as const;
 
 export type MonsterCardId = (typeof MONSTER_CARDS)[number]['monsterId'];

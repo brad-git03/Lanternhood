@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   advanceWalker, createWalker, ensureWalkerWalkable, FOREST_ENTRANCE, FOREST_SIZE, generateMap, roamTown, routeWalker, routeWalkerManual, TOWN_CENTER, TOWN_SIZE,
 } from './overworld';
+import { generateGloamroot } from './gloamroot';
 import { findPath8, walkSegmentClear } from './pathing';
 import { placeAmongRanked, sortIsoDepths } from './iso';
 import { buyTownDistrict, createProgression, normalizeProgression } from './progression';
@@ -37,6 +38,38 @@ describe('procedural maps', () => {
     }
   });
 
+  it('preserves both sanctuary paths, the shoreline, and the story glade across Gloamroot seeds and sizes', () => {
+    for (const size of [24, 40]) {
+      for (const seed of [0, 1, 42, 209, 413, 0xffffffff]) {
+        const map = generateGloamroot(seed, size);
+        expect(map.tiles).toHaveLength(size * size);
+        expect(map.entrance).toEqual({ gx: size / 2, gy: 2 });
+        const tree = map.structures?.find((structure) => structure.art === 'gloamroot-forest/giant-gloamwood-tree');
+        const pool = map.features?.find((feature) => feature.kind === 'gloam-pool');
+        const story = map.storyField;
+        if (!tree || !pool || !story) throw new Error('Missing Gloamroot story landmark');
+        const forkNorth = tree.at.gy - 3;
+        const forkSouth = tree.at.gy + tree.h + 2;
+        const ground = new Map(map.tiles.map((tile) => [cellKey(tile), tile.ground]));
+        for (const gx of [tree.at.gx - 2, tree.at.gx + tree.w + 1]) {
+          for (let gy = forkNorth; gy <= forkSouth; gy++) {
+            const key = cellKey({ gx, gy });
+            expect(ground.get(key)).toBe('earth');
+            expect(map.props.has(key)).toBe(false);
+          }
+        }
+        expect(map.props.has(cellKey({ gx: pool.at.gx + 1, gy: pool.at.gy + 3 }))).toBe(true);
+        const shore = createWalker(map.entrance, 3);
+        expect(routeWalker(shore, map, pool.at, [])).toBe(true);
+        expect(story.earlySpawns.length).toBeGreaterThan(4);
+        expect(story.lairSpawns).toContainEqual(story.bossSpawn);
+        const approach = createWalker(map.entrance, 3);
+        expect(routeWalker(approach, map, story.bossApproach, [])).toBe(true);
+        expect(routeWalker(approach, map, story.bossSpawn, [])).toBe(true);
+      }
+    }
+  });
+
   it('every street in Lanternhold is open without buying districts', () => {
     const map = generateMap('town', 209);
     const troop = createWalker(TOWN_CENTER, 2);
@@ -45,6 +78,31 @@ describe('procedural maps', () => {
     advanceWalker(troop, 30_000);
     expect(cellOf(troop.pos)).toEqual(goal);
     expect(routeWalker(troop, map, { gx: 7, gy: 2 }, [])).toBe(false); // a cottage
+  });
+
+  it('places the 4x4 Giant Gloamwood Tree centerpiece, flora, landmarks, and Shadow-Mirror Pool in Gloamroot Forest', () => {
+    const map = generateMap('forest', 209);
+    const giant = map.structures?.find((s) => s.art === 'gloamroot-forest/giant-gloamwood-tree');
+    expect(giant).toMatchObject({ kind: 'scenery', w: 4, h: 4 });
+    expect(map.structures?.some((s) => s.art === 'gloamroot-forest/dusk-pine')).toBe(true);
+    expect(map.structures?.some((s) => s.art === 'gloamroot-forest/twisted-deadwood-tree')).toBe(true);
+    expect(map.structures?.some((s) => s.art === 'gloamroot-forest/briar-scrub')).toBe(true);
+
+    const arch = map.structures?.find((s) => s.art === 'gloamroot-forest/stag-rune-archway');
+    expect(arch).toMatchObject({ kind: 'scenery', w: 4, h: 2 });
+    if (arch) {
+      expect(map.props.has(`${arch.at.gx},${arch.at.gy}`)).toBe(true);
+      expect(map.props.has(`${arch.at.gx + 1},${arch.at.gy}`)).toBe(false);
+      expect(map.props.has(`${arch.at.gx + 2},${arch.at.gy}`)).toBe(false);
+      expect(map.props.has(`${arch.at.gx + 3},${arch.at.gy}`)).toBe(true);
+    }
+
+    expect(map.structures?.some((s) => s.art === 'gloamroot-forest/bone-totem-shrine')).toBe(true);
+    expect(map.structures?.some((s) => s.art === 'gloamroot-forest/crumbling-moss-ruin')).toBe(true);
+    expect(map.structures?.some((s) => s.art === 'gloamroot-forest/gloam-boulder-a')).toBe(true);
+    expect(map.structures?.some((s) => s.art === 'gloamroot-forest/gloam-boulder-b')).toBe(true);
+    expect(map.structures?.some((s) => s.art === 'gloamroot-forest/amber-lantern-post')).toBe(true);
+    expect(map.features?.some((f) => f.kind === 'gloam-pool' && f.w === 6 && f.h === 6)).toBe(true);
   });
 });
 

@@ -34,12 +34,14 @@ import {
   announceUltimate, clearUltimates, devotionRedirect, grimReaperBonus, isUltimate, makeUltimate, refreshUltimate, stepUltimates,
   ultimateTarget, type UltimateCast, type UltimateFxCue, type UltimateHooks, type UltimateId, type UltimateProcs,
 } from './ultimateCombat';
-import { BOSS_STATUS, MIASMA_STATUS, activeExperimentalElixir, guardianAngelHealingMultiplier, receivedHealing, skillStatusEffect, type DamageOverTime } from './statusEffects';
+import { isSoulBurstClass, SOUL_BURST_ACTION, SOUL_BURSTS, SOUL_BURST_DURATION, SOUL_BURST_LEVEL, type SoulBurstClass, type SoulBurstState } from './soulburst/catalog';
+import { clearSoulBursts, soulBurstReady, soulDomain, soulHealing, soulSlow, stepSoulBursts, type SoulBurstDot } from './soulburst/combat';
+import { BOSS_STATUS, MIASMA_STATUS, activeExperimentalElixir, guardianAngelHealingMultiplier, skillStatusEffect, type DamageOverTime } from './statusEffects';
 import { attackSpeedMultiplier, BASE_CRIT_DAMAGE_PCT, hpRegenPerTick, manaRegenPerTick, REGEN_INTERVAL_MS } from './characters';
 // Phaser-independent combat simulation for one room encounter.
 // Advance it with fixed steps; the view only reads its state.
 import {
-  cardArmorPierce, cardAttackMultiplier, cardDefenseMultiplier, cardHeavyHitReduction,
+  cardArmorPierce, cardAttackMultiplier, cardCritDamageMultiplier, cardDefenseMultiplier, cardHeavyHitReduction, cardOutgoingAtkCutPct,
   onCardDamageDealt, onCardDamageTaken, stepCardPassives, type CardCombatState,
 } from './cardCombat';
 import { BARD_ANIM, BARD_SKILL_CLIPS, BARD_SOUND_WAVE, CASTER_KITS, PROJECTILE, type BardSkillClip, type CasterId } from './class';
@@ -127,8 +129,8 @@ export interface AttackInProgress {
   iaido?: { chargeMs: number; dashMs: number; from: GridPoint; aim: GridPoint; dashed: boolean; hits: Map<string, GridPoint> };
   /** Element and aim chosen when the serpent starts its cast. */
   serpentCast?: { element: SerpentElement; aim: GridPoint };
-  /** Locked target area for boss AoE casts (Solar Rupture / Sporefall Bloom / Glacial Shatter), marked on cast start. */
-  kharokCast?: { skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter'; center: GridPoint; cells: { gx: number; gy: number }[] };
+  /** Locked target area for boss AoE casts (Solar Rupture / Sporefall Bloom / Glacial Shatter / Amber-Pyre Rupture), marked on cast start. */
+  kharokCast?: { skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter' | 'amber-pyre-rupture'; center: GridPoint; cells: { gx: number; gy: number }[] };
   voidWindup?: true;
   swordSlashFacing?: Direction;
   youmuu?: { from: GridPoint; to: GridPoint; facing: Direction; dashMs: number; started: boolean; landing?: GridPoint };
@@ -147,6 +149,9 @@ export interface Combatant {
   lantern?: LanternState;
   summon?: SkeletonSummon;
   ultimatePoseId?: number;
+  soulBurst?: SoulBurstState;
+  soulBurstDot?: Map<SoulBurstClass, SoulBurstDot>;
+  soulBurstHaste?: number;
   stunResistUntilMs?: number;
   corrodeUntilMs?: number;
   ultimateChillUntilMs?: number;
@@ -258,7 +263,7 @@ export interface Combatant {
   skillPower: Record<string, number>;
   basicSkillId?: string;
   /** Absorbs damage before HP (Sanctuary, Arcane Ward, Inspiring Aura). */
-  shield: { amount: number; untilMs: number; skillId: string } | null;
+  shield: { amount: number; untilMs: number; skillId: string; soulBurstSource?: string } | null;
   enchantShield?: { amount: number; untilMs: number };
   enchantFrost?: { slowPct: number; untilMs: number };
   enchantBurn?: { source: string; damage: number; nextMs: number; ticks: number };
@@ -321,9 +326,9 @@ export interface Projectile {
   attackId: number;
   source: string;
   target: string;
-  kind: CasterId | 'bard' | 'ninja' | 'gunner' | 'archer' | 'alchemist' | 'aegis-sage' | 'dustwisp' | 'gloomspore-puffball' | 'cryowisp' | 'samurai';
+  kind: CasterId | 'bard' | 'ninja' | 'gunner' | 'archer' | 'alchemist' | 'aegis-sage' | 'dustwisp' | 'gloomspore-puffball' | 'cryowisp' | 'lanternshade' | 'samurai';
   /** Which sprite flies. */
-  visual: 'wizard' | 'priest' | 'firebolt' | 'radiant' | 'sound-wave' | 'discord' | 'shuriken' | 'shadow-star' | 'shuriken-sparks' | 'bullet' | 'armor-piercing-bullet' | 'sand-bolt' | 'spore-bolt' | 'ice-lance'
+  visual: 'wizard' | 'priest' | 'firebolt' | 'radiant' | 'sound-wave' | 'discord' | 'shuriken' | 'shadow-star' | 'shuriken-sparks' | 'bullet' | 'armor-piercing-bullet' | 'sand-bolt' | 'spore-bolt' | 'ice-lance' | 'amber-hex-bolt'
   | 'archer-arrow' | 'archer-pinning-arrow' | 'archer-piercing-arrow' | 'scarlet-main' | 'scarlet-off'
   | 'basic-flask' | 'miasma-flask' | 'tonic-flask' | 'volatile-flask' | 'catalytic-flask' | 'gold-dart' | 'ward-ring';
   healAmount?: number;
@@ -444,6 +449,8 @@ export type EncounterEvent =
   | { t: number; type: 'kharok-rupture-erupt'; source: string; center: GridPoint }
   | { t: number; type: 'mycelion-bloom-mark'; source: string; center: GridPoint; cells: { gx: number; gy: number }[]; warningMs: number }
   | { t: number; type: 'mycelion-bloom-erupt'; source: string; center: GridPoint }
+  | { t: number; type: 'vaelthorn-pyre-mark'; source: string; center: GridPoint; cells: { gx: number; gy: number }[]; warningMs: number }
+  | { t: number; type: 'vaelthorn-pyre-erupt'; source: string; center: GridPoint }
   | { t: number; type: 'void-singularity-windup'; source: string; cells: { gx: number; gy: number }[] }
   | { t: number; type: 'void-singularity-open'; center: GridPoint }
   | { t: number; type: 'void-singularity-collapse'; center: GridPoint }
@@ -556,6 +563,7 @@ export interface Encounter {
   /** Reachable combat targets picked this step, tracked only in wild encounters. */
   fieldTargets?: Map<Combatant, Combatant>;
   ultimates?: UltimateCast[];
+  soulBurstCasters?: Combatant[];
   limitSkillsToBasicRange?: boolean;
   room: RoomDef;
   timeMs: number;
@@ -650,7 +658,7 @@ export interface StormField {
 export interface PendingBossDomino {
   source: string;
   attackId: number;
-  skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter';
+  skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter' | 'amber-pyre-rupture';
   center: GridPoint;
   cells: { gx: number; gy: number }[];
   markAtMs: number;
@@ -945,6 +953,9 @@ function equipSkills(
   equippedActiveSkills?: Record<string, readonly (string | null)[]>,
 ): void {
   const baseId = classOverride ?? actor.id.replace(/^enemy-/, '').replace(/-\d+$/, '');
+  if (isSoulBurstClass(baseId) && (actor.stats.troopLevel ?? 0) >= SOUL_BURST_LEVEL && !actor.summon) {
+    actor.soulBurst ??= { classId: baseId, energy: 0, readyAt: 0, queued: false };
+  }
   const troop = baseId as 'warden' | 'wizard' | 'priest' | 'bard' | 'merchant' | 'rogue' | 'ninja' | 'brawler' | 'crusader' | 'gunner' | 'reaper' | 'dragoon' | 'samurai' | 'alchemist' | 'aegis-sage' | 'archer' | 'fencer' | LanternClass;
   const baseSkills = LIVE_SKILLS[troop];
   const unlockedUltimates = Object.values(SKILL_BY_ID).filter((skill) => skill.ultimate &&
@@ -1415,6 +1426,7 @@ function startNextWave(enc: Encounter): void {
     enc.lantern.souls = [];
   }
   clearUltimates(enc, ultimateHooks(enc));
+  clearSoulBursts(enc);
   for (const p of enc.projectiles) {
     enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'encounter-over' });
   }
@@ -1474,6 +1486,7 @@ function isMagicAttack(attacker: Combatant | undefined, skillId?: string): boole
       || skillId.startsWith('alchemist-')
       || skillId === 'solar-rupture'
       || skillId === 'sporefall-bloom'
+      || skillId === 'amber-pyre-rupture'
       || skillId === 'glacial-shatter' || skillId === ABSOLUTE_ZERO.id
       || skillId === 'void-singularity' || skillId === 'void-singularity-tick'
       || skillId === 'enchant-blazing'
@@ -1483,7 +1496,7 @@ function isMagicAttack(attacker: Combatant | undefined, skillId?: string): boole
     );
   }
   return Boolean(attacker?.caster || attacker?.bard || attacker?.alchemist
-    || attacker?.monster === 'dustwisp' || attacker?.monster === 'gloomspore-puffball' || attacker?.monster === 'cryowisp');
+    || attacker?.monster === 'dustwisp' || attacker?.monster === 'gloomspore-puffball' || attacker?.monster === 'cryowisp' || attacker?.monster === 'lanternshade');
 }
 
 /** Defensive element: snapshotted stats first, then the monster catalog, else Neutral. */
@@ -1508,7 +1521,9 @@ function rollPhysicalHit(enc: Encounter, attacker: Combatant | undefined, target
   const flee = target.stats.flee ?? 0;
   const chancePct = Math.max(5, Math.min(100, 90 + hit - flee));
   const evade = (target.feintEvasionUntilMs ?? 0) > enc.timeMs ? skillStatusEffect('fencer-feinting-step').value : 0;
-  return rollCombatChance(enc, Math.max(5, chancePct - evade));
+  const burst = target.soulBurst?.cast?.classId;
+  const soulEvade = burst === 'fencer' ? 30 : burst === 'rogue' ? 25 : 0;
+  return rollCombatChance(enc, Math.max(5, chancePct - Math.max(evade, soulEvade)));
 }
 
 /** Duelist's Precision and En Garde crit chance, capped separately. */
@@ -1570,7 +1585,7 @@ const DIRECT_RANGED_SKILLS: ReadonlySet<string> = new Set([
 /** Resolve one hit: physical Hit vs Flee roll, seeded crit roll, damage, clamp, event, death. */
 function applyHit(
   enc: Encounter, attackerId: string, attackId: number, target: Combatant,
-  offense: { damage: number; critChancePct: number; critDamagePct: number; ignoreDefense?: boolean; ultimateProcs?: UltimateProcs; shot?: boolean; projectile?: boolean; guaranteedHit?: boolean }, projectileId?: number,
+  offense: { damage: number; critChancePct: number; critDamagePct: number; ignoreDefense?: boolean; ultimateProcs?: UltimateProcs; shot?: boolean; projectile?: boolean; guaranteedHit?: boolean; soul?: { magic: boolean; critical: boolean; bypass: number; magicShare?: number; element?: Element } }, projectileId?: number,
   skillId?: string, secondary = false, secondaryCanCrit = false, periodic = false,
 ): { immune: boolean } | undefined {
   if (!living(target)) return;
@@ -1582,7 +1597,7 @@ function applyHit(
     target.sealLastHitBy = attacker.team;
   }
   const config = SKILL_COMBAT_BY_ID[skillId ?? attacker?.basicSkillId ?? ''];
-  const magic = config ? config.damageType === 'magic' : isMagicAttack(attacker, skillId);
+  const magic = offense.soul?.magic ?? (config ? config.damageType === 'magic' : isMagicAttack(attacker, skillId));
   if (!secondary && !magic && !offense.ignoreDefense && !offense.guaranteedHit && !rollPhysicalHit(enc, attacker, target)) {
     enc.events.push({
       t: enc.timeMs, type: 'dodge', attackId, attacker: attackerId, target: target.id,
@@ -1597,11 +1612,13 @@ function applyHit(
   const cardHit = {
     magic,
     projectile: offense.projectile || projectileId !== undefined,
-    melee: !offense.projectile && projectileId === undefined && !magic && Boolean(attacker && attacker.stats.range < 2),
+    melee: !offense.soul && !offense.projectile && projectileId === undefined && !magic && Boolean(attacker && attacker.stats.range < 2),
   };
   const opposingHit = !secondary && attacker && attacker.team !== target.team;
-  const enemyArea = Boolean(attacker && attacker.team !== target.team && skillId && (AREA_SKILLS.has(skillId) || LANTERN_AREAS.includes(skillId)));
+  const enemyArea = Boolean(attacker && attacker.team !== target.team && skillId && (AREA_SKILLS.has(skillId) || LANTERN_AREAS.includes(skillId) || skillId.startsWith(SOUL_BURST_ACTION)));
   if (opposingHit) {
+    if (!offense.soul && soulDomain(enc, attacker, 'bard', true)) baseDmg *= 1.15;
+    if (attacker.summon && soulDomain(enc, target, 'necromancer', false)) baseDmg *= 1.2;
     baseDmg *= cardAttackMultiplier(enc, attacker, target, cardHit);
     baseDmg *= newSkillDamageMultiplier(attacker, target, enc.timeMs, skillId, cardHit.melee);
   }
@@ -1621,8 +1638,10 @@ function applyHit(
     const discord = attacker.discordDebuff && enc.timeMs <= attacker.discordDebuff.untilMs
       ? attacker.discordDebuff : undefined;
     const disarm = !magic && opposingHit && (attacker.newSkillStatus?.disarmUntil ?? 0) > enc.timeMs ? 15 : 0;
-    if (discord || (disarm > 0 && baseDmg > 0)) {
-      const outgoingCut = Math.max(Math.min(SKILL_CAPS.discordPct, discord?.reductionPct ?? 0), disarm);
+    const emberCut = opposingHit ? cardOutgoingAtkCutPct(enc, attacker) : 0;
+    const soulCut = !magic && opposingHit && soulDomain(enc, attacker, 'warden', false) ? 20 : 0;
+    if (discord || (disarm > 0 && baseDmg > 0) || ((emberCut > 0 || soulCut > 0) && baseDmg > 0)) {
+      const outgoingCut = Math.max(Math.min(SKILL_CAPS.discordPct, discord?.reductionPct ?? 0), disarm, emberCut, soulCut);
       baseDmg = Math.max(1, Math.round(baseDmg * (1 - outgoingCut / 100)));
     }
   }
@@ -1638,7 +1657,7 @@ function applyHit(
   if (exposedBy) baseDmg *= 1 + target.exposed!.bonusPct / 100;
   const enGarde = attacker?.enGarde && enc.timeMs <= attacker.enGarde.untilMs ? attacker.enGarde : undefined;
   if (!secondary && enGarde && !magic) baseDmg *= 1 + enGarde.damagePct / 100;
-  const affixes = !secondary && attacker?.team !== target.team ? attacker?.stats.weaponAffixes : undefined;
+  const affixes = !offense.soul && !secondary && attacker?.team !== target.team ? attacker?.stats.weaponAffixes : undefined;
   let bonusPct = 0;
   let execute = false;
   for (const affix of affixes ?? []) {
@@ -1651,7 +1670,7 @@ function applyHit(
   }
   if (bonusPct > 0 && baseDmg > 0) baseDmg *= 1 + bonusPct / 100;
   // Element table: applies to every opposing hit, including damage-over-time ticks.
-  const hitElement = attacker && attacker.team !== target.team ? attackElement(attacker, skillId) : undefined;
+  const hitElement = attacker && attacker.team !== target.team ? offense.soul?.element ?? attackElement(attacker, skillId) : undefined;
   const hitElementPct = hitElement ? elementPct(hitElement, defenseElement(target)) : 100;
   if (hitElementPct !== 100) baseDmg *= hitElementPct / 100;
   const immune = hitElementPct === 0;
@@ -1662,9 +1681,9 @@ function applyHit(
   const fencerCritBonus = attacker?.fencer ? fencerCritChance(attacker, enc.timeMs) : 0;
   const killingIntent = attacker && (attacker.killingIntentUntilMs ?? 0) > enc.timeMs
     ? skillStatusEffect('rogue-killing-intent') : undefined;
-  const eligible = (!secondary || secondaryCanCrit) && baseDmg > 0 && (config?.critical ?? true);
+  const eligible = (!secondary || secondaryCanCrit) && baseDmg > 0 && (offense.soul?.critical ?? config?.critical ?? true);
   const critical = eligible && rollCritical(enc, { critChancePct: offense.critChancePct
-    + ((attacker?.newSkillStatus?.determinationUntil ?? 0) > enc.timeMs ? 20 : 0) + (killingIntent?.modifiers.critChancePct ?? 0) + (spirit?.modifiers.critChancePct ?? 0) + steadyAimBonus + focusCritBonus + fencerCritBonus + (attacker?.samuraiWill && attacker.samuraiWill.untilMs > enc.timeMs ? attacker.samuraiWill.crit : 0) });
+    + (offense.soul ? 0 : ((attacker?.newSkillStatus?.determinationUntil ?? 0) > enc.timeMs ? 20 : 0) + (killingIntent?.modifiers.critChancePct ?? 0) + (spirit?.modifiers.critChancePct ?? 0) + steadyAimBonus + focusCritBonus + fencerCritBonus + (attacker?.samuraiWill && attacker.samuraiWill.untilMs > enc.timeMs ? attacker.samuraiWill.crit : 0)) });
   const impaleDist = !secondary && critical && !offense.ultimateProcs?.crit && skillId !== 'dragoon-dragon-dash' && attacker?.dragoon && attacker.skillPower['dragoon-impale']
     ? dist(attacker.pos, target.pos)
     : -1;
@@ -1680,8 +1699,11 @@ function applyHit(
       : precisionCritBonus;
   const critDamagePct = offense.critDamagePct + (killingIntent?.modifiers.critDamagePct ?? 0) + Math.min(SKILL_CAPS.critDamageBonusPct,
     procCritBonus + (isUltimate(skillId) ? config?.damage.critDamageBonusPct ?? 0 : 0));
-  const primaryDamage = critical ? Math.round(baseDmg * critDamagePct / 100) : Math.round(baseDmg);
-  const bonus = opposingHit ? applyGrimBonus(enc, attacker, attackId, target) : 0;
+  const primaryBase = critical ? Math.round(baseDmg * critDamagePct / 100) : Math.round(baseDmg);
+  const primaryDamage = opposingHit && critical
+    ? Math.round(primaryBase * cardCritDamageMultiplier(enc, attacker, target, { ...cardHit, critical }))
+    : primaryBase;
+  const bonus = opposingHit && !offense.soul ? applyGrimBonus(enc, attacker, attackId, target) : 0;
   const vulnerability = target.samuraiWill && target.samuraiWill.untilMs > enc.timeMs ? target.samuraiWill.taken : 0;
   const damage = Math.round((primaryDamage + bonus) * (1 + vulnerability / 100));
   // Lantern Guard / Evasion / Crusader DR cut incoming damage; a shield then absorbs what it can.
@@ -1693,8 +1715,11 @@ function applyHit(
     enc.events.push({ t: enc.timeMs, type: 'mystic-resistance', target: target.id });
   }
   if (!offense.ignoreDefense) {
-    if (opposingHit) taken = Math.round(taken * cardDefenseMultiplier(enc, target, { ...cardHit, critical }));
+    if (opposingHit) taken = Math.round(taken * cardDefenseMultiplier(enc, target, { ...cardHit, critical, element: hitElement }));
     let remaining = (1 - resistance / 100) * lanternDr(enc, target);
+    const soulDr = target.soulBurst?.cast ? 0.3
+      : soulDomain(enc, target, 'crusader', true) || soulDomain(enc, target, 'aegis-sage', true) ? 0.2 : 0;
+    remaining *= 1 - soulDr;
     if (target.grandSymphony && enc.timeMs < target.grandSymphony.untilMs) {
       remaining *= 1 - target.grandSymphony.reductionPct / 100;
     }
@@ -1723,8 +1748,13 @@ function applyHit(
     }
     if (opposingHit && target.fencer && attacker) remaining *= 1 - fencerGuardCut(enc, target, attacker, magic) / 100;
     const pierce = !magic && opposingHit ? cardArmorPierce(attacker, cardHit) : 0;
-    const armorBeforeBypass = Math.max(0, ((magic ? (target.stats.mdef ?? 0) * (1 - lanternCurse(target, enc.timeMs) / 100) : target.stats.def) ?? 0) - pierce);
-    const bypass = !magic && !secondary ? config?.extra.physicalDefenseBypassPct ?? 0 : 0;
+    const magicArmor = (target.stats.mdef ?? 0) * (1 - lanternCurse(target, enc.timeMs) / 100);
+    const magicShare = offense.soul?.magicShare ?? Number(magic);
+    const armorBeforeBypass = Math.max(0, magicArmor * magicShare + (target.stats.def ?? 0) * (1 - magicShare) - pierce);
+    const domainShred = magic
+      ? (soulDomain(enc, target, 'wizard', false) ? 15 : 0)
+      : (soulDomain(enc, target, 'gunner', false) ? 20 : 0);
+    const bypass = Math.max(domainShred, !magic && !secondary ? offense.soul?.bypass ?? config?.extra.physicalDefenseBypassPct ?? 0 : 0);
     const rawArmor = bypass ? Math.round(armorBeforeBypass * (1 - bypass / 100)) : armorBeforeBypass;
     const miasma = target.miasmaDebuff && enc.timeMs <= target.miasmaDebuff.untilMs ? target.miasmaDebuff.armorShredPct : 0;
     const corrode = (target.corrodeUntilMs ?? 0) > enc.timeMs ? skillStatusEffect('alchemist-acid-juggling').value : 0;
@@ -1807,8 +1837,8 @@ function applyHit(
     newSkillAfterHit(enc, newSkillHooks(enc), attacker, target, attackId, skillId, cardHit.melee);
   }
   const allowances = offense.ultimateProcs;
-  const spendHit = !secondary && (!allowances || (!allowances.hit && hpLost > 0));
-  const spendCrit = !secondary && critical && (!allowances || (!allowances.crit && hpLost > 0));
+  const spendHit = !offense.soul && !secondary && (!allowances || (!allowances.hit && hpLost > 0));
+  const spendCrit = !offense.soul && !secondary && critical && (!allowances || (!allowances.crit && hpLost > 0));
   if (allowances && spendHit) allowances.hit = true;
   if (allowances && spendCrit) allowances.crit = true;
   if (spendCrit && attacker?.rogue && attacker.skillPower['rogue-evasion']) {
@@ -1834,7 +1864,7 @@ function applyHit(
   }
   if (hpLost > 0) {
     onCardDamageTaken(enc, target, opposingHit ? cardHit : undefined);
-    if (opposingHit && spendHit) onCardDamageDealt(enc, attacker, target, { ...cardHit, critical });
+    if (opposingHit && spendHit) onCardDamageDealt(enc, attacker, target, { ...cardHit, critical, hpLost });
   }
   if (hpLost > 0 && execute) enc.events.push({ t: enc.timeMs, type: 'enchant-proc', affix: 'executioner', target: target.id });
   if (target.hp <= 0) kill(enc, target, attacker);
@@ -1852,10 +1882,10 @@ function applyHit(
   }
   if (!living(target)) return { immune };
   // Arcane Ward / Bastion of Faith: shield below HP threshold.
-  if (target.id === 'wizard' || (enc.arenaDuel && target.caster === 'wizard' && target.hp > 0)) tryArcaneWard(enc, target);
-  if (target.crusader) tryBastionOfFaith(enc, target);
+  if (!target.soulBurst?.cast && (target.id === 'wizard' || (enc.arenaDuel && target.caster === 'wizard' && target.hp > 0))) tryArcaneWard(enc, target);
+  if (target.crusader && !target.soulBurst?.cast) tryBastionOfFaith(enc, target);
   // Brawler Counter Stance: every 3rd melee hit taken triggers a counter-punch.
-  if (!secondary && (!allowances || (!allowances.countered.has(target.id) && hpLost > 0)) && target.brawler && !offense.projectile && projectileId === undefined && attacker && living(attacker) && target.skillPower['brawler-counter-stance']) {
+  if (!offense.soul && !target.soulBurst?.cast && !secondary && (!allowances || (!allowances.countered.has(target.id) && hpLost > 0)) && target.brawler && !offense.projectile && projectileId === undefined && attacker && living(attacker) && target.skillPower['brawler-counter-stance']) {
     allowances?.countered.add(target.id);
     target.hitsTakenForCounter = (target.hitsTakenForCounter ?? 0) + 1;
     if (target.hitsTakenForCounter >= SKILL_TUNING.counterStance.hitsPerTrigger) {
@@ -1876,7 +1906,7 @@ function applyHit(
     }
   }
   // Crusader Retribution: thorns when shielded or taunting.
-  if (spendHit && target.crusader && !offense.projectile && projectileId === undefined && attacker && living(attacker)
+  if (spendHit && !target.soulBurst?.cast && target.crusader && !offense.projectile && projectileId === undefined && attacker && living(attacker)
     && target.skillPower['crusader-retribution'] && (target.shield || target.crusaderDr)) {
     const dmg = Math.round(target.stats.damage * SKILL_TUNING.retribution.damageMul * target.skillPower['crusader-retribution']);
     applyContactHits(skillHitCount('crusader-retribution'), enc, target.id, enc.nextAttackId++, attacker,
@@ -1889,7 +1919,7 @@ function applyHit(
     const frac = Math.min(t.maxHpFraction, t.hpFraction * attacker.skillPower['warden-ember-resolve']);
     const healAmt = Math.max(1, Math.round(attacker.stats.maxHp * frac));
     const before = attacker.hp;
-    attacker.hp = Math.min(attacker.stats.maxHp, attacker.hp + receivedHealing(attacker, healAmt, enc.timeMs));
+    attacker.hp = Math.min(attacker.stats.maxHp, attacker.hp + soulHealing(enc, attacker, healAmt));
     attacker.mp = Math.min(attacker.stats.maxMp ?? 35, attacker.mp + t.mpRestore);
     if (attacker.hp > before) {
       enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: attacker.id, target: attacker.id, skillId: 'warden-ember-resolve', amount: attacker.hp - before, hpAfter: attacker.hp });
@@ -1966,9 +1996,9 @@ function applyEnchantProcs(enc: Encounter, attacker: Combatant, target: Combatan
 }
 
 function canApplyHardCc(enc: Encounter, target: Combatant, durationMs: number, areaSkillId?: string): boolean {
-  return living(target) && target.boss === null && durationMs > 0
+  return living(target) && !target.soulBurst?.cast && target.boss === null && durationMs > 0
     && (target.stunResistUntilMs ?? 0) <= enc.timeMs + 1e-6
-    && !(areaSkillId && AREA_SKILLS.has(areaSkillId) && barrierAt(enc, target));
+    && !(areaSkillId && (AREA_SKILLS.has(areaSkillId) || areaSkillId === SOUL_BURST_ACTION) && barrierAt(enc, target));
 }
 
 function applyStun(enc: Encounter, target: Combatant, durationMs: number, areaSkillId?: string): boolean {
@@ -1982,7 +2012,7 @@ function applyStun(enc: Encounter, target: Combatant, durationMs: number, areaSk
 function applyFreeze(enc: Encounter, source: string, target: Combatant, durationMs: number, skillId?: string): boolean {
   if (skillId === ABSOLUTE_ZERO.id) {
     // This cast guarantees Freeze on survivors unless Arcane Barrier protects them.
-    if (!living(target) || target.boss !== null || barrierAt(enc, target)) return false;
+    if (!living(target) || target.soulBurst?.cast || target.boss !== null || barrierAt(enc, target)) return false;
   } else if (!canApplyHardCc(enc, target, durationMs, skillId)) return false;
   target.freezeUntilMs = enc.timeMs + durationMs;
   target.freezeSkillId = skillId;
@@ -2024,7 +2054,9 @@ function grantShield(enc: Encounter, source: string, target: Combatant, skillId:
   target.shield = null;
   target.enchantShield = undefined;
   if (skillId === 'enchant-aegis') target.enchantShield = { amount, untilMs };
-  else target.shield = { amount, untilMs, skillId };
+  else target.shield = { amount, untilMs, skillId,
+    ...(skillId === SOUL_BURST_ACTION ? { soulBurstSource: source } : {}),
+  };
   enc.events.push({ t: enc.timeMs, type: 'shield', source, target: target.id, skillId, amount, untilMs });
 }
 
@@ -2045,6 +2077,7 @@ function skillManaCost(actor: Combatant, id: string, now = 0): number {
 }
 
 function skillReady(actor: Combatant, id: string, now = 0): boolean {
+  if (actor.soulBurst?.cast) return false;
   if ((actor.newSkillStatus?.silenceUntil ?? 0) > now && castingSpell(actor, id)) return false;
   const st = actor.skillStates?.find((s) => s.skillId === id);
   if (!st || st.remainingMs > 0) return false;
@@ -2170,7 +2203,10 @@ function mendTarget(enc: Encounter, team: Team = 'hero'): Combatant | null {
 /** Switch the encounter between automatic and manual active-skill casting. */
 export function setSkillMode(enc: Encounter, mode: 'auto' | 'manual'): void {
   enc.skillMode = mode;
-  if (mode === 'auto') enc.queuedSkills = [];
+  if (mode === 'auto') {
+    enc.queuedSkills = [];
+    for (const actor of enc.actors) if (actor.soulBurst) actor.soulBurst.queued = false;
+  }
 }
 
 /** Queue a hero's active skill for manual casting. Returns true if queued. */
@@ -2178,7 +2214,12 @@ export function queueManualSkill(enc: Encounter, actorId: string, skillId: strin
   if (enc.winner !== null) return false;
   const actor = enc.actors.find((a) => a.id === actorId && a.team === 'hero');
   if (!actor || actor.hp <= 0 || actor.state === 'dead' || actor.state === 'gone' || actor.exitPath) return false;
-  if (!skillReady(actor, skillId, enc.timeMs)) return false;
+  if (skillId === SOUL_BURST_ACTION) {
+    if (enc.skillMode !== 'manual' || !actor.soulBurst || actor.soulBurst.queued || !soulBurstReady(enc, actor)) return false;
+    actor.soulBurst.queued = true;
+    return true;
+  }
+  if (actor.soulBurst?.cast || !skillReady(actor, skillId, enc.timeMs)) return false;
   if (enc.queuedSkills.some((q) => q.actorId === actorId && q.skillId === skillId)) return false;
   enc.queuedSkills.push({ actorId, skillId });
   return true;
@@ -3424,14 +3465,18 @@ function startAttack(
 const BOSS_DOMINO_FOLLOWUPS = 2;
 const BOSS_DOMINO_STEP_MS = 280;
 
-function bossAoeMarkType(skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter') {
+function bossAoeMarkType(skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter' | 'amber-pyre-rupture') {
   return skillId === 'sporefall-bloom' ? 'mycelion-bloom-mark'
-    : skillId === 'glacial-shatter' ? 'skarr-shatter-mark' : 'kharok-rupture-mark';
+    : skillId === 'glacial-shatter' ? 'skarr-shatter-mark'
+      : skillId === 'amber-pyre-rupture' ? 'vaelthorn-pyre-mark'
+        : 'kharok-rupture-mark';
 }
 
-function bossAoeEruptType(skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter') {
+function bossAoeEruptType(skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter' | 'amber-pyre-rupture') {
   return skillId === 'sporefall-bloom' ? 'mycelion-bloom-erupt'
-    : skillId === 'glacial-shatter' ? 'skarr-shatter-erupt' : 'kharok-rupture-erupt';
+    : skillId === 'glacial-shatter' ? 'skarr-shatter-erupt'
+      : skillId === 'amber-pyre-rupture' ? 'vaelthorn-pyre-erupt'
+        : 'kharok-rupture-erupt';
 }
 
 /** Build a 3x3 (Kharok/Mycelion) or 4x4 (Skarr) boss AoE footprint centered on `anchor` and clipped to the room. */
@@ -3474,7 +3519,7 @@ function eruptBossAoe(
   enc: Encounter,
   source: string,
   attackId: number,
-  skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter',
+  skillId: 'solar-rupture' | 'sporefall-bloom' | 'glacial-shatter' | 'amber-pyre-rupture',
   center: GridPoint,
   cells: { gx: number; gy: number }[],
   stats: Pick<CombatStats, 'damage' | 'critChancePct' | 'critDamagePct'>,
@@ -3781,7 +3826,7 @@ function newSkillHooks(enc: Encounter): NewSkillHooks {
     },
     heal: (actor, target, amount, skillId) => {
       const healed = Math.min(target.stats.maxHp - target.hp,
-        receivedHealing(target, amount, enc.timeMs));
+        soulHealing(enc, target, amount));
       if (healed <= 0) return false;
       target.hp += healed;
       enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: actor.id, target: target.id,
@@ -4099,7 +4144,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       for (const e of enemiesOf(enc, actor)) {
         if (!inBeam(actor, target, e, t.rangeTiles, t.halfWidth)) continue;
         const d = dist(actor.pos, e.pos);
-        if (!immovable(e) && d > 1e-6) {
+        if (!immovable(e) && !e.soulBurst?.cast && d > 1e-6) {
           const nx = e.pos.gx + ((e.pos.gx - actor.pos.gx) / d) * t.knockbackTiles;
           const ny = e.pos.gy + ((e.pos.gy - actor.pos.gy) / d) * t.knockbackTiles;
           if (enc.room.walls.length === 0 || isFloor(enc.room, cellOf({ gx: nx, gy: ny }))) {
@@ -4139,7 +4184,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       for (const e of enemiesOf(enc, actor)) {
         if (inSkillArea('crusader-shield-slam', actor.pos, e.pos)) {
           const d = dist(actor.pos, e.pos);
-          if (!immovable(e) && d > 1e-6) {
+          if (!immovable(e) && !e.soulBurst?.cast && d > 1e-6) {
             const nx = e.pos.gx + ((e.pos.gx - actor.pos.gx) / d) * t.knockbackTiles;
             const ny = e.pos.gy + ((e.pos.gy - actor.pos.gy) / d) * t.knockbackTiles;
             if (enc.room.walls.length === 0 || isFloor(enc.room, cellOf({ gx: nx, gy: ny }))) {
@@ -4161,7 +4206,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
         .slice(0, t.maxTargets);
       for (const e of hits) {
         const d = dist(actor.pos, e.pos);
-        if (!immovable(e) && d > 1e-6) {
+        if (!immovable(e) && !e.soulBurst?.cast && d > 1e-6) {
           const nx = e.pos.gx + ((e.pos.gx - actor.pos.gx) / d) * t.knockbackTiles;
           const ny = e.pos.gy + ((e.pos.gy - actor.pos.gy) / d) * t.knockbackTiles;
           if (enc.room.walls.length === 0 || isFloor(enc.room, cellOf({ gx: nx, gy: ny }))) {
@@ -4249,7 +4294,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const p = power(atk.skillId);
       const healAmt = Math.round((t.base + actor.stats.magicAttack * t.matk) * p);
       const before = target.hp;
-      target.hp = Math.min(target.stats.maxHp, target.hp + receivedHealing(target, healAmt, enc.timeMs));
+      target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, healAmt));
       target.bleed = null;
       target.scarletBleed = null;
       target.discordDebuff = null;
@@ -4419,7 +4464,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
         if (enc.room.walls.length === 0 || isFloor(enc.room, cellOf(back))) actor.pos = back;
         if (living(target)) {
           const kb = { gx: target.pos.gx + ux * t.knockbackTiles, gy: target.pos.gy + uy * t.knockbackTiles };
-          if (!immovable(target) && (enc.room.walls.length === 0 || isFloor(enc.room, cellOf(kb)))) target.pos = kb;
+          if (!immovable(target) && !target.soulBurst?.cast && (enc.room.walls.length === 0 || isFloor(enc.room, cellOf(kb)))) target.pos = kb;
         }
       }
       return;
@@ -4461,7 +4506,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       if (totalDealt > 0 && living(actor)) {
         const before = actor.hp;
         const healAmt = Math.max(1, Math.round(totalDealt * t.healShare));
-        actor.hp = Math.min(actor.stats.maxHp, actor.hp + receivedHealing(actor, healAmt, enc.timeMs));
+        actor.hp = Math.min(actor.stats.maxHp, actor.hp + soulHealing(enc, actor, healAmt));
         const gained = actor.hp - before;
         if (gained > 0) {
           enc.events.push({
@@ -4828,6 +4873,10 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
         releaseProjectile(enc, actor, atk, target, {
           visual: 'ice-lance', skillId: null, speed: 8, undeadMul: 1, damage: actor.stats.damage,
         });
+      } else if (actor.monster === 'lanternshade') {
+        releaseProjectile(enc, actor, atk, target, {
+          visual: 'amber-hex-bolt', skillId: null, speed: 7, undeadMul: 1, damage: actor.stats.damage,
+        });
       } else if (actor.anim === AEGIS_SAGE_ANIM) {
         const rule = SKILL_COMBAT_BY_ID[SAGE.dart];
         releaseProjectile(enc, actor, atk, target, {
@@ -4954,7 +5003,7 @@ function stepSkillEffects(enc: Encounter): void {
     const target = enc.actors.find((a) => a.id === h.target);
     if (!target || !living(target)) continue;
     const before = target.hp;
-    target.hp = Math.min(target.stats.maxHp, target.hp + receivedHealing(target, h.amount, enc.timeMs));
+    target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, h.amount));
     const priestSrc = enc.actors.find((a) => a.id === h.source);
     if (priestSrc && living(priestSrc) && priestSrc.skillPower['priest-devotion']) {
       const mpGain = Math.min(SKILL_TUNING.devotion.maxMpRestore, Math.round(SKILL_TUNING.devotion.mpRestore * priestSrc.skillPower['priest-devotion']));
@@ -5043,7 +5092,7 @@ function stepSkillEffects(enc: Encounter): void {
       for (const ally of skillAllies(enc, owner.team)) {
         if (skillAreaContains(spread, owner.pos, ally.pos)) {
           const before = ally.hp;
-          ally.hp = Math.min(ally.stats.maxHp, ally.hp + receivedHealing(ally, f.amount, enc.timeMs));
+          ally.hp = Math.min(ally.stats.maxHp, ally.hp + soulHealing(enc, ally, f.amount));
           const healed = ally.hp - before;
           if (healed > 0) {
             enc.events.push({
@@ -5079,7 +5128,7 @@ function releaseProjectile(
     healAmount?: number;
   },
 ): void {
-  const kind: Projectile['kind'] = caster.samurai ? 'samurai' : caster.bard ? 'bard' : caster.ninja ? 'ninja' : caster.gunner ? 'gunner' : caster.archer ? 'archer' : caster.alchemist ? 'alchemist' : caster.anim === AEGIS_SAGE_ANIM ? 'aegis-sage' : caster.monster === 'dustwisp' ? 'dustwisp' : caster.monster === 'gloomspore-puffball' ? 'gloomspore-puffball' : caster.monster === 'cryowisp' ? 'cryowisp' : caster.caster!;
+  const kind: Projectile['kind'] = caster.samurai ? 'samurai' : caster.bard ? 'bard' : caster.ninja ? 'ninja' : caster.gunner ? 'gunner' : caster.archer ? 'archer' : caster.alchemist ? 'alchemist' : caster.anim === AEGIS_SAGE_ANIM ? 'aegis-sage' : caster.monster === 'dustwisp' ? 'dustwisp' : caster.monster === 'gloomspore-puffball' ? 'gloomspore-puffball' : caster.monster === 'cryowisp' ? 'cryowisp' : caster.monster === 'lanternshade' ? 'lanternshade' : caster.caster!;
   const p: Projectile = {
     id: enc.nextProjectileId++,
     attackId: atk.id,
@@ -5183,7 +5232,7 @@ function stepProjectiles(enc: Encounter, dt: number): void {
       }
       if (p.visual === 'tonic-flask') {
         const before = target.hp;
-        target.hp = Math.min(target.stats.maxHp, target.hp + receivedHealing(target, p.healAmount ?? 0, enc.timeMs));
+        target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, p.healAmount ?? 0));
         target.poison = null;
         target.bleed = null;
         target.discordDebuff = null;
@@ -5254,7 +5303,7 @@ function stepProjectiles(enc: Encounter, dt: number): void {
           const len = Math.hypot(dx, dy);
           if (len > 1e-6) {
             const pushed = { gx: target.pos.gx + (dx / len) * 0.25, gy: target.pos.gy + (dy / len) * 0.25 };
-            if (enc.room.walls.length === 0 || isFloor(enc.room, cellOf(pushed))) target.pos = pushed;
+            if (!target.soulBurst?.cast && (enc.room.walls.length === 0 || isFloor(enc.room, cellOf(pushed)))) target.pos = pushed;
           }
           if (t.hits > 1) {
             enc.pendingVolatileHits.push({
@@ -5435,6 +5484,16 @@ function kill(enc: Encounter, actor: Combatant, attacker?: Combatant): void {
   const wasDebuffed = Boolean(actor.poison || actor.miasmaDebuff || actor.discordDebuff || actor.bleed || actor.archerSlow || actor.archerMark || actor.deathMark);
   actor.hp = 0;
   actor.attack = null; // death cancels any pending hit
+  if (actor.soulBurst) {
+    actor.soulBurst.cast = undefined;
+    for (const ally of enc.actors) {
+      if (ally.shield?.soulBurstSource === actor.id) ally.shield = null;
+      for (const [kind, dot] of ally.soulBurstDot ?? []) {
+        if (dot.source === actor.id) ally.soulBurstDot?.delete(kind);
+      }
+    }
+  }
+  actor.soulBurstDot = undefined;
   actor.enchantBurn = actor.enchantFrost = actor.enchantShield = undefined;
   actor.lifestealRemainder = 0;
   setState(actor, 'dead');
@@ -5493,7 +5552,7 @@ export function effectiveAttackRange(actor: Combatant, target: Combatant): numbe
 }
 
 function pushWeight(actor: Combatant, now: number): number {
-  if (immovable(actor) || actor.exitPath !== null || lanternRooted(actor, now)) return Infinity;
+  if (immovable(actor) || actor.soulBurst?.cast || actor.exitPath !== null || lanternRooted(actor, now)) return Infinity;
   if (actor.boss || (actor.anim.footprintTiles ?? 1) > 1) return 6;
   if (actor.summon) return actor.state === 'walk' ? 0.3 : 0.4;
   if (actor.team === 'hero') return actor.state === 'walk' ? 1.5 : 3;
@@ -6403,6 +6462,7 @@ function stepVoidSingularity(enc: Encounter, dt: number): Set<Combatant> | undef
       gy: field.center.gy + Math.sin(angle + spin) * nextRadius,
     };
     // At outer corners, use radial motion if the next angular step leaves the marked cells.
+    if (hero.soulBurst?.cast) continue;
     hero.pos = isInsideVoid(next, field.center, 2.5) ? next : {
       gx: field.center.gx + Math.cos(angle) * nextRadius,
       gy: field.center.gy + Math.sin(angle) * nextRadius,
@@ -6486,7 +6546,7 @@ function tryNewActive(enc: Encounter, actor: Combatant, target: Combatant | null
           const splash = allies.filter((ally) => inCenteredSquare(center.pos, ally.pos, POTION_PITCHER_WIDTH));
           if (splash.filter((ally) => ally.hp < ally.stats.maxHp * POTION_PITCHER_AUTO_HP).length < 2) continue;
           const healing = splash.reduce((total, ally) => total + Math.min(ally.stats.maxHp - ally.hp,
-            receivedHealing(ally, amount, enc.timeMs)), 0);
+            soulHealing(enc, ally, amount)), 0);
           if (healing > bestHealing || (best && healing === bestHealing && byHealth(center, best) < 0)) {
             best = center;
             bestHealing = healing;
@@ -6561,7 +6621,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     const troop = !actor.monster && !actor.summon && !immovable(actor)
       && (actor.team === 'hero' || actor.basicSkillId !== undefined);
     if (troop && actor.hp < stats.maxHp) {
-      actor.hp = Math.min(stats.maxHp, actor.hp + hpRegenPerTick(stats) * regenTicks);
+      actor.hp = Math.min(stats.maxHp, actor.hp + soulHealing(enc, actor, hpRegenPerTick(stats) * regenTicks, false));
     }
   }
   const symphony = actor.grandSymphony;
@@ -6577,7 +6637,19 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   if (actor.enchantShield && enc.timeMs >= actor.enchantShield.untilMs) actor.enchantShield = undefined;
   if (actor.enchantFrost && enc.timeMs >= actor.enchantFrost.untilMs) actor.enchantFrost = undefined;
   if (actor.enlightenment && enc.timeMs >= actor.enlightenment.untilMs) actor.enlightenment = undefined;
-  const combatDt = dt * combatClockScale(actor, enc.timeMs);
+  const combatDt = dt * combatClockScale(actor, enc.timeMs) * (1 - soulSlow(enc, actor));
+  actor.soulBurstHaste = soulDomain(enc, actor, 'bard', true) ? 20 : undefined;
+  for (const [kind, dot] of actor.soulBurstDot ?? []) {
+    if (enc.timeMs + 1e-6 >= dot.nextTickMs && dot.nextTickMs <= dot.untilMs + 1e-6) {
+      dot.nextTickMs += 1000;
+      applyHit(enc, dot.source, enc.nextAttackId++, actor, {
+        damage: dot.damage, critChancePct: 0, critDamagePct: 100,
+        soul: { magic: kind !== 'rogue', critical: false, bypass: 0, element: kind === 'dragoon' ? 'fire' : kind === 'alchemist' ? 'poison' : 'neutral' },
+      }, undefined, SOUL_BURST_ACTION + '-' + kind, true, false, true);
+      if (!living(actor)) return;
+    }
+    if (enc.timeMs > dot.untilMs) actor.soulBurstDot?.delete(kind);
+  }
   if (actor.enchantBurn && enc.winner === null && enc.timeMs >= actor.enchantBurn.nextMs) {
     const burn = actor.enchantBurn;
     burn.nextMs += ENCHANT_PROCS.blazing.tickMs;
@@ -6625,7 +6697,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   if (actor.scarletBleed && actor.hp > 0) actor.scarletBleed = stepDamageOverTime(enc, actor, actor.scarletBleed, 1000);
   if (actor.hp <= 0) return;
   actor.ultimateBleed = stepDamageOverTime(enc, actor, actor.ultimateBleed, 1000);
-  if (actor.hp <= 0 || actor.trainingDummy) return;
+  if (actor.hp <= 0 || actor.trainingDummy || actor.soulBurst?.cast) return;
   if (actor.stunUntilMs && enc.timeMs >= actor.stunUntilMs) actor.stunUntilMs = null;
   if (actor.freezeUntilMs && enc.timeMs + 1e-6 >= actor.freezeUntilMs) {
     if (actor.freezeSkillId === ABSOLUTE_ZERO.id) {
@@ -6926,7 +6998,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
       return;
     }
   }
-  if ((actor.monster === 'kharok' || actor.monster === 'mycelion' || actor.monster === 'skarr') && actor.cooldownMs <= 0
+  if ((actor.monster === 'kharok' || actor.monster === 'mycelion' || actor.monster === 'skarr' || actor.monster === 'vaelthorn') && actor.cooldownMs <= 0
     && enc.timeMs >= (actor.kharokCastReadyAt ?? 0)
     && d <= Math.min(4.5, actor.stats.aggroRange)) {
     const party = heroes(enc);
@@ -6941,7 +7013,10 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     const { center, cells } = bossAoeFootprint(enc.room, bestAnchor.pos, isSkarr);
     faceToward(enc, actor, center);
     actor.kharokCastReadyAt = enc.timeMs + 9000;
-    const skillId = actor.monster === 'mycelion' ? 'sporefall-bloom' : isSkarr ? 'glacial-shatter' : 'solar-rupture';
+    const skillId = actor.monster === 'mycelion' ? 'sporefall-bloom'
+      : isSkarr ? 'glacial-shatter'
+        : actor.monster === 'vaelthorn' ? 'amber-pyre-rupture'
+          : 'solar-rupture';
     startAttack(enc, actor, bestAnchor, null, undefined, { skillId, center, cells });
     return;
   }
@@ -7112,7 +7187,7 @@ function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride =
   const clip = clipOverride ?? actor.anim.clips.attack;
   const song = actor.songBuff;
   const intentSpeed = actor.killingIntentUntilMs !== undefined ? skillStatusEffect('rogue-killing-intent').value : 0;
-  const bonusSpeed = Math.min(SKILL_CAPS.skillHastePct, intentSpeed + (song?.attackSpeedPct ?? 0) + (actor.archerPoisePct ?? 0) + (actor.bladeRhythm?.speedPct ?? 0) + (actor.alchemistHaste?.speedPct ?? 0) + (actor.samuraiWill?.haste ?? 0) + (actor.enGarde?.speedPct ?? 0));
+  const bonusSpeed = Math.min(SKILL_CAPS.skillHastePct, intentSpeed + (actor.soulBurstHaste ?? 0) + (song?.attackSpeedPct ?? 0) + (actor.archerPoisePct ?? 0) + (actor.bladeRhythm?.speedPct ?? 0) + (actor.alchemistHaste?.speedPct ?? 0) + (actor.samuraiWill?.haste ?? 0) + (actor.enGarde?.speedPct ?? 0));
   const timeScale = attackTimeScale(actor.stats, actor.summon ? minionHaste : bonusSpeed - (lanternPrisonSlow(actor, now) ? 15 : 0));
   // Cast Speed scales windup to release. Attack speed scales the rest of the cycle.
   const windupScale = (actor.caster || actor.bard || actor.anim === AEGIS_SAGE_ANIM || (isLanternClass(actor.anim.id) && clipOverride))
@@ -7152,6 +7227,35 @@ export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidS
   stepLantern(enc, lanternHooks);
   stepSkillEffects(enc);
   stepUltimates(enc, ultimateHooks(enc));
+  if (enc.actors.some((actor) => actor.soulBurst)) stepSoulBursts(enc, dt, {
+    enemy: canAttack,
+    element: attackElement,
+    chance: (pct) => rollCombatChance(enc, pct),
+    stun: (target, duration) => applyStun(enc, target, duration, SOUL_BURST_ACTION),
+    freeze: (source, target) => applyFreeze(enc, source.id, target, 3000, SOUL_BURST_ACTION),
+    startPose: (source) => setState(source, 'idle'),
+    shield: (source, target, amount) => grantShield(enc, source.id, target, SOUL_BURST_ACTION, Math.round(amount), SOUL_BURST_DURATION),
+    heal: (source, target, amount, cap = Infinity) => {
+      const healed = Math.min(target.stats.maxHp - target.hp, cap, soulHealing(enc, target, Math.round(amount)));
+      if (healed <= 0) return 0;
+      target.hp += healed;
+      enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: source.id,
+        target: target.id, skillId: SOUL_BURST_ACTION, amount: healed, hpAfter: target.hp });
+      return healed;
+    },
+    hit: (source, target, cast, damage, final) => {
+      const before = target.hp;
+      const kind = cast.classId;
+      const bypass = kind === 'ninja' || kind === 'fencer' ? 15 : kind === 'samurai' && final ? 25 : 0;
+      applyHit(enc, source.id, enc.nextAttackId++, target, {
+        damage, critChancePct: cast.critChancePct, critDamagePct: cast.critDamagePct,
+        soul: { magic: SOUL_BURSTS[kind].attackWeight === 0, critical: kind === 'archer',
+          bypass, magicShare: 1 - SOUL_BURSTS[kind].attackWeight, element: cast.element },
+        guaranteedHit: true, shot: false,
+      }, undefined, SOUL_BURST_ACTION + '-' + kind);
+      return before - target.hp;
+    },
+  });
   // A room with no waves (the lobby) has nothing to win or lose.
   if (enc.winner === null && enc.waves.length > 0) {
     const heroAlive = enc.actors.some((a) => a.team === 'hero' && !a.summon && living(a));
@@ -7170,6 +7274,7 @@ export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidS
       clearLantern(enc);
       enc.events.push({ t: enc.timeMs, type: 'outcome', winner: enc.winner });
       clearUltimates(enc, ultimateHooks(enc));
+      clearSoulBursts(enc);
       // Pending projectiles end with the encounter.
       for (const p of enc.projectiles) {
         enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'encounter-over' });

@@ -1,0 +1,133 @@
+{
+  "id": "dormegadon",
+  "name": "Dormegadon",
+  "frameSize": {
+    "width": 304,
+    "height": 224
+  },
+  "groundAnchor": {
+    "x": 152,
+    "y": 151
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "dormegadon-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 16,
+      "durationMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 16,
+      "durationMs": [
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 20,
+      "durationMs": [
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65
+      ],
+      "playback": "once",
+      "impactIndex": 10
+    },
+    "hurt": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "playback": "once"
+    },
+    "death": {
+      "framesPerDirection": 22,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "playback": "once"
+    }
+  }
+}

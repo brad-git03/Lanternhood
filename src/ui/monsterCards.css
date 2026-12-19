@@ -407,6 +407,9 @@
 .ma-card-frame.is-zone-fields .ma-card-frame-bg {
   background: radial-gradient(ellipse at 50% 42%, #455c3c 0%, #232d1f 50%, #0d120c 92%);
 }
+.ma-card-frame.is-zone-forest .ma-card-frame-bg {
+  background: radial-gradient(ellipse at 50% 42%, #4e3b5c 0%, #241e2e 50%, #0c0a12 92%);
+}
 .ma-card-frame.is-zone-steppe .ma-card-frame-bg {
   background: radial-gradient(ellipse at 50% 42%, #7c522d 0%, #3d2616 50%, #150e09 92%);
 }

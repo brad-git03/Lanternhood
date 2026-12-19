@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   ADVENTURER_RANK_TIERS,
   adventurerRankFromXp,
-  ALL_JOURNAL_TASKS,
   bountyRankXpReward,
   CRYPT_MILESTONES,
   evaluateAchievements,
   evaluateCryptMilestones,
   evaluateDailyBounties,
   evaluateRankTasks,
+  evaluateTutorialTasks,
   getActiveObjective,
   JOURNAL_ACHIEVEMENTS,
   JOURNAL_ALL_CHAPTERS_DONE,
@@ -32,6 +32,7 @@ import {
 } from './featureGates';
 import {
   applyStageToMapConfig,
+  FIELD_STAGE_DEFS,
   hasFieldStages,
   maxUnlockedFieldStage,
 } from './fieldStages';
@@ -52,6 +53,7 @@ import {
   recordFieldKill,
   recordJournalFlag,
   recordVisitedLocation,
+  recordWorldOneScoutMeeting,
   resetTutorialForReplay,
   setActiveTitle,
   setAdventurerRank,
@@ -96,7 +98,7 @@ describe('fieldStages', () => {
     const base = getMapConfig('fields');
     const s1 = applyStageToMapConfig(base, 1);
     const s5 = applyStageToMapConfig(base, 5);
-    expect(s1.maxMonsters).toBe(14);
+    expect(s1.maxMonsters).toBe(Math.min(base.maxMonsters, FIELD_STAGE_DEFS[1].maxMonsters));
     expect(s1.monsters.length).toBe(2);
     expect(s1.bosses.length).toBe(0);
     expect(s5.maxMonsters).toBeGreaterThan(s1.maxMonsters);
@@ -124,7 +126,7 @@ describe('featureGates', () => {
     expect(resolveFeatureVisibility('fields', ch1Start)).toBe('locked');
     expect(resolveFeatureVisibility('shop', ch1Start)).toBe('locked');
     expect(resolveFeatureVisibility('summon', ch1Start)).toBe('locked');
-    expect(resolveFeatureVisibility('town', ch1Start)).toBe('locked');
+    expect(resolveFeatureVisibility('town', ch1Start)).toBe('unlocked');
     expect(resolveFeatureVisibility('crypt', ch1Start)).toBe('hidden');
     expect(resolveFeatureVisibility('raids', ch1Start)).toBe('hidden');
     expect(resolveFeatureVisibility('alchemy', ch1Start)).toBe('hidden');
@@ -221,21 +223,12 @@ describe('adventurerRank & progression', () => {
       adventurerRank: 6,
       adventurerRankXp: 700,
       activeParty: ['warden', 'wizard'],
-      journalFlags: { ...start.journalFlags, workerDelivered: true },
-      lanternQuests: {
-        'easy-herb-basket': { kills: 0, claimed: true },
-        'easy-bridge-crates': { kills: 0, claimed: true },
-      },
-      equipped: { warden: { weapon: 'copper-shortsword', helm: 'iron-cap' }, wizard: { weapon: 'ember-staff' } },
-      itemTemper: { 'copper-shortsword': 1 },
-      troopProgress: {
-        ...start.troopProgress,
-        warden: { ...start.troopProgress.warden, level: 5, activeSkillSlots: ['warden-sweeping-cut', null, null] },
-        wizard: { ...start.troopProgress.wizard, level: 5 },
-      },
+      visitedLocations: ['forest'],
+      journalFlags: { worldOneBriarClue: true },
+      fieldStagesCleared: { forest: 5 },
     };
     expect(isFeatureUnlocked('workers', ready)).toBe(true);
-    expect(evaluateRankTasks(ready).every((task) => task.canClaim)).toBe(true);
+    expect(evaluateRankTasks(ready).filter((task) => task.canClaim)).toHaveLength(1);
     let progress = ready;
     for (const { def } of evaluateRankTasks(ready)) {
       const result = claimRankTask(progress, def.id);
@@ -255,14 +248,15 @@ describe('adventurerRank & progression', () => {
     resetDevConfig();
   });
 
-  it('starts fresh guests at Rank 1 and auto-promotes to Rank 2 after claiming all 3 Rank 1 tasks', () => {
+  it('completes the five optional lessons without duplicating story Rank XP or starter supplies', () => {
     const start = completeGuestOnboarding(createProgression(), 'warden', 'Kazen');
     expect(start.ok).toBe(true);
     if (!start.ok) return;
     let p = start.state;
     expect(p.adventurerRank).toBe(1);
     expect(p.tutorialCompleted).toBe(false);
-    expect(getActiveObjective(p)?.def.id).toBe('r1-hunt-fields-01');
+    expect(getActiveObjective(p)?.def.id).toBe('w1-c1-01');
+    expect(evaluateTutorialTasks(p)[0].def.id).toBe('r1-hunt-fields-01');
 
     // Task 1: Kill 5 monsters in Tutorial Field
     const killed = recordFieldKill(p, 'tutorial', 1, 5, false);
@@ -275,7 +269,7 @@ describe('adventurerRank & progression', () => {
     expect(c1.ok).toBe(true);
     if (!c1.ok) return;
     p = c1.state;
-    expect(p.marks).toBe(25);
+    expect(p.marks).toBe(start.state.marks);
     expect(p.items['rich-loam']).toBeGreaterThanOrEqual(2);
     // Duplicate claim rejected
     expect(claimRankTask(p, 'r1-hunt-fields-01').ok).toBe(false);
@@ -289,7 +283,7 @@ describe('adventurerRank & progression', () => {
     expect(c2.ok).toBe(true);
     if (!c2.ok) return;
     p = c2.state;
-    expect(p.marks).toBe(40);
+    expect(p.marks).toBe(start.state.marks);
 
     // Task 3: Learn Your First Skill (using starter Skill Point)
     const learned = upgradeSkill(p, 'warden-tempered-strike');
@@ -300,7 +294,7 @@ describe('adventurerRank & progression', () => {
     expect(c3.ok).toBe(true);
     if (!c3.ok) return;
     p = c3.state;
-    expect(p.marks).toBe(55);
+    expect(p.marks).toBe(start.state.marks);
 
     // Task 4: Sell Loot at the Market
     const sold = sellToolShopItems(p, { 'rich-loam': 1 });
@@ -313,7 +307,7 @@ describe('adventurerRank & progression', () => {
     expect(c4.ok).toBe(true);
     if (!c4.ok) return;
     p = c4.state;
-    expect(p.marks).toBe(marksAfterSale + 15);
+    expect(p.marks).toBe(marksAfterSale);
 
     // Task 5: Reach Level 2 & spend a Stat point
     p = {
@@ -332,24 +326,27 @@ describe('adventurerRank & progression', () => {
     expect(c5.ok).toBe(true);
     if (!c5.ok) return;
     p = c5.state;
-    expect(p.marks).toBe(marksAfterSale + 45);
-    // Steps 1-1..1-5 complete onboarding (Rank 3, 240 XP) and unlock Emberstead/Shop/Town inside Chapter 1
+    expect(p.marks).toBe(marksAfterSale);
     expect(p.journalChapter).toBe(1);
-    expect(p.adventurerRankXp).toBe(240);
-    expect(p.adventurerRank).toBe(3);
+    expect(p.adventurerRankXp).toBe(0);
     expect(p.tutorialCompleted).toBe(true);
-    expect(isFeatureUnlocked('fields', p)).toBe(true);
-    expect(isFeatureUnlocked('shop', p)).toBe(true);
+    expect(isFeatureUnlocked('fields', p)).toBe(false);
+    const meeting = recordWorldOneScoutMeeting(p);
+    if (!meeting.ok) throw new Error(meeting.reason);
+    const opening = claimRankTask(meeting.state, 'w1-c1-01');
+    if (!opening.ok) throw new Error(opening.reason);
+    expect(opening.state.adventurerRankXp).toBe(210);
+    expect(opening.state.items['copper-shortsword']).toBe(p.items['copper-shortsword']);
+    expect(opening.state.items['rich-loam']).toBe(p.items['rich-loam']);
+    expect(isFeatureUnlocked('fields', opening.state)).toBe(true);
   });
 
-  it('balances 5-chapter Rank XP so Rank 10 lands at Chapter 2 end and Achievements cannot overshoot early', () => {
-    expect(JOURNAL_CHAPTERS).toHaveLength(5);
-    expect(JOURNAL_CHAPTERS[0].tasks).toHaveLength(12);
-    for (const ch of JOURNAL_CHAPTERS.slice(1)) {
-      expect(ch.tasks).toHaveLength(10);
-    }
-    const chTotals = JOURNAL_CHAPTERS.map((c) => c.tasks.reduce((s, t) => s + t.reward.rankXp, 0));
-    expect(chTotals).toEqual([700, 1100, 2500, 2300, 1900]);
+  it('balances World I Rank XP so Rank 10 lands at Chapter 2 end and Achievements cannot overshoot early', () => {
+    expect(JOURNAL_CHAPTERS.map((chapter) => chapter.tasks.length)).toEqual([7, 4, 6, 6, 6, 6]);
+    const start = createProgression();
+    const chTotals = JOURNAL_CHAPTERS.map(({ rank }) =>
+      evaluateRankTasks(start, rank).reduce((total, task) => total + task.def.reward.rankXp, 0));
+    expect(chTotals).toEqual([700, 1100, 2500, 2300, 1900, 0]);
     const mainTotal = chTotals.reduce((s, n) => s + n, 0);
     expect(mainTotal).toBe(8500);
     expect(adventurerRankFromXp(700).rank).toBe(6);      // End of Ch 1 (safely below Rank 10)
@@ -363,7 +360,7 @@ describe('adventurerRank & progression', () => {
     const msTotal = CRYPT_MILESTONES.reduce((s, t) => s + t.reward.rankXp, 0);
     expect(achTotal).toBe(600);
     expect(msTotal).toBe(200);
-    expect(ALL_JOURNAL_TASKS.reduce((s, t) => s + t.reward.rankXp, 0)).toBe(9300);
+    expect(mainTotal + achTotal + msTotal).toBe(9300);
 
     const maxTier = ADVENTURER_RANK_TIERS[ADVENTURER_RANK_TIERS.length - 1];
     expect(adventurerRankFromXp(maxTier.cumulativeXp).rank).toBe(MAX_ADVENTURER_RANK);
@@ -449,7 +446,7 @@ describe('adventurerRank & progression', () => {
     if (!r.ok) return;
     expect(r.state.adventurerRank).toBe(5);
     expect(r.state.journalChapter).toBe(5);
-    expect(evaluateRankTasks(r.state, 5).length).toBe(10);
+    expect(evaluateRankTasks(r.state, 5).length).toBe(6);
   });
 
   it('migrates pre-existing onboarded saves to full unlocks so returning players keep access', () => {

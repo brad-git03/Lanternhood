@@ -30,6 +30,10 @@ const ALL_KINDS: MonsterKind[] = [
   'frostback-brute',
   'cryowisp',
   'skarr',
+  'briarstalker',
+  'gnarlroot-sentinel',
+  'lanternshade',
+  'vaelthorn',
 ];
 
 describe('monster DB config', () => {
@@ -47,6 +51,11 @@ describe('monster DB config', () => {
     expect(MONSTERS.kharok.isBoss).toBe(true);
     expect(MONSTERS.mycelion.isBoss).toBe(true);
     expect(MONSTERS.skarr.isBoss).toBe(true);
+    expect(MONSTERS.vaelthorn.isBoss).toBe(true);
+    expect(MONSTERS.briarstalker.anim.footprintTiles).toBe(1.5);
+    expect(MONSTERS['gnarlroot-sentinel'].anim.footprintTiles).toBe(2);
+    expect(MONSTERS.lanternshade.anim.footprintTiles).toBeUndefined();
+    expect(MONSTERS.vaelthorn.anim.footprintTiles).toBeUndefined();
     expect(MONSTERS.earthlime.isBoss).toBe(false);
   });
 

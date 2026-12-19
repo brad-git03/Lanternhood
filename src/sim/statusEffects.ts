@@ -222,6 +222,10 @@ export const CARD_STATUS = {
   dustwispVeil: { durationMs: 2000, reductionPct: 15 },
   scorpionBarb: { durationMs: 3000, bonusPct: 15 },
   skarrChallenge: { durationMs: 5000, bonusPct: 10 },
+  briarPounce: { windowMs: 2000, minMoveTiles: 1.5, bonusPct: 10, cooldownMs: 6000 },
+  barkBastion: { minHpRatio: 0.4, reductionPct: 12 },
+  amberBeacon: { maxTargetHpRatio: 0.5, bonusPct: 10, cooldownMs: 5000 },
+  vaelthornEmber: { hitsPerProc: 4, bonusShadowPct: 15, atkCutPct: 8, durationMs: 4000, cooldownMs: 6000 },
 } as const;
 
 export const BOSS_STATUS = {

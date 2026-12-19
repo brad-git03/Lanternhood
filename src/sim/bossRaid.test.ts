@@ -66,6 +66,10 @@ describe('bossRaid simulation', () => {
       p.troopProgress[id] = { ...p.troopProgress[id], attributes: { ...boost } };
     }
     const raid = createBossRaid('two-headed-serpent', p, { seed: 77, runId: 'test-raid-2' });
+    const basilisk = raid.encounter.actors.find((actor) => actor.monster === 'two-headed-serpent')!;
+    // Exercise the arena state machine independently of live raid difficulty.
+    basilisk.stats = { ...basilisk.stats, maxHp: 1600, damage: 14 };
+    basilisk.hp = basilisk.stats.maxHp;
     startBossRaidFight(raid);
 
     let sawPhase2 = false;
@@ -113,6 +117,7 @@ describe('bossRaid simulation', () => {
     raid.room.walls = [];
     const enc = raid.encounter;
     const boss = enc.actors.find((a) => a.monster === 'hollow-regent')!;
+    boss.stats = { ...boss.stats, damage: 36 };
     const [warden, wizard, brawler] = ['warden', 'wizard', 'brawler']
       .map((id) => enc.actors.find((a) => a.id === id)!);
     for (const actor of enc.actors) {
@@ -192,15 +197,18 @@ describe('bossRaid simulation', () => {
     expect(raid.phase).toBe('shower');
   });
 
-  it('registers all 6 raid bosses including hollow-regent and abyssal-reaper', () => {
+  it('registers all 7 raid bosses including vaelthorn, hollow-regent, and abyssal-reaper', () => {
     expect(RAID_BOSSES.map((b) => b.id)).toEqual([
       'two-headed-serpent',
+      'vaelthorn',
       'kharok',
       'mycelion',
       'skarr',
       'hollow-regent',
       'abyssal-reaper',
     ]);
+    const vaelthornRaid = createBossRaid('vaelthorn', createProgression(), { seed: 42 });
+    expect(vaelthornRaid.encounter.actors.some((a) => a.monster === 'vaelthorn' && a.boss === 'mvp')).toBe(true);
   });
 
   it('opens the Boss Reliquary on tap and builds deterministic Spoils Reveal cards', () => {

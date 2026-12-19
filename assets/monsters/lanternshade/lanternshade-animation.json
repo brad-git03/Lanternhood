@@ -1,0 +1,135 @@
+{
+  "id": "lanternshade",
+  "name": "Lanternshade",
+  "combatRole": "Ranged caster",
+  "element": "ghost",
+  "footprint": 1,
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "chromaKey": "#FF00FF",
+  "sheetPattern": "lanternshade-{action}-4dir.png",
+  "turnaround": "lanternshade-turnaround-4dir.png",
+  "clips": {
+    "idle": {
+      "durationMs": [
+        180,
+        180,
+        180,
+        180
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4
+    },
+    "walk": {
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "playback": "loop",
+      "framesPerDirection": 6
+    },
+    "attack": {
+      "durationMs": [
+        95,
+        110,
+        115,
+        65,
+        110,
+        100
+      ],
+      "playback": "once",
+      "framesPerDirection": 6,
+      "releaseIndex": 3,
+      "projectileFx": "amber-hex-bolt",
+      "impactFx": "amber-hex-impact",
+      "releaseOrigins": {
+        "se": {
+          "x": 35,
+          "y": 26
+        },
+        "sw": {
+          "x": 13,
+          "y": 26
+        },
+        "nw": {
+          "x": 12,
+          "y": 24
+        },
+        "ne": {
+          "x": 36,
+          "y": 24
+        }
+      }
+    },
+    "death": {
+      "durationMs": [
+        75,
+        90,
+        100,
+        110,
+        120,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 6
+    }
+  },
+  "hoverHeightPx": 5,
+  "effects": {
+    "amber-hex-bolt": {
+      "file": "amber-hex-bolt.png",
+      "frameSize": {
+        "width": 24,
+        "height": 16
+      },
+      "groundAnchor": {
+        "x": 17,
+        "y": 8
+      },
+      "frames": 4,
+      "durationMs": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "playback": "loop"
+    },
+    "amber-hex-impact": {
+      "file": "amber-hex-impact.png",
+      "frameSize": {
+        "width": 40,
+        "height": 28
+      },
+      "groundAnchor": {
+        "x": 20,
+        "y": 24
+      },
+      "frames": 5,
+      "durationMs": [
+        55,
+        65,
+        75,
+        85,
+        95
+      ],
+      "playback": "once"
+    }
+  }
+}
