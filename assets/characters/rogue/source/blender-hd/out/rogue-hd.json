@@ -1,0 +1,117 @@
+{
+  "idle": {
+    "frameSize": [
+      672,
+      672
+    ],
+    "groundAnchor": [
+      336,
+      532
+    ],
+    "rowOrder": [
+      "se",
+      "sw",
+      "nw",
+      "ne"
+    ],
+    "durationMs": [
+      150,
+      120,
+      140,
+      120,
+      130,
+      130
+    ],
+    "playback": "loop"
+  },
+  "attack": {
+    "frameSize": [
+      672,
+      672
+    ],
+    "groundAnchor": [
+      336,
+      532
+    ],
+    "rowOrder": [
+      "se",
+      "sw",
+      "nw",
+      "ne"
+    ],
+    "durationMs": [
+      50,
+      50,
+      55,
+      55,
+      50,
+      55
+    ],
+    "playback": "once",
+    "impactIndex": 2,
+    "impactIndices": [
+      2
+    ]
+  },
+  "attack-off": {
+    "frameSize": [
+      672,
+      672
+    ],
+    "groundAnchor": [
+      336,
+      532
+    ],
+    "rowOrder": [
+      "se",
+      "sw",
+      "nw",
+      "ne"
+    ],
+    "durationMs": [
+      50,
+      50,
+      55,
+      55,
+      50,
+      55
+    ],
+    "playback": "once",
+    "impactIndex": 2,
+    "impactIndices": [
+      2
+    ]
+  },
+  "twin-strike": {
+    "frameSize": [
+      672,
+      672
+    ],
+    "groundAnchor": [
+      336,
+      532
+    ],
+    "rowOrder": [
+      "se",
+      "sw",
+      "nw",
+      "ne"
+    ],
+    "durationMs": [
+      45,
+      45,
+      55,
+      45,
+      45,
+      55,
+      50,
+      55
+    ],
+    "playback": "once",
+    "impactIndex": 2,
+    "impactIndices": [
+      2,
+      5
+    ]
+  }
+}

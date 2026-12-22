@@ -4,6 +4,15 @@ import { createDummyArena, createDummyTest } from '../sim/dummyTest';
 import { RETREAT_BY_CLASS } from '../sim/emergencyRetreats';
 import { createProgression } from '../sim/progression';
 import { ActorView } from './ActorView';
+import { BASIC_SLASH_OVERLAYS } from './SkillFxView';
+import { createClassCombatant } from '../sim/encounter';
+import { CRYPT_ROOM } from '../sim/room';
+import { renderedSkillIndex } from '../sim/animation';
+import { DIRECTIONS, clipLengthMs, impactTimeMs } from '../sim/clips';
+import { REAPER_ANIM, REAPER_SKILL_CLIPS } from '../sim/class/reaper';
+import { EQUIPMENT } from '../sim/equipment';
+import { casterSheetId, wandSheet } from './assets';
+import { getWeaponVisual, resolveWeaponOverlayKey } from './weaponAssets';
 
 vi.mock('phaser', () => ({
   default: {
@@ -131,8 +140,8 @@ function makeFakeScene() {
   };
   const scene = {
     add: {
-      sprite: vi.fn((_x: number, _y: number, key: string) => {
-        const s = makeMockSprite(key);
+      sprite: vi.fn((_x: number, _y: number, key: string, frame = 0) => {
+        const s = makeMockSprite(key).setFrame(frame);
         sprites.push(s);
         return s;
       }),
@@ -149,6 +158,83 @@ function makeFakeScene() {
   } as unknown as Phaser.Scene;
   return { scene, sprites };
 }
+
+describe('Blender kits', () => {
+  const kits = ['crusader', 'ninja', 'reaper', 'wizard', 'priest', 'fencer', 'aegis-sage', 'cryomancer', 'necromancer', 'druid'] as const;
+  const counts = [5, 5, 6, 5, 5, 6, 6, 8, 8, 8];
+  const poses = import.meta.glob('../../assets/characters/*/source/blender/out/*-poses.json');
+
+  it.each(kits)('loads every %s equipment layer and swaps weapons on the same NE frame', classId => {
+    const actor = createClassCombatant({ id: 'preview', classId, team: 'hero', pos: { gx: 1, gy: 1 }, facing: 'ne' });
+    const { scene, sprites } = makeFakeScene();
+    scene.textures.exists = () => true;
+    const view = new ActorView(scene, actor, null, null, actor.caster ? casterSheetId(actor.caster) : actor.anim.id, 1, false);
+    expect(actor.anim.clips.idle.framesPerDirection).toBe(6);
+    expect(actor.anim.clips.walk.framesPerDirection).toBe(8);
+    const weapons = EQUIPMENT.filter(item => getWeaponVisual(item.id)?.troopId === classId);
+    expect(weapons.length).toBe(counts[kits.indexOf(classId)]);
+    const actions = Object.keys(poses).filter(path => path.includes('/' + classId + '/'))
+      .map(path => path.split('/').pop()!.replace('-poses.json', ''));
+    for (const { id } of weapons) {
+      const visual = getWeaponVisual(id)!;
+      expect(visual.frameSize).toEqual(actor.anim.frameSize);
+      for (const action of actions) {
+        const overlay = visual.overlays[action];
+        expect(overlay?.mainUrl, id + '/' + action).toContain('/source/blender/out/weapons/');
+        if (classId === 'crusader') expect(overlay.offhandUrl).toContain('/source/blender/out/weapons/');
+      }
+      actor.equippedWeaponId = id;
+      actor.state = 'walk';
+      view.sync(actor, CRYPT_ROOM.projection, false, 0, true);
+      const gear = sprites.find(sprite => sprite.texture.key === resolveWeaponOverlayKey(id, classId, 'walk'));
+      expect(gear?.frame.name).toBe(sprites[0].frame.name);
+      expect(gear?.frame.name).toBeGreaterThanOrEqual(24);
+    }
+    actor.equippedWeaponId = null;
+    view.sync(actor, CRYPT_ROOM.projection, false, 0, true);
+    expect(sprites.some(s => s.visible && s.texture.key.startsWith('weapon-ov-'))).toBe(false);
+    if (actor.caster) {
+      expect(wandSheet(actor.caster, 'attack')).toContain('-wand-cast-');
+      expect(sprites.some(s => s.visible && s.texture.key === classId + '-wand-walk')).toBe(true);
+    }
+  });
+
+  it('shows the contact poses at the simulation hit cues', () => {
+    expect(renderedSkillIndex('judgement-smite', 3)).toBe(4);
+    expect(renderedSkillIndex('piercing-lunge', 5)).toBe(3);
+    expect(renderedSkillIndex('riposte', 5)).toBe(3);
+  });
+
+  it('keeps Reaper contact and recovery times while playing the Blender sweep', () => {
+    const clips = [REAPER_ANIM.clips.attack, REAPER_SKILL_CLIPS['blood-harvest'], REAPER_SKILL_CLIPS['executioners-mark']];
+    expect(clips.map(c => [c.impactIndex, impactTimeMs(c), clipLengthMs(c)])).toEqual([
+      [3, 275, 625], [3, 300, 685], [3, 335, 715],
+    ]);
+  });
+
+  it.each(DIRECTIONS)('aligns all six Reaper blades through the %s sweep', facing => {
+    const actor = createClassCombatant({ id: 'preview', classId: 'reaper', team: 'hero', pos: { gx: 1, gy: 1 }, facing });
+    const { scene, sprites } = makeFakeScene();
+    scene.textures.exists = () => true;
+    const view = new ActorView(scene, actor, null, null, 'reaper', 1, false);
+    const weapons = EQUIPMENT.filter(item => getWeaponVisual(item.id)?.troopId === 'reaper');
+    expect(weapons).toHaveLength(6);
+    actor.state = 'attack';
+    for (const { id } of weapons) {
+      actor.equippedWeaponId = id;
+      actor.stateMs = 0;
+      for (const [i, ms] of actor.anim.clips.attack.durationMs.entries()) {
+        view.sync(actor, CRYPT_ROOM.projection, false, actor.stateMs, true);
+        const blade = sprites.find(s => s.texture.key === resolveWeaponOverlayKey(id, 'reaper', 'attack'));
+        const frame = DIRECTIONS.indexOf(facing) * 7 + i;
+        for (const layer of [sprites[0], blade]) {
+          expect(layer).toMatchObject({ visible: true, frame: { name: frame }, originX: .5, originY: .75, flipX: false, flipY: false });
+        }
+        actor.stateMs += ms;
+      }
+    }
+  });
+});
 
 describe('ActorView scale and pose stability', () => {
   it.each([
@@ -216,5 +302,62 @@ describe('ActorView scale and pose stability', () => {
     expect(body.y).toBe(0);
     expect(body.rotation).toBe(0);
     expect(body.alpha).toBe(1);
+  });
+
+  it.each([
+    ['warden:1', 'warden-sword-swing', 'sw', 1, 2, undefined, undefined],
+    ['crusader:1', 'crusader-mace-strike', 'nw', 2, 3, undefined, undefined],
+    ['merchant:1', 'merchant-axe-swing', 'ne', 3, 2, undefined, undefined],
+    ['reaper:1', 'reaper-scythe-sweep', 'se', 0, 3, undefined, undefined],
+    ['rogue:1', 'rogue-dagger-slash', 'sw', 1, 2, 'attack', undefined],
+    ['rogue:1', 'rogue-dagger-slash:off', 'ne', 3, 2, 'attack-off', undefined],
+    ['fencer:1', 'fencer-rapier-thrust', 'se', 0, 2, undefined, undefined],
+    ['brawler:1', 'brawler-jab-cross', 'nw', 2, 1, undefined, undefined],
+    ['samurai:1', 'samurai-twin-katana', 'se', 0, 3, undefined, 'attack-main'],
+    ['samurai:1', 'samurai-twin-katana:off', 'nw', 2, 3, undefined, 'attack-off'],
+    ['dragoon:1', 'dragoon-halberd-thrust', 'ne', 3, 3, undefined, undefined],
+  ] as const)('plays the 4-dir basic slash overlay locked to %s (%s) attack poses and hides when idle', (slot, overlayKey, facing, row, impactIdx, rogueBasicClip, samuraiBasicClip) => {
+    const dummy = createDummyTest(createProgression(), createDummyArena(42), [slot], null);
+    const hero = dummy
+      ? dummy.encounter.actors[0]
+      : createClassCombatant({ id: slot, classId: slot.split(':')[0] as 'fencer', team: 'hero', pos: { gx: 2, gy: 2 }, facing });
+    const projection = dummy ? dummy.encounter.room.projection : CRYPT_ROOM.projection;
+    const overlay = BASIC_SLASH_OVERLAYS[overlayKey];
+    const { scene, sprites } = makeFakeScene();
+    scene.textures.exists = (key: string) => key === overlay.key;
+    const view = new ActorView(scene, hero, null, null, hero.anim.id, 2, false);
+    const clip = hero.anim.clips.attack;
+    const lengthMs = clipLengthMs(clip);
+    const frameTime = clip.durationMs.slice(0, impactIdx).reduce((a, b) => a + b, 0);
+
+    hero.state = 'attack';
+    hero.facing = facing;
+    hero.attack = {
+      id: 1,
+      targetId: 'dummy',
+      elapsedMs: frameTime,
+      impactMs: impactTimeMs(clip),
+      impactClipMs: impactTimeMs(clip),
+      lengthMs,
+      windupScale: 1,
+      timeScale: 1,
+      castMs: 0,
+      hitApplied: false,
+      skillId: null,
+      skillClip: null,
+      ...(rogueBasicClip ? { rogueBasicClip } : {}),
+      ...(samuraiBasicClip ? { samuraiBasicClip } : {}),
+    };
+
+    view.sync(hero, projection, false, 200, true);
+    const slash = sprites.find((s) => s.texture.key === overlay.key);
+    expect(slash).toBeDefined();
+    expect(slash!.visible).toBe(true);
+    expect(slash!.frame.name).toBe(row * clip.framesPerDirection + impactIdx);
+
+    hero.state = 'idle';
+    hero.attack = null;
+    view.sync(hero, projection, false, 600, true);
+    expect(slash!.visible).toBe(false);
   });
 });

@@ -49,6 +49,12 @@ export const EQUIP_STAT_KEYS = [
   'moveSpeed',
   'range',
   'recoveryMs',
+  'str',
+  'agi',
+  'vit',
+  'dex',
+  'int',
+  'luk',
 ] as const;
 
 export type EquipStatKey = (typeof EQUIP_STAT_KEYS)[number];
@@ -65,6 +71,12 @@ export const EQUIP_STAT_LABELS: Record<EquipStatKey, { short: string; name: stri
   moveSpeed: { short: 'SPD', name: 'Move Speed' },
   range: { short: 'RNG', name: 'Range' },
   recoveryMs: { short: 'REC', name: 'Recovery (ms)', suffix: 'ms' },
+  str: { short: 'STR', name: 'Strength' },
+  agi: { short: 'AGI', name: 'Agility' },
+  vit: { short: 'VIT', name: 'Vitality' },
+  dex: { short: 'DEX', name: 'Dexterity' },
+  int: { short: 'INT', name: 'Intelligence' },
+  luk: { short: 'LUK', name: 'Luck' },
 };
 
 export type EquipStats = Partial<Record<EquipStatKey, number>>;

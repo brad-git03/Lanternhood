@@ -1,0 +1,233 @@
+{
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 7,
+  "durationMs": [
+    65,
+    75,
+    85,
+    85,
+    75,
+    70,
+    75
+  ],
+  "playback": "once",
+  "grips": {
+    "se": [
+      {
+        "x": 15.51,
+        "y": 36.96,
+        "angleDegrees": -115.2,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 28.95,
+        "y": 34.33,
+        "angleDegrees": 152.5,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 28.95,
+        "y": 35.19,
+        "angleDegrees": 152.5,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 28.95,
+        "y": 36.06,
+        "angleDegrees": 152.5,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 19.05,
+        "y": 32.43,
+        "angleDegrees": 136.95,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 19.05,
+        "y": 34.17,
+        "angleDegrees": 136.64,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 15.51,
+        "y": 36.96,
+        "angleDegrees": -115.2,
+        "flipX": true,
+        "visible": true
+      }
+    ],
+    "sw": [
+      {
+        "x": 14.1,
+        "y": 27.77,
+        "angleDegrees": -62.92,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 17.64,
+        "y": 33.62,
+        "angleDegrees": -88.53,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 17.64,
+        "y": 34.48,
+        "angleDegrees": -88.53,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 17.64,
+        "y": 35.35,
+        "angleDegrees": -88.53,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 16.22,
+        "y": 26.07,
+        "angleDegrees": -103.06,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 16.22,
+        "y": 27.8,
+        "angleDegrees": -103.36,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 14.1,
+        "y": 27.77,
+        "angleDegrees": -62.92,
+        "flipX": false,
+        "visible": true
+      }
+    ],
+    "nw": [
+      {
+        "x": 32.49,
+        "y": 27.06,
+        "angleDegrees": 18.32,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 19.05,
+        "y": 27.96,
+        "angleDegrees": -17.43,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 19.05,
+        "y": 28.83,
+        "angleDegrees": -17.3,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 19.05,
+        "y": 29.69,
+        "angleDegrees": -17.43,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 28.95,
+        "y": 24.66,
+        "angleDegrees": -43.05,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 28.95,
+        "y": 26.39,
+        "angleDegrees": -43.05,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 32.49,
+        "y": 27.06,
+        "angleDegrees": 18.32,
+        "flipX": false,
+        "visible": true
+      }
+    ],
+    "ne": [
+      {
+        "x": 33.9,
+        "y": 36.25,
+        "angleDegrees": 77.64,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 30.36,
+        "y": 28.67,
+        "angleDegrees": 77.56,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 30.36,
+        "y": 29.53,
+        "angleDegrees": 77.56,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 30.36,
+        "y": 30.4,
+        "angleDegrees": 77.56,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 31.78,
+        "y": 31.02,
+        "angleDegrees": 76.94,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 31.78,
+        "y": 32.75,
+        "angleDegrees": 76.94,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 33.9,
+        "y": 36.25,
+        "angleDegrees": 77.64,
+        "flipX": true,
+        "visible": true
+      }
+    ]
+  }
+}

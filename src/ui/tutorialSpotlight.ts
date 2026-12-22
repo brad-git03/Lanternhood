@@ -410,14 +410,14 @@ export function mountTutorialSpotlight({
           mode: 'banner',
           stepLabel: 'STEP 4 OF 5 · SELL LOOT',
           title: 'Sell a Monster Drop',
-          body: 'Select any monster drop in the Sell tab and click Sell to earn Grave Marks.',
+          body: 'Select any monster drop in the Sell tab and click Sell to earn Gold.',
         };
       }
       return {
         mode: 'spotlight',
         stepLabel: 'STEP 4 OF 5 · OPEN MARKET',
         title: 'Open the Tool Shop Market',
-        body: 'Click Open Market in your objective tracker (or visit the Tool Shop in Emberstead) to sell monster drops for Grave Marks.',
+        body: 'Click Open Market in your objective tracker (or visit the Tool Shop in Emberstead) to sell monster drops for Gold.',
         selector: '#quest-tracker-action',
       };
     }

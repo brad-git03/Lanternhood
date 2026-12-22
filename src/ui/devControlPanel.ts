@@ -151,6 +151,7 @@ export function mountDevControlPanel(
           <div class="dev-action-row">
             <button type="button" id="dev-replay-tutorial" class="dev-btn">Replay Spotlight Tutorial</button>
             <button type="button" id="dev-skip-tutorial" class="dev-btn-ghost">Skip Tutorial</button>
+            <button type="button" id="dev-grant-gold" class="dev-btn-ghost">+1,000 Gold</button>
             <button type="button" id="dev-grant-marks" class="dev-btn-ghost">+100 Grave Marks</button>
             <button type="button" id="dev-grant-xp" class="dev-btn-ghost">+200 Party XP</button>
             <button type="button" id="dev-activate-mining-site" class="dev-btn-ghost">Activate Mining Site (2h)</button>
@@ -355,6 +356,12 @@ export function mountDevControlPanel(
     }).then(() => {
       setStatus('Spotlight tutorial marked completed.');
       onRefreshAll();
+    });
+  });
+
+  dialog.querySelector<HTMLButtonElement>('#dev-grant-gold')!.addEventListener('click', () => {
+    void store.commit((p) => ({ ok: true, state: { ...p, gold: p.gold + 1000 } })).then(() => {
+      setStatus('Granted +1,000 Gold.');
     });
   });
 

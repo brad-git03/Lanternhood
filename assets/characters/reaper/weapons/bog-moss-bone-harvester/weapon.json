@@ -29,11 +29,13 @@
   },
   "overlays": {
     "idle": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "durationMs": [
-        240,
-        140,
-        210,
+        200,
+        150,
+        190,
+        150,
+        190,
         150
       ],
       "playback": "loop",
@@ -42,14 +44,16 @@
       }
     },
     "walk": {
-      "framesPerDirection": 6,
+      "framesPerDirection": 8,
       "durationMs": [
-        80,
-        65,
-        72,
-        80,
-        65,
-        72
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
       ],
       "playback": "loop",
       "files": {
@@ -110,11 +114,11 @@
     "cast": {
       "framesPerDirection": 6,
       "durationMs": [
-        105,
+        90,
+        100,
         110,
-        120,
-        85,
-        105,
+        110,
+        95,
         95
       ],
       "playback": "once",
@@ -127,11 +131,11 @@
     "death": {
       "framesPerDirection": 6,
       "durationMs": [
-        85,
-        90,
+        80,
+        95,
         105,
-        100,
-        130,
+        110,
+        115,
         0
       ],
       "playback": "hold-last",

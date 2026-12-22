@@ -1,4 +1,4 @@
-import { isLanternClass } from '../sim/class/lanternhood';
+import { blenderLoop, hasBlenderKit } from '../sim/class/blender';
 import { hpRegenPerTick, manaRegenPerTick } from '../sim/characters';
 import { attributeEditorMarkup, mountAttributeEditor } from './attributeEditor';
 import { GRAVE_MARK_URL, MENU_ICON_URLS, SKILL_ICONS } from '../game/assets';
@@ -50,6 +50,10 @@ const TROOPS_TABS: ReadonlyArray<{ id: TroopsTab; label: string }> = [
 
 type RoleFilter = 'all' | 'melee' | 'ranged' | 'mage';
 
+const renderedWalk = import.meta.glob<string>(
+  '../../assets/characters/*/source/blender/out/*-preview-walk-4dir.png',
+  { eager: true, import: 'default' },
+);
 const walkSheets = import.meta.glob<string>('../../assets/characters/*/modular/*-body-walk-4dir.png', {
   eager: true, query: '?url', import: 'default',
 });
@@ -64,10 +68,21 @@ function esc(s: string): string {
 function walkPreview(id: string, extraClass = ''): string {
   const base = RECRUIT_KIT[id] ?? id;
   const kit = base === 'warden' ? id === 'warden' ? 'lantern-warden' : 'crimson-knight' : base;
-  const url = walkSheets[`../../assets/characters/${kit}/modular/${kit}-body-walk-4dir.png`]
+  const previewUrl = renderedWalk[`../../assets/characters/${kit}/source/blender/out/${kit}-preview-walk-4dir.png`];
+  const url = previewUrl
+    ?? walkSheets[`../../assets/characters/${kit}/modular/${kit}-body-walk-4dir.png`]
     ?? flatWalkSheets[`../../assets/characters/${kit}/${kit}-body-walk-4dir.png`];
-  const frames = isLanternClass(kit) || ['ninja', 'brawler', 'crusader', 'gunner', 'reaper', 'dragoon', 'samurai', 'alchemist', 'aegis-sage', 'fencer'].includes(kit) ? 6 : 4;
-  return `<span class="troops-walk${extraClass ? ` ${extraClass}` : ''}" aria-hidden="true" style="--sheet:url('${url}');--frames:${frames};--row:${DIRECTIONS.indexOf('sw')};--duration:${frames * 100}ms"></span>`;
+  const loop = hasBlenderKit(kit) ? blenderLoop(kit, 'walk') : null;
+  const frames = loop
+    ? loop.framesPerDirection
+    : previewUrl
+      ? 8
+      : kit === 'alchemist'
+        ? 6
+        : kit === 'crimson-knight'
+          ? 4
+          : 8;
+  return `<span class="troops-walk${extraClass ? ` ${extraClass}` : ''}" aria-hidden="true" style="--sheet:url('${url}');--frames:${frames};--row:${DIRECTIONS.indexOf('sw')};--duration:${loop ? loop.durationMs.reduce((a, b) => a + b, 0) : frames * 100}ms"></span>`;
 }
 
 function detectTemplateLabel(pattern: readonly FormationCell[]): string {
@@ -262,7 +277,7 @@ export const troopsPanelMarkup = `
                   <h3 id="troops-skill-tree-heading">Skill Tree</h3>
                   <div class="troops-skills-actions">
                     <span id="troops-skill-points-pill" class="troops-points-pill"></span>
-                    <button id="troops-skills-respec" type="button" class="troops-respec-btn">Respec (${SKILL_RESPEC_COST} Marks)</button>
+                    <button id="troops-skills-respec" type="button" class="troops-respec-btn">Respec (${SKILL_RESPEC_COST} Gold)</button>
                     <button id="troops-skills-unlock-all" type="button" class="troops-respec-btn" title="Unlock all skills for active and reserve troops" hidden>Unlock All</button>
                   </div>
                 </div>
@@ -474,8 +489,8 @@ export function mountTroopsPanel(
     skillDemo ??= new SkillDemoView(get('troops-skill-animation'), textures);
     skillDemo.select({ classId: kit as LiveClassId, skillId: node?.id ?? null,
       skillLevel: node?.ultimate ? Math.max(1, skillLevel(store.state, node.id)) : undefined,
-      weaponId: isLanternClass(kit) || ['aegis-sage', 'alchemist', 'archer', 'brawler', 'crusader', 'fencer'].includes(kit)
-        ? store.state.equipped[kit]?.weapon : undefined,
+      weaponId: hasBlenderKit(kit) || ['alchemist', 'archer', 'brawler'].includes(kit)
+        ? store.state.equipped[selectedTroopId()]?.weapon ?? store.state.equipped[kit]?.weapon : undefined,
       guardSkin: kit === 'warden' && selectedTroopId() !== 'warden' }, replay);
   }
 
@@ -734,7 +749,12 @@ export function mountTroopsPanel(
     const kit = RECRUIT_KIT[id] ?? id;
     const troop = ROSTER.find((entry) => entry.id === kit)!;
     const prog = getTroopProgress(p, kit);
-    const draft = renderAttributes(kit, prog, troop.role);
+    const draft = renderAttributes(kit, prog, troop.role, {
+      equipped: p.equipped[kit],
+      customEquipStats: p.customEquipStats,
+      itemTemper: p.itemTemper,
+      equipInstances: p.equipInstances,
+    });
     const savedBase = deriveStats(troop, draft.savedAttributes, p.equipped[kit], p.customEquipStats, p.itemTemper, p, prog.level);
     const draftBase = deriveStats(troop, draft.attributes, p.equipped[kit], p.customEquipStats, p.itemTemper, p, prog.level);
     const savedStats = kit === id ? savedBase : recruitStats(id, savedBase);
@@ -760,7 +780,7 @@ export function mountTroopsPanel(
     get('troops-stats-radar').innerHTML = renderRadarSvg(draft.savedAttributes, draft.attributes, draft.totalStaged > 0);
     const previewPill = get('troops-stats-preview-pill');
     previewPill.hidden = draft.totalStaged === 0;
-    previewPill.textContent = `Previewing +${draft.totalStaged} Pts`;
+    previewPill.textContent = `Previewing +${draft.totalStaged} (${draft.stagedCost} Pts)`;
 
     const fmtDelta = (nextVal: number, prevVal: number, suffix = '', lowerBetter = false): string => {
       const diff = Number((nextVal - prevVal).toFixed(2));
@@ -821,7 +841,7 @@ export function mountTroopsPanel(
     const hasAllocatedSkills = treeNodes.some(
       (n) => n.skillId && !isInnateSkill(SKILL_BY_ID[n.skillId]!) && skillLevel(p, n.skillId) > 0,
     );
-    respecBtn.disabled = !hasAllocatedSkills || p.marks < SKILL_RESPEC_COST;
+    respecBtn.disabled = !hasAllocatedSkills || p.gold < SKILL_RESPEC_COST;
 
     const selectedNode = treeNodes.find((n) => n.id === selectedSkillNodeId) ?? treeNodes[0];
     const previewTitle = get('troops-skill-preview-title');

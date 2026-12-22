@@ -1,0 +1,59 @@
+{
+  "frameSize": [
+    96,
+    96
+  ],
+  "groundAnchor": [
+    48,
+    78
+  ],
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "clips": {
+    "idle": {
+      "durationMs": [
+        160,
+        140,
+        150,
+        140,
+        150,
+        140
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "durationMs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+      ],
+      "playback": "loop"
+    },
+    "twin-strike": {
+      "durationMs": [
+        45,
+        45,
+        55,
+        45,
+        45,
+        55,
+        50,
+        55
+      ],
+      "playback": "once",
+      "impactIndices": [
+        2,
+        5
+      ]
+    }
+  }
+}

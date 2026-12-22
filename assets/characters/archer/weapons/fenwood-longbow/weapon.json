@@ -24,23 +24,29 @@
   ],
   "overlays": {
     "idle": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "durationMs": [
-        240,
-        140,
-        220,
-        140
+        180,
+        145,
+        170,
+        145,
+        170,
+        145
       ],
       "playback": "loop",
       "file": "archer-hand-bow-idle-4dir.png"
     },
     "walk": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 8,
       "durationMs": [
-        105,
-        95,
-        105,
-        95
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
       ],
       "playback": "loop",
       "file": "archer-hand-bow-walk-4dir.png"

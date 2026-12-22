@@ -1,0 +1,276 @@
+{
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "frames": {
+    "se": [
+      {
+        "x": 32.86,
+        "y": 28.59,
+        "angleDegrees": 27.93,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 29.88,
+          "y": 34.21
+        }
+      },
+      {
+        "x": 31.38,
+        "y": 29.45,
+        "angleDegrees": 20.73,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 28.95,
+          "y": 35.87
+        }
+      },
+      {
+        "x": 35.58,
+        "y": 32.57,
+        "angleDegrees": 49.58,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 31.2,
+          "y": 36.3
+        }
+      },
+      {
+        "x": 34.36,
+        "y": 30.8,
+        "angleDegrees": 35.9,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 31.03,
+          "y": 35.4
+        }
+      },
+      {
+        "x": 32.86,
+        "y": 28.59,
+        "angleDegrees": 27.93,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 29.88,
+          "y": 34.21
+        }
+      }
+    ],
+    "sw": [
+      {
+        "x": 22.22,
+        "y": 32.13,
+        "angleDegrees": 78.82,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 16.3,
+          "y": 33.3
+        }
+      },
+      {
+        "x": 22.37,
+        "y": 32.33,
+        "angleDegrees": 64.86,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 17.0,
+          "y": 34.85
+        }
+      },
+      {
+        "x": 20.55,
+        "y": 36.64,
+        "angleDegrees": 103.19,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 14.79,
+          "y": 35.29
+        }
+      },
+      {
+        "x": 21.84,
+        "y": 34.89,
+        "angleDegrees": 91.82,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 15.56,
+          "y": 34.69
+        }
+      },
+      {
+        "x": 22.22,
+        "y": 32.13,
+        "angleDegrees": 78.82,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 16.3,
+          "y": 33.3
+        }
+      }
+    ],
+    "nw": [
+      {
+        "x": 15.14,
+        "y": 26.81,
+        "angleDegrees": -95.94,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 18.12,
+          "y": 26.5
+        }
+      },
+      {
+        "x": 16.62,
+        "y": 27.82,
+        "angleDegrees": -66.63,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 19.05,
+          "y": 28.87
+        }
+      },
+      {
+        "x": 12.42,
+        "y": 29.12,
+        "angleDegrees": -114.87,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 16.8,
+          "y": 27.09
+        }
+      },
+      {
+        "x": 13.64,
+        "y": 28.63,
+        "angleDegrees": -116.63,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 16.97,
+          "y": 26.96
+        }
+      },
+      {
+        "x": 15.14,
+        "y": 26.81,
+        "angleDegrees": -95.94,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 18.12,
+          "y": 26.5
+        }
+      }
+    ],
+    "ne": [
+      {
+        "x": 25.78,
+        "y": 23.27,
+        "angleDegrees": -54.97,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 31.7,
+          "y": 27.42
+        }
+      },
+      {
+        "x": 25.63,
+        "y": 24.95,
+        "angleDegrees": -47.39,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 31.0,
+          "y": 29.89
+        }
+      },
+      {
+        "x": 27.45,
+        "y": 25.06,
+        "angleDegrees": -62.25,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 33.21,
+          "y": 28.09
+        }
+      },
+      {
+        "x": 26.16,
+        "y": 24.53,
+        "angleDegrees": -63.43,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 32.44,
+          "y": 27.67
+        }
+      },
+      {
+        "x": 25.78,
+        "y": 23.27,
+        "angleDegrees": -54.97,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 31.7,
+          "y": 27.42
+        }
+      }
+    ]
+  },
+  "framesPerDirection": 5,
+  "durationMs": [
+    85,
+    95,
+    80,
+    85,
+    75
+  ],
+  "playback": "once",
+  "releaseIndex": 2
+}

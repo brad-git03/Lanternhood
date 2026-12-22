@@ -86,7 +86,7 @@ export const LANTERN_QUESTS: readonly LanternQuest[] = [
   {
     id: 'hard-blacksmith-watch-mail', title: 'Mail for the Watch', npc: 'lanternhold-blacksmith',
     category: 'Hard',
-    description: 'Clear Crypt Level 2 after accepting, then bring two Cyan Crystals for the forge. Use crystals from Crypt mining or banked stock.',
+    description: 'Clear Normal Crypt floor 1-2 after accepting, then bring two Cyan Crystals from Crypt clears or banked stock.',
     objective: { kind: 'delivery', cryptLevel: 2, goods: [{ id: 'cyanCrystal', target: 2, label: 'Cyan Crystals' }] },
     reward: { marks: 35, choice: { equipment: 'crypt-mail', purple: 2 } },
   },
@@ -133,16 +133,16 @@ export function evaluateLanternQuest(p: Progression, quest: LanternQuest) {
       lockReason = `Unlock Emberstead Fields Stage 0${objective.stages[0]}.`;
     }
   } else if (objective.cryptLevel) {
-    if (!entry?.cryptCleared) lockReason = 'This quest is on hold during the Crypt redesign.';
+    if (!entry?.cryptCleared && !isFeatureUnlocked('crypt', p)) lockReason = 'This quest opens with The Crypt in Chapter III.';
   } else if (!isFeatureUnlocked('workers', p)) lockReason = 'Unlock Workers in Chapter II.';
 
   const counts = objective.kind === 'hunt' ? [{ label: objective.label, target: objective.target, current: entry?.kills ?? 0 }]
     : objective.goods.map(({ id, label, target }) => ({ label, target, current: lanternQuestMaterial(p, id) }));
   if (objective.kind === 'delivery' && objective.cryptLevel) {
-    counts.unshift({ label: `Crypt Level ${objective.cryptLevel} clear`, target: 1, current: entry?.cryptCleared ? 1 : 0 });
+    counts.unshift({ label: `Normal Crypt floor 1-${objective.cryptLevel} clear`, target: 1, current: entry?.cryptCleared ? 1 : 0 });
   }
   const status = entry?.claimed ? 'claimed'
-    : objective.kind === 'delivery' && objective.cryptLevel && !entry?.cryptCleared ? 'locked'
+    : objective.kind === 'delivery' && objective.cryptLevel && lockReason && !entry?.cryptCleared ? 'locked'
     : entry ? (counts.every(({ current, target }) => current >= target) ? 'ready' : 'active')
     : lockReason ? 'locked' : 'available';
   return { quest, counts, status, lockReason, marks: applyMarksRate(quest.reward.marks) } as const;

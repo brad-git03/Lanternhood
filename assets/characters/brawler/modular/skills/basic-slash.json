@@ -1,0 +1,48 @@
+{
+  "character": "brawler",
+  "source": "PIXELFX",
+  "poseSource": "assets/characters/brawler/modular/animation-and-equipment.json",
+  "effects": {
+    "basic-slash": {
+      "file": "brawler-fx-basic-slash-4dir.png",
+      "frameSize": {
+        "width": 80,
+        "height": 72
+      },
+      "effectOffset": {
+        "x": -16,
+        "y": -12
+      },
+      "framesPerDirection": 6,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "impactIndices": [
+        1,
+        3
+      ],
+      "attachTo": "actor-overlay"
+    },
+    "basic-hit-spark": {
+      "file": "brawler-basic-hit-spark.png",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "frames": 3,
+      "durationMs": [
+        40,
+        50,
+        50
+      ],
+      "origin": {
+        "x": 24,
+        "y": 24
+      },
+      "attachTo": "target-chest"
+    }
+  }
+}

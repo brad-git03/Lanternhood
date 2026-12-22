@@ -184,6 +184,13 @@ describe('featureGates', () => {
     expect(resolveFeatureVisibility('crypt', createProgression(), getDevConfig(), true)).toBe('unlocked');
   });
 
+  it('opens the public Crypt at Chapter III when public access is enabled', () => {
+    const base = createProgression();
+    updateDevConfig({ cryptPublicAccess: true });
+    expect(resolveFeatureVisibility('crypt', { ...base, journalChapter: 2 })).toBe('hidden');
+    expect(resolveFeatureVisibility('crypt', { ...base, journalChapter: 3 })).toBe('unlocked');
+  });
+
   it('keeps Dummy Test and Battle Arena strictly admin-only regardless of progression or devConfig overrides', () => {
     const maxed = {
       ...createProgression(),
@@ -493,7 +500,7 @@ describe('adventurerRank & progression', () => {
     }
   });
 
-  it('rotates 3 Daily Bounties per local day, tracks progress, awards Rank EXP + Marks, and resets next day', () => {
+  it('rotates 3 Daily Bounties per local day, tracks progress, awards Rank EXP + Gold, and resets next day', () => {
     const day1 = new Date(2026, 11, 13, 10, 0, 0).getTime();
     const day2 = new Date(2026, 11, 14, 10, 0, 0).getTime();
     const key1 = localDateKey(day1);
@@ -519,7 +526,8 @@ describe('adventurerRank & progression', () => {
     expect(claim.ok).toBe(true);
     if (!claim.ok) return;
     p = claim.state;
-    expect(p.marks).toBe(first.def.reward.marks);
+    expect(p.gold).toBe(first.def.reward.gold);
+    expect(p.marks).toBe(0);
     expect(p.adventurerRankXp).toBe(bountyRankXpReward(first.def, p.journalChapter));
     // Duplicate claim on same day rejected
     expect(claimDailyBounty(p, first.def.id, day1)).toEqual({ ok: false, reason: 'already-claimed' });

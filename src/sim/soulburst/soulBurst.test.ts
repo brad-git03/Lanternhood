@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as catalog from './catalog';
 import { resolvePose } from '../animation';
 import { createClassCombatant, createEncounter, queueManualSkill, STEP_MS, stepEncounter } from '../encounter';
 import { CRYPT_ROOM, isFloor } from '../room';
@@ -38,7 +39,22 @@ function through(enc: ReturnType<typeof battle>['enc'], time: number) {
 const hits = (enc: ReturnType<typeof battle>['enc']) =>
   enc.events.flatMap((e) => e.type === 'hit' && e.skillId?.startsWith('soul-burst-') ? [e] : []);
 
-describe('Soul Burst', () => {
+describe.runIf(!catalog.SOUL_BURST_ENABLED)('Soul Burst disabled', () => {
+  it.each(['auto', 'manual'] as const)('leaves level 30 troops without a meter or casts in %s mode', (mode) => {
+    const { enc, hero } = battle(mode);
+    expect(hero.soulBurst).toBeUndefined();
+    through(enc, catalog.SOUL_BURST_CHARGE_MS + SOUL_BURST_DURATION);
+    expect(queueManualSkill(enc, hero.id, SOUL_BURST_ACTION)).toBe(false);
+    expect(hero.soulBurst).toBeUndefined();
+    expect(hits(enc)).toHaveLength(0);
+  });
+});
+
+describe('Soul Burst enabled', () => {
+  beforeEach(() => {
+    const flag = vi.spyOn(catalog, 'SOUL_BURST_ENABLED', 'get').mockReturnValue(true);
+    return () => flag.mockRestore();
+  });
   it('uses the saved troop level and resolves six assault hits, four overdrive hits, and one finisher on the simulation clock', () => {
     const locked = battle('manual', 29);
     expect(queueManualSkill(locked.enc, locked.hero.id, SOUL_BURST_ACTION)).toBe(false);

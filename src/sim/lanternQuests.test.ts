@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateLanternQuest, LANTERN_QUESTS } from './lanternQuests';
 import { CHAPTER_ONE_NPC_QUEST_ID, getChapterDef } from './adventurerRank';
-import { acceptLanternQuest, claimLanternQuest, claimLevelClear, claimRankTask, continueToChapterTwo, createProgression, normalizeProgression, recordLanternQuestHunt } from './progression';
+import { getDevConfig, updateDevConfig } from './devConfig';
+import { rollCryptLoot } from './dungeonRewards';
+import { acceptLanternQuest, claimDungeonClear, claimLanternQuest, claimLevelClear, claimRankTask, continueToChapterTwo, createProgression, normalizeProgression, recordLanternQuestHunt } from './progression';
 
 const byId = (id: string) => LANTERN_QUESTS.find((quest) => quest.id === id)!;
 const hunt = byId('easy-meadow-patrol');
@@ -119,6 +121,21 @@ describe('Lanternhold NPC quests', () => {
     expect(crystals.materials).toMatchObject({ cyanCrystal: 1, purpleCrystal: 2 });
     expect(crystals.marks - ready.marks).toBe(35);
     expect(claimLanternQuest(gear, mail.id, mail.npc, 'crystals')).toMatchObject({ reason: 'already-claimed' });
+  });
+
+  it('reopens Mail for the Watch with the public Crypt and accepts crystals from combat clears', () => {
+    const original = getDevConfig();
+    updateDevConfig({ cryptPublicAccess: true });
+    try {
+      const p = { ...openWorkers(), journalChapter: 3, cryptHighestCleared: 1 };
+      const accepted = saved(acceptLanternQuest(p, mail.id, mail.npc));
+      const cleared = saved(claimDungeonClear(accepted, 'one', 'Normal', 2, rollCryptLoot('Normal', 2, 'one')));
+      expect(evaluateLanternQuest(cleared, mail).status).toBe('active');
+      const ready = saved(claimDungeonClear(cleared, 'two', 'Normal', 2, rollCryptLoot('Normal', 2, 'two')));
+      expect(evaluateLanternQuest(ready, mail).status).toBe('ready');
+    } finally {
+      updateDevConfig(original);
+    }
   });
 
   it('finishes Chapter I with the Scout patrol, a second deployed hero, and a manual handoff', () => {

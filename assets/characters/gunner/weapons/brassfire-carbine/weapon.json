@@ -80,26 +80,30 @@
       "durationMs": [
         170,
         140,
-        180,
+        175,
+        140,
+        170,
         140
       ],
       "playback": "loop",
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "files": {
         "main": "gunner-hand-carbine-idle-4dir.png"
       }
     },
     "walk": {
       "durationMs": [
-        80,
-        65,
         72,
-        80,
-        65,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
         72
       ],
       "playback": "loop",
-      "framesPerDirection": 6,
+      "framesPerDirection": 8,
       "files": {
         "main": "gunner-hand-carbine-walk-4dir.png"
       }

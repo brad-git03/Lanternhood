@@ -404,6 +404,7 @@ export function applyMonsterAlbumStats(
     const card = getMonsterCard(copy.monsterId);
     if (!card || getEquipmentDef(itemId)?.kind !== card.slot || card.slot !== slotToEquipKind(slot)) continue;
     for (const key of EQUIP_STAT_KEYS) {
+      if (key === 'str' || key === 'agi' || key === 'vit' || key === 'dex' || key === 'int' || key === 'luk') continue;
       const stat = key === 'armorFlat' ? 'def' : key;
       stats[stat] = (stats[stat] ?? 0) + (card.stats[copy.rank][key] ?? 0);
     }

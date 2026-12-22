@@ -1,3 +1,4 @@
+import { blenderLoop, blenderFrames } from './blender';
 // Fencer kit (96x96, melee duelist): rapier clips, skill clips, per-frame sockets, and effect metadata.
 import fencerKit from '../../../assets/characters/fencer/modular/animation-and-equipment.json';
 import fencerEffects from '../../../assets/characters/fencer/modular/skills/skill-effects.json';
@@ -22,8 +23,8 @@ export const FENCER_ANIM: ActorAnimDef = {
   groundAnchor: fencerKit.groundAnchor,
   rowOrder: fencerKit.rowOrder as Direction[],
   clips: {
-    idle: toClip(clips.idle),
-    walk: toClip(clips.walk),
+    idle: blenderLoop('fencer', 'idle'),
+    walk: blenderLoop('fencer', 'walk'),
     attack: toClip(clips.attack),
     death: toClip(clips.death),
   },
@@ -60,6 +61,6 @@ export const RIPOSTE_CUES = {
 /** Thousandfold Thrust: hit offsets from the cast start (8 needle thrusts, then the finisher). */
 export const THOUSANDFOLD_HIT_OFFSETS_MS: readonly number[] = clips['thousandfold-thrust'].hitOffsetsMs;
 
-export const FENCER_FRAMES = fencerKit.frames as unknown as Record<Direction, Record<FencerAction, FencerFramePose[]>>;
+export const FENCER_FRAMES = blenderFrames<FencerFramePose>('fencer');
 
 export const FENCER_FX = fencerEffects;

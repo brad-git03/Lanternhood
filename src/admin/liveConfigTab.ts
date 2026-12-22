@@ -9,6 +9,7 @@ export const RATE_PRESETS = [0.5, 1, 2, 5, 10, 25] as const;
 const NATURAL_CONFIG: DevConfig = {
   ...DEFAULT_DEV_CONFIG,
   featureGatingEnabled: true,
+  cryptPublicAccess: true,
   featureOverrides: {},
 };
 
@@ -31,6 +32,7 @@ export function cloneDevConfig(cfg: DevConfig): DevConfig {
     bypassRankHeroGates: cfg.bypassRankHeroGates,
     miningSiteOpenToAll: cfg.miningSiteOpenToAll,
     cryptAdminPreview: cfg.cryptAdminPreview,
+    cryptPublicAccess: cfg.cryptPublicAccess,
     featureOverrides: { ...cfg.featureOverrides },
   };
 }
@@ -45,6 +47,7 @@ export function countConfigChanges(saved: DevConfig, draft: DevConfig): number {
   if (saved.bypassRankHeroGates !== draft.bypassRankHeroGates) diff++;
   if (saved.miningSiteOpenToAll !== draft.miningSiteOpenToAll) diff++;
   if (saved.cryptAdminPreview !== draft.cryptAdminPreview) diff++;
+  if (saved.cryptPublicAccess !== draft.cryptPublicAccess) diff++;
   const keys = new Set([...Object.keys(saved.featureOverrides), ...Object.keys(draft.featureOverrides)]);
   for (const k of keys) {
     if ((saved.featureOverrides[k] ?? 'auto') !== (draft.featureOverrides[k] ?? 'auto')) {
@@ -327,6 +330,13 @@ export function renderLiveConfigTab(args: LiveConfigTabRenderArgs): string {
               <small class="muted">When enabled, verified admins can enter the Crypt.</small>
             </div>
             <input type="checkbox" id="cfg-cryptAdminPreview" data-bool-key="cryptAdminPreview" ${draftConfig.cryptAdminPreview ? 'checked' : ''} />
+          </label>
+          <label class="toggle-row" for="cfg-cryptPublicAccess">
+            <div>
+              <strong>Crypt Public Access</strong>
+              <small class="muted">Open Dungeons and The Crypt to players who have begun Chapter III.</small>
+            </div>
+            <input type="checkbox" id="cfg-cryptPublicAccess" data-bool-key="cryptPublicAccess" ${draftConfig.cryptPublicAccess ? 'checked' : ''} />
           </label>
           <label class="toggle-row" for="cfg-miningSiteOpenToAll">
             <div>

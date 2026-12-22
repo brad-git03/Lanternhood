@@ -113,14 +113,13 @@ export const FEATURE_GATES: readonly FeatureGateDef[] = [
     unlockRequirement: 'Speak to the Gate Scout to unlock Monster Album',
   },
 
-  // The Crypt is reserved for admin preview. Gloamroot opens in Chapter II.
+  // Admin Preview bypasses the public Chapter III gate.
   {
     id: 'crypt',
     label: 'The Crypt',
     category: 'map',
-    unlockRank: 1,
-    adminOnly: true,
-    unlockRequirement: 'Crypt Admin Preview is required',
+    unlockRank: 3,
+    unlockRequirement: 'Begin Chapter III to unlock The Crypt',
   },
   {
     id: 'forest',
@@ -290,7 +289,11 @@ export function resolveFeatureVisibility(
   isAdmin = false,
 ): FeatureVisibility {
   const def = FEATURE_GATE_BY_ID[featureId];
-  if (featureId === 'crypt') return isAdmin && devConfig.cryptAdminPreview ? 'unlocked' : 'hidden';
+  if (featureId === 'crypt') {
+    const preview = isAdmin && devConfig.cryptAdminPreview;
+    const publicAccess = devConfig.cryptPublicAccess && extractGateContext(ctx).chapter >= 3;
+    return preview || publicAccess ? 'unlocked' : 'hidden';
+  }
   if (featureId === 'miningsite') {
     if (devConfig.miningSiteOpenToAll) {
       const override: FeatureOverride | undefined = devConfig.featureOverrides[featureId];

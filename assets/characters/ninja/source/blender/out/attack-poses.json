@@ -1,0 +1,279 @@
+{
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 8,
+  "durationMs": [
+    65,
+    70,
+    55,
+    50,
+    65,
+    70,
+    75,
+    80
+  ],
+  "playback": "once",
+  "releaseIndex": 3,
+  "grips": {
+    "se": [
+      {
+        "x": 15.51,
+        "y": 36.96,
+        "angleDegrees": -115.2,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 14.1,
+        "y": 30.67,
+        "angleDegrees": -115.2,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 16.22,
+        "y": 30.54,
+        "angleDegrees": 121.76,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 33.19,
+        "y": 34.56,
+        "angleDegrees": 91.85,
+        "flipX": true,
+        "visible": false,
+        "projectileOrigin": {
+          "x": 33.19,
+          "y": 34.56
+        }
+      },
+      {
+        "x": 35.31,
+        "y": 34.84,
+        "angleDegrees": 78.75,
+        "flipX": true,
+        "visible": false
+      },
+      {
+        "x": 27.54,
+        "y": 38.18,
+        "angleDegrees": 66.01,
+        "flipX": true,
+        "visible": false
+      },
+      {
+        "x": 21.88,
+        "y": 36.61,
+        "angleDegrees": 49.27,
+        "flipX": true,
+        "visible": false
+      },
+      {
+        "x": 15.51,
+        "y": 36.96,
+        "angleDegrees": -115.2,
+        "flipX": true,
+        "visible": true
+      }
+    ],
+    "sw": [
+      {
+        "x": 14.1,
+        "y": 27.77,
+        "angleDegrees": -62.92,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 19.76,
+        "y": 23.6,
+        "angleDegrees": -63.05,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 14.81,
+        "y": 22.06,
+        "angleDegrees": -76.34,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 11.98,
+        "y": 33.14,
+        "angleDegrees": -88.75,
+        "flipX": false,
+        "visible": false,
+        "projectileOrigin": {
+          "x": 11.98,
+          "y": 33.14
+        }
+      },
+      {
+        "x": 18.34,
+        "y": 37.67,
+        "angleDegrees": -110.14,
+        "flipX": false,
+        "visible": false
+      },
+      {
+        "x": 13.39,
+        "y": 34.64,
+        "angleDegrees": 129.29,
+        "flipX": false,
+        "visible": false
+      },
+      {
+        "x": 14.81,
+        "y": 30.95,
+        "angleDegrees": 93.45,
+        "flipX": false,
+        "visible": false
+      },
+      {
+        "x": 14.1,
+        "y": 27.77,
+        "angleDegrees": -62.92,
+        "flipX": false,
+        "visible": true
+      }
+    ],
+    "nw": [
+      {
+        "x": 32.49,
+        "y": 27.06,
+        "angleDegrees": 18.32,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 33.9,
+        "y": 26.42,
+        "angleDegrees": 18.32,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 31.78,
+        "y": 21.35,
+        "angleDegrees": -15.16,
+        "flipX": false,
+        "visible": true
+      },
+      {
+        "x": 14.81,
+        "y": 22.54,
+        "angleDegrees": -42.78,
+        "flipX": false,
+        "visible": false,
+        "projectileOrigin": {
+          "x": 14.81,
+          "y": 22.54
+        }
+      },
+      {
+        "x": 12.69,
+        "y": 29.18,
+        "angleDegrees": -61.64,
+        "flipX": false,
+        "visible": false
+      },
+      {
+        "x": 20.46,
+        "y": 27.57,
+        "angleDegrees": -74.93,
+        "flipX": false,
+        "visible": false
+      },
+      {
+        "x": 26.12,
+        "y": 27.41,
+        "angleDegrees": -87.61,
+        "flipX": false,
+        "visible": false
+      },
+      {
+        "x": 32.49,
+        "y": 27.06,
+        "angleDegrees": 18.32,
+        "flipX": false,
+        "visible": true
+      }
+    ],
+    "ne": [
+      {
+        "x": 33.9,
+        "y": 36.25,
+        "angleDegrees": 77.64,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 28.24,
+        "y": 33.5,
+        "angleDegrees": 77.4,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 33.19,
+        "y": 29.84,
+        "angleDegrees": 64.59,
+        "flipX": true,
+        "visible": true
+      },
+      {
+        "x": 36.02,
+        "y": 23.95,
+        "angleDegrees": 47.38,
+        "flipX": true,
+        "visible": false,
+        "projectileOrigin": {
+          "x": 36.02,
+          "y": 23.95
+        }
+      },
+      {
+        "x": 29.66,
+        "y": 26.35,
+        "angleDegrees": 21.54,
+        "flipX": true,
+        "visible": false
+      },
+      {
+        "x": 34.61,
+        "y": 31.11,
+        "angleDegrees": -11.94,
+        "flipX": true,
+        "visible": false
+      },
+      {
+        "x": 33.19,
+        "y": 33.07,
+        "angleDegrees": -40.26,
+        "flipX": true,
+        "visible": false
+      },
+      {
+        "x": 33.9,
+        "y": 36.25,
+        "angleDegrees": 77.64,
+        "flipX": true,
+        "visible": true
+      }
+    ]
+  }
+}

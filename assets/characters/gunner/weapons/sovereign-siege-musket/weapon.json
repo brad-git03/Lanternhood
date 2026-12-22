@@ -33,12 +33,14 @@
   },
   "overlays": {
     "idle": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "playback": "loop",
       "durationMs": [
         170,
         140,
-        180,
+        175,
+        140,
+        170,
         140
       ],
       "files": {
@@ -46,14 +48,16 @@
       }
     },
     "walk": {
-      "framesPerDirection": 6,
+      "framesPerDirection": 8,
       "playback": "loop",
       "durationMs": [
-        80,
-        65,
         72,
-        80,
-        65,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
         72
       ],
       "files": {

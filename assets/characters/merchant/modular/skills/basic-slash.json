@@ -1,0 +1,45 @@
+{
+  "character": "merchant",
+  "source": "PIXELFX",
+  "poseSource": "assets/characters/merchant/source/blender/out/attack-poses.json",
+  "effects": {
+    "basic-slash": {
+      "file": "merchant-fx-basic-slash-4dir.png",
+      "frameSize": {
+        "width": 96,
+        "height": 88
+      },
+      "effectOffset": {
+        "x": -16,
+        "y": -12
+      },
+      "framesPerDirection": 7,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "impactIndex": 2,
+      "attachTo": "actor-overlay"
+    },
+    "basic-hit-spark": {
+      "file": "merchant-basic-hit-spark.png",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "frames": 3,
+      "durationMs": [
+        45,
+        55,
+        55
+      ],
+      "origin": {
+        "x": 24,
+        "y": 24
+      },
+      "attachTo": "target-chest"
+    }
+  }
+}

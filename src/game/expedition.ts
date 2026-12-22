@@ -1,22 +1,19 @@
-// Gameplay runs versus QA replays (Dungeon_progression.md, DUNGEON_MINING.md).
-// A gameplay run plays one Crypt level: its waves in order with the same party, then the
-// mini-boss or MVP. Only the final victory clears the level: the clear, its Grave Marks
-// and the run claim save together, and the next level unlocks. The cleared room then
-// offers mining or a new level. QA replays use the same simulation but never touch
-// progression and never offer mining.
-import { clipLengthMs } from '../sim/clips';
-import { highestUnlocked, isUnlocked, levelDef, levelSetup, LOBBY_SETUP, type LevelDef } from '../sim/dungeon';
+// QA uses the same simulation without awarding progression.
+import {
+  cryptFloorStatus, difficultyUnlocked, highestUnlocked, LEVEL_COUNT, levelDef, levelSetup, LOBBY_SETUP,
+  nextDifficulty, type Difficulty, type LevelDef,
+} from '../sim/dungeon';
+import { rollCryptLoot, type DungeonLoot } from '../sim/dungeonRewards';
 import { LANTERN_TROOPS } from '../sim/troops';
 import { SAGE } from '../sim/aegisSageCombat';
 import { SETUPS, type EncounterSetup } from '../sim/encounter';
 import { homeRecruits } from '../sim/home';
-import { createMining, deployMiners, type Crystals } from '../sim/mining';
 import {
   collectMonsterCards, diffBestiaryProgress, recordMonsterKills,
 } from '../sim/monsterAlbum';
 import { BOSS_RAID_CARD_DROP_CHANCE, CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
 import type { MonsterKind } from '../sim/monsters';
-import { addPartyCombatXp, claimLevelClear, claimMiningReward, equippedActiveSkillsMap, getTroopProgress } from '../sim/progression';
+import { addGold, addPartyCombatXp, claimDungeonClear, cryptKillGoldReward, equippedActiveSkillsMap, getTroopProgress } from '../sim/progression';
 import { boostedCombatXp, type ActiveManuals } from '../sim/manuals';
 import { nextRandom, seedFromString } from '../sim/rng';
 import {
@@ -26,33 +23,23 @@ import {
 import type { CryptScene } from './CryptScene';
 import type { ProgressionStore } from './save';
 
-export const DUNGEON_LABEL = 'The Crypt';
-
 export type Phase =
   /** The party waits in the empty room while the player chooses a level. */
   | 'idle'
   | 'qa'
   | 'fighting'
-  /** Final victory: the level is cleared, its reward saves, and mining can be deployed. */
   | 'cleared'
-  | 'mining'
-  /** Timer expired: "Dungeon completely conquered" stays up until the next expedition. */
-  | 'results'
   /** Party wipe: offer Retry level or Choose dungeon. */
   | 'defeated';
 
 export type MarksSummary = { state: 'pending' } | { state: 'credited'; marks: number };
-export interface ClearSave {
+export type RunMode = 'manual' | 'replay' | 'next';
+export interface ClearSave extends DungeonLoot {
   state: 'saving' | 'saved' | 'already-credited' | 'failed';
-  marks: number;
   /** Level unlocked by this clear, if any. */
   unlocked: number | null;
+  unlockedDifficulty?: Difficulty;
   xpBonusPct?: number;
-}
-export interface MiningResult {
-  crystals: Crystals;
-  marks: number;
-  save: 'saving' | 'credited' | 'already-credited' | 'failed';
 }
 
 export class Expedition {
@@ -61,8 +48,11 @@ export class Expedition {
   runCount = 0;
   /** The level being played (or last played). */
   level: number | null = null;
+  difficulty: Difficulty = 'Normal';
+  runMode: RunMode = 'manual';
   clear: ClearSave | null = null;
-  result: MiningResult | null = null;
+  autoSeconds = 0;
+  private autoTimer: ReturnType<typeof setInterval> | undefined;
   private resolvedFor: unknown = null;
   getActiveManuals: () => ActiveManuals = () => ({});
   private awardedKillIds = new Set<string>();
@@ -79,7 +69,7 @@ export class Expedition {
   constructor(
     private readonly scene: CryptScene,
     private readonly store: ProgressionStore,
-    private readonly canAccessPreview: () => boolean,
+    private readonly canAccessCrypt: () => boolean,
   ) {
     scene.onChange(() => this.tick());
   }
@@ -96,28 +86,54 @@ export class Expedition {
   get marks(): MarksSummary | null {
     if (!this.clear) return null;
     if (this.clear.state === 'saving' || this.clear.state === 'failed') return { state: 'pending' };
-    return { state: 'credited', marks: this.clear.marks };
+    return { state: 'credited', marks: this.clear.state === 'saved' ? this.clear.marks : 0 };
   }
 
   onChange(fn: () => void): void {
     this.listeners.push(fn);
   }
 
-  /** True while a mining run or its results own the room; QA must not replace it. */
-  get roomLocked(): boolean {
-    return this.phase === 'mining' || this.phase === 'results';
+  get rewardPending(): boolean {
+    return this.clear?.state === 'saving' || this.clear?.state === 'failed';
   }
 
-  /**
-   * The level selector may open, except during active mining or while a clear or mining
-   * reward is still saving (or waiting for a retry).
-   */
   get canChooseDungeon(): boolean {
-    if (!this.canAccessPreview()) return false;
-    if (this.phase === 'mining') return false;
-    if (this.phase === 'cleared' && this.clear?.state !== 'saved' && this.clear?.state !== 'already-credited') return false;
-    if (this.phase === 'results' && (this.result?.save === 'saving' || this.result?.save === 'failed')) return false;
-    return true;
+    return this.canAccessCrypt() && !this.rewardPending;
+  }
+
+  stopAuto(): void {
+    if (this.runMode === 'manual' && this.autoTimer === undefined) return;
+    this.runMode = 'manual';
+    this.clearAutoTimer();
+    this.emit();
+  }
+
+  private clearAutoTimer(): void {
+    clearInterval(this.autoTimer);
+    this.autoTimer = undefined;
+    this.autoSeconds = 0;
+  }
+
+  private queueAutoRun(): void {
+    const { level, difficulty, runMode } = this;
+    if (runMode === 'manual' || level === null) return;
+    if (runMode === 'next' && level === LEVEL_COUNT) {
+      this.stopAuto();
+      return;
+    }
+    const nextFloor = runMode === 'next' ? level + 1 : level;
+    const deadline = Date.now() + 5000;
+    this.autoSeconds = 5;
+    this.autoTimer = setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      if (seconds === this.autoSeconds) return;
+      this.autoSeconds = seconds;
+      if (seconds === 0) {
+        if (!this.startLevel(nextFloor, difficulty, runMode)) this.stopAuto();
+      } else {
+        this.emit();
+      }
+    }, 200);
   }
 
   private heroStats(includeEnchants = true) {
@@ -173,25 +189,26 @@ export class Expedition {
   }
 
   /** Start one run of a Crypt level with a fresh party and a fresh run ID. */
-  startLevel(level: number): boolean {
-    if (!this.canAccessPreview()) return false;
-    if (!this.canChooseDungeon && this.phase !== 'defeated') return false;
-    if (!isUnlocked(level, this.store.state.cryptHighestCleared)) return false;
+  startLevel(level: number, difficulty: Difficulty = 'Normal', runMode: RunMode = 'manual'): boolean {
+    if (!this.canChooseDungeon || cryptFloorStatus(this.store.state, difficulty, level) === 'locked') return false;
+    this.clearAutoTimer();
     this.phase = 'fighting';
     this.level = level;
+    this.difficulty = difficulty;
+    this.runMode = runMode;
     this.runCount++;
     this.runId = `run-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     this.clear = null;
-    this.result = null;
     this.awardedKillIds.clear();
+    this.scene.paused = false;
     // Wave seeds derive from the run seed: one PRNG stream carries through every wave.
-    this.scene.start(levelSetup(level), {
+    this.scene.start(levelSetup(level, difficulty), {
       recruits: homeRecruits(this.store.state.home),
       recruitBaseStats: this.heroStats(false),
       activeParty: this.store.state.activeParty,
       formationEntry: true,
       formationPattern: this.store.state.formationPattern,
-      seed: seedFromString(this.runId), heroStats: this.heroStats(), troopStats: this.troopStats(), troopWeapons: this.troopWeapons(), withdrawOnVictory: true,
+      seed: seedFromString(this.runId), heroStats: this.heroStats(), troopStats: this.troopStats(), troopWeapons: this.troopWeapons(),
       skillLevels: this.store.state.skillLevels,
       requireUnlockedSkills: true,
       equippedActiveSkills: equippedActiveSkillsMap(this.store.state),
@@ -208,23 +225,16 @@ export class Expedition {
   /** After a defeat: the same level again from Wave 1, with a new run ID. */
   retryLevel(): boolean {
     if (this.phase !== 'defeated' || this.level === null) return false;
-    return this.startLevel(this.level);
-  }
-
-  /** Enter the lobby and ask the HUD to open the level selector. */
-  enterLobbyAndChoose(): boolean {
-    const ok = this.enterLobby();
-    if (ok) this.onSelectorRequest?.();
-    return ok;
+    return this.startLevel(this.level, this.difficulty);
   }
 
   /** The party waits in the empty room while the player picks a level. */
   enterLobby(): boolean {
     if (!this.canChooseDungeon) return false;
+    this.stopAuto();
     this.phase = 'idle';
     this.runId = '';
     this.clear = null;
-    this.result = null;
     this.awardedKillIds.clear();
     this.scene.start(LOBBY_SETUP, {
       heroStats: this.heroStats(), troopStats: this.troopStats(), troopWeapons: this.troopWeapons(),
@@ -237,14 +247,14 @@ export class Expedition {
     return true;
   }
 
-  /** Start or restart a QA inspection fight. Refused while mining or its results are open. */
+  /** Start or restart a QA inspection fight. */
   startQa(setupId: string = this.scene.setupId): boolean {
-    if (this.roomLocked || !this.canChooseDungeon) return false;
+    if (!this.canChooseDungeon) return false;
+    this.stopAuto();
     const setup: EncounterSetup = SETUPS.find((s) => s.id === setupId) ?? SETUPS[0];
     this.phase = 'qa';
     this.runId = '';
     this.clear = null;
-    this.result = null;
     this.awardedKillIds.clear();
     const defenseQa = setup.id === 'crypt-party-aegis-sage';
     const runesQa = setup.id === 'crypt-party-aegis-sage-runes';
@@ -259,47 +269,9 @@ export class Expedition {
     return true;
   }
 
-  /** The surviving troops are still walking out through the entrance. */
-  get troopsLeaving(): boolean {
-    return this.scene.encounter.actors.some((a) => a.team === 'hero' && a.state !== 'dead' && a.state !== 'gone');
-  }
-
-  /**
-   * The cleared room is ready once the last enemy has finished dying and the troops have
-   * left through the entrance. Then the player can deploy a miner or move on.
-   */
-  get canDeploy(): boolean {
-    if (!this.canAccessPreview()) return false;
-    if (this.phase !== 'cleared' || !this.scene.mining || this.scene.mining.deployed) return false;
-    if (this.troopsLeaving) return false;
-    return this.scene.encounter.actors.every((a) => a.state !== 'dead' || a.stateMs >= clipLengthMs(a.anim.clips.death));
-  }
-
-  /** Send the miner in. Repeat calls do nothing. */
-  deploy(): boolean {
-    const run = this.scene.mining;
-    if (!this.canDeploy || !run || !deployMiners(run)) return false;
-    this.phase = 'mining';
-    this.emit();
-    return true;
-  }
-
-  /** Skip mining and leave the cleared room. */
-  exitDungeon(): boolean {
-    if (!this.canDeploy || !this.canChooseDungeon) return false;
-    return this.enterLobby();
-  }
-
-  /** Leave the mining results once they're saved. The HUD then opens the selector. */
-  startNextExpedition(): boolean {
-    if (this.phase !== 'results' || !this.canChooseDungeon) return false;
-    return this.enterLobby();
-  }
-
-  /** Retry whichever reward save failed, with the original run ID. */
+  /** Keep the original roll and run ID for a retry. */
   retrySave(): void {
     if (this.clear?.state === 'failed') void this.saveClear();
-    if (this.result?.save === 'failed') void this.saveMiningReward();
   }
 
   private async saveClear(): Promise<void> {
@@ -307,40 +279,35 @@ export class Expedition {
     const level = this.level;
     if (!clear || level === null) return;
     const runId = this.runId;
+    const difficulty = this.difficulty;
+    const nextTier = nextDifficulty(difficulty);
     clear.state = 'saving';
     this.emit();
     try {
       const r = await this.store.commit((p) => {
-        const res = claimLevelClear(p, runId, level);
+        const res = claimDungeonClear(p, runId, difficulty, level, clear);
         if (!res.ok) return res;
         const partyIds = p.activeParty.length > 0 ? p.activeParty : ['warden', 'wizard', 'priest'];
         const xpRes = addPartyCombatXp(res.state, partyIds, boostedCombatXp(25 * level, clear.xpBonusPct));
-        return { ...res, state: xpRes.state };
+        const unlockedDifficulty = nextTier && !difficultyUnlocked(p, nextTier) && difficultyUnlocked(res.state, nextTier)
+          ? nextTier : undefined;
+        return { ...res, state: xpRes.state, unlockedDifficulty };
       });
       if (this.clear !== clear) return;
-      if (r.ok) Object.assign(clear, { state: 'saved', marks: r.marks, unlocked: r.unlocked });
-      else Object.assign(clear, { state: 'already-credited', marks: 0, unlocked: null });
+      if (r.ok) {
+        Object.assign(clear, { state: 'saved', unlocked: r.unlocked, unlockedDifficulty: r.unlockedDifficulty });
+        this.queueAutoRun();
+      } else if (r.reason === 'already-claimed') {
+        clear.state = 'already-credited';
+        this.stopAuto();
+      } else {
+        clear.state = 'failed';
+        this.stopAuto();
+      }
     } catch {
       if (this.clear !== clear) return;
       clear.state = 'failed';
-    }
-    if (this.result) this.result.marks = clear.marks;
-    this.emit();
-  }
-
-  private async saveMiningReward(): Promise<void> {
-    const result = this.result;
-    if (!result) return;
-    const runId = this.runId;
-    result.save = 'saving';
-    this.emit();
-    try {
-      const r = await this.store.commit((p) => claimMiningReward(p, runId, result.crystals));
-      if (this.result !== result) return;
-      result.save = r.ok ? 'credited' : 'already-credited';
-    } catch {
-      if (this.result !== result) return;
-      result.save = 'failed';
+      this.stopAuto();
     }
     this.emit();
   }
@@ -351,6 +318,7 @@ export class Expedition {
 
     if (this.phase === 'fighting') {
       let killXp = 0;
+      let killGold = 0;
       const monsterKills: Partial<Record<MonsterKind, number>> = {};
       const droppedCards: MonsterCardId[] = [];
       const lvl = this.level ?? 1;
@@ -361,6 +329,7 @@ export class Expedition {
         if (a.team === 'crypt' && a.state === 'dead' && !this.awardedKillIds.has(a.id)) {
           this.awardedKillIds.add(a.id);
           killXp += boostedCombatXp((a.boss ? 25 : 8) * lvl, expTier);
+          killGold += cryptKillGoldReward(lvl, Boolean(a.boss));
           if (a.monster) {
             monsterKills[a.monster] = (monsterKills[a.monster] ?? 0) + 1;
             const cardDef = getMonsterCard(a.monster);
@@ -372,12 +341,13 @@ export class Expedition {
           }
         }
       }
-      if (killXp > 0 || Object.keys(monsterKills).length > 0 || droppedCards.length > 0) {
+      if (killXp > 0 || killGold > 0 || Object.keys(monsterKills).length > 0 || droppedCards.length > 0) {
         const beforeAlbum = this.store.state.monsterAlbum;
         const cardEvents = droppedCards.map((id) => ({ id, isNew: !beforeAlbum.unlocked.includes(id) }));
         void this.store.commit((p) => {
           const partyIds = p.activeParty.length > 0 ? p.activeParty : ['warden', 'wizard', 'priest'];
           let next = killXp > 0 ? addPartyCombatXp(p, partyIds, killXp).state : p;
+          if (killGold > 0) next = addGold(next, killGold);
           if (Object.keys(monsterKills).length > 0) {
             next = recordMonsterKills(next, monsterKills).state;
           }
@@ -400,34 +370,15 @@ export class Expedition {
       this.resolvedFor = enc;
       if (enc.winner === 'hero') {
         this.phase = 'cleared';
-        this.clear = { state: 'saving', marks: 0, unlocked: null, xpBonusPct: this.getActiveManuals().exp?.tier };
+        const loot = rollCryptLoot(this.difficulty, this.level ?? 1, this.runId);
+        this.clear = { ...loot, state: 'saving', unlocked: null, xpBonusPct: this.getActiveManuals().exp?.tier };
         void this.saveClear();
-        // Mining unlocks in the cleared room. The troops are leaving, so only corpses keep cells.
-        this.scene.setMining(createMining(enc.room, {
-          seed: seedFromString(`${this.runId}:mining`),
-          occupied: enc.actors.filter((a) => a.state === 'dead').map((a) => a.pos),
-        }));
       } else {
         this.phase = 'defeated';
+        this.stopAuto();
       }
       this.emit();
     }
-
-    if (this.phase === 'mining' && this.scene.mining?.finished && this.scene.mining.reward) {
-      this.phase = 'results';
-      this.result = {
-        crystals: { ...this.scene.mining.reward },
-        marks: this.clear?.marks ?? 0,
-        save: 'saving',
-      };
-      void this.saveMiningReward();
-      this.emit();
-    }
-  }
-
-  /** Defeat no longer retries on its own; kept for older HUD callers. */
-  retryIn(): number | null {
-    return null;
   }
 
   private emit(): void {

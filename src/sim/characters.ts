@@ -81,6 +81,12 @@ export interface CombatStats {
   weaponElement?: Element;
   /** Monster basic-attack element when it differs from its defensive element. */
   attackElement?: Element;
+  /** Bonus % damage for ranged attacks and ranged skills (from equipment random options). */
+  rangedDamagePct?: number;
+  /** Bonus % damage for active/triggered skills (from equipment random options). */
+  skillDamagePct?: number;
+  /** % of incoming melee hit damage reflected back to attacker (capped at 50%). */
+  reflectDamagePct?: number;
 }
 
 export interface CharacterDef {

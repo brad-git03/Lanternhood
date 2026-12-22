@@ -1046,9 +1046,9 @@
 }
 .troops-stats-attrs .attribute-editor-list li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 7px 10px;
   border: 1px solid #353040;
   background: var(--tp-card-2);
@@ -1062,12 +1062,25 @@
 .troops-stats-attrs .attr-meta strong {
   font-size: 13px;
   color: #f2c97d;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
 }
-.troops-stats-attrs .attr-meta strong span {
+.troops-stats-attrs .attr-meta strong > span:first-child {
   color: #f4e6d2;
   font-weight: 600;
-  margin-left: 4px;
 }
+.troops-stats-attrs .attr-breakdown {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #8f8479;
+  letter-spacing: 0.01em;
+}
+.troops-stats-attrs .attr-b-base { color: #7ee081; }
+.troops-stats-attrs .attr-b-item { color: #c084fc; margin-left: 2px; }
+.troops-stats-attrs .attr-b-level { color: #9ca3af; margin-left: 2px; }
 .troops-stats-attrs .attr-meta small {
   font-size: 11px;
   color: #9e9182;
@@ -1086,6 +1099,28 @@
 .troops-stats-attrs .attr-btns {
   display: inline-flex;
   gap: 4px;
+}
+.troops-stats-attrs .attr-req {
+  min-width: 46px;
+  padding: 3px 6px;
+  border: 1px solid #4c3b33;
+  background: #221a1c;
+  color: #e6c690;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.troops-stats-attrs .attr-req.is-unaffordable {
+  color: #7c716a;
+  border-color: #352d30;
+  background: #1a1518;
+}
+.troops-stats-attrs .attr-req.is-max {
+  color: #7ee081;
+  border-color: #375a3c;
+  background: #18251c;
 }
 .troops-stats-attrs .attr-btns button {
   width: 30px;
@@ -2028,6 +2063,33 @@
 .equip-insp-row em { font-style: normal; font-weight: 700; }
 .equip-insp-row em.up { color: var(--tp-up); }
 .equip-insp-row em.down { color: var(--tp-down); }
+.equip-ro-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--tp-line);
+}
+.equip-ro-heading {
+  font: 700 10px/1 'Pixelify Sans', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b7a592;
+  margin-bottom: 2px;
+}
+.equip-ro-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.equip-ro-tier-green { color: #5ce082; }
+.equip-ro-tier-blue { color: #64b5ff; }
+.equip-ro-tier-gold { color: #f6c94c; }
+.equip-ro-tier-red { color: #ff5d5d; text-shadow: 0 0 6px #ff5d5d55; }
 .equip-insp-desc {
   font-size: 12px;
   line-height: 1.35;
@@ -2418,7 +2480,8 @@
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 6px;
   }
-  .troops-stats-attrs .attr-btns { grid-column: 1 / -1; justify-content: flex-end; }
+  .troops-stats-attrs .attr-btns { grid-column: 1; justify-content: flex-start; }
+  .troops-stats-attrs .attr-req { grid-column: 2; justify-self: end; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {

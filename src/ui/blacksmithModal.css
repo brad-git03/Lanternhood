@@ -1,0 +1,1190 @@
+/* ============================================================================
+   Blacksmith Forgery (Refine / Forge / Salvage) — My Party 3-Column RPG Theme
+   Palette: Dark Wood #3e2824, Medium Wood #986746, Obsidian #17161c/#1f1d25,
+            Gold #d5a676/#ffe5b4, Emerald #7ce39c, Coral #ff6b6b, Amber #f5c451
+   ============================================================================ */
+
+#blacksmith-modal {
+  --bs-gutter: clamp(8px, 2.5vmin, 24px);
+  --bs-card: #17161c;
+  --bs-card-2: #1f1d25;
+  --bs-line: #332e3c;
+  --bs-wood: #3e2824;
+  --bs-wood-border: #55372d;
+  --bs-gold: #f2c97d;
+  --bs-gold-hi: #ffe5b4;
+  --bs-btn: #d5a676;
+  --bs-btn-ink: #291b1a;
+  --bs-up: #7ce39c;
+  --bs-down: #ff6b6b;
+  --bs-amber: #f5c451;
+
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: min(1120px, calc(100dvw - 2 * var(--bs-gutter) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  height: min(780px, calc(100dvh - 2 * var(--bs-gutter) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  overflow: hidden;
+  padding: 0;
+}
+
+.bs-frame {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.bs-header {
+  flex: none;
+  gap: 10px;
+}
+
+.bs-header-badge {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bs-wood-border);
+  background: #2b1d1b;
+  color: var(--bs-gold-hi);
+  flex: 0 0 auto;
+}
+
+.bs-header-badge svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.bs-wallet-strip {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bs-wallet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 2px solid var(--bs-wood-border);
+  background: #2b1d1b;
+  color: var(--bs-gold-hi);
+  font: 700 12px/1 'Pixelify Sans', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bs-wallet-chip img {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}
+
+.bs-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 2px solid var(--bs-wood-border);
+  background: #231919;
+}
+
+.bs-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bs-wood);
+  border-bottom: 2px solid var(--bs-wood-border);
+  flex: none;
+}
+
+.bs-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid #57382b;
+  background: #573b35;
+  color: #f4dcc0;
+  font: 700 14px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.bs-tab:hover:not(:disabled) {
+  background: #6b4940;
+}
+
+.bs-tab[aria-selected='true'] {
+  background: var(--bs-btn);
+  color: var(--bs-btn-ink);
+  border-color: #ffe1ad;
+  box-shadow: inset 0 2px #f2cca0;
+}
+
+.bs-tab:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bs-tab:focus-visible {
+  outline: 2px solid var(--bs-gold-hi);
+  outline-offset: 2px;
+}
+
+.bs-notice {
+  min-height: 28px;
+  padding: 5px 14px;
+  background: #1a1519;
+  border-bottom: 1px solid #30262b;
+  color: var(--bs-up);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.bs-notice:empty {
+  display: none;
+}
+
+.bs-notice.is-error {
+  color: var(--bs-down);
+}
+
+.bs-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+}
+
+.bs-panel[hidden] {
+  display: none;
+}
+
+/* ============================================================================
+   Refine Tab — 3-Column Layout
+   ============================================================================ */
+.bs-refine-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bs-col {
+  background: var(--bs-card);
+  border: 2px solid var(--bs-wood-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bs-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #271d1d;
+  border-bottom: 2px solid var(--bs-wood-border);
+  flex: none;
+}
+
+.bs-col-title {
+  margin: 0;
+  color: var(--bs-gold-hi);
+  font: 700 13px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.bs-col-sub {
+  color: #bda894;
+  font-size: 11px;
+}
+
+.bs-col-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Column 1: Equipment Slot List */
+.bs-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bs-slot-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 2px solid var(--bs-line);
+  background: var(--bs-card-2);
+  color: #f4e6d2;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.bs-slot-btn:hover:not(:disabled) {
+  border-color: #87634b;
+  background: #282430;
+}
+
+.bs-slot-btn.is-active {
+  border-color: var(--bs-gold);
+  background: #2c2329;
+  box-shadow: inset 0 0 0 1px rgba(242, 201, 125, 0.35);
+}
+
+.bs-slot-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bs-slot-ico {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #4a3a35;
+  background: #141218;
+  color: var(--bs-gold);
+  flex: 0 0 auto;
+}
+
+.bs-slot-ico svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.bs-slot-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bs-slot-name {
+  font: 700 13px/1.15 'Pixelify Sans', system-ui, sans-serif;
+  color: var(--bs-gold-hi);
+}
+
+.bs-slot-count {
+  font-size: 11px;
+  color: #a99a8c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-ready-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bs-up);
+  box-shadow: 0 0 7px rgba(124, 227, 156, 0.85);
+  flex: 0 0 auto;
+}
+
+/* Column 2: Pedestal, PixelFX & Materials */
+.bs-change-btn {
+  padding: 4px 9px;
+  border: 1px solid #7d5942;
+  background: #362523;
+  color: var(--bs-gold-hi);
+  font: 700 11px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.bs-change-btn:hover:not(:disabled) {
+  background: #4b332d;
+  border-color: var(--bs-gold);
+}
+
+.bs-change-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bs-pedestal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 12px 14px;
+  border: 2px solid #44332f;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(213, 166, 118, 0.14) 0%, rgba(23, 22, 28, 0.96) 68%),
+    #141319;
+  min-height: 210px;
+  overflow: hidden;
+}
+
+.bs-pedestal.is-guaranteed {
+  border-color: var(--bs-amber);
+  box-shadow: inset 0 0 24px rgba(245, 196, 81, 0.16);
+}
+
+.bs-pedestal.is-animating {
+  cursor: pointer;
+}
+
+.bs-pedestal-stage {
+  position: relative;
+  width: min(260px, 100%);
+  height: 164px;
+  display: grid;
+  place-items: center;
+}
+
+.bs-pedestal-ring {
+  width: 92px;
+  height: 92px;
+  border: 2px solid #594138;
+  background: radial-gradient(circle at 50% 45%, #2b232a 0%, #16131a 78%);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.7), 0 4px 14px rgba(0, 0, 0, 0.5);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.bs-pedestal.is-guaranteed .bs-pedestal-ring {
+  border-color: var(--bs-amber);
+  box-shadow: inset 0 0 14px rgba(245, 196, 81, 0.28), 0 0 16px rgba(245, 196, 81, 0.25);
+}
+
+.bs-pedestal-icon {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transition: transform 90ms ease;
+}
+
+.bs-pedestal-ring.is-strike-1 {
+  animation: bs-anvil-hit 240ms ease-out;
+}
+.bs-pedestal-ring.is-strike-2 {
+  animation: bs-anvil-hit 260ms ease-out;
+}
+.bs-pedestal-ring.is-strike-3 {
+  animation: bs-anvil-hit-hard 300ms ease-out;
+}
+.bs-pedestal-ring.is-success-pop {
+  animation: bs-success-pop 420ms ease-out;
+  border-color: var(--bs-up);
+}
+.bs-pedestal-ring.is-fail-shake {
+  animation: bs-fail-shake 380ms ease-out;
+  border-color: var(--bs-down);
+}
+
+@keyframes bs-anvil-hit {
+  0% { transform: scale(1) translateY(0); }
+  25% { transform: scale(0.9, 1.08) translateY(3px); }
+  60% { transform: scale(1.06, 0.95) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes bs-anvil-hit-hard {
+  0% { transform: scale(1); }
+  20% { transform: scale(0.84, 1.14) translateY(5px); }
+  55% { transform: scale(1.12, 0.92) translateY(-3px); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bs-success-pop {
+  0% { transform: scale(0.88); }
+  45% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bs-fail-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-4px); }
+  85% { transform: translateX(3px); }
+}
+
+.bs-refine-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bs-refine-level-badge {
+  position: absolute;
+  top: -10px;
+  right: -12px;
+  padding: 2px 7px;
+  border: 2px solid #ffe1ad;
+  background: #3a261f;
+  color: var(--bs-gold-hi);
+  font: 700 13px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.bs-refine-level-badge.is-max {
+  border-color: var(--bs-amber);
+  background: #4e3410;
+  color: #fff3b8;
+}
+
+.bs-fx-stamp {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border: 2px solid var(--bs-gold);
+  background: rgba(23, 22, 28, 0.94);
+  color: var(--bs-gold-hi);
+  font: 700 14px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.bs-fx-stamp[hidden] {
+  display: none;
+}
+
+.bs-fx-stamp.is-success {
+  border-color: var(--bs-up);
+  color: var(--bs-up);
+  box-shadow: 0 0 14px rgba(124, 227, 156, 0.45);
+}
+
+.bs-fx-stamp.is-fail {
+  border-color: var(--bs-down);
+  color: var(--bs-down);
+  box-shadow: 0 0 14px rgba(255, 107, 107, 0.4);
+}
+
+.bs-pedestal-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bs-pedestal-name {
+  margin: 0;
+  font: 700 16px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  color: var(--bs-gold-hi);
+  text-align: center;
+}
+
+.bs-wearer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 4px;
+  border: 1px solid var(--bs-line);
+  background: var(--bs-card-2);
+  color: #dfd0be;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bs-avatar {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #6c5042;
+  background-color: #241c24;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  display: inline-grid;
+  place-items: center;
+  font: 700 11px/1 'Pixelify Sans', system-ui, sans-serif;
+  color: var(--bs-gold-hi);
+  flex: 0 0 auto;
+}
+
+.bs-skip-hint {
+  font-size: 11px;
+  color: #cdb69c;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-skip-hint[hidden] {
+  display: none;
+}
+
+.bs-skip-btn {
+  padding: 2px 8px;
+  border: 1px solid #8c6a4a;
+  background: #2f2222;
+  color: var(--bs-gold-hi);
+  font: 700 11px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+/* Materials Box */
+.bs-section-box {
+  background: var(--bs-card-2);
+  border: 1px solid var(--bs-line);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bs-section-label {
+  font: 700 11px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #bda894;
+}
+
+.bs-mats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 6px;
+}
+
+.bs-mat-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 1px solid #4d3b38;
+  background: #17151c;
+  color: #f4e4cc;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-mat-chip.is-short {
+  border-color: #9e433c;
+  background: #29181b;
+  color: #ffb2aa;
+}
+
+.bs-mat-chip img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex: 0 0 auto;
+}
+
+.bs-mat-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bs-mat-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.bs-mat-qty {
+  font-size: 11px;
+  color: var(--bs-up);
+}
+
+.bs-mat-chip.is-short .bs-mat-qty {
+  color: var(--bs-down);
+}
+
+.bs-refine-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.bs-boost-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bs-boost-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--bs-gold-hi);
+  cursor: pointer;
+}
+
+.bs-boost-check.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bs-chance-pill {
+  padding: 3px 9px;
+  border: 1px solid #7f5d38;
+  background: #2b201b;
+  color: var(--bs-gold);
+  font: 700 12px/1.2 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.bs-chance-pill.is-guaranteed {
+  border-color: var(--bs-amber);
+  background: #473212;
+  color: #fff2b2;
+}
+
+.bs-refine-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 2px solid #ffe1ad;
+  background: linear-gradient(180deg, #e2b480 0%, #c8935c 100%);
+  color: var(--bs-btn-ink);
+  font: 700 16px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: inset 0 2px #f6d7b0;
+}
+
+.bs-refine-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.bs-refine-btn:disabled {
+  background: #3d3234;
+  border-color: #544649;
+  color: #968789;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Column 3: Details, Stat Deltas & Guaranteed Refine Bar */
+.bs-desc-text {
+  margin: 0;
+  color: #d6c8ba;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.bs-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.bs-rarity-pill {
+  padding: 2px 7px;
+  border: 1px solid #6b584b;
+  background: #262028;
+  color: #e9d9c4;
+  font: 700 11px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  text-transform: uppercase;
+}
+
+.bs-rarity-pill[data-rarity='rare'] { border-color: #4f8de0; color: #9bc8ff; }
+.bs-rarity-pill[data-rarity='legendary'] { border-color: #e6a83b; color: #ffe08a; }
+.bs-rarity-pill[data-rarity='mythic'] { border-color: #e05252; color: #ffaaa4; }
+
+.bs-stat-table {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bs-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #15141a;
+  border: 1px solid #2b2733;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-stat-name {
+  color: #bda894;
+  font-weight: 600;
+}
+
+.bs-stat-vals {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f4e6d2;
+  font-weight: 700;
+}
+
+.bs-stat-arrow {
+  color: #8b7b6f;
+}
+
+.bs-stat-delta {
+  color: var(--bs-up);
+}
+
+.bs-cp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 9px;
+  border: 1px solid #4a3f30;
+  background: #231d19;
+  font: 700 12px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  color: var(--bs-gold-hi);
+}
+
+.bs-extra-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #c6b8d8;
+}
+
+.bs-extra-pill {
+  padding: 4px 7px;
+  background: #181622;
+  border: 1px solid #352e4a;
+  color: #d7c7f5;
+}
+
+/* Guaranteed Refine Progress Bar */
+.bs-pity-box {
+  background: var(--bs-card-2);
+  border: 1px solid #4c3b2e;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: auto;
+}
+
+.bs-pity-box.is-guaranteed {
+  border-color: var(--bs-amber);
+  background: #272017;
+}
+
+.bs-pity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 700 12px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  color: var(--bs-gold-hi);
+}
+
+.bs-pity-pct {
+  color: var(--bs-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-pity-track {
+  position: relative;
+  height: 16px;
+  border: 2px solid #2b201c;
+  background: #121016;
+  overflow: hidden;
+}
+
+.bs-pity-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b86c22 0%, #f5c451 100%);
+  transition: width 320ms ease;
+}
+
+.bs-pity-box.is-guaranteed .bs-pity-fill {
+  background: linear-gradient(90deg, #f5c451 0%, #fff2a8 100%);
+  box-shadow: 0 0 10px rgba(245, 196, 81, 0.7);
+}
+
+.bs-pity-box.is-surge .bs-pity-track {
+  animation: bs-pity-surge 550ms ease-out;
+}
+
+@keyframes bs-pity-surge {
+  0% { box-shadow: 0 0 0 rgba(245, 196, 81, 0); }
+  40% { box-shadow: 0 0 14px rgba(245, 196, 81, 0.85); }
+  100% { box-shadow: 0 0 0 rgba(245, 196, 81, 0); }
+}
+
+.bs-pity-note {
+  margin: 0;
+  font-size: 11px;
+  color: #bda894;
+}
+
+.bs-pity-box.is-guaranteed .bs-pity-note {
+  color: #ffe89e;
+  font-weight: 700;
+}
+
+.bs-empty-box {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px 14px;
+  color: #a99a8c;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ============================================================================
+   Equipped Gear Picker Overlay (Modal inside Blacksmith)
+   ============================================================================ */
+.bs-picker-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 8, 12, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.bs-picker-backdrop[hidden] {
+  display: none;
+}
+
+.bs-picker-card {
+  width: min(520px, 100%);
+  max-height: min(560px, 100%);
+  background: var(--bs-card);
+  border: 2px solid var(--bs-gold);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bs-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bs-wood);
+  border-bottom: 2px solid var(--bs-wood-border);
+}
+
+.bs-picker-title {
+  margin: 0;
+  font: 700 15px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  color: var(--bs-gold-hi);
+}
+
+.bs-picker-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bs-picker-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 11px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  text-transform: uppercase;
+  color: #bda894;
+  padding: 4px 2px 2px;
+}
+
+.bs-picker-toggle {
+  background: none;
+  border: 1px solid #59443d;
+  color: var(--bs-gold);
+  font: 700 11px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+
+.bs-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--bs-line);
+  background: var(--bs-card-2);
+  color: #f4e6d2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bs-picker-row:hover {
+  border-color: var(--bs-gold);
+  background: #292431;
+}
+
+.bs-picker-row.is-selected {
+  border-color: var(--bs-gold-hi);
+  background: #2f2529;
+}
+
+.bs-picker-gear-ico {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #4f3d38;
+  background: #141218;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.bs-picker-gear-ico img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.bs-picker-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bs-picker-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bs-picker-name {
+  font: 700 13px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  color: var(--bs-gold-hi);
+}
+
+.bs-picker-plus {
+  padding: 1px 5px;
+  border: 1px solid #7f5d38;
+  background: #33241d;
+  color: var(--bs-gold);
+  font: 700 11px/1.1 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.bs-picker-wearer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #cab9a8;
+}
+
+.bs-picker-status {
+  padding: 3px 7px;
+  border: 1px solid var(--bs-line);
+  background: #17151c;
+  font: 700 11px/1.1 'Pixelify Sans', system-ui, sans-serif;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.bs-picker-status.is-ready {
+  border-color: #3f7c54;
+  color: var(--bs-up);
+  background: #17271d;
+}
+
+.bs-picker-status.is-max {
+  border-color: #8c6a2b;
+  color: var(--bs-amber);
+  background: #2a2214;
+}
+
+.bs-picker-status.is-short {
+  border-color: #693b3b;
+  color: #d9958e;
+}
+
+/* ============================================================================
+   Restyled Forge & Salvage Grids (My Party Obsidian/Wood Palette)
+   ============================================================================ */
+.bs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  padding-right: 2px;
+}
+
+.bs-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--bs-wood-border);
+  background: var(--bs-card);
+  box-shadow: inset 0 1px rgba(242, 201, 125, 0.08);
+}
+
+.bs-card .ts-icon-box {
+  border-color: #4f3d38;
+  background: #141218;
+}
+
+.bs-card .ts-offer-name {
+  color: var(--bs-gold-hi);
+}
+
+.bs-card .ts-buy-btn {
+  border-color: #ffe1ad;
+  background: var(--bs-btn);
+  color: var(--bs-btn-ink);
+  font-family: 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.bs-card .ts-buy-btn:disabled {
+  background: #382f32;
+  border-color: #4d4044;
+  color: #8f8084;
+}
+
+/* ============================================================================
+   Responsive (Narrow / 375px Portrait & Compact Landscape)
+   ============================================================================ */
+@media (max-width: 860px) {
+  .bs-refine-grid {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  .bs-col {
+    overflow: visible;
+  }
+
+  .bs-col-body {
+    overflow: visible;
+  }
+
+  .bs-slot-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .bs-slot-btn {
+    padding: 7px 6px;
+    gap: 6px;
+  }
+
+  .bs-slot-ico {
+    width: 24px;
+    height: 24px;
+  }
+
+  .bs-slot-ico svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .bs-slot-name {
+    font-size: 11px;
+  }
+
+  .bs-slot-count {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bs-panel {
+    padding: 8px;
+  }
+
+  .bs-tabs {
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .bs-tab {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+
+  .bs-slot-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bs-wallet-strip {
+    gap: 4px;
+  }
+
+  .bs-wallet-chip {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  .bs-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-pedestal-ring.is-strike-1,
+  .bs-pedestal-ring.is-strike-2,
+  .bs-pedestal-ring.is-strike-3,
+  .bs-pedestal-ring.is-success-pop,
+  .bs-pedestal-ring.is-fail-shake,
+  .bs-pity-box.is-surge .bs-pity-track {
+    animation: none;
+  }
+}

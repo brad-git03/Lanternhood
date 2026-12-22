@@ -1,9 +1,10 @@
 import cyanIcon from '../../assets/ui/cyan-crystal-icon.png';
 import purpleIcon from '../../assets/ui/purple-crystal-icon.png';
-import { getItemIconUrl, GRAVE_MARK_URL, MENU_ICON_URLS } from '../game/assets';
+import { getItemIconUrl, GOLD_COIN_URL, GRAVE_MARK_URL, MENU_ICON_URLS } from '../game/assets';
 import type { ProgressionStore } from '../game/save';
 import { activatePotion, POTION_BY_ID } from '../sim/alchemy';
 import { getEquipmentDef, type EquipKind } from '../sim/equipment';
+import { formatRandomOption, type RandomOption } from '../sim/randomOptions';
 import { getItemMeta } from '../sim/monsters';
 import { setRaidsDisabled, toggleFavoriteItem } from '../sim/progression';
 import { raidSafeRemainingMs } from '../sim/raids';
@@ -26,6 +27,7 @@ interface BagItem {
   description: string;
   tone: string;
   art: string;
+  randomOptions?: readonly RandomOption[];
 }
 
 const EQUIPMENT_ART: Readonly<Record<string, string>> = {
@@ -124,6 +126,7 @@ export function mountBagAndLogs(
           </section>
         </div>
         <footer class="inventory-wallet" aria-label="Bag totals">
+          <span><img src="${GOLD_COIN_URL}" width="20" height="20" alt=""><strong id="bag-gold">0</strong> Gold</span>
           <span><img src="${GRAVE_MARK_URL}" width="20" height="20" alt=""><strong id="bag-marks">0</strong> Grave Marks</span>
           <span><img src="${cyanIcon}" width="20" height="20" alt=""><strong id="bag-cyan">0</strong> Cyan</span>
           <span><img src="${purpleIcon}" width="20" height="20" alt=""><strong id="bag-purple">0</strong> Purple</span>
@@ -182,6 +185,17 @@ export function mountBagAndLogs(
     bagItemDescription.textContent = item?.description ?? (bagFilter === 'all'
       ? 'Find loot in the wilds or mine crystals in The Crypt.'
       : 'Choose another category to see more of your inventory.');
+    if (item?.randomOptions?.length) {
+      const list = document.createElement('div');
+      list.className = 'bag-ro-list';
+      for (const opt of item.randomOptions) {
+        const line = document.createElement('div');
+        line.className = `bag-ro-line bag-ro-tier-${opt.tier}`;
+        line.textContent = formatRandomOption(opt);
+        list.append(line);
+      }
+      bagItemDescription.append(list);
+    }
     bagItemQuantity.textContent = item ? `Owned ×${item.quantity}` : '';
     if (item && item.id.startsWith('loot:')) {
       const rawId = item.id.slice(5);
@@ -241,7 +255,23 @@ export function mountBagAndLogs(
       });
     }
 
+    for (const inst of Object.values(p.equipInstances ?? {})) {
+      const equip = getEquipmentDef(inst.itemId);
+      if (!equip) continue;
+      const iconId = EQUIPMENT_ART[inst.itemId] ?? EQUIPMENT_KIND_ART[equip.kind];
+      const iconUrl = getItemIconUrl(inst.itemId) ?? (iconId && getItemIconUrl(iconId)) ?? MENU_ICON_URLS.bag;
+      items.push({
+        id: `loot:${inst.id}`, category: 'gear', name: equip.name, quantity: 1,
+        label: `${equip.rarity} ${equip.kind}`,
+        description: equip.description,
+        tone: equip.rarity === 'mythic' ? 'legendary' : equip.rarity,
+        art: `<img src="${iconUrl}" alt="">`,
+        randomOptions: inst.options,
+      });
+    }
+
     const total = items.reduce((sum, item) => sum + item.quantity, 0);
+    $('bag-gold').textContent = p.gold.toLocaleString();
     $('bag-marks').textContent = String(p.marks);
     $('bag-cyan').textContent = String(p.materials.cyanCrystal);
     $('bag-purple').textContent = String(p.materials.purpleCrystal);

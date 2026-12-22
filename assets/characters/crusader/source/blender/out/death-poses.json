@@ -1,0 +1,541 @@
+{
+  "frameSize": {
+    "width": 64,
+    "height": 56
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 49
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 7,
+  "durationMs": [
+    80,
+    95,
+    105,
+    110,
+    115,
+    120,
+    0
+  ],
+  "playback": "hold-last",
+  "grips": {
+    "se": [
+      {
+        "mace": {
+          "x": 28.46,
+          "y": 39.74,
+          "angleDegrees": 75.1,
+          "head": {
+            "x": 33.57,
+            "y": 38.38
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 42.61,
+          "y": 35.34,
+          "angleDegrees": -4.78,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 27.05,
+          "y": 37.3,
+          "angleDegrees": 38.51,
+          "head": {
+            "x": 28.49,
+            "y": 35.49
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 39.07,
+          "y": 32.39,
+          "angleDegrees": -4.61,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 27.05,
+          "y": 37.3,
+          "angleDegrees": 38.51,
+          "head": {
+            "x": 28.49,
+            "y": 35.49
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 39.07,
+          "y": 32.39,
+          "angleDegrees": -4.61,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 31.29,
+          "y": 41.47,
+          "angleDegrees": 68.53,
+          "head": {
+            "x": 44.84,
+            "y": 36.14
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 40.49,
+          "y": 36.01,
+          "angleDegrees": -4.78,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 31.29,
+          "y": 45.64,
+          "angleDegrees": 69.1,
+          "head": {
+            "x": 45.04,
+            "y": 40.39
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 32.71,
+          "y": 35.58,
+          "angleDegrees": 103.64,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 31.29,
+          "y": 45.64,
+          "angleDegrees": 69.1,
+          "head": {
+            "x": 45.04,
+            "y": 40.39
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 32.71,
+          "y": 35.58,
+          "angleDegrees": 103.64,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 31.29,
+          "y": 45.64,
+          "angleDegrees": 69.1,
+          "head": {
+            "x": 45.04,
+            "y": 40.39
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 32.71,
+          "y": 35.58,
+          "angleDegrees": 103.64,
+          "layer": "behind-body"
+        }
+      }
+    ],
+    "sw": [
+      {
+        "mace": {
+          "x": 22.81,
+          "y": 33.38,
+          "angleDegrees": -67.66,
+          "head": {
+            "x": 9.5,
+            "y": 27.91
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 29.88,
+          "y": 39.58,
+          "angleDegrees": 4.62,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 24.22,
+          "y": 30.94,
+          "angleDegrees": -59.87,
+          "head": {
+            "x": 10.54,
+            "y": 23.0
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 30.59,
+          "y": 35.22,
+          "angleDegrees": 4.61,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 24.22,
+          "y": 30.94,
+          "angleDegrees": -59.87,
+          "head": {
+            "x": 10.54,
+            "y": 23.0
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 30.59,
+          "y": 35.22,
+          "angleDegrees": 4.61,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 22.81,
+          "y": 36.52,
+          "angleDegrees": -78.2,
+          "head": {
+            "x": 17.88,
+            "y": 35.49
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 32.0,
+          "y": 40.25,
+          "angleDegrees": 4.78,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 21.39,
+          "y": 39.99,
+          "angleDegrees": 123.49,
+          "head": {
+            "x": 31.38,
+            "y": 46.6
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 39.78,
+          "y": 39.83,
+          "angleDegrees": -103.4,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 21.39,
+          "y": 39.99,
+          "angleDegrees": 123.49,
+          "head": {
+            "x": 31.38,
+            "y": 46.6
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 39.78,
+          "y": 39.83,
+          "angleDegrees": -103.4,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 21.39,
+          "y": 39.99,
+          "angleDegrees": 123.49,
+          "head": {
+            "x": 31.38,
+            "y": 46.6
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 39.78,
+          "y": 39.83,
+          "angleDegrees": -103.4,
+          "layer": "behind-body"
+        }
+      }
+    ],
+    "nw": [
+      {
+        "mace": {
+          "x": 35.54,
+          "y": 30.55,
+          "angleDegrees": -19.19,
+          "head": {
+            "x": 30.43,
+            "y": 15.87
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 21.39,
+          "y": 33.22,
+          "angleDegrees": 5.19,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 36.95,
+          "y": 29.52,
+          "angleDegrees": -5.31,
+          "head": {
+            "x": 35.51,
+            "y": 14.03
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 24.93,
+          "y": 30.97,
+          "angleDegrees": 5.04,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 36.95,
+          "y": 29.52,
+          "angleDegrees": -5.31,
+          "head": {
+            "x": 35.51,
+            "y": 14.03
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 24.93,
+          "y": 30.97,
+          "angleDegrees": 5.04,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 32.71,
+          "y": 32.28,
+          "angleDegrees": -52.84,
+          "head": {
+            "x": 19.16,
+            "y": 22.01
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 23.51,
+          "y": 36.01,
+          "angleDegrees": 5.19,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 32.71,
+          "y": 35.04,
+          "angleDegrees": -108.98,
+          "head": {
+            "x": 18.96,
+            "y": 39.77
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 31.29,
+          "y": 43.36,
+          "angleDegrees": -52.73,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 32.71,
+          "y": 35.04,
+          "angleDegrees": -108.98,
+          "head": {
+            "x": 18.96,
+            "y": 39.77
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 31.29,
+          "y": 43.36,
+          "angleDegrees": -52.73,
+          "layer": "front"
+        }
+      },
+      {
+        "mace": {
+          "x": 32.71,
+          "y": 35.04,
+          "angleDegrees": -108.98,
+          "head": {
+            "x": 18.96,
+            "y": 39.77
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 31.29,
+          "y": 43.36,
+          "angleDegrees": -52.73,
+          "layer": "front"
+        }
+      }
+    ],
+    "ne": [
+      {
+        "mace": {
+          "x": 41.19,
+          "y": 36.91,
+          "angleDegrees": 51.55,
+          "head": {
+            "x": 54.5,
+            "y": 26.34
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 34.12,
+          "y": 28.97,
+          "angleDegrees": -5.04,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 39.78,
+          "y": 35.89,
+          "angleDegrees": 55.56,
+          "head": {
+            "x": 53.46,
+            "y": 26.51
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 33.41,
+          "y": 28.14,
+          "angleDegrees": -5.04,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 39.78,
+          "y": 35.89,
+          "angleDegrees": 55.56,
+          "head": {
+            "x": 53.46,
+            "y": 26.51
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 33.41,
+          "y": 28.14,
+          "angleDegrees": -5.04,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 41.19,
+          "y": 37.23,
+          "angleDegrees": 18.68,
+          "head": {
+            "x": 46.12,
+            "y": 22.65
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 32.0,
+          "y": 31.77,
+          "angleDegrees": -5.19,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 42.61,
+          "y": 40.69,
+          "angleDegrees": -54.48,
+          "head": {
+            "x": 32.62,
+            "y": 33.56
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 24.22,
+          "y": 39.12,
+          "angleDegrees": 52.83,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 42.61,
+          "y": 40.69,
+          "angleDegrees": -54.48,
+          "head": {
+            "x": 32.62,
+            "y": 33.56
+          },
+          "layer": "behind-body"
+        },
+        "shield": {
+          "x": 24.22,
+          "y": 39.12,
+          "angleDegrees": 52.83,
+          "layer": "behind-body"
+        }
+      },
+      {
+        "mace": {
+          "x": 42.61,
+          "y": 40.69,
+          "angleDegrees": -54.48,
+          "head": {
+            "x": 32.62,
+            "y": 33.56
+          },
+          "layer": "front"
+        },
+        "shield": {
+          "x": 24.22,
+          "y": 39.12,
+          "angleDegrees": 52.83,
+          "layer": "front"
+        }
+      }
+    ]
+  }
+}

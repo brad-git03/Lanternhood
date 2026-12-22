@@ -51,22 +51,31 @@
   },
   "overlays": {
     "idle": {
-      "framesPerDirection": 1,
+      "framesPerDirection": 6,
       "durationMs": [
-        0
+        170,
+        145,
+        160,
+        145,
+        160,
+        145
       ],
-      "playback": "hold",
+      "playback": "loop",
       "files": {
         "combined": "bard-hand-gear-idle-4dir.png"
       }
     },
     "walk": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 8,
       "durationMs": [
-        90,
-        85,
-        90,
-        85
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
       ],
       "playback": "loop",
       "files": {

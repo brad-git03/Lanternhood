@@ -1,4 +1,4 @@
-import { GRAVE_MARK_URL, MENU_ICON_URLS } from '../game/assets';
+import { GOLD_COIN_URL, MENU_ICON_URLS } from '../game/assets';
 import { ITEM_NAMES } from '../game/TownView';
 import type { ProgressionStore } from '../game/save';
 import {
@@ -44,9 +44,9 @@ export function mountAlchemyModal(
             </div>
           </div>
           <div class="ts-wallet-pill">
-            <img src="${GRAVE_MARK_URL}" width="20" height="20" alt="">
+            <img src="${GOLD_COIN_URL}" width="20" height="20" alt="">
             <strong id="alch-marks">0</strong>
-            <span>Marks</span>
+            <span>Gold</span>
           </div>
         </header>
 
@@ -174,7 +174,7 @@ export function mountAlchemyModal(
       const max = maxBrewBatch(p, r);
       const selected = r.id === selectedRecipe.id;
       const chips: string[] = [
-        `<span class="craft-ing-chip${p.marks < r.marks ? ' is-short' : ''}">${r.marks} Marks</span>`,
+        `<span class="craft-ing-chip${p.gold < r.gold ? ' is-short' : ''}">${r.gold} Gold</span>`,
         ...Object.entries(r.goods).map(([g, need]) => {
           const have = p.town.goods[g as GoodsId] ?? 0;
           return `<span class="craft-ing-chip${have < (need ?? 0) ? ' is-short' : ''}">${ITEM_NAMES[g as GoodsId]} ${have}/${need}</span>`;
@@ -219,7 +219,7 @@ export function mountAlchemyModal(
     txGrid.innerHTML = TRANSMUTE_RECIPES.map((r) => {
       const have = r.inputGoodsId ? (p.town.goods[r.inputGoodsId] ?? 0) : (p.items[r.inputItemId ?? ''] ?? 0);
       const inputName = r.inputGoodsId ? (ITEM_NAMES[r.inputGoodsId] ?? r.inputGoodsId) : getItemMeta(r.inputItemId ?? '').name;
-      const can = have >= r.inputQty && p.marks >= r.marks;
+      const can = have >= r.inputQty && p.gold >= r.gold;
       return `
         <article class="craft-card">
           <div class="ts-offer-top">
@@ -227,12 +227,12 @@ export function mountAlchemyModal(
             <div class="ts-offer-meta">
               <h3 class="ts-offer-name">${esc(r.name)}</h3>
               <span class="ts-offer-cat">${r.inputGoodsId ? 'Town Goods' : 'Transmute'}</span>
-              <p class="ts-offer-summary">${r.inputQty}× ${esc(inputName)} + ${r.marks} Marks → ${r.outputQty}× ${esc(outputLabel(r))}</p>
+              <p class="ts-offer-summary">${r.inputQty}× ${esc(inputName)} + ${r.gold} Gold → ${r.outputQty}× ${esc(outputLabel(r))}</p>
             </div>
           </div>
           <div class="craft-ing-list">
             <span class="craft-ing-chip${have < r.inputQty ? ' is-short' : ''}">${esc(inputName)} ${have}/${r.inputQty}</span>
-            <span class="craft-ing-chip${p.marks < r.marks ? ' is-short' : ''}">${r.marks} Marks</span>
+            <span class="craft-ing-chip${p.gold < r.gold ? ' is-short' : ''}">${r.gold} Gold</span>
           </div>
           <div class="ts-offer-foot">
             <span></span>
@@ -245,7 +245,7 @@ export function mountAlchemyModal(
 
   function render(): void {
     const p = store.state;
-    marksEl.textContent = String(p.marks);
+    marksEl.textContent = p.gold.toLocaleString();
     activeElixirEl.textContent = p.activeElixir ? (POTION_BY_ID[p.activeElixir]?.name ?? p.activeElixir) : 'None';
     activeTonicEl.textContent = p.activeTonic ? (POTION_BY_ID[p.activeTonic]?.name ?? p.activeTonic) : 'None';
     if (activeTab === 'brew') renderBrew();
@@ -275,7 +275,7 @@ export function mountAlchemyModal(
     const rating = evaluateTimingGauge(pos, selectedRecipe);
     const res = await store.commit((cur) => brewPotionBatch(cur, selectedRecipe.id, batch, rating, Math.random()));
     if (!res.ok) {
-      setNotice('Not enough ingredients or Grave Marks for that batch.', true);
+      setNotice('Not enough ingredients or Gold for that batch.', true);
       render();
       return;
     }
@@ -362,7 +362,7 @@ export function mountAlchemyModal(
     if (!btn) return;
     const res = await store.commit((cur) => transmuteMaterial(cur, btn.dataset.txId!, 1));
     if (!res.ok) {
-      setNotice('Missing materials or Grave Marks.', true);
+      setNotice('Missing materials or Gold.', true);
       return;
     }
     setNotice('Transmutation complete!');

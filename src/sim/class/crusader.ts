@@ -1,3 +1,4 @@
+import { blenderLoop } from './blender';
 // Crusader kit (64x56, melee): clips, skill clips, and effect metadata.
 import crusaderKit from '../../../assets/characters/crusader/modular/animation-and-equipment.json';
 import type { ActorAnimDef, ClipDef, Direction } from '../clips';
@@ -10,8 +11,8 @@ export const CRUSADER_ANIM: ActorAnimDef = {
   groundAnchor: crusaderKit.groundAnchor,
   rowOrder: crusaderKit.directionOrder as Direction[],
   clips: {
-    idle: toClip(crusaderKit.clips.idle),
-    walk: toClip(crusaderKit.clips.walk),
+    idle: blenderLoop('crusader', 'idle'),
+    walk: blenderLoop('crusader', 'walk'),
     attack: toClip(crusaderKit.clips.attack),
     death: toClip(crusaderKit.clips.death),
   },

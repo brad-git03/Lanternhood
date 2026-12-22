@@ -1,5 +1,4 @@
-// The Crypt's 10 levels (Dungeon_progression.md). Levels 1–9 run two regular waves and a
-// mini-boss; Level 10 is a solo MVP battle. Lineups and HP targets come from the spec's
+// Each Crypt floor runs two regular waves and a boss. Lineups and HP targets come from the spec's
 // table and are provisional. Group HP is split across a wave's enemies in proportion to
 // their kits' base HP. Damage and recovery tighten with level.
 import { cellCenter, type Cell } from './room';
@@ -8,6 +7,34 @@ import { MONSTERS, type MonsterKind } from './monsters';
 
 export const DUNGEON_NAME = 'The Crypt';
 export const LEVEL_COUNT = 10;
+export const DIFFICULTIES = ['Normal', 'Hard', 'Nightmare'] as const;
+export type Difficulty = typeof DIFFICULTIES[number];
+export interface CryptProgress {
+  cryptHighestCleared: number;
+  cryptHardCleared: number;
+  cryptNightmareCleared: number;
+}
+export const floorLabel = (difficulty: Difficulty, floor: number) => `${DIFFICULTIES.indexOf(difficulty) + 1}-${floor}`;
+export const nextDifficulty = (difficulty: Difficulty): Difficulty | undefined =>
+  difficulty === 'Nightmare' ? undefined : DIFFICULTIES[DIFFICULTIES.indexOf(difficulty) + 1];
+export function highestCryptClear(p: CryptProgress, difficulty: Difficulty): number {
+  if (difficulty === 'Normal') return p.cryptHighestCleared;
+  return difficulty === 'Hard' ? p.cryptHardCleared : p.cryptNightmareCleared;
+}
+export function difficultyUnlocked(p: CryptProgress, difficulty: Difficulty): boolean {
+  const previous = DIFFICULTIES[DIFFICULTIES.indexOf(difficulty) - 1];
+  return !previous || cryptCleared(highestCryptClear(p, previous));
+}
+export function cryptFloorStatus(p: CryptProgress, difficulty: Difficulty, floor: number): LevelStatus {
+  if (!difficultyUnlocked(p, difficulty) || !Number.isInteger(floor) || floor < 1 || floor > LEVEL_COUNT) return 'locked';
+  return levelStatus(floor, highestCryptClear(p, difficulty));
+}
+
+const DIFFICULTY_STATS = {
+  Normal: { hp: 1, attack: 1, defense: 0, magicDefense: 0, hit: 0, recovery: 1 },
+  Hard: { hp: 1.65, attack: 1.35, defense: 4, magicDefense: 3, hit: 5, recovery: 0.94 },
+  Nightmare: { hp: 2.55, attack: 1.8, defense: 9, magicDefense: 7, hit: 10, recovery: 0.88 },
+} satisfies Record<Difficulty, Record<string, number>>;
 
 interface GroupSpec { kinds: MonsterKind[]; hp: number }
 interface BossSpec { name: string; kind: MonsterKind; hp: number }
@@ -16,7 +43,7 @@ export interface LevelDef {
   id: string;
   level: number;
   format: 'waves' | 'mvp';
-  /** Regular waves (empty for the MVP level). */
+  /** Regular waves that precede the boss. */
   groups: GroupSpec[];
   /** The mini-boss (Levels 1–9) or the MVP (Level 10). */
   boss: BossSpec;
@@ -40,7 +67,9 @@ export const LEVELS: LevelDef[] = [
   lv(7, { kinds: [S, S, B], hp: 90 }, { kinds: [Z, B, B], hp: 105 }, { name: 'Crypt Stalker', kind: B, hp: 124 }),
   lv(8, { kinds: [Z, Z, L], hp: 106 }, { kinds: [Z, Z, B, B], hp: 121 }, { name: 'Tomb Warden', kind: S, hp: 144 }),
   lv(9, { kinds: [Z, Z, S], hp: 124 }, { kinds: [Z, Z, S, S], hp: 146 }, { name: 'Gatekeeper', kind: Z, hp: 168 }),
-  { id: 'crypt-10', level: 10, format: 'mvp', groups: [], boss: { name: 'The Crypt Sovereign', kind: Z, hp: 480 } },
+  { id: 'crypt-10', level: 10, format: 'mvp', groups: [
+    { kinds: [S, Z], hp: 115 }, { kinds: [Z, Z, B], hp: 140 },
+  ], boss: { name: 'The Crypt Sovereign', kind: Z, hp: 480 } },
 ];
 
 export const levelDef = (level: number): LevelDef | undefined => LEVELS.find((l) => l.level === level);
@@ -59,8 +88,7 @@ export const isUnlocked = (level: number, highestCleared: number) =>
 export const highestUnlocked = (highestCleared: number) => Math.min(LEVEL_COUNT, highestCleared + 1);
 export const cryptCleared = (highestCleared: number) => highestCleared >= LEVEL_COUNT;
 
-/** Label for the selector row and HUD: "3 waves" or "MVP battle". */
-export const formatLabel = (l: LevelDef) => (l.format === 'mvp' ? 'MVP battle' : '2 waves + mini-boss');
+export const formatLabel = (l: LevelDef) => l.format === 'mvp' ? '2 waves + Sovereign' : '2 waves + mini-boss';
 
 // ---------------------------------------------------------------- encounter setup
 
@@ -139,20 +167,37 @@ const PARTY: Pick<EncounterSetup, 'warden' | 'troops'> = {
 };
 
 /** Encounter setup for a level: its waves in order, ending with the mini-boss or MVP. */
-export function levelSetup(level: number): EncounterSetup {
+export function levelSetup(level: number, difficulty: Difficulty = 'Normal'): EncounterSetup {
   const def = levelDef(level);
   if (!def) throw new Error(`Unknown Crypt level ${level}`);
   const waves = def.groups.map((g, i) => groupSpawns(def.level, i, g));
   waves.push([bossSpawn(def, waves.length)]);
-  return { id: def.id, label: `${DUNGEON_NAME} · Level ${def.level}`, ...PARTY, waves };
+  const scale = DIFFICULTY_STATS[difficulty];
+  for (const wave of waves) {
+    for (const spawn of wave) {
+      const base = MONSTERS[spawn.kind].base;
+      const stats = spawn.stats!;
+      spawn.stats = {
+        ...stats,
+        maxHp: Math.round(stats.maxHp! * scale.hp),
+        damage: Math.round(stats.damage! * scale.attack),
+        recoveryMs: Math.round(stats.recoveryMs! * scale.recovery),
+        def: (base.def ?? 0) + scale.defense,
+        mdef: (base.mdef ?? 0) + scale.magicDefense,
+        hit: stats.hit! + scale.hit,
+      };
+    }
+  }
+  return { id: difficulty === 'Normal' ? def.id : `crypt-${floorLabel(difficulty, level)}`,
+    label: `${DUNGEON_NAME} · ${difficulty} ${floorLabel(difficulty, level)}`, ...PARTY, waves };
 }
 
 /** The party standing in the empty room while the player chooses a level. */
 export const LOBBY_SETUP: EncounterSetup = { id: 'crypt-lobby', label: `${DUNGEON_NAME} · choose a level`, ...PARTY, waves: [] };
 
-/** HUD wave text: "Wave 2 of 3", "Wave 3 of 3 · Mini-boss", or "MVP Battle". */
+/** Display the active wave and identify the final boss wave. */
 export function waveLabel(def: LevelDef, waveIndex: number): string {
-  if (def.format === 'mvp') return 'MVP Battle';
   const total = def.groups.length + 1;
-  return `Wave ${waveIndex + 1} of ${total}${waveIndex === total - 1 ? ' · Mini-boss' : ''}`;
+  const bossLabel = def.format === 'mvp' ? ' · Sovereign' : ' · Mini-boss';
+  return `Wave ${waveIndex + 1} of ${total}${waveIndex === total - 1 ? bossLabel : ''}`;
 }

@@ -1,10 +1,11 @@
-// Tool Shop simulation: random Grave Marks offers, sellable inventory filtering
+// Tool Shop simulation: random Gold offers, sellable inventory filtering
 // (excluding equipped copies and favorites), and pure buy/sell progression operations.
 
 import { normalizeEnchantDraft, normalizeWeaponEnchants } from './enchanting';
 import { EQUIPMENT, EQUIPMENT_BY_ID, formatEquipStats, type EquipmentDef } from './equipment';
 import { getItemMeta, ITEM_CATALOG, type DropRarity } from './monsters';
 import { availableEquipCount, type Applied, type Progression, type Rejection } from './progression';
+import { formatRandomOption } from './randomOptions';
 import { nextRandom } from './rng';
 import type { GoodsId } from './townWork';
 
@@ -13,12 +14,12 @@ export type ToolShopCategory = 'gear' | 'material' | 'goods';
 export const GOODS_SELL_PREFIX = 'goods:';
 
 export const GOODS_SELL_PRICES: Record<GoodsId, number> = {
-  redHerb: 1,
-  blueHerb: 2,
-  woodLog: 1,
-  oakLog: 2,
-  salmon: 1,
-  goldSalmon: 3,
+  redHerb: 10,
+  blueHerb: 20,
+  woodLog: 10,
+  oakLog: 20,
+  salmon: 10,
+  goldSalmon: 30,
 };
 
 export const GOODS_SELL_NAMES: Record<GoodsId, string> = {
@@ -53,10 +54,10 @@ export interface SellableItem {
 }
 
 const RARITY_BUY_PRICE: Record<DropRarity, number> = {
-  common: 4,
-  uncommon: 8,
-  rare: 16,
-  epic: 28,
+  common: 40,
+  uncommon: 80,
+  rare: 160,
+  epic: 280,
 };
 
 function equipStatScore(item: EquipmentDef): number {
@@ -78,17 +79,17 @@ function equipStatScore(item: EquipmentDef): number {
 
 export function itemBuyPrice(itemId: string): number {
   const eq = EQUIPMENT_BY_ID[itemId];
-  if (eq) return Math.max(8, Math.round(equipStatScore(eq) * 1.5));
+  if (eq) return Math.max(80, Math.round(equipStatScore(eq) * 1.5) * 10);
   const meta = ITEM_CATALOG[itemId];
-  if (meta) return RARITY_BUY_PRICE[meta.rarity] ?? 4;
-  return 6;
+  if (meta) return RARITY_BUY_PRICE[meta.rarity] ?? 40;
+  return 60;
 }
 
 export function itemSellPrice(itemId: string): number {
-  return Math.max(2, Math.floor(itemBuyPrice(itemId) * 0.5));
+  return Math.max(20, Math.floor(itemBuyPrice(itemId) * 0.5));
 }
 
-/** Generate a seeded random assortment of Tool Shop offers priced in Grave Marks. */
+/** Generate a seeded random assortment of Tool Shop offers priced in Gold. */
 export function rollToolShopOffers(seed: number, count = 6): ToolShopOffer[] {
   let state = (seed >>> 0) || 1;
   const gearPool = [...EQUIPMENT];
@@ -139,13 +140,13 @@ export function rollToolShopOffers(seed: number, count = 6): ToolShopOffer[] {
   return offers;
 }
 
-/** Purchase one unit of `offer` from the Tool Shop using Grave Marks. */
+/** Purchase one unit of `offer` from the Tool Shop using Gold. */
 export function buyToolShopItem(
   p: Progression,
   offer: ToolShopOffer,
 ): Applied<{ itemId: string; price: number }> | Rejection {
   if (offer.stock <= 0) return { ok: false, reason: 'out-of-stock' };
-  if (p.marks < offer.price) return { ok: false, reason: 'insufficient-marks' };
+  if (p.gold < offer.price) return { ok: false, reason: 'insufficient-gold' };
   const prev = Math.max(0, Math.floor(p.items[offer.itemId] ?? 0));
   return {
     ok: true,
@@ -153,7 +154,7 @@ export function buyToolShopItem(
     price: offer.price,
     state: {
       ...p,
-      marks: p.marks - offer.price,
+      gold: p.gold - offer.price,
       items: {
         ...p.items,
         [offer.itemId]: prev + 1,
@@ -197,6 +198,21 @@ export function getSellableItems(p: Progression): SellableItem[] {
     });
   }
 
+  for (const inst of Object.values(p.equipInstances ?? {})) {
+    if (p.favoriteItems[inst.id]) continue;
+    if (availableEquipCount(p, inst.id) <= 0) continue;
+    const eq = EQUIPMENT_BY_ID[inst.itemId];
+    if (!eq) continue;
+    list.push({
+      itemId: inst.id,
+      name: eq.name,
+      category: 'gear',
+      summary: inst.options.map(formatRandomOption).join(' · '),
+      sellableQty: 1,
+      unitPrice: itemSellPrice(inst.itemId),
+    });
+  }
+
   for (const g of GOODS_IDS) {
     const qty = Math.max(0, Math.floor(p.town.goods[g] ?? 0));
     if (qty <= 0) continue;
@@ -222,12 +238,12 @@ export function calculateSellSummary(
   p: Progression,
   selections: Readonly<Record<string, number>>,
 ): {
-  totalMarks: number;
+  totalGold: number;
   totalCount: number;
   validItems: { itemId: string; name: string; qty: number; unitPrice: number }[];
 } {
   const sellableById = new Map(getSellableItems(p).map((item) => [item.itemId, item]));
-  let totalMarks = 0;
+  let totalGold = 0;
   let totalCount = 0;
   const validItems: { itemId: string; name: string; qty: number; unitPrice: number }[] = [];
 
@@ -237,22 +253,24 @@ export function calculateSellSummary(
     const qty = Math.min(entry.sellableQty, Math.max(0, Math.floor(requested)));
     if (qty <= 0) continue;
     totalCount += qty;
-    totalMarks += qty * entry.unitPrice;
+    totalGold += qty * entry.unitPrice;
     validItems.push({ itemId, name: entry.name, qty, unitPrice: entry.unitPrice });
   }
 
-  return { totalMarks, totalCount, validItems };
+  return { totalGold, totalCount, validItems };
 }
 
-/** Sell selected items in exchange for Grave Marks. */
+/** Sell selected items in exchange for Gold. */
 export function sellToolShopItems(
   p: Progression,
   selections: Readonly<Record<string, number>>,
-): Applied<{ totalMarks: number; totalCount: number }> | Rejection {
+): Applied<{ totalGold: number; totalCount: number }> | Rejection {
   const summary = calculateSellSummary(p, selections);
   if (summary.totalCount <= 0) return { ok: false, reason: 'nothing-selected' };
 
   const nextItems = { ...p.items };
+  const nextInstances = { ...(p.equipInstances ?? {}) };
+  let soldInstance = false;
   const nextGoods = { ...p.town.goods };
   let soldGoods = false;
   for (const line of summary.validItems) {
@@ -263,6 +281,11 @@ export function sellToolShopItems(
       soldGoods = true;
       continue;
     }
+    if (line.itemId in nextInstances) {
+      delete nextInstances[line.itemId];
+      soldInstance = true;
+      continue;
+    }
     const cur = Math.max(0, Math.floor(nextItems[line.itemId] ?? 0));
     const rem = cur - line.qty;
     if (rem <= 0) delete nextItems[line.itemId];
@@ -271,15 +294,16 @@ export function sellToolShopItems(
 
   return {
     ok: true,
-    totalMarks: summary.totalMarks,
+    totalGold: summary.totalGold,
     totalCount: summary.totalCount,
     state: {
       ...p,
-      marks: p.marks + summary.totalMarks,
+      gold: p.gold + summary.totalGold,
       items: nextItems,
+      equipInstances: soldInstance ? nextInstances : (p.equipInstances ?? {}),
       town: soldGoods ? { ...p.town, goods: nextGoods } : p.town,
-      weaponEnchants: normalizeWeaponEnchants(p.weaponEnchants, nextItems),
-      enchantDraft: normalizeEnchantDraft(p.enchantDraft, nextItems),
+      weaponEnchants: normalizeWeaponEnchants(p.weaponEnchants, nextItems, nextInstances),
+      enchantDraft: normalizeEnchantDraft(p.enchantDraft, nextItems, nextInstances),
       journalFlags: p.journalFlags?.soldDropInMarket
         ? p.journalFlags
         : { ...p.journalFlags, soldDropInMarket: true },

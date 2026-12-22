@@ -1,0 +1,1061 @@
+{
+  "playback": "once",
+  "durationMs": [
+    90,
+    100,
+    60,
+    55,
+    72,
+    74,
+    100
+  ],
+  "impactIndex": 3,
+  "impactHand": "off",
+  "framesPerDirection": 7,
+  "sockets": {
+    "se": [
+      {
+        "artFacing": "se",
+        "main": {
+          "grip": {
+            "x": 61.17,
+            "y": 57.96
+          },
+          "tip": {
+            "x": 82.96,
+            "y": 68.23
+          },
+          "weaponDropped": false,
+          "angleRadians": 0.440439,
+          "rotationDeg": 29.4717,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 70.36,
+            "y": 48.96
+          },
+          "tip": {
+            "x": 86.3,
+            "y": 29.43
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.886267,
+          "rotationDeg": -46.543,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "se",
+        "main": {
+          "grip": {
+            "x": 61.88,
+            "y": 58.47
+          },
+          "tip": {
+            "x": 82.08,
+            "y": 60.1
+          },
+          "weaponDropped": false,
+          "angleRadians": 0.080519,
+          "rotationDeg": 8.8498,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 69.66,
+            "y": 49.08
+          },
+          "tip": {
+            "x": 85.19,
+            "y": 37.9
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.623955,
+          "rotationDeg": -31.5136,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "se",
+        "main": {
+          "grip": {
+            "x": 56.93,
+            "y": 56.93
+          },
+          "tip": {
+            "x": 31.15,
+            "y": 54.31
+          },
+          "weaponDropped": false,
+          "angleRadians": -3.040311,
+          "rotationDeg": -169.9606,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 78.85,
+            "y": 54.71
+          },
+          "tip": {
+            "x": 103.89,
+            "y": 53.07
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.065402,
+          "rotationDeg": 0.4891,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "se",
+        "main": {
+          "grip": {
+            "x": 58.34,
+            "y": 58.67
+          },
+          "tip": {
+            "x": 32.0,
+            "y": 52.84
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.923768,
+          "rotationDeg": -163.2832,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 80.26,
+            "y": 58.7
+          },
+          "tip": {
+            "x": 94.99,
+            "y": 59.97
+          },
+          "weaponDropped": false,
+          "angleRadians": 0.086006,
+          "rotationDeg": 9.1642,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "se",
+        "main": {
+          "grip": {
+            "x": 59.05,
+            "y": 56.42
+          },
+          "tip": {
+            "x": 32.71,
+            "y": 50.59
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.923768,
+          "rotationDeg": -163.2832,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 71.78,
+            "y": 54.37
+          },
+          "tip": {
+            "x": 56.59,
+            "y": 51.97
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.984889,
+          "rotationDeg": -166.7852,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "se",
+        "main": {
+          "grip": {
+            "x": 59.76,
+            "y": 57.09
+          },
+          "tip": {
+            "x": 48.4,
+            "y": 72.04
+          },
+          "weaponDropped": false,
+          "angleRadians": 2.220582,
+          "rotationDeg": 131.4664,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 76.02,
+            "y": 51.63
+          },
+          "tip": {
+            "x": 94.26,
+            "y": 32.35
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.81311,
+          "rotationDeg": -42.3514,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "se",
+        "main": {
+          "grip": {
+            "x": 61.17,
+            "y": 57.96
+          },
+          "tip": {
+            "x": 82.96,
+            "y": 68.23
+          },
+          "weaponDropped": false,
+          "angleRadians": 0.440439,
+          "rotationDeg": 29.4717,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 70.36,
+            "y": 48.96
+          },
+          "tip": {
+            "x": 86.3,
+            "y": 29.43
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.886267,
+          "rotationDeg": -46.543,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      }
+    ],
+    "sw": [
+      {
+        "artFacing": "sw",
+        "main": {
+          "grip": {
+            "x": 54.1,
+            "y": 51.6
+          },
+          "tip": {
+            "x": 38.27,
+            "y": 64.85
+          },
+          "weaponDropped": false,
+          "angleRadians": 2.444684,
+          "rotationDeg": 144.3064,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 70.36,
+            "y": 55.33
+          },
+          "tip": {
+            "x": 88.69,
+            "y": 52.93
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.130192,
+          "rotationDeg": -3.2231,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "sw",
+        "main": {
+          "grip": {
+            "x": 54.81,
+            "y": 52.81
+          },
+          "tip": {
+            "x": 38.45,
+            "y": 56.36
+          },
+          "weaponDropped": false,
+          "angleRadians": 2.927913,
+          "rotationDeg": 171.9934,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 75.31,
+            "y": 57.57
+          },
+          "tip": {
+            "x": 97.49,
+            "y": 65.24
+          },
+          "weaponDropped": false,
+          "angleRadians": 0.332935,
+          "rotationDeg": 23.3121,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "sw",
+        "main": {
+          "grip": {
+            "x": 52.69,
+            "y": 47.74
+          },
+          "tip": {
+            "x": 47.21,
+            "y": 29.48
+          },
+          "weaponDropped": false,
+          "angleRadians": -1.862354,
+          "rotationDeg": -102.4686,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 67.54,
+            "y": 63.9
+          },
+          "tip": {
+            "x": 77.15,
+            "y": 79.59
+          },
+          "weaponDropped": false,
+          "angleRadians": 1.021242,
+          "rotationDeg": 62.7493,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "sw",
+        "main": {
+          "grip": {
+            "x": 52.69,
+            "y": 50.18
+          },
+          "tip": {
+            "x": 53.61,
+            "y": 31.64
+          },
+          "weaponDropped": false,
+          "angleRadians": -1.521215,
+          "rotationDeg": -82.9228,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 49.15,
+            "y": 59.41
+          },
+          "tip": {
+            "x": 28.88,
+            "y": 57.9
+          },
+          "weaponDropped": false,
+          "angleRadians": -3.067236,
+          "rotationDeg": -171.5033,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "sw",
+        "main": {
+          "grip": {
+            "x": 51.98,
+            "y": 47.94
+          },
+          "tip": {
+            "x": 52.9,
+            "y": 29.4
+          },
+          "weaponDropped": false,
+          "angleRadians": -1.521215,
+          "rotationDeg": -82.9228,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 49.15,
+            "y": 50.84
+          },
+          "tip": {
+            "x": 31.05,
+            "y": 31.79
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.330628,
+          "rotationDeg": -129.2988,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "sw",
+        "main": {
+          "grip": {
+            "x": 54.1,
+            "y": 50.02
+          },
+          "tip": {
+            "x": 29.73,
+            "y": 47.1
+          },
+          "weaponDropped": false,
+          "angleRadians": -3.022342,
+          "rotationDeg": -168.931,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 63.29,
+            "y": 57.29
+          },
+          "tip": {
+            "x": 77.54,
+            "y": 54.25
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.210183,
+          "rotationDeg": -7.8062,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "sw",
+        "main": {
+          "grip": {
+            "x": 54.1,
+            "y": 51.6
+          },
+          "tip": {
+            "x": 38.27,
+            "y": 64.85
+          },
+          "weaponDropped": false,
+          "angleRadians": 2.444684,
+          "rotationDeg": 144.3064,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 70.36,
+            "y": 55.33
+          },
+          "tip": {
+            "x": 88.69,
+            "y": 52.93
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.130192,
+          "rotationDeg": -3.2231,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      }
+    ],
+    "nw": [
+      {
+        "artFacing": "nw",
+        "main": {
+          "grip": {
+            "x": 66.83,
+            "y": 48.06
+          },
+          "tip": {
+            "x": 45.04,
+            "y": 42.5
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.891761,
+          "rotationDeg": -161.4493,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 57.64,
+            "y": 55.33
+          },
+          "tip": {
+            "x": 41.7,
+            "y": 54.12
+          },
+          "weaponDropped": false,
+          "angleRadians": -3.065828,
+          "rotationDeg": -171.4226,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "nw",
+        "main": {
+          "grip": {
+            "x": 66.12,
+            "y": 49.28
+          },
+          "tip": {
+            "x": 45.92,
+            "y": 34.54
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.511209,
+          "rotationDeg": -139.6453,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 58.34,
+            "y": 60.4
+          },
+          "tip": {
+            "x": 42.81,
+            "y": 71.39
+          },
+          "weaponDropped": false,
+          "angleRadians": 2.525743,
+          "rotationDeg": 148.9508,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "nw",
+        "main": {
+          "grip": {
+            "x": 71.07,
+            "y": 45.62
+          },
+          "tip": {
+            "x": 96.85,
+            "y": 37.51
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.304783,
+          "rotationDeg": -13.2264,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 49.15,
+            "y": 58.24
+          },
+          "tip": {
+            "x": 24.11,
+            "y": 66.22
+          },
+          "weaponDropped": false,
+          "angleRadians": 2.833078,
+          "rotationDeg": 166.5598,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "nw",
+        "main": {
+          "grip": {
+            "x": 69.66,
+            "y": 47.35
+          },
+          "tip": {
+            "x": 96.0,
+            "y": 42.44
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.184293,
+          "rotationDeg": -6.3228,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 47.74,
+            "y": 43.85
+          },
+          "tip": {
+            "x": 33.01,
+            "y": 24.84
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.230016,
+          "rotationDeg": -123.5341,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "nw",
+        "main": {
+          "grip": {
+            "x": 68.95,
+            "y": 44.4
+          },
+          "tip": {
+            "x": 95.29,
+            "y": 39.49
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.184293,
+          "rotationDeg": -6.3228,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 56.22,
+            "y": 39.52
+          },
+          "tip": {
+            "x": 71.41,
+            "y": 19.02
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.933096,
+          "rotationDeg": -49.2261,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "nw",
+        "main": {
+          "grip": {
+            "x": 68.24,
+            "y": 47.19
+          },
+          "tip": {
+            "x": 79.6,
+            "y": 37.77
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.692309,
+          "rotationDeg": -35.43,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 51.98,
+            "y": 50.92
+          },
+          "tip": {
+            "x": 33.74,
+            "y": 45.89
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.872513,
+          "rotationDeg": -160.3465,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      },
+      {
+        "artFacing": "nw",
+        "main": {
+          "grip": {
+            "x": 66.83,
+            "y": 48.06
+          },
+          "tip": {
+            "x": 45.04,
+            "y": 42.5
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.891761,
+          "rotationDeg": -161.4493,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 57.64,
+            "y": 55.33
+          },
+          "tip": {
+            "x": 41.7,
+            "y": 54.12
+          },
+          "weaponDropped": false,
+          "angleRadians": -3.065828,
+          "rotationDeg": -171.4226,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "main",
+          "off"
+        ]
+      }
+    ],
+    "ne": [
+      {
+        "artFacing": "ne",
+        "main": {
+          "grip": {
+            "x": 73.9,
+            "y": 54.42
+          },
+          "tip": {
+            "x": 89.73,
+            "y": 45.88
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.494732,
+          "rotationDeg": -24.1097,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 57.64,
+            "y": 48.96
+          },
+          "tip": {
+            "x": 39.31,
+            "y": 30.63
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.356194,
+          "rotationDeg": -130.7636,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "ne",
+        "main": {
+          "grip": {
+            "x": 73.19,
+            "y": 54.94
+          },
+          "tip": {
+            "x": 89.55,
+            "y": 38.28
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.794483,
+          "rotationDeg": -41.2841,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 52.69,
+            "y": 51.91
+          },
+          "tip": {
+            "x": 30.51,
+            "y": 44.05
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.801027,
+          "rotationDeg": -156.2506,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "ne",
+        "main": {
+          "grip": {
+            "x": 75.31,
+            "y": 54.81
+          },
+          "tip": {
+            "x": 80.79,
+            "y": 62.33
+          },
+          "weaponDropped": false,
+          "angleRadians": 0.941052,
+          "rotationDeg": 58.1547,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 60.46,
+            "y": 49.05
+          },
+          "tip": {
+            "x": 50.85,
+            "y": 39.69
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.369372,
+          "rotationDeg": -131.5186,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "ne",
+        "main": {
+          "grip": {
+            "x": 75.31,
+            "y": 55.84
+          },
+          "tip": {
+            "x": 74.39,
+            "y": 63.64
+          },
+          "weaponDropped": false,
+          "angleRadians": 1.688203,
+          "rotationDeg": 100.9633,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 78.85,
+            "y": 43.15
+          },
+          "tip": {
+            "x": 99.12,
+            "y": 26.91
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.675462,
+          "rotationDeg": -34.4648,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "ne",
+        "main": {
+          "grip": {
+            "x": 76.02,
+            "y": 52.89
+          },
+          "tip": {
+            "x": 75.1,
+            "y": 60.69
+          },
+          "weaponDropped": false,
+          "angleRadians": 1.688203,
+          "rotationDeg": 100.9633,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 78.85,
+            "y": 43.06
+          },
+          "tip": {
+            "x": 96.95,
+            "y": 39.2
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.210112,
+          "rotationDeg": -7.8021,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "ne",
+        "main": {
+          "grip": {
+            "x": 73.9,
+            "y": 54.26
+          },
+          "tip": {
+            "x": 98.27,
+            "y": 62.71
+          },
+          "weaponDropped": false,
+          "angleRadians": 0.333766,
+          "rotationDeg": 23.3598,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 64.71,
+            "y": 45.27
+          },
+          "tip": {
+            "x": 50.46,
+            "y": 23.99
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.160857,
+          "rotationDeg": -119.5716,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      },
+      {
+        "artFacing": "ne",
+        "main": {
+          "grip": {
+            "x": 73.9,
+            "y": 54.42
+          },
+          "tip": {
+            "x": 89.73,
+            "y": 45.88
+          },
+          "weaponDropped": false,
+          "angleRadians": -0.494732,
+          "rotationDeg": -24.1097,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "off": {
+          "grip": {
+            "x": 57.64,
+            "y": 48.96
+          },
+          "tip": {
+            "x": 39.31,
+            "y": 30.63
+          },
+          "weaponDropped": false,
+          "angleRadians": -2.356194,
+          "rotationDeg": -130.7636,
+          "depth": "auto",
+          "placementOverride": true
+        },
+        "drawOrder": [
+          "off",
+          "main"
+        ]
+      }
+    ]
+  }
+}

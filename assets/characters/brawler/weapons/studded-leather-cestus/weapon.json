@@ -24,12 +24,14 @@
       "files": {
         "main": "brawler-bracers-idle-4dir.png"
       },
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "durationMs": [
         135,
         110,
         100,
-        130
+        130,
+        115,
+        120
       ],
       "playback": "loop"
     },
@@ -37,13 +39,15 @@
       "files": {
         "main": "brawler-bracers-walk-4dir.png"
       },
-      "framesPerDirection": 6,
+      "framesPerDirection": 8,
       "durationMs": [
-        75,
-        65,
         70,
-        75,
-        65,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
         70
       ],
       "playback": "loop"

@@ -1,6 +1,7 @@
 // Auto-discovered weapon overlay spritesheets and weapon effect animations
 // from `assets/characters/**/weapons/**/weapon.json`.
 import type Phaser from 'phaser';
+import { hasBlenderKit } from '../sim/class/blender';
 
 interface RawOverlayEntry {
   file?: string;
@@ -115,6 +116,24 @@ function weaponOverlayUrl(path: string): string | undefined {
   return outlinedWeaponPngs[outlinedPath] ?? weaponPngModules[path];
 }
 
+// The rendered kits use consistent names even where older individual weapons
+// used aliases. Keep their manifest for icons and skill effects.
+function renderedWeapon(id: string, troop: string, action: string): WeaponOverlayDef {
+  const dir = `../../assets/characters/${troop}/source/blender/out/weapons/${id}/`;
+  const layer = (name: string) => {
+    const url = weaponPngModules[dir + name + '-4dir.png'];
+    if (!url) throw new Error('Missing weapon layer: ' + dir + name);
+    return url;
+  };
+  if (troop === 'crusader') return {
+    mainUrl: layer('crusader-hand-mace-' + action),
+    offhandUrl: layer('crusader-hand-shield-' + action),
+  };
+  if (troop === 'ninja') return { mainUrl: layer('ninja-hand-shuriken-' + action) };
+  const suffix = troop === 'reaper' ? '-main' : troop === 'wizard' || troop === 'priest' ? '-combined' : '';
+  return { mainUrl: layer(action + suffix) };
+}
+
 function weaponEffectPath(dir: string, file: string): string {
   const parts = dir.split('/');
   for (const part of file.split('/')) {
@@ -134,6 +153,10 @@ function buildWeaponVisuals(): Record<string, WeaponVisualDef> {
 
     const overlays: Record<string, WeaponOverlayDef> = {};
     for (const [action, entry] of Object.entries(raw.overlays ?? {})) {
+      if (hasBlenderKit(troopId)) {
+        overlays[action] = renderedWeapon(id, troopId, action);
+        continue;
+      }
       const files = resolveOverlayFiles(entry);
       const mainUrl = files.main ? weaponOverlayUrl(`${dir}/${files.main}`) : undefined;
       const offhandUrl = files.offhand ? weaponOverlayUrl(`${dir}/${files.offhand}`) : undefined;

@@ -1,3 +1,5 @@
+import { CASTER_KITS } from '../sim/class';
+import { blenderRows, hasBlenderKit } from '../sim/class/blender';
 import { lanternKey } from './assets';
 import { isLanternClass, LANTERN_KITS } from '../sim/class/lanternhood';
 import { retreatProgress } from '../sim/emergencyRetreats';
@@ -23,7 +25,7 @@ import {
   brawlerBodyKey, brawlerBracerKey,
   crusaderBodyKey, crusaderMaceKey, crusaderShieldKey,
   gunnerBodyKey, gunnerCarbineKey,
-  reaperCuffKey, reaperScytheKey,
+  reaperBodyFrame, reaperCuffKey, reaperScytheKey,
   dragoonBodyKey, dragoonHalberdKey, fencerCuffKey, fencerHandGearKey, alchemistBodyKey, alchemistFlaskKey, samuraiBodyKey, samuraiMainKatanaKey, samuraiOffKatanaKey,
   sheetKey, skillIconKey, type WeaponDef,
 } from './assets';
@@ -35,7 +37,7 @@ import { ROGUE_FRAMES, ROGUE_OFFHAND_FRAMES, ROGUE_SKILL_CLIPS } from '../sim/cl
 import { SWORD_SLASH_COMBAT } from '../sim/swordSlash';
 import { SKILL_TUNING } from '../sim/combatSkills';
 import { WARDEN_SKILL_CLIPS, WARDEN_SKILL_GRIPS, WARDEN_SKILL_META } from '../sim/class';
-import { WARDEN_SHIELD_KEY, wardenSkillBodyKey, wardenSkillFxKey } from './SkillFxView';
+import { BASIC_SLASH_OVERLAYS, WARDEN_SHIELD_KEY, wardenSkillBodyKey, wardenSkillFxKey } from './SkillFxView';
 import { LevelUpEffect } from './levelUpFx';
 import { SKILL_ICON_SIZE, SkillIconView } from './SkillIconView';
 import { getWeaponEffect, getWeaponVisual, resolveWeaponOverlayKey } from './weaponAssets';
@@ -276,8 +278,8 @@ export class ActorView {
     const rogueOffFrame = pose.action === 'attack' && actor.attack?.rogueBasicClip === 'attack-off'
       ? ROGUE_OFFHAND_FRAMES[pose.index] : undefined;
     const rogueClip = rogueOffFrame?.clip ?? pose.rogueSkillClip;
-    const rogueFrame = rogueOffFrame?.clip === 'twin-strike'
-      ? actor.anim.rowOrder.indexOf(pose.direction) * ROGUE_SKILL_CLIPS['twin-strike'].framesPerDirection + rogueOffFrame.index
+    const rogueFrame = rogueOffFrame
+      ? actor.anim.rowOrder.indexOf(pose.direction) * ROGUE_SKILL_CLIPS[rogueOffFrame.clip].framesPerDirection + rogueOffFrame.index
       : pose.frame;
     const ax = actor.anim.groundAnchor.x;
     const ay = actor.anim.groundAnchor.y;
@@ -301,7 +303,7 @@ export class ActorView {
     } else if (actor.rogue && actor.attack?.skillId === 'rogue-killing-intent') {
       this.body.setTexture(sheetKey(this.sheetId, 'idle'),
         actor.anim.rowOrder.indexOf(pose.direction) * actor.anim.clips.idle.framesPerDirection);
-    } else if (rogueClip && rogueClip !== 'attack') {
+    } else if (rogueClip) {
       this.body.setTexture(rogueSkillCuffKey(rogueClip), rogueFrame);
     } else if (actor.merchant) {
       const mAction = pose.merchantSkillClip === 'appraise-weakness' ? 'appraise-weakness' : pose.action;
@@ -318,7 +320,9 @@ export class ActorView {
     } else if (actor.gunner) {
       this.body.setTexture(gunnerBodyKey(pose.gunnerSkillClip ?? pose.action), pose.frame);
     } else if (actor.reaper) {
-      this.body.setTexture(reaperCuffKey(pose.reaperSkillClip ?? pose.action), pose.frame);
+      const act = pose.reaperSkillClip ?? pose.action;
+      const key = reaperCuffKey(act);
+      this.body.setTexture(key, reaperBodyFrame(key, act, pose.frame));
     } else if (actor.samurai) {
       const act = pose.samuraiAction ?? (pose.action === 'attack' ? 'attack-main' : pose.action);
       this.body.setTexture(samuraiBodyKey(act), pose.frame);
@@ -351,7 +355,7 @@ export class ActorView {
     if (this.legacyVharok) this.drawLegacyVharok(this.legacyVharok, actor, pose);
     this.syncSkillFx(actor, pose, ax, ay, now);
 
-    const troopClass = actor.id.replace(/-\d+$/, '');
+    const troopClass = hasBlenderKit(actor.anim.id) ? actor.anim.id : actor.id.replace(/-\d+$/, '');
     let weaponOverlayActive = false;
 
     if (this.handGear && actor.merchant) {
@@ -456,10 +460,8 @@ export class ActorView {
       const act = (pose.fencerSkillClip ?? pose.action) as FencerAction;
       const gearKey = resolveWeaponOverlayKey(actor.equippedWeaponId, troopClass, act) ?? fencerHandGearKey(act);
       this.handGear.setVisible(true).setTexture(gearKey, pose.frame);
-      // The rapier hand tucks behind the body on frames the kit marks; its tip anchors blade effects.
+      // Blender already masked the hidden portion of the blade.
       const socket = FENCER_FRAMES[pose.direction]?.[act]?.[pose.index];
-      if (socket?.grip.behindBody) this.container.moveBelow(this.handGear, this.body);
-      else this.container.moveAbove(this.handGear, this.body);
       const tip = socket?.bladeTip ?? socket?.rightPalm;
       this.spellOrigin = tip ? { x: ground.x + (tip.x - ax) * this.scale, y: ground.y + (tip.y - ay) * this.scale } : null;
     } else if (this.handGear && actor.alchemist) {
@@ -527,7 +529,8 @@ export class ActorView {
     }
     if (!isLanternClass(actor.anim.id) && actor.anim !== AEGIS_SAGE_ANIM && !actor.merchant && !actor.ninja && !actor.brawler && !actor.crusader && !actor.gunner && !actor.archer && !actor.reaper && !actor.dragoon && !actor.fencer && !actor.samurai && !actor.alchemist && !actor.rogue && !actor.bard) {
       const actionKey = pose.skillClip ?? pose.action;
-      const ovKey = resolveWeaponOverlayKey(actor.equippedWeaponId, troopClass, actionKey);
+      const ovKey = resolveWeaponOverlayKey(actor.equippedWeaponId, troopClass, actionKey)
+        ?? (actor.caster ? sheetKey(actor.caster + '-wand', pose.action) : null);
       if (ovKey && this.scene.textures.exists(ovKey)) {
         if (!this.handGear) {
           const { width, height } = actor.anim.frameSize;
@@ -587,6 +590,15 @@ export class ActorView {
       }
     }
 
+    if (actor.caster) {
+      const at = CASTER_KITS[actor.caster].grips[pose.direction][pose.action][pose.index].spellOrigin;
+      this.spellOrigin = { x: ground.x + (at.x - ax) * this.scale, y: ground.y + (at.y - ay) * this.scale };
+    } else if (actor.ninja) {
+      const at = pose.action === 'attack' && !pose.ninjaSkillClip
+        ? blenderRows<{ projectileOrigin?: { x: number; y: number } }>('ninja', 'attack')[pose.direction][pose.index].projectileOrigin
+        : undefined;
+      this.spellOrigin = at ? { x: ground.x + (at.x - ax) * this.scale, y: ground.y + (at.y - ay) * this.scale } : null;
+    }
     this.syncGuardianAngel(actor, pose, now);
     this.syncEmergencyRetreat(actor);
     if (actor.dragoon) this.syncDragoonSpirit(actor, pose, now);
@@ -911,7 +923,26 @@ export class ActorView {
   private syncSkillFx(actor: Combatant, pose: PoseFrame, ax: number, ay: number, now: number): void {
     const meta = WARDEN_SKILL_META;
     const guardScale = skillFxScale('warden-lantern-guard');
-    const effectScale = this.scale * (pose.skillClip ? skillFxScale(`warden-${pose.skillClip}`) : guardScale);
+    const hasSkillClip = Boolean(
+      pose.skillClip || pose.crusaderSkillClip || pose.merchantSkillClip || pose.reaperSkillClip
+      || pose.rogueSkillClip || pose.brawlerSkillClip || pose.fencerSkillClip || pose.dragoonSkillClip
+      || (pose.samuraiAction && pose.samuraiAction !== 'attack-main' && pose.samuraiAction !== 'attack-off')
+      || (actor.attack?.skillId && actor.attack.skillId !== actor.basicSkillId),
+    );
+    const basicOverlayKey = actor.basicSkillId === 'rogue-dagger-slash' && actor.attack?.rogueBasicClip === 'attack-off'
+      ? 'rogue-dagger-slash:off'
+      : actor.basicSkillId === 'samurai-twin-katana' && pose.samuraiAction === 'attack-off'
+        ? 'samurai-twin-katana:off'
+        : actor.basicSkillId;
+    const basicOverlay = !hasSkillClip && !actor.guard && pose.action === 'attack' && basicOverlayKey
+      ? BASIC_SLASH_OVERLAYS[basicOverlayKey]
+      : undefined;
+    const effectScale = this.scale * (
+      pose.skillClip ? skillFxScale(`warden-${pose.skillClip}`)
+        : basicOverlay ? skillFxScale(actor.basicSkillId!)
+        : guardScale
+    );
+    const effectOffset = basicOverlay ? basicOverlay.effectOffset : meta.effectOffset;
     let fxKey: string | null = null;
     let fxFrame = 0;
     if (pose.skillClip) {
@@ -928,6 +959,9 @@ export class ActorView {
       const row = actor.anim.rowOrder.indexOf(actor.facing);
       fxKey = wardenSkillFxKey('lantern-guard');
       fxFrame = row * clip.framesPerDirection + idx;
+    } else if (basicOverlay) {
+      fxKey = basicOverlay.key;
+      fxFrame = pose.frame;
     }
     if (fxKey && this.scene.textures.exists(fxKey)) {
       if (!this.skillFx) {
@@ -935,7 +969,7 @@ export class ActorView {
         this.container.addAt(this.skillFx, this.container.getIndex(this.hpBar));
       }
       this.skillFx.setVisible(true).setTexture(fxKey, fxFrame).setScale(effectScale)
-        .setPosition((-ax + meta.effectOffset.x) * effectScale, (-ay + meta.effectOffset.y) * effectScale);
+        .setPosition((-ax + effectOffset.x) * effectScale, (-ay + effectOffset.y) * effectScale);
     } else {
       this.skillFx?.setVisible(false);
     }

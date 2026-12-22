@@ -52,6 +52,23 @@
 }
 
 .inventory-dialog img { image-rendering: pixelated; }
+.bag-ro-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #6b4938;
+}
+.bag-ro-line {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.bag-ro-tier-green { color: #5ce082; }
+.bag-ro-tier-blue { color: #64b5ff; }
+.bag-ro-tier-gold { color: #f6c94c; }
+.bag-ro-tier-red { color: #ff5d5d; text-shadow: 0 0 6px #ff5d5d55; }
 
 .inventory-header h2 {
   flex: 1;

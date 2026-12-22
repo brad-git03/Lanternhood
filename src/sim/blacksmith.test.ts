@@ -4,11 +4,14 @@ import {
   attemptTemper,
   FORGE_RECIPES,
   forgeSuccessPct,
+  isTemperGuaranteed,
   MAX_TEMPER_LEVEL,
   salvageGear,
+  temperPityPct,
+  temperPityStepForLevel,
   temperSuccessPct,
 } from './blacksmith';
-import { createProgression, equipItem, toggleFavoriteItem } from './progression';
+import { createProgression, equipItem, normalizeProgression, toggleFavoriteItem } from './progression';
 import { deriveStats, WARDEN_TROOP } from './troops';
 
 describe('blacksmith', () => {
@@ -17,7 +20,7 @@ describe('blacksmith', () => {
     let p = createProgression();
     p = {
       ...p,
-      marks: 30,
+      gold: 300,
       town: { ...p.town, goods: { ...p.town.goods, woodLog: 10 } },
       items: { ...p.items, 'chipped-bone': 4, 'rusted-scrap': 2 },
     };
@@ -43,7 +46,7 @@ describe('blacksmith', () => {
     let p = createProgression();
     p = {
       ...p,
-      marks: 100,
+      gold: 1000,
       materials: { cyanCrystal: 10, purpleCrystal: 10 },
       items: { ...p.items, 'copper-shortsword': 1, 'rusted-scrap': 20, 'chipped-bone': 10 },
     };
@@ -92,5 +95,57 @@ describe('blacksmith', () => {
     if (!res.ok) return;
     expect(res.state.items['iron-cap']).toBe(1);
     expect(res.state.items['rusted-scrap']).toBeGreaterThan(0);
+    expect(res.gold).toBeGreaterThan(0);
+    expect(res.state.gold).toBe(res.gold);
+  });
+
+  it('fills Guaranteed Refine pity on failure, guarantees at 100% without wasting boost crystals, and resets on success', () => {
+    expect(temperPityStepForLevel(0)).toBe(50);
+    expect(temperPityStepForLevel(1)).toBe(50);
+    expect(temperPityStepForLevel(2)).toBe(34);
+    expect(temperPityStepForLevel(3)).toBe(25);
+    expect(temperPityStepForLevel(4)).toBe(25);
+
+    let p = createProgression();
+    p = {
+      ...p,
+      gold: 2000,
+      materials: { cyanCrystal: 5, purpleCrystal: 5 },
+      items: { ...p.items, 'copper-shortsword': 1, 'rusted-scrap': 40, 'chipped-bone': 20 },
+    };
+
+    // Fail twice at +0 -> +1: 0 -> 50 -> 100 (Guaranteed)
+    const f1 = attemptTemper(p, 'copper-shortsword', 0.99);
+    expect(f1.ok).toBe(true);
+    if (!f1.ok) return;
+    expect(f1.succeeded).toBe(false);
+    expect(f1.newPityPct).toBe(50);
+    expect(temperPityPct(f1.state, 'copper-shortsword')).toBe(50);
+    expect(isTemperGuaranteed(f1.state, 'copper-shortsword')).toBe(false);
+
+    const f2 = attemptTemper(f1.state, 'copper-shortsword', 0.99);
+    expect(f2.ok).toBe(true);
+    if (!f2.ok) return;
+    expect(f2.succeeded).toBe(false);
+    expect(f2.newPityPct).toBe(100);
+    expect(isTemperGuaranteed(f2.state, 'copper-shortsword')).toBe(true);
+    expect(temperSuccessPct(0, false, 100)).toBe(100);
+
+    // Guaranteed attempt succeeds even on roll 0.9999, ignores crystal boost cost, and resets pity
+    const cyanBefore = f2.state.materials.cyanCrystal;
+    const g = attemptTemper(f2.state, 'copper-shortsword', 0.9999, true);
+    expect(g.ok).toBe(true);
+    if (!g.ok) return;
+    expect(g.succeeded).toBe(true);
+    expect(g.guaranteed).toBe(true);
+    expect(g.newLevel).toBe(1);
+    expect(g.newPityPct).toBe(0);
+    expect(g.state.materials.cyanCrystal).toBe(cyanBefore);
+    expect(g.state.temperPity['copper-shortsword']).toBeUndefined();
+
+    // Older saves without temperPity normalize cleanly and clamp out-of-range values
+    const migrated = normalizeProgression({ temperPity: { 'copper-shortsword': 150, 'iron-cap': -5 } });
+    expect(migrated.temperPity['copper-shortsword']).toBe(100);
+    expect(migrated.temperPity['iron-cap']).toBeUndefined();
   });
 });

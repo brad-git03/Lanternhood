@@ -7,15 +7,10 @@ import { baseTroopId, combatPartyMember, mountPartyCards } from './partyCards';
 import { mountPartySkillHud } from './partySkillHud';
 import type { CryptScene } from '../game/CryptScene';
 import { GRAVE_MARK_URL, HERO_SKINS, SKILL_ICONS, WEAPONS } from '../game/assets';
-import { DUNGEON_LABEL, type Expedition } from '../game/expedition';
-import { HOME_NAME } from '../sim/home';
-import { CRYSTAL_FRAGMENT_URLS } from '../game/assets';
-import { carried, MINING_RULES, remainingMs } from '../sim/mining';
+import type { Expedition } from '../game/expedition';
 import type { ProgressionStore } from '../game/save';
 import { SETUPS, troopHealth, type EncounterEvent } from '../sim/encounter';
-import {
-  cryptCleared, DUNGEON_NAME, formatLabel, highestUnlocked, LEVELS, levelStatus, waveLabel,
-} from '../sim/dungeon';
+import { DUNGEON_NAME, floorLabel, waveLabel } from '../sim/dungeon';
 import {
   getTroopProgress, respecSkills, setHidePartyCards, SKILL_RESPEC_COST, skillLevel, skillPrereqMet, upgradeSkill, xpToNext, type Progression,
 } from '../sim/progression';
@@ -181,24 +176,10 @@ export interface HudOptions {
   scene: CryptScene;
   expedition: Expedition;
   store: ProgressionStore;
-  onReturnHome: () => void;
   onZoom: (zoom: number | 'auto') => void;
-  /** Current canvas zoom (world px to CSS px), for placing HTML over the room. */
-  getZoom: () => number;
 }
 
-const clock = (ms: number) => {
-  const s = Math.ceil(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-const gem = (c: 'cyan' | 'purple') =>
-  `<span class="gem" style="background-image:url('${CRYSTAL_FRAGMENT_URLS[c]}')" aria-hidden="true"></span>`;
-
-const fireworks = `<div class="victory-fireworks" aria-hidden="true">${[0, 1, 2].map(() =>
-  `<div class="firework">${Array.from({ length: 8 }, (_, i) =>
-    `<i style="--angle:${i * 45}deg"></i>`).join('')}</div>`).join('')}</div>`;
-
-export function mountHud(root: HTMLElement, { scene, expedition, store, onReturnHome, onZoom, getZoom }: HudOptions): void {
+export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }: HudOptions): void {
   const qaSetups = SETUPS.map((s) => `<option value="${s.id}">${s.label}</option>`).join('');
   root.innerHTML = `
     <div class="game-hud">
@@ -213,6 +194,9 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
       </div>
       <div class="location">
         <strong id="dungeon"></strong>
+        <div id="crypt-wave-bar" class="crypt-wave-bar" role="progressbar" aria-label="Waves cleared" aria-valuemin="0" aria-valuemax="3" hidden>
+          <i></i><i></i><i></i>
+        </div>
         <span id="run-state"></span>
         <div id="boss" class="boss" hidden>
           <div class="boss-label"><strong id="boss-name"></strong><span id="boss-hp"></span></div>
@@ -225,7 +209,6 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
           <img src="${GRAVE_MARK_URL}" width="29" height="29" alt="">
           <div><strong id="marks">0</strong><small>Grave Marks</small></div>
         </div>
-        <button id="choose-dungeon" type="button" aria-haspopup="dialog">Choose dungeon</button>
         <button id="pause" type="button" aria-pressed="false">Pause</button>
         <button id="skill-mode-toggle" class="skill-mode-btn is-auto" type="button" aria-pressed="false" title="Switch all party skills between Automode and Manual">
           <span class="mode-dot" aria-hidden="true"></span>
@@ -239,68 +222,6 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
       <div class="bar xp" id="xp-bar" role="meter" aria-label="Experience toward next level" aria-valuemin="0"><i></i></div>
       <span id="xp-copy"></span>
     </div>
-    <section id="mining" class="mining" aria-label="Mining" hidden>
-      <div class="mining-block">
-        <span class="mining-label" id="timer-label">Mining time remaining</span>
-        <div class="bar timer" id="timer-bar" role="progressbar" aria-labelledby="timer-label" aria-valuemin="0"><i></i></div>
-        <strong id="timer-text" class="timer-text" aria-hidden="true"></strong>
-        <span id="miner-status" class="miner-status"></span>
-        <span class="tally" aria-label="Delivered crystals">${gem('cyan')}<b id="del-cyan">0</b>${gem('purple')}<b id="del-purple">0</b><small>delivered</small></span>
-      </div>
-    </section>
-    <dialog id="dungeon-victory" class="dungeon-dialog" aria-labelledby="victory-title" aria-describedby="victory-note">
-      <div class="scroll-sheet">
-      ${fireworks}
-      <h2 id="victory-title">Level cleared</h2>
-      <p id="victory-note">Deploy a miner for ${clock(MINING_RULES.durationMs)}, choose another level, or return to ${HOME_NAME}.</p>
-      <p id="victory-marks" class="victory-marks" hidden></p>
-      <p id="clear-save" class="save-state" role="status"></p>
-      <div class="dungeon-actions">
-        <button id="clear-retry" type="button" hidden>Retry save</button>
-        <button id="exit-dungeon" type="button">Return to ${HOME_NAME}</button>
-        <button id="victory-choose" type="button" aria-haspopup="dialog">Choose dungeon</button>
-        <button id="deploy" class="highlight" type="button" autofocus>Deploy miner</button>
-      </div>
-      </div>
-    </dialog>
-    <dialog id="dungeon-defeat" class="dungeon-dialog" aria-labelledby="defeat-title" aria-describedby="defeat-note">
-      <div class="scroll-sheet">
-      <h2 id="defeat-title">Troops defeated</h2>
-      <p id="defeat-note"></p>
-      <div class="dungeon-actions">
-        <button id="defeat-choose" type="button" aria-haspopup="dialog">Choose dungeon</button>
-        <button id="retry-level" class="highlight" type="button" autofocus>Retry level</button>
-      </div>
-      </div>
-    </dialog>
-    <dialog id="dungeon-select" class="dungeon-dialog select-dialog" aria-labelledby="select-title">
-      <div class="scroll-sheet">
-      <h2 id="select-title">Choose dungeon</h2>
-      <p class="select-sub"><strong>${DUNGEON_NAME}</strong> <span id="crypt-status"></span></p>
-      <ul id="level-list" class="level-list" aria-label="${DUNGEON_NAME} levels"></ul>
-      <div class="dungeon-actions">
-        <button id="select-close" type="button">Close</button>
-        <button id="select-start" class="highlight" type="button">Start expedition</button>
-      </div>
-      </div>
-    </dialog>
-    <dialog id="mining-results" class="dungeon-dialog" aria-labelledby="conquest-title">
-      <div class="scroll-sheet">
-      <h2 id="conquest-title">You've completely conquered this dungeon</h2>
-      <h3>Rewards obtained</h3>
-      <ul class="dungeon-rewards">
-        <li>${gem('cyan')}<strong id="res-cyan"></strong><small>Cyan crystals</small></li>
-        <li>${gem('purple')}<strong id="res-purple"></strong><small>Purple crystals</small></li>
-        <li><img src="${GRAVE_MARK_URL}" width="24" height="24" alt=""><strong id="res-marks"></strong><small>Grave Marks</small></li>
-      </ul>
-      <p id="res-save" class="save-state" role="status"></p>
-      <div class="dungeon-actions">
-        <button id="retry-save" type="button" hidden>Retry save</button>
-        <button id="results-home" type="button">Return to ${HOME_NAME}</button>
-        <button id="next-expedition" class="highlight" type="button" autofocus>Start next expedition</button>
-      </div>
-      </div>
-    </dialog>
     <dialog id="skills-modal" class="dungeon-dialog skills-dialog" aria-labelledby="skills-title">
       <div class="scroll-sheet">
       <div class="skills-header">
@@ -312,7 +233,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
       </div>
       <div class="skills-wallet" aria-label="Skill points">
         <div class="crystal-pill" title="Available Skill Points for selected character"><strong id="skills-sp">0</strong><span>Skill Points</span></div>
-        <button id="skills-respec" type="button" class="highlight">Reset Skills (${SKILL_RESPEC_COST} Marks)</button>
+        <button id="skills-respec" type="button" class="highlight">Reset Skills (${SKILL_RESPEC_COST} Gold)</button>
         <span id="skills-notice" class="notice" role="status" aria-live="polite"></span>
       </div>
       <div class="skills-tabs" id="skills-tabs" role="tablist" aria-label="Troops"></div>
@@ -441,8 +362,8 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     try {
       const r = await store.commit((p) => respecSkills(p, selectedSkillTroop));
       if (!r.ok) {
-        setText($('skills-notice'), r.reason === 'insufficient-marks'
-          ? `Need ${SKILL_RESPEC_COST} Grave Marks to reset.`
+        setText($('skills-notice'), r.reason === 'insufficient-gold'
+          ? `Need ${SKILL_RESPEC_COST} Gold to reset.`
           : 'No allocated skills to reset.');
       } else {
         setText($('skills-notice'), `Skills reset! ${r.skillPoints} Skill Points restored.`);
@@ -464,85 +385,6 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     if (!isDevToolsEnabled()) return;
     if (!expedition.startQa((e.target as HTMLSelectElement).value)) (e.target as HTMLSelectElement).value = scene.setupId;
   });
-  const victoryDialog = $<HTMLDialogElement>('dungeon-victory');
-  const resultsDialog = $<HTMLDialogElement>('mining-results');
-  for (const dialog of [victoryDialog, resultsDialog]) {
-    dialog.addEventListener('cancel', (event) => event.preventDefault());
-  }
-  $('deploy').addEventListener('click', () => expedition.deploy());
-
-  // ---- dungeon selector (a native modal dialog: it traps focus while open and returns
-  // it to the opener when closed) ----
-  const selectDialog = $<HTMLDialogElement>('dungeon-select');
-  const defeatDialog = $<HTMLDialogElement>('dungeon-defeat');
-  defeatDialog.addEventListener('cancel', (event) => event.preventDefault());
-  const startBtn = $<HTMLButtonElement>('select-start');
-  let selectedLevel = 1;
-  /** The control that opened the selector gets focus back when it closes. */
-  let selectorOpener: HTMLElement | null = null;
-  selectDialog.addEventListener('close', () => {
-    const target = selectorOpener;
-    selectorOpener = null;
-    if (target?.isConnected && !(target as HTMLButtonElement).disabled && target.offsetParent !== null) target.focus();
-  });
-  function renderSelector(): void {
-    const h = store.state.cryptHighestCleared;
-    setText($('crypt-status'), cryptCleared(h) ? '· Cleared' : `· ${Math.min(h, LEVELS.length)} of ${LEVELS.length} levels cleared`);
-    $('level-list').innerHTML = LEVELS.map((l) => {
-      const status = levelStatus(l.level, h);
-      const label = status === 'cleared' ? 'Cleared' : status === 'available' ? 'Available' : 'Locked';
-      const note = status === 'locked' ? `Clear Level ${l.level - 1} to unlock` : formatLabel(l);
-      return `<li><button type="button" class="level-row ${status}" data-level="${l.level}"
-        aria-pressed="${l.level === selectedLevel}" ${status === 'locked' ? 'disabled' : ''}
-        aria-label="Level ${l.level}, ${label}, ${note}">
-        <span class="level-num">Level ${l.level}</span>
-        <span class="level-format">${note}</span>
-        <span class="level-status">${label}</span></button></li>`;
-    }).join('');
-    setText(startBtn, `Start expedition · Level ${selectedLevel}`);
-  }
-  function openSelector(event?: Event): void {
-    if (!expedition.canChooseDungeon) return;
-    selectorOpener = (event?.currentTarget as HTMLElement | undefined) ?? (document.activeElement as HTMLElement | null);
-    selectedLevel = highestUnlocked(store.state.cryptHighestCleared);
-    startBtn.disabled = false;
-    renderSelector();
-    if (!selectDialog.open) selectDialog.showModal();
-    selectDialog.querySelector<HTMLButtonElement>(`[data-level="${selectedLevel}"]`)?.focus();
-  }
-  $('level-list').addEventListener('click', (e) => {
-    const row = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-level]');
-    if (!row || row.disabled) return;
-    selectedLevel = Number(row.dataset.level);
-    for (const b of $('level-list').querySelectorAll<HTMLButtonElement>('[data-level]')) {
-      b.setAttribute('aria-pressed', String(Number(b.dataset.level) === selectedLevel));
-    }
-    setText(startBtn, `Start expedition · Level ${selectedLevel}`);
-  });
-  startBtn.addEventListener('click', () => {
-    if (startBtn.disabled) return;
-    startBtn.disabled = true; // double-click guard; the expedition re-validates the unlock
-    if (expedition.startLevel(selectedLevel)) {
-      selectorOpener = null; // the run starts: focus goes to the room, not back to the opener
-      selectDialog.close();
-      document.getElementById('stage')?.focus();
-    } else {
-      startBtn.disabled = false;
-      renderSelector();
-    }
-  });
-  $('select-close').addEventListener('click', () => selectDialog.close());
-  for (const id of ['choose-dungeon', 'victory-choose', 'defeat-choose']) $(id).addEventListener('click', openSelector);
-  $('retry-level').addEventListener('click', () => expedition.retryLevel());
-  $('clear-retry').addEventListener('click', () => expedition.retrySave());
-  expedition.onSelectorRequest = openSelector;
-  $('exit-dungeon').addEventListener('click', () => { if (expedition.exitDungeon()) onReturnHome(); });
-  $('results-home').addEventListener('click', () => { if (expedition.startNextExpedition()) onReturnHome(); });
-  $('retry-save').addEventListener('click', () => {
-    $('next-expedition').focus();
-    expedition.retrySave();
-  });
-  $('next-expedition').addEventListener('click', () => { if (expedition.startNextExpedition()) openSelector(); });
   $('expedition').addEventListener('click', () => expedition.startRun());
   $('skin').addEventListener('change', (e) => {
     scene.setSkin((e.target as HTMLSelectElement).value);
@@ -558,156 +400,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     onZoom(v === 'auto' ? 'auto' : Number(v));
   });
 
-  // ---- miner bubble: HTML over the canvas so hover, tap and keyboard focus all work ----
-  const gameEl = document.getElementById('game')!;
   const stageEl = document.getElementById('stage')!;
-  const hit = document.createElement('button');
-  hit.type = 'button';
-  hit.id = 'miner-hit';
-  hit.className = 'miner-hit';
-  hit.setAttribute('aria-describedby', 'miner-bubble');
-  hit.hidden = true;
-  const bubble = document.createElement('div');
-  bubble.id = 'miner-bubble';
-  bubble.className = 'miner-bubble';
-  bubble.setAttribute('role', 'tooltip');
-  bubble.hidden = true;
-  bubble.innerHTML = `<span id="bubble-gem">${gem('cyan')}</span><b id="bubble-count"></b>`;
-  let bubbleColour = 'cyan';
-  gameEl.append(hit, bubble);
-  const bubbleState = { hover: false, focus: false, pinned: false };
-  hit.addEventListener('mouseenter', () => { bubbleState.hover = true; renderBubble(); });
-  hit.addEventListener('mouseleave', () => { bubbleState.hover = false; renderBubble(); });
-  hit.addEventListener('focus', () => { bubbleState.focus = true; renderBubble(); });
-  hit.addEventListener('blur', () => { bubbleState.focus = false; bubbleState.pinned = false; renderBubble(); });
-  hit.addEventListener('click', () => { bubbleState.pinned = !bubbleState.pinned; renderBubble(); });
-  stageEl.addEventListener('scroll', () => renderBubble());
-
-  function renderBubble(): void {
-    const w = scene.mining?.workers[0];
-    const pos = w ? scene.workerWorldPos(w.id) : null;
-    if (!w || !pos || !scene.mining || scene.mining.finished) {
-      hit.hidden = true;
-      bubble.hidden = true;
-      return;
-    }
-    const z = getZoom();
-    const count = `${carried(w)} / ${MINING_RULES.capacity}`;
-    hit.hidden = false;
-    hit.setAttribute('aria-label', `Miner, carrying ${carried(w)} of ${MINING_RULES.capacity} crystals`);
-    hit.style.left = `${Math.round((pos.x - 16) * z)}px`;
-    hit.style.top = `${Math.round((pos.y - 80) * z)}px`;
-    hit.style.width = `${Math.round(32 * z)}px`;
-    hit.style.height = `${Math.round(84 * z)}px`;
-    setText(bubble.querySelector<HTMLElement>('#bubble-count')!, count);
-    // Show the colour the miner carries most of (cyan when empty or tied).
-    const colour = w.carry.purple > w.carry.cyan ? 'purple' : 'cyan';
-    if (colour !== bubbleColour) {
-      bubbleColour = colour;
-      bubble.querySelector('#bubble-gem')!.innerHTML = gem(colour);
-    }
-    bubble.hidden = !(bubbleState.hover || bubbleState.focus || bubbleState.pinned);
-    if (bubble.hidden) return;
-    // Above the head, kept inside the visible part of the play area.
-    const g = gameEl.getBoundingClientRect();
-    const st = stageEl.getBoundingClientRect();
-    const bw = bubble.offsetWidth;
-    const bh = bubble.offsetHeight;
-    const minX = Math.max(g.left, st.left) + 4;
-    const maxX = Math.min(g.right, st.right) - bw - 4;
-    const minY = Math.max(g.top, st.top) + 4;
-    const maxY = Math.min(g.bottom, st.bottom) - bh - 4;
-    const cx = Math.min(Math.max(g.left + pos.x * z - bw / 2, minX), Math.max(minX, maxX));
-    const cy = Math.min(Math.max(g.top + (pos.y - 92) * z - bh, minY), Math.max(minY, maxY));
-    bubble.style.left = `${Math.round(cx - g.left)}px`;
-    bubble.style.top = `${Math.round(cy - g.top)}px`;
-  }
-
-  const TASK_TEXT: Record<string, string> = {
-    entering: 'Entering', 'to-node': 'Walking to a crystal', mining: 'Mining', returning: 'Returning to unload',
-    unloading: 'Unloading', waiting: 'Waiting for a crystal',
-  };
-  function renderMining(): void {
-    const phase = expedition.phase;
-    const run = scene.mining;
-    $('mining').hidden = phase !== 'mining';
-    const showVictory = expedition.canDeploy;
-    if (showVictory) {
-      const marks = expedition.marks;
-      const reward = $('victory-marks');
-      reward.hidden = marks?.state !== 'credited' || marks.marks === 0;
-      if (marks?.state === 'credited') setText(reward, `+${marks.marks} Grave Marks`);
-      const def = expedition.levelDef;
-      const clear = expedition.clear;
-      setText($('victory-title'), def?.format === 'mvp' ? `${DUNGEON_NAME} cleared` : `Level ${def?.level ?? ''} cleared`);
-      setText($('clear-save'), !clear ? '' : {
-        saving: 'Saving your clear…',
-        saved: clear.unlocked ? `Saved. Level ${clear.unlocked} unlocked.` : 'Saved.',
-        'already-credited': 'This run was already credited.',
-        failed: 'Save failed. Your clear is kept; retry to save it.',
-      }[clear.state]);
-      $('clear-save').className = `save-state ${clear?.state === 'saved' ? 'credited' : clear?.state ?? ''}`;
-      $('clear-retry').hidden = clear?.state !== 'failed';
-      $<HTMLButtonElement>('victory-choose').disabled = !expedition.canChooseDungeon;
-      $<HTMLButtonElement>('exit-dungeon').disabled = !expedition.canChooseDungeon;
-      if (!victoryDialog.open) victoryDialog.showModal();
-    } else if (victoryDialog.open) {
-      victoryDialog.close();
-    }
-    if (phase === 'defeated') {
-      const def = expedition.levelDef;
-      const enc = scene.encounter;
-      setText($('defeat-note'), def
-        ? `${DUNGEON_NAME} · Level ${def.level} · fell during ${waveLabel(def, enc.waveIndex)}. No reward.`
-        : 'No reward.');
-      if (!defeatDialog.open && !selectDialog.open) defeatDialog.showModal();
-    } else if (defeatDialog.open) {
-      defeatDialog.close();
-    }
-    if (phase === 'mining' && run) {
-      const left = remainingMs(run);
-      const bar = $('timer-bar');
-      bar.setAttribute('aria-valuemax', String(Math.round(run.durationMs / 1000)));
-      bar.setAttribute('aria-valuenow', String(Math.ceil(left / 1000)));
-      bar.setAttribute('aria-valuetext', `${clock(left)} remaining`);
-      (bar.firstElementChild as HTMLElement).style.width = `${(left / run.durationMs) * 100}%`;
-      setText($('timer-text'), clock(left));
-      const w = run.workers[0];
-      let status = w ? TASK_TEXT[w.task] : '';
-      if (w?.task === 'unloading') {
-        status += ` · ${Math.max(0, (MINING_RULES.unloadMs - w.unloadMs) / 1000).toFixed(1)} s`;
-      }
-      if (w) status += ` · ${carried(w)} / ${MINING_RULES.capacity}`;
-      setText($('miner-status'), status);
-      setText($('del-cyan'), String(run.delivered.cyan));
-      setText($('del-purple'), String(run.delivered.purple));
-    }
-    const res = expedition.result;
-    if (phase === 'results' && res) {
-      setText($('res-cyan'), `× ${res.crystals.cyan}`);
-      setText($('res-purple'), `× ${res.crystals.purple}`);
-      setText($('res-marks'), `× ${res.marks}`);
-      const saveText = {
-        saving: 'Saving crystals…',
-        credited: 'Crystals added to your materials.',
-        'already-credited': 'Crystals were already credited for this run.',
-        failed: 'Save failed. Your result is kept; retry to credit it.',
-      }[res.save];
-      setText($('res-save'), saveText);
-      $('res-save').className = `save-state ${res.save}`;
-      $('retry-save').hidden = res.save !== 'failed';
-      $<HTMLButtonElement>('results-home').disabled = res.save === 'saving' || res.save === 'failed';
-      if (!resultsDialog.open) resultsDialog.showModal();
-    } else if (resultsDialog.open) {
-      resultsDialog.close();
-    }
-    // QA actions that would replace the room wait until the next expedition starts.
-    const locked = expedition.roomLocked;
-    for (const id of ['replay', 'setup', 'expedition']) $<HTMLButtonElement>(id).disabled = locked || !expedition.canChooseDungeon;
-    $<HTMLButtonElement>('choose-dungeon').disabled = !expedition.canChooseDungeon;
-    if (selectDialog.open && !expedition.canChooseDungeon) selectDialog.close();
-    renderBubble();
-  }
 
   // ---- rendering ----
   const setText = (el: HTMLElement, text: string) => { if (el.textContent !== text) el.textContent = text; };
@@ -772,7 +465,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     const maxLv = troopSkills.reduce((sum, s) => sum + s.maxLevel, 0);
     const hasAllocated = troopSkills.some((s) => !isInnateSkill(s) && skillLevel(p, s.id) > 0);
     const respecBtn = $<HTMLButtonElement>('skills-respec');
-    respecBtn.disabled = !hasAllocated || p.marks < SKILL_RESPEC_COST || skillUpgradePending;
+    respecBtn.disabled = !hasAllocated || p.gold < SKILL_RESPEC_COST || skillUpgradePending;
     setText($('skills-troop-heading'), troopTitle);
     setText($('skills-troop-summary'), `${troopSkills.length} skills · Lv ${totalLv} / ${maxLv} · ${tp.unspentSkillPoints} SP`);
 
@@ -863,8 +556,9 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     const phase = expedition.phase;
     const qa = phase === 'qa';
     const def = expedition.levelDef;
+    root.classList.toggle('crypt-gameplay-hud', !qa);
     setText($('dungeon'), qa ? 'QA replay · no rewards'
-      : phase === 'idle' || !def ? `${DUNGEON_LABEL} · choose a level` : `${DUNGEON_LABEL} · Level ${def.level}`);
+      : phase === 'idle' || !def ? DUNGEON_NAME : `${expedition.difficulty} · ${floorLabel(expedition.difficulty, def.level)}`);
     const wave = def && phase !== 'qa' && phase !== 'idle' ? waveLabel(def, enc.waveIndex) : '';
     // Level 10's MVP gets a named health bar.
     const mvp = foes.find((a) => a.boss === 'mvp');
@@ -878,23 +572,15 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     const marksText = marks?.state === 'credited' ? (marks.marks > 0 ? ` · +${marks.marks} Grave Marks` : ' · already credited') : '';
     let state: string;
     let announce = '';
-    if (phase === 'mining' && scene.mining) {
-      state = `Mining · ${clock(remainingMs(scene.mining))}`;
-      announce = 'Miner deployed.';
-    } else if (phase === 'results' && expedition.result) {
-      const r = expedition.result;
-      state = 'Dungeon completely conquered';
-      announce = `Dungeon completely conquered. ${r.crystals.cyan} cyan and ${r.crystals.purple} purple crystals.`
-        + (r.save === 'credited' ? ' Saved.' : r.save === 'failed' ? ' Save failed.' : '');
-    } else if (enc.winner) {
+    if (enc.winner) {
       state = enc.winner === 'hero' ? 'Victory' : 'Troops defeated';
       if (phase === 'cleared') state += marksText;
-      if (phase === 'defeated') state += ` · ${wave} · no reward`;
+      if (phase === 'defeated') state += ` · ${wave}`;
       announce = enc.winner === 'hero'
         ? `Victory${phase === 'cleared' && marks?.state === 'credited' && marks.marks > 0 ? `. ${marks.marks} Grave Marks earned` : ''}`
         : 'Troops defeated';
     } else if (phase === 'idle') {
-      state = 'Choose a level to begin';
+      state = 'Choose a floor to begin';
     } else if (enc.waveClearedAt !== null) {
       state = `${wave} · cleared · next wave entering`;
     } else if (living.length > 0 && enc.events.length > 0) {
@@ -911,8 +597,24 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onReturn
     setText($('announce'), announce);
     const runState = $('run-state');
     setText(runState, state);
-    runState.className = phase === 'results' ? 'hero' : enc.winner ?? '';
-    renderMining();
+    runState.className = enc.winner ?? '';
+    const waveBar = $('crypt-wave-bar');
+    waveBar.hidden = !wave;
+    if (wave) {
+      const cleared = enc.winner === 'hero' ? 3 : enc.waveIndex + Number(enc.waveClearedAt !== null);
+      waveBar.setAttribute('aria-valuenow', String(cleared));
+      waveBar.setAttribute('aria-valuetext', `${cleared} of 3 waves cleared`);
+      [...waveBar.children].forEach((segment, index) => {
+        segment.classList.toggle('cleared', index < cleared);
+        segment.classList.toggle('current', index === cleared && !enc.winner);
+      });
+    }
+    for (const id of ['replay', 'setup', 'expedition']) $<HTMLButtonElement>(id).disabled = !expedition.canChooseDungeon;
+    if (!scene.paused && pauseBtn.getAttribute('aria-pressed') === 'true') {
+      pauseBtn.textContent = 'Pause';
+      pauseBtn.setAttribute('aria-pressed', 'false');
+      stepBtn.disabled = true;
+    }
 
     if (enc.events.length !== lastEventCount) {
       lastEventCount = enc.events.length;

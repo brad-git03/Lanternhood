@@ -1,7 +1,7 @@
 import DUMMY_TEST_ICON from '../../assets/monsters/training-dummy/training-dummy-idle.png';
 import type { CryptScene } from '../game/CryptScene';
 import type { OverworldScene } from '../game/OverworldScene';
-import { getItemIconUrl, CRYSTAL_FRAGMENT_URLS, GRAVE_MARK_URL, MENU_ICON_URLS, MVP_URL } from '../game/assets';
+import { getItemIconUrl, CRYSTAL_FRAGMENT_URLS, GOLD_COIN_URL, GRAVE_MARK_URL, MENU_ICON_URLS, MVP_URL } from '../game/assets';
 import type { ProgressionStore } from '../game/save';
 import { adventurerRankCpModifiers, combatPowerBreakdown } from '../sim/combatPower';
 import { summarizeUnseenEquipUpgrades } from '../sim/equipUpgrade';
@@ -47,6 +47,7 @@ export interface FloatingHudOptions {
   getActiveFieldStage?: () => FieldStage;
   isWorldReady: () => boolean;
   onTravel: (id: Location, stage?: FieldStage) => void;
+  onOpenDungeons: (trigger: HTMLElement) => void;
   onZoom: (zoom: number | 'auto') => void;
   onOpenJournal?: () => void;
   onReplayTutorial?: () => void;
@@ -68,6 +69,7 @@ export function mountFloatingHud({
   getActiveFieldStage,
   isWorldReady,
   onTravel,
+  onOpenDungeons,
   onZoom,
   onOpenJournal,
   onReplayTutorial,
@@ -91,6 +93,10 @@ export function mountFloatingHud({
           <span class="fh-fps" id="fh-fps" data-tier="good" title="Gameplay frame rate and ping">
             <i aria-hidden="true"></i>
             <b id="fh-fps-val">-- FPS · -- ms</b>
+          </span>
+          <span class="fh-gold" title="Gold">
+            <img src="${GOLD_COIN_URL}" width="14" height="14" alt="">
+            <b id="fh-gold">0</b>
           </span>
           <span class="fh-marks" title="Grave Marks">
             <img src="${GRAVE_MARK_URL}" width="14" height="14" alt="">
@@ -122,6 +128,9 @@ export function mountFloatingHud({
           </button>
           <button id="floating-map-btn" class="dock-icon-btn" type="button" aria-label="Map" data-tooltip="Map" aria-haspopup="dialog" disabled>
             <img src="${MENU_ICON_URLS.map}" width="28" height="28" alt="">
+          </button>
+          <button id="floating-dungeons-btn" class="dock-icon-btn" type="button" aria-label="Dungeons" data-tooltip="Dungeons" aria-haspopup="dialog" aria-controls="dungeon-select" hidden>
+            <img src="${getItemIconUrl('crypt-warden-seal')}" width="28" height="28" alt="">
           </button>
           <button id="floating-troops-btn" class="dock-icon-btn" type="button" aria-label="Troops" data-tooltip="Troops" aria-haspopup="dialog">
             <img src="${MENU_ICON_URLS.troops}" width="28" height="28" alt="">
@@ -329,6 +338,7 @@ export function mountFloatingHud({
   const cpEl = $('fh-cp');
   const fpsEl = $('fh-fps');
   const fpsValEl = $('fh-fps-val');
+  const goldEl = $('fh-gold');
   const marksEl = $('fh-marks');
 
   const homeBtn = $<HTMLButtonElement>('floating-home-btn');
@@ -344,8 +354,9 @@ export function mountFloatingHud({
   const menuToggle = $<HTMLButtonElement>('mobile-menu-toggle');
   const menuClose = $<HTMLButtonElement>('mobile-menu-close');
   const menuButtons = [...gameMenu.querySelectorAll<HTMLButtonElement>('.dock-icon-btn')];
-  const desktopPinnedButtons = [homeBtn, mapBtn, troopsBtn, bagBtn];
-  const mobileQuickButtons = [mapBtn, troopsBtn, bagBtn];
+  const dungeonsBtn = $<HTMLButtonElement>('floating-dungeons-btn');
+  const desktopPinnedButtons = [homeBtn, mapBtn, dungeonsBtn, troopsBtn, bagBtn];
+  const mobileQuickButtons = [mapBtn, dungeonsBtn, troopsBtn, bagBtn];
   const mobileDrawerQuickButtons = [homeBtn];
   const mobileLayout = matchMedia('(orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 600px)');
 
@@ -521,6 +532,9 @@ export function mountFloatingHud({
   journalBtn.addEventListener('click', () => {
     onOpenJournal?.();
   });
+  dungeonsBtn.addEventListener('click', () => {
+    if (isWorldReady()) onOpenDungeons(dungeonsBtn);
+  });
 
   const replayTutorialBtn = modals.querySelector<HTMLButtonElement>('#settings-replay-tutorial');
   replayTutorialBtn?.addEventListener('click', () => {
@@ -532,6 +546,7 @@ export function mountFloatingHud({
 
   function applyFeatureGates(): void {
     const admin = isVerifiedAdmin();
+    dungeonsBtn.hidden = resolveFeatureVisibility('crypt', store.state, undefined, admin) !== 'unlocked';
     for (const entry of DOCK_FEATURE_BUTTONS) {
       const btn = bar.querySelector<HTMLButtonElement>(`#${entry.id}`);
       if (!btn) continue;
@@ -583,6 +598,7 @@ export function mountFloatingHud({
     const mobileMenuUpgradeDot = bar.querySelector<HTMLElement>('#mobile-menu-upgrade-dot');
     if (troopsUpgradeDot) troopsUpgradeDot.hidden = !hasEquipUpgrade;
     if (mobileMenuUpgradeDot) mobileMenuUpgradeDot.hidden = !hasEquipUpgrade && albumClaimable === 0;
+    goldEl.textContent = p.gold.toLocaleString();
     marksEl.textContent = String(p.marks);
     const cp = combatPowerBreakdown(p);
     cpEl.innerHTML = cp.buffDelta > 0

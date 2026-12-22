@@ -2,16 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { createEncounter, runToCompletion, SETUPS, stepEncounter, attackCycleMs, type Encounter, type EncounterEvent } from './encounter';
 import { resolvePose } from './animation';
 import {
-  addXp, autoEquipActiveSkills, claimDungeonReward, claimGuildWarReward, claimMiningReward, createProgression,
-  downgradeSkill, equipActiveSkill, equippedActiveSkillsMap, getActiveSkillSlots, getTroopProgress, HUD_SCALE_DEFAULT, HUD_SCALE_MAX,
-  HUD_SCALE_MIN, normalizeProgression, respecSkills, setActiveSkillSlot, setHidePartyCards, setHudScale,
-  skillLevel, skillPrereqMet, spendAttributes, spendPoint, unlockAllTroopSkills, upgradeSkill, type Progression,
+  addXp, attributeAllocationCost, attributePointCost, autoEquipActiveSkills, claimDungeonReward, claimGuildWarReward,
+  claimMiningReward, createProgression, cryptKillGoldReward, downgradeSkill, equipActiveSkill, equippedActiveSkillsMap, fieldKillGoldReward, getActiveSkillSlots,
+  getTroopProgress, HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, MAX_BASE_ATTRIBUTE, normalizeProgression,
+  recordWildFieldCombat, respecSkills, setActiveSkillSlot, setHidePartyCards, setHudScale, skillLevel, skillPrereqMet, spendAttributes,
+  spendPoint, statPointsForLevelUp, totalStatPointsForLevel, unlockAllTroopSkills, upgradeSkill, type Progression,
 } from './progression';
+import { CHARACTERS, type CharacterId } from './characters';
 import { ownedTroopCounts } from './shop';
 import { isInnateSkill, SKILL_BY_ID, SKILLS, skillUpgradeCost } from './skills';
 import { seedFromString } from './rng';
 import {
-  deriveStats, effectiveCastMs, ARCHER_TROOP, spellDamage, troopCycleMs, WARDEN_TROOP, WIZARD_TROOP, type TroopDef,
+  CLASS_STAT_BONUS_PER_LEVEL, classLevelBonusAttributes, deriveStats, effectiveAttributes, effectiveCastMs,
+  ARCHER_TROOP, LEVEL_BONUS_CAP_LEVEL, spellDamage, troopCycleMs, WARDEN_TROOP, WIZARD_TROOP, type TroopDef,
 } from './troops';
 
 const setup = (id: string) => SETUPS.find((s) => s.id === id)!;
@@ -41,28 +44,29 @@ describe('Troop progression and rewards', () => {
     expect(second.state.marks).toBe(20);
   });
 
-  it('reaching 100 XP at level 1 grants one point and carries the overflow', () => {
+  it('reaching 100 XP at level 1 grants RO stat points and carries the overflow', () => {
     const p0 = { ...addXp(createProgression(), 90).state, marks: 10 };
     const p = addXp(p0, 25);
     expect(p.levelsGained).toBe(1);
-    expect(p.state).toMatchObject({ level: 2, xp: 15, unspentPoints: 1, marks: 10 });
+    expect(p.state).toMatchObject({ level: 2, xp: 15, unspentPoints: statPointsForLevelUp(2), marks: 10 });
   });
 
   it('one XP award resolves several level-ups', () => {
     const { state, levelsGained } = addXp(createProgression(), 100 + 200 + 50);
     expect(levelsGained).toBe(2);
-    expect(state).toMatchObject({ level: 3, xp: 50, unspentPoints: 2 });
+    expect(state).toMatchObject({ level: 3, xp: 50, unspentPoints: totalStatPointsForLevel(3) });
   });
 
-  it('spends whole points on one attribute and refuses at zero', () => {
-    const p = addXp(createProgression(), 100).state;
+  it('spends RO stat points on one attribute and refuses when below cost', () => {
+    const p = addXp(createProgression(), 100).state; // Lv 2 -> 3 unspent points; 0->1 costs 2
     const spent = ok(spendPoint(p, 'str'));
     expect(spent.state.attributes.str).toBe(1);
-    expect(spent.state.unspentPoints).toBe(0);
+    expect(spent.state.unspentPoints).toBe(1);
+    // 1 point left is not enough for 1->2 (costs 2)
     expect(spendPoint(spent.state, 'str')).toEqual({ ok: false, reason: 'no-points' });
   });
 
-  it('levels each character independently and migrates legacy saves', () => {
+  it('levels each character independently and migrates legacy saves with free RO stat reset', () => {
     const p = addXp(createProgression(), 25, 'wizard').state;
     expect(p.troopProgress.wizard.xp).toBe(25);
     expect(p.troopProgress.warden.xp).toBe(0);
@@ -72,13 +76,26 @@ describe('Troop progression and rewards', () => {
     expect(wizSpent.state.troopProgress.wizard.attributes.int).toBe(1);
     expect(wizSpent.state.troopProgress.warden.attributes.int).toBe(0);
 
+    // Pre-RO save resets invested attributes to 0 and grants full RO points for the hero's level
     const migrated = normalizeProgression({
       level: 3, xp: 40, unspentPoints: 2,
       attributes: { str: 4, agi: 2, vit: 1, dex: 0, int: 0, luk: 0 },
     });
+    expect(migrated.roStatSystemMigrated).toBe(true);
     expect(migrated.troopProgress.wizard).toMatchObject({
+      level: 3, xp: 40, unspentPoints: totalStatPointsForLevel(3),
+      attributes: { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 },
+    });
+
+    // Already-migrated save preserves invested attributes and unspent points
+    const preserved = normalizeProgression({
+      roStatSystemMigrated: true,
       level: 3, xp: 40, unspentPoints: 2,
-      attributes: { str: 4, agi: 2, vit: 1, dex: 0, int: 0, luk: 0 },
+      attributes: { str: 2, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 },
+    });
+    expect(preserved.troopProgress.wizard).toMatchObject({
+      level: 3, xp: 40, unspentPoints: 2,
+      attributes: { str: 2, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 },
     });
   });
 
@@ -104,7 +121,10 @@ describe('Troop progression and rewards', () => {
   });
 
   it('normalizes damaged saves', () => {
-    const p = normalizeProgression({ marks: -3, level: 0, attributes: { str: 2, agi: 'x' }, claimedRuns: ['a', 5] });
+    const p = normalizeProgression({
+      roStatSystemMigrated: true,
+      marks: -3, level: 0, attributes: { str: 2, agi: 'x' }, claimedRuns: ['a', 5],
+    });
     expect(p).toMatchObject({ marks: 0, level: 1, attributes: { str: 2, agi: 0 }, claimedRuns: ['a'] });
   });
 });
@@ -281,18 +301,37 @@ describe('skill points, respec, and migration', () => {
     expect(up2.state.troopProgress.warden.unspentSkillPoints).toBe(0);
   });
 
-  it('respecs non-basic skills for Grave Marks and restores level Skill Points', () => {
-    let p = { ...createProgression(), marks: 50 };
+  it('respecs non-basic skills for Gold and restores level Skill Points', () => {
+    let p = { ...createProgression(), marks: 50, gold: 500 };
     p = addXp(p, 100, 'warden').state; // Lv 2 -> 2 SP total
     p = ok(upgradeSkill(p, 'warden-tempered-strike')).state;
     p = ok(upgradeSkill(p, 'warden-lantern-guard')).state;
     expect(p.troopProgress.warden.unspentSkillPoints).toBe(0);
 
     const respec = ok(respecSkills(p, 'warden'));
-    expect(respec.state.marks).toBe(25);
+    expect(respec.state.gold).toBe(250);
+    expect(respec.state.marks).toBe(50);
     expect(respec.state.troopProgress.warden.unspentSkillPoints).toBe(2);
     expect(skillLevel(respec.state, 'warden-tempered-strike')).toBe(0);
     expect(skillLevel(respec.state, 'warden-lantern-guard')).toBe(0);
+  });
+
+  it('migrates legacy saves without gold cleanly to 0 gold while preserving Grave Marks', () => {
+    const migrated = normalizeProgression({ marks: 175 });
+    expect(migrated.marks).toBe(175);
+    expect(migrated.gold).toBe(0);
+  });
+
+  it('awards Gold from wild field kills and Crypt monster kills without modifying Grave Marks', () => {
+    expect(fieldKillGoldReward('fields', 1, 3, false)).toBe(24);
+    expect(fieldKillGoldReward('fields', 5, 1, true)).toBe(44);
+    expect(cryptKillGoldReward(1, false)).toBe(8);
+    expect(cryptKillGoldReward(10, true)).toBe(70);
+
+    const base = { ...createProgression(), marks: 40, gold: 10 };
+    const afterField = ok(recordWildFieldCombat(base, 'fields', 1, 2, { slime: 2 }, false)).state;
+    expect(afterField.gold).toBe(10 + fieldKillGoldReward('fields', 1, 2, false));
+    expect(afterField.marks).toBe(40);
   });
 
   it('migrates legacy saves by resetting non-basic skills to 0, granting level SP, and refunding spent crystals', () => {
@@ -349,18 +388,22 @@ describe('skill points, respec, and migration', () => {
     expect(lv5Wizard.maxMp).toBeGreaterThan(lv1Wizard.maxMp ?? 0);
   });
 
-  it('accelerates native HP and offense through level 30 and continues with fixed gains afterward', () => {
+  it('accelerates native HP and offense through level 30 and continues with fixed gains afterward (including class level bonus)', () => {
     const atLevel = (troop: TroopDef, level: number, attrs = zero) =>
       deriveStats(troop, attrs, undefined, undefined, undefined, undefined, level);
+    // Lv 2: Warden class bonus is floor(0.6*1)=0 STR/VIT, so matches pure native growth
     expect(atLevel(WARDEN_TROOP, 2)).toMatchObject({ maxHp: 44, damage: 8 });
     expect(atLevel(WIZARD_TROOP, 2).maxHp).toBe(Math.round(WIZARD_TROOP.base.maxHp + 2.5));
-    expect(atLevel(WARDEN_TROOP, 20)).toMatchObject({ maxHp: 127, damage: 31 });
+    // Lv 20: Warden gets +11 STR (+11 dmg +20 milestone = +31), +11 VIT (+22 HP +40 milestone = +62)
+    expect(atLevel(WARDEN_TROOP, 20)).toMatchObject({ maxHp: 127 + 62, damage: 31 + 31 });
+    // Lv 30: Warden gets +17 STR (+17 +30 = +47), +17 VIT (+34 +60 = +94)
     const lv30 = atLevel(WARDEN_TROOP, 30);
-    expect(lv30).toMatchObject({ maxHp: 184, damage: 46 });
-    expect(atLevel(WIZARD_TROOP, 30).magicAttack).toBe(47);
-    expect(atLevel(WARDEN_TROOP, 31)).toMatchObject({ maxHp: 190, damage: 47 });
-    expect(atLevel(WARDEN_TROOP, 50)).toMatchObject({ maxHp: 305, damage: 75 });
-    expect(atLevel(WARDEN_TROOP, 100)).toMatchObject({ maxHp: 609, damage: 149 });
+    expect(lv30).toMatchObject({ maxHp: 184 + 94, damage: 46 + 47 });
+    // Lv 50: class bonus caps at Lv 50 (49 steps): Warden +29 STR/VIT
+    const lv50 = atLevel(WARDEN_TROOP, 50);
+    const lv100 = atLevel(WARDEN_TROOP, 100);
+    expect(lv100.maxHp - lv50.maxHp).toBe(609 - 305);
+    expect(lv100.damage - lv50.damage).toBe(149 - 75);
     expect(atLevel(WARDEN_TROOP, 30, withAttr({ str: 5, vit: 5 })))
       .toMatchObject({ maxHp: lv30.maxHp + 30, damage: lv30.damage + 15 });
   });
@@ -511,23 +554,98 @@ describe('skill points, respec, and migration', () => {
     expect(getActiveSkillSlots(p, 'warden')).toEqual(['warden-tempered-strike', 'warden-sweeping-cut', null]);
 
     // Respec clears all active skill slots
-    p = { ...p, marks: 50 };
+    p = { ...p, gold: 500 };
     p = ok(respecSkills(p, 'warden')).state;
     expect(getActiveSkillSlots(p, 'warden')).toEqual([null, null, null]);
   });
 });
 
 it('allocates a draft atomically to the selected troop and rejects overspending', () => {
+  // Lv 3 grants 3 + 3 = 6 stat points; 0->1 costs 2, 1->2 costs 2, so int:2 + dex:2 = 8 pts (over budget)
   const initial = addXp(createProgression(), 300, 'wizard').state;
-  expect(spendAttributes(initial, { int: 2, dex: 1 }, 'wizard')).toEqual({ ok: false, reason: 'no-points' });
+  expect(spendAttributes(initial, { int: 2, dex: 2 }, 'wizard')).toEqual({ ok: false, reason: 'no-points' });
   expect(spendAttributes(initial, { int: -1 }, 'wizard')).toEqual({ ok: false, reason: 'invalid-amount' });
-  const saved = ok(spendAttributes(initial, { int: 1, dex: 1 }, 'wizard')).state;
-  expect(getTroopProgress(saved, 'wizard')).toMatchObject({ unspentPoints: 0, attributes: { int: 1, dex: 1 } });
-  expect(getTroopProgress(initial, 'wizard')).toMatchObject({ unspentPoints: 2, attributes: { int: 0, dex: 0 } });
+  const saved = ok(spendAttributes(initial, { int: 2, dex: 1 }, 'wizard')).state;
+  expect(getTroopProgress(saved, 'wizard')).toMatchObject({ unspentPoints: 0, attributes: { int: 2, dex: 1 } });
+  expect(getTroopProgress(initial, 'wizard')).toMatchObject({ unspentPoints: 6, attributes: { int: 0, dex: 0 } });
   expect(saved.troopProgress.warden).toEqual(initial.troopProgress.warden);
 });
 
 it('derives DEF from VIT and MDEF from INT independently', () => {
   const stats = deriveStats(WARDEN_TROOP, withAttr({ vit: 6, int: 8 }));
   expect(stats).toMatchObject({ def: 3, mdef: 4, critDamagePct: 175 });
+});
+
+describe('RO stat curve, class per-level bonuses, and item attribute bonuses', () => {
+  it('follows the RO stat point gain and incremental cost curve with a 99 base cap', () => {
+    expect(statPointsForLevelUp(1)).toBe(0);
+    expect(statPointsForLevelUp(2)).toBe(3);
+    expect(statPointsForLevelUp(5)).toBe(4);
+    expect(statPointsForLevelUp(10)).toBe(5);
+    expect(statPointsForLevelUp(50)).toBe(13);
+
+    expect(attributePointCost(0)).toBe(2);
+    expect(attributePointCost(9)).toBe(2);
+    expect(attributePointCost(10)).toBe(3);
+    expect(attributePointCost(19)).toBe(3);
+    expect(attributePointCost(20)).toBe(4);
+    expect(attributePointCost(98)).toBe(11);
+    expect(attributePointCost(MAX_BASE_ATTRIBUTE)).toBe(Infinity);
+
+    // 9 -> 11 crosses the 10-point tier: 2 + 3 = 5
+    expect(attributeAllocationCost(9, 2)).toBe(5);
+
+    const capped: Progression = {
+      ...createProgression(),
+      troopProgress: {
+        ...createProgression().troopProgress,
+        warden: {
+          ...createProgression().troopProgress.warden,
+          unspentPoints: 500,
+          attributes: { str: MAX_BASE_ATTRIBUTE, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 },
+        },
+      },
+    };
+    expect(spendAttributes(capped, { str: 1 }, 'warden')).toEqual({ ok: false, reason: 'max-attribute' });
+  });
+
+  it('gives every class an equal 1.5/level bonus budget capped at Lv 50 and counts toward milestones', () => {
+    for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
+      const rates = CLASS_STAT_BONUS_PER_LEVEL[id];
+      expect(rates).toBeDefined();
+      const sum = Object.values(rates).reduce((a, b) => a + b, 0);
+      expect(sum).toBeCloseTo(1.5, 6);
+    }
+
+    expect(classLevelBonusAttributes('warden', 1)).toEqual({ str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 });
+    expect(classLevelBonusAttributes('warden', 6)).toEqual({ str: 3, agi: 0, vit: 3, dex: 1, int: 0, luk: 0 });
+    expect(classLevelBonusAttributes('warden', LEVEL_BONUS_CAP_LEVEL)).toEqual(
+      classLevelBonusAttributes('warden', LEVEL_BONUS_CAP_LEVEL + 25),
+    );
+
+    // Wizard at Lv 6 gets +4 INT from class level bonus; investing 1 base INT reaches 5 total INT milestone (+10 MATK)
+    const lv6Base0 = deriveStats(WIZARD_TROOP, withAttr({ int: 0 }), undefined, undefined, undefined, undefined, 6);
+    const lv6Base1 = deriveStats(WIZARD_TROOP, withAttr({ int: 1 }), undefined, undefined, undefined, undefined, 6);
+    expect(lv6Base1.magicAttack - lv6Base0.magicAttack).toBe(11);
+  });
+
+  it('aggregates item + random-option attribute bonuses into effectiveAttributes and deriveStats', () => {
+    const equipped = { helm: 'inst:1' } as const;
+    const equipInstances = {
+      'inst:1': {
+        id: 'inst:1',
+        itemId: 'iron-cap',
+        options: [{ stat: 'str' as const, value: 3, tier: 'gold' as const }],
+      },
+    };
+    const customEquipStats = { 'iron-cap': { str: 2 } };
+    const eff = effectiveAttributes('warden', withAttr({ str: 0 }), 1, equipped, customEquipStats, {}, equipInstances);
+    expect(eff.item.str).toBe(5);
+    expect(eff.total.str).toBe(5);
+
+    const bare = deriveStats(WARDEN_TROOP, zero);
+    const geared = deriveStats(WARDEN_TROOP, zero, equipped, customEquipStats, {}, { equipInstances });
+    // +5 STR from item + random option triggers +5 ATK per point AND +10 ATK milestone = +15 ATK
+    expect(geared.damage - bare.damage).toBe(15);
+  });
 });

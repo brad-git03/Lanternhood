@@ -59,11 +59,13 @@
   },
   "overlays": {
     "idle": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "durationMs": [
-        280,
+        180,
         150,
-        225,
+        170,
+        150,
+        170,
         150
       ],
       "playback": "loop",
@@ -72,12 +74,16 @@
       }
     },
     "walk": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 8,
       "durationMs": [
-        100,
-        100,
-        100,
-        100
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
       ],
       "playback": "loop",
       "files": {
@@ -87,11 +93,11 @@
     "attack": {
       "framesPerDirection": 7,
       "durationMs": [
+        90,
+        95,
         100,
-        100,
-        100,
-        100,
-        100,
+        95,
+        95,
         100,
         100
       ],
@@ -104,13 +110,13 @@
     "appraise-weakness": {
       "framesPerDirection": 7,
       "durationMs": [
+        90,
+        95,
+        110,
+        110,
         100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
+        95,
+        95
       ],
       "playback": "once",
       "releaseIndex": 2,
@@ -121,12 +127,12 @@
     "death": {
       "framesPerDirection": 7,
       "durationMs": [
+        95,
         100,
         100,
-        100,
-        100,
-        100,
-        100,
+        105,
+        105,
+        110,
         0
       ],
       "playback": "hold-last",
@@ -137,11 +143,11 @@
     "coin-burst": {
       "framesPerDirection": 7,
       "durationMs": [
+        95,
         100,
-        100,
-        100,
-        100,
-        100,
+        105,
+        95,
+        95,
         100,
         100
       ],

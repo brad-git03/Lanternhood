@@ -1,0 +1,517 @@
+{
+  "frameSize": {
+    "width": 96,
+    "height": 96
+  },
+  "groundAnchor": {
+    "x": 48,
+    "y": 70
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 6,
+  "durationMs": [
+    65,
+    65,
+    60,
+    75,
+    80,
+    85
+  ],
+  "playback": "once",
+  "impactIndex": 2,
+  "frames": {
+    "se": [
+      {
+        "grip": {
+          "x": 53.66,
+          "y": 60.07,
+          "angleDegrees": 21.45,
+          "flipY": false,
+          "behindBody": false
+        },
+        "angleDegrees": 21.45,
+        "flipY": false,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 76.9,
+          "y": 69.2
+        },
+        "rightPalm": {
+          "x": 53.66,
+          "y": 60.07
+        }
+      },
+      {
+        "grip": {
+          "x": 48.71,
+          "y": 57.55,
+          "angleDegrees": 7.15,
+          "flipY": false,
+          "behindBody": false
+        },
+        "angleDegrees": 7.15,
+        "flipY": false,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 71.02,
+          "y": 60.35
+        },
+        "rightPalm": {
+          "x": 48.71,
+          "y": 57.55
+        }
+      },
+      {
+        "grip": {
+          "x": 59.31,
+          "y": 60.78,
+          "angleDegrees": 26.55,
+          "flipY": false,
+          "behindBody": false
+        },
+        "angleDegrees": 26.55,
+        "flipY": false,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 82.65,
+          "y": 72.44
+        },
+        "rightPalm": {
+          "x": 59.31,
+          "y": 60.78
+        }
+      },
+      {
+        "grip": {
+          "x": 51.54,
+          "y": 60.18,
+          "angleDegrees": 34.76,
+          "flipY": false,
+          "behindBody": false
+        },
+        "angleDegrees": 34.76,
+        "flipY": false,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 74.58,
+          "y": 76.17
+        },
+        "rightPalm": {
+          "x": 51.54,
+          "y": 60.18
+        }
+      },
+      {
+        "grip": {
+          "x": 51.54,
+          "y": 61.73,
+          "angleDegrees": 34.78,
+          "flipY": false,
+          "behindBody": false
+        },
+        "angleDegrees": 34.78,
+        "flipY": false,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 74.58,
+          "y": 77.73
+        },
+        "rightPalm": {
+          "x": 51.54,
+          "y": 61.73
+        }
+      },
+      {
+        "grip": {
+          "x": 53.66,
+          "y": 60.07,
+          "angleDegrees": 21.45,
+          "flipY": false,
+          "behindBody": false
+        },
+        "angleDegrees": 21.45,
+        "flipY": false,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 76.9,
+          "y": 69.2
+        },
+        "rightPalm": {
+          "x": 53.66,
+          "y": 60.07
+        }
+      }
+    ],
+    "sw": [
+      {
+        "grip": {
+          "x": 36.69,
+          "y": 57.24,
+          "angleDegrees": 158.56,
+          "flipY": true,
+          "behindBody": false
+        },
+        "angleDegrees": 158.56,
+        "flipY": true,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 13.44,
+          "y": 66.37
+        },
+        "rightPalm": {
+          "x": 36.69,
+          "y": 57.24
+        }
+      },
+      {
+        "grip": {
+          "x": 38.81,
+          "y": 53.31,
+          "angleDegrees": 172.85,
+          "flipY": true,
+          "behindBody": false
+        },
+        "angleDegrees": 172.85,
+        "flipY": true,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 16.49,
+          "y": 56.11
+        },
+        "rightPalm": {
+          "x": 38.81,
+          "y": 53.31
+        }
+      },
+      {
+        "grip": {
+          "x": 35.27,
+          "y": 60.07,
+          "angleDegrees": 153.43,
+          "flipY": true,
+          "behindBody": false
+        },
+        "angleDegrees": 153.43,
+        "flipY": true,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 11.94,
+          "y": 71.74
+        },
+        "rightPalm": {
+          "x": 35.27,
+          "y": 60.07
+        }
+      },
+      {
+        "grip": {
+          "x": 35.98,
+          "y": 55.93,
+          "angleDegrees": 145.23,
+          "flipY": true,
+          "behindBody": false
+        },
+        "angleDegrees": 145.23,
+        "flipY": true,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 12.93,
+          "y": 71.93
+        },
+        "rightPalm": {
+          "x": 35.98,
+          "y": 55.93
+        }
+      },
+      {
+        "grip": {
+          "x": 35.98,
+          "y": 57.49,
+          "angleDegrees": 145.25,
+          "flipY": true,
+          "behindBody": false
+        },
+        "angleDegrees": 145.25,
+        "flipY": true,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 12.93,
+          "y": 73.48
+        },
+        "rightPalm": {
+          "x": 35.98,
+          "y": 57.49
+        }
+      },
+      {
+        "grip": {
+          "x": 36.69,
+          "y": 57.24,
+          "angleDegrees": 158.56,
+          "flipY": true,
+          "behindBody": false
+        },
+        "angleDegrees": 158.56,
+        "flipY": true,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 13.44,
+          "y": 66.37
+        },
+        "rightPalm": {
+          "x": 36.69,
+          "y": 57.24
+        }
+      }
+    ],
+    "nw": [
+      {
+        "grip": {
+          "x": 42.34,
+          "y": 48.75,
+          "angleDegrees": -148.74,
+          "flipY": true,
+          "behindBody": true
+        },
+        "angleDegrees": -148.74,
+        "flipY": true,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 19.1,
+          "y": 34.64
+        },
+        "rightPalm": {
+          "x": 42.34,
+          "y": 48.75
+        }
+      },
+      {
+        "grip": {
+          "x": 47.29,
+          "y": 48.36,
+          "angleDegrees": -138.82,
+          "flipY": true,
+          "behindBody": true
+        },
+        "angleDegrees": -138.82,
+        "flipY": true,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 24.98,
+          "y": 28.84
+        },
+        "rightPalm": {
+          "x": 47.29,
+          "y": 48.36
+        }
+      },
+      {
+        "grip": {
+          "x": 36.69,
+          "y": 48.05,
+          "angleDegrees": -153.43,
+          "flipY": true,
+          "behindBody": true
+        },
+        "angleDegrees": -153.43,
+        "flipY": true,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 13.35,
+          "y": 36.38
+        },
+        "rightPalm": {
+          "x": 36.69,
+          "y": 48.05
+        }
+      },
+      {
+        "grip": {
+          "x": 44.46,
+          "y": 48.16,
+          "angleDegrees": -162.96,
+          "flipY": true,
+          "behindBody": true
+        },
+        "angleDegrees": -162.96,
+        "flipY": true,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 21.42,
+          "y": 41.1
+        },
+        "rightPalm": {
+          "x": 44.46,
+          "y": 48.16
+        }
+      },
+      {
+        "grip": {
+          "x": 44.46,
+          "y": 49.71,
+          "angleDegrees": -162.99,
+          "flipY": true,
+          "behindBody": true
+        },
+        "angleDegrees": -162.99,
+        "flipY": true,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 21.42,
+          "y": 42.66
+        },
+        "rightPalm": {
+          "x": 44.46,
+          "y": 49.71
+        }
+      },
+      {
+        "grip": {
+          "x": 42.34,
+          "y": 48.75,
+          "angleDegrees": -148.74,
+          "flipY": true,
+          "behindBody": true
+        },
+        "angleDegrees": -148.74,
+        "flipY": true,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 19.1,
+          "y": 34.64
+        },
+        "rightPalm": {
+          "x": 42.34,
+          "y": 48.75
+        }
+      }
+    ],
+    "ne": [
+      {
+        "grip": {
+          "x": 59.31,
+          "y": 51.58,
+          "angleDegrees": -31.25,
+          "flipY": false,
+          "behindBody": true
+        },
+        "angleDegrees": -31.25,
+        "flipY": false,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 82.56,
+          "y": 37.47
+        },
+        "rightPalm": {
+          "x": 59.31,
+          "y": 51.58
+        }
+      },
+      {
+        "grip": {
+          "x": 57.19,
+          "y": 52.6,
+          "angleDegrees": -41.16,
+          "flipY": false,
+          "behindBody": false
+        },
+        "angleDegrees": -41.16,
+        "flipY": false,
+        "behindBody": false,
+        "bladeTip": {
+          "x": 79.51,
+          "y": 33.09
+        },
+        "rightPalm": {
+          "x": 57.19,
+          "y": 52.6
+        }
+      },
+      {
+        "grip": {
+          "x": 60.73,
+          "y": 48.75,
+          "angleDegrees": -26.56,
+          "flipY": false,
+          "behindBody": true
+        },
+        "angleDegrees": -26.56,
+        "flipY": false,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 84.06,
+          "y": 37.09
+        },
+        "rightPalm": {
+          "x": 60.73,
+          "y": 48.75
+        }
+      },
+      {
+        "grip": {
+          "x": 60.02,
+          "y": 52.4,
+          "angleDegrees": -17.01,
+          "flipY": false,
+          "behindBody": true
+        },
+        "angleDegrees": -17.01,
+        "flipY": false,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 83.07,
+          "y": 45.35
+        },
+        "rightPalm": {
+          "x": 60.02,
+          "y": 52.4
+        }
+      },
+      {
+        "grip": {
+          "x": 60.02,
+          "y": 53.95,
+          "angleDegrees": -17.01,
+          "flipY": false,
+          "behindBody": true
+        },
+        "angleDegrees": -17.01,
+        "flipY": false,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 83.07,
+          "y": 46.9
+        },
+        "rightPalm": {
+          "x": 60.02,
+          "y": 53.95
+        }
+      },
+      {
+        "grip": {
+          "x": 59.31,
+          "y": 51.58,
+          "angleDegrees": -31.25,
+          "flipY": false,
+          "behindBody": true
+        },
+        "angleDegrees": -31.25,
+        "flipY": false,
+        "behindBody": true,
+        "bladeTip": {
+          "x": 82.56,
+          "y": 37.47
+        },
+        "rightPalm": {
+          "x": 59.31,
+          "y": 51.58
+        }
+      }
+    ]
+  }
+}

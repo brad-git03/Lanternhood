@@ -1,0 +1,486 @@
+{
+  "frameSize": {
+    "width": 88,
+    "height": 88
+  },
+  "groundAnchor": {
+    "x": 44,
+    "y": 66
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 7,
+  "durationMs": [
+    95,
+    105,
+    75,
+    65,
+    85,
+    90,
+    95
+  ],
+  "playback": "once",
+  "impactIndex": 3,
+  "frames": {
+    "se": [
+      {
+        "leadGrip": {
+          "x": 49.13,
+          "y": 50.36
+        },
+        "lowerGrip": {
+          "x": 45.13,
+          "y": 53.77
+        },
+        "angleDegrees": 49.27,
+        "flipX": true,
+        "bladeTip": {
+          "x": 64.61,
+          "y": 62.19
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 48.52,
+          "y": 46.81
+        },
+        "lowerGrip": {
+          "x": 44.84,
+          "y": 53.01
+        },
+        "angleDegrees": 30.89,
+        "flipX": true,
+        "bladeTip": {
+          "x": 69.06,
+          "y": 48.55
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 53.37,
+          "y": 51.28
+        },
+        "lowerGrip": {
+          "x": 46.54,
+          "y": 53.15
+        },
+        "angleDegrees": 74.78,
+        "flipX": true,
+        "bladeTip": {
+          "x": 74.4,
+          "y": 67.3
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 52.37,
+          "y": 58.37
+        },
+        "lowerGrip": {
+          "x": 44.71,
+          "y": 56.19
+        },
+        "angleDegrees": 106.05,
+        "flipX": true,
+        "bladeTip": {
+          "x": 71.57,
+          "y": 82.87
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 51.49,
+          "y": 58.42
+        },
+        "lowerGrip": {
+          "x": 43.29,
+          "y": 56.35
+        },
+        "angleDegrees": 104.31,
+        "flipX": true,
+        "bladeTip": {
+          "x": 63.6,
+          "y": 83.02
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 44.41,
+          "y": 55.79
+        },
+        "lowerGrip": {
+          "x": 51.34,
+          "y": 51.51
+        },
+        "angleDegrees": -121.76,
+        "flipX": true,
+        "bladeTip": {
+          "x": 13.66,
+          "y": 52.31
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 39.63,
+          "y": 60.53
+        },
+        "lowerGrip": {
+          "x": 48.44,
+          "y": 55.46
+        },
+        "angleDegrees": -119.9,
+        "flipX": true,
+        "bladeTip": {
+          "x": 9.24,
+          "y": 53.78
+        }
+      }
+    ],
+    "sw": [
+      {
+        "leadGrip": {
+          "x": 33.3,
+          "y": 47.58
+        },
+        "lowerGrip": {
+          "x": 39.96,
+          "y": 52.31
+        },
+        "angleDegrees": -54.6,
+        "flipX": false,
+        "bladeTip": {
+          "x": 4.69,
+          "y": 52.84
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 35.03,
+          "y": 44.58
+        },
+        "lowerGrip": {
+          "x": 39.12,
+          "y": 50.99
+        },
+        "angleDegrees": -32.88,
+        "flipX": false,
+        "bladeTip": {
+          "x": 12.22,
+          "y": 45.19
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 31.84,
+          "y": 49.89
+        },
+        "lowerGrip": {
+          "x": 38.2,
+          "y": 51.52
+        },
+        "angleDegrees": -75.85,
+        "flipX": false,
+        "bladeTip": {
+          "x": 7.24,
+          "y": 64.12
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 29.98,
+          "y": 55.54
+        },
+        "lowerGrip": {
+          "x": 37.64,
+          "y": 53.36
+        },
+        "angleDegrees": -105.95,
+        "flipX": false,
+        "bladeTip": {
+          "x": 9.21,
+          "y": 79.27
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 31.92,
+          "y": 56.13
+        },
+        "lowerGrip": {
+          "x": 39.05,
+          "y": 53.52
+        },
+        "angleDegrees": -110.27,
+        "flipX": false,
+        "bladeTip": {
+          "x": 4.27,
+          "y": 72.95
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 36.19,
+          "y": 52.09
+        },
+        "lowerGrip": {
+          "x": 44.74,
+          "y": 55.55
+        },
+        "angleDegrees": -68.01,
+        "flipX": false,
+        "bladeTip": {
+          "x": 28.93,
+          "y": 29.61
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 33.24,
+          "y": 52.96
+        },
+        "lowerGrip": {
+          "x": 39.42,
+          "y": 55.39
+        },
+        "angleDegrees": -68.73,
+        "flipX": false,
+        "bladeTip": {
+          "x": 28.1,
+          "y": 28.45
+        }
+      }
+    ],
+    "nw": [
+      {
+        "leadGrip": {
+          "x": 38.87,
+          "y": 39.66
+        },
+        "lowerGrip": {
+          "x": 42.87,
+          "y": 49.73
+        },
+        "angleDegrees": -21.48,
+        "flipX": false,
+        "bladeTip": {
+          "x": 23.39,
+          "y": 22.88
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 39.48,
+          "y": 37.84
+        },
+        "lowerGrip": {
+          "x": 43.16,
+          "y": 48.13
+        },
+        "angleDegrees": -19.71,
+        "flipX": false,
+        "bladeTip": {
+          "x": 18.94,
+          "y": 16.78
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 34.63,
+          "y": 39.13
+        },
+        "lowerGrip": {
+          "x": 41.46,
+          "y": 47.35
+        },
+        "angleDegrees": -39.99,
+        "flipX": false,
+        "bladeTip": {
+          "x": 13.6,
+          "y": 30.54
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 35.63,
+          "y": 44.34
+        },
+        "lowerGrip": {
+          "x": 43.29,
+          "y": 49.83
+        },
+        "angleDegrees": -54.27,
+        "flipX": false,
+        "bladeTip": {
+          "x": 16.43,
+          "y": 48.09
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 36.51,
+          "y": 46.35
+        },
+        "lowerGrip": {
+          "x": 44.71,
+          "y": 51.4
+        },
+        "angleDegrees": -58.31,
+        "flipX": false,
+        "bladeTip": {
+          "x": 24.4,
+          "y": 43.29
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 43.59,
+          "y": 47.98
+        },
+        "lowerGrip": {
+          "x": 36.66,
+          "y": 52.25
+        },
+        "angleDegrees": 58.57,
+        "flipX": false,
+        "bladeTip": {
+          "x": 74.34,
+          "y": 37.24
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 48.37,
+          "y": 49.77
+        },
+        "lowerGrip": {
+          "x": 39.56,
+          "y": 50.88
+        },
+        "angleDegrees": 82.87,
+        "flipX": false,
+        "bladeTip": {
+          "x": 78.76,
+          "y": 37.87
+        }
+      }
+    ],
+    "ne": [
+      {
+        "leadGrip": {
+          "x": 54.7,
+          "y": 42.45
+        },
+        "lowerGrip": {
+          "x": 48.04,
+          "y": 51.19
+        },
+        "angleDegrees": 37.27,
+        "flipX": true,
+        "bladeTip": {
+          "x": 83.31,
+          "y": 32.23
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 52.97,
+          "y": 40.06
+        },
+        "lowerGrip": {
+          "x": 48.88,
+          "y": 50.15
+        },
+        "angleDegrees": 22.29,
+        "flipX": true,
+        "bladeTip": {
+          "x": 75.78,
+          "y": 20.14
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 56.16,
+          "y": 40.52
+        },
+        "lowerGrip": {
+          "x": 49.8,
+          "y": 48.98
+        },
+        "angleDegrees": 36.75,
+        "flipX": true,
+        "bladeTip": {
+          "x": 80.76,
+          "y": 33.72
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 58.02,
+          "y": 47.17
+        },
+        "lowerGrip": {
+          "x": 50.36,
+          "y": 52.66
+        },
+        "angleDegrees": 54.46,
+        "flipX": true,
+        "bladeTip": {
+          "x": 78.79,
+          "y": 51.69
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 56.08,
+          "y": 48.64
+        },
+        "lowerGrip": {
+          "x": 48.95,
+          "y": 54.23
+        },
+        "angleDegrees": 51.88,
+        "flipX": true,
+        "bladeTip": {
+          "x": 83.73,
+          "y": 53.35
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 51.81,
+          "y": 51.68
+        },
+        "lowerGrip": {
+          "x": 43.26,
+          "y": 48.21
+        },
+        "angleDegrees": 111.99,
+        "flipX": true,
+        "bladeTip": {
+          "x": 59.07,
+          "y": 59.95
+        }
+      },
+      {
+        "leadGrip": {
+          "x": 54.76,
+          "y": 57.33
+        },
+        "lowerGrip": {
+          "x": 48.58,
+          "y": 50.95
+        },
+        "angleDegrees": 135.75,
+        "flipX": true,
+        "bladeTip": {
+          "x": 59.9,
+          "y": 63.21
+        }
+      }
+    ]
+  }
+}

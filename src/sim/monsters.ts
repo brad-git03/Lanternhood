@@ -28,6 +28,7 @@ import lanternshadeJson from '../../assets/monsters/lanternshade/lanternshade-an
 import vaelthornJson from '../../assets/monsters/vaelthorn/vaelthorn-animation.json';
 import { SERPENT_KIT } from './serpent';
 import monsterConfigJson from './monsters.config.json';
+import dungeonRewardsConfig from './dungeonRewards.config.json';
 import { isElement, type Element } from './elements';
 import type { CombatStats } from './characters';
 import type { Action, ActorAnimDef, ClipDef, Direction } from './clips';
@@ -271,6 +272,9 @@ export const ITEM_CATALOG: Record<string, ItemMeta> = (() => {
     for (const d of def.drops) {
       if (!out[d.itemId]) out[d.itemId] = { itemId: d.itemId, name: d.name, rarity: d.rarity };
     }
+  }
+  for (const [itemId, item] of Object.entries(dungeonRewardsConfig.items)) {
+    out[itemId] = { itemId, name: item.name, rarity: item.rarity as DropRarity };
   }
   return out;
 })();

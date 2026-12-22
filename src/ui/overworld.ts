@@ -1,5 +1,5 @@
 import { mountPartySkillHud } from './partySkillHud';
-import { getItemIconUrl, GRAVE_MARK_URL } from '../game/assets';
+import { getItemIconUrl, GOLD_COIN_URL, GRAVE_MARK_URL } from '../game/assets';
 import type { OverworldScene } from '../game/OverworldScene';
 import type { ProgressionStore } from '../game/save';
 import { MONSTERS } from '../sim/monsters';
@@ -45,11 +45,13 @@ export function mountOverworld(
         <button type="button" data-location="dummytest" hidden>Dummy Test</button>
         <button type="button" data-location="battlearena" hidden>Battle Arena</button>
       </nav>
-      <div class="world-wallet" aria-label="Grave Marks">
+      <div class="world-wallet" aria-label="Gold and Grave Marks">
+        <img src="${GOLD_COIN_URL}" width="22" height="22" alt=""><strong id="world-gold"></strong>
         <img src="${GRAVE_MARK_URL}" width="22" height="22" alt=""><strong id="world-marks"></strong>
       </div>
     </div>`;
   const el = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
+  const goldText = el('world-gold');
   const markText = el('world-marks');
   const wallet = root.querySelector<HTMLElement>('.world-wallet')!;
   const navigation = [...root.querySelectorAll<HTMLButtonElement>('button[data-location]')];
@@ -389,12 +391,13 @@ export function mountOverworld(
   }
 
   function render(): void {
-    const { marks } = store.state;
+    const { marks, gold } = store.state;
     const cp = combatPowerBreakdown(store.state);
     const worldCp = el('world-cp');
     const buffSuffix = cp.buffDelta > 0 ? ` (+${cp.buffDelta.toLocaleString()})` : '';
     worldCp.textContent = `CP: ${cp.total.toLocaleString()}${buffSuffix}`;
     worldCp.title = `Stats: ${cp.stats.toLocaleString()} · Gear/Cards: ${cp.gearEffects.toLocaleString()} · Skills: ${cp.skills.toLocaleString()} · Rank: ${cp.adventurerRank.toLocaleString()}${cp.buffDelta > 0 ? ` · Alchemy Buff: +${cp.buffDelta.toLocaleString()}` : ''}`;
+    goldText.textContent = gold.toLocaleString();
     markText.textContent = String(marks);
     wallet.hidden = location === 'crypt';
     const wildVisible = isWildMap(location);

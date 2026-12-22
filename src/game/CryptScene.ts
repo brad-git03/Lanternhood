@@ -233,11 +233,12 @@ export class CryptScene extends Phaser.Scene {
   }
 
   /** Update equipped weapon visuals on active Crypt hero actors. */
-  syncEquippedWeapons(p: { equipped: Record<string, { weapon?: string }> }): void {
+  syncEquippedWeapons(p: { equipped: Record<string, { weapon?: string }>; equipInstances?: Record<string, { itemId: string }> }): void {
     for (const actor of this.encounter.actors) {
       if (actor.team !== 'hero') continue;
       const baseId = actor.id.replace(/-\d+$/, '');
-      actor.equippedWeaponId = p.equipped[actor.id]?.weapon ?? p.equipped[baseId]?.weapon ?? null;
+      const ref = p.equipped[actor.id]?.weapon ?? p.equipped[baseId]?.weapon ?? null;
+      actor.equippedWeaponId = ref ? (p.equipInstances?.[ref]?.itemId ?? ref) : null;
     }
     this.syncViews();
   }

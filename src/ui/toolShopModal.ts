@@ -1,4 +1,4 @@
-import { getItemIconUrl, GRAVE_MARK_URL, MENU_ICON_URLS } from '../game/assets';
+import { getItemIconUrl, GOLD_COIN_URL, MENU_ICON_URLS } from '../game/assets';
 import { ITEM_ICONS } from '../game/TownView';
 import type { ProgressionStore } from '../game/save';
 import { getEquipmentDef, type EquipKind } from '../sim/equipment';
@@ -80,13 +80,13 @@ export function mountToolShopModal(
             <span class="ts-badge-icon">${TOOL_SHOP_SVG}</span>
             <div>
               <h2 id="tool-shop-title">Lanternhold Tool Shop</h2>
-              <p class="ts-subtitle">Gear, tools &amp; monster loot traded in Grave Marks.</p>
+              <p class="ts-subtitle">Gear, tools &amp; monster loot traded in Gold.</p>
             </div>
           </div>
-          <div class="ts-wallet-pill" aria-label="Your Grave Marks">
-            <img src="${GRAVE_MARK_URL}" width="20" height="20" alt="">
+          <div class="ts-wallet-pill" aria-label="Your Gold">
+            <img src="${GOLD_COIN_URL}" width="20" height="20" alt="">
             <strong id="ts-marks">0</strong>
-            <span>Marks</span>
+            <span>Gold</span>
           </div>
         </header>
 
@@ -114,7 +114,7 @@ export function mountToolShopModal(
             <div>
               Confirm selling <strong id="ts-confirm-count">0</strong> item(s) for
               <span class="ts-confirm-price">
-                <img src="${GRAVE_MARK_URL}" width="18" height="18" alt="">
+                <img src="${GOLD_COIN_URL}" width="18" height="18" alt="">
                 × <span id="ts-confirm-marks">0</span>
               </span>?
             </div>
@@ -126,7 +126,7 @@ export function mountToolShopModal(
           <footer class="ts-sell-footer">
             <div class="ts-total-display">
               <span>Selected (<span id="ts-sel-count">0</span>):</span>
-              <img src="${GRAVE_MARK_URL}" width="18" height="18" alt="">
+              <img src="${GOLD_COIN_URL}" width="18" height="18" alt="">
               <strong>× <span id="ts-sel-marks">0</span></strong>
             </div>
             <button id="ts-sell-trigger" type="button" class="ts-buy-btn" disabled>Sell</button>
@@ -169,15 +169,15 @@ export function mountToolShopModal(
   }
 
   function renderWallet(): void {
-    marksEl.textContent = String(store.state.marks);
+    marksEl.textContent = store.state.gold.toLocaleString();
   }
 
   function renderBuy(): void {
-    const marks = store.state.marks;
+    const gold = store.state.gold;
     buyGrid.innerHTML = offers.map((offer, idx) => {
       const soldOut = offer.stock <= 0;
-      const canAfford = marks >= offer.price;
-      const btnLabel = soldOut ? 'Sold Out' : !canAfford ? 'Need Marks' : 'Buy';
+      const canAfford = gold >= offer.price;
+      const btnLabel = soldOut ? 'Sold Out' : !canAfford ? 'Need Gold' : 'Buy';
       return `
         <article class="ts-offer-card${soldOut ? ' is-sold' : ''}">
           <div class="ts-offer-top">
@@ -192,7 +192,7 @@ export function mountToolShopModal(
           </div>
           <div class="ts-offer-foot">
             <span class="ts-price-tag">
-              <img src="${GRAVE_MARK_URL}" width="16" height="16" alt="">
+              <img src="${GOLD_COIN_URL}" width="16" height="16" alt="">
               ${offer.price}
             </span>
             <button type="button" class="ts-buy-btn" data-buy-idx="${idx}" ${soldOut || !canAfford ? 'disabled' : ''}>${btnLabel}</button>
@@ -233,7 +233,7 @@ export function mountToolShopModal(
             </div>
             <div class="ts-sell-card-foot">
               <span class="ts-price-tag">
-                <img src="${GRAVE_MARK_URL}" width="14" height="14" alt="">
+                <img src="${GOLD_COIN_URL}" width="14" height="14" alt="">
                 ${item.unitPrice} ea
               </span>
               <span class="ts-qty-stepper">
@@ -249,12 +249,12 @@ export function mountToolShopModal(
 
     const summary = calculateSellSummary(p, selections);
     selCountEl.textContent = String(summary.totalCount);
-    selMarksEl.textContent = String(summary.totalMarks);
+    selMarksEl.textContent = summary.totalGold.toLocaleString();
     sellTriggerBtn.disabled = summary.totalCount <= 0;
 
     if (confirmingSell && summary.totalCount > 0) {
       confirmCountEl.textContent = String(summary.totalCount);
-      confirmMarksEl.textContent = String(summary.totalMarks);
+      confirmMarksEl.textContent = summary.totalGold.toLocaleString();
       confirmBar.hidden = false;
     } else {
       confirmingSell = false;
@@ -285,13 +285,13 @@ export function mountToolShopModal(
     if (!offer) return;
     const res = await store.commit((cur) => buyToolShopItem(cur, offer));
     if (!res.ok) {
-      setNotice(res.reason === 'insufficient-marks' ? 'Not enough Grave Marks.' : 'Item is out of stock.', true);
+      setNotice(res.reason === 'insufficient-gold' ? 'Not enough Gold.' : 'Item is out of stock.', true);
       renderWallet();
       renderBuy();
       return;
     }
     offer.stock = Math.max(0, offer.stock - 1);
-    setNotice(`Bought ${offer.name} for ${offer.price} Grave Marks.`);
+    setNotice(`Bought ${offer.name} for ${offer.price} Gold.`);
     renderWallet();
     renderBuy();
     onChanged();
@@ -359,7 +359,7 @@ export function mountToolShopModal(
     }
     selections = {};
     confirmingSell = false;
-    setNotice(`Sold ${res.totalCount} item(s) for ${res.totalMarks} Grave Marks.`);
+    setNotice(`Sold ${res.totalCount} item(s) for ${res.totalGold.toLocaleString()} Gold.`);
     renderWallet();
     renderSell();
     onChanged();

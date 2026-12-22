@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createHomeRaidEncounter, RAID_STEP_MS, stepHomeRaid } from './homeRaidEncounter';
+import { createHomeRaidEncounter, RAID_STALL_TIMEOUT_MS, RAID_STEP_MS, stepHomeRaid } from './homeRaidEncounter';
 import { claimRaidOutcome, createProgression, normalizeProgression, setRaidsDisabled } from './progression';
 import {
   canTriggerRaid, computePlunderLoss, generateRaid, RAID_DEFEAT_SAFE_MS, RAID_VICTORY_SAFE_MS,
@@ -131,5 +131,54 @@ describe('Home Raids & Progression', () => {
 
     expect(normalizeProgression({ raidsDisabled: true }).raidsDisabled).toBe(true);
     expect(normalizeProgression({}).raidsDisabled).toBe(false);
+  });
+
+  it('resolves all rival and monster raids across threat levels without stalling', () => {
+    const base = createProgression();
+    for (let threat = 0; threat <= 8; threat += 4) {
+      const p = {
+        ...base,
+        cryptHighestCleared: threat,
+        attributes: { str: 12, agi: 8, vit: 10, dex: 6, int: 12, luk: 5 },
+      };
+      let seed = 4242 + threat * 101;
+      for (let i = 1; i <= 4; i++) {
+        const { plan, nextSeed } = generateRaid(p, seed, i);
+        seed = nextSeed;
+        const enc = createHomeRaidEncounter(p, plan, seed ^ i);
+        for (let step = 0; step < 60 * 150 && !enc.outcome; step++) {
+          stepHomeRaid(enc, RAID_STEP_MS);
+        }
+        if (!enc.outcome) {
+          const summary = enc.encounter.actors.map((a) => ({
+            id: a.id,
+            team: a.team,
+            state: a.state,
+            hp: a.hp,
+            pos: { gx: Number(a.pos.gx.toFixed(2)), gy: Number(a.pos.gy.toFixed(2)) },
+            attack: a.attack?.skillId ?? (a.attack ? 'basic' : null),
+          }));
+          throw new Error(`Raid stalled (${plan.kind}: ${plan.title}, threat=${plan.threatLevel}): ${JSON.stringify(summary)}`);
+        }
+        expect(enc.outcome).not.toBeNull();
+      }
+    }
+  }, 15_000);
+
+  it('auto-resolves a deadlocked raid after the inactivity timeout', () => {
+    const p = createProgression();
+    const { plan } = generateRaid(p, 777, 1);
+    const enc = createHomeRaidEncounter(p, plan, 777);
+    // Freeze all actors' aggro and movement to simulate an unrecoverable deadlock.
+    for (const a of enc.encounter.actors) {
+      a.stats.aggroRange = 0;
+      a.stats.moveSpeed = 0;
+    }
+    const maxSteps = Math.ceil((RAID_STALL_TIMEOUT_MS + 1000) / RAID_STEP_MS);
+    for (let step = 0; step < maxSteps && !enc.outcome; step++) {
+      stepHomeRaid(enc, RAID_STEP_MS);
+    }
+    expect(enc.outcome?.winner).toBe('hero');
+    expect(enc.townHall.regenerated).toBe(true);
   });
 });

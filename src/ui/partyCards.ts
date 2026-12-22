@@ -158,6 +158,10 @@ function collectHeroBuffs(actor: Combatant, now: number): ActiveBuffView[] {
 }
 
 
+const renderedWalk = import.meta.glob<string>(
+  '../../assets/characters/*/source/blender/out/*-preview-walk-4dir.png',
+  { eager: true, import: 'default' },
+);
 const walkSheets = import.meta.glob<string>('../../assets/characters/*/modular/*-body-walk-4dir.png', {
   eager: true, query: '?url', import: 'default',
 });
@@ -245,7 +249,8 @@ export function getPortraitStyle(portrait: string): { backgroundImage: string; b
   const base = RECRUIT_KIT[portrait] ?? portrait;
   const kit = base === 'warden' ? portrait === 'warden' ? 'lantern-warden' : 'crimson-knight' : base;
   const crop = portraitCrops[kit];
-  const url = walkSheets[`../../assets/characters/${kit}/modular/${kit}-body-walk-4dir.png`]
+  const url = renderedWalk[`../../assets/characters/${kit}/source/blender/out/${kit}-preview-walk-4dir.png`]
+    ?? walkSheets[`../../assets/characters/${kit}/modular/${kit}-body-walk-4dir.png`]
     ?? flatWalkSheets[`../../assets/characters/${kit}/${kit}-body-walk-4dir.png`];
   if (!url || !crop) return null;
   return {

@@ -8,6 +8,7 @@ import { weaponSheetGenerator } from './tools/vite-weapon-generator.mjs';
 import { characterAlignmentLibrary } from './tools/vite-character-alignment.mjs';
 import { vharokReference } from './tools/vite-vharok-reference';
 import { mapEditor } from './tools/vite-map-editor.mjs';
+import { webpAssets } from './tools/vite-webp-assets.mjs';
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -37,6 +38,7 @@ export default defineConfig(({ mode }) => {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/phaser')) return 'phaser';
+          if (id.includes('node_modules/@supabase/')) return 'supabase';
           if (id.includes('node_modules/chart.js')) return 'admin-charts';
           if (id.includes('/src/sim/') || id.includes('\\src\\sim\\')) return 'game-sim';
         },
@@ -49,6 +51,7 @@ export default defineConfig(({ mode }) => {
     monsterEditor(),
     vharokReference(),
     mapEditor(),
+    webpAssets(),
     ...(isCapacitor
       ? [
           {
@@ -126,7 +129,7 @@ export default defineConfig(({ mode }) => {
                   urlPattern: /\/assets\/.*\.(?:png|jpg|jpeg|webp|svg|mp3|ogg|wav|json)$/i,
                   handler: 'CacheFirst',
                   options: {
-                    cacheName: 'game-assets-cache-v2',
+                    cacheName: 'game-assets-cache-v3',
                     expiration: {
                       maxEntries: 5000,
                       maxAgeSeconds: 30 * 24 * 60 * 60,

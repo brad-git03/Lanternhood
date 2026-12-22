@@ -1,0 +1,324 @@
+{
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "groundAnchor": {
+    "x": 24,
+    "y": 45
+  },
+  "frames": {
+    "se": [
+      {
+        "x": 32.86,
+        "y": 28.59,
+        "angleDegrees": 27.93,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 29.88,
+          "y": 34.21
+        }
+      },
+      {
+        "x": 33.11,
+        "y": 27.9,
+        "angleDegrees": 25.78,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 30.27,
+          "y": 33.78
+        }
+      },
+      {
+        "x": 33.11,
+        "y": 29.04,
+        "angleDegrees": 25.78,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 30.27,
+          "y": 34.92
+        }
+      },
+      {
+        "x": 32.86,
+        "y": 28.59,
+        "angleDegrees": 27.93,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 29.88,
+          "y": 34.21
+        }
+      },
+      {
+        "x": 32.6,
+        "y": 28.16,
+        "angleDegrees": 30.14,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 29.5,
+          "y": 33.5
+        }
+      },
+      {
+        "x": 32.6,
+        "y": 29.3,
+        "angleDegrees": 30.14,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 29.5,
+          "y": 34.64
+        }
+      }
+    ],
+    "sw": [
+      {
+        "x": 22.22,
+        "y": 32.13,
+        "angleDegrees": 78.82,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 16.3,
+          "y": 33.3
+        }
+      },
+      {
+        "x": 22.47,
+        "y": 31.69,
+        "angleDegrees": 74.8,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 16.69,
+          "y": 33.26
+        }
+      },
+      {
+        "x": 22.47,
+        "y": 32.83,
+        "angleDegrees": 74.8,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 16.69,
+          "y": 34.4
+        }
+      },
+      {
+        "x": 22.22,
+        "y": 32.13,
+        "angleDegrees": 78.82,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 16.3,
+          "y": 33.3
+        }
+      },
+      {
+        "x": 21.96,
+        "y": 31.44,
+        "angleDegrees": 82.73,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 15.92,
+          "y": 32.21
+        }
+      },
+      {
+        "x": 21.96,
+        "y": 32.58,
+        "angleDegrees": 82.73,
+        "flipX": true,
+        "visible": true,
+        "behindBody": false,
+        "spellOrigin": {
+          "x": 15.92,
+          "y": 33.35
+        }
+      }
+    ],
+    "nw": [
+      {
+        "x": 15.14,
+        "y": 26.81,
+        "angleDegrees": -95.94,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 18.12,
+          "y": 26.5
+        }
+      },
+      {
+        "x": 14.89,
+        "y": 26.37,
+        "angleDegrees": -87.98,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 17.73,
+          "y": 26.47
+        }
+      },
+      {
+        "x": 14.89,
+        "y": 27.51,
+        "angleDegrees": -87.98,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 17.73,
+          "y": 27.61
+        }
+      },
+      {
+        "x": 15.14,
+        "y": 26.81,
+        "angleDegrees": -95.94,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 18.12,
+          "y": 26.5
+        }
+      },
+      {
+        "x": 15.4,
+        "y": 26.12,
+        "angleDegrees": -102.72,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 18.5,
+          "y": 25.42
+        }
+      },
+      {
+        "x": 15.4,
+        "y": 27.26,
+        "angleDegrees": -102.72,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 18.5,
+          "y": 26.56
+        }
+      }
+    ],
+    "ne": [
+      {
+        "x": 25.78,
+        "y": 23.27,
+        "angleDegrees": -54.97,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 31.7,
+          "y": 27.42
+        }
+      },
+      {
+        "x": 25.53,
+        "y": 22.58,
+        "angleDegrees": -52.72,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 31.31,
+          "y": 26.98
+        }
+      },
+      {
+        "x": 25.53,
+        "y": 23.72,
+        "angleDegrees": -52.72,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 31.31,
+          "y": 28.12
+        }
+      },
+      {
+        "x": 25.78,
+        "y": 23.27,
+        "angleDegrees": -54.97,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 31.7,
+          "y": 27.42
+        }
+      },
+      {
+        "x": 26.04,
+        "y": 22.84,
+        "angleDegrees": -57.35,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 32.08,
+          "y": 26.71
+        }
+      },
+      {
+        "x": 26.04,
+        "y": 23.98,
+        "angleDegrees": -57.35,
+        "flipX": false,
+        "visible": true,
+        "behindBody": true,
+        "spellOrigin": {
+          "x": 32.08,
+          "y": 27.85
+        }
+      }
+    ]
+  },
+  "framesPerDirection": 6,
+  "durationMs": [
+    170,
+    145,
+    160,
+    145,
+    160,
+    145
+  ],
+  "playback": "loop"
+}

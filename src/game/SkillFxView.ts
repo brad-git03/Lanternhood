@@ -29,7 +29,9 @@ import bardBattleSong from '../../assets/characters/bard/modular/skills/bard-bat
 import bardDiscordDebuff from '../../assets/characters/bard/modular/skills/bard-discord-debuff.png';
 import bardInspiringAura from '../../assets/characters/bard/modular/skills/bard-inspiring-aura.png';
 import merchantFx from '../../assets/characters/merchant/modular/skills/skill-effects.json';
-import merchantAxeSlash from '../../assets/characters/merchant/modular/skills/merchant-axe-slash.png';
+import merchantBasicSlashArt from '../../assets/characters/merchant/modular/skills/basic-slash.json';
+import merchantBasicSlashFx from '../../assets/characters/merchant/modular/skills/merchant-fx-basic-slash-4dir.png';
+import merchantBasicHitSpark from '../../assets/characters/merchant/modular/skills/merchant-basic-hit-spark.png';
 import merchantAppraiseGlint from '../../assets/characters/merchant/modular/skills/merchant-appraise-release-glint.png';
 import merchantAppraiseCastPop from '../../assets/characters/merchant/modular/skills/merchant-appraise-cast-pop.png';
 import merchantAppraiseMarkLoop from '../../assets/characters/merchant/modular/skills/merchant-appraise-mark-loop.png';
@@ -58,6 +60,23 @@ import greedCoin from '../../assets/characters/merchant/modular/skills/greed-is-
 import merchantGreedPop from '../../assets/characters/merchant/modular/skills/merchant-greed-pop.png';
 import rogueFx from '../../assets/characters/rogue/modular/skills/skill-effects.json';
 import rogueThrustFx from '../../assets/characters/rogue/modular/skills/rogue-thrust-impact.png';
+import rogueBasicSlashArt from '../../assets/characters/rogue/modular/skills/basic-slash.json';
+import rogueBasicSlashFx from '../../assets/characters/rogue/modular/skills/rogue-fx-basic-slash-4dir.png';
+import rogueBasicSlashOffFx from '../../assets/characters/rogue/modular/skills/rogue-fx-basic-slash-off-4dir.png';
+import rogueBasicHitSpark from '../../assets/characters/rogue/modular/skills/rogue-basic-hit-spark.png';
+import fencerBasicSlashArt from '../../assets/characters/fencer/modular/skills/basic-slash.json';
+import fencerBasicSlashFx from '../../assets/characters/fencer/modular/skills/fencer-fx-basic-slash-4dir.png';
+import fencerBasicHitSpark from '../../assets/characters/fencer/modular/skills/fencer-basic-hit-spark.png';
+import brawlerBasicSlashArt from '../../assets/characters/brawler/modular/skills/basic-slash.json';
+import brawlerBasicSlashFx from '../../assets/characters/brawler/modular/skills/brawler-fx-basic-slash-4dir.png';
+import brawlerBasicHitSpark from '../../assets/characters/brawler/modular/skills/brawler-basic-hit-spark.png';
+import samuraiBasicSlashArt from '../../assets/characters/samurai/modular/skills/basic-slash.json';
+import samuraiBasicSlashMainFx from '../../assets/characters/samurai/modular/skills/samurai-fx-basic-slash-main-4dir.png';
+import samuraiBasicSlashOffFx from '../../assets/characters/samurai/modular/skills/samurai-fx-basic-slash-off-4dir.png';
+import samuraiBasicHitSpark from '../../assets/characters/samurai/modular/skills/samurai-basic-hit-spark.png';
+import dragoonBasicSlashArt from '../../assets/characters/dragoon/modular/skills/basic-slash.json';
+import dragoonBasicSlashFx from '../../assets/characters/dragoon/modular/skills/dragoon-fx-basic-slash-4dir.png';
+import dragoonBasicHitSpark from '../../assets/characters/dragoon/modular/skills/dragoon-basic-hit-spark.png';
 import { ROGUE_ANIM } from '../sim/class/rogue';
 import rogueBackstabFx from '../../assets/characters/rogue/modular/skills/rogue-backstab.png';
 import rogueTwinStrikeFx from '../../assets/characters/rogue/modular/skills/rogue-twin-strike.png';
@@ -66,7 +85,9 @@ import { resolvePose } from '../sim/animation';
 import { FENCER_FX, ALCHEMIST_FX, SAMURAI_ANIM, SAMURAI_CLIP_META, SAMURAI_FX, BRAWLER_FX, CRUSADER_FX, DRAGOON_FX, GUNNER_FX, NINJA_FX, REAPER_FX, SKYWARD_LEAP_CUES } from '../sim/class';
 import { gunnerShotSockets, type GunnerShotCue } from '../sim/class/gunner';
 import reaperActiveArt from '../../assets/characters/reaper/modular/skills/reaper-active-effects.json';
-import reaperScytheSweepPng from '../../assets/characters/reaper/modular/skills/scythe-sweep.png';
+import reaperBasicSlashArt from '../../assets/characters/reaper/modular/skills/basic-slash.json';
+import reaperBasicSlashFx from '../../assets/characters/reaper/modular/skills/reaper-fx-basic-slash-4dir.png';
+import reaperBasicHitSpark from '../../assets/characters/reaper/modular/skills/reaper-basic-hit-spark.png';
 import reaperBloodHarvestPng from '../../assets/characters/reaper/modular/skills/blood-harvest.png';
 import reaperExecutionersMarkPng from '../../assets/characters/reaper/modular/skills/executioners-mark.png';
 import reaperExecutionHookPng from '../../assets/characters/reaper/modular/skills/execution-hook.png';
@@ -99,7 +120,9 @@ import brawlerKickDust from '../../assets/characters/brawler/modular/brawler-spi
 import crusaderSmiteImpact from '../../assets/characters/crusader/modular/crusader-smite-impact.png';
 import crusaderTauntRing from '../../assets/characters/crusader/modular/crusader-taunt-ring.png';
 import crusaderWardForm from '../../assets/characters/crusader/modular/crusader-ward-form.png';
-import crusaderStrikeArc from '../../assets/characters/crusader/modular/crusader-strike-arc.png';
+import crusaderBasicSlashArt from '../../assets/characters/crusader/modular/skills/basic-slash.json';
+import crusaderBasicSlashFx from '../../assets/characters/crusader/modular/skills/crusader-fx-basic-slash-4dir.png';
+import crusaderBasicHitSpark from '../../assets/characters/crusader/modular/skills/crusader-basic-hit-spark.png';
 import crusaderWardLoop from '../../assets/characters/crusader/modular/crusader-ward-loop.png';
 import crusaderTauntIcon from '../../assets/characters/crusader/modular/crusader-taunt-icon.png';
 import gunnerBullet from '../../assets/characters/gunner/modular/gunner-bullet.png';
@@ -123,7 +146,9 @@ import stormCircle from '../../assets/characters/wizard/modular/skills/wizard-st
 import stormHail from '../../assets/characters/wizard/modular/skills/wizard-storm-hail.png';
 import stormImpact from '../../assets/characters/wizard/modular/skills/wizard-storm-impact.png';
 import wardenGuardBody from '../../assets/characters/lantern-warden/modular/skills/lantern-warden-body-lantern-guard-4dir.png';
-import wardenSwordSwing from '../../assets/characters/lantern-warden/modular/skills/lantern-warden-sword-swing.png';
+import wardenBasicSlashArt from '../../assets/characters/lantern-warden/modular/skills/basic-slash.json';
+import wardenBasicSlashFx from '../../assets/characters/lantern-warden/modular/skills/lantern-warden-fx-basic-slash-4dir.png';
+import wardenBasicHitSpark from '../../assets/characters/lantern-warden/modular/skills/lantern-warden-basic-hit-spark.png';
 import wardenSweepBody from '../../assets/characters/lantern-warden/modular/skills/lantern-warden-body-sweeping-cut-4dir.png';
 import wardenTemperBody from '../../assets/characters/lantern-warden/modular/skills/lantern-warden-body-tempered-strike-4dir.png';
 import wardenGuardFx from '../../assets/characters/lantern-warden/modular/skills/lantern-warden-fx-lantern-guard-4dir.png';
@@ -533,7 +558,13 @@ export const FX = {
   battleSong: flatSheet('fx-bard-battle-song', bardBattleSong, bardFx.effects['battle-song']),
   discordDebuff: flatSheet('fx-bard-discord-debuff', bardDiscordDebuff, bardFx.effects['discord-debuff']),
   inspiringAura: flatSheet('fx-bard-inspiring-aura', bardInspiringAura, bardFx.effects['inspiring-aura']),
-  axeSlash: flatSheet('fx-merchant-axe-slash', merchantAxeSlash, merchantFx.effects['axe-slash']),
+  axeSlash: sheet('fx-merchant-axe-slash', merchantBasicHitSpark, {
+    frameSize: merchantBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: merchantBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: merchantBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: merchantBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: merchantBasicSlashArt.effects['basic-hit-spark'].origin,
+  }),
   appraiseGlint: flatSheet('fx-merchant-appraise-glint', merchantAppraiseGlint, merchantFx.effects['appraise-release-glint']),
   appraiseCastPop: flatSheet('fx-merchant-appraise-cast-pop', merchantAppraiseCastPop, merchantFx.effects['appraise-cast-pop']),
   appraiseMarkLoop: flatSheet('fx-merchant-appraise-mark-loop', merchantAppraiseMarkLoop, merchantFx.effects['appraise-mark-loop']),
@@ -564,10 +595,55 @@ export const FX = {
   brawlerPunchRear: sheet('fx-brawler-punch-ne', brawlerPunchNe, { ...BRAWLER_FX.punch.ne, frameCount: BRAWLER_FX.punch.ne.frames }),
   brawlerCounterRear: sheet('fx-brawler-counter-ne', brawlerCounterNe, { ...BRAWLER_FX.counter.ne, frameCount: BRAWLER_FX.counter.ne.frames }),
   brawlerKick: sheet('fx-brawler-kick', brawlerKickDust, { ...BRAWLER_FX.kick, frameCount: BRAWLER_FX.kick.frames }),
-  wardenSwing: flatSheet('fx-warden-sword-swing', wardenSwordSwing, {
-    frameWidth: 58, frameHeight: 40, frameCount: 5, frameMs: 45, origin: { x: 29, y: 20 },
+  rogueBasicHitSpark: sheet('fx-rogue-basic-hit-spark', rogueBasicHitSpark, {
+    frameSize: rogueBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: rogueBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: rogueBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: rogueBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: rogueBasicSlashArt.effects['basic-hit-spark'].origin,
   }),
-  crusaderStrike: sheet('fx-crusader-strike', crusaderStrikeArc, { ...CRUSADER_FX['strike-arc'], frameCount: CRUSADER_FX['strike-arc'].frames }),
+  fencerBasicHitSpark: sheet('fx-fencer-basic-hit-spark', fencerBasicHitSpark, {
+    frameSize: fencerBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: fencerBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: fencerBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: fencerBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: fencerBasicSlashArt.effects['basic-hit-spark'].origin,
+  }),
+  brawlerBasicHitSpark: sheet('fx-brawler-basic-hit-spark', brawlerBasicHitSpark, {
+    frameSize: brawlerBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: brawlerBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: brawlerBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: brawlerBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: brawlerBasicSlashArt.effects['basic-hit-spark'].origin,
+  }),
+  samuraiBasicHitSpark: sheet('fx-samurai-basic-hit-spark', samuraiBasicHitSpark, {
+    frameSize: samuraiBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: samuraiBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: samuraiBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: samuraiBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: samuraiBasicSlashArt.effects['basic-hit-spark'].origin,
+  }),
+  dragoonBasicHitSpark: sheet('fx-dragoon-basic-hit-spark', dragoonBasicHitSpark, {
+    frameSize: dragoonBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: dragoonBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: dragoonBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: dragoonBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: dragoonBasicSlashArt.effects['basic-hit-spark'].origin,
+  }),
+  wardenSwing: sheet('fx-warden-sword-swing', wardenBasicHitSpark, {
+    frameSize: wardenBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: wardenBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: wardenBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: wardenBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: wardenBasicSlashArt.effects['basic-hit-spark'].origin,
+  }),
+  crusaderStrike: sheet('fx-crusader-strike', crusaderBasicHitSpark, {
+    frameSize: crusaderBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: crusaderBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: crusaderBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: crusaderBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: crusaderBasicSlashArt.effects['basic-hit-spark'].origin,
+  }),
   crusaderTaunt: sheet('fx-crusader-taunt-icon', crusaderTauntIcon, { ...CRUSADER_FX['taunt-icon'], frameCount: CRUSADER_FX['taunt-icon'].frames }),
   crusaderWardLoop: sheet('fx-crusader-ward-loop', crusaderWardLoop, { ...CRUSADER_FX['ward-loop'], frameCount: CRUSADER_FX['ward-loop'].frames }),
   crusaderSmite: sheet('fx-crusader-smite', crusaderSmiteImpact, { ...CRUSADER_FX['smite-impact'], frameCount: CRUSADER_FX['smite-impact'].frames }),
@@ -582,12 +658,12 @@ export const FX = {
   gunnerApImpact: sheet('fx-gunner-ap-impact', gunnerApImpact, { ...GUNNER_FX['armor-piercing-impact'], frameCount: GUNNER_FX['armor-piercing-impact'].frames }),
   gunnerBuckshot: sheet('fx-gunner-buckshot', gunnerBuckshotCone, { ...GUNNER_FX['buckshot-cone'], frameCount: GUNNER_FX['buckshot-cone'].frames }),
   gunnerReload: sheet('fx-gunner-reload', gunnerReloadGlint, { ...GUNNER_FX['reload-glint'], frameCount: GUNNER_FX['reload-glint'].frames }),
-  reaperScytheSweep: sheet('fx-reaper-scythe-sweep', reaperScytheSweepPng, {
-    frameSize: REAPER_FX['scythe-sweep'].frameSize,
-    frameCount: REAPER_FX['scythe-sweep'].frames,
-    frameMs: REAPER_FX['scythe-sweep'].durationMs[0],
-    durationMs: REAPER_FX['scythe-sweep'].durationMs,
-    origin: REAPER_FX['scythe-sweep'].groundAnchor,
+  reaperScytheSweep: sheet('fx-reaper-scythe-sweep', reaperBasicHitSpark, {
+    frameSize: reaperBasicSlashArt.effects['basic-hit-spark'].frameSize,
+    frameCount: reaperBasicSlashArt.effects['basic-hit-spark'].frames,
+    frameMs: reaperBasicSlashArt.effects['basic-hit-spark'].durationMs[0],
+    durationMs: reaperBasicSlashArt.effects['basic-hit-spark'].durationMs,
+    origin: reaperBasicSlashArt.effects['basic-hit-spark'].origin,
   }),
   reaperBloodHarvest: sheet('fx-reaper-blood-harvest', reaperBloodHarvestPng, {
     frameSize: REAPER_FX['blood-harvest'].frameSize,
@@ -1053,7 +1129,83 @@ export const WARDEN_SKILL_SHEETS: Record<WardenSkillClip, { body: string; fx: st
 };
 export const wardenSkillBodyKey = (sheetId: string, clip: WardenSkillClip) => `${sheetId}-skill-${clip}`;
 export const wardenSkillFxKey = (clip: WardenSkillClip) => `warden-fx-${clip}`;
+export const WARDEN_BASIC_SLASH_KEY = 'warden-fx-basic-slash';
 export const WARDEN_SHIELD_KEY = 'warden-lantern-shield';
+
+/** Pose-locked 4-directional basic-attack slash overlays drawn in the actor's container. */
+export const BASIC_SLASH_OVERLAYS: Record<string, {
+  key: string;
+  url: string;
+  frameSize: { width: number; height: number };
+  effectOffset: { x: number; y: number };
+}> = {
+  'warden-sword-swing': {
+    key: WARDEN_BASIC_SLASH_KEY,
+    url: wardenBasicSlashFx,
+    frameSize: wardenBasicSlashArt.effects['basic-slash'].frameSize,
+    effectOffset: wardenBasicSlashArt.effects['basic-slash'].effectOffset,
+  },
+  'crusader-mace-strike': {
+    key: 'crusader-fx-basic-slash',
+    url: crusaderBasicSlashFx,
+    frameSize: crusaderBasicSlashArt.effects['basic-slash'].frameSize,
+    effectOffset: crusaderBasicSlashArt.effects['basic-slash'].effectOffset,
+  },
+  'merchant-axe-swing': {
+    key: 'merchant-fx-basic-slash',
+    url: merchantBasicSlashFx,
+    frameSize: merchantBasicSlashArt.effects['basic-slash'].frameSize,
+    effectOffset: merchantBasicSlashArt.effects['basic-slash'].effectOffset,
+  },
+  'reaper-scythe-sweep': {
+    key: 'reaper-fx-basic-slash',
+    url: reaperBasicSlashFx,
+    frameSize: reaperBasicSlashArt.effects['basic-slash'].frameSize,
+    effectOffset: reaperBasicSlashArt.effects['basic-slash'].effectOffset,
+  },
+  'rogue-dagger-slash': {
+    key: 'rogue-fx-basic-slash',
+    url: rogueBasicSlashFx,
+    frameSize: rogueBasicSlashArt.effects['basic-slash'].frameSize,
+    effectOffset: rogueBasicSlashArt.effects['basic-slash'].effectOffset,
+  },
+  'rogue-dagger-slash:off': {
+    key: 'rogue-fx-basic-slash-off',
+    url: rogueBasicSlashOffFx,
+    frameSize: rogueBasicSlashArt.effects['basic-slash-off'].frameSize,
+    effectOffset: rogueBasicSlashArt.effects['basic-slash-off'].effectOffset,
+  },
+  'fencer-rapier-thrust': {
+    key: 'fencer-fx-basic-slash',
+    url: fencerBasicSlashFx,
+    frameSize: fencerBasicSlashArt.effects['basic-slash'].frameSize,
+    effectOffset: fencerBasicSlashArt.effects['basic-slash'].effectOffset,
+  },
+  'brawler-jab-cross': {
+    key: 'brawler-fx-basic-slash',
+    url: brawlerBasicSlashFx,
+    frameSize: brawlerBasicSlashArt.effects['basic-slash'].frameSize,
+    effectOffset: brawlerBasicSlashArt.effects['basic-slash'].effectOffset,
+  },
+  'samurai-twin-katana': {
+    key: 'samurai-fx-basic-slash-main',
+    url: samuraiBasicSlashMainFx,
+    frameSize: samuraiBasicSlashArt.effects['basic-slash-main'].frameSize,
+    effectOffset: samuraiBasicSlashArt.effects['basic-slash-main'].effectOffset,
+  },
+  'samurai-twin-katana:off': {
+    key: 'samurai-fx-basic-slash-off',
+    url: samuraiBasicSlashOffFx,
+    frameSize: samuraiBasicSlashArt.effects['basic-slash-off'].frameSize,
+    effectOffset: samuraiBasicSlashArt.effects['basic-slash-off'].effectOffset,
+  },
+  'dragoon-halberd-thrust': {
+    key: 'dragoon-fx-basic-slash',
+    url: dragoonBasicSlashFx,
+    frameSize: dragoonBasicSlashArt.effects['basic-slash'].frameSize,
+    effectOffset: dragoonBasicSlashArt.effects['basic-slash'].effectOffset,
+  },
+};
 
 interface LanternFxArt {
   file: string;
@@ -1113,6 +1265,11 @@ export function preloadSkillFx(scene: Phaser.Scene): void {
     // Only the Lantern Warden has skill body art; other skins fall back to their attack sheet.
     scene.load.spritesheet(wardenSkillBodyKey('lantern-warden', clip), s.body, { frameWidth: 48, frameHeight: 48 });
     scene.load.spritesheet(wardenSkillFxKey(clip), s.fx, { frameWidth: width, frameHeight: height });
+  }
+  for (const ov of Object.values(BASIC_SLASH_OVERLAYS)) {
+    if (!scene.textures.exists(ov.key)) {
+      scene.load.spritesheet(ov.key, ov.url, { frameWidth: ov.frameSize.width, frameHeight: ov.frameSize.height });
+    }
   }
   scene.load.image(WARDEN_SHIELD_KEY, wardenShield);
 }
@@ -2753,12 +2910,15 @@ export class SkillFxView {
         case 'hit': {
           const fencer = enc.actors.find((a) => a.id === e.attacker && a.fencer);
           if (fencer && (!e.skillId || e.skillId === 'fencer-rapier-thrust' || e.skillId === 'fencer-piercing-lunge')) {
-            // Basic thrusts reuse the lunge impact at a smaller size, aimed along the Fencer's facing.
             const g = this.ground(enc, e.target);
             const lunge = e.skillId === 'fencer-piercing-lunge';
-            if (g) this.play(FENCER_FX_SHEETS['lunge-impact'], g.x, g.y, e.t,
-              { frameOffset: fencerRow('lunge-impact', fencer.facing) }, FENCER_FX_SCALE * (lunge ? 1 : 0.55));
-            if (lunge) this.playWeaponFx(fencer.equippedWeaponId, 'lunge-frost-impact', enc, fencer.id, e.target, e.t);
+            if (lunge) {
+              if (g) this.play(FENCER_FX_SHEETS['lunge-impact'], g.x, g.y, e.t,
+                { frameOffset: fencerRow('lunge-impact', fencer.facing) }, FENCER_FX_SCALE);
+              this.playWeaponFx(fencer.equippedWeaponId, 'lunge-frost-impact', enc, fencer.id, e.target, e.t);
+            } else {
+              this.playMeleeImpact(FX.fencerBasicHitSpark, enc, e.attacker, e.target, e.t);
+            }
           }
           if (e.skillId === 'serpent-fire' || e.skillId === 'serpent-ice') {
             const g = this.ground(enc, e.target);
@@ -2803,11 +2963,11 @@ export class SkillFxView {
             const g = this.ground(enc, e.target);
             if (g) this.play(FX.vharokSlash, g.x, g.y - CHEST * this.fxScale, e.t);
           }
-          if (e.samuraiBasicClip || (e.skillId === 'samurai-triple-slash' && !this.equippedEffect(attacker, 'triple-slash'))) {
+          if (e.samuraiBasicClip) {
+            this.playMeleeImpact(FX.samuraiBasicHitSpark, enc, e.attacker, e.target, e.t);
+          } else if (e.skillId === 'samurai-triple-slash' && !this.equippedEffect(attacker, 'triple-slash')) {
             const g = this.ground(enc, e.target);
-            const name = e.samuraiBasicClip === 'attack-main' ? 'basic-slash-main'
-              : e.samuraiBasicClip === 'attack-off' ? 'basic-slash-off' : 'triple-cross-hit';
-            if (g) this.playSamurai(name, g.x, g.y - CHEST * this.fxScale, e.t, attacker?.facing);
+            if (g) this.playSamurai('triple-cross-hit', g.x, g.y - CHEST * this.fxScale, e.t, attacker?.facing);
           }
           if (e.rogueThrust) {
             const { clip, facing, origin, timeScale } = e.rogueThrust;
@@ -2829,13 +2989,14 @@ export class SkillFxView {
           }
           else if (attacker?.brawler && (!e.skillId || e.skillId === 'brawler-jab-cross' || e.skillId === 'brawler-flurry-of-blows')) {
             const rear = attacker.facing === 'ne' || attacker.facing === 'nw';
-            const move = e.skillId === 'brawler-flurry-of-blows' ? 'flurry' : 'punch';
+            const flurry = e.skillId === 'brawler-flurry-of-blows';
+            const move = flurry ? 'flurry' : 'punch';
             const punch = this.equippedEffect(attacker, `${move}-impact-${rear ? 'ne' : 'se'}`);
             if (punch) {
               const visual = this.playFollowing(punch, enc, e.target, e.t, -CHEST * this.fxScale);
               visual?.sprite.setFlipX(attacker.facing === 'sw' || attacker.facing === 'nw');
             } else {
-              meleeFx = rear ? FX.brawlerPunchRear : FX.brawlerPunch;
+              meleeFx = flurry ? (rear ? FX.brawlerPunchRear : FX.brawlerPunch) : FX.brawlerBasicHitSpark;
             }
           } else if (e.skillId === 'reaper-blood-harvest') {
             const g = this.ground(enc, e.target);
@@ -2845,15 +3006,8 @@ export class SkillFxView {
           } else if (e.skillId === 'reaper-executioners-mark') {
             const g = this.ground(enc, e.target);
             if (g) this.play(FX.reaperExecutionersMark, g.x, g.y, e.t, {}, REAPER_FX['executioners-mark'].scale);
-          } else if (!e.skillId && e.projectileId === undefined && attacker?.reaper) {
-            const g = this.ground(enc, e.target);
-            if (g) this.play(FX.reaperScytheSweep, g.x, g.y, e.t, {}, REAPER_FX['scythe-sweep'].scale);
           } else if (!e.skillId && e.projectileId === undefined && attacker?.dragoon) {
-            const g = this.ground(enc, e.attacker);
-            if (g) {
-              const off = directionalOffset(DRAGOON_FX.effects['basic-thrust'], attacker.facing);
-              this.play(FX.dragoonBasicThrust, g.x, g.y - CHEST * this.fxScale, e.t, { frameOffset: off });
-            }
+            meleeFx = FX.dragoonBasicHitSpark;
           } else if (e.skillId === SAGE.dart) {
             this.playFollowing(sageSheets['gold-dart-impact'], enc, e.target, e.t, -CHEST * this.fxScale);
           } else if (!e.skillId && e.projectileId !== undefined && attacker?.alchemist) {
@@ -2861,7 +3015,9 @@ export class SkillFxView {
           } else if (!e.skillId && e.projectileId === undefined) {
             if (attacker?.crusader) meleeFx = FX.crusaderStrike;
             else if (attacker?.merchant) meleeFx = FX.axeSlash;
-            else if (attacker?.anim.id === 'lantern-warden') meleeFx = FX.wardenSwing;
+            else if (attacker?.reaper) meleeFx = FX.reaperScytheSweep;
+            else if (attacker?.rogue) meleeFx = FX.rogueBasicHitSpark;
+            else if (attacker?.basicSkillId === 'warden-sword-swing') meleeFx = FX.wardenSwing;
           }
           if (meleeFx) this.playMeleeImpact(meleeFx, enc, e.attacker, e.target, e.t);
           if (e.appraised) {

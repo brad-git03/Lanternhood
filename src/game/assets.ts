@@ -1,5 +1,6 @@
 import { LANTERN_CLASSES, LANTERN_KITS, SKELETON_WARRIOR_ANIM, type LanternClass } from '../sim/class/lanternhood';
 import { getEquipmentDef } from '../sim/equipment';
+import dungeonRewardsConfig from '../sim/dungeonRewards.config.json';
 import { AEGIS_SAGE_ANIM, AEGIS_SAGE_CLIPS, type AegisSageAction } from '../sim/class/aegisSage';
 import type { Action, ActorAnimDef } from '../sim/clips';
 import type { GripTable } from '../sim/animation';
@@ -44,6 +45,7 @@ import enchantSuccessMeta from '../../assets/ui/enchant/enchant-success.json';
 import enchantFailedUrl from '../../assets/ui/enchant/enchant-failed.png';
 import enchantFailedMeta from '../../assets/ui/enchant/enchant-failed.json';
 import graveMarkUrl from '../../assets/ui/grave-mark.png';
+import goldCoinUrl from '../../assets/ui/gold-coin.png';
 import menuHomeIcon from '../../assets/ui/menu-icons/home-cartoon.png';
 import menuMapIcon from '../../assets/ui/menu-icons/map-cartoon.png';
 import menuRaidIcon from '../../assets/ui/menu-icons/raid-cartoon.png';
@@ -57,12 +59,12 @@ import menuZoomIcon from '../../assets/ui/menu-icons/zoom-cartoon.png';
 import menuBuilderIcon from '../../assets/ui/menu-icons/builder-cartoon.png';
 import menuEyeIcon from '../../assets/ui/menu-icons/eye-cartoon.png';
 import menuWorkerIcon from '../../assets/ui/menu-icons/worker-cartoon.png';
-import wizardBodyIdle from '../../assets/characters/wizard/modular/wizard-body-idle-4dir.png';
-import priestBodyIdle from '../../assets/characters/priest/modular/priest-body-idle-4dir.png';
+import wizardBodyIdle from '../../assets/characters/wizard/source/blender/out/wizard-body-idle-4dir.png';
+import priestBodyIdle from '../../assets/characters/priest/source/blender/out/priest-body-idle-4dir.png';
 import bardBodyIdle from '../../assets/generated/character-outlines/bard/modular/bard-body-idle-4dir.png';
 import merchantBodyIdle from '../../assets/generated/character-outlines/merchant/modular/merchant-body-idle-4dir.png';
 import rogueBodyIdle from '../../assets/characters/rogue/modular/rogue-body-idle-4dir.png';
-import ninjaBodyIdle from '../../assets/characters/ninja/modular/ninja-body-idle-4dir.png';
+import ninjaBodyIdle from '../../assets/characters/ninja/source/blender/out/ninja-body-idle-4dir.png';
 import archerIdle from '../../assets/characters/archer/archer-idle-4dir.png';
 import archerCuffIdle from '../../assets/characters/archer/archer-cuff-idle-4dir.png';
 import swordSwingIcon from '../../assets/ui/skills/lantern-warden/sword-swing.png';
@@ -192,6 +194,7 @@ export const ROOM_URL = roomUrl;
 export const BURST_URL = burstUrl;
 export const MVP_URL = mvpUrl;
 export const GRAVE_MARK_URL = graveMarkUrl;
+export const GOLD_COIN_URL = goldCoinUrl;
 export const VEIN_URL = veinUrl;
 
 export const MENU_ICON_URLS = {
@@ -218,7 +221,7 @@ const idleSprite = (url: string, anim: ActorAnimDef, cuffUrl?: string) => ({
   cuffUrl,
 });
 const lanternSheets = import.meta.glob<string>([
-  '../../assets/characters/{druid,necromancer,cryomancer}/modular/*-4dir.png',
+  '../../assets/characters/{druid,necromancer,cryomancer}/source/blender/out/*-{body,equipment}-*-4dir.png',
   '../../assets/characters/necromancer/summons/skeleton-warrior/*-4dir.png',
 ], { eager: true, import: 'default' });
 const lanternIcons = Object.fromEntries(Object.entries(import.meta.glob<string>(
@@ -230,7 +233,7 @@ const lanternIcons = Object.fromEntries(Object.entries(import.meta.glob<string>(
 type LanternLayer = 'body' | 'equipment';
 export const lanternKey = (id: LanternClass, layer: LanternLayer, action: string) => id + '-' + layer + '-' + action;
 export const lanternSheet = (id: LanternClass, layer: LanternLayer, action: string) =>
-  lanternSheets['../../assets/characters/' + id + '/modular/' + lanternKey(id, layer, action) + '-4dir.png'];
+  lanternSheets['../../assets/characters/' + id + '/source/blender/out/' + lanternKey(id, layer, action) + '-4dir.png'];
 
 export function preloadLanternClasses(scene: Phaser.Scene): void {
   for (const id of LANTERN_CLASSES) {
@@ -251,7 +254,7 @@ export function preloadLanternClasses(scene: Phaser.Scene): void {
   }
 }
 
-const fencerSheets = import.meta.glob<string>('../../assets/characters/fencer/modular/*-4dir.png',
+const fencerSheets = import.meta.glob<string>('../../assets/characters/fencer/source/blender/out/fencer-{body,hand-gear}-*-4dir.png',
   { eager: true, query: '?url', import: 'default' });
 const retreatIconModules = import.meta.glob<string>('../../assets/ui/skills/*/escape-*.png',
   { eager: true, query: '?url', import: 'default' });
@@ -265,12 +268,12 @@ const fencerIcon = (name: string) => fencerIconModules[`../../assets/ui/skills/f
 const FENCER_ACTIONS: readonly FencerAction[] = [
   'idle', 'walk', 'attack', 'cast', 'death', 'piercing-lunge', 'riposte', 'en-garde', 'thousandfold-thrust',
 ];
-const fencerLayer = (layer: 'body' | 'cuff' | 'hand-gear') => Object.fromEntries(FENCER_ACTIONS.map((action) => [
-  action, fencerSheets[`../../assets/characters/fencer/modular/fencer-${layer}-${action}-4dir.png`],
+const fencerLayer = (layer: 'body' | 'hand-gear') => Object.fromEntries(FENCER_ACTIONS.map((action) => [
+  action, fencerSheets[`../../assets/characters/fencer/source/blender/out/fencer-${layer}-${action}-4dir.png`],
 ])) as Record<FencerAction, string>;
 /** Fencer layers: weaponless body, equipped (cuff) body, and the gloved hand with the rapier. */
 export const FENCER_BODY_SHEETS = fencerLayer('body');
-export const FENCER_CUFF_SHEETS = fencerLayer('cuff');
+export const FENCER_CUFF_SHEETS = FENCER_BODY_SHEETS;
 export const FENCER_HAND_GEAR_SHEETS = fencerLayer('hand-gear');
 export const fencerCuffKey = (action: FencerAction) => `fencer-cuff-${action}`;
 export const fencerHandGearKey = (action: FencerAction) => `fencer-hand-gear-${action}`;
@@ -286,7 +289,7 @@ export function preloadFencer(scene: Phaser.Scene): void {
     }
   }
 }
-const aegisSageSheets = import.meta.glob<string>('../../assets/characters/aegis-sage/modular/*-4dir.png',
+const aegisSageSheets = import.meta.glob<string>('../../assets/characters/aegis-sage/source/blender/out/aegis-sage-{body,grimoire}-*-4dir.png',
   { eager: true, query: '?url', import: 'default' });
 const aegisSageIcons = import.meta.glob<string>('../../assets/ui/skills/aegis-sage/*.png',
   { eager: true, query: '?url', import: 'default' });
@@ -295,7 +298,7 @@ const aegisSageSkillIcons = Object.fromEntries(Object.entries(aegisSageIcons).ma
 ]));
 
 export function aegisSageSheet(layer: 'body' | 'grimoire', action: AegisSageAction): string {
-  return aegisSageSheets[`../../assets/characters/aegis-sage/modular/aegis-sage-${layer}-${action}-4dir.png`];
+  return aegisSageSheets[`../../assets/characters/aegis-sage/source/blender/out/aegis-sage-${layer}-${action}-4dir.png`];
 }
 
 export const aegisSageBodyKey = (action: AegisSageAction) => `aegis-sage-body-${action}`;
@@ -645,16 +648,16 @@ export const CRYSTAL_META = {
 };
 
 // ---- Party casters: Wizard and Priest (CHARACTER_LOGIC.md) ----
-import wizardCuffIdle from '../../assets/characters/wizard/modular/wizard-cuff-idle-4dir.png';
-import wizardCuffWalk from '../../assets/characters/wizard/modular/wizard-cuff-walk-4dir.png';
-import wizardCuffCast from '../../assets/characters/wizard/modular/wizard-cuff-cast-4dir.png';
-import wizardCuffDeath from '../../assets/characters/wizard/modular/wizard-cuff-death-4dir.png';
+import wizardCuffIdle from '../../assets/characters/wizard/source/blender/out/wizard-body-idle-4dir.png';
+import wizardCuffWalk from '../../assets/characters/wizard/source/blender/out/wizard-body-walk-4dir.png';
+import wizardCuffCast from '../../assets/characters/wizard/source/blender/out/wizard-body-cast-4dir.png';
+import wizardCuffDeath from '../../assets/characters/wizard/source/blender/out/wizard-body-death-4dir.png';
 import wizardWandUrl from '../../assets/characters/wizard/modular/wizard-wand-with-grip.png';
 import wizardFireballUrl from '../../assets/characters/wizard/modular/wizard-fireball.png';
-import priestCuffIdle from '../../assets/characters/priest/modular/priest-cuff-idle-4dir.png';
-import priestCuffWalk from '../../assets/characters/priest/modular/priest-cuff-walk-4dir.png';
-import priestCuffCast from '../../assets/characters/priest/modular/priest-cuff-cast-4dir.png';
-import priestCuffDeath from '../../assets/characters/priest/modular/priest-cuff-death-4dir.png';
+import priestCuffIdle from '../../assets/characters/priest/source/blender/out/priest-body-idle-4dir.png';
+import priestCuffWalk from '../../assets/characters/priest/source/blender/out/priest-body-walk-4dir.png';
+import priestCuffCast from '../../assets/characters/priest/source/blender/out/priest-body-cast-4dir.png';
+import priestCuffDeath from '../../assets/characters/priest/source/blender/out/priest-body-death-4dir.png';
 import priestWandUrl from '../../assets/characters/priest/modular/priest-wand-with-grip.png';
 import priestFireballUrl from '../../assets/characters/priest/modular/priest-fireball.png';
 import bardCuffIdle from '../../assets/generated/character-outlines/bard/modular/bard-cuff-idle-4dir.png';
@@ -687,12 +690,20 @@ import rogueCuffAttack from '../../assets/characters/rogue/modular/rogue-cuff-at
 import rogueCuffDeath from '../../assets/characters/rogue/modular/rogue-cuff-death-4dir.png';
 import rogueCuffBackstab from '../../assets/characters/rogue/modular/rogue-cuff-backstab-4dir.png';
 import rogueCuffTwinStrike from '../../assets/characters/rogue/modular/rogue-cuff-twin-strike-4dir.png';
+import rogueCuffAttackOff from '../../assets/characters/rogue/modular/rogue-cuff-attack-off-4dir.png';
+import rogueCuffFanOfKnives from '../../assets/characters/rogue/modular/rogue-cuff-fan-of-knives-4dir.png';
+import rogueCuffShadowEvade from '../../assets/characters/rogue/modular/rogue-cuff-shadow-evade-4dir.png';
+import rogueCuffSonicSlash from '../../assets/characters/rogue/modular/rogue-cuff-sonic-slash-4dir.png';
 import rogueGearIdle from '../../assets/characters/rogue/modular/rogue-hand-gear-idle-4dir.png';
 import rogueGearWalk from '../../assets/characters/rogue/modular/rogue-hand-gear-walk-4dir.png';
 import rogueGearAttack from '../../assets/characters/rogue/modular/rogue-hand-gear-attack-4dir.png';
 import rogueGearDeath from '../../assets/characters/rogue/modular/rogue-hand-gear-death-4dir.png';
 import rogueGearBackstab from '../../assets/characters/rogue/modular/rogue-hand-gear-backstab-4dir.png';
 import rogueGearTwinStrike from '../../assets/characters/rogue/modular/rogue-hand-gear-twin-strike-4dir.png';
+import rogueGearAttackOff from '../../assets/characters/rogue/modular/rogue-hand-gear-attack-off-4dir.png';
+import rogueGearFanOfKnives from '../../assets/characters/rogue/modular/rogue-hand-gear-fan-of-knives-4dir.png';
+import rogueGearShadowEvade from '../../assets/characters/rogue/modular/rogue-hand-gear-shadow-evade-4dir.png';
+import rogueGearSonicSlash from '../../assets/characters/rogue/modular/rogue-hand-gear-sonic-slash-4dir.png';
 import { CASTER_KITS, type BardSkillClip, type CasterId } from '../sim/class';
 import type { RogueSkillClip } from '../sim/class';
 import type { AlchemistSkillClip, BrawlerSkillClip, CrusaderSkillClip, DragoonSkillClip, GunnerSkillClip, NinjaSkillClip, ReaperSkillClip, SamuraiAction } from '../sim/class';
@@ -753,28 +764,30 @@ import dragoonHalberdDeath from '../../assets/characters/dragoon/modular/dragoon
 import dragoonHalberdSkywardLeap from '../../assets/characters/dragoon/modular/dragoon-hand-halberd-skyward-leap-4dir.png';
 import dragoonHalberdPiercingSkewer from '../../assets/characters/dragoon/modular/dragoon-hand-halberd-piercing-skewer-4dir.png';
 import dragoonHalberdDragonrendSweep from '../../assets/characters/dragoon/modular/dragoon-hand-halberd-dragonrend-sweep-4dir.png';
-import reaperCuffIdle from '../../assets/characters/reaper/modular/reaper-cuff-idle-4dir.png';
-import reaperCuffWalk from '../../assets/characters/reaper/modular/reaper-cuff-walk-4dir.png';
-import reaperCuffAttack from '../../assets/characters/reaper/modular/reaper-cuff-attack-4dir.png';
-import reaperCuffDeath from '../../assets/characters/reaper/modular/reaper-cuff-death-4dir.png';
-import reaperCuffBloodHarvest from '../../assets/characters/reaper/modular/reaper-cuff-blood-harvest-4dir.png';
-import reaperCuffExecutionersMark from '../../assets/characters/reaper/modular/reaper-cuff-executioners-mark-4dir.png';
-import reaperScytheIdle from '../../assets/characters/reaper/modular/reaper-hand-scythe-idle-4dir.png';
-import reaperScytheWalk from '../../assets/characters/reaper/modular/reaper-hand-scythe-walk-4dir.png';
-import reaperScytheAttack from '../../assets/characters/reaper/modular/reaper-hand-scythe-attack-4dir.png';
-import reaperScytheDeath from '../../assets/characters/reaper/modular/reaper-hand-scythe-death-4dir.png';
-import reaperScytheBloodHarvest from '../../assets/characters/reaper/modular/reaper-hand-scythe-blood-harvest-4dir.png';
-import reaperScytheExecutionersMark from '../../assets/characters/reaper/modular/reaper-hand-scythe-executioners-mark-4dir.png';
-import ninjaCuffIdle from '../../assets/characters/ninja/modular/ninja-cuff-idle-4dir.png';
-import ninjaCuffWalk from '../../assets/characters/ninja/modular/ninja-cuff-walk-4dir.png';
-import ninjaCuffAttack from '../../assets/characters/ninja/modular/ninja-cuff-attack-4dir.png';
-import ninjaCuffDeath from '../../assets/characters/ninja/modular/ninja-cuff-death-4dir.png';
-import ninjaCuffSmokeVeil from '../../assets/characters/ninja/modular/ninja-cuff-smoke-veil-4dir.png';
-import ninjaGearIdle from '../../assets/characters/ninja/modular/ninja-hand-shuriken-idle-4dir.png';
-import ninjaGearWalk from '../../assets/characters/ninja/modular/ninja-hand-shuriken-walk-4dir.png';
-import ninjaGearAttack from '../../assets/characters/ninja/modular/ninja-hand-shuriken-attack-4dir.png';
-import ninjaGearDeath from '../../assets/characters/ninja/modular/ninja-hand-shuriken-death-4dir.png';
-import ninjaGearSmokeVeil from '../../assets/characters/ninja/modular/ninja-hand-shuriken-smoke-veil-4dir.png';
+import reaperCast from '../../assets/characters/reaper/source/blender/out/reaper-body-cast-4dir.png';
+import reaperScytheCast from '../../assets/characters/reaper/source/blender/out/reaper-hand-scythe-cast-4dir.png';
+import reaperCuffIdle from '../../assets/characters/reaper/source/blender/out/reaper-body-idle-4dir.png';
+import reaperCuffWalk from '../../assets/characters/reaper/source/blender/out/reaper-body-walk-4dir.png';
+import reaperCuffAttack from '../../assets/characters/reaper/source/blender/out/reaper-body-attack-4dir.png';
+import reaperCuffDeath from '../../assets/characters/reaper/source/blender/out/reaper-body-death-4dir.png';
+import reaperCuffBloodHarvest from '../../assets/characters/reaper/source/blender/out/reaper-body-blood-harvest-4dir.png';
+import reaperCuffExecutionersMark from '../../assets/characters/reaper/source/blender/out/reaper-body-executioners-mark-4dir.png';
+import reaperScytheIdle from '../../assets/characters/reaper/source/blender/out/reaper-hand-scythe-idle-4dir.png';
+import reaperScytheWalk from '../../assets/characters/reaper/source/blender/out/reaper-hand-scythe-walk-4dir.png';
+import reaperScytheAttack from '../../assets/characters/reaper/source/blender/out/reaper-hand-scythe-attack-4dir.png';
+import reaperScytheDeath from '../../assets/characters/reaper/source/blender/out/reaper-hand-scythe-death-4dir.png';
+import reaperScytheBloodHarvest from '../../assets/characters/reaper/source/blender/out/reaper-hand-scythe-blood-harvest-4dir.png';
+import reaperScytheExecutionersMark from '../../assets/characters/reaper/source/blender/out/reaper-hand-scythe-executioners-mark-4dir.png';
+import ninjaCuffIdle from '../../assets/characters/ninja/source/blender/out/ninja-body-idle-4dir.png';
+import ninjaCuffWalk from '../../assets/characters/ninja/source/blender/out/ninja-body-walk-4dir.png';
+import ninjaCuffAttack from '../../assets/characters/ninja/source/blender/out/ninja-body-attack-4dir.png';
+import ninjaCuffDeath from '../../assets/characters/ninja/source/blender/out/ninja-body-death-4dir.png';
+import ninjaCuffSmokeVeil from '../../assets/characters/ninja/source/blender/out/ninja-body-smoke-veil-4dir.png';
+import ninjaGearIdle from '../../assets/characters/ninja/source/blender/out/ninja-hand-shuriken-idle-4dir.png';
+import ninjaGearWalk from '../../assets/characters/ninja/source/blender/out/ninja-hand-shuriken-walk-4dir.png';
+import ninjaGearAttack from '../../assets/characters/ninja/source/blender/out/ninja-hand-shuriken-attack-4dir.png';
+import ninjaGearDeath from '../../assets/characters/ninja/source/blender/out/ninja-hand-shuriken-death-4dir.png';
+import ninjaGearSmokeVeil from '../../assets/characters/ninja/source/blender/out/ninja-hand-shuriken-smoke-veil-4dir.png';
 import brawlerBodyIdle from '../../assets/generated/character-outlines/brawler/modular/brawler-body-idle-4dir.png';
 import brawlerBodyWalk from '../../assets/generated/character-outlines/brawler/modular/brawler-body-walk-4dir.png';
 import brawlerBodyAttack from '../../assets/generated/character-outlines/brawler/modular/brawler-body-attack-4dir.png';
@@ -789,27 +802,27 @@ import brawlerBracerDeath from '../../assets/generated/character-outlines/brawle
 import brawlerBracerFlurry from '../../assets/generated/character-outlines/brawler/modular/brawler-bracers-flurry-4dir.png';
 import brawlerBracerKick from '../../assets/generated/character-outlines/brawler/modular/brawler-bracers-spinning-kick-4dir.png';
 import brawlerBracerCounter from '../../assets/generated/character-outlines/brawler/modular/brawler-bracers-counter-4dir.png';
-import crusaderBodyIdle from '../../assets/generated/character-outlines/crusader/modular/crusader-body-idle-4dir.png';
-import crusaderBodyWalk from '../../assets/generated/character-outlines/crusader/modular/crusader-body-walk-4dir.png';
-import crusaderBodyAttack from '../../assets/generated/character-outlines/crusader/modular/crusader-body-attack-4dir.png';
-import crusaderBodyDeath from '../../assets/generated/character-outlines/crusader/modular/crusader-body-death-4dir.png';
-import crusaderBodyEnrage from '../../assets/generated/character-outlines/crusader/modular/crusader-body-enrage-call-4dir.png';
-import crusaderBodySmite from '../../assets/generated/character-outlines/crusader/modular/crusader-body-judgement-smite-4dir.png';
-import crusaderBodyBastion from '../../assets/generated/character-outlines/crusader/modular/crusader-body-bastion-of-faith-4dir.png';
-import crusaderMaceIdle from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-mace-idle-4dir.png';
-import crusaderMaceWalk from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-mace-walk-4dir.png';
-import crusaderMaceAttack from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-mace-attack-4dir.png';
-import crusaderMaceDeath from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-mace-death-4dir.png';
-import crusaderMaceEnrage from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-mace-enrage-call-4dir.png';
-import crusaderMaceSmite from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-mace-judgement-smite-4dir.png';
-import crusaderMaceBastion from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-mace-bastion-of-faith-4dir.png';
-import crusaderShieldIdle from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-shield-idle-4dir.png';
-import crusaderShieldWalk from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-shield-walk-4dir.png';
-import crusaderShieldAttack from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-shield-attack-4dir.png';
-import crusaderShieldDeath from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-shield-death-4dir.png';
-import crusaderShieldEnrage from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-shield-enrage-call-4dir.png';
-import crusaderShieldSmite from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-shield-judgement-smite-4dir.png';
-import crusaderShieldBastion from '../../assets/generated/character-outlines/crusader/modular/crusader-hand-shield-bastion-of-faith-4dir.png';
+import crusaderBodyIdle from '../../assets/characters/crusader/source/blender/out/crusader-body-idle-4dir.png';
+import crusaderBodyWalk from '../../assets/characters/crusader/source/blender/out/crusader-body-walk-4dir.png';
+import crusaderBodyAttack from '../../assets/characters/crusader/source/blender/out/crusader-body-attack-4dir.png';
+import crusaderBodyDeath from '../../assets/characters/crusader/source/blender/out/crusader-body-death-4dir.png';
+import crusaderBodyEnrage from '../../assets/characters/crusader/source/blender/out/crusader-body-enrage-call-4dir.png';
+import crusaderBodySmite from '../../assets/characters/crusader/source/blender/out/crusader-body-judgement-smite-4dir.png';
+import crusaderBodyBastion from '../../assets/characters/crusader/source/blender/out/crusader-body-bastion-of-faith-4dir.png';
+import crusaderMaceIdle from '../../assets/characters/crusader/source/blender/out/crusader-hand-mace-idle-4dir.png';
+import crusaderMaceWalk from '../../assets/characters/crusader/source/blender/out/crusader-hand-mace-walk-4dir.png';
+import crusaderMaceAttack from '../../assets/characters/crusader/source/blender/out/crusader-hand-mace-attack-4dir.png';
+import crusaderMaceDeath from '../../assets/characters/crusader/source/blender/out/crusader-hand-mace-death-4dir.png';
+import crusaderMaceEnrage from '../../assets/characters/crusader/source/blender/out/crusader-hand-mace-enrage-call-4dir.png';
+import crusaderMaceSmite from '../../assets/characters/crusader/source/blender/out/crusader-hand-mace-judgement-smite-4dir.png';
+import crusaderMaceBastion from '../../assets/characters/crusader/source/blender/out/crusader-hand-mace-bastion-of-faith-4dir.png';
+import crusaderShieldIdle from '../../assets/characters/crusader/source/blender/out/crusader-hand-shield-idle-4dir.png';
+import crusaderShieldWalk from '../../assets/characters/crusader/source/blender/out/crusader-hand-shield-walk-4dir.png';
+import crusaderShieldAttack from '../../assets/characters/crusader/source/blender/out/crusader-hand-shield-attack-4dir.png';
+import crusaderShieldDeath from '../../assets/characters/crusader/source/blender/out/crusader-hand-shield-death-4dir.png';
+import crusaderShieldEnrage from '../../assets/characters/crusader/source/blender/out/crusader-hand-shield-enrage-call-4dir.png';
+import crusaderShieldSmite from '../../assets/characters/crusader/source/blender/out/crusader-hand-shield-judgement-smite-4dir.png';
+import crusaderShieldBastion from '../../assets/characters/crusader/source/blender/out/crusader-hand-shield-bastion-of-faith-4dir.png';
 import gunnerBodyIdle from '../../assets/generated/character-outlines/gunner/modular/gunner-body-idle-4dir.png';
 import gunnerBodyWalk from '../../assets/generated/character-outlines/gunner/modular/gunner-body-walk-4dir.png';
 import gunnerBodyAttack from '../../assets/generated/character-outlines/gunner/modular/gunner-body-attack-4dir.png';
@@ -827,6 +840,17 @@ import gunnerCarbineReload from '../../assets/generated/character-outlines/gunne
 
 // Cuff sheets, because the wand is attached with its own gripping hand. The `-cuff` sheet
 // ids keep these textures apart from the overworld's plain body sheets.
+const wandLayers = import.meta.glob<string>('../../assets/characters/{wizard,priest}/source/blender/out/*-wand-*-4dir.png',
+  { eager: true, import: 'default' });
+export function wandSheet(id: CasterId, action: Action): string {
+  const clip = action === 'attack' ? 'cast' : action;
+  return wandLayers[`../../assets/characters/${id}/source/blender/out/${id}-wand-${clip}-4dir.png`];
+}
+for (const id of ['wizard', 'priest'] as const) {
+  SHEETS[`${id}-wand`] = {
+    idle: wandSheet(id, 'idle'), walk: wandSheet(id, 'walk'), attack: wandSheet(id, 'attack'), death: wandSheet(id, 'death'),
+  };
+}
 SHEETS['wizard-cuff'] = { idle: wizardCuffIdle, walk: wizardCuffWalk, attack: wizardCuffCast, death: wizardCuffDeath };
 SHEETS['priest-cuff'] = { idle: priestCuffIdle, walk: priestCuffWalk, attack: priestCuffCast, death: priestCuffDeath };
 SHEETS['bard-cuff'] = { idle: bardCuffIdle, walk: bardCuffWalk, attack: bardCuffAttack, death: bardCuffDeath };
@@ -872,6 +896,10 @@ export const MERCHANT_AXE_GOLD_GLOW_KEY = 'merchant-axe-gold-glow';
 export const ROGUE_SKILL_CUFF_SHEETS: Record<RogueSkillClip, string> = {
   backstab: rogueCuffBackstab,
   'twin-strike': rogueCuffTwinStrike,
+  'attack-off': rogueCuffAttackOff,
+  'fan-of-knives': rogueCuffFanOfKnives,
+  'shadow-evade': rogueCuffShadowEvade,
+  'sonic-slash': rogueCuffSonicSlash,
 };
 export const ROGUE_HAND_GEAR_SHEETS: Record<Action | RogueSkillClip, string> = {
   idle: rogueGearIdle,
@@ -880,6 +908,10 @@ export const ROGUE_HAND_GEAR_SHEETS: Record<Action | RogueSkillClip, string> = {
   death: rogueGearDeath,
   backstab: rogueGearBackstab,
   'twin-strike': rogueGearTwinStrike,
+  'attack-off': rogueGearAttackOff,
+  'fan-of-knives': rogueGearFanOfKnives,
+  'shadow-evade': rogueGearShadowEvade,
+  'sonic-slash': rogueGearSonicSlash,
 };
 export const rogueSkillCuffKey = (clip: RogueSkillClip) => `rogue-cuff-${clip}`;
 export const rogueHandGearKey = (action: Action | RogueSkillClip) => `rogue-hand-gear-${action}`;
@@ -931,18 +963,24 @@ export const GUNNER_CARBINE_SHEETS: Record<Action | GunnerSkillClip, string> = {
 export const gunnerBodyKey = (action: Action | GunnerSkillClip) => `gunner-body-${action}`;
 export const gunnerCarbineKey = (action: Action | GunnerSkillClip) => `gunner-carbine-${action}`;
 
-export const REAPER_CUFF_SHEETS: Record<Action | ReaperSkillClip, string> = {
-  idle: reaperCuffIdle, walk: reaperCuffWalk, attack: reaperCuffAttack, death: reaperCuffDeath,
+export const REAPER_CUFF_SHEETS: Record<Action | ReaperSkillClip | 'cast', string> = {
+  cast: reaperCast, idle: reaperCuffIdle, walk: reaperCuffWalk, attack: reaperCuffAttack, death: reaperCuffDeath,
   'blood-harvest': reaperCuffBloodHarvest, 'executioners-mark': reaperCuffExecutionersMark,
 };
-export const REAPER_SCYTHE_SHEETS: Record<Action | ReaperSkillClip, string> = {
-  idle: reaperScytheIdle, walk: reaperScytheWalk, attack: reaperScytheAttack, death: reaperScytheDeath,
+export const REAPER_SCYTHE_SHEETS: Record<Action | ReaperSkillClip | 'cast', string> = {
+  cast: reaperScytheCast, idle: reaperScytheIdle, walk: reaperScytheWalk, attack: reaperScytheAttack, death: reaperScytheDeath,
   'blood-harvest': reaperScytheBloodHarvest, 'executioners-mark': reaperScytheExecutionersMark,
 };
-export const reaperCuffBaseKey = (action: Action | ReaperSkillClip) => `reaper-cuff-${action}`;
+export const reaperCuffBaseKey = (action: Action | ReaperSkillClip | 'cast') => `reaper-cuff-${action}`;
 /** Render key: the equipped skin's cuff sheet when there is one. Preload with `reaperCuffBaseKey`. */
-export const reaperCuffKey = (action: Action | ReaperSkillClip) => skinnedKey('reaper', 'cuff', action, reaperCuffBaseKey(action));
-export const reaperScytheKey = (action: Action | ReaperSkillClip) => `reaper-scythe-${action}`;
+export const reaperCuffKey = (action: Action | ReaperSkillClip | 'cast') => skinnedKey('reaper', 'cuff', action, reaperCuffBaseKey(action));
+// The optional Lich skin still has four idle and six walk columns.
+export function reaperBodyFrame(key: string, action: string, frame: number): number {
+  if (!key.startsWith('lich-reaper-') || (action !== 'idle' && action !== 'walk')) return frame;
+  const cols = REAPER_ANIM.clips[action].framesPerDirection;
+  return Math.floor(frame * (cols - 2) / cols);
+}
+export const reaperScytheKey = (action: Action | ReaperSkillClip | 'cast') => `reaper-scythe-${action}`;
 
 export const DRAGOON_BODY_SHEETS: Record<Action | DragoonSkillClip, string> = {
   idle: dragoonBodyIdle, walk: dragoonBodyWalk, attack: dragoonBodyAttack, death: dragoonBodyDeath,
@@ -1300,7 +1338,7 @@ import { preloadWeaponAssets } from './weaponAssets';
 export function preloadActorSheets(scene: Phaser.Scene): void {
   preloadWeaponAssets(scene);
   for (const [id, sheets] of Object.entries(SHEETS)) {
-    const size = MONSTER_FRAME_SIZES.get(id) ?? { width: 48, height: 48 };
+    const size = id === 'rogue-cuff' ? ROGUE_ANIM.frameSize : (MONSTER_FRAME_SIZES.get(id) ?? { width: 48, height: 48 });
     for (const [action, url] of Object.entries(sheets)) {
       const key = sheetKey(id, action as Action | 'cast');
       if (!scene.textures.exists(key)) {
@@ -1323,6 +1361,8 @@ export const ITEM_ICON_URLS: Record<string, string> = Object.fromEntries(
 );
 
 export function getItemIconUrl(itemId: string): string | undefined {
+  const dungeonItem = (dungeonRewardsConfig.items as Record<string, { icon: string }>)[itemId];
+  if (dungeonItem) return ITEM_ICON_URLS[dungeonItem.icon];
   return ITEM_ICON_URLS[itemId] ?? (
     getEquipmentDef(itemId)?.allowedTroops?.includes('aegis-sage') ? ITEM_ICON_URLS['aegis-sage-grimoire'] : undefined
   );

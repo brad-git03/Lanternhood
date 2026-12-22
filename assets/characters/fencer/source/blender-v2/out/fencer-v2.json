@@ -1,0 +1,83 @@
+{
+  "idle": {
+    "frameSize": [
+      96,
+      96
+    ],
+    "groundAnchor": [
+      48,
+      76
+    ],
+    "rowOrder": [
+      "se",
+      "sw",
+      "nw",
+      "ne"
+    ],
+    "durationMs": [
+      180,
+      150,
+      170,
+      150,
+      170,
+      150
+    ],
+    "playback": "loop"
+  },
+  "walk": {
+    "frameSize": [
+      96,
+      96
+    ],
+    "groundAnchor": [
+      48,
+      76
+    ],
+    "rowOrder": [
+      "se",
+      "sw",
+      "nw",
+      "ne"
+    ],
+    "durationMs": [
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72
+    ],
+    "playback": "loop"
+  },
+  "piercing-lunge": {
+    "frameSize": [
+      96,
+      96
+    ],
+    "groundAnchor": [
+      48,
+      76
+    ],
+    "rowOrder": [
+      "se",
+      "sw",
+      "nw",
+      "ne"
+    ],
+    "durationMs": [
+      75,
+      80,
+      65,
+      65,
+      75,
+      80,
+      85,
+      90,
+      95
+    ],
+    "playback": "once",
+    "impactIndex": 3
+  }
+}

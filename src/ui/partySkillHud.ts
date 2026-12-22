@@ -94,7 +94,7 @@ function createTroopCard(actor: Combatant, portraitId: string, canFollow: boolea
   owner.textContent = actor.name;
   if (canFollow) owner.title = `Follow ${actor.name}`;
   card.querySelector('.psh-identity')!.prepend(owner);
-  const bars = [...card.querySelectorAll('progress')];
+  const bars = [...card.querySelectorAll<HTMLProgressElement>('.psh-vitals progress')];
   bars.forEach((bar, index) => bar.setAttribute('aria-label', `${actor.name} ${vitals[index].name}`));
   const tab = document.createElement('button');
   tab.type = 'button';

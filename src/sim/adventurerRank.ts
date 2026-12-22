@@ -397,7 +397,7 @@ const LEGACY_CHAPTERS: readonly AdventurerRankDef[] = [
         rank: 1,
         stepCode: '1-4',
         title: 'Sell Loot at the Market',
-        description: 'Open the Tool Shop Market, switch to Sell, and sell a monster drop for Grave Marks.',
+        description: 'Open the Tool Shop Market, switch to Sell, and sell a monster drop for Gold.',
         goTarget: 'market',
         goLabel: 'Open Market',
         reward: { marks: 15, rankXp: 45 },
@@ -1323,7 +1323,7 @@ export interface DailyBountyDef {
   target: number;
   goTarget: TaskGoTarget;
   goLabel: string;
-  reward: { marks: number; rankXp: number };
+  reward: { gold: number; rankXp: number };
   /** Minimum Journal chapter or condition for this bounty to enter rotation. */
   isEligible?: (p: Progression) => boolean;
 }
@@ -1348,7 +1348,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     target: 10,
     goTarget: 'fields-01',
     goLabel: 'Go to Fields',
-    reward: { marks: 20, rankXp: 30 },
+    reward: { gold: 200, rankXp: 30 },
   },
   {
     id: 'bounty-beast-slayer',
@@ -1358,7 +1358,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     target: 20,
     goTarget: 'fields-01',
     goLabel: 'Go to Fields',
-    reward: { marks: 30, rankXp: 40 },
+    reward: { gold: 300, rankXp: 40 },
   },
   {
     id: 'bounty-combat-drills',
@@ -1368,7 +1368,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     target: 1,
     goTarget: 'troops',
     goLabel: 'Open Troops',
-    reward: { marks: 20, rankXp: 25 },
+    reward: { gold: 200, rankXp: 25 },
   },
   {
     id: 'bounty-crypt-sweep',
@@ -1378,7 +1378,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     target: 1,
     goTarget: 'crypt',
     goLabel: 'Enter Crypt',
-    reward: { marks: 25, rankXp: 35 },
+    reward: { gold: 250, rankXp: 35 },
     isEligible: (p) => p.journalChapter >= 2 || p.cryptHighestCleared >= 1,
   },
   {
@@ -1389,7 +1389,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     target: 1,
     goTarget: 'crypt',
     goLabel: 'Enter Crypt',
-    reward: { marks: 20, rankXp: 30 },
+    reward: { gold: 200, rankXp: 30 },
     isEligible: (p) => p.journalChapter >= 2 || p.claimedMiningRuns.length > 0,
   },
   {
@@ -1400,7 +1400,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     target: 1,
     goTarget: 'workers',
     goLabel: 'Open Workers',
-    reward: { marks: 15, rankXp: 25 },
+    reward: { gold: 150, rankXp: 25 },
     isEligible: (p) => p.journalChapter >= 2 || hasWorkerDelivery(p),
   },
   {
@@ -1411,7 +1411,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     target: 1,
     goTarget: 'boss-raid',
     goLabel: 'Boss Raid',
-    reward: { marks: 35, rankXp: 45 },
+    reward: { gold: 350, rankXp: 45 },
     isEligible: (p) => p.journalChapter >= 3,
   },
   {
@@ -1422,7 +1422,7 @@ export const DAILY_BOUNTY_POOL: readonly DailyBountyDef[] = [
     target: 1,
     goTarget: 'guild-war',
     goLabel: 'Guild War',
-    reward: { marks: 35, rankXp: 45 },
+    reward: { gold: 350, rankXp: 45 },
     isEligible: (p) => p.journalChapter >= JOURNAL_ALL_CHAPTERS_DONE || p.claimedGuildWars.length > 0,
   },
 ];
@@ -1518,6 +1518,6 @@ export function evaluateDailyBounties(
   });
 }
 
-export function bountyMarksReward(bounty: DailyBountyDef, devConfig: DevConfig = getDevConfig()): number {
-  return applyMarksRate(bounty.reward.marks, devConfig);
+export function bountyGoldReward(bounty: DailyBountyDef, devConfig: DevConfig = getDevConfig()): number {
+  return applyMarksRate(bounty.reward.gold, devConfig);
 }

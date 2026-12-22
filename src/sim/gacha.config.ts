@@ -1,3 +1,4 @@
+import { blenderLoop } from './class/blender';
 // =============================================================================================
 // The Lantern Rite · class gacha config
 //
@@ -52,7 +53,7 @@ export interface GachaClassArt {
   layers: string[];
   frame: [number, number];
   anchor: [number, number];
-  idleMs: [number, number, number, number];
+  idleMs: number[];
 }
 
 export interface GachaClassEntry {
@@ -65,7 +66,7 @@ export interface GachaClassEntry {
 }
 
 const kit = (
-  layers: string[], frame: [number, number], anchor: [number, number], idleMs: [number, number, number, number],
+  layers: string[], frame: [number, number], anchor: [number, number], idleMs: number[],
 ): GachaClassArt => ({ layers, frame, anchor, idleMs });
 
 export const GACHA_POOL: readonly GachaClassEntry[] = [
@@ -80,7 +81,7 @@ export const GACHA_POOL: readonly GachaClassEntry[] = [
     id: 'rogue', tier: 'common',
     quote: 'Your coin purse was heavier a moment ago.',
     art: kit(['characters/rogue/modular/rogue-cuff-idle-4dir.png', 'characters/rogue/modular/rogue-hand-gear-idle-4dir.png'],
-      [48, 48], [24, 45], [285, 130, 210, 130]),
+      [96, 96], [48, 70], [150, 120, 140, 120, 130, 130]),
   },
   {
     id: 'bard', tier: 'common',
@@ -99,8 +100,8 @@ export const GACHA_POOL: readonly GachaClassEntry[] = [
   {
     id: 'ninja', tier: 'uncommon',
     quote: 'You never heard me arrive. Good.',
-    art: kit(['characters/ninja/modular/ninja-cuff-idle-4dir.png', 'characters/ninja/modular/ninja-hand-shuriken-idle-4dir.png'],
-      [48, 48], [24, 45], [210, 135, 210, 135]),
+    art: kit(['characters/ninja/source/blender/out/ninja-preview-idle-4dir.png'],
+      [48, 48], [24, 45], blenderLoop('ninja', 'idle').durationMs),
   },
   {
     id: 'gunner', tier: 'uncommon',
@@ -111,11 +112,8 @@ export const GACHA_POOL: readonly GachaClassEntry[] = [
   {
     id: 'crusader', tier: 'uncommon',
     quote: 'Stand behind the shield. I will stand in front of you.',
-    art: kit([
-      'generated/character-outlines/crusader/modular/crusader-hand-shield-idle-4dir.png',
-      'generated/character-outlines/crusader/modular/crusader-body-idle-4dir.png',
-      'generated/character-outlines/crusader/modular/crusader-hand-mace-idle-4dir.png',
-    ], [64, 56], [32, 49], [200, 120, 180, 120]),
+    art: kit(['characters/crusader/source/blender/out/crusader-preview-idle-4dir.png'],
+      [64, 56], [32, 49], blenderLoop('crusader', 'idle').durationMs),
   },
   {
     id: 'merchant', tier: 'uncommon',
@@ -134,14 +132,14 @@ export const GACHA_POOL: readonly GachaClassEntry[] = [
   {
     id: 'aegis-sage', tier: 'rare',
     quote: 'The ward is written. None of you fall today.',
-    art: kit(['characters/aegis-sage/modular/aegis-sage-body-idle-4dir.png', 'characters/aegis-sage/modular/aegis-sage-grimoire-idle-4dir.png'],
-      [64, 64], [32, 51], [235, 205, 210, 230]),
+    art: kit(['characters/aegis-sage/source/blender/out/aegis-sage-preview-idle-4dir.png'],
+      [64, 64], [32, 51], blenderLoop('aegis-sage', 'idle').durationMs),
   },
   {
     id: 'fencer', tier: 'rare',
     quote: 'En garde. I will be brief, and so will you.',
-    art: kit(['characters/fencer/modular/fencer-cuff-idle-4dir.png', 'characters/fencer/modular/fencer-hand-gear-idle-4dir.png'],
-      [96, 96], [48, 70], [220, 180, 200, 210]),
+    art: kit(['characters/fencer/source/blender/out/fencer-preview-idle-4dir.png'],
+      [96, 96], [48, 70], blenderLoop('fencer', 'idle').durationMs),
   },
   {
     id: 'dragoon', tier: 'rare',
@@ -154,8 +152,8 @@ export const GACHA_POOL: readonly GachaClassEntry[] = [
   {
     id: 'reaper', tier: 'mythic',
     quote: 'I came for the dead. I will stay for the living.',
-    art: kit(['characters/reaper/modular/reaper-cuff-idle-4dir.png', 'characters/reaper/modular/reaper-hand-scythe-idle-4dir.png'],
-      [88, 88], [44, 66], [240, 140, 210, 150]),
+    art: kit(['characters/reaper/source/blender/out/reaper-preview-idle-4dir.png'],
+      [88, 88], [44, 66], blenderLoop('reaper', 'idle').durationMs),
   },
   {
     id: 'samurai', tier: 'mythic',

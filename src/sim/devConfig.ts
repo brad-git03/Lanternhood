@@ -21,6 +21,8 @@ export interface DevConfig {
   miningSiteOpenToAll: boolean;
   /** Allows verified admins to enter the Crypt while it is being redesigned. */
   cryptAdminPreview: boolean;
+  /** Opens the Crypt to players from Chapter III. */
+  cryptPublicAccess: boolean;
   /** Per-feature visibility overrides keyed by FeatureId. */
   featureOverrides: Record<string, FeatureOverride>;
 }
@@ -37,6 +39,7 @@ export const DEFAULT_DEV_CONFIG: Readonly<DevConfig> = Object.freeze({
   bypassRankHeroGates: false,
   miningSiteOpenToAll: false,
   cryptAdminPreview: false,
+  cryptPublicAccess: false,
   featureOverrides: {},
 });
 
@@ -74,6 +77,7 @@ export function normalizeDevConfig(raw: unknown): DevConfig {
     bypassRankHeroGates: typeof obj.bypassRankHeroGates === 'boolean' ? obj.bypassRankHeroGates : false,
     miningSiteOpenToAll: typeof obj.miningSiteOpenToAll === 'boolean' ? obj.miningSiteOpenToAll : false,
     cryptAdminPreview: obj.cryptAdminPreview === true,
+    cryptPublicAccess: obj.cryptPublicAccess === true,
     featureOverrides: overrides,
   };
 }

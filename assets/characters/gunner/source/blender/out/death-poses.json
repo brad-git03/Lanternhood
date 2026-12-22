@@ -1,0 +1,569 @@
+{
+  "frameSize": {
+    "width": 64,
+    "height": 56
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 49
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "grips": {
+    "se": [
+      {
+        "trigger": {
+          "x": 32.0,
+          "y": 37.81
+        },
+        "support": {
+          "x": 40.13,
+          "y": 41.21
+        },
+        "lock": {
+          "x": 35.34,
+          "y": 36.54
+        },
+        "muzzle": {
+          "x": 51.6,
+          "y": 43.33
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 29.88,
+          "y": 36.59
+        },
+        "support": {
+          "x": 38.38,
+          "y": 36.67
+        },
+        "lock": {
+          "x": 32.26,
+          "y": 33.99
+        },
+        "muzzle": {
+          "x": 49.27,
+          "y": 34.15
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 32.0,
+          "y": 38.84
+        },
+        "support": {
+          "x": 40.0,
+          "y": 42.66
+        },
+        "lock": {
+          "x": 36.03,
+          "y": 37.84
+        },
+        "muzzle": {
+          "x": 52.02,
+          "y": 45.48
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 32.0,
+          "y": 40.41
+        },
+        "support": {
+          "x": 39.85,
+          "y": 43.45
+        },
+        "lock": {
+          "x": 36.01,
+          "y": 39.02
+        },
+        "muzzle": {
+          "x": 51.7,
+          "y": 45.09
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 30.59,
+          "y": 45.13
+        },
+        "support": {
+          "x": 38.36,
+          "y": 42.27
+        },
+        "lock": {
+          "x": 34.61,
+          "y": 43.89
+        },
+        "muzzle": {
+          "x": 49.44,
+          "y": 44.43
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 30.59,
+          "y": 48.44
+        },
+        "support": {
+          "x": 38.36,
+          "y": 42.27
+        },
+        "lock": {
+          "x": 34.78,
+          "y": 47.92
+        },
+        "muzzle": {
+          "x": 47.92,
+          "y": 42.88
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 31.29,
+          "y": 47.03
+        },
+        "support": {
+          "x": 38.36,
+          "y": 42.27
+        },
+        "lock": {
+          "x": 35.53,
+          "y": 46.99
+        },
+        "muzzle": {
+          "x": 48.04,
+          "y": 40.52
+        },
+        "triggerHandVisible": true
+      }
+    ],
+    "sw": [
+      {
+        "trigger": {
+          "x": 24.93,
+          "y": 34.28
+        },
+        "support": {
+          "x": 21.64,
+          "y": 40.1
+        },
+        "lock": {
+          "x": 23.58,
+          "y": 34.0
+        },
+        "muzzle": {
+          "x": 17.01,
+          "y": 45.64
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 25.64,
+          "y": 32.35
+        },
+        "support": {
+          "x": 23.04,
+          "y": 35.38
+        },
+        "lock": {
+          "x": 24.91,
+          "y": 30.57
+        },
+        "muzzle": {
+          "x": 19.71,
+          "y": 36.63
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 26.34,
+          "y": 36.01
+        },
+        "support": {
+          "x": 25.78,
+          "y": 43.55
+        },
+        "lock": {
+          "x": 26.06,
+          "y": 36.89
+        },
+        "muzzle": {
+          "x": 24.94,
+          "y": 51.96
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 24.93,
+          "y": 36.88
+        },
+        "support": {
+          "x": 26.17,
+          "y": 44.46
+        },
+        "lock": {
+          "x": 25.56,
+          "y": 37.81
+        },
+        "muzzle": {
+          "x": 28.05,
+          "y": 52.97
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 20.69,
+          "y": 38.77
+        },
+        "support": {
+          "x": 29.88,
+          "y": 44.39
+        },
+        "lock": {
+          "x": 20.88,
+          "y": 39.64
+        },
+        "muzzle": {
+          "x": 29.44,
+          "y": 51.87
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 19.27,
+          "y": 41.36
+        },
+        "support": {
+          "x": 29.88,
+          "y": 44.39
+        },
+        "lock": {
+          "x": 19.24,
+          "y": 42.93
+        },
+        "muzzle": {
+          "x": 31.49,
+          "y": 50.58
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 21.39,
+          "y": 41.37
+        },
+        "support": {
+          "x": 29.88,
+          "y": 44.39
+        },
+        "lock": {
+          "x": 21.47,
+          "y": 43.49
+        },
+        "muzzle": {
+          "x": 34.42,
+          "y": 49.74
+        },
+        "triggerHandVisible": true
+      }
+    ],
+    "nw": [
+      {
+        "trigger": {
+          "x": 32.0,
+          "y": 30.74
+        },
+        "support": {
+          "x": 23.87,
+          "y": 30.85
+        },
+        "lock": {
+          "x": 28.66,
+          "y": 28.12
+        },
+        "muzzle": {
+          "x": 12.4,
+          "y": 28.34
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 34.12,
+          "y": 30.23
+        },
+        "support": {
+          "x": 25.62,
+          "y": 27.71
+        },
+        "lock": {
+          "x": 31.74,
+          "y": 26.89
+        },
+        "muzzle": {
+          "x": 14.73,
+          "y": 21.85
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 32.0,
+          "y": 33.18
+        },
+        "support": {
+          "x": 24.0,
+          "y": 36.44
+        },
+        "lock": {
+          "x": 27.97,
+          "y": 31.91
+        },
+        "muzzle": {
+          "x": 11.98,
+          "y": 38.42
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 32.0,
+          "y": 33.34
+        },
+        "support": {
+          "x": 24.15,
+          "y": 37.62
+        },
+        "lock": {
+          "x": 27.99,
+          "y": 32.58
+        },
+        "muzzle": {
+          "x": 12.3,
+          "y": 41.14
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 33.41,
+          "y": 33.82
+        },
+        "support": {
+          "x": 25.64,
+          "y": 40.15
+        },
+        "lock": {
+          "x": 29.39,
+          "y": 32.77
+        },
+        "muzzle": {
+          "x": 14.56,
+          "y": 41.87
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 33.41,
+          "y": 35.71
+        },
+        "support": {
+          "x": 25.64,
+          "y": 40.15
+        },
+        "lock": {
+          "x": 29.22,
+          "y": 35.16
+        },
+        "muzzle": {
+          "x": 16.08,
+          "y": 42.37
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 32.71,
+          "y": 36.42
+        },
+        "support": {
+          "x": 25.64,
+          "y": 40.15
+        },
+        "lock": {
+          "x": 28.47,
+          "y": 36.46
+        },
+        "muzzle": {
+          "x": 15.96,
+          "y": 42.93
+        },
+        "triggerHandVisible": true
+      }
+    ],
+    "ne": [
+      {
+        "trigger": {
+          "x": 39.07,
+          "y": 34.28
+        },
+        "support": {
+          "x": 42.36,
+          "y": 31.97
+        },
+        "lock": {
+          "x": 40.42,
+          "y": 30.66
+        },
+        "muzzle": {
+          "x": 46.99,
+          "y": 26.04
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 38.36,
+          "y": 34.47
+        },
+        "support": {
+          "x": 40.96,
+          "y": 29.0
+        },
+        "lock": {
+          "x": 39.09,
+          "y": 30.31
+        },
+        "muzzle": {
+          "x": 44.29,
+          "y": 19.37
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 37.66,
+          "y": 36.01
+        },
+        "support": {
+          "x": 38.22,
+          "y": 35.55
+        },
+        "lock": {
+          "x": 37.94,
+          "y": 32.86
+        },
+        "muzzle": {
+          "x": 39.06,
+          "y": 31.94
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 39.07,
+          "y": 36.88
+        },
+        "support": {
+          "x": 37.83,
+          "y": 36.61
+        },
+        "lock": {
+          "x": 38.44,
+          "y": 33.8
+        },
+        "muzzle": {
+          "x": 35.95,
+          "y": 33.27
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 43.31,
+          "y": 40.18
+        },
+        "support": {
+          "x": 34.12,
+          "y": 38.02
+        },
+        "lock": {
+          "x": 43.12,
+          "y": 37.02
+        },
+        "muzzle": {
+          "x": 34.56,
+          "y": 34.43
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 44.73,
+          "y": 42.78
+        },
+        "support": {
+          "x": 34.12,
+          "y": 38.02
+        },
+        "lock": {
+          "x": 44.76,
+          "y": 40.15
+        },
+        "muzzle": {
+          "x": 32.51,
+          "y": 34.67
+        },
+        "triggerHandVisible": true
+      },
+      {
+        "trigger": {
+          "x": 42.61,
+          "y": 42.08
+        },
+        "support": {
+          "x": 34.12,
+          "y": 38.02
+        },
+        "lock": {
+          "x": 42.53,
+          "y": 39.96
+        },
+        "muzzle": {
+          "x": 29.58,
+          "y": 33.71
+        },
+        "triggerHandVisible": true
+      }
+    ]
+  },
+  "framesPerDirection": 7,
+  "durationMs": [
+    78,
+    98,
+    105,
+    110,
+    115,
+    126,
+    0
+  ],
+  "playback": "hold-last"
+}

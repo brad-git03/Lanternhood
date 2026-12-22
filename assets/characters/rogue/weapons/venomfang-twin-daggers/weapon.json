@@ -30,12 +30,12 @@
     ]
   },
   "frameSize": {
-    "width": 48,
-    "height": 48
+    "width": 96,
+    "height": 96
   },
   "groundAnchor": {
-    "x": 24,
-    "y": 45
+    "x": 48,
+    "y": 70
   },
   "rowOrder": [
     "se",
@@ -67,104 +67,184 @@
   },
   "overlays": {
     "idle": {
-      "framesPerDirection": 1,
-      "durationMs": [
-        0
-      ],
-      "playback": "hold",
       "files": {
-        "combined": "rogue-hand-gear-idle-4dir.png",
-        "main": "rogue-hand-main-dagger-idle-4dir.png",
-        "offhand": "rogue-hand-off-dagger-idle-4dir.png"
-      }
+        "combined": "idle-combined-4dir.png",
+        "main": "idle-main-4dir.png",
+        "offhand": "idle-offhand-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        150,
+        120,
+        140,
+        120,
+        130,
+        130
+      ],
+      "playback": "loop"
     },
     "walk": {
-      "framesPerDirection": 4,
-      "durationMs": [
-        90,
-        85,
-        90,
-        85
-      ],
-      "playback": "loop",
       "files": {
-        "combined": "rogue-hand-gear-walk-4dir.png",
-        "main": "rogue-hand-main-dagger-walk-4dir.png",
-        "offhand": "rogue-hand-off-dagger-walk-4dir.png"
-      }
+        "combined": "walk-combined-4dir.png",
+        "main": "walk-main-4dir.png",
+        "offhand": "walk-offhand-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "playback": "loop"
     },
     "death": {
-      "framesPerDirection": 5,
+      "files": {
+        "combined": "death-combined-4dir.png",
+        "main": "death-main-4dir.png",
+        "offhand": "death-offhand-4dir.png"
+      },
+      "framesPerDirection": 6,
       "durationMs": [
-        75,
+        85,
+        95,
+        100,
         105,
-        105,
-        125,
+        110,
         0
       ],
-      "playback": "hold-last",
-      "files": {
-        "combined": "rogue-hand-gear-death-4dir.png",
-        "main": "rogue-hand-main-dagger-death-4dir.png",
-        "offhand": "rogue-hand-off-dagger-death-4dir.png"
-      }
+      "playback": "hold-last"
     },
     "attack": {
-      "framesPerDirection": 5,
-      "durationMs": [
-        55,
-        60,
-        45,
-        55,
-        65
-      ],
-      "playback": "once",
-      "impactIndex": 2,
       "files": {
-        "combined": "rogue-hand-gear-attack-4dir.png",
-        "main": "rogue-hand-main-dagger-attack-4dir.png",
-        "offhand": "rogue-hand-off-dagger-attack-4dir.png"
-      }
+        "combined": "attack-combined-4dir.png",
+        "main": "attack-main-4dir.png",
+        "offhand": "attack-offhand-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        50,
+        50,
+        55,
+        55,
+        50,
+        55
+      ],
+      "playback": "once"
     },
-    "backstab": {
-      "framesPerDirection": 5,
-      "durationMs": [
-        75,
-        85,
-        55,
-        75,
-        65
-      ],
-      "playback": "once",
-      "impactIndex": 2,
+    "attack-off": {
       "files": {
-        "combined": "rogue-hand-gear-backstab-4dir.png",
-        "main": "rogue-hand-main-dagger-backstab-4dir.png",
-        "offhand": "rogue-hand-off-dagger-backstab-4dir.png"
-      }
+        "combined": "attack-off-combined-4dir.png",
+        "main": "attack-off-main-4dir.png",
+        "offhand": "attack-off-offhand-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        50,
+        50,
+        55,
+        55,
+        50,
+        55
+      ],
+      "playback": "once"
     },
     "twin-strike": {
-      "framesPerDirection": 7,
+      "files": {
+        "combined": "twin-strike-combined-4dir.png",
+        "main": "twin-strike-main-4dir.png",
+        "offhand": "twin-strike-offhand-4dir.png"
+      },
+      "framesPerDirection": 8,
       "durationMs": [
+        45,
+        45,
+        55,
+        45,
+        45,
+        55,
         50,
-        50,
+        55
+      ],
+      "playback": "once"
+    },
+    "backstab": {
+      "files": {
+        "combined": "backstab-combined-4dir.png",
+        "main": "backstab-main-4dir.png",
+        "offhand": "backstab-offhand-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        55,
+        55,
         65,
-        75,
+        60,
+        50,
+        50,
+        55
+      ],
+      "playback": "once"
+    },
+    "fan-of-knives": {
+      "files": {
+        "combined": "fan-of-knives-combined-4dir.png",
+        "main": "fan-of-knives-main-4dir.png",
+        "offhand": "fan-of-knives-offhand-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        55,
+        50,
+        50,
+        50,
         65,
         55,
-        70
+        55
       ],
-      "playback": "once",
-      "impactIndex": 2,
-      "impactIndices": [
-        2,
-        4
-      ],
+      "playback": "once"
+    },
+    "shadow-evade": {
       "files": {
-        "combined": "rogue-hand-gear-twin-strike-4dir.png",
-        "main": "rogue-hand-main-dagger-twin-strike-4dir.png",
-        "offhand": "rogue-hand-off-dagger-twin-strike-4dir.png"
-      }
+        "combined": "shadow-evade-combined-4dir.png",
+        "main": "shadow-evade-main-4dir.png",
+        "offhand": "shadow-evade-offhand-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        50,
+        55,
+        65,
+        55,
+        50,
+        50
+      ],
+      "playback": "once"
+    },
+    "sonic-slash": {
+      "files": {
+        "combined": "sonic-slash-combined-4dir.png",
+        "main": "sonic-slash-main-4dir.png",
+        "offhand": "sonic-slash-offhand-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        50,
+        50,
+        55,
+        50,
+        55,
+        80,
+        65
+      ],
+      "playback": "once"
     }
   },
   "icon": "assets/ui/items/venomfang-twin-daggers.png"

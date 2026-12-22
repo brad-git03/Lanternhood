@@ -3,12 +3,12 @@
   "name": "Nightshade Assassin Blades",
   "class": "rogue",
   "frameSize": {
-    "width": 48,
-    "height": 48
+    "width": 96,
+    "height": 96
   },
   "groundAnchor": {
-    "x": 24,
-    "y": 45
+    "x": 48,
+    "y": 70
   },
   "rowOrder": [
     "se",
@@ -27,11 +27,13 @@
         "main": "idle-main-4dir.png",
         "offhand": "idle-offhand-4dir.png"
       },
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "durationMs": [
-        285,
+        150,
+        120,
+        140,
+        120,
         130,
-        210,
         130
       ],
       "playback": "loop"
@@ -42,12 +44,16 @@
         "main": "walk-main-4dir.png",
         "offhand": "walk-offhand-4dir.png"
       },
-      "framesPerDirection": 4,
+      "framesPerDirection": 8,
       "durationMs": [
-        90,
-        85,
-        90,
-        85
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
       ],
       "playback": "loop"
     },
@@ -57,12 +63,13 @@
         "main": "death-main-4dir.png",
         "offhand": "death-offhand-4dir.png"
       },
-      "framesPerDirection": 5,
+      "framesPerDirection": 6,
       "durationMs": [
-        75,
+        85,
+        95,
+        100,
         105,
-        105,
-        125,
+        110,
         0
       ],
       "playback": "hold-last"
@@ -73,29 +80,31 @@
         "main": "attack-main-4dir.png",
         "offhand": "attack-offhand-4dir.png"
       },
-      "framesPerDirection": 5,
+      "framesPerDirection": 6,
       "durationMs": [
+        50,
+        50,
         55,
-        60,
-        45,
         55,
-        65
+        50,
+        55
       ],
       "playback": "once"
     },
-    "backstab": {
+    "attack-off": {
       "files": {
-        "combined": "backstab-combined-4dir.png",
-        "main": "backstab-main-4dir.png",
-        "offhand": "backstab-offhand-4dir.png"
+        "combined": "attack-off-combined-4dir.png",
+        "main": "attack-off-main-4dir.png",
+        "offhand": "attack-off-offhand-4dir.png"
       },
-      "framesPerDirection": 5,
+      "framesPerDirection": 6,
       "durationMs": [
-        75,
-        85,
+        50,
+        50,
         55,
-        75,
-        65
+        55,
+        50,
+        55
       ],
       "playback": "once"
     },
@@ -105,15 +114,90 @@
         "main": "twin-strike-main-4dir.png",
         "offhand": "twin-strike-offhand-4dir.png"
       },
-      "framesPerDirection": 7,
+      "framesPerDirection": 8,
       "durationMs": [
+        45,
+        45,
+        55,
+        45,
+        45,
+        55,
         50,
-        50,
+        55
+      ],
+      "playback": "once"
+    },
+    "backstab": {
+      "files": {
+        "combined": "backstab-combined-4dir.png",
+        "main": "backstab-main-4dir.png",
+        "offhand": "backstab-offhand-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        55,
+        55,
         65,
-        75,
+        60,
+        50,
+        50,
+        55
+      ],
+      "playback": "once"
+    },
+    "fan-of-knives": {
+      "files": {
+        "combined": "fan-of-knives-combined-4dir.png",
+        "main": "fan-of-knives-main-4dir.png",
+        "offhand": "fan-of-knives-offhand-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        55,
+        50,
+        50,
+        50,
         65,
         55,
-        70
+        55
+      ],
+      "playback": "once"
+    },
+    "shadow-evade": {
+      "files": {
+        "combined": "shadow-evade-combined-4dir.png",
+        "main": "shadow-evade-main-4dir.png",
+        "offhand": "shadow-evade-offhand-4dir.png"
+      },
+      "framesPerDirection": 6,
+      "durationMs": [
+        50,
+        55,
+        65,
+        55,
+        50,
+        50
+      ],
+      "playback": "once"
+    },
+    "sonic-slash": {
+      "files": {
+        "combined": "sonic-slash-combined-4dir.png",
+        "main": "sonic-slash-main-4dir.png",
+        "offhand": "sonic-slash-offhand-4dir.png"
+      },
+      "framesPerDirection": 8,
+      "durationMs": [
+        55,
+        50,
+        50,
+        55,
+        50,
+        55,
+        80,
+        65
       ],
       "playback": "once"
     }

@@ -51,22 +51,31 @@
   },
   "overlays": {
     "idle": {
-      "framesPerDirection": 1,
+      "framesPerDirection": 6,
       "durationMs": [
-        0
+        210,
+        160,
+        200,
+        160,
+        200,
+        160
       ],
-      "playback": "hold",
+      "playback": "loop",
       "files": {
         "combined": "mirebloom-staff-wand-idle-4dir.png"
       }
     },
     "walk": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 8,
       "durationMs": [
-        100,
-        100,
-        100,
-        100
+        82,
+        82,
+        82,
+        82,
+        82,
+        82,
+        82,
+        82
       ],
       "playback": "loop",
       "files": {
@@ -76,10 +85,10 @@
     "cast": {
       "framesPerDirection": 5,
       "durationMs": [
+        110,
+        115,
         100,
-        180,
-        80,
-        130,
+        105,
         100
       ],
       "playback": "once",
@@ -91,9 +100,9 @@
     "death": {
       "framesPerDirection": 5,
       "durationMs": [
+        85,
         100,
-        100,
-        100,
+        110,
         120,
         0
       ],

@@ -13,7 +13,7 @@ export const WARDEN_ANIM: ActorAnimDef = {
   rowOrder: wardenGripsJson.rowOrder as Direction[],
   clips: {
     idle: { ...wardenGripsJson.clips.idle, playback: 'loop' },
-    walk: { framesPerDirection: 4, durationMs: Array(4).fill(WARDEN_FRAME_MS), playback: 'loop' },
+    walk: { ...wardenGripsJson.clips.walk, playback: 'loop' },
     attack: { framesPerDirection: 5, durationMs: Array(5).fill(WARDEN_FRAME_MS), playback: 'once', impactIndex: 2 },
     death: {
       framesPerDirection: 5,

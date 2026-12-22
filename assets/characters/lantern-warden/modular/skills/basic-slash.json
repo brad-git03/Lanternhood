@@ -1,0 +1,45 @@
+{
+  "character": "lantern-warden",
+  "source": "PIXELFX",
+  "poseSource": "assets/characters/lantern-warden/source/blender/out/attack-poses.json",
+  "effects": {
+    "basic-slash": {
+      "file": "lantern-warden-fx-basic-slash-4dir.png",
+      "frameSize": {
+        "width": 80,
+        "height": 72
+      },
+      "effectOffset": {
+        "x": -16,
+        "y": -12
+      },
+      "framesPerDirection": 5,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "impactIndex": 2,
+      "attachTo": "actor-overlay"
+    },
+    "basic-hit-spark": {
+      "file": "lantern-warden-basic-hit-spark.png",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "frames": 3,
+      "durationMs": [
+        45,
+        55,
+        55
+      ],
+      "origin": {
+        "x": 24,
+        "y": 24
+      },
+      "attachTo": "target-chest"
+    }
+  }
+}

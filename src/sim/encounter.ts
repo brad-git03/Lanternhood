@@ -1,4 +1,5 @@
 import { REAPER_SCYTHE_GRIPS } from './class/reaper';
+import { REFLECT_DAMAGE_CAP_PCT } from './randomOptions';
 import { NEW_ACTIVE_IDS, NEW_SKILL_IDS } from './newSkillIds';
 import { emitNewSkillFx, newSkillAfterHit, newSkillDamageMultiplier, newSkillHealthChanged, releaseNewSkill,
   newSkillAt, stepNewSkills, newSkillBaseAmount, inCenteredSquare, GRAND_SLAM_RADIUS, POTION_PITCHER_WIDTH,
@@ -34,7 +35,7 @@ import {
   announceUltimate, clearUltimates, devotionRedirect, grimReaperBonus, isUltimate, makeUltimate, refreshUltimate, stepUltimates,
   ultimateTarget, type UltimateCast, type UltimateFxCue, type UltimateHooks, type UltimateId, type UltimateProcs,
 } from './ultimateCombat';
-import { isSoulBurstClass, SOUL_BURST_ACTION, SOUL_BURSTS, SOUL_BURST_DURATION, SOUL_BURST_LEVEL, type SoulBurstClass, type SoulBurstState } from './soulburst/catalog';
+import { isSoulBurstClass, SOUL_BURST_ACTION, SOUL_BURSTS, SOUL_BURST_DURATION, SOUL_BURST_ENABLED, SOUL_BURST_LEVEL, type SoulBurstClass, type SoulBurstState } from './soulburst/catalog';
 import { clearSoulBursts, soulBurstReady, soulDomain, soulHealing, soulSlow, stepSoulBursts, type SoulBurstDot } from './soulburst/combat';
 import { BOSS_STATUS, MIASMA_STATUS, activeExperimentalElixir, guardianAngelHealingMultiplier, skillStatusEffect, type DamageOverTime } from './statusEffects';
 import { attackSpeedMultiplier, BASE_CRIT_DAMAGE_PCT, hpRegenPerTick, manaRegenPerTick, REGEN_INTERVAL_MS } from './characters';
@@ -67,7 +68,7 @@ import type { ClipDef } from './clips';
 import { WARDEN_ANIM } from './class';
 import { DIRECTIONS, clipLengthMs, frameAt, impactTimeMs, strikeTimings, type ActorAnimDef, type Direction } from './clips';
 import { facingFromGridDelta, facingFromScreenDelta, project, type GridPoint } from './iso';
-import { findPath, walkSegmentClear } from './pathing';
+import { findPath, findPath8, walkSegmentClear } from './pathing';
 import { nextRandom } from './rng';
 import { affixBonuses, affixProc, ENCHANT_PROCS, type AffixId } from './enchanting';
 import { SERPENT_COMBAT, SERPENT_KIT, type SerpentElement } from './serpent';
@@ -953,7 +954,7 @@ function equipSkills(
   equippedActiveSkills?: Record<string, readonly (string | null)[]>,
 ): void {
   const baseId = classOverride ?? actor.id.replace(/^enemy-/, '').replace(/-\d+$/, '');
-  if (isSoulBurstClass(baseId) && (actor.stats.troopLevel ?? 0) >= SOUL_BURST_LEVEL && !actor.summon) {
+  if (SOUL_BURST_ENABLED && isSoulBurstClass(baseId) && (actor.stats.troopLevel ?? 0) >= SOUL_BURST_LEVEL && !actor.summon) {
     actor.soulBurst ??= { classId: baseId, energy: 0, readyAt: 0, queued: false };
   }
   const troop = baseId as 'warden' | 'wizard' | 'priest' | 'bard' | 'merchant' | 'rogue' | 'ninja' | 'brawler' | 'crusader' | 'gunner' | 'reaper' | 'dragoon' | 'samurai' | 'alchemist' | 'aegis-sage' | 'archer' | 'fencer' | LanternClass;
@@ -1621,6 +1622,14 @@ function applyHit(
     if (attacker.summon && soulDomain(enc, target, 'necromancer', false)) baseDmg *= 1.2;
     baseDmg *= cardAttackMultiplier(enc, attacker, target, cardHit);
     baseDmg *= newSkillDamageMultiplier(attacker, target, enc.timeMs, skillId, cardHit.melee);
+    const isRangedHit = !magic && (cardHit.projectile || Boolean(skillId && DIRECT_RANGED_SKILLS.has(skillId)));
+    if (isRangedHit && (attacker.stats.rangedDamagePct ?? 0) > 0) {
+      baseDmg *= 1 + attacker.stats.rangedDamagePct! / 100;
+    }
+    const isSkillHit = Boolean(skillId) && skillId !== attacker.basicSkillId;
+    if (isSkillHit && (attacker.stats.skillDamagePct ?? 0) > 0) {
+      baseDmg *= 1 + attacker.stats.skillDamagePct! / 100;
+    }
   }
   const spirit = attacker && (attacker.dragonsSpiritUntilMs ?? 0) > enc.timeMs
     ? skillStatusEffect('dragoon-dragons-spirit') : undefined;
@@ -1835,6 +1844,22 @@ function applyHit(
   }
   if (!secondary && hpLost > 0 && attacker && attacker.team !== target.team) {
     newSkillAfterHit(enc, newSkillHooks(enc), attacker, target, attackId, skillId, cardHit.melee);
+    if (!periodic && cardHit.melee && living(attacker) && (target.stats.reflectDamagePct ?? 0) > 0) {
+      const reflectPct = Math.min(REFLECT_DAMAGE_CAP_PCT, target.stats.reflectDamagePct!);
+      const reflectDmg = Math.max(1, Math.round(hpLost * reflectPct / 100));
+      applyHit(
+        enc,
+        target.id,
+        attackId,
+        attacker,
+        { damage: reflectDmg, critChancePct: 0, critDamagePct: 100, ignoreDefense: true, guaranteedHit: true },
+        undefined,
+        'reflect-damage',
+        true,
+        false,
+        false,
+      );
+    }
   }
   const allowances = offense.ultimateProcs;
   const spendHit = !offense.soul && !secondary && (!allowances || (!allowances.hit && hpLost > 0));
@@ -3173,7 +3198,10 @@ function startAttack(
   const merchantSkillClip: MerchantSkillClip | null = skillId === 'merchant-appraise-weakness' ? 'appraise-weakness'
     : skillId === 'merchant-coin-burst' ? 'coin-burst' : null;
   const rogueSkillClip: RogueSkillClip | null = skillId === 'rogue-backstab' ? 'backstab'
-    : (skillId === 'rogue-venom-coating' || (actor.rogue && !skillId)) ? 'twin-strike' : null;
+    : skillId === 'rogue-fan-of-knives' ? 'fan-of-knives'
+      : (skillId === 'rogue-shadow-step' || skillId === 'rogue-phantom-backstep') ? 'shadow-evade'
+        : skillId === 'rogue-sonic-slash' ? 'sonic-slash'
+          : (skillId === 'rogue-venom-coating' || (actor.rogue && !skillId)) ? 'twin-strike' : null;
   const ninjaSkillClip: NinjaSkillClip | null = skillId === 'ninja-smoke-veil' ? 'smoke-veil' : null;
   const brawlerSkillClip: BrawlerSkillClip | null = skillId === 'brawler-flurry-of-blows' ? 'flurry'
     : skillId === 'brawler-spinning-kick' ? 'spinning-kick' : null;
@@ -7095,8 +7123,8 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
         }
       }
     } else if (!fieldEngagement && !lineClear(enc.room, actor.pos, target.pos)) {
-      // Chases are local (within aggro range), so a bounded search is enough.
-      const path = findPath(enc.room, cellOf(actor.pos), cellOf(target.pos), undefined, CHASE_PATH_NODES);
+      // A* chase pathing scales across large 36x36+ maps without hitting the BFS node cap.
+      const path = findPath8(enc.room, cellOf(actor.pos), cellOf(target.pos), undefined, CHASE_PATH_NODES);
       if (path && path.length > 0) moveGoal = path[0];
     }
     const gd = dist(actor.pos, moveGoal);

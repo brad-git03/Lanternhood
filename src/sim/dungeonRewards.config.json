@@ -1,0 +1,27 @@
+{
+  "crypt": {
+    "marksPerClear": 10,
+    "drops": {
+      "Normal": [
+        { "id": "cyanCrystal", "percent": 100, "quantity": 1, "minFloor": 2 },
+        { "id": "purpleCrystal", "percent": 20, "quantity": 1, "minFloor": 5 }
+      ],
+      "Hard": [
+        { "id": "cyanCrystal", "percent": 100, "quantity": 2 },
+        { "id": "purpleCrystal", "percent": 45, "quantity": 1 },
+        { "id": "crypt-warden-seal", "percent": 5, "quantity": 1 },
+        { "id": "crypt-warden-seal", "percent": 12, "quantity": 1, "minFloor": 10 }
+      ],
+      "Nightmare": [
+        { "id": "cyanCrystal", "percent": 100, "quantity": 3 },
+        { "id": "purpleCrystal", "percent": 65, "quantity": 2 },
+        { "id": "sovereign-echo", "percent": 3, "quantity": 1 },
+        { "id": "sovereign-echo", "percent": 10, "quantity": 1, "minFloor": 10 }
+      ]
+    }
+  },
+  "items": {
+    "crypt-warden-seal": { "name": "Crypt Warden Seal", "rarity": "rare", "icon": "sunscarred-relic" },
+    "sovereign-echo": { "name": "Sovereign Echo", "rarity": "mythic", "icon": "dusk-purple-shard" }
+  }
+}

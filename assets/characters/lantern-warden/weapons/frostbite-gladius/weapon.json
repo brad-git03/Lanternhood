@@ -45,11 +45,29 @@
   "overlays": {
     "idle": {
       "file": "frostbite-gladius-idle-4dir.png",
-      "framesPerDirection": 1
+      "framesPerDirection": 6,
+      "durationMs": [
+        150,
+        130,
+        140,
+        130,
+        140,
+        130
+      ]
     },
     "walk": {
       "file": "frostbite-gladius-walk-4dir.png",
-      "framesPerDirection": 4
+      "framesPerDirection": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ]
     },
     "attack": {
       "file": "frostbite-gladius-attack-4dir.png",

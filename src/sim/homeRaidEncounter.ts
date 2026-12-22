@@ -16,7 +16,7 @@ import {
 } from './home';
 import { facingFromGridDelta, type GridPoint, type IsoProjection } from './iso';
 import { MONSTERS } from './monsters';
-import { findPath } from './pathing';
+import { findPath8 } from './pathing';
 import { equippedActiveSkillsMap, getTroopProgress, type Progression } from './progression';
 import { townHallMaxHp, type RaidPlan } from './raids';
 import { nextRandom } from './rng';
@@ -24,12 +24,20 @@ import { cellCenter, cellKey, cellOf, CRYPT_ROOM, type Cell, type RoomDef } from
 import { deriveStats, PRIEST_TROOP, WARDEN_TROOP, WIZARD_TROOP } from './troops';
 
 export const RAID_STEP_MS = STEP_MS;
+export const RAID_STALL_TIMEOUT_MS = 30_000;
+const RAID_UNSTUCK_DELAY_MS = 2_500;
 export const HOME_RAID_PROJECTION: IsoProjection = { originX: HOME_SIZE * 32, originY: 0, halfW: 32, halfH: 16 };
 
 export type HomeRaidHallEvent =
   | { t: number; type: 'hall-hit'; attacker: string; damage: number; hpLost: number; hpAfter: number }
   | { t: number; type: 'hall-regen'; hpAfter: number }
   | { t: number; type: 'outcome'; winner: 'hero' | 'raid' };
+
+interface ActorStuckTrack {
+  gx: number;
+  gy: number;
+  stalledMs: number;
+}
 
 export interface HomeRaidEncounter {
   plan: RaidPlan;
@@ -38,11 +46,15 @@ export interface HomeRaidEncounter {
     hp: number;
     maxHp: number;
     pos: GridPoint;
+    approachCell: Cell;
     regenerated: boolean;
   };
   walkable: Set<string>;
   outcome: { winner: 'hero' | 'raid'; atMs: number } | null;
   hallEvents: HomeRaidHallEvent[];
+  lastActivityMs: number;
+  seenEvents: number;
+  actorProgress: Record<string, ActorStuckTrack>;
 }
 
 function buildHomeRoomAndSpawns(_home: Home): {
@@ -73,9 +85,33 @@ function buildHomeRoomAndSpawns(_home: Home): {
   return { room, walkable, perimeter, walls };
 }
 
+function nearestWalkableCell(pos: GridPoint, walkable: Set<string>): Cell {
+  const origin = cellOf(pos);
+  if (walkable.has(cellKey(origin))) return origin;
+  let best = origin;
+  let bestD = Infinity;
+  for (let r = 1; r <= 6; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+        const c = { gx: origin.gx + dx, gy: origin.gy + dy };
+        if (!walkable.has(cellKey(c))) continue;
+        const d = Math.hypot(c.gx + 0.5 - pos.gx, c.gy + 0.5 - pos.gy);
+        if (d < bestD) {
+          bestD = d;
+          best = c;
+        }
+      }
+    }
+    if (bestD < Infinity) return best;
+  }
+  return origin;
+}
+
 export function createHomeRaidEncounter(p: Progression, plan: RaidPlan, seed: number): HomeRaidEncounter {
   const { room, walkable, perimeter } = buildHomeRoomAndSpawns(p.home);
   const hallPos: GridPoint = { ...HOME_TOWN_HALL_POS };
+  const hallApproachCell = nearestWalkableCell(hallPos, walkable);
   const maxHp = townHallMaxHp(p);
 
   const wardenProg = getTroopProgress(p, 'warden');
@@ -190,10 +226,13 @@ export function createHomeRaidEncounter(p: Progression, plan: RaidPlan, seed: nu
   return {
     plan,
     encounter,
-    townHall: { hp: maxHp, maxHp, pos: hallPos, regenerated: false },
+    townHall: { hp: maxHp, maxHp, pos: hallPos, approachCell: hallApproachCell, regenerated: false },
     walkable,
     outcome: null,
     hallEvents: [],
+    lastActivityMs: 0,
+    seenEvents: 0,
+    actorProgress: {},
   };
 }
 
@@ -221,6 +260,7 @@ function stepSiegeOnTownHall(raid: HomeRaidEncounter, dtMs: number): void {
         const damage = crit ? Math.max(1, Math.round((baseDmg * actor.stats.critDamagePct) / 100)) : Math.max(1, baseDmg);
         const hpLost = Math.min(raid.townHall.hp, damage);
         raid.townHall.hp = Math.max(0, raid.townHall.hp - hpLost);
+        raid.lastActivityMs = enc.timeMs;
         raid.hallEvents.push({
           t: enc.timeMs,
           type: 'hall-hit',
@@ -273,10 +313,10 @@ function stepSiegeOnTownHall(raid: HomeRaidEncounter, dtMs: number): void {
       }
     } else {
       const fromCell = cellOf(actor.pos);
-      const toCell = cellOf(hallPos);
+      const toCell = raid.townHall.approachCell;
       let waypoint = hallPos;
       if (fromCell.gx !== toCell.gx || fromCell.gy !== toCell.gy) {
-        const path = findPath(enc.room, fromCell, toCell, (c) => !raid.walkable.has(cellKey(c)) && (c.gx !== toCell.gx || c.gy !== toCell.gy));
+        const path = findPath8(enc.room, fromCell, toCell, (c) => !raid.walkable.has(cellKey(c)));
         if (path && path.length > 0) waypoint = path[0];
       }
       const dx = waypoint.gx - actor.pos.gx;
@@ -294,6 +334,82 @@ function stepSiegeOnTownHall(raid: HomeRaidEncounter, dtMs: number): void {
   }
 }
 
+function unstuckStalledActors(raid: HomeRaidEncounter, dtMs: number): void {
+  const enc = raid.encounter;
+  const inSiege = enc.winner === 'crypt';
+  for (const actor of enc.actors) {
+    if (actor.hp <= 0 || actor.state === 'dead' || actor.state === 'gone') continue;
+    if (actor.stats.moveSpeed <= 0 || actor.stats.aggroRange <= 0) continue;
+    if (inSiege && actor.team !== 'crypt') continue;
+
+    const prev = raid.actorProgress[actor.id];
+    if (!prev) {
+      raid.actorProgress[actor.id] = { gx: actor.pos.gx, gy: actor.pos.gy, stalledMs: 0 };
+      continue;
+    }
+
+    const moved = Math.hypot(actor.pos.gx - prev.gx, actor.pos.gy - prev.gy);
+    if (actor.attack || moved >= 0.2) {
+      prev.gx = actor.pos.gx;
+      prev.gy = actor.pos.gy;
+      prev.stalledMs = 0;
+      continue;
+    }
+
+    prev.stalledMs += dtMs;
+    if (prev.stalledMs < RAID_UNSTUCK_DELAY_MS) continue;
+
+    let toCell: Cell | null = null;
+    if (inSiege) {
+      const dHall = Math.hypot(raid.townHall.pos.gx - actor.pos.gx, raid.townHall.pos.gy - actor.pos.gy);
+      if (dHall <= actor.stats.range + 1.1) { prev.stalledMs = 0; continue; }
+      toCell = raid.townHall.approachCell;
+    } else {
+      let bestDist = Infinity;
+      let bestPos: GridPoint | null = null;
+      for (const foe of enc.actors) {
+        if (foe.team === actor.team || foe.hp <= 0 || foe.state === 'dead' || foe.state === 'gone') continue;
+        const d = Math.hypot(foe.pos.gx - actor.pos.gx, foe.pos.gy - actor.pos.gy);
+        if (d < bestDist) {
+          bestDist = d;
+          bestPos = foe.pos;
+        }
+      }
+      if (!bestPos || bestDist <= actor.stats.range || bestDist > actor.stats.aggroRange) {
+        prev.stalledMs = 0;
+        continue;
+      }
+      toCell = nearestWalkableCell(bestPos, raid.walkable);
+    }
+    if (!toCell) continue;
+
+    const fromCell = cellOf(actor.pos);
+    const path = findPath8(enc.room, fromCell, toCell, (c) => !raid.walkable.has(cellKey(c)));
+    if (path && path.length > 0) {
+      const next = path[0];
+      actor.pos.gx = next.gx;
+      actor.pos.gy = next.gy;
+      prev.gx = next.gx;
+      prev.gy = next.gy;
+      prev.stalledMs = 0;
+    }
+  }
+}
+
+function recordRaidActivity(raid: HomeRaidEncounter): void {
+  const enc = raid.encounter;
+  if (enc.events.length > raid.seenEvents) {
+    for (let i = raid.seenEvents; i < enc.events.length; i++) {
+      const t = enc.events[i].type;
+      if (t === 'hit' || t === 'attack-start' || t === 'cast-release' || t === 'skill-cast' || t === 'heal') {
+        raid.lastActivityMs = enc.timeMs;
+        break;
+      }
+    }
+    raid.seenEvents = enc.events.length;
+  }
+}
+
 export function stepHomeRaid(raid: HomeRaidEncounter, dtMs: number = RAID_STEP_MS): void {
   if (raid.outcome) return;
 
@@ -307,12 +423,35 @@ export function stepHomeRaid(raid: HomeRaidEncounter, dtMs: number = RAID_STEP_M
         { t: raid.encounter.timeMs, type: 'hall-regen', hpAfter: raid.townHall.maxHp },
         { t: raid.encounter.timeMs, type: 'outcome', winner: 'hero' },
       );
+      return;
     }
-    return;
+  } else if (raid.encounter.winner === 'crypt') {
+    // Defenders have fallen: surviving raiders besiege the Main Town Hall.
+    stepSiegeOnTownHall(raid, dtMs);
+    if (raid.outcome) return;
   }
 
-  // Defenders have fallen: surviving raiders besiege the Main Town Hall.
-  if (raid.encounter.winner === 'crypt') {
-    stepSiegeOnTownHall(raid, dtMs);
+  recordRaidActivity(raid);
+  unstuckStalledActors(raid, dtMs);
+
+  // Hard deadlock fallback: if no combat activity occurs for RAID_STALL_TIMEOUT_MS,
+  // resolve cleanly so the raid banner and Town Hall bar can never stay stuck.
+  if (raid.encounter.timeMs - raid.lastActivityMs >= RAID_STALL_TIMEOUT_MS) {
+    const heroAlive = raid.encounter.actors.some(
+      (a) => a.team === 'hero' && !a.summon && a.hp > 0 && a.state !== 'dead' && a.state !== 'gone',
+    );
+    if (heroAlive) {
+      raid.townHall.hp = raid.townHall.maxHp;
+      raid.townHall.regenerated = true;
+      raid.outcome = { winner: 'hero', atMs: raid.encounter.timeMs };
+      raid.hallEvents.push(
+        { t: raid.encounter.timeMs, type: 'hall-regen', hpAfter: raid.townHall.maxHp },
+        { t: raid.encounter.timeMs, type: 'outcome', winner: 'hero' },
+      );
+    } else {
+      raid.townHall.hp = 0;
+      raid.outcome = { winner: 'raid', atMs: raid.encounter.timeMs };
+      raid.hallEvents.push({ t: raid.encounter.timeMs, type: 'outcome', winner: 'raid' });
+    }
   }
 }

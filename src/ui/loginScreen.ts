@@ -4,8 +4,8 @@ import './loginScreen.css';
 import LOGIN_BG_URL from '../../assets/ui/login-bg.webp';
 import LOGIN_BG_VIDEO_URL from '../../assets/ui/login-bg.mp4';
 import WARDEN_IDLE_URL from '../../assets/characters/lantern-warden/modular/lantern-warden-body-idle-4dir.png';
-import WIZARD_IDLE_URL from '../../assets/characters/wizard/modular/wizard-body-idle-4dir.png';
-import PRIEST_IDLE_URL from '../../assets/characters/priest/modular/priest-body-idle-4dir.png';
+import WIZARD_IDLE_URL from '../../assets/characters/wizard/source/blender/out/wizard-preview-idle-4dir.png';
+import PRIEST_IDLE_URL from '../../assets/characters/priest/source/blender/out/priest-preview-idle-4dir.png';
 import ROGUE_IDLE_URL from '../../assets/characters/rogue/modular/rogue-body-idle-4dir.png';
 import {
   getCurrentAccount,
@@ -103,7 +103,8 @@ function starterStatsSummary(id: StarterHeroId): { hp: number; atkLabel: string;
 }
 
 function spriteSpanMarkup(sheetUrl: string, extraClass = ''): string {
-  return `<span class="starter-idle-sprite ${extraClass}" aria-hidden="true" style="--sheet:url('${sheetUrl}');--frames:4;--row:${IDLE_ROW_SW};--duration:720ms"></span>`;
+  const cols = sheetUrl === WIZARD_IDLE_URL || sheetUrl === PRIEST_IDLE_URL ? 6 : 4;
+  return `<span class="starter-idle-sprite ${extraClass}" aria-hidden="true" style="--sheet:url('${sheetUrl}');--frames:${cols};--row:${IDLE_ROW_SW};--duration:720ms"></span>`;
 }
 
 /**
@@ -230,7 +231,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
 
       root.innerHTML = `
         <div class="login-bg-stage" aria-hidden="true" style="background-image:url('${LOGIN_BG_URL}')">
-          <video class="login-bg-video" src="${LOGIN_BG_VIDEO_URL}" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
+          <video class="login-bg-video" autoplay muted loop playsinline preload="none" disablepictureinpicture></video>
           <div class="login-bg-vignette"></div>
         </div>
 
@@ -341,7 +342,18 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
       const video = root.querySelector<HTMLVideoElement>('.login-bg-video')!;
       video.muted = true;
       const playBackgroundVideo = () => {
-        void video.play().catch(() => video.classList.remove('is-playing'));
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+        if (reducedMotion || saveData) return;
+        const start = () => {
+          if (!root.isConnected || root.classList.contains('is-leaving')) return;
+          if (!video.getAttribute('src')) {
+            video.src = LOGIN_BG_VIDEO_URL;
+            video.load();
+          }
+          void video.play().catch(() => video.classList.remove('is-playing'));
+        };
+        window.requestAnimationFrame(() => window.setTimeout(start, 120));
       };
       video.addEventListener('playing', () => {
         video.classList.toggle('is-playing', !video.paused);

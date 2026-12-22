@@ -1,7 +1,7 @@
 // Compact HUD Objective Tracker + Tabbed Adventurer's Journal modal
 // (Main Chapters I–V, Crypt Milestones, Optional & Endgame Achievements, and Adventurer Rank EXP).
 
-import { GRAVE_MARK_URL, ITEM_ICON_URLS, MENU_ICON_URLS } from '../game/assets';
+import { GOLD_COIN_URL, GRAVE_MARK_URL, ITEM_ICON_URLS, MENU_ICON_URLS } from '../game/assets';
 import journalEmblem from '../../assets/ui/logo/lanternhood-emblem.png';
 import huntArt from '../../assets/cards/earthlime.webp';
 import achievementsIcon from '../../assets/ui/menu-icons/status-cartoon.png';
@@ -9,7 +9,7 @@ import type { ProgressionStore } from '../game/save';
 import {
   ADVENTURER_RANK_TIERS,
   adventurerRankFromXp,
-  bountyMarksReward,
+  bountyGoldReward,
   bountyRankXpReward,
   canPromoteAdventurerRank,
   countClaimableJournalTasks,
@@ -442,7 +442,7 @@ export function mountQuestTracker({
   function renderBountyCards(bounties: EvaluatedDailyBounty[]): string {
     return bounties.map((b) => {
       const pct = Math.round((b.current / Math.max(1, b.target)) * 100);
-      const marks = bountyMarksReward(b.def);
+      const gold = bountyGoldReward(b.def);
       const btnHtml = b.claimed
         ? `<span class="rj-task-done">Claimed ✓</span>`
         : b.canClaim
@@ -458,7 +458,7 @@ export function mountQuestTracker({
             <p>${b.def.description}</p>
             <div class="qt-bar"><i style="width:${pct}%"></i></div>
             <div class="rj-task-rewards">
-              <span class="qt-reward-chip"><img src="${GRAVE_MARK_URL}" width="12" height="12" alt="">+${marks} Grave Marks</span>
+              <span class="qt-reward-chip"><img src="${GOLD_COIN_URL}" width="12" height="12" alt="">+${gold.toLocaleString()} Gold</span>
               <span class="qt-reward-chip is-xp">+${bountyRankXpReward(b.def, store.state.journalChapter)} Rank XP</span>
             </div>
           </div>

@@ -1,0 +1,626 @@
+{
+  "frameSize": {
+    "width": 112,
+    "height": 96
+  },
+  "groundAnchor": {
+    "x": 56,
+    "y": 72
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sockets": {
+    "se": [
+      {
+        "rearGrip": {
+          "x": 54.76,
+          "y": 63.06
+        },
+        "forwardGrip": {
+          "x": 65.73,
+          "y": 55.42
+        },
+        "spearTip": {
+          "x": 84.54,
+          "y": 42.3
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 18.81,
+          "y": -13.12
+        },
+        "artFacing": "se",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 45.82,
+          "y": 60.83
+        },
+        "forwardGrip": {
+          "x": 59.11,
+          "y": 62.14
+        },
+        "spearTip": {
+          "x": 81.88,
+          "y": 64.39
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 22.77,
+          "y": 2.25
+        },
+        "artFacing": "se",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 53.3,
+          "y": 60.71
+        },
+        "forwardGrip": {
+          "x": 65.77,
+          "y": 63.67
+        },
+        "spearTip": {
+          "x": 87.15,
+          "y": 68.76
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 21.38,
+          "y": 5.09
+        },
+        "artFacing": "se",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 58.75,
+          "y": 60.59
+        },
+        "forwardGrip": {
+          "x": 70.22,
+          "y": 64.18
+        },
+        "spearTip": {
+          "x": 89.86,
+          "y": 70.33
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 19.64,
+          "y": 6.15
+        },
+        "artFacing": "se",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 53.83,
+          "y": 61.01
+        },
+        "forwardGrip": {
+          "x": 66.65,
+          "y": 60.62
+        },
+        "spearTip": {
+          "x": 88.63,
+          "y": 59.94
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 21.98,
+          "y": -0.68
+        },
+        "artFacing": "se",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 50.11,
+          "y": 62.52
+        },
+        "forwardGrip": {
+          "x": 63.3,
+          "y": 58.4
+        },
+        "spearTip": {
+          "x": 85.9,
+          "y": 51.33
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 22.6,
+          "y": -7.07
+        },
+        "artFacing": "se",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 54.76,
+          "y": 63.06
+        },
+        "forwardGrip": {
+          "x": 65.73,
+          "y": 55.42
+        },
+        "spearTip": {
+          "x": 84.54,
+          "y": 42.3
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 18.81,
+          "y": -13.12
+        },
+        "artFacing": "se",
+        "shaftOccludedByTorso": false
+      }
+    ],
+    "sw": [
+      {
+        "rearGrip": {
+          "x": 46.64,
+          "y": 57.76
+        },
+        "forwardGrip": {
+          "x": 54.04,
+          "y": 59.3
+        },
+        "spearTip": {
+          "x": 66.73,
+          "y": 61.94
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 12.69,
+          "y": 2.64
+        },
+        "artFacing": "sw",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 53.21,
+          "y": 54.34
+        },
+        "forwardGrip": {
+          "x": 48.89,
+          "y": 60.14
+        },
+        "spearTip": {
+          "x": 41.49,
+          "y": 70.07
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -7.4,
+          "y": 9.93
+        },
+        "artFacing": "sw",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 52.81,
+          "y": 57.77
+        },
+        "forwardGrip": {
+          "x": 46.46,
+          "y": 63.79
+        },
+        "spearTip": {
+          "x": 35.56,
+          "y": 74.12
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -10.9,
+          "y": 10.33
+        },
+        "artFacing": "sw",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 51.53,
+          "y": 59.73
+        },
+        "forwardGrip": {
+          "x": 43.5,
+          "y": 65.04
+        },
+        "spearTip": {
+          "x": 29.74,
+          "y": 74.14
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -13.76,
+          "y": 9.1
+        },
+        "artFacing": "sw",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 51.26,
+          "y": 57.56
+        },
+        "forwardGrip": {
+          "x": 46.6,
+          "y": 61.24
+        },
+        "spearTip": {
+          "x": 38.6,
+          "y": 67.55
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -8.0,
+          "y": 6.31
+        },
+        "artFacing": "sw",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 47.62,
+          "y": 55.39
+        },
+        "forwardGrip": {
+          "x": 51.65,
+          "y": 59.87
+        },
+        "spearTip": {
+          "x": 58.56,
+          "y": 67.57
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 6.91,
+          "y": 7.7
+        },
+        "artFacing": "sw",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 46.64,
+          "y": 57.76
+        },
+        "forwardGrip": {
+          "x": 54.04,
+          "y": 59.3
+        },
+        "spearTip": {
+          "x": 66.73,
+          "y": 61.94
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 12.69,
+          "y": 2.64
+        },
+        "artFacing": "sw",
+        "shaftOccludedByTorso": false
+      }
+    ],
+    "nw": [
+      {
+        "rearGrip": {
+          "x": 57.24,
+          "y": 53.71
+        },
+        "forwardGrip": {
+          "x": 46.27,
+          "y": 53.46
+        },
+        "spearTip": {
+          "x": 27.46,
+          "y": 53.04
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -18.81,
+          "y": -0.42
+        },
+        "artFacing": "nw",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 66.18,
+          "y": 58.04
+        },
+        "forwardGrip": {
+          "x": 52.89,
+          "y": 55.03
+        },
+        "spearTip": {
+          "x": 30.12,
+          "y": 49.88
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -22.77,
+          "y": -5.15
+        },
+        "artFacing": "nw",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 58.7,
+          "y": 57.52
+        },
+        "forwardGrip": {
+          "x": 46.23,
+          "y": 54.13
+        },
+        "spearTip": {
+          "x": 24.85,
+          "y": 48.32
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -21.38,
+          "y": -5.81
+        },
+        "artFacing": "nw",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 53.25,
+          "y": 56.12
+        },
+        "forwardGrip": {
+          "x": 41.78,
+          "y": 51.68
+        },
+        "spearTip": {
+          "x": 22.14,
+          "y": 44.08
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -19.64,
+          "y": -7.6
+        },
+        "artFacing": "nw",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 58.17,
+          "y": 56.27
+        },
+        "forwardGrip": {
+          "x": 45.35,
+          "y": 51.21
+        },
+        "spearTip": {
+          "x": 23.37,
+          "y": 42.54
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -21.98,
+          "y": -8.67
+        },
+        "artFacing": "nw",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 61.89,
+          "y": 54.14
+        },
+        "forwardGrip": {
+          "x": 48.7,
+          "y": 54.05
+        },
+        "spearTip": {
+          "x": 26.1,
+          "y": 53.9
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -22.6,
+          "y": -0.15
+        },
+        "artFacing": "nw",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 57.24,
+          "y": 53.71
+        },
+        "forwardGrip": {
+          "x": 46.27,
+          "y": 53.46
+        },
+        "spearTip": {
+          "x": 27.46,
+          "y": 53.04
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -18.81,
+          "y": -0.42
+        },
+        "artFacing": "nw",
+        "shaftOccludedByTorso": true
+      }
+    ],
+    "ne": [
+      {
+        "rearGrip": {
+          "x": 65.36,
+          "y": 59.01
+        },
+        "forwardGrip": {
+          "x": 57.96,
+          "y": 49.57
+        },
+        "spearTip": {
+          "x": 45.27,
+          "y": 33.4
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -12.69,
+          "y": -16.17
+        },
+        "artFacing": "ne",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 58.79,
+          "y": 64.52
+        },
+        "forwardGrip": {
+          "x": 63.11,
+          "y": 57.03
+        },
+        "spearTip": {
+          "x": 70.51,
+          "y": 44.2
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 7.4,
+          "y": -12.83
+        },
+        "artFacing": "ne",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 59.19,
+          "y": 60.47
+        },
+        "forwardGrip": {
+          "x": 65.54,
+          "y": 54.02
+        },
+        "spearTip": {
+          "x": 76.44,
+          "y": 42.96
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 10.9,
+          "y": -11.06
+        },
+        "artFacing": "ne",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 60.47,
+          "y": 56.98
+        },
+        "forwardGrip": {
+          "x": 68.5,
+          "y": 50.82
+        },
+        "spearTip": {
+          "x": 82.26,
+          "y": 40.27
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 13.76,
+          "y": -10.55
+        },
+        "artFacing": "ne",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 60.74,
+          "y": 59.72
+        },
+        "forwardGrip": {
+          "x": 65.4,
+          "y": 50.59
+        },
+        "spearTip": {
+          "x": 73.4,
+          "y": 34.93
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": 8.0,
+          "y": -15.66
+        },
+        "artFacing": "ne",
+        "shaftOccludedByTorso": true
+      },
+      {
+        "rearGrip": {
+          "x": 64.38,
+          "y": 61.27
+        },
+        "forwardGrip": {
+          "x": 60.35,
+          "y": 52.58
+        },
+        "spearTip": {
+          "x": 53.44,
+          "y": 37.66
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -6.91,
+          "y": -14.92
+        },
+        "artFacing": "ne",
+        "shaftOccludedByTorso": false
+      },
+      {
+        "rearGrip": {
+          "x": 65.36,
+          "y": 59.01
+        },
+        "forwardGrip": {
+          "x": 57.96,
+          "y": 49.57
+        },
+        "spearTip": {
+          "x": 45.27,
+          "y": 33.4
+        },
+        "weaponDropped": false,
+        "shaftAxis": {
+          "x": -12.69,
+          "y": -16.17
+        },
+        "artFacing": "ne",
+        "shaftOccludedByTorso": true
+      }
+    ]
+  },
+  "framesPerDirection": 7,
+  "durationMs": [
+    95,
+    110,
+    60,
+    55,
+    75,
+    75,
+    100
+  ],
+  "playback": "once",
+  "impactIndex": 3
+}

@@ -24,12 +24,14 @@
       "files": {
         "combined": "idle-combined-4dir.png"
       },
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "durationMs": [
-        260,
+        150,
+        130,
         140,
-        200,
-        140
+        130,
+        140,
+        130
       ],
       "playback": "loop"
     },
@@ -37,7 +39,17 @@
       "files": {
         "combined": "walk-combined-4dir.png"
       },
-      "framesPerDirection": 4
+      "framesPerDirection": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ]
     },
     "attack": {
       "files": {

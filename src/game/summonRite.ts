@@ -24,7 +24,11 @@ import {
 import { sound } from './audio';
 
 const characterSheets = import.meta.glob<string>(
-  ['../../assets/characters/**/*-idle-4dir.png', '../../assets/generated/character-outlines/**/*-idle-4dir.png'],
+  [
+    '../../assets/characters/**/*-idle-4dir.png',
+    '!../../assets/characters/**/blender-hd/**',
+    '../../assets/generated/character-outlines/**/*-idle-4dir.png',
+  ],
   { eager: true, query: '?url', import: 'default' },
 );
 /** URL of an idle sheet named relative to assets/, or undefined if the file is missing. */

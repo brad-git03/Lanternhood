@@ -24,11 +24,13 @@
       "files": {
         "combined": "idle-combined-4dir.png"
       },
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "durationMs": [
-        300,
+        200,
         150,
-        250,
+        190,
+        150,
+        190,
         150
       ],
       "playback": "loop"
@@ -37,12 +39,16 @@
       "files": {
         "combined": "walk-combined-4dir.png"
       },
-      "framesPerDirection": 4,
+      "framesPerDirection": 8,
       "durationMs": [
-        100,
-        100,
-        100,
-        100
+        78,
+        78,
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
       ],
       "playback": "loop"
     },
@@ -53,9 +59,9 @@
       "framesPerDirection": 5,
       "durationMs": [
         100,
-        180,
-        80,
-        130,
+        110,
+        90,
+        100,
         100
       ],
       "playback": "once"
@@ -66,9 +72,9 @@
       },
       "framesPerDirection": 5,
       "durationMs": [
+        85,
         100,
-        100,
-        100,
+        110,
         120,
         0
       ],

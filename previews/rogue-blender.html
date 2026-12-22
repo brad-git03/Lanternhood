@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rogue Comparison — Current vs. Blender 3D-to-Pixel</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 15px/1.45 system-ui, -apple-system, sans-serif;
+      color: #eadfcf;
+      background: #14181f;
+    }
+    * { box-sizing: border-box; }
+    main { max-width: 72rem; margin: 1.5rem auto 3rem; padding: 0 1.25rem; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; margin-bottom: 1rem; }
+    h1 { margin: 0; font: 700 1.75rem Georgia, serif; color: #f6ead7; }
+    .subtitle { margin: 0; color: #9aa7b8; font-size: .92rem; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center;
+      padding: .75rem 1rem; background: #1d232e; border: 1px solid #303a49; border-radius: .45rem;
+      margin-bottom: 1.1rem;
+    }
+    .control-group { display: inline-flex; align-items: center; gap: .4rem; }
+    label { font-size: .88rem; color: #c4cfde; display: inline-flex; align-items: center; gap: .4rem; }
+    button, select {
+      font: inherit; font-size: .88rem; padding: .38rem .65rem;
+      background: #27303e; color: #f0e6d8; border: 1px solid #4e5b6e; border-radius: .3rem;
+      cursor: pointer;
+    }
+    button:hover, select:hover { background: #313d4f; border-color: #7c8ca3; }
+    button.active { background: #6b2430; border-color: #d46b78; color: #fff4ec; }
+    :focus-visible { outline: 2px solid #ebb17b; outline-offset: 2px; }
+
+    .section-title {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin: 1.4rem 0 .6rem; font-size: 1.05rem; font-weight: 600; color: #eab07e;
+    }
+    .section-title span { font-size: .82rem; font-weight: 400; color: #96a4b7; }
+
+    .arena-card {
+      background: #1a202a; border: 1px solid #303a49; border-radius: .5rem;
+      padding: .85rem; display: flex; flex-direction: column; align-items: center; gap: .6rem;
+      overflow-x: auto;
+    }
+    #arena {
+      display: block; image-rendering: pixelated; background: #13171f;
+      border: 1px solid #2b3442; border-radius: .35rem; cursor: pointer;
+    }
+    .arena-legend {
+      display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: .86rem; color: #c7d1df;
+    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .35rem; vertical-align: middle; }
+    .dot.current { background: #6ea8fe; }
+    .dot.blender { background: #f3586b; }
+
+    .compare-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem;
+    }
+    .dir-card {
+      background: #1a202a; border: 1px solid #303a49; border-radius: .45rem;
+      padding: .75rem; display: flex; flex-direction: column; gap: .5rem;
+    }
+    .dir-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .85rem; font-weight: 600; color: #d6e0ee; letter-spacing: .04em;
+    }
+    .pair {
+      display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; align-items: end;
+    }
+    figure {
+      margin: 0; padding: .45rem .35rem .5rem; background: #141922;
+      border: 1px solid #293241; border-radius: .35rem;
+      display: flex; flex-direction: column; align-items: center; gap: .35rem;
+      overflow: hidden;
+    }
+    figure.blender { border-color: #4f2c36; }
+    canvas.sprite { image-rendering: pixelated; display: block; }
+    figcaption { font-size: .78rem; color: #a7b4c6; text-align: center; }
+    figcaption strong { display: block; color: #e8dfd2; font-weight: 600; }
+    #status { margin: 0; font-size: .86rem; color: #eab07e; min-height: 1.3em; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Rogue Comparison · Current vs. Blender</h1>
+    <p class="subtitle">96×96 isometric pixel art · 4-direction side-by-side &amp; live tile walk test</p>
+  </header>
+
+  <div class="controls">
+    <div class="control-group" role="group" aria-label="Animation">
+      <button type="button" data-action="walk" class="active">Walk</button>
+      <button type="button" data-action="idle">Idle</button>
+      <button type="button" data-action="attack">Attack (Cross-Thrust vs Twin-Strike)</button>
+    </div>
+
+    <label>Zoom
+      <select id="zoom">
+        <option value="1">1×</option>
+        <option value="2" selected>2×</option>
+        <option value="3">3×</option>
+      </select>
+    </label>
+
+    <label>Speed
+      <select id="speed">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+    </label>
+
+    <label>Blender layer
+      <select id="layer">
+        <option value="preview" selected>Baked (Body + Daggers + VFX)</option>
+        <option value="body">Modular Body Only</option>
+      </select>
+    </label>
+
+    <button id="play" type="button">Pause</button>
+    <button id="step" type="button">Step frame</button>
+  </div>
+
+  <p id="status">Loading sprites…</p>
+
+  <div class="section-title">
+    Live Isometric Tile Walk Arena
+    <span>Click arena to cycle patrol direction · both Rogues walk the same diamond path in sync</span>
+  </div>
+  <div class="arena-card">
+    <canvas id="arena" width="520" height="260"></canvas>
+    <div class="arena-legend">
+      <span><i class="dot current"></i>Left: <strong>Current Rogue</strong> (6f walk / 6f idle / 8f twin-strike)</span>
+      <span><i class="dot blender"></i>Right: <strong>Blender Rogue</strong> (8f walk / 6f idle / 10f cross-thrust)</span>
+    </div>
+  </div>
+
+  <div class="section-title">
+    4-Direction Frame-by-Frame Comparison
+    <span>SE · SW · NW · NE aligned at groundAnchor (48, 70)</span>
+  </div>
+  <div class="compare-grid" id="grid"></div>
+</main>
+
+<script type="module" src="./rogue-blender.js"></script>
+</body>
+</html>

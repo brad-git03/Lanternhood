@@ -74,7 +74,7 @@ export interface BrewRecipe {
   id: string;
   potionId: string;
   name: string;
-  marks: number;
+  gold: number;
   goods: Partial<Record<GoodsId, number>>;
   items: Record<string, number>;
   /** Timing bar parameters (0..100 track). */
@@ -90,7 +90,7 @@ export const BREW_RECIPES: readonly BrewRecipe[] = [
     id: 'brew-vitality',
     potionId: 'potion-vitality-draught',
     name: 'Vitality Draught',
-    marks: 2,
+    gold: 20,
     goods: { redHerb: 1 },
     items: { 'slime-gel': 1 },
     targetCenter: 50,
@@ -102,7 +102,7 @@ export const BREW_RECIPES: readonly BrewRecipe[] = [
     id: 'brew-ward-vial',
     potionId: 'potion-healing-vial',
     name: 'Salmon Ward Vial',
-    marks: 2,
+    gold: 20,
     goods: { redHerb: 1, salmon: 1 },
     items: {},
     targetCenter: 55,
@@ -114,7 +114,7 @@ export const BREW_RECIPES: readonly BrewRecipe[] = [
     id: 'brew-quicksilver',
     potionId: 'potion-quicksilver-tonic',
     name: 'Quicksilver Tonic',
-    marks: 3,
+    gold: 30,
     goods: { blueHerb: 1 },
     items: { 'bog-slime-gland': 1 },
     targetCenter: 46,
@@ -126,7 +126,7 @@ export const BREW_RECIPES: readonly BrewRecipe[] = [
     id: 'brew-fury',
     potionId: 'potion-fury-elixir',
     name: 'Ember Fury Elixir',
-    marks: 4,
+    gold: 40,
     goods: { redHerb: 2 },
     items: { 'solar-ember-core': 1 },
     targetCenter: 52,
@@ -138,7 +138,7 @@ export const BREW_RECIPES: readonly BrewRecipe[] = [
     id: 'brew-fortune',
     potionId: 'potion-fortune-brew',
     name: 'Golden Fortune Brew',
-    marks: 4,
+    gold: 40,
     goods: { blueHerb: 1, goldSalmon: 1 },
     items: {},
     targetCenter: 48,
@@ -174,7 +174,7 @@ export function computeBatchYield(batchQty: number, rating: BrewRating, singleRo
 /** Maximum batch size affordable for `recipe`. */
 export function maxBrewBatch(p: Progression, recipe: BrewRecipe): number {
   let max = Infinity;
-  if (recipe.marks > 0) max = Math.min(max, Math.floor(p.marks / recipe.marks));
+  if (recipe.gold > 0) max = Math.min(max, Math.floor(p.gold / recipe.gold));
   for (const [g, need] of Object.entries(recipe.goods)) {
     if (need && need > 0) max = Math.min(max, Math.floor((p.town.goods[g as GoodsId] ?? 0) / need));
   }
@@ -223,7 +223,7 @@ export function brewPotionBatch(
     potionId: recipe.potionId,
     state: {
       ...p,
-      marks: p.marks - recipe.marks * qty,
+      gold: p.gold - recipe.gold * qty,
       items: nextItems,
       town: { ...p.town, goods: nextGoods },
     },
@@ -259,7 +259,7 @@ export interface TransmuteRecipe {
   inputItemId?: string;
   inputGoodsId?: GoodsId;
   inputQty: number;
-  marks: number;
+  gold: number;
   outputType: 'cyanCrystal' | 'purpleCrystal' | 'item';
   outputId: string;
   outputQty: number;
@@ -271,7 +271,7 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     name: 'Refine Cyan Crystal',
     inputItemId: 'cyan-crystal-sliver',
     inputQty: 3,
-    marks: 4,
+    gold: 40,
     outputType: 'cyanCrystal',
     outputId: 'cyanCrystal',
     outputQty: 1,
@@ -281,7 +281,7 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     name: 'Refine Purple Crystal',
     inputItemId: 'dusk-purple-shard',
     inputQty: 3,
-    marks: 6,
+    gold: 60,
     outputType: 'purpleCrystal',
     outputId: 'purpleCrystal',
     outputQty: 1,
@@ -291,7 +291,7 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     name: 'Condense Clay Core',
     inputItemId: 'chipped-bone',
     inputQty: 5,
-    marks: 3,
+    gold: 30,
     outputType: 'item',
     outputId: 'clay-core',
     outputQty: 1,
@@ -301,7 +301,7 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     name: 'Distill Bog Gland',
     inputItemId: 'slime-gel',
     inputQty: 4,
-    marks: 3,
+    gold: 30,
     outputType: 'item',
     outputId: 'bog-slime-gland',
     outputQty: 1,
@@ -311,7 +311,7 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     name: 'Distill Herb Essence',
     inputGoodsId: 'redHerb',
     inputQty: 10,
-    marks: 2,
+    gold: 20,
     outputType: 'cyanCrystal',
     outputId: 'cyanCrystal',
     outputQty: 2,
@@ -321,7 +321,7 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     name: 'Condense Mana Blossom',
     inputGoodsId: 'blueHerb',
     inputQty: 8,
-    marks: 3,
+    gold: 30,
     outputType: 'purpleCrystal',
     outputId: 'purpleCrystal',
     outputQty: 2,
@@ -331,7 +331,7 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     name: 'Char Oak Resin',
     inputGoodsId: 'oakLog',
     inputQty: 8,
-    marks: 2,
+    gold: 20,
     outputType: 'cyanCrystal',
     outputId: 'cyanCrystal',
     outputQty: 2,
@@ -341,7 +341,7 @@ export const TRANSMUTE_RECIPES: readonly TransmuteRecipe[] = [
     name: 'Extract Golden Oil',
     inputGoodsId: 'goldSalmon',
     inputQty: 4,
-    marks: 3,
+    gold: 30,
     outputType: 'purpleCrystal',
     outputId: 'purpleCrystal',
     outputQty: 2,
@@ -353,7 +353,7 @@ export function transmuteMaterial(p: Progression, recipeId: string, batch = 1): 
   if (!recipe) return { ok: false, reason: 'unknown-recipe' };
   const count = Math.floor(batch);
   if (count <= 0) return { ok: false, reason: 'invalid-quantity' };
-  if (p.marks < recipe.marks * count) return { ok: false, reason: 'insufficient-marks' };
+  if (p.gold < recipe.gold * count) return { ok: false, reason: 'insufficient-gold' };
 
   const nextItems = { ...p.items };
   const nextGoods = { ...p.town.goods };
@@ -381,7 +381,7 @@ export function transmuteMaterial(p: Progression, recipeId: string, batch = 1): 
     ok: true,
     state: {
       ...p,
-      marks: p.marks - recipe.marks * count,
+      gold: p.gold - recipe.gold * count,
       materials: nextMats,
       items: nextItems,
       town: usedGoods ? { ...p.town, goods: nextGoods } : p.town,

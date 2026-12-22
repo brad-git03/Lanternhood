@@ -15,7 +15,7 @@ import {
 import { getMapConfig } from './maps';
 import { MONSTERS } from './monsters';
 import {
-  addLootItems, addPartyCombatXp, createProgression, equipItem, getTroopProgress,
+  addLootItems, addPartyCombatXp, attributePointCost, createProgression, equipItem, getTroopProgress,
   normalizeProgression, recordWildFieldCombat, spendAttributes, type Progression,
 } from './progression';
 import { nextRandom } from './rng';
@@ -514,9 +514,21 @@ describe('fieldsEncounter', () => {
     prepared = save(equipItem(prepared, 'warden', 'armor', 'crypt-mail'));
     prepared = save(equipItem(prepared, 'priest', 'weapon', 'ember-staff'));
     for (const [hero, stat] of [['warden', 'str'], ['priest', 'int']] as const) {
-      const points = getTroopProgress(prepared, hero).unspentPoints;
-      const vit = Math.floor(points / 3);
-      prepared = save(spendAttributes(prepared, { vit, [stat]: points - vit }, hero));
+      let rem = getTroopProgress(prepared, hero).unspentPoints;
+      const alloc: Partial<Record<'vit' | 'str' | 'int', number>> = { vit: 0, [stat]: 0 };
+      const order = [stat, stat, 'vit'] as const;
+      let idx = 0;
+      while (rem > 0) {
+        const key = order[idx % order.length];
+        const cost = attributePointCost(alloc[key] ?? 0);
+        if (cost > rem) break;
+        alloc[key] = (alloc[key] ?? 0) + 1;
+        rem -= cost;
+        idx++;
+      }
+      if ((alloc.vit ?? 0) + (alloc[stat] ?? 0) > 0) {
+        prepared = save(spendAttributes(prepared, alloc, hero));
+      }
     }
 
     for (const seed of [42, 209, 413]) {

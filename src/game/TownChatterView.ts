@@ -31,6 +31,7 @@ export interface ChatSpeaker {
   pos: GridPoint;
   view: Phaser.GameObjects.Container;
   classId: string;
+  weaponId?: string;
   /** Crimson Knight skin for the Warden. */
   crimson?: boolean;
 }
@@ -190,6 +191,7 @@ export class TownChatterView {
     const demo = createSkillDemo(classId, sc.skillId, room);
     const enc = demo.encounter;
     const hero = enc.actors[0];
+    hero.equippedWeaponId = performer.weaponId;
     const performerPos = performer.pos;
     const watcherPos = watcher.pos;
     const origin = { ...hero.pos };

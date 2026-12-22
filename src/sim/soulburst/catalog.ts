@@ -2,6 +2,8 @@ import type { Element } from '../elements';
 import type { GridPoint } from '../iso';
 import { cellKey, cellOf, isFloor, type Cell, type RoomDef } from '../room';
 
+// Paused for design review. See SOUL_BURST.md.
+export const SOUL_BURST_ENABLED: boolean = false;
 export const SOUL_BURST_ACTION = 'soul-burst';
 export const SOUL_BURST_LEVEL = 30;
 export const SOUL_BURST_COOLDOWN = 60_000;

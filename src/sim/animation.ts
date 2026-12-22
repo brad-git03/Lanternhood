@@ -1,3 +1,4 @@
+import { blenderCast } from './class/blender';
 import { isLanternClass, lanternAction, LANTERN_KITS } from './class/lanternhood';
 import { AEGIS_SAGE_CLIPS, type AegisSageAction } from './class/aegisSage';
 import { archerQuickstepAt } from './class/archer';
@@ -39,14 +40,14 @@ export interface PoseFrame {
   brawlerSkillClip?: BrawlerSkillClip;
   crusaderSkillClip?: CrusaderSkillClip;
   gunnerSkillClip?: GunnerSkillClip;
-  reaperSkillClip?: ReaperSkillClip;
+  reaperSkillClip?: ReaperSkillClip | 'cast';
   dragoonSkillClip?: DragoonSkillClip;
   samuraiAction?: SamuraiAction;
   lanternAction?: string;
   sageAction?: AegisSageAction;
   alchemistSkillClip?: AlchemistSkillClip;
   /** Set while the Fencer plays a skill clip (lunge, riposte, en garde, thousandfold). */
-  fencerSkillClip?: FencerSkillClip;
+  fencerSkillClip?: FencerSkillClip | 'cast';
   serpentCast?: true;
   kharokCast?: true;
   regentCast?: true;
@@ -75,8 +76,10 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
     const retreat = actor.hp > 0 ? actor.emergencyRetreat : undefined;
     const attack = actor.state === 'attack' ? actor.attack : undefined;
     if (retreat || attack) {
-      const key = lanternAction(anim.id, retreat?.profile.id ?? attack?.skillId);
-      const clip = LANTERN_KITS[anim.id].clips[key] ?? anim.clips.attack;
+      const requested = lanternAction(anim.id, retreat?.profile.id ?? attack?.skillId);
+      const clips = LANTERN_KITS[anim.id].clips;
+      const key = clips[requested] ? requested : 'attack';
+      const clip = clips[key];
       const direction = retreat?.facing ?? actor.facing;
       const elapsed = retreat ? retreat.elapsed * clipLengthMs(clip)
         / (retreat.profile.windup + retreat.profile.travel + retreat.profile.recovery)
@@ -88,6 +91,14 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
   }
   if (actor.emergencyRetreat && actor.hp > 0) {
     const { elapsed, profile, facing, arrived } = actor.emergencyRetreat;
+    // Wraith Drift and Flèche Sidestep use the kit's free-standing cast motion.
+    if (actor.reaper || actor.fencer) {
+      const clip = blenderCast(actor.reaper ? 'reaper' : 'fencer');
+      const index = frameAt(clip, elapsed * clipLengthMs(clip) / (profile.windup + profile.travel + profile.recovery));
+      return { action: 'attack', direction: facing, index,
+        frame: anim.rowOrder.indexOf(facing) * clip.framesPerDirection + index,
+        reaperSkillClip: actor.reaper ? 'cast' : undefined, fencerSkillClip: actor.fencer ? 'cast' : undefined };
+    }
     const action = arrived && elapsed > profile.windup + profile.travel + profile.recovery / 2 ? 'idle' : 'attack';
     const index = action === 'idle' ? 0 : Math.min(anim.clips.attack.framesPerDirection - 1,
       elapsed < profile.windup / 2 ? 0 : elapsed < profile.windup ? 1 : Math.min(2, anim.clips.attack.impactIndex ?? 2));
@@ -171,7 +182,8 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
       }
       if (actor.attack?.crusaderSkillClip) {
         const clip = CRUSADER_SKILL_CLIPS[actor.attack.crusaderSkillClip];
-        index = frameAt(clip, attackClipTime(actor.attack));
+        // Keep combat cues on simulation time, sampling the corresponding Blender poses.
+        index = renderedSkillIndex(actor.attack.crusaderSkillClip, frameAt(clip, attackClipTime(actor.attack)));
         const row = anim.rowOrder.indexOf(actor.facing);
         return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, crusaderSkillClip: actor.attack.crusaderSkillClip };
       }
@@ -212,7 +224,8 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
       }
       if (actor.attack?.fencerSkillClip) {
         const clip = FENCER_SKILL_CLIPS[actor.attack.fencerSkillClip];
-        index = frameAt(clip, attackClipTime(actor.attack));
+        // Keep combat cues on simulation time, sampling the corresponding Blender poses.
+        index = renderedSkillIndex(actor.attack.fencerSkillClip, frameAt(clip, attackClipTime(actor.attack)));
         const row = anim.rowOrder.indexOf(actor.facing);
         return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, fencerSkillClip: actor.attack.fencerSkillClip };
       }
@@ -284,4 +297,15 @@ export type GripTable = Record<Direction, Record<Action, Grip[]>>;
 
 export function resolveGrip(grips: GripTable, pose: PoseFrame): Grip {
   return grips[pose.direction][pose.action][pose.index];
+}
+
+// Lunge and Riposte hit on combat frame 5, Smite on 3. The Blender exports
+// contact on 3, 3 and 4 respectively. Riposte also guards on rendered frame 1.
+const contactFrames: Record<string, number[]> = {
+  'piercing-lunge': [0, 1, 1, 2, 2, 3, 5, 7, 8],
+  riposte: [0, 1, 1, 2, 2, 3, 6],
+  'judgement-smite': [0, 1, 3, 4, 5, 5, 6, 7],
+};
+export function renderedSkillIndex(action: string, index: number): number {
+  return contactFrames[action]?.[index] ?? index;
 }

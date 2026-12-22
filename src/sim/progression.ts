@@ -4,6 +4,8 @@
 // validate against the saved state and commit the whole change at once.
 
 import { isFeatureUnlocked } from './featureGates';
+import { cryptFloorStatus, highestCryptClear, LEVEL_COUNT, type Difficulty } from './dungeon';
+import { CRYPT_MARKS_PER_CLEAR, type DungeonLoot } from './dungeonRewards';
 import { canExpand, DISTRICTS, isOpen } from './overworld';
 import { fitFormationPattern, type FormationCell } from './formationPattern';
 import { createHome, normalizeHome, type Home } from './home';
@@ -17,11 +19,20 @@ import { isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, S
 import { RECRUIT_KIT } from './troops';
 import { CHARACTERS, type CharacterId } from './characters';
 import { normalizeEnchantDraft, normalizeWeaponEnchants, type AffixPair, type EnchantDraft } from './enchanting';
+import {
+  hashSeed,
+  isRandomOptionEligible,
+  nextEquipInstanceId,
+  normalizeEquipInstances,
+  resolveEquipDef,
+  rollRandomOptionsForItem,
+  type EquipInstance,
+} from './randomOptions';
 import { createMonsterAlbum, normalizeMonsterAlbum, recordMonsterKills, type MonsterAlbumSave } from './monsterAlbum';
 import { createMonsterCodex, normalizeMonsterCodex, recordCodexWildKills, type MonsterCodexSave } from './monsterCodex';
 import {
   adventurerRankFromXp,
-  bountyMarksReward,
+  bountyGoldReward,
   bountyRankXpReward,
   clampAdventurerRank,
   canPromoteAdventurerRank,
@@ -96,6 +107,8 @@ export interface Progression {
   /** Stable 6-digit player UID shown alongside playerName in the HUD. */
   playerUid: string;
   marks: number;
+  /** Everyday RPG currency (10× scale) earned from combat kills, bounties, selling, and salvaging. */
+  gold: number;
   level: number;
   /** XP toward the next level. */
   xp: number;
@@ -116,12 +129,16 @@ export interface Progression {
   home: Home;
   /** Highest Crypt level cleared (0 = none). Levels up to this + 1 are unlocked. */
   cryptHighestCleared: number;
+  cryptHardCleared: number;
+  cryptNightmareCleared: number;
   /** Upgraded skill levels keyed by skill ID (basic skills are always 1; non-basic start at 0 when omitted). */
   skillLevels: Record<string, number>;
   /** Free ranks granted by Admin Mode, which do not refund Skill Points. */
   adminSkillRanks?: Record<string, number>;
   /** True once saves have been migrated to the skill-point system (non-basic skills start at 0, crystals refunded). */
   skillSystemMigrated?: boolean;
+  /** True once saves have been migrated to the RO incremental stat-point system (free attribute reset + RO points). */
+  roStatSystemMigrated?: boolean;
   /** Raid IDs whose victory reward or defeat deduction has already been committed. */
   claimedRaids: string[];
   /** Unix timestamp (ms) until which Emberstead is safe from raids. */
@@ -160,7 +177,9 @@ export interface Progression {
   town: TownSave;
   /** Monster drop / loot / equipment item quantities keyed by itemId. */
   items: Record<string, number>;
-  /** Equipped item IDs per troopId and slot. */
+  /** Individual gear copies that rolled 1–3 random options, keyed by `inst:<n>`. */
+  equipInstances: Record<string, EquipInstance>;
+  /** Equipped item IDs (or `inst:<n>` refs) per troopId and slot. */
   equipped: Record<string, Partial<Record<EquipSlot, string>>>;
   /** Newly acquired equipment item IDs that have not yet been viewed or equipped in Troops > Equipment. */
   unseenEquipUpgrades: string[];
@@ -170,6 +189,8 @@ export interface Progression {
   favoriteItems: Record<string, boolean>;
   /** Blacksmith temper levels (0..5) per equipment itemId (+10% stats per level). */
   itemTemper: Record<string, number>;
+  /** Blacksmith guaranteed-refine pity progress (0..100) per equipment itemId. */
+  temperPity: Record<string, number>;
   weaponEnchants: Record<string, AffixPair>;
   enchantDraft: EnchantDraft | null;
   /** Blacksmith failed-forge pity bonus (%) per recipeId. */
@@ -440,17 +461,48 @@ export function claimMiningSiteCrystals(p: Progression): Applied | Rejection {
 }
 
 /** Bank monster drop / loot items into the player's bag inventory. */
-export function addLootItems(p: Progression, drops: Record<string, number>): Applied | Rejection {
+export function addLootItems(
+  p: Progression,
+  drops: Record<string, number>,
+  opts?: { rollRandomOptions?: boolean; seed?: number },
+): Applied<{ newInstanceIds: string[] }> | Rejection {
   const next = { ...p.items };
+  const nextInstances = { ...(p.equipInstances ?? {}) };
+  const newInstanceIds: string[] = [];
   let added = false;
+  let rng = (opts?.seed ?? hashSeed(Object.keys(nextInstances).length, Object.keys(drops).join(','))) >>> 0;
+
   for (const [id, rawQty] of Object.entries(drops)) {
     const qty = Math.max(0, Math.floor(rawQty));
     if (qty <= 0) continue;
-    next[id] = (next[id] ?? 0) + qty;
+    const def = opts?.rollRandomOptions ? EQUIPMENT_BY_ID[id] : undefined;
+    if (def && isRandomOptionEligible(def)) {
+      for (let i = 0; i < qty; i++) {
+        const rolled = rollRandomOptionsForItem(def, rng);
+        rng = rolled.rngState;
+        if (rolled.options.length > 0) {
+          const instId = nextEquipInstanceId(nextInstances);
+          nextInstances[instId] = { id: instId, itemId: id, options: rolled.options };
+          newInstanceIds.push(instId);
+        } else {
+          next[id] = (next[id] ?? 0) + 1;
+        }
+      }
+    } else {
+      next[id] = (next[id] ?? 0) + qty;
+    }
     added = true;
   }
   if (!added) return { ok: false, reason: 'nothing-to-add' };
-  return { ok: true, state: { ...p, items: next } };
+  return {
+    ok: true,
+    newInstanceIds,
+    state: {
+      ...p,
+      items: next,
+      equipInstances: newInstanceIds.length > 0 ? nextInstances : (p.equipInstances ?? {}),
+    },
+  };
 }
 
 function normalizeTownSave(raw: unknown, nowMs = Date.now()): TownSave {
@@ -545,14 +597,47 @@ export interface RaidLogMeta {
 export interface Materials { cyanCrystal: number; purpleCrystal: number }
 
 /** Provisional balance defaults from COMBAT_AND_UI.md. */
-export const DUNGEON_REWARD_MARKS = 10;
+export const DUNGEON_REWARD_MARKS = CRYPT_MARKS_PER_CLEAR;
 export const DEFAULT_PLAYER_NAME = 'Xynezak';
 export const POINTS_PER_LEVEL = 1;
+export const MAX_BASE_ATTRIBUTE = 99;
 export const SKILL_POINTS_PER_LEVEL = 1;
-export const SKILL_RESPEC_COST = 25;
+export const SKILL_RESPEC_COST = 250;
+
+/** RO-style stat points earned upon reaching `newLevel` (Lv 2 → 3, Lv 5 → 4, Lv 10 → 5, ...). */
+export function statPointsForLevelUp(newLevel: number): number {
+  const lv = Math.floor(newLevel);
+  if (lv < 2) return 0;
+  return Math.floor(lv / 5) + 3;
+}
+
+/** Total stat points a troop has earned cumulatively by `level` under the RO curve. */
+export function totalStatPointsForLevel(level: number): number {
+  const lv = Math.max(1, Math.floor(level));
+  let total = 0;
+  for (let l = 2; l <= lv; l++) total += statPointsForLevelUp(l);
+  return total;
+}
+
+/** RO-style stat point cost to raise an attribute from `currentBase` to `currentBase + 1`. */
+export function attributePointCost(currentBase: number): number {
+  const base = Math.max(0, Math.floor(currentBase));
+  if (base >= MAX_BASE_ATTRIBUTE) return Infinity;
+  return Math.floor(base / 10) + 2;
+}
+
+/** Total stat points required to raise an attribute from `currentBase` by `amount` points. */
+export function attributeAllocationCost(currentBase: number, amount: number): number {
+  if (!Number.isSafeInteger(amount) || amount < 0) return Infinity;
+  const base = Math.max(0, Math.floor(currentBase));
+  if (base + amount > MAX_BASE_ATTRIBUTE) return Infinity;
+  let cost = 0;
+  for (let i = 0; i < amount; i++) cost += attributePointCost(base + i);
+  return cost;
+}
 
 /** Crypt levels (Dungeon_progression.md). Kept here so saves validate without the catalog. */
-export const CRYPT_LEVELS = 10;
+export const CRYPT_LEVELS = LEVEL_COUNT;
 
 export function xpToNext(level: number): number {
   return 100 * level;
@@ -563,7 +648,7 @@ export function createTroopProgress(
 ): TroopProgress {
   const attributes: Record<Attribute, number> = { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 };
   if (seed?.attributes) {
-    for (const a of ATTRIBUTES) attributes[a] = nonNegInt(seed.attributes[a], 0);
+    for (const a of ATTRIBUTES) attributes[a] = Math.min(MAX_BASE_ATTRIBUTE, nonNegInt(seed.attributes[a], 0));
   }
   const level = Math.max(1, nonNegInt(seed?.level, 1));
   const rawSlots = Array.isArray(seed?.activeSkillSlots) ? seed.activeSkillSlots : [];
@@ -620,6 +705,7 @@ export function createProgression(): Progression {
     playerName: DEFAULT_PLAYER_NAME,
     playerUid: String(Math.floor(100000 + Math.random() * 900000)),
     marks: 0,
+    gold: 0,
     level: 1,
     xp: 0,
     unspentPoints: 0,
@@ -633,8 +719,11 @@ export function createProgression(): Progression {
     townDistricts: [],
     home: createHome(),
     cryptHighestCleared: 0,
+    cryptHardCleared: 0,
+    cryptNightmareCleared: 0,
     skillLevels: {},
     skillSystemMigrated: true,
+    roStatSystemMigrated: true,
     claimedRaids: [],
     guildWarRank: 1,
     guildWarTrophies: 0,
@@ -657,11 +746,13 @@ export function createProgression(): Progression {
     raidLogs: [],
     town: createTownSave(),
     items: { ...STARTER_EQUIPMENT_BAG },
+    equipInstances: {},
     equipped: {},
     unseenEquipUpgrades: [],
     customEquipStats: {},
     favoriteItems: {},
     itemTemper: {},
+    temperPity: {},
     weaponEnchants: {},
     enchantDraft: null,
     monsterAlbum: createMonsterAlbum(),
@@ -815,26 +906,42 @@ export function claimDungeonReward(
 export function claimLevelClear(
   p: Progression, runId: string, level: number, marks: number = DUNGEON_REWARD_MARKS,
 ): Applied<{ marks: number; unlocked: number | null }> | Rejection {
+  return claimDungeonClear(p, runId, 'Normal', level, { marks, items: {} });
+}
+
+export function claimDungeonClear(
+  p: Progression, runId: string, difficulty: Difficulty, level: number, loot: DungeonLoot,
+): Applied<{ marks: number; unlocked: number | null }> | Rejection {
   if (!Number.isInteger(level) || level < 1 || level > CRYPT_LEVELS) return { ok: false, reason: 'unknown-level' };
-  if (level > p.cryptHighestCleared + 1) return { ok: false, reason: 'locked' };
   if (p.claimedRuns.includes(runId)) return { ok: false, reason: 'already-claimed' };
-  const highest = Math.max(p.cryptHighestCleared, level);
+  if (cryptFloorStatus(p, difficulty, level) === 'locked') return { ok: false, reason: 'locked' };
+  const previous = highestCryptClear(p, difficulty);
+  const highest = Math.max(previous, level);
   let lanternQuests = p.lanternQuests;
-  for (const { id, objective } of LANTERN_QUESTS) {
+  for (const { id, objective } of difficulty === 'Normal' ? LANTERN_QUESTS : []) {
     if (objective.kind !== 'delivery' || objective.cryptLevel !== level) continue;
     const entry = lanternQuests[id];
     if (!entry || entry.claimed || entry.cryptCleared) continue;
     lanternQuests = { ...lanternQuests, [id]: { ...entry, cryptCleared: true } };
   }
+  const { cyanCrystal = 0, purpleCrystal = 0, ...items } = loot.items;
+  const added = addLootItems(p, items);
+  const marks = loot.marks;
   return {
     ok: true,
     marks,
-    unlocked: highest > p.cryptHighestCleared && highest < CRYPT_LEVELS ? highest + 1 : null,
+    unlocked: highest > previous && highest < CRYPT_LEVELS ? highest + 1 : null,
     state: {
-      ...p,
+      ...(added.ok ? added.state : p),
       marks: p.marks + marks,
+      materials: {
+        cyanCrystal: p.materials.cyanCrystal + cyanCrystal,
+        purpleCrystal: p.materials.purpleCrystal + purpleCrystal,
+      },
       claimedRuns: [...p.claimedRuns, runId],
-      cryptHighestCleared: highest,
+      cryptHighestCleared: difficulty === 'Normal' ? highest : p.cryptHighestCleared,
+      cryptHardCleared: difficulty === 'Hard' ? highest : p.cryptHardCleared,
+      cryptNightmareCleared: difficulty === 'Nightmare' ? highest : p.cryptNightmareCleared,
       dailyBounties: bumpDailyBountyState(p.dailyBounties, 'cryptClears', 1),
       lanternQuests,
     },
@@ -878,9 +985,26 @@ export function claimBossRaidReward(
 ): Applied<BossRaidReward> | Rejection {
   if (p.claimedRuns.includes(runId)) return { ok: false, reason: 'already-claimed' };
   const nextItems = { ...p.items };
+  const nextInstances = { ...(p.equipInstances ?? {}) };
+  let rng = hashSeed(runId, Object.keys(nextInstances).length);
   for (const [id, rawQty] of Object.entries(reward.items)) {
     const qty = Math.floor(rawQty);
-    if (qty > 0) nextItems[id] = (nextItems[id] ?? 0) + qty;
+    if (qty <= 0) continue;
+    const def = EQUIPMENT_BY_ID[id];
+    if (def && isRandomOptionEligible(def)) {
+      for (let i = 0; i < qty; i++) {
+        const rolled = rollRandomOptionsForItem(def, rng);
+        rng = rolled.rngState;
+        if (rolled.options.length > 0) {
+          const instId = nextEquipInstanceId(nextInstances);
+          nextInstances[instId] = { id: instId, itemId: id, options: rolled.options };
+        } else {
+          nextItems[id] = (nextItems[id] ?? 0) + 1;
+        }
+      }
+    } else {
+      nextItems[id] = (nextItems[id] ?? 0) + qty;
+    }
   }
   const marks = Math.max(0, Math.floor(reward.marks));
   const cyan = Math.max(0, Math.floor(reward.cyan));
@@ -899,6 +1023,7 @@ export function claimBossRaidReward(
         purpleCrystal: p.materials.purpleCrystal + purple,
       },
       items: nextItems,
+      equipInstances: nextInstances,
       claimedRuns: [...p.claimedRuns, runId],
       journalFlags: p.journalFlags?.bossRaidWon
         ? p.journalFlags
@@ -1013,7 +1138,7 @@ export function addXp(
   while (xp >= xpToNext(level)) {
     xp -= xpToNext(level);
     level++;
-    unspentPoints += POINTS_PER_LEVEL;
+    unspentPoints += statPointsForLevelUp(level);
     unspentSkillPoints += SKILL_POINTS_PER_LEVEL;
     levelsGained++;
   }
@@ -1060,17 +1185,22 @@ export function spendAttributes(
   if (!Object.prototype.hasOwnProperty.call(CHARACTERS, troopId)) return { ok: false, reason: 'unknown-troop' };
   const cur = getTroopProgress(p, troopId);
   const nextAttrs = { ...cur.attributes };
-  let total = 0;
+  let totalCost = 0;
+  let totalLevels = 0;
   for (const [key, amount] of Object.entries(allocation)) {
     const attr = key as Attribute;
     if (!ATTRIBUTES.includes(attr)) return { ok: false, reason: 'unknown-attribute' };
     if (!Number.isSafeInteger(amount) || amount < 0) return { ok: false, reason: 'invalid-amount' };
-    if (amount > cur.unspentPoints - total) return { ok: false, reason: 'no-points' };
-    total += amount;
+    if (amount === 0) continue;
+    if (cur.attributes[attr] + amount > MAX_BASE_ATTRIBUTE) return { ok: false, reason: 'max-attribute' };
+    const cost = attributeAllocationCost(cur.attributes[attr], amount);
+    if (cost > cur.unspentPoints - totalCost) return { ok: false, reason: 'no-points' };
+    totalCost += cost;
+    totalLevels += amount;
     nextAttrs[attr] += amount;
   }
-  if (total === 0) return { ok: false, reason: 'no-allocation' };
-  const nextTroop: TroopProgress = { ...cur, unspentPoints: cur.unspentPoints - total, attributes: nextAttrs };
+  if (totalLevels === 0) return { ok: false, reason: 'no-allocation' };
+  const nextTroop: TroopProgress = { ...cur, unspentPoints: cur.unspentPoints - totalCost, attributes: nextAttrs };
   const syncLegacy = troopId === DEFAULT_TROOP_ID
     ? { unspentPoints: nextTroop.unspentPoints, attributes: nextAttrs }
     : {};
@@ -1294,15 +1424,22 @@ export function downgradeSkill(
   };
 }
 
-/** Reset all non-basic skills for `troopId` to Lv 0 and restore `level` Skill Points for a Grave Marks fee. */
+/** Credit non-negative Gold to the player's wallet. */
+export function addGold(p: Progression, amount: number): Progression {
+  const delta = Math.max(0, Math.floor(amount));
+  if (delta <= 0) return p;
+  return { ...p, gold: (p.gold ?? 0) + delta };
+}
+
+/** Reset all non-basic skills for `troopId` to Lv 0 and restore `level` Skill Points for a Gold fee. */
 export function respecSkills(
   p: Progression,
   troopId: string = DEFAULT_TROOP_ID,
-  costMarks: number = SKILL_RESPEC_COST,
-): Applied<{ troopId: string; skillPoints: number; costMarks: number }> | Rejection {
+  costGold: number = SKILL_RESPEC_COST,
+): Applied<{ troopId: string; skillPoints: number; costGold: number }> | Rejection {
   if (!(troopId in CHARACTERS)) return { ok: false, reason: 'unknown-troop' };
-  const fee = Math.max(0, Math.floor(costMarks));
-  if (p.marks < fee) return { ok: false, reason: 'insufficient-marks' };
+  const fee = Math.max(0, Math.floor(costGold));
+  if (p.gold < fee) return { ok: false, reason: 'insufficient-gold' };
   const cur = getTroopProgress(p, troopId);
   const nextSkills = { ...p.skillLevels };
   const adminSkillRanks = { ...p.adminSkillRanks };
@@ -1324,10 +1461,10 @@ export function respecSkills(
     ok: true,
     troopId,
     skillPoints: cur.level,
-    costMarks: fee,
+    costGold: fee,
     state: {
       ...p,
-      marks: p.marks - fee,
+      gold: p.gold - fee,
       troopProgress: { ...p.troopProgress, [troopId]: nextTroop },
       skillLevels: nextSkills,
       adminSkillRanks,
@@ -1545,6 +1682,15 @@ export function normalizeProgression(raw: unknown): Progression {
     attributes: attrs,
   });
   const troopProgress = normalizeTroopProgress(r.troopProgress, legacySeed);
+  if (r.roStatSystemMigrated !== true) {
+    for (const id of Object.keys(troopProgress)) {
+      troopProgress[id] = {
+        ...troopProgress[id],
+        attributes: { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 },
+        unspentPoints: totalStatPointsForLevel(troopProgress[id].level),
+      };
+    }
+  }
   const wardenProgress = troopProgress[DEFAULT_TROOP_ID] ?? legacySeed;
   const name = typeof r.playerName === 'string' ? r.playerName.trim().slice(0, 24) : '';
   const uid = typeof r.playerUid === 'string' && /^\d{6}$/.test(r.playerUid.trim()) ? r.playerUid.trim() : base.playerUid;
@@ -1630,9 +1776,12 @@ export function normalizeProgression(raw: unknown): Progression {
     }
   }
   const marks = nonNegInt(r.marks, 0);
+  const gold = nonNegInt(r.gold, 0);
   const claimedRuns = strings(r.claimedRuns);
   const cryptHighestCleared = Math.min(CRYPT_LEVELS, nonNegInt(r.cryptHighestCleared, 0));
-  const legacyPlayed = marks > 0 || claimedRuns.length > 0 || cryptHighestCleared > 0
+  const cryptHardCleared = cryptHighestCleared === CRYPT_LEVELS ? Math.min(CRYPT_LEVELS, nonNegInt(r.cryptHardCleared, 0)) : 0;
+  const cryptNightmareCleared = cryptHardCleared === CRYPT_LEVELS ? Math.min(CRYPT_LEVELS, nonNegInt(r.cryptNightmareCleared, 0)) : 0;
+  const legacyPlayed = marks > 0 || gold > 0 || claimedRuns.length > 0 || cryptHighestCleared > 0
     || (name.length > 0 && name !== DEFAULT_PLAYER_NAME);
   const onboarded = typeof r.onboarded === 'boolean' ? r.onboarded : legacyPlayed;
 
@@ -1644,6 +1793,7 @@ export function normalizeProgression(raw: unknown): Progression {
     playerName: name || DEFAULT_PLAYER_NAME,
     playerUid: uid,
     marks,
+    gold,
     level: wardenProgress.level,
     xp: wardenProgress.xp,
     unspentPoints: wardenProgress.unspentPoints,
@@ -1661,11 +1811,14 @@ export function normalizeProgression(raw: unknown): Progression {
     home: normalizeHome(r.home),
     // Older saves start with no Crypt clears; everything else above is preserved.
     cryptHighestCleared,
+    cryptHardCleared,
+    cryptNightmareCleared,
     skillLevels,
     adminSkillRanks: Object.fromEntries(Object.entries(normalizeSkillLevels(r.adminSkillRanks))
       .filter(([id]) => skillLevels[id] > 0)
       .map(([id, ranks]) => [id, Math.min(ranks, skillLevels[id])])),
     skillSystemMigrated: true,
+    roStatSystemMigrated: true,
     claimedRaids: strings(r.claimedRaids),
     guildWarRank: Math.max(1, nonNegInt(r.guildWarRank, 1)),
     guildWarTrophies: nonNegInt(r.guildWarTrophies, 0),
@@ -1688,14 +1841,25 @@ export function normalizeProgression(raw: unknown): Progression {
     raidLogs: normalizeRaidLogs(r.raidLogs),
     // Older saves start with resting farmers and no goods.
     town: normalizeTownSave(r.town),
-    items: seedStarterEquipmentIfEmpty(ownedItems, normalizeEquipped(r.equipped)),
-    equipped: normalizeEquipped(r.equipped),
-    unseenEquipUpgrades: [...new Set(strings(r.unseenEquipUpgrades))].filter((id) => Boolean(EQUIPMENT_BY_ID[id])),
-    customEquipStats: normalizeCustomEquipStats(r.customEquipStats),
-    favoriteItems: normalizeFavoriteItems(r.favoriteItems),
-    itemTemper: normalizeIntRecord(r.itemTemper, 0, 5),
-    weaponEnchants: normalizeWeaponEnchants(r.weaponEnchants, ownedItems),
-    enchantDraft: normalizeEnchantDraft(r.enchantDraft, ownedItems),
+    ...(() => {
+      const equipInstances = normalizeEquipInstances(r.equipInstances);
+      const equipped = normalizeEquipped(r.equipped, equipInstances);
+      const items = seedStarterEquipmentIfEmpty(ownedItems, equipped, equipInstances);
+      return {
+        items,
+        equipInstances,
+        equipped,
+        unseenEquipUpgrades: [...new Set(strings(r.unseenEquipUpgrades))].filter(
+          (id) => Boolean(EQUIPMENT_BY_ID[id] || equipInstances[id]),
+        ),
+        customEquipStats: normalizeCustomEquipStats(r.customEquipStats),
+        favoriteItems: normalizeFavoriteItems(r.favoriteItems),
+        itemTemper: normalizeIntRecord(r.itemTemper, 0, 5),
+        temperPity: normalizeIntRecord(r.temperPity, 0, 100),
+        weaponEnchants: normalizeWeaponEnchants(r.weaponEnchants, items, equipInstances),
+        enchantDraft: normalizeEnchantDraft(r.enchantDraft, items, equipInstances),
+      };
+    })(),
     ...(() => {
       const monsterCodex = normalizeMonsterCodex(r.monsterCodex);
       const monsterAlbum = normalizeMonsterAlbum(r.monsterAlbum);
@@ -1823,7 +1987,7 @@ export function claimDailyBounty(
   if (evaluated.claimed) return { ok: false, reason: 'already-claimed' };
   if (!evaluated.completed) return { ok: false, reason: 'not-completed' };
 
-  const marksDelta = bountyMarksReward(evaluated.def, devConfig);
+  const goldDelta = bountyGoldReward(evaluated.def, devConfig);
   const nextRankXp = p.adventurerRankXp + bountyRankXpReward(evaluated.def, p.journalChapter);
   const xpStatus = adventurerRankFromXp(nextRankXp, p.adventurerRank);
   const earnedTitles = xpStatus.rank >= PRESTIGE_ADVENTURER_RANK && !p.earnedTitles.includes('Lantern Paragon')
@@ -1842,7 +2006,7 @@ export function claimDailyBounty(
     ok: true,
     state: {
       ...p,
-      marks: p.marks + marksDelta,
+      gold: p.gold + goldDelta,
       adventurerRank: xpStatus.rank,
       adventurerRankXp: xpStatus.totalXp,
       earnedTitles,
@@ -1886,6 +2050,36 @@ export function recordFieldKill(
   };
 }
 
+const WILD_MAP_BASE_GOLD: Record<WildMapId, number> = {
+  tutorial: 5,
+  fields: 8,
+  forest: 12,
+  steppe: 16,
+  mirewood: 20,
+  frostveil: 25,
+};
+
+/** Gold earned per resolved wild-field combat batch (scales by map tier, stage, and boss kill). */
+export function fieldKillGoldReward(
+  map: WildMapId,
+  stage: FieldStage,
+  kills: number,
+  bossDefeated = false,
+): number {
+  const safeKills = Math.max(0, Math.floor(kills));
+  const safeStage = clampFieldStage(stage);
+  const base = WILD_MAP_BASE_GOLD[map] ?? 8;
+  const perKill = base + (safeStage - 1) * 3;
+  const bossBonus = bossDefeated ? base * 3 : 0;
+  return safeKills * perKill + bossBonus;
+}
+
+/** Gold earned per defeated Crypt monster (scales by floor level and boss status). */
+export function cryptKillGoldReward(level: number, boss = false): number {
+  const lvl = Math.max(1, Math.floor(level));
+  return boss ? 25 + (lvl - 1) * 5 : 8 + (lvl - 1) * 2;
+}
+
 /** Apply the field simulation's resolved kills and quest evidence in one save transaction. */
 export function recordWildFieldCombat(
   p: Progression, map: WildMapId, stage: FieldStage, kills: number,
@@ -1893,7 +2087,9 @@ export function recordWildFieldCombat(
 ): Applied | Rejection {
   const field = recordFieldKill(p, map, stage, kills, bossDefeated);
   if (!field.ok) return field;
-  let next = recordLanternQuestHunt(field.state, map, stage, monsterKills);
+  const goldEarned = fieldKillGoldReward(map, stage, kills, bossDefeated);
+  let next = addGold(field.state, goldEarned);
+  next = recordLanternQuestHunt(next, map, stage, monsterKills);
   next = recordCodexWildKills(next, map, monsterKills).state;
   if (map === 'forest' && (monsterKills.briarstalker ?? 0) > 0 && next.journalChapter === 2) {
     next = { ...next, journalFlags: { ...next.journalFlags, worldOneBriarClue: true } };
@@ -2263,14 +2459,19 @@ function normalizeSkillLevels(raw: unknown): Record<string, number> {
 function seedStarterEquipmentIfEmpty(
   items: Record<string, number>,
   equipped: Record<string, Partial<Record<EquipSlot, string>>>,
+  equipInstances: Readonly<Record<string, EquipInstance>> = {},
 ): Record<string, number> {
   const hasAnyGear = Object.keys(items).some((id) => id in EQUIPMENT_BY_ID)
+    || Object.keys(equipInstances).length > 0
     || Object.keys(equipped).length > 0;
   if (hasAnyGear) return items;
   return { ...STARTER_EQUIPMENT_BAG, ...items };
 }
 
-function normalizeEquipped(raw: unknown): Record<string, Partial<Record<EquipSlot, string>>> {
+function normalizeEquipped(
+  raw: unknown,
+  equipInstances: Readonly<Record<string, EquipInstance>> = {},
+): Record<string, Partial<Record<EquipSlot, string>>> {
   if (!raw || typeof raw !== 'object') return {};
   const out: Record<string, Partial<Record<EquipSlot, string>>> = {};
   for (const [troopId, slots] of Object.entries(raw as Record<string, unknown>)) {
@@ -2278,11 +2479,11 @@ function normalizeEquipped(raw: unknown): Record<string, Partial<Record<EquipSlo
     if (!troop || !slots || typeof slots !== 'object') continue;
     const cleanSlots: Partial<Record<EquipSlot, string>> = {};
     for (const slot of EQUIP_SLOTS) {
-      const itemId = (slots as Record<string, unknown>)[slot];
-      if (typeof itemId !== 'string') continue;
-      const item = EQUIPMENT_BY_ID[itemId];
+      const ref = (slots as Record<string, unknown>)[slot];
+      if (typeof ref !== 'string') continue;
+      const item = resolveEquipDef(ref, equipInstances);
       if (!item || !canTroopEquip(troopId, troop.role, slot, item)) continue;
-      cleanSlots[slot] = itemId;
+      cleanSlots[slot] = ref;
     }
     if (Object.keys(cleanSlots).length > 0) out[troopId] = cleanSlots;
   }
@@ -2316,23 +2517,26 @@ export function equippedCountOf(p: Progression, itemId: string): number {
   return count;
 }
 
-/** Spare unequipped copies of `itemId` available to equip. */
-export function availableEquipCount(p: Progression, itemId: string): number {
-  const owned = Math.max(0, Math.floor(p.items[itemId] ?? 0));
-  return Math.max(0, owned - equippedCountOf(p, itemId));
+/** Spare unequipped copies of `itemRef` (plain itemId or `inst:<n>`) available to equip. */
+export function availableEquipCount(p: Progression, itemRef: string): number {
+  if (p.equipInstances && itemRef in p.equipInstances) {
+    return equippedCountOf(p, itemRef) === 0 ? 1 : 0;
+  }
+  const owned = Math.max(0, Math.floor(p.items[itemRef] ?? 0));
+  return Math.max(0, owned - equippedCountOf(p, itemRef));
 }
 
-/** Equip `itemId` into `slot` for `troopId`, validating compatibility and available inventory. */
+/** Equip `itemRef` (plain itemId or `inst:<n>`) into `slot` for `troopId`, validating compatibility and available inventory. */
 export function equipItem(
   p: Progression,
   troopId: string,
   slot: EquipSlot,
-  itemId: string,
+  itemRef: string,
   opts?: { admin?: boolean },
 ): Applied | Rejection {
   const troop = CHARACTERS[troopId as CharacterId];
   if (!troop) return { ok: false, reason: 'unknown-troop' };
-  const item = EQUIPMENT_BY_ID[itemId];
+  const item = resolveEquipDef(itemRef, p.equipInstances);
   if (!item) return { ok: false, reason: 'unknown-item' };
   const adminWeapon = Boolean(opts?.admin && slot === 'weapon' && item.kind === 'weapon');
   if (!adminWeapon && !canTroopEquip(troopId, troop.role, slot, item)) {
@@ -2340,10 +2544,10 @@ export function equipItem(
   }
 
   const currentInSlot = p.equipped[troopId]?.[slot];
-  if (currentInSlot === itemId) return { ok: true, state: p };
-  if (!adminWeapon && availableEquipCount(p, itemId) <= 0) return { ok: false, reason: 'none-available' };
+  if (currentInSlot === itemRef) return { ok: true, state: p };
+  if (!adminWeapon && availableEquipCount(p, itemRef) <= 0) return { ok: false, reason: 'none-available' };
 
-  const nextUnseen = (p.unseenEquipUpgrades ?? []).filter((id) => id !== itemId);
+  const nextUnseen = (p.unseenEquipUpgrades ?? []).filter((id) => id !== itemRef);
   return {
     ok: true,
     state: {
@@ -2353,20 +2557,20 @@ export function equipItem(
         ...p.equipped,
         [troopId]: {
           ...p.equipped[troopId],
-          [slot]: itemId,
+          [slot]: itemRef,
         },
       },
     },
   };
 }
 
-/** Register newly acquired equipment IDs as unseen upgrades (one-time red dot). */
+/** Register newly acquired equipment IDs or instance refs as unseen upgrades (one-time red dot). */
 export function markUnseenEquipUpgrades(p: Progression, itemIds: readonly string[]): Applied | Rejection {
   const cur = p.unseenEquipUpgrades ?? [];
   const next = [...cur];
   let added = false;
   for (const id of itemIds) {
-    if (!EQUIPMENT_BY_ID[id]) continue;
+    if (!EQUIPMENT_BY_ID[id] && !p.equipInstances?.[id]) continue;
     if (!next.includes(id)) {
       next.push(id);
       added = true;

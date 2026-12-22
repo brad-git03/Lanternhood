@@ -15,6 +15,7 @@ import {
   type EquipStats,
 } from './equipment';
 import { availableEquipCount, equipItem, getTroopProgress, type Applied, type Progression, type Rejection } from './progression';
+import { resolveEquipDef } from './randomOptions';
 import { ROSTER, deriveStats, type TroopDef } from './troops';
 
 const ROSTER_BY_ID: Readonly<Record<string, TroopDef>> = Object.fromEntries(
@@ -93,11 +94,11 @@ export function detectNewlyAcquiredEquipment(
  */
 export function findEquipUpgradesForItem(
   p: Progression,
-  itemId: string,
+  itemRef: string,
 ): EquipUpgradeTarget[] {
-  const item = EQUIPMENT_BY_ID[itemId];
+  const item = resolveEquipDef(itemRef, p.equipInstances);
   if (!item) return [];
-  if (availableEquipCount(p, itemId) <= 0) return [];
+  if (availableEquipCount(p, itemRef) <= 0) return [];
 
   const candidateSlots: EquipSlot[] = item.kind === 'accessory'
     ? ['accessory1', 'accessory2']
@@ -118,24 +119,24 @@ export function findEquipUpgradesForItem(
     const currentCp = combatStatsPower(
       deriveStats(troop, prog.attributes, equipped, p.customEquipStats, p.itemTemper, p, prog.level),
       troop.role,
-    ) + heroGearEffectsPower(troop.id, equipped, p.weaponEnchants, p.monsterAlbum);
+    ) + heroGearEffectsPower(troop.id, equipped, p.weaponEnchants, p.monsterAlbum, p.equipInstances);
 
     let bestForTroop: EquipUpgradeTarget | null = null;
     for (const slot of candidateSlots) {
       if (!canTroopEquip(troop.id, troop.role, slot, item)) continue;
       const currentItemId = equipped?.[slot] ?? null;
-      if (currentItemId === itemId) continue;
+      if (currentItemId === itemRef) continue;
 
-      const nextEquipped = { ...equipped, [slot]: itemId };
+      const nextEquipped = { ...equipped, [slot]: itemRef };
       const nextCp = combatStatsPower(
         deriveStats(troop, prog.attributes, nextEquipped, p.customEquipStats, p.itemTemper, p, prog.level),
         troop.role,
-      ) + heroGearEffectsPower(troop.id, nextEquipped, p.weaponEnchants, p.monsterAlbum);
+      ) + heroGearEffectsPower(troop.id, nextEquipped, p.weaponEnchants, p.monsterAlbum, p.equipInstances);
       const cpDelta = nextCp - currentCp;
       const isEmptySlot = currentItemId === null;
       if (!isEmptySlot && cpDelta <= 0) continue;
 
-      const currentDef = currentItemId ? EQUIPMENT_BY_ID[currentItemId] : undefined;
+      const currentDef = currentItemId ? resolveEquipDef(currentItemId, p.equipInstances) : undefined;
       const nextStats = effectiveItemStats(item, p.customEquipStats);
       const curStats = currentDef ? effectiveItemStats(currentDef, p.customEquipStats) : {};
 
@@ -234,25 +235,34 @@ export function autoEquipBestItems(p: Progression, troopId: string): Applied | R
     const baseCp = combatStatsPower(
       deriveStats(troop, prog.attributes, equipped, state.customEquipStats, state.itemTemper, state, prog.level),
       troop.role,
-    ) + heroGearEffectsPower(troop.id, equipped, state.weaponEnchants, state.monsterAlbum);
+    ) + heroGearEffectsPower(troop.id, equipped, state.weaponEnchants, state.monsterAlbum, state.equipInstances);
 
     let bestId: string | null = null;
     let bestCp = baseCp;
 
-    for (const item of EQUIPMENT) {
-      if (item.id === currentId) continue;
-      if (!canTroopEquip(troop.id, troop.role, slot, item)) continue;
-      if (availableEquipCount(state, item.id) <= 0) continue;
+    const candidates: Array<{ ref: string; item: (typeof EQUIPMENT)[number] }> = EQUIPMENT.map((item) => ({
+      ref: item.id,
+      item,
+    }));
+    for (const inst of Object.values(state.equipInstances ?? {})) {
+      const def = EQUIPMENT_BY_ID[inst.itemId];
+      if (def) candidates.push({ ref: inst.id, item: def });
+    }
 
-      const candidateEquipped = { ...equipped, [slot]: item.id };
+    for (const { ref, item } of candidates) {
+      if (ref === currentId) continue;
+      if (!canTroopEquip(troop.id, troop.role, slot, item)) continue;
+      if (availableEquipCount(state, ref) <= 0) continue;
+
+      const candidateEquipped = { ...equipped, [slot]: ref };
       const candidateCp = combatStatsPower(
         deriveStats(troop, prog.attributes, candidateEquipped, state.customEquipStats, state.itemTemper, state, prog.level),
         troop.role,
-      ) + heroGearEffectsPower(troop.id, candidateEquipped, state.weaponEnchants, state.monsterAlbum);
+      ) + heroGearEffectsPower(troop.id, candidateEquipped, state.weaponEnchants, state.monsterAlbum, state.equipInstances);
       const isBetter = currentId === null ? candidateCp >= bestCp : candidateCp > bestCp;
       if (isBetter) {
         bestCp = candidateCp;
-        bestId = item.id;
+        bestId = ref;
       }
     }
 

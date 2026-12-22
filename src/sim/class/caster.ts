@@ -1,3 +1,4 @@
+import { blenderLoop, blenderFrames } from './blender';
 // Shared wand-caster kit shape used by the Wizard and Priest.
 // The kits call the attack clip `cast` and its cue `releaseIndex`; here they map onto the
 // shared `attack` action and `impactIndex`, which for a caster is the release frame.
@@ -7,7 +8,7 @@ import type { SpellDef } from '../troops';
 
 export type CasterId = 'wizard' | 'priest';
 
-export interface CasterGrip { x: number; y: number; angleDegrees: number; flipX: boolean; visible: boolean; behindBody?: boolean }
+export interface CasterGrip { x: number; y: number; angleDegrees: number; flipX: boolean; visible: boolean; behindBody?: boolean; spellOrigin: { x: number; y: number } }
 
 export interface CasterKit {
   anim: ActorAnimDef;
@@ -28,13 +29,13 @@ export function toCasterKit(raw: RawCasterKit, spell: SpellDef): CasterKit {
     groundAnchor: raw.groundAnchor,
     rowOrder: raw.rowOrder as Direction[],
     clips: {
-      idle: clips.idle,
-      walk: clips.walk,
+      idle: blenderLoop(raw.id, 'idle'),
+      walk: blenderLoop(raw.id, 'walk'),
       attack: { ...clips.cast, impactIndex: clips.cast.releaseIndex },
       death: clips.death,
     },
   };
-  const frames = raw.frames as unknown as Record<Direction, Record<'idle' | 'walk' | 'cast' | 'death', CasterGrip[]>>;
+  const frames = blenderFrames<CasterGrip>(raw.id);
   const grips = {} as CasterKit['grips'];
   for (const dir of Object.keys(frames) as Direction[]) {
     const f = frames[dir];

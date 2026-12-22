@@ -2,6 +2,7 @@ import { ENCHANT_STATUS } from './statusEffects';
 import type { CombatStats } from './characters';
 import { getEquipmentDef } from './equipment';
 import type { Applied, Progression, Rejection } from './progression';
+import type { EquipInstance } from './randomOptions';
 import { nextRandom } from './rng';
 
 export const ENCHANT_RARITIES = [
@@ -108,11 +109,21 @@ export function applyEnchantStats(stats: CombatStats, slots: AffixPair): CombatS
   return next;
 }
 
+function ownsWeapon(
+  items: Readonly<Record<string, number>>,
+  weaponId: string,
+  equipInstances?: Readonly<Record<string, EquipInstance>>,
+): boolean {
+  if ((items[weaponId] ?? 0) > 0) return true;
+  if (!equipInstances) return false;
+  return Object.values(equipInstances).some((inst) => inst.itemId === weaponId);
+}
+
 export function canEnchant(
   p: Progression, weaponId: string, stoneId: string, lock: AffixSlot | null,
 ): string | null {
   if (p.enchantDraft) return 'pending-roll';
-  if (getEquipmentDef(weaponId)?.kind !== 'weapon' || !(p.items[weaponId] > 0)) return 'weapon-required';
+  if (getEquipmentDef(weaponId)?.kind !== 'weapon' || !ownsWeapon(p.items, weaponId, p.equipInstances)) return 'weapon-required';
   if (lock !== null && ((lock !== 0 && lock !== 1) || !p.weaponEnchants[weaponId]?.[lock])) return 'invalid-lock';
   if (p.materials.cyanCrystal < ENCHANT_CYAN_COST) return 'missing-cyan';
   if (lock !== null && p.materials.purpleCrystal < ENCHANT_LOCK_COST) return 'missing-purple';
@@ -184,22 +195,30 @@ function readPair(value: unknown): AffixPair {
   return [first, first && first.id === second?.id ? null : second];
 }
 
-export function normalizeWeaponEnchants(raw: unknown, items: Record<string, number>): Record<string, AffixPair> {
+export function normalizeWeaponEnchants(
+  raw: unknown,
+  items: Record<string, number>,
+  equipInstances?: Readonly<Record<string, EquipInstance>>,
+): Record<string, AffixPair> {
   if (!raw || typeof raw !== 'object') return {};
   const result: Record<string, AffixPair> = {};
   for (const [id, value] of Object.entries(raw)) {
-    if (getEquipmentDef(id)?.kind !== 'weapon' || !(items[id] > 0)) continue;
+    if (getEquipmentDef(id)?.kind !== 'weapon' || !ownsWeapon(items, id, equipInstances)) continue;
     const pair = readPair(value);
     if (pair[0] || pair[1]) result[id] = pair;
   }
   return result;
 }
 
-export function normalizeEnchantDraft(raw: unknown, items: Record<string, number>): EnchantDraft | null {
+export function normalizeEnchantDraft(
+  raw: unknown,
+  items: Record<string, number>,
+  equipInstances?: Readonly<Record<string, EquipInstance>>,
+): EnchantDraft | null {
   if (!raw || typeof raw !== 'object') return null;
   const { token, weaponId, next: rawNext, lock } = raw as Partial<EnchantDraft>;
   if (typeof token !== 'string' || !token || typeof weaponId !== 'string' ||
-      getEquipmentDef(weaponId)?.kind !== 'weapon' || !(items[weaponId] > 0) ||
+      getEquipmentDef(weaponId)?.kind !== 'weapon' || !ownsWeapon(items, weaponId, equipInstances) ||
       (lock !== null && lock !== 0 && lock !== 1)) return null;
   const next = readPair(rawNext);
   return next[0] && next[1] ? { token, weaponId, next, lock } : null;

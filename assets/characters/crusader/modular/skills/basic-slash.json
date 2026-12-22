@@ -1,0 +1,45 @@
+{
+  "character": "crusader",
+  "source": "PIXELFX",
+  "poseSource": "assets/characters/crusader/source/blender/out/attack-poses.json",
+  "effects": {
+    "basic-slash": {
+      "file": "crusader-fx-basic-slash-4dir.png",
+      "frameSize": {
+        "width": 96,
+        "height": 80
+      },
+      "effectOffset": {
+        "x": -16,
+        "y": -12
+      },
+      "framesPerDirection": 8,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "impactIndex": 3,
+      "attachTo": "actor-overlay"
+    },
+    "basic-hit-spark": {
+      "file": "crusader-basic-hit-spark.png",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "frames": 3,
+      "durationMs": [
+        45,
+        55,
+        55
+      ],
+      "origin": {
+        "x": 24,
+        "y": 24
+      },
+      "attachTo": "target-chest"
+    }
+  }
+}

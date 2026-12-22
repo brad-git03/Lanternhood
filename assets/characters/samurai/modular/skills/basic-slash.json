@@ -1,0 +1,65 @@
+{
+  "character": "samurai",
+  "source": "PIXELFX",
+  "poseSource": "assets/characters/samurai/source/blender/out/attack-main-poses.json",
+  "effects": {
+    "basic-slash-main": {
+      "file": "samurai-fx-basic-slash-main-4dir.png",
+      "frameSize": {
+        "width": 128,
+        "height": 96
+      },
+      "effectOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "framesPerDirection": 7,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "impactIndex": 3,
+      "attachTo": "actor-overlay"
+    },
+    "basic-slash-off": {
+      "file": "samurai-fx-basic-slash-off-4dir.png",
+      "frameSize": {
+        "width": 128,
+        "height": 96
+      },
+      "effectOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "framesPerDirection": 7,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "impactIndex": 3,
+      "attachTo": "actor-overlay"
+    },
+    "basic-hit-spark": {
+      "file": "samurai-basic-hit-spark.png",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "frames": 3,
+      "durationMs": [
+        40,
+        50,
+        50
+      ],
+      "origin": {
+        "x": 24,
+        "y": 24
+      },
+      "attachTo": "target-chest"
+    }
+  }
+}

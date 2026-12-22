@@ -4,11 +4,19 @@
 import { normalizeEnchantDraft, normalizeWeaponEnchants } from './enchanting';
 import { EQUIPMENT_BY_ID, formatEquipStats } from './equipment';
 import { availableEquipCount, type Applied, type Progression, type Rejection } from './progression';
+import {
+  hashSeed,
+  isRandomOptionEligible,
+  nextEquipInstanceId,
+  rollRandomOptionsForItem,
+  type RandomOption,
+} from './randomOptions';
 import { itemSellPrice } from './toolShop';
 import type { GoodsId } from './townWork';
 
 export const MAX_TEMPER_LEVEL = 5;
 export const TEMPER_SUCCESS_RATES = [95, 80, 65, 50, 35] as const;
+export const TEMPER_PITY_STEP_PCT = [50, 50, 34, 25, 25] as const;
 export const TEMPER_CRYSTAL_BOOST_PCT = 15;
 export const FORGE_PITY_STEP_PCT = 10;
 
@@ -18,7 +26,7 @@ export interface ForgeRecipe {
   name: string;
   tier: 1 | 2 | 3;
   baseSuccessPct: number;
-  marks: number;
+  gold: number;
   goods: Partial<Record<GoodsId, number>>;
   items: Record<string, number>;
 }
@@ -31,7 +39,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Copper Shortsword',
     tier: 1,
     baseSuccessPct: 90,
-    marks: 6,
+    gold: 60,
     goods: { woodLog: 2 },
     items: { 'chipped-bone': 2, 'rusted-scrap': 1 },
   },
@@ -41,7 +49,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Iron Cap',
     tier: 1,
     baseSuccessPct: 90,
-    marks: 6,
+    gold: 60,
     goods: {},
     items: { 'rusted-scrap': 3, 'chipped-bone': 2 },
   },
@@ -51,7 +59,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Leather Coat',
     tier: 1,
     baseSuccessPct: 90,
-    marks: 6,
+    gold: 60,
     goods: { woodLog: 2 },
     items: { 'tattered-shroud': 3 },
   },
@@ -61,7 +69,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Swift Greaves',
     tier: 1,
     baseSuccessPct: 90,
-    marks: 6,
+    gold: 60,
     goods: {},
     items: { 'rusted-scrap': 2, 'bat-wing': 2 },
   },
@@ -71,7 +79,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Ember Staff',
     tier: 1,
     baseSuccessPct: 90,
-    marks: 8,
+    gold: 80,
     goods: { woodLog: 3 },
     items: { 'slime-gel': 2 },
   },
@@ -81,7 +89,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Oak Longbow',
     tier: 1,
     baseSuccessPct: 90,
-    marks: 8,
+    gold: 80,
     goods: { oakLog: 3 },
     items: { 'bat-wing': 2 },
   },
@@ -93,7 +101,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Grave Iron Broadsword',
     tier: 2,
     baseSuccessPct: 75,
-    marks: 14,
+    gold: 140,
     goods: { oakLog: 2 },
     items: { 'rusted-scrap': 4, 'clay-core': 2 },
   },
@@ -103,7 +111,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Crypt Mail',
     tier: 2,
     baseSuccessPct: 75,
-    marks: 14,
+    gold: 140,
     goods: {},
     items: { 'rusted-scrap': 5, 'cracked-chitin-plate': 3 },
   },
@@ -113,7 +121,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Lantern Hood',
     tier: 2,
     baseSuccessPct: 75,
-    marks: 12,
+    gold: 120,
     goods: {},
     items: { 'ancient-mycelium-bark': 3, 'bog-slime-gland': 2 },
   },
@@ -123,7 +131,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Brass Carbine',
     tier: 2,
     baseSuccessPct: 75,
-    marks: 15,
+    gold: 150,
     goods: { oakLog: 2 },
     items: { 'rusted-scrap': 4, 'sun-baked-sand-core': 2 },
   },
@@ -133,7 +141,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Ruby Ring',
     tier: 2,
     baseSuccessPct: 75,
-    marks: 15,
+    gold: 150,
     goods: {},
     items: { 'runed-sandstone-fragment': 2, 'solar-ember-core': 2 },
   },
@@ -145,7 +153,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Templar Broadsword',
     tier: 3,
     baseSuccessPct: 60,
-    marks: 25,
+    gold: 250,
     goods: { oakLog: 3 },
     items: { 'serpent-ember-heart': 1, 'sovereign-spore-heart': 2 },
   },
@@ -155,7 +163,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Ashwood Wand',
     tier: 3,
     baseSuccessPct: 60,
-    marks: 25,
+    gold: 250,
     goods: { oakLog: 3 },
     items: { 'treant-amber-eye': 1, 'amber-touched-core': 1 },
   },
@@ -165,7 +173,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Yew Shortbow',
     tier: 3,
     baseSuccessPct: 60,
-    marks: 25,
+    gold: 250,
     goods: { oakLog: 3 },
     items: { 'serpent-scale': 4, 'sunscarred-relic': 1 },
   },
@@ -175,7 +183,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Chainmail Hauberk',
     tier: 3,
     baseSuccessPct: 60,
-    marks: 24,
+    gold: 240,
     goods: {},
     items: { 'serpent-scale': 4, 'sovereign-spore-heart': 2 },
   },
@@ -185,7 +193,7 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     name: 'Lantern Charm',
     tier: 3,
     baseSuccessPct: 60,
-    marks: 22,
+    gold: 220,
     goods: {},
     items: { 'crown-of-mirewood': 1, 'skyless-crest': 1 },
   },
@@ -206,7 +214,7 @@ export function forgeSuccessPct(p: Progression, recipe: ForgeRecipe): number {
 }
 
 export function canAffordForge(p: Progression, recipe: ForgeRecipe): boolean {
-  if (p.marks < recipe.marks) return false;
+  if (p.gold < recipe.gold) return false;
   for (const [g, need] of Object.entries(recipe.goods)) {
     if ((p.town.goods[g as GoodsId] ?? 0) < (need ?? 0)) return false;
   }
@@ -221,7 +229,8 @@ export function attemptForge(
   p: Progression,
   recipeId: string,
   roll: number,
-): Applied<{ succeeded: boolean; chancePct: number; itemId: string }> | Rejection {
+  optionSeed?: number,
+): Applied<{ succeeded: boolean; chancePct: number; itemId: string; instanceId?: string; rolledOptions?: readonly RandomOption[] }> | Rejection {
   const recipe = FORGE_RECIPE_BY_ID[recipeId];
   if (!recipe) return { ok: false, reason: 'unknown-recipe' };
   if (!canAffordForge(p, recipe)) return { ok: false, reason: 'insufficient-materials' };
@@ -244,8 +253,24 @@ export function attemptForge(
   }
 
   const nextPity = { ...p.forgePity };
+  const nextInstances = { ...(p.equipInstances ?? {}) };
+  let instanceId: string | undefined;
+  let rolledOptions: readonly RandomOption[] | undefined;
   if (succeeded) {
-    nextItems[recipe.itemId] = (nextItems[recipe.itemId] ?? 0) + 1;
+    const eq = EQUIPMENT_BY_ID[recipe.itemId];
+    if (eq && isRandomOptionEligible(eq)) {
+      const seed = optionSeed ?? hashSeed(recipe.id, roll, Object.keys(nextInstances).length, p.gold);
+      const rolled = rollRandomOptionsForItem(eq, seed);
+      if (rolled.options.length > 0) {
+        instanceId = nextEquipInstanceId(nextInstances);
+        nextInstances[instanceId] = { id: instanceId, itemId: recipe.itemId, options: rolled.options };
+        rolledOptions = rolled.options;
+      } else {
+        nextItems[recipe.itemId] = (nextItems[recipe.itemId] ?? 0) + 1;
+      }
+    } else {
+      nextItems[recipe.itemId] = (nextItems[recipe.itemId] ?? 0) + 1;
+    }
     delete nextPity[recipe.id];
   } else {
     nextPity[recipe.id] = Math.min(100, (nextPity[recipe.id] ?? 0) + FORGE_PITY_STEP_PCT);
@@ -256,10 +281,12 @@ export function attemptForge(
     succeeded,
     chancePct,
     itemId: recipe.itemId,
+    ...(instanceId ? { instanceId, rolledOptions } : {}),
     state: {
       ...p,
-      marks: p.marks - recipe.marks,
+      gold: p.gold - recipe.gold,
       items: nextItems,
+      equipInstances: instanceId ? nextInstances : (p.equipInstances ?? {}),
       forgePity: nextPity,
       town: { ...p.town, goods: nextGoods },
     },
@@ -269,7 +296,7 @@ export function attemptForge(
 export interface TemperCost {
   targetLevel: number;
   baseSuccessPct: number;
-  marks: number;
+  gold: number;
   cyanCrystal: number;
   purpleCrystal: number;
   items: Record<string, number>;
@@ -281,34 +308,55 @@ export function temperCostForLevel(currentLevel: number): TemperCost | null {
   const targetLevel = currentLevel + 1;
   const baseSuccessPct = TEMPER_SUCCESS_RATES[currentLevel];
   if (targetLevel === 1) {
-    return { targetLevel, baseSuccessPct, marks: 6, cyanCrystal: 0, purpleCrystal: 0, items: { 'rusted-scrap': 2 }, boostCrystal: 'cyan' };
+    return { targetLevel, baseSuccessPct, gold: 60, cyanCrystal: 0, purpleCrystal: 0, items: { 'rusted-scrap': 2 }, boostCrystal: 'cyan' };
   }
   if (targetLevel === 2) {
-    return { targetLevel, baseSuccessPct, marks: 10, cyanCrystal: 0, purpleCrystal: 0, items: { 'rusted-scrap': 4, 'chipped-bone': 2 }, boostCrystal: 'cyan' };
+    return { targetLevel, baseSuccessPct, gold: 100, cyanCrystal: 0, purpleCrystal: 0, items: { 'rusted-scrap': 4, 'chipped-bone': 2 }, boostCrystal: 'cyan' };
   }
   if (targetLevel === 3) {
-    return { targetLevel, baseSuccessPct, marks: 15, cyanCrystal: 2, purpleCrystal: 0, items: { 'clay-core': 2 }, boostCrystal: 'cyan' };
+    return { targetLevel, baseSuccessPct, gold: 150, cyanCrystal: 2, purpleCrystal: 0, items: { 'clay-core': 2 }, boostCrystal: 'cyan' };
   }
   if (targetLevel === 4) {
-    return { targetLevel, baseSuccessPct, marks: 22, cyanCrystal: 0, purpleCrystal: 2, items: { 'solar-ember-core': 1 }, boostCrystal: 'purple' };
+    return { targetLevel, baseSuccessPct, gold: 220, cyanCrystal: 0, purpleCrystal: 2, items: { 'solar-ember-core': 1 }, boostCrystal: 'purple' };
   }
-  return { targetLevel, baseSuccessPct, marks: 30, cyanCrystal: 0, purpleCrystal: 4, items: { 'sovereign-spore-heart': 1 }, boostCrystal: 'purple' };
+  return { targetLevel, baseSuccessPct, gold: 300, cyanCrystal: 0, purpleCrystal: 4, items: { 'sovereign-spore-heart': 1 }, boostCrystal: 'purple' };
 }
 
-export function temperSuccessPct(currentLevel: number, useCrystalBoost: boolean): number {
+export function temperPityPct(p: Progression, itemId: string): number {
+  return Math.max(0, Math.min(100, Math.floor(p.temperPity?.[itemId] ?? 0)));
+}
+
+export function temperPityStepForLevel(currentLevel: number): number {
+  if (currentLevel < 0 || currentLevel >= MAX_TEMPER_LEVEL) return 0;
+  return TEMPER_PITY_STEP_PCT[currentLevel] ?? 25;
+}
+
+export function isTemperGuaranteed(p: Progression, itemId: string): boolean {
+  return temperPityPct(p, itemId) >= 100;
+}
+
+export function temperSuccessPct(currentLevel: number, useCrystalBoost: boolean, pityPct = 0): number {
   const cost = temperCostForLevel(currentLevel);
   if (!cost) return 0;
+  if (pityPct >= 100) return 100;
   return Math.min(100, cost.baseSuccessPct + (useCrystalBoost ? TEMPER_CRYSTAL_BOOST_PCT : 0));
 }
 
+function ownsBaseGear(p: Progression, itemId: string): boolean {
+  if ((p.items[itemId] ?? 0) > 0) return true;
+  if (!p.equipInstances) return false;
+  return Object.values(p.equipInstances).some((inst) => inst.itemId === itemId);
+}
+
 export function canAffordTemper(p: Progression, itemId: string, useCrystalBoost: boolean): boolean {
-  if ((p.items[itemId] ?? 0) <= 0) return false;
+  if (!ownsBaseGear(p, itemId)) return false;
   const curLevel = p.itemTemper[itemId] ?? 0;
   const cost = temperCostForLevel(curLevel);
   if (!cost) return false;
-  if (p.marks < cost.marks) return false;
-  const needCyan = cost.cyanCrystal + (useCrystalBoost && cost.boostCrystal === 'cyan' ? 1 : 0);
-  const needPurple = cost.purpleCrystal + (useCrystalBoost && cost.boostCrystal === 'purple' ? 1 : 0);
+  if (p.gold < cost.gold) return false;
+  const effectiveBoost = useCrystalBoost && !isTemperGuaranteed(p, itemId);
+  const needCyan = cost.cyanCrystal + (effectiveBoost && cost.boostCrystal === 'cyan' ? 1 : 0);
+  const needPurple = cost.purpleCrystal + (effectiveBoost && cost.boostCrystal === 'purple' ? 1 : 0);
   if (p.materials.cyanCrystal < needCyan) return false;
   if (p.materials.purpleCrystal < needPurple) return false;
   for (const [id, need] of Object.entries(cost.items)) {
@@ -317,26 +365,36 @@ export function canAffordTemper(p: Progression, itemId: string, useCrystalBoost:
   return true;
 }
 
-/** Attempt to temper `itemId` by +1 level (up to +5). Failure is safe (never destroys/downgrades). */
+/** Attempt to temper/refine `itemId` by +1 level (up to +5). Failure is safe (never destroys/downgrades) and fills Guaranteed Refine pity. */
 export function attemptTemper(
   p: Progression,
   itemId: string,
   roll: number,
   useCrystalBoost = false,
-): Applied<{ succeeded: boolean; newLevel: number; chancePct: number }> | Rejection {
-  if (!EQUIPMENT_BY_ID[itemId] || (p.items[itemId] ?? 0) <= 0) {
+): Applied<{
+  succeeded: boolean;
+  newLevel: number;
+  chancePct: number;
+  guaranteed: boolean;
+  prevPityPct: number;
+  newPityPct: number;
+}> | Rejection {
+  if (!EQUIPMENT_BY_ID[itemId] || !ownsBaseGear(p, itemId)) {
     return { ok: false, reason: 'unknown-or-unowned-item' };
   }
   const curLevel = p.itemTemper[itemId] ?? 0;
   const cost = temperCostForLevel(curLevel);
   if (!cost) return { ok: false, reason: 'max-temper-reached' };
-  if (!canAffordTemper(p, itemId, useCrystalBoost)) return { ok: false, reason: 'insufficient-materials' };
+  const prevPityPct = temperPityPct(p, itemId);
+  const guaranteed = prevPityPct >= 100;
+  const effectiveBoost = useCrystalBoost && !guaranteed;
+  if (!canAffordTemper(p, itemId, effectiveBoost)) return { ok: false, reason: 'insufficient-materials' };
 
-  const chancePct = temperSuccessPct(curLevel, useCrystalBoost);
-  const succeeded = roll < chancePct / 100;
+  const chancePct = temperSuccessPct(curLevel, effectiveBoost, prevPityPct);
+  const succeeded = guaranteed || roll < chancePct / 100;
 
-  const needCyan = cost.cyanCrystal + (useCrystalBoost && cost.boostCrystal === 'cyan' ? 1 : 0);
-  const needPurple = cost.purpleCrystal + (useCrystalBoost && cost.boostCrystal === 'purple' ? 1 : 0);
+  const needCyan = cost.cyanCrystal + (effectiveBoost && cost.boostCrystal === 'cyan' ? 1 : 0);
+  const needPurple = cost.purpleCrystal + (effectiveBoost && cost.boostCrystal === 'purple' ? 1 : 0);
 
   const nextItems = { ...p.items };
   for (const [id, need] of Object.entries(cost.items)) {
@@ -349,72 +407,94 @@ export function attemptTemper(
   const nextTemper = { ...p.itemTemper };
   if (newLevel > 0) nextTemper[itemId] = newLevel;
 
+  const nextTemperPity = { ...(p.temperPity ?? {}) };
+  let newPityPct = 0;
+  if (succeeded) {
+    delete nextTemperPity[itemId];
+    newPityPct = 0;
+  } else {
+    newPityPct = Math.min(100, prevPityPct + temperPityStepForLevel(curLevel));
+    nextTemperPity[itemId] = newPityPct;
+  }
+
   return {
     ok: true,
     succeeded,
     newLevel,
     chancePct,
+    guaranteed,
+    prevPityPct,
+    newPityPct,
     state: {
       ...p,
-      marks: p.marks - cost.marks,
+      gold: p.gold - cost.gold,
       materials: {
         cyanCrystal: p.materials.cyanCrystal - needCyan,
         purpleCrystal: p.materials.purpleCrystal - needPurple,
       },
       items: nextItems,
       itemTemper: nextTemper,
+      temperPity: nextTemperPity,
     },
   };
 }
 
 export interface SalvageYield {
-  marks: number;
+  gold: number;
   scrap: number;
   woodLog: number;
 }
 
 export function salvageYieldForItem(itemId: string): SalvageYield {
-  const baseMarks = Math.max(2, Math.floor(itemSellPrice(itemId) * 0.5));
+  const baseGold = Math.max(20, Math.floor(itemSellPrice(itemId) * 0.5));
   const eq = EQUIPMENT_BY_ID[itemId];
   const scrap = eq && (eq.kind === 'armor' || eq.kind === 'helm' || eq.kind === 'weapon') ? 2 : 1;
   const woodLog = eq && (eq.kind === 'weapon' || eq.kind === 'boots') ? 1 : 0;
-  return { marks: baseMarks, scrap, woodLog };
+  return { gold: baseGold, scrap, woodLog };
 }
 
-/** Salvage `qty` spare, non-favorite copies of `itemId` into scrap, wood, and Grave Marks. */
+/** Salvage `qty` spare, non-favorite copies of `itemRef` (plain itemId or `inst:<n>`) into scrap, wood, and Gold. */
 export function salvageGear(
   p: Progression,
-  itemId: string,
+  itemRef: string,
   qty = 1,
 ): Applied<SalvageYield> | Rejection {
   const count = Math.floor(qty);
   if (count <= 0) return { ok: false, reason: 'invalid-quantity' };
-  if (!EQUIPMENT_BY_ID[itemId]) return { ok: false, reason: 'unknown-item' };
-  if (p.favoriteItems[itemId]) return { ok: false, reason: 'favorite-protected' };
-  if (availableEquipCount(p, itemId) < count) return { ok: false, reason: 'insufficient-spare' };
+  const inst = p.equipInstances?.[itemRef];
+  const baseItemId = inst ? inst.itemId : itemRef;
+  if (!EQUIPMENT_BY_ID[baseItemId]) return { ok: false, reason: 'unknown-item' };
+  if (p.favoriteItems[itemRef]) return { ok: false, reason: 'favorite-protected' };
+  if (availableEquipCount(p, itemRef) < count) return { ok: false, reason: 'insufficient-spare' };
 
-  const per = salvageYieldForItem(itemId);
-  const marks = per.marks * count;
+  const per = salvageYieldForItem(baseItemId);
+  const gold = per.gold * count;
   const scrap = per.scrap * count;
   const woodLog = per.woodLog * count;
 
   const nextItems = { ...p.items };
-  const rem = (nextItems[itemId] ?? 0) - count;
-  if (rem <= 0) delete nextItems[itemId];
-  else nextItems[itemId] = rem;
+  const nextInstances = { ...(p.equipInstances ?? {}) };
+  if (inst) {
+    delete nextInstances[itemRef];
+  } else {
+    const rem = (nextItems[itemRef] ?? 0) - count;
+    if (rem <= 0) delete nextItems[itemRef];
+    else nextItems[itemRef] = rem;
+  }
   if (scrap > 0) nextItems['rusted-scrap'] = (nextItems['rusted-scrap'] ?? 0) + scrap;
 
   return {
     ok: true,
-    marks,
+    gold,
     scrap,
     woodLog,
     state: {
       ...p,
-      marks: p.marks + marks,
+      gold: p.gold + gold,
       items: nextItems,
-      weaponEnchants: normalizeWeaponEnchants(p.weaponEnchants, nextItems),
-      enchantDraft: normalizeEnchantDraft(p.enchantDraft, nextItems),
+      equipInstances: inst ? nextInstances : (p.equipInstances ?? {}),
+      weaponEnchants: normalizeWeaponEnchants(p.weaponEnchants, nextItems, nextInstances),
+      enchantDraft: normalizeEnchantDraft(p.enchantDraft, nextItems, nextInstances),
       town: {
         ...p.town,
         goods: {

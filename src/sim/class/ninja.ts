@@ -1,3 +1,4 @@
+import { blenderLoop } from './blender';
 // Ninja kit (48x48, ranged): clips, skill clips, and effect metadata.
 import ninjaKit from '../../../assets/characters/ninja/modular/animation-and-equipment.json';
 import type { ActorAnimDef, ClipDef, Direction } from '../clips';
@@ -10,8 +11,8 @@ export const NINJA_ANIM: ActorAnimDef = {
   groundAnchor: ninjaKit.groundAnchor,
   rowOrder: ninjaKit.directionOrder as Direction[],
   clips: {
-    idle: toClip(ninjaKit.clips.idle),
-    walk: toClip(ninjaKit.clips.walk),
+    idle: blenderLoop('ninja', 'idle'),
+    walk: blenderLoop('ninja', 'walk'),
     attack: toClip(ninjaKit.clips.attack),
     death: toClip(ninjaKit.clips.death),
   },

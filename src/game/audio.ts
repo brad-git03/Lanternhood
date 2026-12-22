@@ -6,7 +6,7 @@
 // master → { world (combat, workers), music, ui }. Browsers block audio until the first
 // click or key press, so the context starts on that gesture. Nothing plays while the tab is hidden.
 
-const FILES = import.meta.glob<string>('../../assets/sounds/**/*.{mp3,wav,ogg}', { eager: true, import: 'default', query: '?url' });
+const FILES = import.meta.glob<string>('../../assets/sounds/**/*_[0-9][0-9].{mp3,wav,ogg}', { eager: true, import: 'default', query: '?url' });
 /** Background music, one looping track per file: assets/music/<track>.mp3 (tools/generate_music.mjs). */
 const MUSIC_FILES = import.meta.glob<string>('../../assets/music/*.{mp3,wav,ogg}', { eager: true, import: 'default', query: '?url' });
 const MUSIC: Map<string, string> = new Map(

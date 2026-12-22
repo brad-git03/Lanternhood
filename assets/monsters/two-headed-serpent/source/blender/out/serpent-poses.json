@@ -1,0 +1,140 @@
+{
+  "id": "two-headed-serpent",
+  "name": "Basilisk",
+  "frameSize": {
+    "width": 96,
+    "height": 96
+  },
+  "groundAnchor": {
+    "x": 48,
+    "y": 90
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "serpent-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        180,
+        170,
+        180,
+        170,
+        180,
+        170
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        60,
+        60,
+        55,
+        55,
+        60,
+        60,
+        55,
+        55
+      ],
+      "playback": "loop"
+    },
+    "cast": {
+      "framesPerDirection": 9,
+      "durationMs": [
+        70,
+        60,
+        130,
+        80,
+        170,
+        80,
+        85,
+        65,
+        160
+      ],
+      "playback": "once"
+    },
+    "attack": {
+      "framesPerDirection": 9,
+      "durationMs": [
+        55,
+        45,
+        125,
+        45,
+        55,
+        20,
+        75,
+        60,
+        110
+      ],
+      "playback": "once",
+      "impactIndex": 4
+    },
+    "death": {
+      "framesPerDirection": 7,
+      "durationMs": [
+        120,
+        75,
+        70,
+        65,
+        60,
+        160,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  },
+  "castRelease": {
+    "trigger": "cast-complete",
+    "delayMs": 900,
+    "oncePerCast": true,
+    "sourceFrameIndex": 8,
+    "selection": "Choose fire or ice at cast start.",
+    "mouths": {
+      "se": {
+        "fire": {
+          "x": 65,
+          "y": 67
+        },
+        "ice": {
+          "x": 88,
+          "y": 48
+        }
+      },
+      "sw": {
+        "fire": {
+          "x": 8,
+          "y": 55
+        },
+        "ice": {
+          "x": 31,
+          "y": 60
+        }
+      },
+      "nw": {
+        "fire": {
+          "x": 31,
+          "y": 27
+        },
+        "ice": {
+          "x": 8,
+          "y": 31
+        }
+      },
+      "ne": {
+        "fire": {
+          "x": 88,
+          "y": 38
+        },
+        "ice": {
+          "x": 65,
+          "y": 20
+        }
+      }
+    }
+  }
+}

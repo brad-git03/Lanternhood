@@ -805,6 +805,55 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
 .boss-label span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar.boss i { background: #b4473a; }
 
+/* Dungeon combat uses the shared floating HUD and keeps only room controls here. */
+#hud.crypt-gameplay-hud .fighter,
+#hud.crypt-gameplay-hud .wallet,
+#hud.crypt-gameplay-hud .xp-line,
+#hud.crypt-gameplay-hud #skills-toggle { display: none; }
+#hud.crypt-gameplay-hud .game-hud { grid-template-columns: minmax(0, 1fr) auto; }
+#hud.crypt-gameplay-hud .location { justify-self: start; align-items: flex-start; text-align: left; }
+.crypt-wave-bar { display: flex; width: min(180px, 42vw); gap: 4px; margin-block: 2px; }
+.crypt-wave-bar i { flex: 1; height: 5px; border-radius: 2px; background: #413945; }
+.crypt-wave-bar i.current { background: #946638; }
+.crypt-wave-bar i.cleared { background: var(--amber); }
+.crypt-difficulties { display: flex; flex-wrap: wrap; gap: 6px; }
+.crypt-difficulties button { flex: 1; min-height: 38px; }
+.crypt-difficulties button[aria-pressed='true'],
+.crypt-selector .level-row[aria-pressed='true'] {
+  outline: 2px solid #764410;
+  outline-offset: -2px;
+  background: #e2ba79;
+  color: #2b1b12;
+}
+.crypt-floors { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 2px; }
+.crypt-selector .crypt-floors .level-row {
+  grid-template-columns: 1fr;
+  gap: 3px;
+  text-align: center;
+  padding: 6px 2px;
+}
+.crypt-selector .level-row .level-status { background: transparent; color: #523823; padding: 0; }
+.crypt-selector .level-row.locked { opacity: 0.72; }
+.crypt-run-mode { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.crypt-run-mode select { max-width: 100%; }
+.dungeon-rewards.crypt-reward-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+.crypt-reward-grid:empty { display: none; }
+.dungeon-rewards.crypt-reward-grid li { flex: 0 1 105px; align-content: center; gap: 4px; }
+.dungeon-rewards.crypt-reward-grid strong { color: #442b16; flex-basis: 100%; }
+.dungeon-rewards.crypt-reward-grid small { color: #67482e; }
+
+@media (max-width: 600px) {
+  #hud.crypt-gameplay-hud .game-hud { grid-template-columns: minmax(0, 1fr); }
+  #hud.crypt-gameplay-hud .location { flex-wrap: wrap; align-items: center; gap: 5px; }
+  .crypt-selector .level-row .level-status { font-size: 10px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px),
+       (orientation: portrait) and (max-width: 600px) {
+  .dungeon-dialog.crypt-selector { --scroll-ink: #f1d4ad; --scroll-muted: #d3b38f; }
+  .dungeon-dialog.crypt-selector h2 { color: var(--scroll-ink); text-shadow: none; }
+}
+
 /* ---- Skill Troops modal (matches Status UI window) ---- */
 .skills-dialog {
   width: min(640px, calc(100vw - 24px));
@@ -2168,6 +2217,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   font-size: 12px;
   margin-left: 4px;
 }
+.fh-gold,
 .fh-marks {
   display: inline-flex;
   align-items: center;
@@ -2175,6 +2225,10 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   color: #ffe3b0;
   font-variant-numeric: tabular-nums;
 }
+.fh-gold {
+  color: #ffe787;
+}
+.fh-gold img,
 .fh-marks img {
   image-rendering: pixelated;
 }
@@ -3270,6 +3324,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
     font-size: 10px;
   }
   .fh-fps { font-size: 9px; padding-block: 0; }
+  .fh-gold img,
   .fh-marks img { width: 12px; height: 12px; }
 
   .minimap {

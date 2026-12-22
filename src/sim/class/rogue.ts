@@ -1,18 +1,19 @@
-// Rogue modular kit: 48x48 sheets, dual daggers, and skill effect metadata.
+// Rogue v2 modular kit: 96x96 sheets, dual daggers, and skill effect metadata.
 import rogueKit from '../../../assets/characters/rogue/modular/animation-and-equipment.json';
 import rogueFx from '../../../assets/characters/rogue/modular/skills/skill-effects.json';
 import type { ActorAnimDef, ClipDef, Direction } from '../clips';
 
-export type RogueSkillClip = 'backstab' | 'twin-strike';
+export type RogueSkillClip = 'backstab' | 'twin-strike' | 'attack-off' | 'fan-of-knives' | 'shadow-evade' | 'sonic-slash';
 export type RogueBasicClip = 'attack' | 'attack-off';
 
-/** Ready/recover share the basic jab, while the off-hand motion uses Twin Strike's second thrust. */
+/** Off-hand basic attack plays the dedicated 6-frame Spinning X-Cut clip. */
 export const ROGUE_OFFHAND_FRAMES = [
-  { clip: 'attack', index: 0 },
-  { clip: 'twin-strike', index: 3 },
-  { clip: 'twin-strike', index: 4 },
-  { clip: 'twin-strike', index: 5 },
-  { clip: 'attack', index: 4 },
+  { clip: 'attack-off', index: 0 },
+  { clip: 'attack-off', index: 1 },
+  { clip: 'attack-off', index: 2 },
+  { clip: 'attack-off', index: 3 },
+  { clip: 'attack-off', index: 4 },
+  { clip: 'attack-off', index: 5 },
 ] as const;
 
 export interface RogueFramePose {
@@ -47,6 +48,10 @@ export const ROGUE_ANIM: ActorAnimDef = {
 export const ROGUE_SKILL_CLIPS: Record<RogueSkillClip, ClipDef & { impactIndices?: number[] }> = {
   backstab: rawClips.backstab,
   'twin-strike': rawClips['twin-strike'],
+  'attack-off': rawClips['attack-off'],
+  'fan-of-knives': rawClips['fan-of-knives'],
+  'shadow-evade': rawClips['shadow-evade'],
+  'sonic-slash': rawClips['sonic-slash'],
 };
 
 export const ROGUE_FRAMES = rogueKit.frames as unknown as Record<

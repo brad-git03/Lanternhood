@@ -336,10 +336,15 @@ export function mountRaidUi(
         window.clearTimeout(scheduleTimer);
         scheduleTimer = null;
       }
-      if (phase === 'warning') {
+      if (phase === 'warning' || phase === 'active') {
         if (warningTimer !== null) {
           window.clearInterval(warningTimer);
           warningTimer = null;
+        }
+        if (phase === 'active') {
+          world.clearHomeRaid();
+          currentEnc = null;
+          hallBar.hidden = true;
         }
         phase = 'idle';
         currentPlan = null;

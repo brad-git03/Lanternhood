@@ -23,7 +23,7 @@ describe('alchemy', () => {
     const base = createProgression();
     const p = {
       ...base,
-      marks: 200,
+      gold: 2000,
       town: { ...base.town, goods: { ...base.town.goods, redHerb: 50 } },
       items: { ...base.items, 'slime-gel': 50 },
     };
@@ -63,7 +63,7 @@ describe('alchemy', () => {
   it('transmutes monster shards into Crypt crystals', () => {
     const p = {
       ...createProgression(),
-      marks: 20,
+      gold: 200,
       items: { 'cyan-crystal-sliver': 6 },
     };
     const res = transmuteMaterial(p, 'tx-cyan-crystal', 2);
@@ -71,14 +71,14 @@ describe('alchemy', () => {
     if (!res.ok) return;
     expect(res.state.materials.cyanCrystal).toBe(2);
     expect(res.state.items['cyan-crystal-sliver']).toBeUndefined();
-    expect(res.state.marks).toBe(12);
+    expect(res.state.gold).toBe(120);
   });
 
   it('transmutes surplus town goods into Crypt crystals', () => {
     const base = createProgression();
     const p = {
       ...base,
-      marks: 10,
+      gold: 100,
       town: { ...base.town, goods: { ...base.town.goods, redHerb: 20, goldSalmon: 4 } },
     };
     const r1 = transmuteMaterial(p, 'tx-herb-cyan', 2);
@@ -86,13 +86,13 @@ describe('alchemy', () => {
     if (!r1.ok) return;
     expect(r1.state.town.goods.redHerb).toBe(0);
     expect(r1.state.materials.cyanCrystal).toBe(4);
-    expect(r1.state.marks).toBe(6);
+    expect(r1.state.gold).toBe(60);
 
     const r2 = transmuteMaterial(r1.state, 'tx-gold-salmon-purple', 1);
     expect(r2.ok).toBe(true);
     if (!r2.ok) return;
     expect(r2.state.town.goods.goldSalmon).toBe(0);
     expect(r2.state.materials.purpleCrystal).toBe(2);
-    expect(r2.state.marks).toBe(3);
+    expect(r2.state.gold).toBe(30);
   });
 });

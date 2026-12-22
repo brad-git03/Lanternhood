@@ -1,3 +1,6 @@
+import { blenderLoop, hasBlenderKit } from '../sim/class/blender';
+import { resolveWeaponOverlayKey } from './weaponAssets';
+import { fencerHandGearKey, reaperBodyFrame } from './assets';
 import { BOSS_RELIQUARY_ART, lanternKey, preloadLanternClasses } from './assets';
 import { isLanternClass, LANTERN_KITS } from '../sim/class/lanternhood';
 import dummyIdle from '../../assets/monsters/training-dummy/training-dummy-idle.png';
@@ -67,8 +70,8 @@ import { CRYSTAL_META, CRYSTAL_SHEETS, crystalSheetKey } from './assets';
 import { formatDamagePopup, type DamagePopupSpec } from './damagePopup';
 import type { Element } from '../sim/elements';
 import { STEP_MS, type Team } from '../sim/encounter';
-import wizardWalk from '../../assets/characters/wizard/modular/wizard-body-walk-4dir.png';
-import priestWalk from '../../assets/characters/priest/modular/priest-body-walk-4dir.png';
+import wizardWalk from '../../assets/characters/wizard/source/blender/out/wizard-body-walk-4dir.png';
+import priestWalk from '../../assets/characters/priest/source/blender/out/priest-body-walk-4dir.png';
 import bardWalk from '../../assets/generated/character-outlines/bard/modular/bard-body-walk-4dir.png';
 import rogueWalk from '../../assets/characters/rogue/modular/rogue-body-walk-4dir.png';
 import merchantWalk from '../../assets/generated/character-outlines/merchant/modular/merchant-body-walk-4dir.png';
@@ -79,6 +82,7 @@ import { clipLengthMs, DIRECTIONS, frameAt, type Action } from '../sim/clips';
 import { queueManualSkill, restoreActorsOnLevelUp, setSkillMode, syncSkillLoadout } from '../sim/encounter';
 import type { RogueSkillClip } from '../sim/class';
 import { ALCHEMIST_ANIM, FENCER_ANIM, SAMURAI_ANIM, SAMURAI_CLIP_META } from '../sim/class';
+import { ROGUE_ANIM } from '../sim/class/rogue';
 import type { BrawlerSkillClip, CrusaderSkillClip, DragoonSkillClip, GunnerSkillClip, NinjaSkillClip, ReaperSkillClip } from '../sim/class';
 import { createHome, HOME_RALLY, type Home } from '../sim/home';
 import { FormationTrail } from '../sim/formation';
@@ -216,7 +220,9 @@ const QUEST_NPC_PLACEMENT = {
 type TownAction = 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house' | LanternQuestNpc;
 
 interface WalkerView {
-  grimoire?: Phaser.GameObjects.Sprite;
+  gear?: Phaser.GameObjects.Sprite;
+  shield?: Phaser.GameObjects.Sprite;
+  troopId?: string;
   walker: Walker;
   view: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Sprite;
@@ -483,7 +489,7 @@ export class OverworldScene extends Phaser.Scene {
       this.load.image(`map-prop-${key}`, url);
     }
     for (const [id, walk] of Object.entries({ wizard: wizardWalk, priest: priestWalk, bard: bardWalk, rogue: rogueWalk, merchant: merchantWalk, archer: archerWalk })) {
-      const size = id === 'merchant' ? 64 : 48;
+      const size = id === 'rogue' ? 96 : id === 'merchant' ? 64 : 48;
       const frame = { frameWidth: size, frameHeight: size };
       this.load.spritesheet(sheetKey(id, 'idle'), TROOP_IDLE_SPRITES[id].url, frame);
       this.load.spritesheet(sheetKey(id, 'walk'), walk, frame);
@@ -538,11 +544,11 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.textures.exists(MERCHANT_AXE_GOLD_GLOW_KEY)) this.load.spritesheet(MERCHANT_AXE_GOLD_GLOW_KEY, MERCHANT_AXE_GOLD_GLOW_URL, { frameWidth: 64, frameHeight: 64 });
     for (const [clip, url] of Object.entries(ROGUE_SKILL_CUFF_SHEETS) as [RogueSkillClip, string][]) {
       const k = rogueSkillCuffKey(clip);
-      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 96, frameHeight: 96 });
     }
     for (const [action, url] of Object.entries(ROGUE_HAND_GEAR_SHEETS) as [Action | RogueSkillClip, string][]) {
       const k = rogueHandGearKey(action);
-      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
+      if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 96, frameHeight: 96 });
     }
     for (const [action, url] of Object.entries(NINJA_CUFF_SHEETS) as [Action | NinjaSkillClip, string][]) {
       const k = ninjaCuffKey(action);
@@ -580,12 +586,12 @@ export class OverworldScene extends Phaser.Scene {
       const k = gunnerCarbineKey(action);
       if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 64, frameHeight: 56 });
     }
-    for (const [action, url] of Object.entries(REAPER_CUFF_SHEETS) as [Action | ReaperSkillClip, string][]) {
+    for (const [action, url] of Object.entries(REAPER_CUFF_SHEETS) as [Action | ReaperSkillClip | 'cast', string][]) {
       const k = reaperCuffBaseKey(action);
       if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 88, frameHeight: 88 });
     }
     preloadClassSkins(this, 'reaper', 88, 88);
-    for (const [action, url] of Object.entries(REAPER_SCYTHE_SHEETS) as [Action | ReaperSkillClip, string][]) {
+    for (const [action, url] of Object.entries(REAPER_SCYTHE_SHEETS) as [Action | ReaperSkillClip | 'cast', string][]) {
       const k = reaperScytheKey(action);
       if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 88, frameHeight: 88 });
     }
@@ -920,13 +926,31 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** Update equipped weapon visuals on any active overworld/raid hero actors. */
+  private walkerEquipment: Progression['equipped'] = {};
+
+  setWalkerEquipment(equipped: Progression['equipped']): void {
+    this.walkerEquipment = equipped;
+  }
+
   syncEquippedWeapons(p: Progression): void {
+    const resolved: Progression['equipped'] = {};
+    for (const [tid, slots] of Object.entries(p.equipped)) {
+      if (!slots) continue;
+      const next: Partial<Record<import('../sim/equipment').EquipSlot, string>> = {};
+      for (const [slot, ref] of Object.entries(slots)) {
+        if (!ref) continue;
+        next[slot as import('../sim/equipment').EquipSlot] = p.equipInstances?.[ref]?.itemId ?? ref;
+      }
+      resolved[tid] = next;
+    }
+    this.setWalkerEquipment(resolved);
     for (const enc of [this.fieldsEnc?.encounter, this.raid?.encounter]) {
       if (!enc) continue;
       for (const actor of enc.actors) {
         if (actor.team !== 'hero') continue;
         const baseId = actor.id.replace(/-\d+$/, '');
-        actor.equippedWeaponId = p.equipped[actor.id]?.weapon ?? p.equipped[baseId]?.weapon ?? null;
+        const ref = p.equipped[actor.id]?.weapon ?? p.equipped[baseId]?.weapon ?? null;
+        actor.equippedWeaponId = ref ? (p.equipInstances?.[ref]?.itemId ?? ref) : null;
       }
     }
     this.syncFieldsViews();
@@ -2022,6 +2046,7 @@ export class OverworldScene extends Phaser.Scene {
 
   private sheetForTroopId(id: string): string {
     const base = id.replace(/-\d+$/, '');
+    if (hasBlenderKit(base)) return base;
     if (base === 'warden') return 'lantern-warden';
     if (base === 'wizard' || base === 'pyromancer') return 'wizard';
     if (base === 'priest' || base === 'cleric') return 'priest';
@@ -2058,7 +2083,7 @@ export class OverworldScene extends Phaser.Scene {
       const walker = i === 0
         ? leader
         : { ...leader, pos: trail.position(i), pace: inTown ? 1.8 : leader.pace, route: [], walkMs: 0, restMs: Math.random() * 1200 };
-      const person = this.makePerson(sheet, walker, i === 0);
+      const person = this.makePerson(sheet, walker, i === 0, this.activeParty[i]);
       person.view.setVisible(!this.raid || this.mapId !== 'home');
       this.people.push(person);
     }
@@ -2109,6 +2134,7 @@ export class OverworldScene extends Phaser.Scene {
       const { view, sprite } = person;
       out.set(id, {
         x: view.x, y: view.y, headY: view.y - sprite.displayHeight * sprite.originY + 16,
+        weaponId: this.walkerEquipment[person.troopId ?? person.sheet]?.weapon ?? this.walkerEquipment[person.sheet]?.weapon,
         pos: person.walker.pos, view, classId: this.chatClass(person.sheet), crimson: person.sheet === 'crimson-knight',
       });
     }
@@ -2860,22 +2886,36 @@ export class OverworldScene extends Phaser.Scene {
     return sheetKey(sheet, action);
   }
 
-  private makePerson(sheet: string, walker: Walker, player: boolean): WalkerView {
+  private walkerGearKey(sheet: string, action: 'idle' | 'walk'): string {
+    if (isLanternClass(sheet)) return lanternKey(sheet, 'equipment', action);
+    if (sheet === 'aegis-sage') return aegisSageGrimoireKey(action);
+    if (sheet === 'crusader') return crusaderMaceKey(action);
+    if (sheet === 'reaper') return reaperScytheKey(action);
+    if (sheet === 'ninja') return ninjaHandGearKey(action);
+    if (sheet === 'fencer') return fencerHandGearKey(action);
+    return sheetKey(sheet + '-wand', action);
+  }
+
+  private makePerson(sheet: string, walker: Walker, player: boolean, troopId = sheet): WalkerView {
     const shadow = this.add.ellipse(0, -1, 17, 7, 0x090912, 0.4);
     if (player) shadow.setStrokeStyle(1, 0xe4ba71, 0.9);
     const key = this.overworldSpriteKey(sheet, 'idle');
     const originY = sheet === 'merchant' ? 54 / 64 : (sheet === 'crusader' || sheet === 'gunner') ? 49 / 56 : sheet === 'reaper' ? 66 / 88 : sheet === 'dragoon' ? 72 / 96 : sheet === 'samurai' ? SAMURAI_ANIM.groundAnchor.y / SAMURAI_ANIM.frameSize.height
+      : sheet === 'rogue' ? ROGUE_ANIM.groundAnchor.y / ROGUE_ANIM.frameSize.height
       : sheet === 'aegis-sage' ? AEGIS_SAGE_ANIM.groundAnchor.y / AEGIS_SAGE_ANIM.frameSize.height
       : sheet === 'alchemist' ? ALCHEMIST_ANIM.groundAnchor.y / ALCHEMIST_ANIM.frameSize.height
       : isLanternClass(sheet) ? LANTERN_KITS[sheet].anim.groundAnchor.y / LANTERN_KITS[sheet].anim.frameSize.height
       : sheet === 'fencer' ? FENCER_ANIM.groundAnchor.y / FENCER_ANIM.frameSize.height : 45 / 48;
     const sprite = this.add.sprite(0, 0, key, 0).setOrigin(0.5, originY);
     const view = this.add.container(0, 0, [shadow, sprite]);
-    const person: WalkerView = { walker, view, sprite, sheet };
-    if (sheet === 'aegis-sage' || isLanternClass(sheet)) {
-      const equipment = isLanternClass(sheet) ? lanternKey(sheet, 'equipment', 'idle') : aegisSageGrimoireKey('idle');
-      person.grimoire = this.add.sprite(0, 0, equipment, 0).setOrigin(0.5, originY);
-      view.add(person.grimoire);
+    const person: WalkerView = { walker, view, sprite, sheet, troopId };
+    if (hasBlenderKit(sheet)) {
+      person.gear = this.add.sprite(0, 0, this.walkerGearKey(sheet, 'idle'), 0).setOrigin(0.5, originY);
+      view.add(person.gear);
+      if (sheet === 'crusader') {
+        person.shield = this.add.sprite(0, 0, crusaderShieldKey('idle'), 0).setOrigin(0.5, originY);
+        view.add(person.shield);
+      }
     }
     if (sheet === 'samurai') {
       const main = this.add.sprite(0, 0, samuraiMainKatanaKey('idle'), 0).setOrigin(0.5, originY);
@@ -2887,7 +2927,7 @@ export class OverworldScene extends Phaser.Scene {
     return person;
   }
 
-  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, grimoire, npcArt }: WalkerView): void {
+  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, gear, shield, troopId, npcArt }: WalkerView): void {
     const p = project(this.projection, this.mapId === 'town' ? townWalkerGround(walker.pos) : walker.pos);
     if (npcArt) {
       const row = npcArt.rows.indexOf(walker.facing);
@@ -2897,25 +2937,22 @@ export class OverworldScene extends Phaser.Scene {
     }
     const row = DIRECTIONS.indexOf(walker.facing);
     const walking = walker.walkMs > 0;
-    const walkFrames = sheet === 'ninja' || sheet === 'brawler' || sheet === 'crusader' || sheet === 'gunner' || sheet === 'reaper' || sheet === 'dragoon' || sheet === 'alchemist' || sheet === 'fencer' ? 6 : 4;
+    const walkFrames = sheet === 'rogue' ? ROGUE_ANIM.clips.walk.framesPerDirection
+      : sheet === 'ninja' || sheet === 'brawler' || sheet === 'crusader' || sheet === 'gunner' || sheet === 'reaper' || sheet === 'dragoon' || sheet === 'alchemist' || sheet === 'fencer' ? 6 : 4;
     const idle = TROOP_IDLE_SPRITES[sheet === 'lantern-warden' || sheet === 'crimson-knight' ? 'warden' : sheet]?.clip;
     const frame = walking
       ? row * walkFrames + Math.floor(walker.walkMs / 100) % walkFrames
       : idle ? row * idle.framesPerDirection + frameAt(idle, this.time.now + (idleOffsetMs ?? 0)) : row;
     const action = walking ? 'walk' : 'idle';
-    if (grimoire && isLanternClass(sheet)) {
-      const { anim } = LANTERN_KITS[sheet];
-      const clip = anim.clips[action];
-      const frameId = anim.rowOrder.indexOf(walker.facing) * clip.framesPerDirection
+    if (gear) {
+      const clip = blenderLoop(sheet, action);
+      const frameId = row * clip.framesPerDirection
         + frameAt(clip, walking ? walker.walkMs : this.time.now + (idleOffsetMs ?? 0));
-      sprite.setTexture(lanternKey(sheet, 'body', action), frameId);
-      grimoire.setTexture(lanternKey(sheet, 'equipment', action), frameId);
-    } else if (grimoire) {
-      const clip = AEGIS_SAGE_ANIM.clips[action];
-      const sageFrame = AEGIS_SAGE_ANIM.rowOrder.indexOf(walker.facing) * clip.framesPerDirection
-        + frameAt(clip, walking ? walker.walkMs : this.time.now);
-      sprite.setTexture(aegisSageBodyKey(action), sageFrame);
-      grimoire.setTexture(aegisSageGrimoireKey(action), sageFrame);
+      const weapon = this.walkerEquipment[troopId ?? sheet]?.weapon ?? this.walkerEquipment[sheet]?.weapon;
+      const bodyKey = this.overworldSpriteKey(sheet, action);
+      sprite.setTexture(bodyKey, sheet === 'reaper' ? reaperBodyFrame(bodyKey, action, frameId) : frameId);
+      gear.setTexture(resolveWeaponOverlayKey(weapon, sheet, action) ?? this.walkerGearKey(sheet, action), frameId);
+      shield?.setTexture(resolveWeaponOverlayKey(weapon, sheet, action, true) ?? crusaderShieldKey(action), frameId);
     } else if (katanas) {
       const clip = SAMURAI_ANIM.clips[action];
       const index = frameAt(clip, walking ? walker.walkMs : this.time.now + (idleOffsetMs ?? 0));

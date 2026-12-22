@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { clipLengthMs } from './clips';
 import {
-  cryptCleared, formatLabel, highestUnlocked, isUnlocked, LEVELS, levelSetup, levelStatus, LOBBY_SETUP, splitHp, waveLabel,
+  cryptCleared, cryptFloorStatus, DIFFICULTIES, formatLabel, highestUnlocked, isUnlocked, LEVELS, levelSetup, levelStatus, LOBBY_SETUP, splitHp, waveLabel,
 } from './dungeon';
+import { cryptRewardTable, rollCryptLoot } from './dungeonRewards';
 import { createEncounter, stepEncounter, troopHealth, type Encounter, type EncounterEvent } from './encounter';
 import { isFloor, CRYPT_ROOM, cellOf } from './room';
-import { claimLevelClear, createProgression, normalizeProgression } from './progression';
+import { claimDungeonClear, claimLevelClear, createProgression, normalizeProgression } from './progression';
 import { deriveStats, PRIEST_TROOP, WARDEN_TROOP, WIZARD_TROOP } from './troops';
 
 const ofType = <T extends EncounterEvent['type']>(enc: Encounter, type: T) =>
@@ -17,17 +18,28 @@ const ok = <T extends { ok: boolean }>(r: T) => {
 };
 
 describe('level catalog', () => {
-  it('has 10 levels: nine with two waves and a mini-boss, then a solo MVP', () => {
+  it('has ten three-wave floors per difficulty, ending with the Sovereign', () => {
     expect(LEVELS.map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const l of LEVELS.slice(0, 9)) {
       expect(l.format).toBe('waves');
-      expect(levelSetup(l.level).waves).toHaveLength(3);
       expect(formatLabel(l)).toBe('2 waves + mini-boss');
     }
+    for (const difficulty of DIFFICULTIES) {
+      for (const floor of LEVELS) expect(levelSetup(floor.level, difficulty).waves).toHaveLength(3);
+    }
     const mvp = levelSetup(10).waves!;
-    expect(mvp).toHaveLength(1);
-    expect(mvp[0]).toHaveLength(1);
-    expect(mvp[0][0]).toMatchObject({ name: 'The Crypt Sovereign', boss: 'mvp', stats: { maxHp: 480 } });
+    expect(mvp[2]).toHaveLength(1);
+    expect(mvp[2][0]).toMatchObject({ name: 'The Crypt Sovereign', boss: 'mvp', stats: { maxHp: 480 } });
+  });
+
+  it('raises offense and both defenses at each difficulty, including on bosses', () => {
+    const spawns = DIFFICULTIES.map((difficulty) => levelSetup(10, difficulty).waves!.flat());
+    for (let i = 0; i < spawns[0].length; i++) {
+      for (const stat of ['maxHp', 'damage', 'def', 'mdef', 'hit'] as const) {
+        expect(spawns[1][i].stats![stat]!).toBeGreaterThan(spawns[0][i].stats![stat]!);
+        expect(spawns[2][i].stats![stat]!).toBeGreaterThan(spawns[1][i].stats![stat]!);
+      }
+    }
   });
 
   it('matches the group HP targets and splits them across each group', () => {
@@ -55,7 +67,7 @@ describe('level catalog', () => {
   it('labels waves for the HUD', () => {
     const l1 = LEVELS[0];
     expect([0, 1, 2].map((i) => waveLabel(l1, i))).toEqual(['Wave 1 of 3', 'Wave 2 of 3', 'Wave 3 of 3 · Mini-boss']);
-    expect(waveLabel(LEVELS[9], 0)).toBe('MVP Battle');
+    expect(waveLabel(LEVELS[9], 2)).toBe('Wave 3 of 3 · Sovereign');
   });
 });
 
@@ -89,6 +101,35 @@ describe('unlocks', () => {
     const p = ok(claimLevelClear({ ...createProgression(), cryptHighestCleared: 9 }, 'run-z', 10));
     expect(cryptCleared(p.state.cryptHighestCleared)).toBe(true);
     expect(p.unlocked).toBeNull();
+  });
+
+  it('migrates Normal progress and opens each new tier only after the preceding floor 10', () => {
+    const legacy = normalizeProgression({ cryptHighestCleared: 10 });
+    const loot = { marks: 10, items: { cyanCrystal: 2, 'crypt-warden-seal': 1 } };
+    expect(cryptFloorStatus(legacy, 'Hard', 1)).toBe('available');
+    expect(cryptFloorStatus(legacy, 'Nightmare', 1)).toBe('locked');
+    expect(claimDungeonClear(legacy, 'skip', 'Hard', 2, loot)).toMatchObject({ reason: 'locked' });
+    const hard = ok(claimDungeonClear(legacy, 'hard', 'Hard', 1, loot)).state;
+    expect(hard).toMatchObject({
+      cryptHighestCleared: 10, cryptHardCleared: 1, marks: 10, claimedRuns: ['hard'],
+      materials: { cyanCrystal: 2 }, items: { 'crypt-warden-seal': 1 },
+    });
+    const reloaded = normalizeProgression(hard);
+    expect(claimDungeonClear(reloaded, 'hard', 'Hard', 1, loot)).toMatchObject({ reason: 'already-claimed' });
+    const victory = ok(claimDungeonClear({ ...reloaded, cryptHardCleared: 9 }, 'hard-boss', 'Hard', 10, loot)).state;
+    expect(cryptFloorStatus(victory, 'Nightmare', 1)).toBe('available');
+  });
+
+  it('shows and independently rolls tier-specific drop percentages once per item', () => {
+    const hard = cryptRewardTable('Hard', 10);
+    expect(hard.drops.filter((drop) => drop.id === 'crypt-warden-seal')).toMatchObject([{ percent: 12 }]);
+    expect(hard.drops.some((drop) => drop.id === 'sovereign-echo')).toBe(false);
+    expect(cryptRewardTable('Nightmare', 10).drops.some((drop) => drop.id === 'crypt-warden-seal')).toBe(false);
+    const samples = Array.from({ length: 500 }, (_, i) => rollCryptLoot('Hard', 10, `hard-${i}`));
+    expect(samples.every((loot) => loot.marks === 10 && loot.items.cyanCrystal === 2)).toBe(true);
+    expect(samples.some((loot) => loot.items.purpleCrystal && loot.items['crypt-warden-seal'])).toBe(true);
+    expect(samples.some((loot) => !loot.items.purpleCrystal && loot.items['crypt-warden-seal'])).toBe(true);
+    expect(rollCryptLoot('Hard', 10, 'hard-7')).toEqual(samples[7]);
   });
 });
 
@@ -134,19 +175,19 @@ describe('waves', () => {
     expect(troopHealth(enc).hp).toBe(0);
   });
 
-  it('Level 10 starts with the lone MVP and no reinforcements', () => {
+  it('keeps the Sovereign for the final wave on floor 10', () => {
     const attrs = { str: 25, agi: 0, vit: 25, dex: 0, int: 25, luk: 0 };
     const enc = createEncounter(levelSetup(10), {
       seed: 1,
       heroStats: deriveStats(WARDEN_TROOP, attrs),
       troopStats: { wizard: deriveStats(WIZARD_TROOP, attrs), priest: deriveStats(PRIEST_TROOP, attrs) },
     });
-    expect(crypt(enc)).toHaveLength(1);
-    expect(crypt(enc)[0]).toMatchObject({ boss: 'mvp', hp: 480 });
+    expect(crypt(enc)).toHaveLength(2);
+    expect(crypt(enc).some((actor) => actor.boss === 'mvp')).toBe(false);
     while (!enc.winner && enc.timeMs < 300_000) stepEncounter(enc);
     expect(enc.winner).toBe('hero');
-    expect(crypt(enc)).toHaveLength(1);
-    expect(ofType(enc, 'wave-start')).toHaveLength(0);
+    expect(crypt(enc).find((actor) => actor.boss === 'mvp')).toMatchObject({ state: 'dead' });
+    expect(ofType(enc, 'wave-start').map((event) => event.wave)).toEqual([1, 2]);
   });
 
   it('is deterministic for the same seed', () => {

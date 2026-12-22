@@ -61,57 +61,99 @@
         "se": [
           {
             "sword": {
-              "x": 17,
-              "y": 36,
-              "angleDegrees": 130.6
+              "x": 20.46,
+              "y": 35.9,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 151.77,
+              "bladeTip": {
+                "x": 6.75,
+                "y": 43.26
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 14,
-              "y": 25,
-              "angleDegrees": -123.7
+              "x": 14.81,
+              "y": 28.42,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -157.11,
+              "bladeTip": {
+                "x": 1.83,
+                "y": 22.94
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 13,
-              "y": 22,
-              "angleDegrees": -103
+              "x": 14.81,
+              "y": 27.95,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -107.92,
+              "bladeTip": {
+                "x": 10.84,
+                "y": 15.67
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 16,
-              "y": 23,
-              "angleDegrees": -72
+              "x": 22.59,
+              "y": 29.17,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -85.76,
+              "bladeTip": {
+                "x": 22.98,
+                "y": 23.91
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 32,
-              "y": 37,
-              "angleDegrees": 37.9
+              "x": 29.66,
+              "y": 34.36,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 41.2,
+              "bladeTip": {
+                "x": 41.63,
+                "y": 44.84
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 34,
-              "y": 39,
-              "angleDegrees": 24.0
+              "x": 28.24,
+              "y": 39.56,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 24.56,
+              "bladeTip": {
+                "x": 41.94,
+                "y": 45.82
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 17,
-              "y": 36,
-              "angleDegrees": 130.6
+              "x": 20.46,
+              "y": 35.9,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 151.77,
+              "bladeTip": {
+                "x": 6.75,
+                "y": 43.26
+              }
             },
             "shield": null
           }
@@ -119,57 +161,99 @@
         "sw": [
           {
             "sword": {
-              "x": 30,
-              "y": 36,
-              "angleDegrees": 49.4
+              "x": 16.22,
+              "y": 30.24,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -155.87,
+              "bladeTip": {
+                "x": 6.62,
+                "y": 25.94
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 33,
-              "y": 25,
-              "angleDegrees": -56.3
+              "x": 19.05,
+              "y": 21.35,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -110.52,
+              "bladeTip": {
+                "x": 13.54,
+                "y": 6.63
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 34,
-              "y": 22,
-              "angleDegrees": 283
+              "x": 14.81,
+              "y": 18.75,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -102.18,
+              "bladeTip": {
+                "x": 11.36,
+                "y": 2.77
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 31,
-              "y": 23,
-              "angleDegrees": 252
+              "x": 14.1,
+              "y": 23.51,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -136.63,
+              "bladeTip": {
+                "x": 2.73,
+                "y": 12.77
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 15,
-              "y": 37,
-              "angleDegrees": 142.1
+              "x": 14.1,
+              "y": 32.24,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 132.75,
+              "bladeTip": {
+                "x": 3.69,
+                "y": 43.5
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 13,
-              "y": 39,
-              "angleDegrees": 156.0
+              "x": 14.1,
+              "y": 36.73,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 140.75,
+              "bladeTip": {
+                "x": 4.15,
+                "y": 44.86
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 30,
-              "y": 36,
-              "angleDegrees": 49.4
+              "x": 16.22,
+              "y": 30.24,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -155.87,
+              "bladeTip": {
+                "x": 6.62,
+                "y": 25.94
+              }
             },
             "shield": null
           }
@@ -177,57 +261,99 @@
         "nw": [
           {
             "sword": {
-              "x": 16,
-              "y": 35,
-              "angleDegrees": 135.0
+              "x": 27.54,
+              "y": 28.12,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -9.28,
+              "bladeTip": {
+                "x": 41.25,
+                "y": 25.88
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 15,
-              "y": 22,
-              "angleDegrees": -119.1
+              "x": 33.19,
+              "y": 23.47,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -40.23,
+              "bladeTip": {
+                "x": 46.17,
+                "y": 12.49
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 16,
-              "y": 19,
-              "angleDegrees": -112
+              "x": 33.19,
+              "y": 18.75,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -75.83,
+              "bladeTip": {
+                "x": 37.16,
+                "y": 3.03
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 13,
-              "y": 20,
-              "angleDegrees": -72
+              "x": 25.41,
+              "y": 19.27,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -91.34,
+              "bladeTip": {
+                "x": 25.02,
+                "y": 2.64
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 12,
-              "y": 24,
-              "angleDegrees": -150.9
+              "x": 18.34,
+              "y": 24.46,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": 179.66,
+              "bladeTip": {
+                "x": 6.37,
+                "y": 24.53
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 11,
-              "y": 36,
-              "angleDegrees": 150.3
+              "x": 19.76,
+              "y": 29.66,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -164.89,
+              "bladeTip": {
+                "x": 6.06,
+                "y": 25.96
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 16,
-              "y": 35,
-              "angleDegrees": 135.0
+              "x": 27.54,
+              "y": 28.12,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -9.28,
+              "bladeTip": {
+                "x": 41.25,
+                "y": 25.88
+              }
             },
             "shield": null
           }
@@ -235,57 +361,99 @@
         "ne": [
           {
             "sword": {
-              "x": 31,
-              "y": 35,
-              "angleDegrees": 45.0
+              "x": 31.78,
+              "y": 33.78,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 44.43,
+              "bladeTip": {
+                "x": 41.38,
+                "y": 43.19
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 32,
-              "y": 22,
-              "angleDegrees": -60.9
+              "x": 28.95,
+              "y": 30.54,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -17.53,
+              "bladeTip": {
+                "x": 34.46,
+                "y": 28.8
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 31,
-              "y": 19,
-              "angleDegrees": 292
+              "x": 33.19,
+              "y": 27.95,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -73.99,
+              "bladeTip": {
+                "x": 36.64,
+                "y": 15.93
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 34,
-              "y": 20,
-              "angleDegrees": 252
+              "x": 33.9,
+              "y": 24.92,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -44.41,
+              "bladeTip": {
+                "x": 45.27,
+                "y": 13.78
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 35,
-              "y": 24,
-              "angleDegrees": -29.1
+              "x": 33.9,
+              "y": 26.58,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -3.9,
+              "bladeTip": {
+                "x": 44.31,
+                "y": 25.87
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 36,
-              "y": 36,
-              "angleDegrees": 29.7
+              "x": 33.9,
+              "y": 32.49,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -29.24,
+              "bladeTip": {
+                "x": 43.85,
+                "y": 26.92
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 31,
-              "y": 35,
-              "angleDegrees": 45.0
+              "x": 31.78,
+              "y": 33.78,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 44.43,
+              "bladeTip": {
+                "x": 41.38,
+                "y": 43.19
+              }
             },
             "shield": null
           }
@@ -313,69 +481,105 @@
         "se": [
           {
             "sword": {
-              "x": 17,
-              "y": 36,
-              "angleDegrees": 130.6
+              "x": 20.46,
+              "y": 35.9,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 151.77,
+              "bladeTip": {
+                "x": 6.75,
+                "y": 43.26
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 17,
-              "y": 37,
-              "angleDegrees": 130.6
+              "x": 18.34,
+              "y": 34.84,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 156.74,
+              "bladeTip": {
+                "x": 5.71,
+                "y": 40.27
+              }
             },
             "shield": {
-              "x": 35,
-              "y": 36,
+              "x": 35.31,
+              "y": 31.85,
               "flipX": false,
               "behindBody": false
             }
           },
           {
             "sword": {
-              "x": 18,
-              "y": 37,
-              "angleDegrees": 130.6
+              "x": 16.22,
+              "y": 34.48,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 163.83,
+              "bladeTip": {
+                "x": 4.84,
+                "y": 37.78
+              }
             },
             "shield": {
-              "x": 34,
-              "y": 30,
+              "x": 36.02,
+              "y": 30.86,
               "flipX": false,
               "behindBody": false
             }
           },
           {
             "sword": {
-              "x": 16,
-              "y": 37,
-              "angleDegrees": 130.6
+              "x": 16.22,
+              "y": 34.48,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 163.83,
+              "bladeTip": {
+                "x": 4.84,
+                "y": 37.78
+              }
             },
             "shield": {
-              "x": 36,
-              "y": 31,
+              "x": 36.02,
+              "y": 30.86,
               "flipX": false,
               "behindBody": false
             }
           },
           {
             "sword": {
-              "x": 17,
-              "y": 37,
-              "angleDegrees": 130.6
+              "x": 18.34,
+              "y": 34.84,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 156.74,
+              "bladeTip": {
+                "x": 5.71,
+                "y": 40.27
+              }
             },
             "shield": {
-              "x": 34,
-              "y": 36,
+              "x": 35.31,
+              "y": 31.85,
               "flipX": false,
               "behindBody": false
             }
           },
           {
             "sword": {
-              "x": 17,
-              "y": 36,
-              "angleDegrees": 130.6
+              "x": 20.46,
+              "y": 35.9,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 151.77,
+              "bladeTip": {
+                "x": 6.75,
+                "y": 43.26
+              }
             },
             "shield": null
           }
@@ -383,69 +587,105 @@
         "sw": [
           {
             "sword": {
-              "x": 30,
-              "y": 36,
-              "angleDegrees": 49.4
+              "x": 16.22,
+              "y": 30.24,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -155.87,
+              "bladeTip": {
+                "x": 6.62,
+                "y": 25.94
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 30,
-              "y": 37,
-              "angleDegrees": 49.4
+              "x": 18.34,
+              "y": 29.18,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -149.98,
+              "bladeTip": {
+                "x": 6.97,
+                "y": 22.61
+              }
             },
             "shield": {
-              "x": 12,
-              "y": 36,
+              "x": 22.59,
+              "y": 36.8,
               "flipX": true,
               "behindBody": false
             }
           },
           {
             "sword": {
-              "x": 29,
-              "y": 37,
-              "angleDegrees": 49.4
+              "x": 19.05,
+              "y": 28.12,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -145.13,
+              "bladeTip": {
+                "x": 6.85,
+                "y": 19.62
+              }
             },
             "shield": {
-              "x": 13,
-              "y": 30,
+              "x": 17.64,
+              "y": 33.69,
               "flipX": true,
               "behindBody": false
             }
           },
           {
             "sword": {
-              "x": 31,
-              "y": 37,
-              "angleDegrees": 49.4
+              "x": 19.05,
+              "y": 28.12,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -145.13,
+              "bladeTip": {
+                "x": 6.85,
+                "y": 19.62
+              }
             },
             "shield": {
-              "x": 11,
-              "y": 31,
+              "x": 17.64,
+              "y": 33.69,
               "flipX": true,
               "behindBody": false
             }
           },
           {
             "sword": {
-              "x": 30,
-              "y": 37,
-              "angleDegrees": 49.4
+              "x": 18.34,
+              "y": 29.18,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -149.98,
+              "bladeTip": {
+                "x": 6.97,
+                "y": 22.61
+              }
             },
             "shield": {
-              "x": 13,
-              "y": 36,
+              "x": 22.59,
+              "y": 36.8,
               "flipX": true,
               "behindBody": false
             }
           },
           {
             "sword": {
-              "x": 30,
-              "y": 36,
-              "angleDegrees": 49.4
+              "x": 16.22,
+              "y": 30.24,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -155.87,
+              "bladeTip": {
+                "x": 6.62,
+                "y": 25.94
+              }
             },
             "shield": null
           }
@@ -453,69 +693,105 @@
         "nw": [
           {
             "sword": {
-              "x": 16,
-              "y": 35,
-              "angleDegrees": 135.0
+              "x": 27.54,
+              "y": 28.12,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -9.28,
+              "bladeTip": {
+                "x": 41.25,
+                "y": 25.88
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 16,
-              "y": 36,
-              "angleDegrees": 135.0
+              "x": 29.66,
+              "y": 29.18,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -25.19,
+              "bladeTip": {
+                "x": 42.29,
+                "y": 23.24
+              }
             },
             "shield": {
-              "x": 12,
-              "y": 33,
-              "flipX": true,
+              "x": 12.69,
+              "y": 30.44,
+              "flipX": false,
               "behindBody": true
             }
           },
           {
             "sword": {
-              "x": 15,
-              "y": 36,
-              "angleDegrees": 135.0
+              "x": 31.78,
+              "y": 29.53,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -38.06,
+              "bladeTip": {
+                "x": 43.16,
+                "y": 20.62
+              }
             },
             "shield": {
-              "x": 14,
-              "y": 27,
-              "flipX": true,
+              "x": 11.98,
+              "y": 24.5,
+              "flipX": false,
               "behindBody": true
             }
           },
           {
             "sword": {
-              "x": 17,
-              "y": 36,
-              "angleDegrees": 135.0
+              "x": 31.78,
+              "y": 29.53,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -38.06,
+              "bladeTip": {
+                "x": 43.16,
+                "y": 20.62
+              }
             },
             "shield": {
-              "x": 12,
-              "y": 28,
-              "flipX": true,
+              "x": 11.98,
+              "y": 24.5,
+              "flipX": false,
               "behindBody": true
             }
           },
           {
             "sword": {
-              "x": 16,
-              "y": 36,
-              "angleDegrees": 135.0
+              "x": 29.66,
+              "y": 29.18,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -25.19,
+              "bladeTip": {
+                "x": 42.29,
+                "y": 23.24
+              }
             },
             "shield": {
-              "x": 13,
-              "y": 33,
-              "flipX": true,
+              "x": 12.69,
+              "y": 30.44,
+              "flipX": false,
               "behindBody": true
             }
           },
           {
             "sword": {
-              "x": 16,
-              "y": 35,
-              "angleDegrees": 135.0
+              "x": 27.54,
+              "y": 28.12,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -9.28,
+              "bladeTip": {
+                "x": 41.25,
+                "y": 25.88
+              }
             },
             "shield": null
           }
@@ -523,69 +799,105 @@
         "ne": [
           {
             "sword": {
-              "x": 31,
-              "y": 35,
-              "angleDegrees": 45.0
+              "x": 31.78,
+              "y": 33.78,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 44.43,
+              "bladeTip": {
+                "x": 41.38,
+                "y": 43.19
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 31,
-              "y": 36,
-              "angleDegrees": 45.0
+              "x": 29.66,
+              "y": 34.84,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 28.06,
+              "bladeTip": {
+                "x": 41.03,
+                "y": 40.9
+              }
             },
             "shield": {
-              "x": 35,
-              "y": 33,
-              "flipX": false,
+              "x": 25.41,
+              "y": 25.49,
+              "flipX": true,
               "behindBody": true
             }
           },
           {
             "sword": {
-              "x": 32,
-              "y": 36,
-              "angleDegrees": 45.0
+              "x": 28.95,
+              "y": 35.9,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 13.28,
+              "bladeTip": {
+                "x": 41.15,
+                "y": 38.78
+              }
             },
             "shield": {
-              "x": 33,
-              "y": 27,
-              "flipX": false,
+              "x": 30.36,
+              "y": 21.67,
+              "flipX": true,
               "behindBody": true
             }
           },
           {
             "sword": {
-              "x": 30,
-              "y": 36,
-              "angleDegrees": 45.0
+              "x": 28.95,
+              "y": 35.9,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 13.28,
+              "bladeTip": {
+                "x": 41.15,
+                "y": 38.78
+              }
             },
             "shield": {
-              "x": 35,
-              "y": 28,
-              "flipX": false,
+              "x": 30.36,
+              "y": 21.67,
+              "flipX": true,
               "behindBody": true
             }
           },
           {
             "sword": {
-              "x": 31,
-              "y": 36,
-              "angleDegrees": 45.0
+              "x": 29.66,
+              "y": 34.84,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 28.06,
+              "bladeTip": {
+                "x": 41.03,
+                "y": 40.9
+              }
             },
             "shield": {
-              "x": 34,
-              "y": 33,
-              "flipX": false,
+              "x": 25.41,
+              "y": 25.49,
+              "flipX": true,
               "behindBody": true
             }
           },
           {
             "sword": {
-              "x": 31,
-              "y": 35,
-              "angleDegrees": 45.0
+              "x": 31.78,
+              "y": 33.78,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 44.43,
+              "bladeTip": {
+                "x": 41.38,
+                "y": 43.19
+              }
             },
             "shield": null
           }
@@ -613,57 +925,99 @@
         "se": [
           {
             "sword": {
-              "x": 17,
-              "y": 36,
-              "angleDegrees": 130.6
+              "x": 20.46,
+              "y": 35.9,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 151.77,
+              "bladeTip": {
+                "x": 6.75,
+                "y": 43.26
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 16,
-              "y": 37,
-              "angleDegrees": 165
+              "x": 19.76,
+              "y": 35.86,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -161.58,
+              "bladeTip": {
+                "x": 4.15,
+                "y": 30.66
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 14,
-              "y": 26,
-              "angleDegrees": 175
+              "x": 21.17,
+              "y": 35.39,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 148.38,
+              "bladeTip": {
+                "x": 10.71,
+                "y": 41.83
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 32,
-              "y": 37,
-              "angleDegrees": 10
+              "x": 31.07,
+              "y": 34.68,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 19.98,
+              "bladeTip": {
+                "x": 44.82,
+                "y": 39.68
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 34,
-              "y": 39,
-              "angleDegrees": 3
+              "x": 32.49,
+              "y": 32.72,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -32.46,
+              "bladeTip": {
+                "x": 42.22,
+                "y": 26.53
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 34,
-              "y": 39,
-              "angleDegrees": 18
+              "x": 30.36,
+              "y": 33.07,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": -65.94,
+              "bladeTip": {
+                "x": 34.99,
+                "y": 22.7
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 17,
-              "y": 36,
-              "angleDegrees": 130.6
+              "x": 20.46,
+              "y": 35.9,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 151.77,
+              "bladeTip": {
+                "x": 6.75,
+                "y": 43.26
+              }
             },
             "shield": null
           }
@@ -671,57 +1025,99 @@
         "sw": [
           {
             "sword": {
-              "x": 30,
-              "y": 36,
-              "angleDegrees": 49.4
+              "x": 16.22,
+              "y": 30.24,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -155.87,
+              "bladeTip": {
+                "x": 6.62,
+                "y": 25.94
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 31,
-              "y": 37,
-              "angleDegrees": 15
+              "x": 19.76,
+              "y": 31.62,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -57.4,
+              "bladeTip": {
+                "x": 26.06,
+                "y": 21.77
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 33,
-              "y": 26,
-              "angleDegrees": 5
+              "x": 15.51,
+              "y": 29.73,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -157.71,
+              "bladeTip": {
+                "x": 2.12,
+                "y": 24.24
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 15,
-              "y": 37,
-              "angleDegrees": 170
+              "x": 16.93,
+              "y": 34.68,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 145.45,
+              "bladeTip": {
+                "x": 6.94,
+                "y": 41.56
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 13,
-              "y": 39,
-              "angleDegrees": 177
+              "x": 22.59,
+              "y": 36.25,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 22.09,
+              "bladeTip": {
+                "x": 36.49,
+                "y": 41.89
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 13,
-              "y": 39,
-              "angleDegrees": 162
+              "x": 21.88,
+              "y": 35.19,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 0.04,
+              "bladeTip": {
+                "x": 38.02,
+                "y": 35.2
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 30,
-              "y": 36,
-              "angleDegrees": 49.4
+              "x": 16.22,
+              "y": 30.24,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -155.87,
+              "bladeTip": {
+                "x": 6.62,
+                "y": 25.94
+              }
             },
             "shield": null
           }
@@ -729,57 +1125,99 @@
         "nw": [
           {
             "sword": {
-              "x": 16,
-              "y": 35,
-              "angleDegrees": 135.0
+              "x": 27.54,
+              "y": 28.12,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -9.28,
+              "bladeTip": {
+                "x": 41.25,
+                "y": 25.88
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 17,
-              "y": 36,
-              "angleDegrees": 15
+              "x": 28.24,
+              "y": 31.62,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": 4.03,
+              "bladeTip": {
+                "x": 43.85,
+                "y": 32.72
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 15,
-              "y": 23,
-              "angleDegrees": 5
+              "x": 26.83,
+              "y": 26.9,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -33.6,
+              "bladeTip": {
+                "x": 37.29,
+                "y": 19.95
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 12,
-              "y": 24,
-              "angleDegrees": 170
+              "x": 16.93,
+              "y": 27.61,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -160.02,
+              "bladeTip": {
+                "x": 3.18,
+                "y": 22.61
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 11,
-              "y": 36,
-              "angleDegrees": 176
+              "x": 15.51,
+              "y": 31.3,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": 141.53,
+              "bladeTip": {
+                "x": 5.78,
+                "y": 39.03
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 12,
-              "y": 36,
-              "angleDegrees": 160
+              "x": 17.64,
+              "y": 30.95,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": 128.74,
+              "bladeTip": {
+                "x": 13.01,
+                "y": 36.72
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 16,
-              "y": 35,
-              "angleDegrees": 135.0
+              "x": 27.54,
+              "y": 28.12,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -9.28,
+              "bladeTip": {
+                "x": 41.25,
+                "y": 25.88
+              }
             },
             "shield": null
           }
@@ -787,57 +1225,99 @@
         "ne": [
           {
             "sword": {
-              "x": 31,
-              "y": 35,
-              "angleDegrees": 45.0
+              "x": 31.78,
+              "y": 33.78,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 44.43,
+              "bladeTip": {
+                "x": 41.38,
+                "y": 43.19
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 30,
-              "y": 36,
-              "angleDegrees": 165
+              "x": 28.24,
+              "y": 35.86,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 137.56,
+              "bladeTip": {
+                "x": 21.94,
+                "y": 41.62
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 32,
-              "y": 23,
-              "angleDegrees": 175
+              "x": 32.49,
+              "y": 32.56,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 20.36,
+              "bladeTip": {
+                "x": 45.88,
+                "y": 37.53
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 35,
-              "y": 24,
-              "angleDegrees": 10
+              "x": 31.07,
+              "y": 27.61,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -34.55,
+              "bladeTip": {
+                "x": 41.06,
+                "y": 20.73
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 36,
-              "y": 36,
-              "angleDegrees": 4
+              "x": 25.41,
+              "y": 27.77,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -163.57,
+              "bladeTip": {
+                "x": 11.51,
+                "y": 23.67
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 35,
-              "y": 36,
-              "angleDegrees": 20
+              "x": 26.12,
+              "y": 28.83,
+              "flipX": false,
+              "behindBody": true,
+              "angleDegrees": -164.03,
+              "bladeTip": {
+                "x": 9.98,
+                "y": 24.21
+              }
             },
             "shield": null
           },
           {
             "sword": {
-              "x": 31,
-              "y": 35,
-              "angleDegrees": 45.0
+              "x": 31.78,
+              "y": 33.78,
+              "flipX": false,
+              "behindBody": false,
+              "angleDegrees": 44.43,
+              "bladeTip": {
+                "x": 41.38,
+                "y": 43.19
+              }
             },
             "shield": null
           }

@@ -54,10 +54,10 @@ export function preloadCombatActors(scene: Phaser.Scene): void {
   scene.load.spritesheet(MERCHANT_APPRAISAL_TAG_KEY, MERCHANT_APPRAISAL_TAG_URL, { frameWidth: 64, frameHeight: 64 });
   scene.load.spritesheet(MERCHANT_AXE_GOLD_GLOW_KEY, MERCHANT_AXE_GOLD_GLOW_URL, { frameWidth: 64, frameHeight: 64 });
   for (const [clip, url] of Object.entries(ROGUE_SKILL_CUFF_SHEETS) as [RogueSkillClip, string][]) {
-    scene.load.spritesheet(rogueSkillCuffKey(clip), url, { frameWidth: 48, frameHeight: 48 });
+    scene.load.spritesheet(rogueSkillCuffKey(clip), url, { frameWidth: 96, frameHeight: 96 });
   }
   for (const [action, url] of Object.entries(ROGUE_HAND_GEAR_SHEETS) as [Action | RogueSkillClip, string][]) {
-    scene.load.spritesheet(rogueHandGearKey(action), url, { frameWidth: 48, frameHeight: 48 });
+    scene.load.spritesheet(rogueHandGearKey(action), url, { frameWidth: 96, frameHeight: 96 });
   }
   for (const [action, url] of Object.entries(NINJA_CUFF_SHEETS) as [Action | NinjaSkillClip, string][]) {
     scene.load.spritesheet(ninjaCuffKey(action), url, { frameWidth: 48, frameHeight: 48 });
@@ -86,11 +86,11 @@ export function preloadCombatActors(scene: Phaser.Scene): void {
   for (const [action, url] of Object.entries(GUNNER_CARBINE_SHEETS) as [Action | GunnerSkillClip, string][]) {
     scene.load.spritesheet(gunnerCarbineKey(action), url, { frameWidth: 64, frameHeight: 56 });
   }
-  for (const [action, url] of Object.entries(REAPER_CUFF_SHEETS) as [Action | ReaperSkillClip, string][]) {
+  for (const [action, url] of Object.entries(REAPER_CUFF_SHEETS) as [Action | ReaperSkillClip | 'cast', string][]) {
     scene.load.spritesheet(reaperCuffBaseKey(action), url, { frameWidth: 88, frameHeight: 88 });
   }
   preloadClassSkins(scene, 'reaper', 88, 88);
-  for (const [action, url] of Object.entries(REAPER_SCYTHE_SHEETS) as [Action | ReaperSkillClip, string][]) {
+  for (const [action, url] of Object.entries(REAPER_SCYTHE_SHEETS) as [Action | ReaperSkillClip | 'cast', string][]) {
     scene.load.spritesheet(reaperScytheKey(action), url, { frameWidth: 88, frameHeight: 88 });
   }
   for (const [action, url] of Object.entries(DRAGOON_BODY_SHEETS) as [Action | DragoonSkillClip, string][]) {

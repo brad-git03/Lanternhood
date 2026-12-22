@@ -8,6 +8,7 @@ import { BASE_CRIT_DAMAGE_PCT, type CombatStats, type Role } from './characters'
 import { affixProc, type AffixPair } from './enchanting';
 import { EQUIP_SLOTS, getEquipmentDef, type EquipRarity } from './equipment';
 import { getMonsterCard, type CardRank, type CardRarity } from './monsterCards';
+import { resolveEquipItemId } from './randomOptions';
 import {
   getTroopProgress,
   MAX_ACTIVE_SKILL_SLOTS,
@@ -180,7 +181,10 @@ export function combatStatsPower(s: CombatStats, role: Role = 'melee'): number {
     + critDamageBonus * w.critDamageBonus
     + s.moveSpeed * w.moveSpeed
     + s.range * w.range
-    + recoveryBonus * w.recoveryBonus,
+    + recoveryBonus * w.recoveryBonus
+    + (role === 'ranged' ? (s.rangedDamagePct ?? 0) * 4.5 : 0)
+    + (s.skillDamagePct ?? 0) * 3.5
+    + (s.reflectDamagePct ?? 0) * 2.5,
   );
 }
 
@@ -195,6 +199,7 @@ export function troopCombatPower(
   monsterCodex?: Progression['monsterCodex'],
   itemTemper?: Progression['itemTemper'],
   weaponEnchants?: Progression['weaponEnchants'],
+  equipInstances?: Progression['equipInstances'],
 ): number {
   const stats = deriveStats(
     troop,
@@ -202,7 +207,7 @@ export function troopCombatPower(
     equipped,
     customEquipStats,
     itemTemper,
-    { weaponEnchants, monsterAlbum, monsterCodex },
+    { weaponEnchants, monsterAlbum, monsterCodex, equipInstances },
     level,
   );
   return combatStatsPower(stats, troop.role);
@@ -214,6 +219,7 @@ export function heroGearEffectsPower(
   equipped?: Progression['equipped'][string],
   weaponEnchants?: Readonly<Record<string, AffixPair>>,
   monsterAlbum?: Progression['monsterAlbum'],
+  equipInstances?: Progression['equipInstances'],
 ): number {
   let cp = 0;
   let hasWeaponElement = false;
@@ -221,9 +227,9 @@ export function heroGearEffectsPower(
 
   if (equipped) {
     for (const slot of EQUIP_SLOTS) {
-      const itemId = equipped[slot];
-      if (!itemId) continue;
-      const item = getEquipmentDef(itemId);
+      const equipRef = equipped[slot];
+      if (!equipRef) continue;
+      const item = getEquipmentDef(resolveEquipItemId(equipRef, equipInstances));
       if (!item) continue;
 
       cp += EQUIP_RARITY_CP[item.rarity] ?? EQUIP_RARITY_CP.common;
@@ -244,7 +250,7 @@ export function heroGearEffectsPower(
       }
     }
 
-    const weaponId = equipped.weapon;
+    const weaponId = equipped.weapon ? resolveEquipItemId(equipped.weapon, equipInstances) : undefined;
     const affixes = weaponId ? weaponEnchants?.[weaponId] : undefined;
     if (affixes) {
       for (const affix of affixes) {
@@ -344,12 +350,13 @@ export function combatPowerBreakdown(p: Progression): CombatPowerBreakdown {
         weaponEnchants: p.weaponEnchants,
         monsterAlbum: p.monsterAlbum,
         monsterCodex: p.monsterCodex,
+        equipInstances: p.equipInstances,
       },
       prog.level,
     );
     const heroStatsCp = combatStatsPower(permStats, troop.role);
     const levelCp = Math.max(0, prog.level - 1) * LEVEL_CP_STEP;
-    const gearEffects = heroGearEffectsPower(troop.id, equipped, p.weaponEnchants, p.monsterAlbum);
+    const gearEffects = heroGearEffectsPower(troop.id, equipped, p.weaponEnchants, p.monsterAlbum, p.equipInstances);
     const skills = heroSkillsPower(p, troop.id);
 
     statsTotal += heroStatsCp + levelCp;
@@ -367,6 +374,7 @@ export function combatPowerBreakdown(p: Progression): CombatPowerBreakdown {
           weaponEnchants: p.weaponEnchants,
           monsterAlbum: p.monsterAlbum,
           monsterCodex: p.monsterCodex,
+          equipInstances: p.equipInstances,
           activeElixir: p.activeElixir,
           activeTonic: p.activeTonic,
         },

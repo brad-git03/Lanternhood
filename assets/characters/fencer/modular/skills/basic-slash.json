@@ -1,0 +1,45 @@
+{
+  "character": "fencer",
+  "source": "PIXELFX",
+  "poseSource": "assets/characters/fencer/source/blender/out/attack-poses.json",
+  "effects": {
+    "basic-slash": {
+      "file": "fencer-fx-basic-slash-4dir.png",
+      "frameSize": {
+        "width": 112,
+        "height": 112
+      },
+      "effectOffset": {
+        "x": -8,
+        "y": -8
+      },
+      "framesPerDirection": 6,
+      "rowOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "impactIndex": 2,
+      "attachTo": "actor-overlay"
+    },
+    "basic-hit-spark": {
+      "file": "fencer-basic-hit-spark.png",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "frames": 3,
+      "durationMs": [
+        40,
+        55,
+        50
+      ],
+      "origin": {
+        "x": 24,
+        "y": 24
+      },
+      "attachTo": "target-chest"
+    }
+  }
+}

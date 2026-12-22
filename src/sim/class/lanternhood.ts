@@ -1,3 +1,4 @@
+import { blenderLoop, blenderFrames } from './blender';
 import druid from '../../../assets/characters/druid/modular/animation-and-equipment.json';
 import necromancer from '../../../assets/characters/necromancer/modular/animation-and-equipment.json';
 import cryomancer from '../../../assets/characters/cryomancer/modular/animation-and-equipment.json';
@@ -21,11 +22,18 @@ function animation(id: string, art: Art): ActorAnimDef {
 
 const sources = { druid, necromancer, cryomancer };
 export const LANTERN_KITS = Object.fromEntries(LANTERN_CLASSES.map((id) => {
-  const art: Art & { frames: Record<Direction, Record<string, Socket[]>> } = sources[id];
+  const art: Art = sources[id];
+  const anim = animation(id, art);
+  anim.clips.idle = blenderLoop(id, 'idle');
+  anim.clips.walk = blenderLoop(id, 'walk');
+  const clips: Record<string, ClipDef> = Object.fromEntries(
+    Object.entries(art.clips).map(([action, clip]) => [action, toClip(clip)]),
+  );
+  Object.assign(clips, anim.clips);
   return [id, {
-    anim: animation(id, art),
-    clips: Object.fromEntries(Object.entries(art.clips).map(([action, clip]) => [action, toClip(clip)])),
-    sockets: art.frames,
+    anim,
+    clips,
+    sockets: blenderFrames<Socket>(id),
   }];
 })) as Record<LanternClass, { anim: ActorAnimDef; clips: Record<string, ClipDef>;
   sockets: Record<Direction, Record<string, Socket[]>> }>;

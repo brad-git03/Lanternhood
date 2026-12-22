@@ -2,7 +2,7 @@ import { attackSpeedMultiplier } from './characters';
 // Troop roles and derived combat stats. Attributes come from troop progression; each
 // troop's role decides which attributes it benefits from (COMBAT_AND_UI.md).
 import { POTION_BY_ID } from './alchemy';
-import { CHARACTERS, type CombatStats, type Role } from './characters';
+import { CHARACTERS, type CharacterId, type CombatStats, type Role } from './characters';
 import { BARD_ANIM, CASTER_KITS } from './class';
 import { MERCHANT_ANIM } from './class';
 import { ROGUE_ANIM } from './class';
@@ -22,7 +22,8 @@ import {
 import { applyEnchantStats } from './enchanting';
 import { applyMonsterAlbumStats } from './monsterAlbum';
 import { applyMonsterCodexStats } from './monsterCodex';
-import type { Attribute, Progression } from './progression';
+import { ATTRIBUTES, type Attribute, type Progression } from './progression';
+import { REFLECT_DAMAGE_CAP_PCT, resolveEquipItemId, resolveEquipOptions, type EquipInstance } from './randomOptions';
 
 export type { Role } from './characters';
 
@@ -217,6 +218,109 @@ const LAST_ACCELERATED_LEVEL = 30;
 const HP_GROWTH_RATE = 0.015;
 const OFFENSE_GROWTH_RATE = 0.0075;
 
+/** Level at which per-level class bonus attributes cap (RO Job Bonus style). */
+export const LEVEL_BONUS_CAP_LEVEL = 50;
+
+/**
+ * Per-level class bonus attribute growth rates (every class sums to exactly 1.5 / level).
+ * Accumulated as `floor(rate * (min(level, LEVEL_BONUS_CAP_LEVEL) - 1))`.
+ */
+export const CLASS_STAT_BONUS_PER_LEVEL: Readonly<Record<CharacterId, Readonly<Record<Attribute, number>>>> = {
+  warden: { str: 0.6, agi: 0.1, vit: 0.6, dex: 0.2, int: 0, luk: 0 },
+  crusader: { str: 0.4, agi: 0, vit: 0.8, dex: 0.1, int: 0.2, luk: 0 },
+  dragoon: { str: 0.7, agi: 0.1, vit: 0.5, dex: 0.2, int: 0, luk: 0 },
+  merchant: { str: 0.6, agi: 0, vit: 0.3, dex: 0.4, int: 0, luk: 0.2 },
+  reaper: { str: 0.4, agi: 0, vit: 0.5, dex: 0.2, int: 0, luk: 0.4 },
+  rogue: { str: 0.3, agi: 0.5, vit: 0, dex: 0.2, int: 0, luk: 0.5 },
+  brawler: { str: 0.6, agi: 0.5, vit: 0.3, dex: 0.1, int: 0, luk: 0 },
+  samurai: { str: 0.6, agi: 0.2, vit: 0, dex: 0.2, int: 0, luk: 0.5 },
+  fencer: { str: 0.4, agi: 0.5, vit: 0, dex: 0.2, int: 0, luk: 0.4 },
+  archer: { str: 0.1, agi: 0.3, vit: 0, dex: 0.7, int: 0, luk: 0.4 },
+  gunner: { str: 0, agi: 0.3, vit: 0.1, dex: 0.7, int: 0, luk: 0.4 },
+  ninja: { str: 0, agi: 0.5, vit: 0, dex: 0.5, int: 0.1, luk: 0.4 },
+  wizard: { str: 0, agi: 0, vit: 0.1, dex: 0.5, int: 0.8, luk: 0.1 },
+  cryomancer: { str: 0, agi: 0, vit: 0.1, dex: 0.5, int: 0.7, luk: 0.2 },
+  necromancer: { str: 0, agi: 0, vit: 0.3, dex: 0.4, int: 0.7, luk: 0.1 },
+  priest: { str: 0, agi: 0, vit: 0.4, dex: 0.4, int: 0.6, luk: 0.1 },
+  druid: { str: 0, agi: 0, vit: 0.5, dex: 0.3, int: 0.6, luk: 0.1 },
+  bard: { str: 0, agi: 0.2, vit: 0, dex: 0.5, int: 0.6, luk: 0.2 },
+  alchemist: { str: 0, agi: 0, vit: 0.2, dex: 0.5, int: 0.6, luk: 0.2 },
+  'aegis-sage': { str: 0, agi: 0, vit: 0.4, dex: 0.4, int: 0.6, luk: 0.1 },
+};
+
+/** Whole-number class bonus attributes granted by `level` (0 at Lv 1, capped at Lv 50). */
+export function classLevelBonusAttributes(troopId: string, level: number): Record<Attribute, number> {
+  const kitId = (RECRUIT_KIT[troopId] ?? troopId) as CharacterId;
+  const rates = CLASS_STAT_BONUS_PER_LEVEL[kitId];
+  const steps = Math.max(0, Math.min(Math.floor(level), LEVEL_BONUS_CAP_LEVEL) - 1);
+  const out: Record<Attribute, number> = { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 };
+  if (!rates || steps <= 0) return out;
+  for (const attr of ATTRIBUTES) {
+    out[attr] = Math.floor(rates[attr] * steps + 1e-9);
+  }
+  return out;
+}
+
+/** Bonus attributes contributed by equipped gear (base + temper + rolled random options). */
+export function equipmentBonusAttributes(
+  equipped?: Partial<Record<EquipSlot, string>>,
+  customEquipStats?: Readonly<Record<string, EquipStats>>,
+  itemTemper?: Readonly<Record<string, number>>,
+  equipInstances?: Readonly<Record<string, EquipInstance>>,
+): Record<Attribute, number> {
+  const sums: Record<Attribute, number> = { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 };
+  if (!equipped) return sums;
+  for (const slot of EQUIP_SLOTS) {
+    const equipRef = equipped[slot];
+    if (!equipRef) continue;
+    const baseItemId = resolveEquipItemId(equipRef, equipInstances);
+    const item = getEquipmentDef(baseItemId);
+    if (!item) continue;
+    const es = effectiveItemStats(item, customEquipStats);
+    const temperMult = 1 + Math.max(0, Math.min(5, itemTemper?.[baseItemId] ?? 0)) * 0.1;
+    for (const attr of ATTRIBUTES) {
+      const val = es[attr];
+      if (val) sums[attr] += val * temperMult;
+    }
+    for (const opt of resolveEquipOptions(equipRef, equipInstances)) {
+      if ((ATTRIBUTES as readonly string[]).includes(opt.stat)) {
+        sums[opt.stat as Attribute] += opt.value;
+      }
+    }
+  }
+  for (const attr of ATTRIBUTES) {
+    sums[attr] = Math.floor(sums[attr] + 1e-9);
+  }
+  return sums;
+}
+
+export interface EffectiveAttributes {
+  base: Record<Attribute, number>;
+  item: Record<Attribute, number>;
+  levelBonus: Record<Attribute, number>;
+  total: Record<Attribute, number>;
+}
+
+/** Break down a troop's attributes into invested Base + Item Bonus + Class Level Bonus = Total. */
+export function effectiveAttributes(
+  troopId: string,
+  baseAttrs: Record<Attribute, number>,
+  level: number = 1,
+  equipped?: Partial<Record<EquipSlot, string>>,
+  customEquipStats?: Readonly<Record<string, EquipStats>>,
+  itemTemper?: Readonly<Record<string, number>>,
+  equipInstances?: Readonly<Record<string, EquipInstance>>,
+): EffectiveAttributes {
+  const base: Record<Attribute, number> = { ...baseAttrs };
+  const item = equipmentBonusAttributes(equipped, customEquipStats, itemTemper, equipInstances);
+  const levelBonus = classLevelBonusAttributes(troopId, level);
+  const total: Record<Attribute, number> = { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 };
+  for (const attr of ATTRIBUTES) {
+    total[attr] = base[attr] + item[attr] + levelBonus[attr];
+  }
+  return { base, item, levelBonus, total };
+}
+
 function compoundLevelGains(levelUps: number, rate: number): number {
   if (levelUps <= 1) return levelUps;
   const acceleratingGains = Math.min(levelUps, LAST_ACCELERATED_LEVEL - 1);
@@ -234,7 +338,7 @@ export function deriveStats(
   equipped?: Partial<Record<EquipSlot, string>>,
   customEquipStats?: Readonly<Record<string, EquipStats>>,
   itemTemper?: Readonly<Record<string, number>>,
-  bonuses?: Partial<Pick<Progression, 'activeElixir' | 'activeTonic' | 'weaponEnchants' | 'monsterAlbum' | 'monsterCodex'>>,
+  bonuses?: Partial<Pick<Progression, 'activeElixir' | 'activeTonic' | 'weaponEnchants' | 'monsterAlbum' | 'monsterCodex' | 'equipInstances'>>,
   level: number = 1,
 ): CombatStats {
   const b = troop.base;
@@ -243,39 +347,51 @@ export function deriveStats(
   const growth = LEVEL_GROWTH[role];
   const hpLevels = compoundLevelGains(lvls, HP_GROWTH_RATE);
   const offenseLevels = compoundLevelGains(lvls, OFFENSE_GROWTH_RATE);
-  const milestone = (attribute: Attribute) => attributeMilestoneBonus(attribute, attrs[attribute], role);
+  const eff = effectiveAttributes(
+    troop.id,
+    attrs,
+    level,
+    equipped,
+    customEquipStats,
+    itemTemper,
+    bonuses?.equipInstances,
+  );
+  const totalAttrs = eff.total;
+  const milestone = (attribute: Attribute) => attributeMilestoneBonus(attribute, totalAttrs[attribute], role);
   const strMul = role === 'melee' ? 1 : 0.5;
-  let damage = b.damage + offenseLevels * growth.damage + attrs.str * PER_POINT.str * strMul + milestone('str');
-  if (role === 'ranged') damage += attrs.dex * PER_POINT.dex + milestone('dex');
+  let damage = b.damage + offenseLevels * growth.damage + totalAttrs.str * PER_POINT.str * strMul + milestone('str');
+  if (role === 'ranged') damage += totalAttrs.dex * PER_POINT.dex + milestone('dex');
 
   let stats: CombatStats = {
     ...b,
     troopLevel: level,
-    maxHp: b.maxHp + hpLevels * growth.maxHp + attrs.vit * PER_POINT.vit + milestone('vit'),
+    maxHp: b.maxHp + hpLevels * growth.maxHp + totalAttrs.vit * PER_POINT.vit + milestone('vit'),
     damage,
     attackSpeedPct: b.attackSpeedPct + lvls * growth.attackSpeedPct + milestone('agi'),
     critChancePct: b.critChancePct + milestone('luk'),
     critDamagePct: b.critDamagePct,
-    attributes: { ...attrs },
-    magicAttack: b.magicAttack + offenseLevels * growth.magicAttack + attrs.int * PER_POINT.int + milestone('int'),
-    castSpeedPct: b.castSpeedPct + lvls * growth.castSpeedPct + attrs.dex * PER_POINT.dex
+    attributes: { ...totalAttrs },
+    magicAttack: b.magicAttack + offenseLevels * growth.magicAttack + totalAttrs.int * PER_POINT.int + milestone('int'),
+    castSpeedPct: b.castSpeedPct + lvls * growth.castSpeedPct + totalAttrs.dex * PER_POINT.dex
       + (role === 'mage' ? milestone('dex') : 0),
-    def: (b.def ?? 0) + lvls * growth.def + attrs.vit * PER_POINT.defPerVit,
-    mdef: (b.mdef ?? 0) + attrs.int * PER_POINT.mdefPerInt,
-    maxMp: (b.maxMp ?? 35) + lvls * growth.maxMp + attrs.int * PER_POINT.mpPerInt,
-    mpRegenPerSec: (b.mpRegenPerSec ?? 2.5) + attrs.int * PER_POINT.mpRegenPerInt,
-    hit: (b.hit ?? 10) + attrs.dex * PER_POINT.dex,
-    flee: (b.flee ?? 6) + attrs.agi * PER_POINT.agi,
+    def: (b.def ?? 0) + lvls * growth.def + totalAttrs.vit * PER_POINT.defPerVit,
+    mdef: (b.mdef ?? 0) + totalAttrs.int * PER_POINT.mdefPerInt,
+    maxMp: (b.maxMp ?? 35) + lvls * growth.maxMp + totalAttrs.int * PER_POINT.mpPerInt,
+    mpRegenPerSec: (b.mpRegenPerSec ?? 2.5) + totalAttrs.int * PER_POINT.mpRegenPerInt,
+    hit: (b.hit ?? 10) + totalAttrs.dex * PER_POINT.dex,
+    flee: (b.flee ?? 6) + totalAttrs.agi * PER_POINT.agi,
   };
 
+  let randomMaxHpPct = 0;
   if (equipped) {
     for (const slot of EQUIP_SLOTS) {
-      const itemId = equipped[slot];
-      if (!itemId) continue;
-      const item = getEquipmentDef(itemId);
+      const equipRef = equipped[slot];
+      if (!equipRef) continue;
+      const baseItemId = resolveEquipItemId(equipRef, bonuses?.equipInstances);
+      const item = getEquipmentDef(baseItemId);
       if (!item) continue;
       const es = effectiveItemStats(item, customEquipStats);
-      const temperMult = 1 + Math.max(0, Math.min(5, itemTemper?.[itemId] ?? 0)) * 0.1;
+      const temperMult = 1 + Math.max(0, Math.min(5, itemTemper?.[baseItemId] ?? 0)) * 0.1;
       if (es.maxHp) stats.maxHp += es.maxHp * temperMult;
       if (es.damage) stats.damage += es.damage * temperMult;
       if (es.magicAttack) stats.magicAttack += es.magicAttack * temperMult;
@@ -287,6 +403,33 @@ export function deriveStats(
       if (es.moveSpeed) stats.moveSpeed += es.moveSpeed;
       if (es.range) stats.range += es.range;
       if (es.recoveryMs) stats.recoveryMs += es.recoveryMs;
+
+      // Rolled random options add cleanly on top of base + tempered stats.
+      for (const opt of resolveEquipOptions(equipRef, bonuses?.equipInstances)) {
+        switch (opt.stat) {
+          case 'damage': stats.damage += opt.value; break;
+          case 'magicAttack': stats.magicAttack += opt.value; break;
+          case 'maxHp': stats.maxHp += opt.value; break;
+          case 'maxHpPct': randomMaxHpPct += opt.value; break;
+          case 'armorFlat': stats.def = (stats.def ?? 0) + opt.value; break;
+          case 'mdef': stats.mdef = (stats.mdef ?? 0) + opt.value; break;
+          case 'critChancePct': stats.critChancePct += opt.value; break;
+          case 'critDamagePct': stats.critDamagePct += opt.value; break;
+          case 'attackSpeedPct': stats.attackSpeedPct += opt.value; break;
+          case 'castSpeedPct': stats.castSpeedPct += opt.value; break;
+          case 'moveSpeed': stats.moveSpeed += opt.value; break;
+          case 'flee': stats.flee = (stats.flee ?? 0) + opt.value; break;
+          case 'hit': stats.hit = (stats.hit ?? 0) + opt.value; break;
+          case 'range': stats.range += opt.value; break;
+          case 'maxMp': stats.maxMp = (stats.maxMp ?? 0) + opt.value; break;
+          case 'rangedDamagePct': stats.rangedDamagePct = (stats.rangedDamagePct ?? 0) + opt.value; break;
+          case 'skillDamagePct': stats.skillDamagePct = (stats.skillDamagePct ?? 0) + opt.value; break;
+          case 'reflectDamagePct':
+            stats.reflectDamagePct = Math.min(REFLECT_DAMAGE_CAP_PCT, (stats.reflectDamagePct ?? 0) + opt.value);
+            break;
+        }
+      }
+
       if (item.element && slot === 'armor') stats.element = item.element;
       if (item.element && (slot === 'weapon' || slot === 'ammo')) {
         // Ammo element overrides the weapon's, as with elemental arrows.
@@ -294,8 +437,10 @@ export function deriveStats(
       }
     }
   }
+  if (randomMaxHpPct > 0) stats.maxHp *= 1 + randomMaxHpPct / 100;
 
-  const enchants = equipped?.weapon && bonuses?.weaponEnchants?.[equipped.weapon];
+  const weaponBaseId = equipped?.weapon ? resolveEquipItemId(equipped.weapon, bonuses?.equipInstances) : undefined;
+  const enchants = weaponBaseId && bonuses?.weaponEnchants?.[weaponBaseId];
   if (enchants) stats = applyEnchantStats(stats, enchants);
 
   for (const potionId of [bonuses?.activeElixir, bonuses?.activeTonic]) {

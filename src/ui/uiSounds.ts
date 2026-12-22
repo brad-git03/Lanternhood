@@ -90,6 +90,7 @@ function playProgressionCues(a: Progression, b: Progression): void {
   const spentPoints = (p: Progression) => Object.values(p.attributes).reduce((s, v) => s + v, 0);
   const hired = (p: Progression) => Object.values(p.hiredTroops).reduce((s, v) => s + v, 0);
   const marksDown = b.marks < a.marks;
+  const goldDown = b.gold < a.gold;
   const manualsBought = (['exp', 'drop'] as const).some((kind) => {
     const before = a.manuals[kind];
     const after = b.manuals[kind];
@@ -105,10 +106,10 @@ function playProgressionCues(a: Progression, b: Progression): void {
   if (levels(b) > levels(a)) sound.ui('ui_skill-upgrade');
   else if (crystals(b) > crystals(a)) sound.ui('ui_crystal-gain');
   if (spentPoints(b) > spentPoints(a)) sound.ui('ui_stat-point');
-  if (b.marks > a.marks) sound.ui('ui_marks-gain');
+  if (b.marks > a.marks || b.gold > a.gold) sound.ui('ui_marks-gain');
   if (b.cryptHighestCleared > a.cryptHighestCleared) sound.play('ui_level-unlock', { category: 'ui', delay: 0.6 });
   if (JSON.stringify(b.equipped) !== JSON.stringify(a.equipped)) sound.ui('ui_equip');
   // A Lantern Rite summon plays its own cues; a buy chime here would give the result away.
   const summoned = b.gacha.summons !== a.gacha.summons;
-  if ((hired(b) > hired(a) && !summoned) || (marksDown && !summoned && (manualsBought || JSON.stringify(b.items) !== JSON.stringify(a.items) || JSON.stringify(b.town.goods) !== JSON.stringify(a.town.goods)))) sound.ui('ui_buy');
+  if ((hired(b) > hired(a) && !summoned) || ((marksDown || goldDown) && !summoned && (manualsBought || JSON.stringify(b.items) !== JSON.stringify(a.items) || JSON.stringify(b.town.goods) !== JSON.stringify(a.town.goods)))) sound.ui('ui_buy');
 }

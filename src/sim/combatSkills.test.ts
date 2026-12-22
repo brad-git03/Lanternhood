@@ -640,7 +640,7 @@ it('plays Rogue basic Dagger Slash on twin-strike with main-hand then off-hand t
   expect(resolvePose(rogue, enc.timeMs).index).toBe(2);
   expect(impacts()[0].rogueThrust).toMatchObject({ clip: 'attack', facing: rogue.facing, origin: rogue.pos });
   run(enc, () => impacts().length >= 2, enc.timeMs + 1000);
-  expect(resolvePose(rogue, enc.timeMs).index).toBe(4);
+  expect(resolvePose(rogue, enc.timeMs).index).toBe(5);
   expect(impacts()[1].rogueThrust).toMatchObject({ clip: 'attack-off', facing: rogue.facing, origin: rogue.pos });
   run(enc, () => !rogue.attack, enc.timeMs + 1000);
   expect(impacts()).toHaveLength(2);
