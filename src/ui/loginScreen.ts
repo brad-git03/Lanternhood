@@ -307,7 +307,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
               `}
             `}
 
-            <div class="login-divider" aria-hidden="true"><span>SOCIAL SIGN IN</span></div>
+            <div class="login-divider login-divider-social" aria-hidden="true"><span>SOCIAL SIGN IN</span></div>
 
             <div class="login-oauth-row">
               <button type="button" class="login-btn login-btn-oauth" disabled title="Google OAuth sign-in is coming soon">
