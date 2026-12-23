@@ -42,6 +42,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Set up Python and Pillow for WebP asset optimization
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
+
+      - name: Cache WebP build assets
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/dist-webp-v1
+          key: dist-webp-v1-${{ hashFiles('tools/optimize-dist-images.py', 'tools/vite-webp-assets.mjs') }}
+          restore-keys: |
+            dist-webp-v1-
+
       - name: Determine release version
         id: version
         shell: bash

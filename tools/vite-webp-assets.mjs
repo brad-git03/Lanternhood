@@ -37,6 +37,21 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function findPythonWithPillow() {
+  const candidates = process.platform === 'win32'
+    ? ['python', 'py', 'python3']
+    : ['python3', 'python'];
+  for (const cmd of candidates) {
+    try {
+      execFileSync(cmd, ['-c', 'import PIL'], { stdio: 'ignore' });
+      return cmd;
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
+
 /**
  * Build-only Vite plugin that converts emitted PNG/JPG assets in `dist/` to WebP
  * using Pillow (tools/optimize-dist-images.py) with a content-hash disk cache.
@@ -88,10 +103,16 @@ export function webpAssets() {
       }
 
       if (jobs.length > 0 && workDir) {
+        const pythonCmd = findPythonWithPillow();
+        if (!pythonCmd) {
+          rmSync(workDir, { recursive: true, force: true });
+          console.warn('[webp-assets] Python with Pillow not found; skipping WebP conversion.');
+          return;
+        }
         const jobsPath = join(workDir, 'jobs.json');
         writeFileSync(jobsPath, JSON.stringify(jobs));
         try {
-          execFileSync('python', [scriptPath, jobsPath], { stdio: 'inherit' });
+          execFileSync(pythonCmd, [scriptPath, jobsPath], { stdio: 'inherit' });
         } finally {
           rmSync(workDir, { recursive: true, force: true });
         }
