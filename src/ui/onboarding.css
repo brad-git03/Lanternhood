@@ -970,8 +970,14 @@
 
 @media (orientation: landscape) and (max-height: 500px) {
   .floating-top-hud:has(.quest-tracker) {
-    grid-template-columns: minmax(0, 270px);
+    grid-template-columns: minmax(0, var(--landscape-profile-width));
     gap: 5px;
+  }
+
+  /* Leave the left edge below the player card clear for the combat controls. */
+  #app:has(#ow-skill-bar:not([hidden])) .floating-top-hud:has(.quest-tracker) {
+    grid-template-columns: repeat(2, minmax(0, var(--landscape-profile-width)));
+    padding-right: 96px;
   }
 }
 @media (orientation: portrait) and (max-width: 600px) {

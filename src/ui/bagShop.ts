@@ -245,13 +245,14 @@ export function mountBagAndLogs(
       const equip = getEquipmentDef(itemId);
       const pot = POTION_BY_ID[itemId];
       const meta = getItemMeta(itemId);
+      const rarity = equip?.rarity ?? meta.rarity;
       const iconId = equip && (EQUIPMENT_ART[itemId] ?? EQUIPMENT_KIND_ART[equip.kind]);
       const iconUrl = getItemIconUrl(itemId) ?? (iconId && getItemIconUrl(iconId)) ?? MENU_ICON_URLS.bag;
       items.push({
         id: `loot:${itemId}`, category: equip ? 'gear' : 'materials', name: equip?.name ?? pot?.name ?? meta.name, quantity,
-        label: pot ? `${pot.slot} potion` : `${meta.rarity} ${equip?.kind ?? 'drop'}`,
+        label: pot ? `${pot.slot} potion` : `${rarity} ${equip?.kind ?? 'drop'}`,
         description: equip?.description ?? pot?.description ?? 'Dropped by monsters in the wilds.',
-        tone: pot ? 'uncommon' : meta.rarity, art: `<img src="${iconUrl}" alt="">`,
+        tone: pot ? 'uncommon' : rarity, art: `<img src="${iconUrl}" alt="">`,
       });
     }
 
@@ -264,7 +265,7 @@ export function mountBagAndLogs(
         id: `loot:${inst.id}`, category: 'gear', name: equip.name, quantity: 1,
         label: `${equip.rarity} ${equip.kind}`,
         description: equip.description,
-        tone: equip.rarity === 'mythic' ? 'legendary' : equip.rarity,
+        tone: equip.rarity,
         art: `<img src="${iconUrl}" alt="">`,
         randomOptions: inst.options,
       });

@@ -5,6 +5,10 @@ import { mountPwaUpdateBanner } from './ui/pwaUpdate';
 import { initNativeAndroid } from './ui/nativeAndroid';
 import { showLoginScreen } from './ui/loginScreen';
 
+if (import.meta.env.DEV && window.top === window.self) {
+  void import('./ui/mobilePreview').then(({ mountMobilePreviewLauncher }) => mountMobilePreviewLauncher());
+}
+
 mountPwaUpdateBanner();
 initNativeAndroid();
 (window as Window & { __APP_BOOTED__?: boolean }).__APP_BOOTED__ = true;

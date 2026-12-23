@@ -96,10 +96,12 @@ export function mountFloatingHud({
           </span>
           <span class="fh-gold" title="Gold">
             <img src="${GOLD_COIN_URL}" width="14" height="14" alt="">
+            <span class="fh-currency-label">Gold</span>
             <b id="fh-gold">0</b>
           </span>
           <span class="fh-marks" title="Grave Marks">
             <img src="${GRAVE_MARK_URL}" width="14" height="14" alt="">
+            <span class="fh-currency-label">Grave Marks</span>
             <b id="fh-marks">0</b>
           </span>
         </div>

@@ -296,20 +296,14 @@
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  #app:has(#skill-bar:not([hidden])) {
-    --psh-profile-width: clamp(165px, 34vw, 270px);
-  }
-  #app:has(#skill-bar:not([hidden])) .floating-top-hud {
-    grid-template-columns: minmax(0, var(--psh-profile-width));
-  }
   #app:has(#skill-bar:not([hidden])) #hud {
     padding-top: max(4px, env(safe-area-inset-top));
   }
   #app:has(#skill-bar:not([hidden])) #hud :is(.game-hud, .xp-line) {
-    margin-left: calc(var(--psh-profile-width) + 14px);
+    margin-left: calc(var(--landscape-profile-width) + max(14px, env(safe-area-inset-left) + 6px));
   }
   #app:has(#skill-bar:not([hidden])) #hud .xp-line {
-    margin-right: min(calc(252px * var(--hud-scale, 1) + 14px), max(0px, calc(100vw - var(--psh-profile-width) - 165px)));
+    margin-right: min(calc(252px * var(--hud-scale, 1) + 14px), max(0px, calc(100vw - var(--landscape-profile-width) - 165px)));
   }
   #app:has(#skill-bar:not([hidden])) #hud .game-hud {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -340,15 +334,42 @@
     left: auto;
     transform: none;
   }
-  #skill-bar, #ow-skill-bar { width: min(252px, calc(100% - 16px)); }
-  #stage .ow-combat-hud { justify-items: end; }
-  #app:has(#ow-skill-bar:not([hidden])) .minimap {
-    --minimap-diameter: 76px;
-    right: calc(max(8px, env(safe-area-inset-right)) + 12px + 252px * var(--hud-scale, 1));
-  }
+  #skill-bar { width: min(252px, calc(100% - 16px)); }
   .party-skill-hud { --psh-skill-height: 44px; padding: 4px; }
   .psh-header { margin-bottom: 3px; }
   .psh-header .psh-mode { min-height: 28px; }
+
+  #ow-skill-bar:not([hidden]) {
+    position: absolute;
+    left: 0;
+    /* The loot controls sit above the quick dock. The skills can use the space beside it. */
+    bottom: calc(-1 * (var(--mobile-dock-height) + 6px));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px;
+    width: 222px;
+    max-width: calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 88px) / var(--hud-scale, 1));
+  }
+  #ow-skill-bar :is(.psh-header, .psh-roster) { margin-bottom: 0; }
+  #ow-skill-bar .psh-mode { min-height: 44px; padding-inline: 6px; gap: 4px; }
+  #ow-skill-bar .psh-roster {
+    grid-auto-columns: minmax(44px, 1fr);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    touch-action: pan-x;
+  }
+  #ow-skill-bar .psh-groups { grid-column: 1 / -1; }
+  #ow-skill-bar .psh-troop { padding: 3px; }
+  #ow-skill-bar .psh-troop-heading { margin-bottom: 2px; }
+  #ow-skill-bar .psh-status:empty { display: none; }
+  #ow-skill-bar .psh-vitals { margin-bottom: 3px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 680px) {
+  #ow-skill-bar:not([hidden]) {
+    bottom: 0;
+    max-width: calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 164px) / var(--hud-scale, 1));
+  }
 }
 
 @media (pointer: coarse) {

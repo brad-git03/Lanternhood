@@ -202,23 +202,48 @@ describe('randomOptions', () => {
 
     // Blacksmith forge can roll options when crafting succeeds
     const recipe = FORGE_RECIPES[0];
-    const rich = {
+    const rich: Progression = {
       ...base,
-      marks: 100,
+      gold: recipe.gold,
       town: { ...base.town, goods: { ...base.town.goods, woodLog: 20 } },
       items: { ...base.items, 'chipped-bone': 20, 'rusted-scrap': 20 },
     };
-    let sawRolled = false;
-    for (let seed = 1; seed <= 30; seed++) {
-      const forged = attemptForge(rich, recipe.id, 0.01, seed);
-      if (forged.ok && forged.succeeded && forged.instanceId) {
-        sawRolled = true;
-        expect(forged.rolledOptions?.length).toBeGreaterThanOrEqual(1);
-        expect(forged.state.equipInstances[forged.instanceId]).toBeDefined();
-        break;
-      }
-    }
-    expect(sawRolled).toBe(true);
+    const forged = attemptForge(rich, recipe.id, 0.01, 7);
+    if (!forged.ok) throw new Error(forged.reason);
+    expect(forged.succeeded).toBe(true);
+    if (!forged.instanceId) throw new Error('Expected a rolled item');
+    expect(forged.rolledOptions?.length).toBeGreaterThanOrEqual(1);
+    expect(forged.state.equipInstances[forged.instanceId]?.options).toEqual(forged.rolledOptions);
+    expect(forged.state.items[recipe.itemId]).toBe(rich.items[recipe.itemId]);
+  });
+
+  it.each([
+    { itemId: 'copper-shortsword', slot: 'weapon' },
+    { itemId: 'crypt-mail', slot: 'armor' },
+  ] as const)('keeps identical rolled copies of $itemId separate from each other and the plain stack', ({ itemId, slot }) => {
+    const base = createProgression();
+    base.items = { [itemId]: 2 };
+    const roll = { rollRandomOptions: true, seed: 7 };
+    const first = addLootItems(base, { [itemId]: 1 }, roll);
+    if (!first.ok) throw new Error(first.reason);
+    const second = addLootItems(first.state, { [itemId]: 1 }, roll);
+    if (!second.ok) throw new Error(second.reason);
+
+    expect(first.newInstanceIds).toHaveLength(1);
+    expect(second.newInstanceIds).toHaveLength(1);
+    const [firstId] = first.newInstanceIds;
+    const [secondId] = second.newInstanceIds;
+    expect(firstId).not.toBe(secondId);
+    expect(second.state.equipInstances[firstId].options).toEqual(second.state.equipInstances[secondId].options);
+
+    const equipped = equipItem(second.state, 'warden', slot, firstId);
+    if (!equipped.ok) throw new Error(equipped.reason);
+    const reloaded = normalizeProgression(JSON.parse(JSON.stringify(equipped.state)));
+    expect(reloaded.items[itemId]).toBe(2);
+    expect(reloaded.equipInstances).toEqual(second.state.equipInstances);
+    expect(reloaded.equipped.warden?.[slot]).toBe(firstId);
+    expect(availableEquipCount(reloaded, firstId)).toBe(0);
+    expect(availableEquipCount(reloaded, secondId)).toBe(1);
   });
 
   it('applies Max HP %, Ranged Damage %, Skill Damage %, and melee Reflect Damage % (capped at 50%)', () => {

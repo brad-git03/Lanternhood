@@ -181,6 +181,15 @@
   box-shadow: inset 0 0 0 2px #ffe7b4, inset 0 0 0 4px #b37b4d;
 }
 
+.bag-grid .inventory-slot {
+  --slot-fill: color-mix(in srgb, var(--item-accent, #e0b984) 78%, #e0b984);
+  background: var(--slot-fill);
+}
+
+.bag-grid .inventory-slot:hover:enabled {
+  background: color-mix(in srgb, var(--slot-fill) 88%, #fff);
+}
+
 .inventory-dialog button:focus-visible {
   outline: 2px solid #fff0c9;
   outline-offset: -3px;
@@ -206,18 +215,8 @@
 .inventory-dialog [data-tone='uncommon'] { --item-accent: #bce2a0; }
 .inventory-dialog [data-tone='rare'] { --item-accent: #dfbdff; }
 .inventory-dialog [data-tone='epic'] { --item-accent: #f5bcff; }
-.inventory-dialog [data-tone='mythic'] { --item-accent: #ffc981; }
-
-.inventory-slot[data-tone]:not([data-tone='common'])::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 5px;
-  height: 5px;
-  background: var(--item-accent, #eee2cd);
-  box-shadow: 0 0 0 1px #67472e;
-}
+.inventory-dialog [data-tone='legendary'] { --item-accent: #ffe08a; }
+.inventory-dialog [data-tone='mythic'] { --item-accent: #ffaaa4; }
 
 .inventory-inspector {
   grid-area: detail;

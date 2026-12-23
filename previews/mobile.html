@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mobile Preview · The Last Lantern</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 14px/1.4 system-ui, sans-serif;
+        color: #eee8db;
+        background: #090b12;
+      }
+      body {
+        margin: 0;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        padding: 10px 16px;
+        border-bottom: 1px solid #3b3035;
+        background: #171821;
+      }
+      h1 { margin: 0; font: 600 18px/1.2 Georgia, serif; color: #ffe0ac; }
+      .controls { display: flex; align-items: center; gap: 12px; }
+      output { color: #d1c3b9; font-variant-numeric: tabular-nums; }
+      button {
+        padding: 6px 12px;
+        border: 1px solid #725038;
+        border-radius: 5px;
+        background: #2a2127;
+        color: #ffe0ac;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover { background: #403039; }
+      button:focus-visible { outline: 2px solid #ffe0ac; outline-offset: 2px; }
+      main { display: grid; place-items: center; margin: 12px; min-width: 0; overflow: clip; overflow-clip-margin: 2px; }
+      .app-window header { flex-wrap: nowrap; gap: 8px; padding: 5px 8px; }
+      .app-window h1 { font-size: 15px; }
+      .app-window .controls { gap: 8px; }
+      .app-window main { margin: 0; }
+      .phone { position: relative; outline: 1px solid #725038; }
+      iframe {
+        position: absolute;
+        width: 375px;
+        height: 812px;
+        border: 0;
+        transform-origin: top left;
+        background: #090b12;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Mobile Preview</h1>
+      <div class="controls">
+        <output id="dimensions">375 × 812 · Portrait</output>
+        <button id="rotate" type="button">Rotate</button>
+      </div>
+    </header>
+    <main>
+      <div class="phone">
+        <iframe src="/" title="The Last Lantern mobile layout"></iframe>
+      </div>
+    </main>
+    <script src="/previews/mobile-preview-controls.js" type="module"></script>
+  </body>
+</html>

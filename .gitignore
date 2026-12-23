@@ -17,3 +17,6 @@ android-signing/
 
 # Local-only staging & NPC design pipeline (never commit or deploy)
 local/
+
+# Generated Windows launcher
+/Mobile Preview.exe

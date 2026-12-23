@@ -2243,6 +2243,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
 .fh-marks img {
   image-rendering: pixelated;
 }
+.fh-currency-label { display: none; }
 .fh-fps {
   display: inline-flex;
   align-items: center;
@@ -4218,6 +4219,33 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   }
   .minimap-location { font-size: 11px; padding-inline: 6px; }
   .minimap-collapse { top: -18px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #app { --landscape-profile-width: 238px; }
+
+  .floating-top-hud {
+    grid-template-columns: minmax(0, var(--landscape-profile-width));
+    top: max(4px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  .player-hud-card :is(.fh-avatar, .fh-fps, .fh-gold img, .fh-marks img, .fh-cp-buff) {
+    display: none;
+  }
+  .player-hud-card .fh-currency-label { display: inline; }
+  .player-hud-card .fh-info { line-height: 1.15; }
+  .player-hud-card .fh-meta {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 8px;
+  }
+  .player-hud-card .fh-cp { min-height: 20px; align-items: center; }
+
+  .minimap {
+    --minimap-diameter: 88px;
+    right: max(8px, env(safe-area-inset-right));
+  }
 }
 @media (min-width: 480px) and (max-width: 900px) and (max-height: 500px) {
   #app:has(.minimap:not([hidden])) :is(.boss-raid-hud, .guild-war-hud) {
