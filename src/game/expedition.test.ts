@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEncounter, resolveEnemyAreaHit, type EncounterOptions, type EncounterSetup } from '../sim/encounter';
-import { LOBBY_SETUP } from '../sim/dungeon';
+import { cryptKillXpReward, LOBBY_SETUP } from '../sim/dungeon';
 import { getTroopProgress } from '../sim/progression';
 import type { CryptScene } from './CryptScene';
 import { Expedition } from './expedition';
@@ -110,5 +110,45 @@ describe('Crypt run automation', () => {
     expect(store.state.claimedRuns).toEqual([runId]);
     expect(store.state.materials.cyanCrystal).toBe(1);
     expect(expedition.autoSeconds).toBe(0);
+  });
+
+  it('excludes dead heroes from both Crypt kill XP and level-clear bonus XP (including retries)', async () => {
+    vi.useFakeTimers();
+    const { expedition, resolve, store, scene, notify } = await setup();
+    await store.commit((p) => ({
+      ok: true,
+      state: { ...p, activeParty: ['warden', 'wizard', 'priest'], unlockedTroops: ['warden', 'wizard', 'priest'] },
+    }));
+    expect(expedition.startLevel(1)).toBe(true);
+    const enc = scene.encounter;
+    const warden = enc.actors.find((a) => a.id === 'warden')!;
+    const wizard = enc.actors.find((a) => a.id === 'wizard')!;
+    const priest = enc.actors.find((a) => a.id === 'priest')!;
+    const monster = enc.actors.find((a) => a.team === 'crypt')!;
+
+    // Wizard dies before the monster kill and stays dead through the clear.
+    const expectedKillXp = cryptKillXpReward(monster.monster ?? 'skeleton', 1, monster.boss);
+    wizard.hp = 0;
+    wizard.state = 'dead';
+    resolveEnemyAreaHit(enc, warden, monster, 'dead-xp-test', enc.nextAttackId++, 1000);
+    expect(monster.state).toBe('dead');
+    notify();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(getTroopProgress(store.state, warden.id).xp).toBe(expectedKillXp);
+    expect(getTroopProgress(store.state, priest.id).xp).toBe(expectedKillXp);
+    expect(getTroopProgress(store.state, wizard.id).xp).toBe(0);
+
+    // Clear fails first save, then retries; dead wizard still gets 0 clear bonus XP.
+    store.failNextWrites = 1;
+    await resolve('hero');
+    expect(expedition.clear?.state).toBe('failed');
+    expedition.retrySave();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(expedition.clear?.state).toBe('saved');
+
+    expect(getTroopProgress(store.state, warden.id).xp).toBe(expectedKillXp + 25);
+    expect(getTroopProgress(store.state, priest.id).xp).toBe(expectedKillXp + 25);
+    expect(getTroopProgress(store.state, wizard.id).xp).toBe(0);
   });
 });

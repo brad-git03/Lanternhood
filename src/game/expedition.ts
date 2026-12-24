@@ -6,7 +6,7 @@ import {
 import { rollCryptLoot, type DungeonLoot } from '../sim/dungeonRewards';
 import { LANTERN_TROOPS } from '../sim/troops';
 import { SAGE } from '../sim/aegisSageCombat';
-import { SETUPS, type EncounterSetup } from '../sim/encounter';
+import { livingHeroIds, SETUPS, type EncounterSetup } from '../sim/encounter';
 import { homeRecruits } from '../sim/home';
 import {
   collectMonsterCards, diffBestiaryProgress, recordMonsterKills,
@@ -40,6 +40,8 @@ export interface ClearSave extends DungeonLoot {
   unlocked: number | null;
   unlockedDifficulty?: Difficulty;
   xpBonusPct?: number;
+  /** Living hero IDs snapshotted at clear time so retries award clear XP only to survivors. */
+  survivingHeroIds: string[];
 }
 
 export class Expedition {
@@ -287,8 +289,7 @@ export class Expedition {
       const r = await this.store.commit((p) => {
         const res = claimDungeonClear(p, runId, difficulty, level, clear);
         if (!res.ok) return res;
-        const partyIds = p.activeParty.length > 0 ? p.activeParty : ['warden', 'wizard', 'priest'];
-        const xpRes = addPartyCombatXp(res.state, partyIds, boostedCombatXp(25 * level, clear.xpBonusPct));
+        const xpRes = addPartyCombatXp(res.state, clear.survivingHeroIds, boostedCombatXp(25 * level, clear.xpBonusPct));
         const unlockedDifficulty = nextTier && !difficultyUnlocked(p, nextTier) && difficultyUnlocked(res.state, nextTier)
           ? nextTier : undefined;
         return { ...res, state: xpRes.state, unlockedDifficulty };
@@ -343,11 +344,11 @@ export class Expedition {
         }
       }
       if (killXp > 0 || killGold > 0 || Object.keys(monsterKills).length > 0 || droppedCards.length > 0) {
+        const aliveHeroIds = livingHeroIds(enc);
         const beforeAlbum = this.store.state.monsterAlbum;
         const cardEvents = droppedCards.map((id) => ({ id, isNew: !beforeAlbum.unlocked.includes(id) }));
         void this.store.commit((p) => {
-          const partyIds = p.activeParty.length > 0 ? p.activeParty : ['warden', 'wizard', 'priest'];
-          let next = killXp > 0 ? addPartyCombatXp(p, partyIds, killXp).state : p;
+          let next = killXp > 0 && aliveHeroIds.length > 0 ? addPartyCombatXp(p, aliveHeroIds, killXp).state : p;
           if (killGold > 0) next = addGold(next, killGold);
           if (Object.keys(monsterKills).length > 0) {
             next = recordMonsterKills(next, monsterKills).state;
@@ -372,7 +373,13 @@ export class Expedition {
       if (enc.winner === 'hero') {
         this.phase = 'cleared';
         const loot = rollCryptLoot(this.difficulty, this.level ?? 1, this.runId);
-        this.clear = { ...loot, state: 'saving', unlocked: null, xpBonusPct: this.getActiveManuals().exp?.tier };
+        this.clear = {
+          ...loot,
+          state: 'saving',
+          unlocked: null,
+          xpBonusPct: this.getActiveManuals().exp?.tier,
+          survivingHeroIds: livingHeroIds(enc),
+        };
         void this.saveClear();
       } else {
         this.phase = 'defeated';

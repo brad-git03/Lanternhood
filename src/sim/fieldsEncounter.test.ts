@@ -15,7 +15,7 @@ import {
 import { getMapConfig } from './maps';
 import { MONSTERS } from './monsters';
 import {
-  addLootItems, addPartyCombatXp, attributePointCost, createProgression, equipItem, getTroopProgress,
+  addLootItems, addPartyCombatXp, addTroopXpMap, attributePointCost, createProgression, equipItem, getTroopProgress,
   normalizeProgression, recordWildFieldCombat, spendAttributes, type Progression,
 } from './progression';
 import { nextRandom } from './rng';
@@ -605,5 +605,65 @@ describe('fieldsEncounter', () => {
     expect(fe.encounter.events.some((e) => e.type === 'vaelthorn-pyre-erupt' && e.source === vaelthorn!.id)).toBe(true);
     expect(fe.encounter.events.some((e) => e.type === 'hit' && e.attacker === vaelthorn!.id && e.skillId === 'amber-pyre-rupture')).toBe(true);
     expect(fe.encounter.events.some((e) => e.type === 'cast-release' && e.caster === lanternshade!.id)).toBe(true);
+  });
+
+  it('does not award wild kill XP to dead heroes and does not redistribute their share', () => {
+    const p = createProgression();
+    p.activeParty = ['warden', 'wizard', 'priest'];
+    const fe = createFieldsEncounter(p, generateFields(42), 42, 42, 1);
+    const enc = fe.encounter;
+    const warden = enc.actors.find((a) => a.id === 'warden')!;
+    const wizard = enc.actors.find((a) => a.id === 'wizard')!;
+    const priest = enc.actors.find((a) => a.id === 'priest')!;
+    const monster = enc.actors.find((a) => a.team === 'crypt' && a.monster)!;
+    const expectedXp = MONSTERS[monster.monster!].exp;
+
+    // Wizard is dead when the monster falls; warden and priest are alive.
+    wizard.hp = 0;
+    wizard.state = 'dead';
+    monster.hp = 0;
+    monster.state = 'dead';
+
+    stepFieldsEncounter(fe, FIELDS_STEP_MS);
+
+    expect(fe.pendingXp).toBe(expectedXp);
+    expect(fe.pendingXpByTroop).toEqual({
+      [warden.id]: expectedXp,
+      [priest.id]: expectedXp,
+    });
+    expect(fe.pendingXpByTroop[wizard.id]).toBeUndefined();
+
+    // Even if wizard respawns before the UI drains pendingXpByTroop, wizard still gets no XP for the earlier kill.
+    fe.heroRespawns[wizard.id] = FIELDS_STEP_MS;
+    stepFieldsEncounter(fe, FIELDS_STEP_MS);
+    expect(wizard.state).not.toBe('dead');
+    expect(fe.pendingXpByTroop[wizard.id]).toBeUndefined();
+
+    const next = addTroopXpMap(p, fe.pendingXpByTroop).state;
+    expect(getTroopProgress(next, 'warden').xp).toBe(expectedXp);
+    expect(getTroopProgress(next, 'priest').xp).toBe(expectedXp);
+    expect(getTroopProgress(next, 'wizard').xp).toBe(0);
+  });
+
+  it('awards 0 wild kill XP when all heroes are dead on a mutual kill', () => {
+    const p = createProgression();
+    p.activeParty = ['warden', 'wizard'];
+    const fe = createFieldsEncounter(p, generateFields(42), 42, 42, 1);
+    const enc = fe.encounter;
+    for (const a of enc.actors) {
+      if (a.team === 'hero') {
+        a.hp = 0;
+        a.state = 'dead';
+      }
+    }
+    const monster = enc.actors.find((a) => a.team === 'crypt' && a.monster)!;
+    monster.hp = 0;
+    monster.state = 'dead';
+
+    stepFieldsEncounter(fe, FIELDS_STEP_MS);
+
+    expect(fe.defeated).toBe(true);
+    expect(fe.pendingXp).toBe(0);
+    expect(fe.pendingXpByTroop).toEqual({});
   });
 });

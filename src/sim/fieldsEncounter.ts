@@ -8,7 +8,7 @@ import { applyStageToMapConfig, getFieldStageDef, hasFieldStages, type FieldStag
 // - Fallen party members respawn after 20 seconds unless the whole party is defeated
 import { clipLengthMs } from './clips';
 import {
-  createEncounter, STEP_MS, stepEncounter,
+  createEncounter, livingHeroIds, STEP_MS, stepEncounter,
   type Combatant, type Encounter,
 } from './encounter';
 import { FIELDS_ENTRANCE, type FieldsMap } from './fields';
@@ -72,8 +72,10 @@ export interface FieldsEncounter {
   removedActorIds: string[];
   /** Item drops rolled on monster defeat, drained by the view/store. */
   pendingDrops: FieldDropEvent[];
-  /** Combat XP earned on monster defeat, drained by the view/store. */
+  /** Combat XP earned on monster defeat (per living troop), drained by the view/store. */
   pendingXp: number;
+  /** Per-troop combat XP earned on monster defeat (only living heroes at kill time), drained by the view/store. */
+  pendingXpByTroop: Record<string, number>;
   /** Number of monsters defeated since last drain (used for Field Stage hunt progress). */
   pendingKills: number;
   /** Per-monster-kind kills since last drain (used for Bestiary tracking). */
@@ -349,6 +351,7 @@ export function createFieldsEncounter(
     removedActorIds: [],
     pendingDrops: [],
     pendingXp: 0,
+    pendingXpByTroop: {},
     pendingKills: 0,
     pendingMonsterKills: {},
     pendingBossDefeats: [],
@@ -565,7 +568,14 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       const devCfg = getDevConfig();
       const scale = fe.stage ? getFieldStageDef(fe.stage) : null;
       const rawXp = Math.round(MONSTERS[a.monster].exp * (scale?.xpScale ?? 1));
-      fe.pendingXp += applyExpRate(boostedCombatXp(rawXp, manuals.exp?.tier), devCfg);
+      const killXp = applyExpRate(boostedCombatXp(rawXp, manuals.exp?.tier), devCfg);
+      const eligibleHeroes = livingHeroIds(enc);
+      if (eligibleHeroes.length > 0 && killXp > 0) {
+        fe.pendingXp += killXp;
+        for (const heroId of eligibleHeroes) {
+          fe.pendingXpByTroop[heroId] = (fe.pendingXpByTroop[heroId] ?? 0) + killXp;
+        }
+      }
       fe.pendingKills += 1;
       fe.pendingMonsterKills[a.monster] = (fe.pendingMonsterKills[a.monster] ?? 0) + 1;
       if (isBoss) {

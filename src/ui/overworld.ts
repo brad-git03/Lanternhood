@@ -8,7 +8,7 @@ import { isWildMap, MAP_NAMES, type MapId } from '../sim/overworld';
 import { isFeatureUnlocked, resolveFeatureVisibility } from '../sim/featureGates';
 import { getDevConfig, onDevConfigChange } from '../sim/devConfig';
 import { combatPowerBreakdown } from '../sim/combatPower';
-import { addPartyCombatXp } from '../sim/progression';
+import { addTroopXpMap } from '../sim/progression';
 import { mountWorkersPanel } from './workersPanel';
 import { mountToolShopModal } from './toolShopModal';
 import { mountBlacksmithModal } from './blacksmithModal';
@@ -341,11 +341,11 @@ export function mountOverworld(
     }
     if (added > 0 && lootHistoryOpen) renderLootLog();
   });
-  scene.onFieldsXp((xp) => {
-    void store.commit((p) => {
-      const partyIds = p.activeParty.length > 0 ? p.activeParty : ['warden', 'wizard', 'priest'];
-      return { ok: true, state: addPartyCombatXp(p, partyIds, xp).state };
-    });
+  scene.onFieldsXp((xpByTroop) => {
+    void store.commit((p) => ({
+      ok: true,
+      state: addTroopXpMap(p, xpByTroop).state,
+    }));
   });
   let location: Location = 'home';
 

@@ -1218,6 +1218,13 @@ export function syncSkillLoadout(
   return changed;
 }
 
+/** Return the IDs of all non-summon hero combatants that are currently alive. */
+export function livingHeroIds(enc: Encounter): string[] {
+  return enc.actors
+    .filter((a) => a.team === 'hero' && !a.summon && a.hp > 0 && a.state !== 'dead')
+    .map((a) => a.id);
+}
+
 /** Restore full HP and SP (MP) on living hero combatants matching `troopIds` when they level up. */
 export function restoreActorsOnLevelUp(enc: Encounter, troopIds: readonly string[]): string[] {
   if (troopIds.length === 0) return [];

@@ -1193,6 +1193,24 @@ export function addPartyCombatXp(
   return { state, leveledUp };
 }
 
+/** Award per-character XP from a troopId -> XP map (ignoring unknown troops and non-positive amounts). */
+export function addTroopXpMap(
+  p: Progression,
+  xpByTroop: Readonly<Record<string, number>>,
+): { state: Progression; leveledUp: string[] } {
+  let state = p;
+  const leveledUp: string[] = [];
+  for (const [id, rawXp] of Object.entries(xpByTroop)) {
+    if (!(id in CHARACTERS)) continue;
+    const xp = Math.max(0, Math.floor(rawXp));
+    if (xp <= 0) continue;
+    const res = addXp(state, xp, id);
+    state = res.state;
+    if (res.levelsGained > 0) leveledUp.push(id);
+  }
+  return { state, leveledUp };
+}
+
 export type AttributeAllocation = Partial<Record<Attribute, number>>;
 
 /** Invest the entire allocation in one progression transaction. */

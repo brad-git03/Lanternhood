@@ -364,7 +364,7 @@ export class OverworldScene extends Phaser.Scene {
   }> = [];
   private fieldsTickListener?: (enc: FieldsEncounter | undefined) => void;
   private fieldsDropListeners: Array<(drops: FieldDropEvent[]) => void> = [];
-  private fieldsXpListeners: Array<(xp: number) => void> = [];
+  private fieldsXpListeners: Array<(xpByTroop: Record<string, number>) => void> = [];
   private fieldsKillListeners: Array<(info: {
     mapId: import('../sim/overworld').WildMapId;
     stage: FieldStage | null;
@@ -430,7 +430,7 @@ export class OverworldScene extends Phaser.Scene {
     this.fieldsDropListeners.push(fn);
   }
 
-  onFieldsXp(fn: (xp: number) => void): void {
+  onFieldsXp(fn: (xpByTroop: Record<string, number>) => void): void {
     this.fieldsXpListeners.push(fn);
   }
 
@@ -2632,10 +2632,14 @@ export class OverworldScene extends Phaser.Scene {
       }
     }
 
-    if (this.fieldsEnc.pendingXp > 0) {
-      const xp = this.fieldsEnc.pendingXp;
+    const xpTroopIds = Object.keys(this.fieldsEnc.pendingXpByTroop);
+    if (xpTroopIds.length > 0 || this.fieldsEnc.pendingXp > 0) {
+      const xpByTroop = this.fieldsEnc.pendingXpByTroop;
       this.fieldsEnc.pendingXp = 0;
-      for (const fn of this.fieldsXpListeners) fn(xp);
+      this.fieldsEnc.pendingXpByTroop = {};
+      if (xpTroopIds.length > 0) {
+        for (const fn of this.fieldsXpListeners) fn(xpByTroop);
+      }
     }
 
     const hadBossDefeat = this.fieldsEnc.pendingBossDefeats.length > 0;
