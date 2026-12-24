@@ -8,8 +8,8 @@
     "heroRespawnMs": 8000,
     "heroAggroRange": 7.0,
     "monsters": [
-      { "kind": "earthlime", "weight": 2 },
-      { "kind": "earthliar", "weight": 1 }
+      { "kind": "earthlime", "level": 1, "weight": 2 },
+      { "kind": "earthliar", "level": 2, "weight": 1 }
     ],
     "bosses": []
   },
@@ -22,13 +22,13 @@
     "heroRespawnMs": 20000,
     "heroAggroRange": 6.0,
     "monsters": [
-      { "kind": "earthliar", "weight": 1 },
-      { "kind": "earthlime", "weight": 1 },
-      { "kind": "treant", "weight": 1 },
-      { "kind": "skeleton", "weight": 1 }
+      { "kind": "earthliar", "level": 2, "weight": 1 },
+      { "kind": "earthlime", "level": 2, "weight": 1 },
+      { "kind": "treant", "level": 3, "weight": 1 },
+      { "kind": "skeleton", "level": 4, "weight": 1 }
     ],
     "bosses": [
-      { "kind": "two-headed-serpent", "count": 1, "respawnMinMs": 30000, "respawnMaxMs": 45000 }
+      { "kind": "two-headed-serpent", "level": 8, "count": 1, "respawnMinMs": 30000, "respawnMaxMs": 45000 }
     ]
   },
   "steppe": {
@@ -40,12 +40,12 @@
     "heroRespawnMs": 20000,
     "heroAggroRange": 6.0,
     "monsters": [
-      { "kind": "dune-stalker", "weight": 2 },
-      { "kind": "sunscale-scorpion", "weight": 2 },
-      { "kind": "dustwisp", "weight": 2 }
+      { "kind": "dune-stalker", "level": 9, "weight": 2 },
+      { "kind": "sunscale-scorpion", "level": 10, "weight": 2 },
+      { "kind": "dustwisp", "level": 11, "weight": 2 }
     ],
     "bosses": [
-      { "kind": "kharok", "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
+      { "kind": "kharok", "level": 14, "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
     ]
   },
   "steppetown": {
@@ -67,12 +67,12 @@
     "heroRespawnMs": 20000,
     "heroAggroRange": 6.0,
     "monsters": [
-      { "kind": "sporeling-dasher", "weight": 2 },
-      { "kind": "blightcap-brute", "weight": 2 },
-      { "kind": "gloomspore-puffball", "weight": 2 }
+      { "kind": "sporeling-dasher", "level": 12, "weight": 2 },
+      { "kind": "blightcap-brute", "level": 14, "weight": 2 },
+      { "kind": "gloomspore-puffball", "level": 13, "weight": 2 }
     ],
     "bosses": [
-      { "kind": "mycelion", "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
+      { "kind": "mycelion", "level": 17, "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
     ]
   },
   "frostveil": {
@@ -84,12 +84,12 @@
     "heroRespawnMs": 20000,
     "heroAggroRange": 6.0,
     "monsters": [
-      { "kind": "rimefang-wolf", "weight": 2 },
-      { "kind": "frostback-brute", "weight": 1 },
-      { "kind": "cryowisp", "weight": 2 }
+      { "kind": "rimefang-wolf", "level": 15, "weight": 2 },
+      { "kind": "frostback-brute", "level": 17, "weight": 1 },
+      { "kind": "cryowisp", "level": 16, "weight": 2 }
     ],
     "bosses": [
-      { "kind": "skarr", "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
+      { "kind": "skarr", "level": 20, "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
     ]
   },
   "frostveiltown": {
@@ -111,12 +111,12 @@
     "heroRespawnMs": 15000,
     "heroAggroRange": 6.0,
     "monsters": [
-      { "kind": "briarstalker", "weight": 2 },
-      { "kind": "gnarlroot-sentinel", "weight": 1 },
-      { "kind": "lanternshade", "weight": 2 }
+      { "kind": "briarstalker", "level": 5, "weight": 2 },
+      { "kind": "gnarlroot-sentinel", "level": 7, "weight": 1 },
+      { "kind": "lanternshade", "level": 6, "weight": 2 }
     ],
     "bosses": [
-      { "kind": "vaelthorn", "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
+      { "kind": "vaelthorn", "level": 10, "count": 1, "respawnMinMs": 35000, "respawnMaxMs": 50000 }
     ]
   },
   "town": {

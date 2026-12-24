@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEncounter, type EncounterOptions, type EncounterSetup } from '../sim/encounter';
+import { createEncounter, resolveEnemyAreaHit, type EncounterOptions, type EncounterSetup } from '../sim/encounter';
 import { LOBBY_SETUP } from '../sim/dungeon';
+import { getTroopProgress } from '../sim/progression';
 import type { CryptScene } from './CryptScene';
 import { Expedition } from './expedition';
 import { ProgressionStore } from './save';
@@ -23,10 +24,27 @@ async function setup() {
     listeners.forEach((listener) => listener());
     await vi.advanceTimersByTimeAsync(0);
   };
-  return { expedition, store, resolve };
+  return { expedition, store, resolve, scene, notify: () => listeners.forEach((listener) => listener()) };
 }
 
 afterEach(() => vi.useRealTimers());
+
+it('awards the same Crypt kill EXP when a monster has a level advantage', async () => {
+  vi.useFakeTimers();
+  for (const monsterLevel of [3, 31]) {
+    const { expedition, store, scene, notify } = await setup();
+    expect(expedition.startLevel(1)).toBe(true);
+    const enc = scene.encounter;
+    const hero = enc.actors.find((actor) => actor.team === 'hero')!;
+    const monster = enc.actors.find((actor) => actor.team === 'crypt')!;
+    monster.monsterLevel = monsterLevel;
+    resolveEnemyAreaHit(enc, hero, monster, 'level-gap-test', enc.nextAttackId++, 1000);
+    expect(monster.state).toBe('dead');
+    notify();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getTroopProgress(store.state, hero.id).xp).toBe(8);
+  }
+});
 
 describe('Crypt run automation', () => {
   it('starts the next floor only after the clear saves and the countdown ends', async () => {

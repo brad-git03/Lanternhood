@@ -24,8 +24,8 @@ describe('map DB config', () => {
     const weighted: MapConfig = {
       ...MAPS.fields,
       monsters: [
-        { kind: 'earthlime', weight: 3 },
-        { kind: 'treant', weight: 1 },
+        { kind: 'earthlime', level: 2, weight: 3 },
+        { kind: 'treant', level: 3, weight: 1 },
       ],
     };
     expect(pickMapMonsterKind(weighted, 0.1)).toBe('earthlime');

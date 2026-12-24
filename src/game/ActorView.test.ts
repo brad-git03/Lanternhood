@@ -5,7 +5,8 @@ import { RETREAT_BY_CLASS } from '../sim/emergencyRetreats';
 import { createProgression } from '../sim/progression';
 import { ActorView } from './ActorView';
 import { BASIC_SLASH_OVERLAYS } from './SkillFxView';
-import { createClassCombatant } from '../sim/encounter';
+import { createClassCombatant, createEncounter } from '../sim/encounter';
+import { levelSetup } from '../sim/dungeon';
 import { CRYPT_ROOM } from '../sim/room';
 import { renderedSkillIndex } from '../sim/animation';
 import { DIRECTIONS, clipLengthMs, impactTimeMs } from '../sim/clips';
@@ -103,6 +104,11 @@ function makeMockSprite(key: string): MockSprite {
 
 function makeFakeScene() {
   const sprites: MockSprite[] = [];
+  const label = {
+    setOrigin: vi.fn().mockReturnThis(), setResolution: vi.fn().mockReturnThis(),
+    setVisible: vi.fn().mockReturnThis(), setY: vi.fn().mockReturnThis(),
+  };
+  const addText = vi.fn(() => label);
   const makeGraphics = () => ({
     visible: true,
     setVisible: vi.fn().mockReturnThis(),
@@ -153,11 +159,26 @@ function makeFakeScene() {
       ellipse: vi.fn(() => ({ setDepth: vi.fn().mockReturnThis(), destroy: vi.fn() })),
       graphics: vi.fn(makeGraphics),
       container: vi.fn(makeContainer),
+      text: addText,
     },
     textures: { exists: () => false },
   } as unknown as Phaser.Scene;
-  return { scene, sprites };
+  return { scene, sprites, addText, label };
 }
+
+it('shows the named monster level above the health bar until death', () => {
+  const enc = createEncounter(levelSetup(2));
+  const monster = enc.actors.find((actor) => actor.team === 'crypt')!;
+  const { scene, addText, label } = makeFakeScene();
+  const view = new ActorView(scene, monster, null, null);
+  expect(addText).toHaveBeenCalledWith(0, 0, 'Lv. 4 Crypt Skeleton', expect.any(Object));
+  view.sync(monster, CRYPT_ROOM.projection, false, 0, true);
+  expect(label.setVisible).toHaveBeenLastCalledWith(true);
+  monster.state = 'dead';
+  monster.hp = 0;
+  view.sync(monster, CRYPT_ROOM.projection, false, 0, true);
+  expect(label.setVisible).toHaveBeenLastCalledWith(false);
+});
 
 describe('Blender kits', () => {
   const kits = ['crusader', 'ninja', 'reaper', 'wizard', 'priest', 'fencer', 'aegis-sage', 'cryomancer', 'necromancer', 'druid'] as const;

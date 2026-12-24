@@ -1,0 +1,179 @@
+{
+  "effects": {
+    "reaping-sigil": {
+      "file": "reaper-last-reaping/reaping-sigil.png",
+      "frameSize": {
+        "width": 528,
+        "height": 320
+      },
+      "pivot": {
+        "x": 264,
+        "y": 175
+      },
+      "frames": 8,
+      "durationMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "reaping-avatar": {
+      "file": "reaper-last-reaping/reaping-avatar.png",
+      "frameSize": {
+        "width": 256,
+        "height": 224
+      },
+      "pivot": {
+        "x": 128,
+        "y": 200
+      },
+      "frames": 14,
+      "durationMs": [
+        150,
+        150,
+        150,
+        150,
+        134,
+        133,
+        133,
+        200,
+        200,
+        200,
+        250,
+        250,
+        250,
+        250
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "reaping-soul-strike": {
+      "file": "reaper-last-reaping/reaping-soul-strike.png",
+      "frameSize": {
+        "width": 528,
+        "height": 352
+      },
+      "pivot": {
+        "x": 264,
+        "y": 200
+      },
+      "frames": 6,
+      "durationMs": [
+        65,
+        65,
+        65,
+        65,
+        65,
+        65
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "reaping-mark": {
+      "file": "reaper-last-reaping/reaping-mark.png",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "pivot": {
+        "x": 24,
+        "y": 36
+      },
+      "frames": 6,
+      "durationMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "reaping-slash": {
+      "file": "reaper-last-reaping/reaping-slash.png",
+      "frameSize": {
+        "width": 528,
+        "height": 352
+      },
+      "pivot": {
+        "x": 264,
+        "y": 200
+      },
+      "frames": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "reaping-shockwave": {
+      "file": "reaper-last-reaping/reaping-shockwave.png",
+      "frameSize": {
+        "width": 528,
+        "height": 352
+      },
+      "pivot": {
+        "x": 264,
+        "y": 200
+      },
+      "frames": 8,
+      "durationMs": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "reaping-soul-orb": {
+      "file": "reaper-last-reaping/reaping-soul-orb.png",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "pivot": {
+        "x": 24,
+        "y": 24
+      },
+      "frames": 6,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    }
+  }
+}

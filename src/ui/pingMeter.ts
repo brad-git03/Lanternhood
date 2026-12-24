@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { isNativeApp } from '../platform';
 
 export type PerfTier = 'good' | 'warn' | 'lag';
 export type PingEnv = 'local' | 'live';
@@ -49,7 +49,7 @@ function readPublicSiteUrl(): string {
 }
 
 export function resolvePingTarget(opts: ResolvePingTargetOptions = {}): PingTarget {
-  const isNative = opts.isNative ?? Capacitor.isNativePlatform();
+  const isNative = opts.isNative ?? isNativeApp();
   const configured = (opts.publicSiteUrl ?? readPublicSiteUrl()).replace(/\/+$/, '');
   const webOrigin =
     opts.locationOrigin ??

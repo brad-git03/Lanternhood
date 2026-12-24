@@ -1,7 +1,7 @@
 import { brawlerPunchSocket } from '../sim/class/brawler';
 import Phaser from 'phaser';
 import { archerShotSockets } from '../sim/class/archer';
-import { gunnerShotSockets } from '../sim/class/gunner';
+import { carouselFacingAt } from '../sim/deathCarousel';
 import type { Encounter } from '../sim/encounter';
 import { project } from '../sim/iso';
 import type { UltimateFxCue } from '../sim/ultimateCombat';
@@ -42,6 +42,7 @@ interface Playing {
   cue: UltimateFxCue;
   strip: Strip;
   sprites: Phaser.GameObjects.Sprite[];
+  launch?: { x: number; y: number };
 }
 
 function frameAt(strip: Strip, ms: number, offset = 0, count = strip.frames, loop = false): number {
@@ -77,6 +78,10 @@ export class UltimateFxView {
         entry.cue = { ...cue, t: time, untilMs: time };
         continue;
       }
+      if (cancelled && (cue.skillId === 'warden-sword-spin' || cue.skillId === 'alchemist-catastrophic-reaction' || cue.skillId === 'samurai-thousand-petal-tempest' || cue.skillId === 'gunner-death-carousel' || cue.skillId === 'reaper-last-reaping' || cue.skillId === 'brawler-heaven-shattering-fist' || cue.skillId === 'rogue-thousand-cuts' || cue.skillId === 'merchant-runaway-fortune')) {
+        entry.cue = { ...cue, t: time, untilMs: time };
+        continue;
+      }
       if (cue.t > time) continue;
       const dashDragon = cue.skillId === 'dragoon-dragon-dash' && cue.effect === 'spectral-dragon';
       if (dashDragon || (cancelled && cue.t < time && (cue.untilMs !== undefined || cue.travelMs))) {
@@ -106,7 +111,10 @@ export class UltimateFxView {
       const duration = strip.durationMs.slice(offset, offset + count).reduce((sum, n) => sum + n, 0);
       const lifetime = cue.untilMs === undefined ? cue.travelMs ?? duration : cue.untilMs - cue.t;
       const follower = cue.follow ? find(cue.follow) : undefined;
-      const direction = cue.facing ?? follower?.facing ?? 'se';
+      const rotatingAttack = cue.effect === 'carousel-burst' ? follower?.attack : undefined;
+      const direction = rotatingAttack?.carouselFacing !== undefined
+        ? carouselFacingAt(rotatingAttack.carouselFacing, rotatingAttack.elapsedMs - rotatingAttack.castMs)
+        : cue.facing ?? follower?.facing ?? 'se';
       const row = Math.max(0, strip.directionOrder?.indexOf(direction) ?? 0);
       const target = find(cue.target);
       const source = find(cue.source);
@@ -125,7 +133,7 @@ export class UltimateFxView {
       position.y += (cue.offsetY ?? 0) * scale;
       const destination = cue.to && project(projection, cue.travelMs && target ? target.pos : cue.to);
       let rotation = cue.rotation ?? 0;
-      const forwardFist = cue.skillId === 'brawler-final-fist' && strip.anchor === 'brawler-launch-fist';
+      const forwardFist = strip.anchor === 'brawler-launch-fist';
       if (strip.anchor === 'brawler-fist') {
         const liveSocket = this.weaponOrigin(cue.source);
         const socket = brawlerPunchSocket(direction, 2);
@@ -157,29 +165,41 @@ export class UltimateFxView {
         }
       }
       if (cue.travelMs && destination) {
-        if (cue.fromSocket && this.weaponOrigin(cue.source)) Object.assign(position, this.weaponOrigin(cue.source));
+        if (cue.effect === 'reaction-flask') {
+          entry.launch ??= this.weaponOrigin(cue.source) ?? { x: position.x, y: position.y - 24 * scale };
+          Object.assign(position, entry.launch);
+        } else if (cue.fromSocket) {
+          const socket = this.weaponOrigin(cue.source);
+          if (socket) Object.assign(position, socket);
+        }
         const fraction = Math.min(1, age / cue.travelMs);
         position.x += (destination.x - position.x) * fraction;
         position.y += (destination.y - position.y + (cue.offsetY ?? 0) * scale) * fraction - 4 * fraction * (1 - fraction) * (cue.arcPx ?? 0) * scale;
       }
 
-      const muzzle = source && cue.skillId === 'gunner-lead-hail' && ['muzzle-socket', 'ejector-socket', 'cone-ray-segment'].includes(strip.anchor)
-        ? gunnerShotSockets({ position: source.pos, facing: source.facing, clip: 'attack', weaponId: source.equippedWeaponId }, projection, this.actorScale)
-        : undefined;
-      if (muzzle) {
-        const socket = strip.anchor === 'ejector-socket' ? muzzle.lock : this.weaponOrigin(cue.source) ?? muzzle.muzzle;
-        position.x = socket.x;
-        position.y = socket.y;
-        rotation = muzzle.angle;
-      }
-
-      const artScale = COVERAGE_EFFECTS.has(cue.effect) ? scale : scale * skillFxScale(cue.skillId);
+      const verdict = cue.effect.startsWith('verdict-');
+      const reach = cue.reachScale ?? 1;
+      const tempest = cue.effect.startsWith('tempest-');
+      const carousel = cue.effect.startsWith('carousel-');
+      const reaping = cue.effect.startsWith('reaping-');
+      const fist = cue.effect.startsWith('fist-');
+      const cuts = cue.effect.startsWith('cuts-');
+      const fortune = cue.effect.startsWith('fortune-');
+      const artScale = carousel || tempest || reaping || fist || cuts || fortune || cue.effect.startsWith('reaction-') ? scale : verdict ? scale * reach
+        : COVERAGE_EFFECTS.has(cue.effect) ? scale : scale * skillFxScale(cue.skillId);
+      const reactionField = ['reaction-warning', 'reaction-rupture', 'reaction-chain', 'reaction-finale', 'reaction-residue'].includes(cue.effect);
+      const isoField = reactionField || tempest || carousel || fist
+        || (reaping && cue.effect !== 'reaping-avatar' && cue.effect !== 'reaping-mark' && cue.effect !== 'reaping-soul-orb')
+        || (cuts && (cue.effect === 'cuts-arena' || cue.effect === 'cuts-finisher'))
+        || (fortune && (cue.effect === 'fortune-explosion' || cue.effect === 'fortune-coins' || cue.effect === 'fortune-dust'));
+      const heightScale = verdict ? projection.halfH / 16 * reach : isoField ? projection.halfH / 16 : artScale;
+      const frameAge = cue.effect === 'reaction-mix' || cue.effect === 'tempest-charge' || cue.effect === 'carousel-charge' || cue.effect === 'fist-charge' || cue.effect === 'fortune-summon' ? age * duration / lifetime : age;
       const paint = (sprite: Phaser.GameObjects.Sprite, x: number, y: number, phase = 0, angle = rotation, stretch = 1) => {
-        const frame = row * strip.frames + frameAt(strip, age + phase, offset, count, strip.playback === 'loop');
-        const widthScale = cue.mode === 'link' || cue.effect === 'tracer' ? scale : artScale;
+        const frame = row * strip.frames + frameAt(strip, frameAge + phase + (verdict ? 1e-6 : 0), offset, count, strip.playback === 'loop');
+        const widthScale = cue.mode === 'link' || cue.effect === 'tracer' || cue.effect === 'cuts-dash-line' ? scale : artScale;
         sprite.setFrame(frame).setPosition(Math.round(x), Math.round(y))
           .setRotation(strip.directionOrder && !aimedArrow && !forwardFist ? 0 : angle)
-          .setScale(widthScale * stretch * punchScale, artScale * punchScale)
+          .setScale(widthScale * stretch * punchScale, heightScale * punchScale)
           .setDepth(strip.layer === 'below' ? belowDepth : strip.layer === 'groundY' ? y : 50000);
         if (cue.effect === 'foot-smoke' && source) sprite.setTint(source.hp / source.stats.maxHp <= .21 ? 0x9a9ba3 : 0xffffff);
         if (cue.effect === 'steel-shuriken' && cue.travelMs && destination) {
@@ -212,10 +232,10 @@ export class UltimateFxView {
           const start = project(projection, anchor);
           const angle = Math.atan2(destination.y - start.y, destination.x - start.x);
           if (cue.effect === 'cone-tint') rotation = angle - Math.atan2(projection.halfH, projection.halfW);
-          else if (cue.effect === 'tracer') {
+          else if (cue.effect === 'tracer' || cue.effect === 'cuts-dash-line') {
             rotation = Math.atan2(destination.y - position.y, destination.x - position.x);
-            stretch = Math.max(.1, Math.hypot(destination.x - position.x, destination.y - position.y) / (53 * scale));
-          } else if (!muzzle) rotation = angle;
+            stretch = Math.max(.1, Math.hypot(destination.x - position.x, destination.y - position.y) / ((cue.effect === 'cuts-dash-line' ? 64 : 53) * scale));
+          } else rotation = angle;
         }
         paint(entry.sprites[0], position.x, position.y, 0, rotation, stretch);
       }

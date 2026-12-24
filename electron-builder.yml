@@ -1,0 +1,35 @@
+appId: com.lanternhood.lastlantern
+productName: The Last Lantern
+copyright: Copyright © 2026 The Last Lantern
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+
+asar: true
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+  artifactName: "${productName}-${version}-win-${arch}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: The Last Lantern
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh

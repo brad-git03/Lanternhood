@@ -24,7 +24,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'alchemist-volatile-flask': 1,
   'alchemist-volatile-brew': 1,
   'alchemist-alchemical-haste': 1,
-  'alchemist-acid-juggling': 1,
+  'alchemist-catastrophic-reaction': 1,
 
   'archer-pinning-shot': 1,
   'archer-piercing-shot': 1,
@@ -53,7 +53,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'brawler-concussive-blow': 1,
   'brawler-iron-guard': 1,
   'brawler-combo-rhythm': 1,
-  'brawler-final-fist': 1,
+  'brawler-heaven-shattering-fist': 1,
 
   'fencer-rapier-thrust': 1,
   'fencer-piercing-lunge': 1,
@@ -110,7 +110,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'gunner-incendiary-round': 1,
   'gunner-backstep-shot': 1,
   'gunner-steady-aim': 1,
-  'gunner-lead-hail': 1,
+  'gunner-death-carousel': 1,
 
   'merchant-axe-swing': 1,
   'merchant-appraise-weakness': 1,
@@ -120,7 +120,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'merchant-bribe-distract': 1,
   'merchant-heavy-overhead': 1,
   'merchant-war-chest': 1,
-  'merchant-power-swing': 2,
+  'merchant-runaway-fortune': 1,
 
   'ninja-shuriken-throw': 1,
   'ninja-shuriken-fan': 1,
@@ -149,7 +149,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'reaper-crimson-eclipse': 1,
   'reaper-executioners-mark': 1,
   'reaper-grim-momentum': 1,
-  'reaper-grims-reaper': 1,
+  'reaper-last-reaping': 1,
 
   'rogue-dagger-slash': 1,
   'rogue-backstab': 1,
@@ -159,7 +159,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'rogue-venom-coating': 1,
   'rogue-shadow-step': 1,
   'rogue-lethality': 1,
-  'rogue-sonic-slash': 1,
+  'rogue-thousand-cuts': 1,
 
   'samurai-twin-katana': 1,
   'samurai-triple-slash': 1,
@@ -169,7 +169,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'samurai-crimson-iaido': 2,
   'samurai-blade-rhythm': 1,
   'samurai-heartseeker': 1,
-  'samurai-samurai-will': 1,
+  'samurai-thousand-petal-tempest': 1,
 
   'warden-sword-swing': 1,
   'warden-tempered-strike': 1,

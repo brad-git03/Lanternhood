@@ -1,0 +1,151 @@
+{
+  "effects": {
+    "cuts-arena": {
+      "file": "rogue-thousand-cuts/cuts-arena.png",
+      "frameSize": {
+        "width": 480,
+        "height": 288
+      },
+      "pivot": {
+        "x": 240,
+        "y": 156
+      },
+      "frames": 8,
+      "durationMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "cuts-vanish": {
+      "file": "rogue-thousand-cuts/cuts-vanish.png",
+      "frameSize": {
+        "width": 128,
+        "height": 128
+      },
+      "pivot": {
+        "x": 64,
+        "y": 96
+      },
+      "frames": 8,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "cuts-dash-phantom": {
+      "file": "rogue-thousand-cuts/cuts-dash-phantom.png",
+      "frameSize": {
+        "width": 96,
+        "height": 96
+      },
+      "pivot": {
+        "x": 48,
+        "y": 70
+      },
+      "frames": 4,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "cuts-dash-line": {
+      "file": "rogue-thousand-cuts/cuts-dash-line.png",
+      "frameSize": {
+        "width": 64,
+        "height": 16
+      },
+      "pivot": {
+        "x": 0,
+        "y": 8
+      },
+      "frames": 4,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "cuts-hit-slash": {
+      "file": "rogue-thousand-cuts/cuts-hit-slash.png",
+      "frameSize": {
+        "width": 128,
+        "height": 96
+      },
+      "pivot": {
+        "x": 64,
+        "y": 52
+      },
+      "frames": 5,
+      "durationMs": [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "cuts-finisher": {
+      "file": "rogue-thousand-cuts/cuts-finisher.png",
+      "frameSize": {
+        "width": 480,
+        "height": 320
+      },
+      "pivot": {
+        "x": 240,
+        "y": 180
+      },
+      "frames": 10,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

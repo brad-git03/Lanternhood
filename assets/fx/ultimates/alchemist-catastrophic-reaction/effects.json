@@ -1,0 +1,208 @@
+{
+  "effects": {
+    "reaction-mix": {
+      "file": "alchemist-catastrophic-reaction/reaction-mix.png",
+      "frameSize": {
+        "width": 104,
+        "height": 104
+      },
+      "pivot": {
+        "x": 52,
+        "y": 76
+      },
+      "frames": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "playback": "once",
+      "layer": "above",
+      "anchor": "ground"
+    },
+    "reaction-flask": {
+      "file": "alchemist-catastrophic-reaction/reaction-flask.png",
+      "frameSize": {
+        "width": 96,
+        "height": 88
+      },
+      "pivot": {
+        "x": 48,
+        "y": 43
+      },
+      "frames": 10,
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "playback": "once",
+      "layer": "above",
+      "anchor": "ground"
+    },
+    "reaction-warning": {
+      "file": "alchemist-catastrophic-reaction/reaction-warning.png",
+      "frameSize": {
+        "width": 464,
+        "height": 244
+      },
+      "pivot": {
+        "x": 232,
+        "y": 122
+      },
+      "frames": 4,
+      "durationMs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "playback": "loop",
+      "layer": "below",
+      "anchor": "ground"
+    },
+    "reaction-rupture": {
+      "file": "alchemist-catastrophic-reaction/reaction-rupture.png",
+      "frameSize": {
+        "width": 208,
+        "height": 159
+      },
+      "pivot": {
+        "x": 104,
+        "y": 94
+      },
+      "frames": 8,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "playback": "once",
+      "layer": "groundY",
+      "anchor": "ground"
+    },
+    "reaction-chain": {
+      "file": "alchemist-catastrophic-reaction/reaction-chain.png",
+      "frameSize": {
+        "width": 336,
+        "height": 218
+      },
+      "pivot": {
+        "x": 168,
+        "y": 121
+      },
+      "frames": 8,
+      "durationMs": [
+        55,
+        60,
+        60,
+        60,
+        65,
+        65,
+        65,
+        70
+      ],
+      "playback": "once",
+      "layer": "groundY",
+      "anchor": "ground"
+    },
+    "reaction-finale": {
+      "file": "alchemist-catastrophic-reaction/reaction-finale.png",
+      "frameSize": {
+        "width": 464,
+        "height": 293
+      },
+      "pivot": {
+        "x": 232,
+        "y": 164
+      },
+      "frames": 8,
+      "durationMs": [
+        55,
+        60,
+        60,
+        60,
+        65,
+        65,
+        65,
+        70
+      ],
+      "playback": "once",
+      "layer": "groundY",
+      "anchor": "ground"
+    },
+    "reaction-residue": {
+      "file": "alchemist-catastrophic-reaction/reaction-residue.png",
+      "frameSize": {
+        "width": 432,
+        "height": 184
+      },
+      "pivot": {
+        "x": 216,
+        "y": 129
+      },
+      "frames": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "playback": "once",
+      "layer": "below",
+      "anchor": "ground"
+    },
+    "reaction-burn": {
+      "file": "alchemist-catastrophic-reaction/reaction-burn.png",
+      "frameSize": {
+        "width": 56,
+        "height": 64
+      },
+      "pivot": {
+        "x": 28,
+        "y": 49
+      },
+      "frames": 8,
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "playback": "loop",
+      "layer": "groundY",
+      "anchor": "ground"
+    }
+  }
+}

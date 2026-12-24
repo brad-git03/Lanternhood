@@ -1,6 +1,6 @@
 // QA uses the same simulation without awarding progression.
 import {
-  cryptFloorStatus, difficultyUnlocked, highestUnlocked, LEVEL_COUNT, levelDef, levelSetup, LOBBY_SETUP,
+  cryptFloorStatus, cryptKillXpReward, difficultyUnlocked, highestUnlocked, LEVEL_COUNT, levelDef, levelSetup, LOBBY_SETUP,
   nextDifficulty, type Difficulty, type LevelDef,
 } from '../sim/dungeon';
 import { rollCryptLoot, type DungeonLoot } from '../sim/dungeonRewards';
@@ -328,7 +328,8 @@ export class Expedition {
       for (const a of enc.actors) {
         if (a.team === 'crypt' && a.state === 'dead' && !this.awardedKillIds.has(a.id)) {
           this.awardedKillIds.add(a.id);
-          killXp += boostedCombatXp((a.boss ? 25 : 8) * lvl, expTier);
+          const baseKillXp = cryptKillXpReward(a.monster ?? 'skeleton', lvl, a.boss, this.difficulty);
+          killXp += boostedCombatXp(baseKillXp, expTier);
           killGold += cryptKillGoldReward(lvl, Boolean(a.boss));
           if (a.monster) {
             monsterKills[a.monster] = (monsterKills[a.monster] ?? 0) + 1;

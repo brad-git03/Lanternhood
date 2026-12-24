@@ -1,5 +1,5 @@
-import { Capacitor } from '@capacitor/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { isNativeApp } from '../platform';
 
 let cachedClient: SupabaseClient | null = null;
 
@@ -17,7 +17,9 @@ export function getSupabaseClient(): SupabaseClient | null {
   if (!cachedClient) {
     cachedClient = createClient(readEnv('VITE_SUPABASE_URL'), readEnv('VITE_SUPABASE_ANON_KEY'), {
       auth: {
-        flowType: 'pkce',
+        // Use implicit flow so email verification and password reset links work when opened
+        // in a different browser/app/device (e.g. Electron desktop or Android APK -> browser).
+        flowType: 'implicit',
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: true,
@@ -34,7 +36,7 @@ export function getSupabaseClient(): SupabaseClient | null {
  */
 export function getAuthRedirectUrl(query?: Record<string, string>): string {
   const configured = readEnv('VITE_PUBLIC_SITE_URL').replace(/\/+$/, '');
-  const base = configured || (!Capacitor.isNativePlatform() && typeof window !== 'undefined'
+  const base = configured || (!isNativeApp() && typeof window !== 'undefined'
     ? window.location.origin
     : 'https://lanternhood.workers.dev');
 

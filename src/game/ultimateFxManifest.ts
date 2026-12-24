@@ -1,6 +1,14 @@
 // Ultimate effect strips by skill: the generated PIXELFX manifest plus ultimates that ship their own
 // authored manifest (Fencer's Thousandfold Thrust, whose kit strips live with the Fencer's skills).
 import manifest from '../../assets/fx/ultimates/effects.json';
+import wardenUltimate from '../../assets/fx/ultimates/warden-golden-verdict/effects.json';
+import alchemistUltimate from '../../assets/fx/ultimates/alchemist-catastrophic-reaction/effects.json';
+import carouselUltimate from '../../assets/fx/ultimates/gunner-death-carousel/effects.json';
+import reaperUltimate from '../../assets/fx/ultimates/reaper-last-reaping/effects.json';
+import brawlerUltimate from '../../assets/fx/ultimates/brawler-heaven-shattering-fist/effects.json';
+import rogueUltimate from '../../assets/fx/ultimates/rogue-thousand-cuts/effects.json';
+import merchantUltimate from '../../assets/fx/ultimates/merchant-runaway-fortune/effects.json';
+import samuraiUltimate from '../../assets/fx/ultimates/samurai-thousand-petal-tempest/effects.json';
 import bardUltimate from '../../assets/fx/ultimates/bard-grand-symphony/effects.json';
 import fencerUltimate from '../../assets/fx/ultimates/fencer-thousandfold-thrust/effects.json';
 import fencerKit from '../../assets/characters/fencer/modular/skills/skill-effects.json';
@@ -50,6 +58,14 @@ const ultEffects = fencerUltimate.effects as unknown as Record<string, AuthoredS
 
 export const ULTIMATE_FX_SKILLS: Readonly<Record<string, { effects: Record<string, UltimateStrip> }>> = {
   ...(manifest.skills as Record<string, { effects: Record<string, UltimateStrip> }>),
+  'warden-sword-spin': wardenUltimate as { effects: Record<string, UltimateStrip> },
+  'alchemist-catastrophic-reaction': alchemistUltimate as { effects: Record<string, UltimateStrip> },
+  'gunner-death-carousel': carouselUltimate as { effects: Record<string, UltimateStrip> },
+  'reaper-last-reaping': reaperUltimate as { effects: Record<string, UltimateStrip> },
+  'brawler-heaven-shattering-fist': brawlerUltimate as { effects: Record<string, UltimateStrip> },
+  'rogue-thousand-cuts': rogueUltimate as { effects: Record<string, UltimateStrip> },
+  'merchant-runaway-fortune': merchantUltimate as { effects: Record<string, UltimateStrip> },
+  'samurai-thousand-petal-tempest': samuraiUltimate as { effects: Record<string, UltimateStrip> },
   'bard-grand-symphony': bardUltimate as { effects: Record<string, UltimateStrip> },
   'fencer-thousandfold-thrust': {
     effects: {
@@ -65,9 +81,8 @@ export const ULTIMATE_FX_SKILLS: Readonly<Record<string, { effects: Record<strin
 const weaponUltimateArt = {
   'thousandfold-starpoint': { skillId: 'fencer-thousandfold-thrust', prefix: 'starpoint', effects: ['sword-barrage', 'final-thrust'] },
   'eagle-eye-composite-greatbow': { skillId: 'archer-sharpshoot', effects: ['bow-charge', 'target-lock', 'release-shock', 'aimed-arrow', 'impact-star'] },
-  'elixir-of-the-last-lantern': { skillId: 'alchemist-acid-juggling', effects: ['flask', 'hop-trail', 'acid-splash', 'acid-stain'] },
+  'elixir-of-the-last-lantern': { skillId: 'alchemist-catastrophic-reaction', effects: ['reaction-flask'] },
   'sanctified-tower-shield-mace': { skillId: 'crusader-devotion', effects: ['gold-chain', 'holy-sigil', 'transfer-pulse', 'chain-break'] },
-  'titan-iron-knuckledusters': { skillId: 'brawler-final-fist', effects: ['ground-shadow', 'cast-flare', 'spirit-fist', 'ground-slam'] },
 } satisfies Record<string, { skillId: string; effects: string[]; prefix?: string }>;
 
 export const WEAPON_ULTIMATE_STRIPS: Readonly<Record<string, { skillId: string; effects: Record<string, UltimateStrip> }>> =

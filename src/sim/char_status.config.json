@@ -152,7 +152,7 @@
       "merchant-bribe-distract",
       "merchant-heavy-overhead",
       "merchant-war-chest",
-      "merchant-power-swing"
+      "merchant-runaway-fortune"
     ],
     "base": {
       "maxHp": 38,
@@ -186,7 +186,7 @@
       "rogue-venom-coating",
       "rogue-shadow-step",
       "rogue-lethality",
-      "rogue-sonic-slash"
+      "rogue-thousand-cuts"
     ],
     "base": {
       "maxHp": 32,
@@ -256,7 +256,7 @@
       "brawler-concussive-blow",
       "brawler-iron-guard",
       "brawler-combo-rhythm",
-      "brawler-final-fist"
+      "brawler-heaven-shattering-fist"
     ],
     "base": {
       "maxHp": 42,
@@ -326,7 +326,7 @@
       "gunner-incendiary-round",
       "gunner-backstep-shot",
       "gunner-steady-aim",
-      "gunner-lead-hail"
+      "gunner-death-carousel"
     ],
     "base": {
       "maxHp": 29,
@@ -359,7 +359,7 @@
       "reaper-crimson-eclipse",
       "reaper-executioners-mark",
       "reaper-grim-momentum",
-      "reaper-grims-reaper"
+      "reaper-last-reaping"
     ],
     "base": {
       "maxHp": 34,
@@ -463,7 +463,7 @@
       "samurai-crimson-iaido",
       "samurai-blade-rhythm",
       "samurai-heartseeker",
-      "samurai-samurai-will"
+      "samurai-thousand-petal-tempest"
     ],
     "base": {
       "maxHp": 38,
@@ -498,7 +498,7 @@
       "alchemist-volatile-flask",
       "alchemist-volatile-brew",
       "alchemist-alchemical-haste",
-      "alchemist-acid-juggling"
+      "alchemist-catastrophic-reaction"
     ],
     "base": {
       "maxHp": 30,

@@ -36,6 +36,27 @@ const DIFFICULTY_STATS = {
   Nightmare: { hp: 2.55, attack: 1.8, defense: 9, magicDefense: 7, hit: 10, recovery: 0.88 },
 } satisfies Record<Difficulty, Record<string, number>>;
 
+const CRYPT_XP_FLOOR_STEP = 0.35;
+const CRYPT_XP_BOSS_MULT = { mini: 2.5, mvp: 4 } as const;
+
+/** Base kill EXP for a Crypt monster, scaled from `monsters.config.json` by floor, boss tier, and difficulty. */
+export function cryptKillXpReward(
+  monster: MonsterKind,
+  floor: number,
+  boss: 'mini' | 'mvp' | 'field' | null = null,
+  difficulty: Difficulty = 'Normal',
+): number {
+  const baseExp = MONSTERS[monster]?.exp ?? 12;
+  const floorMult = 1 + CRYPT_XP_FLOOR_STEP * Math.max(0, Math.floor(floor) - 1);
+  const bossMult = boss === 'mvp' ? CRYPT_XP_BOSS_MULT.mvp : boss ? CRYPT_XP_BOSS_MULT.mini : 1;
+  const diffMult = DIFFICULTY_STATS[difficulty].hp;
+  return Math.max(1, Math.round(baseExp * floorMult * bossMult * diffMult));
+}
+
+// Provisional monster levels follow the story's early Crypt clears and later Lv. 10/15 milestones.
+const NORMAL_MONSTER_LEVELS = [3, 4, 5, 6, 7, 8, 9, 10, 12, 14];
+const DIFFICULTY_LEVEL_BONUS: Record<Difficulty, number> = { Normal: 0, Hard: 5, Nightmare: 10 };
+
 interface GroupSpec { kinds: MonsterKind[]; hp: number }
 interface BossSpec { name: string; kind: MonsterKind; hp: number }
 
@@ -173,8 +194,10 @@ export function levelSetup(level: number, difficulty: Difficulty = 'Normal'): En
   const waves = def.groups.map((g, i) => groupSpawns(def.level, i, g));
   waves.push([bossSpawn(def, waves.length)]);
   const scale = DIFFICULTY_STATS[difficulty];
+  const monsterLevel = NORMAL_MONSTER_LEVELS[level - 1] + DIFFICULTY_LEVEL_BONUS[difficulty];
   for (const wave of waves) {
     for (const spawn of wave) {
+      spawn.monsterLevel = monsterLevel + (spawn.boss === 'mvp' ? 2 : spawn.boss === 'mini' ? 1 : 0);
       const base = MONSTERS[spawn.kind].base;
       const stats = spawn.stats!;
       spawn.stats = {

@@ -6,7 +6,7 @@ import type { CombatStats } from './characters';
 import { getSkillCombatConfig, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, type SkillScalingStat, type StatusEffectType } from './combatSkills';
 import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
 import { RETREAT_BY_ID } from './emergencyRetreats';
-import { devotionLinkCount, grimReaperBonus, isUltimate, samuraiWillStats, ultimateDurationMs } from './ultimateCombat';
+import { devotionLinkCount, isUltimate, ultimateDurationMs } from './ultimateCombat';
 import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, isSkillEnabled, SKILL_BY_ID, skillHitCount, skillPowerPct, skillsForTroop, type SkillDef } from './skills';
 
 export interface SkillTreeNode {
@@ -290,7 +290,7 @@ function scaledStatus(skillId: string, value: number, powerPct: number, buildPow
 }
 
 /** Ultimates whose levels change a rule of their own instead of scaling power (see their effectPerLevel). */
-const CUSTOM_LEVEL_RULE = new Set(['samurai-samurai-will', 'crusader-devotion', 'reaper-grims-reaper']);
+const CUSTOM_LEVEL_RULE = new Set(['crusader-devotion', 'reaper-grims-reaper']);
 
 interface FormulaInput {
   skillId: string;
@@ -309,6 +309,9 @@ interface FormulaInput {
 const LIMITED_TARGET_SKILLS = new Set(['bard-resonant-chord', 'rogue-fan-of-knives', 'ninja-shuriken-fan', 'gunner-buckshot-blast']);
 
 function damageHitLabel(id: string, level: number): string {
+  if (id === 'gunner-death-carousel') return ' total across 11 hits';
+  if (id === 'samurai-thousand-petal-tempest') return ' total across 9 strikes';
+  if (id === 'alchemist-catastrophic-reaction') return ' total across 3 blasts';
   const count = skillHitCount(id, level);
   if (id === 'samurai-crimson-iaido' && count > 1) return ` total across ${count} hits`;
   if (LIMITED_TARGET_SKILLS.has(id)) return ` per target · up to ${count}`;
@@ -387,9 +390,10 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
     ['Area', '5 × 5 tiles · 10% allied damage reduction'],
   ];
   if (id === 'necromancer-army-of-the-dead') return [
-    ['Summons', 'Three Skeleton Warriors for 10 s · four units total'],
-    ['Skeleton stats', '20% owner Max HP · 30% owner MATK per attack'],
-    ['Soul Fragments', '+4% summon damage per consumed fragment'],
+    ['Damage', Math.round(2.2 * matk) + ' base Undead magic damage · one hit per enemy'],
+    ['Moving area', '3 × 3 tiles · up to 12 tiles forward · stops at walls'],
+    ['Slow', '30% movement Slow for 0.9 s after a damaging hit · capped at 20% on bosses'],
+    ['Soul Fragments', '+4% skull damage per consumed fragment · up to +20%'],
   ];
   if (id === 'cryomancer-absolute-zero') return [
     ['Damage', Math.round(.55 * matk) + ' base damage per second for 8 s'],
@@ -412,10 +416,30 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
   const d = (c.damage.base + c.damage.atkMul*stats.damage + c.damage.matkMul*stats.magicAttack)*power;
   const tick = `${amount(d)} per tick · ${count} ticks · every ${seconds(c.multiHit.intervalMs)}`;
   switch (id) {
-    case 'rogue-sonic-slash': return [['Damage',`${amount(d)} × ${count} slashes · every ${seconds(c.multiHit.intervalMs)}`],['Bleed',`${amount(s.value*power)}/s for 3 s`],['Target','Lowest-HP ranged enemy in range, or current target']];
-    case 'alchemist-acid-juggling': return [['Damage',`${amount(d)} on first impact · up to ${count} impacts, −10% each bounce`],['Bounce','3 tiles · 0.22 s per hop'],['Corrode',`−${s.value}% DEF for ${seconds(s.durationMs)}, refreshes`]];
-    case 'brawler-final-fist': return [['Damage',amount(d) + damageHitLabel(id, level)],['Telegraph',seconds(c.multiHit.warningMs)],['Regular enemies',`${seconds(s.durationMs)} stun · ${m.knockbackTiles} tile knockback`]];
-    case 'merchant-power-swing': return [['Damage',`${amount(d)}${damageHitLabel(id, level)} per enemy · +${c.damage.critDamageBonusPct} pp crit damage`],['Trigger','2 enemies or a boss in the swing'],['Stun',`${seconds(s.durationMs)} on regular enemies`]];
+    case 'rogue-thousand-cuts': return [
+      ['Neutral physical damage', amount(d) + ' total across 8 rapid slashes (65% ATK) and circular finisher (280% ATK)'],
+      ['Area & Return', '5-tile range · 3.5-tile radius · returns to origin after finisher'],
+      ['Deep Wound', '30% ATK/s bleed and −25% incoming healing for 5 s'],
+      ['Protection', '30% damage reduction during execution'],
+    ];
+    case 'alchemist-catastrophic-reaction': return [
+      ['Fire magic damage', amount(d) + ' total across all three blasts'],
+      ['Blast radii', '1.5, 2.5, and 3.5 tiles'],
+      ['Cast', seconds(c.speed.baseCastMs) + ' base · affected by Cast Speed'],
+      ['First damaging blast', 'Chemical Burn for 4 s · −15% MDEF for 6 s'],
+    ];
+    case 'brawler-heaven-shattering-fist': return [
+      ['Earth physical damage', amount(d) + ' max across 3 expanding waves (350% / 250% / 200% ATK)'],
+      ['Radii', '1.5, 2.5, and 4 tiles · 1 s fixed windup'],
+      ['Crowd control', '2 s stun on Wave 1 (regular enemies) · 35% slow for 4 s on Wave 3'],
+      ['Fractured Armor', '−20% DEF for 5 s · Brawler is knockback-immune'],
+    ];
+    case 'merchant-runaway-fortune': return [
+      ['Neutral physical damage', amount(d) + ' max (350% ATK cart charge + 450% ATK explosion)'],
+      ['Path & Blast', '7-tile range · 2.5-tile cart width · 3-tile explosion · crashes at walls'],
+      ['Disruption', '1-tile forward push on cart hit · 1.5 s stun on explosion (regular enemies)'],
+      ['Broken Equipment', '−20% DEF for 6 s · Merchant remains at origin'],
+    ];
     case 'wizard-thunderstorm': return [['Damage',tick],['Cast',`${seconds(c.speed.baseCastMs)} base, reduced by Cast Speed`],['Shock',`${s.value}% per tick · ${seconds(s.durationMs)} stun on regular enemies`]];
     case 'ninja-shuriken-overthrow': return [['Damage',tick],['Chill',`${s.value*100}% slow · lingers ${seconds(s.durationMs)}`]];
     case 'priest-renovatio': return [['Heal',`Per ally each second · ${amount(Math.min(s.value*power,m.maxHpHealCapPct))}% Max HP + ${amount(m.healMatkMul*stats.magicAttack*power)}`],['Undead',`${amount(c.damage.base+c.damage.matkMul*stats.magicAttack)} Holy damage each second`],['Pulses',String(count)]];
@@ -425,17 +449,32 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Protection', `${m.damageReductionPct}% damage reduction`],
       ['Mana', `+${m.manaPerTick} MP every ${seconds(s.tickMs)}`],
     ];
-    case 'samurai-samurai-will': {
-      const will = samuraiWillStats(level);
-      return [['Buff',`+${will.haste}% Attack Speed · +${will.crit} pp Critical Chance`],['Drawback',`+${will.taken}% damage taken before Devotion`]];
-    }
+    case 'samurai-thousand-petal-tempest': return [
+      ['Wind physical damage', amount(d) + ' total across 8 slashes and the finisher'],
+      ['Tempest', '3 s · 4-tile radius · 30% movement slow · interruptible by hard control'],
+      ['Petal Wound', '20% slower attacks for 5 s · refreshes on damaging slashes'],
+      ['Samurai', '20% damage reduction during the tempest'],
+      ['Finisher', 'Knocks eligible enemies back 1 tile'],
+    ];
     case 'crusader-devotion': return [['Links',`${devotionLinkCount(level)} lowest-HP allies within ${c.range} tiles`],['Redirect',`${s.value}% after ally defenses · bypasses the Crusader's defenses`],['Break',`Below ${m.breakBelowHpPct}% caster HP, out of range, or death`]];
     case 'dragoon-dragon-dash': return [['Damage',`${amount(d)}${damageHitLabel(id, level)} per enemy · Impale excluded`],['Dash',`${c.range} tiles, stops at walls`],['Knockback',`${s.value} tile sideways on regular enemies`]];
-    case 'reaper-grims-reaper': return [['Bonus',`${s.value+(level-1)*m.bonusCurrentHpPerLevelPct}% current HP · ${amount(grimReaperBonus(stats.maxHp,stats.damage,level))} at full HP`],['Limit',`Once per damaging attack or cast · capped at ${m.bonusAtkCapMul} × ATK · Forced Neutral`],['Drain',`${m.drainCurrentHpPct}% current HP, stops at ${m.drainFloorMaxHpPct}% Max HP`]];
-    case 'gunner-lead-hail': return [['Damage',tick],['Channel','Rooted · interrupted by stun'],['Shots','No Quick Reload or Steady Aim credit']];
+    case 'reaper-last-reaping': return [
+      ['Dark physical damage', amount(d) + ' base (250% + 450% ATK) · up to 925% ATK below 25% HP'],
+      ['Cast & Area', '1.2 s fixed windup · 5-tile range · 4-tile radius'],
+      ['On kill', '+5% Max HP (cap 20%) · −2 s cooldown (cap 8 s)'],
+      ["Death's Curse", '−40% incoming healing for 5 s on survivors'],
+    ];
+    case 'gunner-death-carousel': return [
+      ['Neutral physical damage', amount(d) + ' total across 10 bursts and the shockwave'],
+      ['Barrage', '4-tile moving radius · 300 ms between bursts'],
+      ['Accuracy', '−30% for 4 s on damaging gunfire'],
+      ['Channel', '70% movement speed · 25% damage reduction · knockback immunity'],
+      ['Finisher', '1.5-tile knockback on regular enemies'],
+    ];
     case 'archer-sharpshoot': return [['Damage', amount(d) + damageHitLabel(id, level) + ' · Neutral physical damage'],
       ['Cast', seconds(c.speed.baseCastMs) + ' fixed'], ['Target', 'One enemy within ' + c.range + ' tiles']];
-    case 'warden-sword-spin': return [['Damage',tick],['Area','Follows the Warden']];
+    case 'warden-sword-spin': return [['Damage', amount(d) + ' per enemy in one impact · Neutral physical'],
+      ['Cast', seconds(c.speed.baseCastMs) + ' fixed'], ['Area', '8 × 2 tiles forward · each lane stops at walls']];
   }
 }
 
@@ -562,7 +601,7 @@ export function computeSkillPreviewStats(
 
   // AoE
   const spread = combat?.spread;
-  const aoe = skillId === BLESSING_ID ? 'Whole party' : skillId === 'alchemist-acid-juggling' ? '3-tile bounce radius'
+  const aoe = (skillId === 'samurai-thousand-petal-tempest' || skillId === 'gunner-death-carousel' || skillId === 'reaper-last-reaping') ? '4-tile radius' : skillId === 'rogue-thousand-cuts' ? '3.5-tile radius' : skillId === 'merchant-runaway-fortune' ? '2.5-tile cart · 3-tile blast' : skillId === 'brawler-heaven-shattering-fist' ? '1.5, 2.5, 4 tile shockwaves' : skillId === BLESSING_ID ? 'Whole party' : skillId === 'alchemist-catastrophic-reaction' ? '1.5, 2.5, 3.5 tile blast radii'
     : spread ? `${Number(spread.width.toFixed(2))} × ${Number(spread.length.toFixed(2))} tiles` : 'Single target';
   const rangeTiles = combat?.range ?? stats.range;
   const range = rangeTiles === 0 ? 'Self' : `${rangeTiles} tiles`;

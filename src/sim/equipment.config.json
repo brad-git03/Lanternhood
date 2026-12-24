@@ -2925,7 +2925,7 @@
     "name": "Necronomicon, Covenant of the Abyss",
     "kind": "weapon",
     "rarity": "mythic",
-    "description": "A living grimoire bound to an ancient undead commander. Modifies Army of the Dead into Legion of the Abyss.",
+    "description": "A living grimoire bound to an ancient undead commander.",
     "allowedTroops": [
       "necromancer"
     ],

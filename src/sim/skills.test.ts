@@ -85,7 +85,7 @@ describe('skills DB configs', () => {
       const unlocked = upgradeSkill(ready,skill.id);
       expect(unlocked.ok && unlocked.state.troopProgress[skill.troopId].activeSkillSlots).toContain(skill.id);
     }
-    expect(SKILL_BY_ID['alchemist-acid-juggling'].cooldownMs).toBe(12000);
+    expect(SKILL_BY_ID['alchemist-catastrophic-reaction'].cooldownMs).toBe(45000);
     expect(skillBaseCastMs('wizard-thunderstorm', 10)).toBe(1500);
     expect(getSkillCombatConfig('wizard-thunderstorm')).toMatchObject({
       statusEffect: { type: 'stun', value: 12, durationMs: 500, modifiers: { stunImmunityMs: 6000 } },

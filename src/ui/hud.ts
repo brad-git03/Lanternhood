@@ -11,6 +11,7 @@ import type { Expedition } from '../game/expedition';
 import type { ProgressionStore } from '../game/save';
 import { SETUPS, troopHealth, type EncounterEvent } from '../sim/encounter';
 import { DUNGEON_NAME, floorLabel, waveLabel } from '../sim/dungeon';
+import { monsterCombatName } from '../sim/levelDifference';
 import {
   getTroopProgress, respecSkills, setHidePartyCards, SKILL_RESPEC_COST, skillLevel, skillPrereqMet, upgradeSkill, xpToNext, type Progression,
 } from '../sim/progression';
@@ -476,7 +477,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
       const spread = combat?.spread;
       const targeting = s.kind === 'passive' ? '' : [
         range === 0 ? 'Self' : `${range} tile range`,
-        spread && s.id !== 'alchemist-acid-juggling' ? `${Number(spread.width.toFixed(2))} × ${Number(spread.length.toFixed(2))} tile spread` : '',
+        s.id === 'gunner-death-carousel' ? '4-tile moving radius' : s.id === 'reaper-last-reaping' ? '4-tile radius' : s.id === 'rogue-thousand-cuts' ? '3.5-tile radius' : s.id === 'merchant-runaway-fortune' ? '2.5-tile cart · 3-tile blast' : s.id === 'brawler-heaven-shattering-fist' ? '1.5, 2.5, 4 tile shockwaves' : s.id === 'alchemist-catastrophic-reaction' ? 'Up to 3.5 tile radius' : spread ? `${Number(spread.width.toFixed(2))} × ${Number(spread.length.toFixed(2))} tile spread` : '',
         combat?.critical ? 'Can crit' : '',
         s.ultimate && combat?.element ? ELEMENT_LABELS[combat.element] : '',
       ].filter(Boolean).join(' · ');
@@ -564,7 +565,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
     const mvp = foes.find((a) => a.boss === 'mvp');
     $('boss').hidden = !mvp || phase === 'idle';
     if (mvp) {
-      setText($('boss-name'), mvp.name);
+      setText($('boss-name'), monsterCombatName(mvp));
       setText($('boss-hp'), `${mvp.hp} / ${mvp.stats.maxHp}`);
       setBar($('boss-bar'), mvp.hp, mvp.stats.maxHp, `${mvp.name} health`);
     }
@@ -586,7 +587,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
     } else if (living.length > 0 && enc.events.length > 0) {
       const boss = living.find((a) => a.boss);
       state = wave ? `${wave}` : 'Fighting';
-      if (boss && boss.boss === 'mini') state += ` · ${boss.name} ${boss.hp} / ${boss.stats.maxHp}`;
+      if (boss && boss.boss === 'mini') state += ` · ${monsterCombatName(boss)} ${boss.hp} / ${boss.stats.maxHp}`;
       else if (!boss) state += ` · ${living.length} ${living.length === 1 ? 'enemy' : 'enemies'} left`;
       if (qa && living[0]) state = `Fighting · ${living[0].name} ${living[0].hp} / ${living[0].stats.maxHp}`;
     } else {

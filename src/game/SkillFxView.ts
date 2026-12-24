@@ -1217,6 +1217,8 @@ interface LanternFxArt {
   lifetimeMs: number;
   phaseFrames: Partial<Record<'in' | 'loop' | 'out', number[]>>;
   rotateToVelocity?: boolean;
+  directional?: boolean;
+  travelOnGround?: boolean;
 }
 
 const lanternFxImages = import.meta.glob<string>(
@@ -1683,24 +1685,27 @@ export class SkillFxView {
     const y = fx.attachTo.endsWith('-head') ? -1.55 * height : chest ? -height : 0;
     const equipment = fx.attachTo === 'equipment';
     const release = equipment && event.actor ? this.origin(event.actor) : null;
+    const travelY = fx.travelOnGround ? 0 : event.effect === 'dread-skull-flight' ? -height * .65 : -height;
     const launch = release ?? (event.socket && caster
       ? { x: from.x + (event.socket.x - caster.anim.groundAnchor.x) * 2 * this.fxScale,
           y: from.y + (event.socket.y - caster.anim.groundAnchor.y) * 2 * this.fxScale }
-      : { x: from.x, y: from.y + (travel ? -height : y) });
+      : { x: from.x, y: from.y + (travel ? travelY : y) });
     const targetGround = event.destination && project(enc.room.projection, event.destination);
     const destination = targetGround
-      ? { x: targetGround.x, y: targetGround.y + (event.groundDestination ? 0 : -height) }
+      ? { x: targetGround.x, y: targetGround.y + (event.groundDestination ? 0 : travelY) }
       : undefined;
     const replacement = event.replace ? (event.actor ?? '') + '|' + event.replace : undefined;
     if (replacement) {
       for (const a of this.anims) if (a.lanternReplace === replacement) a.sprite.destroy();
     }
-    const ground = !travel && (fx.attachTo.endsWith('-ground') || fx.attachTo === 'ground');
+    const ground = fx.travelOnGround || (!travel && (fx.attachTo.endsWith('-ground') || fx.attachTo === 'ground'));
+    const rowOffset = fx.directional ? DIRECTIONS.indexOf(event.facing ?? 'se') * fx.frameCount : 0;
     const anim = this.play(fx, launch.x, launch.y, start, {
-      lantern: true, lanternReplace: replacement, keepScale: true,
+      lantern: true, lanternReplace: replacement, keepScale: true, frameOffset: rowOffset,
       track: (state, sprite) => {
         const age = state.timeMs - start;
-        if (age >= lifetime) return false;
+        if (age >= lifetime || (event.effect.startsWith('dread-skull-')
+          && (state.winner || state.waveClearedAt !== null))) return false;
         if (event.attackId !== undefined && !state.actors.some(a =>
           a.id === (event.source ?? event.actor) && a.attack?.id === event.attackId)) return false;
         sprite.setVisible(age >= 0);
@@ -1717,7 +1722,11 @@ export class SkillFxView {
           const at = (equipment ? this.origin(event.actor) : null) ?? project(state.room.projection, actor.pos);
           sprite.setPosition(Math.round(at.x), Math.round(at.y + y));
         }
-        sprite.setFrame(lanternFxFrame(fx, age, lifetime));
+        if (fx.travelOnGround) {
+          sprite.setScale(state.room.projection.halfW / 32, state.room.projection.halfH / 16);
+          sprite.setAlpha(.66 * Math.min(1, (lifetime - age) / 100));
+        }
+        sprite.setFrame(rowOffset + lanternFxFrame(fx, age, lifetime));
         return true;
       },
     }, ground ? this.tileScale(enc) : 1);

@@ -1,4 +1,6 @@
 import type { Element } from '../elements';
+import { deathsCurseHealMultiplier } from '../lastReaping';
+import { deepWoundHealMultiplier } from '../thousandCuts';
 import { receivedHealing } from '../statusEffects';
 import type { Combatant, Encounter } from '../encounter';
 import { cellKey } from '../room';
@@ -40,7 +42,12 @@ export function soulDomain(
 
 export function soulHealing(enc: Encounter, target: Combatant, amount: number, applyHealingBuffs = true): number {
   const healed = applyHealingBuffs ? receivedHealing(target, amount, enc.timeMs) : amount;
-  return soulDomain(enc, target, 'alchemist', false) ? Math.round(healed * 0.6) : healed;
+  const domainMul = soulDomain(enc, target, 'alchemist', false) ? 0.6 : 1;
+  const antiHealMul = Math.min(
+    deathsCurseHealMultiplier(target.deathsCurseUntilMs, enc.timeMs),
+    deepWoundHealMultiplier(target.deepWoundUntilMs, enc.timeMs),
+  );
+  return domainMul === 1 && antiHealMul === 1 ? healed : Math.round(healed * domainMul * antiHealMul);
 }
 
 export function soulSlow(enc: Encounter, actor: Combatant): number {

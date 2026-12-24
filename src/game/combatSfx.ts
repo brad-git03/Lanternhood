@@ -107,8 +107,10 @@ const SKILL_HIT: Record<string, string | null> = {
   // Ultimates: the cast and `ultimate-fx` cues carry the signature sound, so each tick only
   // adds the class's ordinary impact. These multi-hit ones are fully covered by their fx cue.
   'wizard-thunderstorm': null,
-  'merchant-power-swing': null,
-  'brawler-final-fist': null,
+  'merchant-runaway-fortune': null,
+  'rogue-thousand-cuts': null,
+  'brawler-heaven-shattering-fist': null,
+  'reaper-last-reaping': null,
   'reaper-blood-harvest': 'hero_reaper_blood-harvest',
   'fencer-feinting-step': fc('hero_fencer_lunge-hit', 'hero_rogue_backstab-hit'),
   'fencer-piercing-lunge': fc('hero_fencer_lunge-hit', 'hero_rogue_backstab-hit'),
@@ -132,8 +134,8 @@ const SKILL_CAST: Record<string, string> = {
   'aegis-sage-arcane-enlightenment': 'hero_sage_enlightenment',
   'aegis-sage-arcane-barrier': 'hero_sage_arcane-barrier',
   // Ultimates (every ultimate emits `skill-cast` when it starts).
-  'rogue-sonic-slash': 'hero_rogue_sonic-slash',
-  'brawler-final-fist': 'hero_brawler_final-fist-charge',
+  'rogue-thousand-cuts': 'hero_rogue_sonic-slash',
+  'brawler-heaven-shattering-fist': 'hero_brawler_final-fist-charge',
   'wizard-thunderstorm': 'hero_wizard_channel',
   'ninja-shuriken-overthrow': 'hero_ninja_shuriken-overthrow',
   'dragoon-dragon-dash': 'hero_dragoon_dragon-dash',
@@ -143,19 +145,23 @@ const SKILL_CAST: Record<string, string> = {
 
 /** Ultimate visuals that carry a sound, keyed `skillId:effect`. Played once per cast and moment. */
 const ULTIMATE_FX: Record<string, string> = {
-  'rogue-sonic-slash:finisher': 'hero_rogue_sonic-finisher',
-  'alchemist-acid-juggling:acid-stain': 'hero_alchemist_acid-splash',
-  'brawler-final-fist:ground-slam': 'hero_brawler_final-fist',
-  'merchant-power-swing:coin-crack': 'hero_merchant_power-swing',
+  'rogue-thousand-cuts:cuts-finisher': 'hero_rogue_sonic-finisher',
+  'alchemist-catastrophic-reaction:reaction-rupture': 'hero_alchemist_acid-splash',
+  'brawler-heaven-shattering-fist:fist-wave-1': 'hero_brawler_final-fist',
+  'brawler-heaven-shattering-fist:fist-wave-2': 'hero_brawler_final-fist',
+  'brawler-heaven-shattering-fist:fist-wave-3': 'hero_brawler_final-fist',
+  'merchant-runaway-fortune:fortune-explosion': 'hero_merchant_power-swing',
   'wizard-thunderstorm:field-pulse': 'hero_wizard_thunderstorm',
   'ninja-shuriken-overthrow:grinding-sparks': 'hero_ninja_overthrow-grind',
   'priest-renovatio:tree-growth': 'hero_priest_renovatio',
-  'samurai-samurai-will:crimson-activation': 'hero_samurai_samurai-will',
+  'samurai-thousand-petal-tempest:tempest-finisher': 'hero_samurai_samurai-will',
   'crusader-devotion:gold-chain': 'hero_crusader_devotion',
   'crusader-devotion:chain-break': 'hero_crusader_devotion-break',
   'dragoon-dragon-dash:flame-impact': 'hero_dragoon_dragon-dash-hit',
-  'reaper-grims-reaper:ghost-scythe': 'hero_reaper_grims-reaper',
-  'gunner-lead-hail:muzzle-flash': 'hero_gunner_lead-hail',
+  'reaper-last-reaping:reaping-slash': 'hero_reaper_grims-reaper',
+  'reaper-last-reaping:reaping-shockwave': 'hero_reaper_grims-reaper',
+  'gunner-death-carousel:carousel-burst': 'hero_gunner_buckshot',
+  'gunner-death-carousel:carousel-shockwave': 'hero_gunner_buckshot',
   'warden-sword-spin:copper-sword': 'hero_warden_sword-spin',
   'archer-sharpshoot:bow-charge': 'hero_archer_sharpshoot-charge',
   'fencer-thousandfold-thrust:final-thrust': fc('hero_fencer_thousandfold-finisher', 'hero_rogue_sonic-finisher'),
@@ -398,7 +404,9 @@ export class CombatSfx {
         case 'greed-pop': sound.play('hero_merchant_greed-pop'); break;
         case 'evasion': sound.play('hero_rogue_evasion'); break;
         case 'smoke-veil': sound.play('hero_ninja_smoke-veil'); break;
-        case 'bleed-tick': sound.play('hero_ninja_bleed-tick'); break;
+        case 'bleed-tick':
+          if (e.skillId !== 'alchemist-catastrophic-reaction') sound.play('hero_ninja_bleed-tick');
+          break;
         case 'spinning-kick': sound.play('hero_brawler_spinning-kick'); break;
         case 'counter-stance': sound.play('hero_brawler_counter'); break;
         case 'enrage-call': sound.play('hero_crusader_enrage-call'); break;

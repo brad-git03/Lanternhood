@@ -141,18 +141,41 @@ function collectHeroBuffs(actor: Combatant, now: number): ActiveBuffView[] {
       remainingMs: symphony.untilMs - now, totalMs: ultimateDurationMs(id, 1), kind: 'song',
       description: `+${symphony.damagePct}% physical and magic damage, ${symphony.reductionPct}% damage reduction, and +${symphony.manaPerTick} MP per second.` });
   }
-  const will = actor.samuraiWill;
-  if (will && will.untilMs > now) {
-    const id = 'samurai-samurai-will';
-    out.push({key:id,name:SKILL_BY_ID[id].name,iconUrl:SKILL_ICONS[id],remainingMs:will.untilMs-now,
-      totalMs:ultimateDurationMs(id,1),kind:'song',
-      description:`+${will.haste}% Attack Speed, +${will.crit} pp Critical Chance, and +${will.taken}% damage taken.`});
+  const tempestUntil = actor.petalTempestUntilMs ?? 0;
+  if (tempestUntil > now) {
+    const id = 'samurai-thousand-petal-tempest';
+    out.push({key:id,name:SKILL_BY_ID[id].name,iconUrl:SKILL_ICONS[id],remainingMs:tempestUntil-now,
+      totalMs:ultimateDurationMs(id,1),kind:'guard',description:'20% less damage while executing Thousand Petal Tempest.'});
   }
-  const grim = actor.grimReaper;
-  if (grim && grim.untilMs > now) {
-    const id = 'reaper-grims-reaper';
-    out.push({key:id,name:SKILL_BY_ID[id].name,iconUrl:SKILL_ICONS[id],remainingMs:grim.untilMs-now,
-      totalMs:ultimateDurationMs(id,grim.level),kind:'guard',description:SKILL_BY_ID[id].description});
+  const woundUntil = actor.petalWoundUntilMs ?? 0;
+  if (woundUntil > now) {
+    const id = 'samurai-thousand-petal-tempest';
+    out.push({key:'petal-wound',name:'Petal Wound',iconUrl:SKILL_ICONS[id],remainingMs:woundUntil-now,
+      totalMs:5000,kind:'guard',description:'20% slower attacks.'});
+  }
+  const curseUntil = actor.deathsCurseUntilMs ?? 0;
+  if (curseUntil > now) {
+    const id = 'reaper-last-reaping';
+    out.push({key:'deaths-curse',name:"Death's Curse",iconUrl:SKILL_ICONS[id],remainingMs:curseUntil-now,
+      totalMs:5000,kind:'guard',description:'40% reduced incoming healing.'});
+  }
+  const armorUntil = actor.fracturedArmorUntilMs ?? 0;
+  if (armorUntil > now) {
+    const id = 'brawler-heaven-shattering-fist';
+    out.push({key:'fractured-armor',name:'Fractured Armor',iconUrl:SKILL_ICONS[id],remainingMs:armorUntil-now,
+      totalMs:5000,kind:'guard',description:'20% reduced physical defense.'});
+  }
+  const brokenUntil = actor.brokenEquipmentUntilMs ?? 0;
+  if (brokenUntil > now) {
+    const id = 'merchant-runaway-fortune';
+    out.push({key:'broken-equipment',name:'Broken Equipment',iconUrl:SKILL_ICONS[id],remainingMs:brokenUntil-now,
+      totalMs:6000,kind:'guard',description:'20% reduced physical defense.'});
+  }
+  const deepWoundUntil = actor.deepWoundUntilMs ?? 0;
+  if (deepWoundUntil > now) {
+    const id = 'rogue-thousand-cuts';
+    out.push({key:'deep-wound',name:'Deep Wound',iconUrl:SKILL_ICONS[id],remainingMs:deepWoundUntil-now,
+      totalMs:5000,kind:'guard',description:'30% ATK/s bleed and 25% reduced incoming healing.'});
   }
   return out;
 }

@@ -22,10 +22,6 @@
     "walk": "walk-4dir.png"
   },
   "effects": {
-    "army-of-the-dead": {
-      "file": "legion-of-the-abyss.png",
-      "metadata": "legion-of-the-abyss.json"
-    },
     "abyssal-cleave": {
       "file": "abyssal-cleave.png",
       "metadata": "abyssal-cleave.json"

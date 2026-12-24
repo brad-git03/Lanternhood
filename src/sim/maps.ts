@@ -6,12 +6,15 @@ import type { MapId } from './overworld';
 
 export interface MapMonsterSpawn {
   kind: MonsterKind;
+  /** Base monster level for this map, before any field stage bonus. */
+  level: number;
   /** Relative spawn weight (higher = more common). Defaults to 1. */
   weight: number;
 }
 
 export interface MapBossSpawn {
   kind: MonsterKind;
+  level: number;
   /** Number of this boss active on the map. */
   count: number;
   /** Minimum boss respawn delay in ms. */
@@ -51,10 +54,12 @@ function buildMapConfig(id: MapId): MapConfig {
     ...entry,
     monsters: entry.monsters.map((m) => ({
       kind: m.kind,
+      level: m.level,
       weight: Math.max(0, m.weight ?? 1),
     })),
     bosses: (entry.bosses ?? []).map((b) => ({
       kind: b.kind,
+      level: b.level,
       count: Math.max(0, Math.floor(b.count ?? 1)),
       respawnMinMs: Math.max(0, Math.floor(b.respawnMinMs ?? 30000)),
       respawnMaxMs: Math.max(Math.max(0, Math.floor(b.respawnMinMs ?? 30000)), Math.floor(b.respawnMaxMs ?? b.respawnMinMs ?? 30000)),

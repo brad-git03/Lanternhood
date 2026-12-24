@@ -64,7 +64,7 @@ describe('Dummy Test', () => {
     ['warden', 'warden-sweeping-cut'],
     ['wizard', 'wizard-storm-rain'],
     ['archer', 'archer-piercing-shot'],
-    ['merchant', 'merchant-power-swing'],
+    ['merchant', 'merchant-runaway-fortune'],
   ])('auto-casts %s hotkey %s against a single dummy', (troop, skill) => {
     const base = createProgression();
     const save = { ...base, hiredTroops: { archer: 1 }, skillLevels: { [skill]: 1 } };

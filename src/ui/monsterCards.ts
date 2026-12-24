@@ -588,6 +588,7 @@ export function mountMonsterAlbum(root: HTMLElement, store: ProgressionStore, op
         <div class="ma-stat-grid">
           <div class="ma-stat-cell"><span>HP</span><strong>${st.maxHp}</strong></div>
           <div class="ma-stat-cell"><span>DMG</span><strong>${st.damage}</strong></div>
+          <div class="ma-stat-cell"><span>Base EXP</span><strong>${monsterDef.exp}</strong></div>
           <div class="ma-stat-cell"><span>Range</span><strong>${st.range.toFixed(2)}</strong></div>
           <div class="ma-stat-cell"><span>Move</span><strong>${st.moveSpeed.toFixed(1)}</strong></div>
           <div class="ma-stat-cell"><span>Recovery</span><strong>${st.recoveryMs} ms</strong></div>

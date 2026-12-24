@@ -20,11 +20,12 @@ export const SAGE = {
 export const AREA_SKILLS: ReadonlySet<string> = new Set([
   ABSOLUTE_ZERO.id, 'serpent-fire', 'serpent-ice', 'solar-rupture', 'glacial-shatter', 'glacial-quake',
   'sporefall-bloom', 'void-singularity', 'void-singularity-tick', 'raid-slam',
-  'wizard-storm-rain', 'wizard-meteor-storm', 'wizard-frost-nova', 'wizard-thunderstorm',
-  'merchant-power-swing', 'ninja-shuriken-overthrow', 'ninja-shuriken-sparks',
+  'wizard-storm-rain', 'wizard-meteor-storm', 'wizard-frost-nova', 'wizard-thunderstorm', 'samurai-thousand-petal-tempest',
+  'merchant-runaway-fortune', 'rogue-thousand-cuts', 'ninja-shuriken-overthrow', 'ninja-shuriken-sparks', 'gunner-death-carousel',
   'samurai-youmuus-strike',  'ninja-ninpou-flame', 'aegis-sage-volcano', 'aegis-sage-deluge', 'aegis-sage-gale',
   'brawler-grand-slam', 'necromancer-grave-eruption', 'cryomancer-frostbite-chain',
-  'brawler-spinning-kick', 'aegis-sage-arcane-downpour', 'alchemist-catalytic-reaction',
+  'brawler-spinning-kick', 'aegis-sage-arcane-downpour', 'alchemist-catalytic-reaction', 'alchemist-catastrophic-reaction',
+  'reaper-last-reaping', 'brawler-heaven-shattering-fist',
 ]);
 
 export interface SageCast {

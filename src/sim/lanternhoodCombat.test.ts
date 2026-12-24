@@ -4,6 +4,7 @@ import { buildTroopSkillTree } from './skillTree';
 import { LANTERN_CLASSES, type LanternClass } from './class/lanternhood';
 import { LANTERN_CAPS, lanternChill, lanternDeath, lanternDr, summonHaste } from './lanternhoodCombat';
 import { SKILL_BY_ID } from './skills';
+import { DREAD_SKULL, dreadSkullContact, dreadSkullDestination } from './dreadSkull';
 
 function setup(id: LanternClass, ...skills: string[]) {
   return setupAtLevel(id, 1, ...skills);
@@ -56,25 +57,62 @@ describe('Lanternhood classes', () => {
 
   it('uses capped, independent Skeleton Warriors and clears them when their owner falls', () => {
     const { enc, hero, target, step, cast, summons } =
-      setup('necromancer', 'raise-skeleton', 'army-of-the-dead', 'deaths-servant');
+      setup('necromancer', 'raise-skeleton', 'deaths-servant');
     cast('raise-skeleton', 1800);
     const first = summons()[0];
     expect(first?.stats.maxHp).toBe(25);
     expect(first?.summon?.owner).toBe(hero.id);
     step(2500);
     expect(enc.events.some(e => e.type === 'hit' && e.attacker === first.id && e.target === target.id && !e.critical)).toBe(true);
-    hero.skillStates!.find(s => s.skillId === 'necromancer-raise-skeleton')!.remainingMs = 0;
-    cast('raise-skeleton', 1800);
-    expect(summons()).toHaveLength(2);
-    hero.mp = 100;
-    cast('army-of-the-dead', 3000);
-    expect(summons().filter(a => a.summon?.ultimate)).toHaveLength(3);
-    expect(summons()).toHaveLength(4);
+    expect(first.summon?.ultimate).toBe(false);
     expect(troopHealth(enc).deployed).toBe(1);
-    expect(summons().some(a => a.id === first.id)).toBe(false);
     hero.hp = 0;
     lanternDeath(enc, hero);
     expect(summons()).toHaveLength(0);
+  });
+
+  it('casts Dread Skull in three seconds and only slows enemies it damages once', () => {
+    const { enc, hero, target, step, cast, summons } = setup('necromancer', 'army-of-the-dead');
+    hero.stats.castSpeedPct = 80;
+    hero.stats.weaponElement = 'holy';
+    const immune = createClassCombatant({ id: 'immune', classId: 'wizard', team: 'crypt',
+      pos: { gx: 3.5, gy: 2.5 }, facing: 'nw',
+      stats: { maxHp: 900, element: 'undead', aggroRange: 0 } });
+    enc.actors.push(immune);
+    const origin = { ...hero.pos };
+    cast('army-of-the-dead', 100);
+    const castStart = enc.events.find(e => e.type === 'skill-cast' && e.skillId === DREAD_SKULL)!;
+    expect(hero.attack?.impactMs).toBe(3000);
+    expect(hero.pos).toEqual(origin);
+    step(3200);
+    const flight = enc.events.find(e => e.type === 'lantern-fx' && e.effect === 'dread-skull-flight');
+    expect(flight).toMatchObject({ t: castStart.t + 3000, facing: 'se', at: origin });
+    expect(hero.mp).toBe(55);
+    step(210);
+    const firstHit = enc.events.find(e => e.type === 'hit' && e.skillId === DREAD_SKULL && e.target === target.id);
+    expect(firstHit).toBeDefined();
+    expect(target.lantern?.slows?.[DREAD_SKULL + ':' + hero.id]).toEqual({ pct: 30, until: firstHit!.t + 900 });
+    expect(immune.hp).toBe(immune.stats.maxHp);
+    expect(immune.lantern?.slows).toBeUndefined();
+    step(1500);
+    expect(enc.events.filter(e => e.type === 'hit' && e.skillId === DREAD_SKULL && e.target === target.id)).toHaveLength(1);
+    expect(lanternChill(target, enc.timeMs)).toBe(1);
+    expect(summons()).toHaveLength(0);
+  });
+
+  it('projects Dread Skull down all four axes with a swept 3 × 3 and stops at wall tiles', () => {
+    const { enc } = setup('necromancer');
+    const origin = { gx: .5, gy: .5 };
+    const room = { ...enc.room, walls: [], bounds: { minGx: -15, maxGx: 15, minGy: -15, maxGy: 15 } };
+    expect(dreadSkullDestination(room, origin, 'se')).toEqual({ gx: 12.5, gy: .5 });
+    expect(dreadSkullDestination(room, origin, 'sw')).toEqual({ gx: .5, gy: 12.5 });
+    expect(dreadSkullDestination(room, origin, 'nw')).toEqual({ gx: -11.5, gy: .5 });
+    expect(dreadSkullDestination(room, origin, 'ne')).toEqual({ gx: .5, gy: -11.5 });
+    const blocked = dreadSkullDestination({ ...room, walls: [{ gx: 3, gy: 0 }] }, origin, 'se');
+    expect(blocked.gx).toBeLessThan(3);
+    expect(blocked.gx).toBeCloseTo(3);
+    expect(dreadSkullContact(origin, blocked, { gx: 2, gy: 2 })).toEqual({ gx: 2, gy: .5 });
+    expect(dreadSkullContact(origin, blocked, { gx: 2, gy: 2.01 })).toBeUndefined();
   });
 
   it('applies Chill on Ice Prison and honors boss hard-CC immunity', () => {

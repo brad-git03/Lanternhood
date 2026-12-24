@@ -1,0 +1,105 @@
+{
+  "effects": {
+    "verdict-blade": {
+      "file": "warden-golden-verdict/verdict-blade.png",
+      "frameSize": {
+        "width": 576,
+        "height": 576
+      },
+      "pivot": {
+        "x": 288,
+        "y": 434
+      },
+      "frames": 7,
+      "durationMs": [
+        2150,
+        70,
+        70,
+        70,
+        70,
+        70,
+        100
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "playback": "once"
+    },
+    "verdict-warning": {
+      "file": "warden-golden-verdict/verdict-warning.png",
+      "frameSize": {
+        "width": 72,
+        "height": 40
+      },
+      "pivot": {
+        "x": 36,
+        "y": 20
+      },
+      "frames": 4,
+      "durationMs": [
+        125,
+        125,
+        125,
+        125
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "verdict-impact": {
+      "file": "warden-golden-verdict/verdict-impact.png",
+      "frameSize": {
+        "width": 72,
+        "height": 80
+      },
+      "pivot": {
+        "x": 36,
+        "y": 58
+      },
+      "frames": 8,
+      "durationMs": [
+        55,
+        60,
+        60,
+        60,
+        65,
+        70,
+        80,
+        90
+      ],
+      "layer": "groundY",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "verdict-seal": {
+      "file": "warden-golden-verdict/verdict-seal.png",
+      "frameSize": {
+        "width": 108,
+        "height": 92
+      },
+      "pivot": {
+        "x": 54,
+        "y": 67
+      },
+      "frames": 8,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "layer": "groundY",
+      "anchor": "ground",
+      "playback": "loop"
+    }
+  }
+}

@@ -88,6 +88,8 @@ export interface MonsterConfigEntry {
   isBoss?: boolean;
   element?: Element;
   attackElement?: Element;
+  /** Base character EXP awarded when defeated (scaled by Wild stage or Crypt floor/boss/difficulty). */
+  exp: number;
   stats: CombatStats;
   drops: MonsterDropEntry[];
 }
@@ -148,6 +150,7 @@ export interface MonsterDef {
   kind: MonsterKind;
   name: string;
   isBoss: boolean;
+  exp: number;
   anim: ActorAnimDef;
   base: CombatStats;
   drops: readonly MonsterDropEntry[];
@@ -164,6 +167,7 @@ function buildMonsterDef(kind: MonsterKind): MonsterDef {
     kind,
     name: entry.name,
     isBoss: Boolean(entry.isBoss),
+    exp: Math.max(0, Math.round(entry.exp)),
     anim: ANIM_KITS[kind],
     base: {
       ...entry.stats,

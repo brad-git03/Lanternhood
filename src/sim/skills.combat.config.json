@@ -933,12 +933,29 @@
     }
   },
   "warden-sword-slash": {
-    "damage": { "base": 0, "atkMul": 0.6, "matkMul": 0, "undeadMul": 1, "critDamageBonusPct": 0 },
+    "damage": {
+      "base": 0,
+      "atkMul": 0.6,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
     "range": 0,
-    "speed": { "projectileSpeed": 10.416666666666666, "baseCastMs": 0, "castMsPerLevel": 0 },
+    "speed": {
+      "projectileSpeed": 10.416666666666666,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
     "trigger": {},
-    "multiHit": { "intervalMs": 0, "warningMs": 0 },
-    "extra": { "reachTiles": 2.5, "halfWidthTiles": 0.42, "travelMs": 240 },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "reachTiles": 2.5,
+      "halfWidthTiles": 0.42,
+      "travelMs": 240
+    },
     "critical": false,
     "damageType": "physical",
     "scaling": {}
@@ -2220,12 +2237,29 @@
     }
   },
   "crusader-divine-retribution": {
-    "damage": { "base": 0, "atkMul": 0, "matkMul": 0, "undeadMul": 1, "critDamageBonusPct": 0 },
+    "damage": {
+      "base": 0,
+      "atkMul": 0,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
     "range": 0,
-    "spread": { "shape": "rectangle", "width": 3, "length": 3 },
-    "speed": { "projectileSpeed": 0, "baseCastMs": 0, "castMsPerLevel": 0 },
+    "spread": {
+      "shape": "rectangle",
+      "width": 3,
+      "length": 3
+    },
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
     "trigger": {},
-    "multiHit": { "intervalMs": 0, "warningMs": 0 },
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
     "extra": {},
     "critical": false,
     "damageType": "physical",
@@ -3490,10 +3524,10 @@
     "damageType": "physical",
     "scaling": {}
   },
-  "rogue-sonic-slash": {
+  "rogue-thousand-cuts": {
     "damage": {
       "base": 0,
-      "atkMul": 0.36,
+      "atkMul": 8,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3505,117 +3539,124 @@
     "scaling": {},
     "speed": {
       "projectileSpeed": 0,
-      "baseCastMs": 0,
-      "castMsPerLevel": 0
+      "baseCastMs": 400,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
-      "intervalMs": 110,
-      "warningMs": 190
-    },
-    "extra": {
-      "maxProcHitsPerCast": 1,
-      "maxProcCritsPerCast": 1,
-      "blinkMs": 150,
-      "preferredEnemyMinAttackRange": 2
-    }
-  },
-  "alchemist-acid-juggling": {
-    "damage": {
-      "base": 3,
-      "atkMul": 0,
-      "matkMul": 0.6,
-      "undeadMul": 1,
-      "critDamageBonusPct": 0
-    },
-    "range": 4.5,
-    "critical": false,
-    "damageType": "magic",
-    "element": "poison",
-    "scaling": {},
-    "speed": {
-      "projectileSpeed": 0,
-      "baseCastMs": 0,
-      "castMsPerLevel": 0
-    },
-    "trigger": {},
-    "multiHit": {
-      "intervalMs": 220,
-      "warningMs": 220
-    },
-    "extra": {
-      "maxProcHitsPerCast": 1,
-      "maxProcCritsPerCast": 1,
-      "bounceFalloffPctPerHop": 10
-    },
-    "spread": {
-      "shape": "circle",
-      "width": 6,
-      "length": 6
-    }
-  },
-  "brawler-final-fist": {
-    "damage": {
-      "base": 0,
-      "atkMul": 2.8,
-      "matkMul": 0,
-      "undeadMul": 1,
-      "critDamageBonusPct": 0
-    },
-    "range": null,
-    "critical": true,
-    "damageType": "physical",
-    "element": "neutral",
-    "scaling": {},
-    "speed": {
-      "projectileSpeed": 0,
-      "baseCastMs": 0,
-      "castMsPerLevel": 0
-    },
-    "trigger": {},
-    "multiHit": {
-      "intervalMs": 0,
-      "warningMs": 600
+      "intervalMs": 200,
+      "warningMs": 0
     },
     "extra": {
       "maxProcHitsPerCast": 1,
       "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 7,
+      "length": 7
     }
   },
-  "merchant-power-swing": {
+  "alchemist-catastrophic-reaction": {
     "damage": {
       "base": 0,
-      "atkMul": 1.6,
+      "atkMul": 0,
+      "matkMul": 8,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 7,
+    "critical": false,
+    "damageType": "magic",
+    "element": "fire",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 800,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 7,
+      "length": 7
+    }
+  },
+  "brawler-heaven-shattering-fist": {
+    "damage": {
+      "base": 0,
+      "atkMul": 8,
       "matkMul": 0,
       "undeadMul": 1,
-      "critDamageBonusPct": 30
+      "critDamageBonusPct": 0
     },
     "range": 0,
+    "critical": false,
+    "damageType": "physical",
+    "element": "earth",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 1000,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 400,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 8,
+      "length": 8
+    }
+  },
+  "merchant-runaway-fortune": {
+    "damage": {
+      "base": 0,
+      "atkMul": 8,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 7,
     "critical": true,
     "damageType": "physical",
     "element": "neutral",
     "scaling": {},
     "speed": {
       "projectileSpeed": 0,
-      "baseCastMs": 1500,
-      "castMsPerLevel": 0
+      "baseCastMs": 700,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
-    "trigger": {
-      "minTargets": 2
-    },
+    "trigger": {},
     "multiHit": {
-      "intervalMs": 0,
-      "warningMs": 180
+      "intervalMs": 800,
+      "warningMs": 0
     },
     "extra": {
       "maxProcHitsPerCast": 1,
-      "maxProcCritsPerCast": 1,
-      "canTriggerOnBoss": 1
+      "maxProcCritsPerCast": 1
     },
     "spread": {
-      "shape": "circle",
+      "shape": "rectangle",
       "width": 2.5,
-      "length": 2.5
+      "length": 7
     }
   },
   "wizard-thunderstorm": {
@@ -3720,10 +3761,10 @@
       "length": 4.5
     }
   },
-  "samurai-samurai-will": {
+  "samurai-thousand-petal-tempest": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
+      "atkMul": 8,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3731,11 +3772,11 @@
     "range": 0,
     "critical": false,
     "damageType": "physical",
-    "element": null,
+    "element": "wind",
     "scaling": {},
     "speed": {
       "projectileSpeed": 0,
-      "baseCastMs": 0,
+      "baseCastMs": 500,
       "castMsPerLevel": 0
     },
     "trigger": {},
@@ -3746,6 +3787,11 @@
     "extra": {
       "maxProcHitsPerCast": 1,
       "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 8,
+      "length": 8
     }
   },
   "crusader-devotion": {
@@ -3811,23 +3857,93 @@
       "length": 3
     }
   },
-  "reaper-grims-reaper": {
+  "reaper-last-reaping": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
+      "atkMul": 7,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 5,
+    "critical": true,
+    "damageType": "physical",
+    "element": "dark",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 1200,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 400,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 8,
+      "length": 8
+    }
+  },
+  "gunner-death-carousel": {
+    "damage": {
+      "base": 0,
+      "atkMul": 8,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
     "range": 0,
-    "critical": false,
+    "critical": true,
     "damageType": "physical",
-    "element": "forcedNeutral",
+    "element": "neutral",
     "scaling": {},
     "speed": {
       "projectileSpeed": 0,
-      "baseCastMs": 0,
+      "baseCastMs": 400,
       "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 300,
+      "warningMs": 0
+    },
+    "extra": {
+      "maxProcHitsPerCast": 1,
+      "maxProcCritsPerCast": 1,
+      "countsAsShot": 0,
+      "suppressSteadyAim": 1
+    },
+    "spread": {
+      "shape": "circle",
+      "width": 8,
+      "length": 8
+    }
+  },
+  "warden-sword-spin": {
+    "damage": {
+      "base": 0,
+      "atkMul": 3,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 8,
+    "critical": true,
+    "damageType": "physical",
+    "element": "neutral",
+    "scaling": {},
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 2500,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
@@ -3837,75 +3953,11 @@
     "extra": {
       "maxProcHitsPerCast": 1,
       "maxProcCritsPerCast": 1
-    }
-  },
-  "gunner-lead-hail": {
-    "damage": {
-      "base": 0,
-      "atkMul": 0.18,
-      "matkMul": 0,
-      "undeadMul": 1,
-      "critDamageBonusPct": 0
-    },
-    "range": 7,
-    "critical": true,
-    "damageType": "physical",
-    "element": "neutral",
-    "scaling": {},
-    "speed": {
-      "projectileSpeed": 0,
-      "baseCastMs": 0,
-      "castMsPerLevel": 0
-    },
-    "trigger": {},
-    "multiHit": {
-      "intervalMs": 250,
-      "warningMs": 250
-    },
-    "extra": {
-      "maxProcHitsPerCast": 1,
-      "maxProcCritsPerCast": 1,
-      "coneDotMin": 0.45,
-      "countsAsShot": 0,
-      "suppressSteadyAim": 1
     },
     "spread": {
-      "shape": "cone",
-      "width": 3.5,
-      "length": 7
-    }
-  },
-  "warden-sword-spin": {
-    "damage": {
-      "base": 0,
-      "atkMul": 0.15,
-      "matkMul": 0,
-      "undeadMul": 1,
-      "critDamageBonusPct": 0
-    },
-    "range": 0,
-    "critical": true,
-    "damageType": "physical",
-    "element": "neutral",
-    "scaling": {},
-    "speed": {
-      "projectileSpeed": 0,
-      "baseCastMs": 0,
-      "castMsPerLevel": 0
-    },
-    "trigger": {},
-    "multiHit": {
-      "intervalMs": 500,
-      "warningMs": 500
-    },
-    "extra": {
-      "maxProcHitsPerCast": 1,
-      "maxProcCritsPerCast": 1
-    },
-    "spread": {
-      "shape": "circle",
-      "width": 2.5,
-      "length": 2.5
+      "shape": "rectangle",
+      "width": 2,
+      "length": 8
     }
   },
   "archer-sharpshoot": {
@@ -5362,18 +5414,19 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 0,
+      "matkMul": 2.2,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": 4,
+    "range": 12,
     "critical": false,
     "damageType": "magic",
     "scaling": {},
     "speed": {
-      "projectileSpeed": 8,
-      "baseCastMs": 2400,
-      "castMsPerLevel": 0
+      "projectileSpeed": 4,
+      "baseCastMs": 3000,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
@@ -5382,7 +5435,9 @@
     },
     "extra": {
       "maxProcHitsPerCast": 1,
-      "maxProcCritsPerCast": 1
+      "maxProcCritsPerCast": 1,
+      "slowMs": 900,
+      "slowPct": 30
     },
     "spread": {
       "shape": "rectangle",

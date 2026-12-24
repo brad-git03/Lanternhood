@@ -9,6 +9,7 @@ import { characterAlignmentLibrary } from './tools/vite-character-alignment.mjs'
 import { vharokReference } from './tools/vite-vharok-reference';
 import { mapEditor } from './tools/vite-map-editor.mjs';
 import { webpAssets } from './tools/vite-webp-assets.mjs';
+import { desktopPatchManifest } from './tools/vite-desktop-manifest.mjs';
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -16,9 +17,9 @@ const appVersion = process.env.ANDROID_VERSION_NAME || pkg.version || '0.1.0';
 const buildDate = new Date().toISOString().slice(0, 10);
 
 export default defineConfig(({ mode }) => {
-  const isCapacitor = mode === 'capacitor';
+  const isNative = mode === 'capacitor' || mode === 'desktop';
 
-  const rollupInput: Record<string, string> = isCapacitor
+  const rollupInput: Record<string, string> = isNative
     ? { main: resolve(__dirname, 'index.html') }
     : {
         main: resolve(__dirname, 'index.html'),
@@ -52,10 +53,11 @@ export default defineConfig(({ mode }) => {
     vharokReference(),
     mapEditor(),
     webpAssets(),
-    ...(isCapacitor
+    desktopPatchManifest(appVersion),
+    ...(isNative
       ? [
           {
-            name: 'stub-pwa-register-for-capacitor',
+            name: 'stub-pwa-register-for-native',
             resolveId(id: string) {
               if (id === 'virtual:pwa-register') return '\0virtual:pwa-register';
             },

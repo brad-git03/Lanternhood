@@ -6,7 +6,7 @@ import {
   claimMiningReward, createProgression, cryptKillGoldReward, downgradeSkill, equipActiveSkill, equippedActiveSkillsMap, fieldKillGoldReward, getActiveSkillSlots,
   getTroopProgress, HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, MAX_BASE_ATTRIBUTE, normalizeProgression,
   recordWildFieldCombat, respecSkills, setActiveSkillSlot, setHidePartyCards, setHudScale, skillLevel, skillPrereqMet, spendAttributes,
-  spendPoint, statPointsForLevelUp, totalStatPointsForLevel, unlockAllTroopSkills, upgradeSkill, type Progression,
+  spendPoint, statPointsForLevelUp, totalStatPointsForLevel, unlockAllTroopSkills, upgradeSkill, xpToNext, type Progression,
 } from './progression';
 import { CHARACTERS, type CharacterId } from './characters';
 import { ownedTroopCounts } from './shop';
@@ -51,8 +51,17 @@ describe('Troop progression and rewards', () => {
     expect(p.state).toMatchObject({ level: 2, xp: 15, unspentPoints: statPointsForLevelUp(2), marks: 10 });
   });
 
+  it('uses the power-law xpToNext curve (round(100 * level^1.6))', () => {
+    expect(xpToNext(1)).toBe(100);
+    expect(xpToNext(2)).toBe(303);
+    expect(xpToNext(10)).toBe(3981);
+    expect(xpToNext(20)).toBe(12068);
+    expect(xpToNext(30)).toBe(23088);
+    expect(xpToNext(50)).toBe(52282);
+  });
+
   it('one XP award resolves several level-ups', () => {
-    const { state, levelsGained } = addXp(createProgression(), 100 + 200 + 50);
+    const { state, levelsGained } = addXp(createProgression(), xpToNext(1) + xpToNext(2) + 50);
     expect(levelsGained).toBe(2);
     expect(state).toMatchObject({ level: 3, xp: 50, unspentPoints: totalStatPointsForLevel(3) });
   });
@@ -562,7 +571,7 @@ describe('skill points, respec, and migration', () => {
 
 it('allocates a draft atomically to the selected troop and rejects overspending', () => {
   // Lv 3 grants 3 + 3 = 6 stat points; 0->1 costs 2, 1->2 costs 2, so int:2 + dex:2 = 8 pts (over budget)
-  const initial = addXp(createProgression(), 300, 'wizard').state;
+  const initial = addXp(createProgression(), xpToNext(1) + xpToNext(2), 'wizard').state;
   expect(spendAttributes(initial, { int: 2, dex: 2 }, 'wizard')).toEqual({ ok: false, reason: 'no-points' });
   expect(spendAttributes(initial, { int: -1 }, 'wizard')).toEqual({ ok: false, reason: 'invalid-amount' });
   const saved = ok(spendAttributes(initial, { int: 2, dex: 1 }, 'wizard')).state;
@@ -648,4 +657,99 @@ describe('RO stat curve, class per-level bonuses, and item attribute bonuses', (
     // +5 STR from item + random option triggers +5 ATK per point AND +10 ATK milestone = +15 ATK
     expect(geared.damage - bare.damage).toBe(15);
   });
+});
+
+it('migrates Acid Juggling learned, equipped, and admin-granted ranks to Catastrophic Reaction', () => {
+  const legacy = 'alchemist-acid-juggling';
+  const current = 'alchemist-catastrophic-reaction';
+  const base = createProgression();
+  const migrated = normalizeProgression({
+    ...base, skillSystemMigrated: true,
+    skillLevels: { [legacy]: 6, [current]: 4, 'alchemist-volatile-brew': 5 },
+    adminSkillRanks: { [legacy]: 2 },
+    troopProgress: { ...base.troopProgress,
+      alchemist: { ...base.troopProgress.alchemist, activeSkillSlots: [null, legacy, null] } },
+  });
+  expect(migrated.skillLevels[current]).toBe(6);
+  expect(migrated.skillLevels[legacy]).toBeUndefined();
+  expect(migrated.adminSkillRanks?.[current]).toBe(2);
+  expect(migrated.troopProgress.alchemist.activeSkillSlots[1]).toBe(current);
+  expect(normalizeProgression(migrated).skillLevels).toEqual(migrated.skillLevels);
+});
+
+
+it('migrates Samurai Will ranks and loadout to Thousand Petal Tempest', () => {
+  const old = 'samurai-samurai-will', id = 'samurai-thousand-petal-tempest';
+  const base = createProgression();
+  const saved = normalizeProgression({ ...base, skillSystemMigrated: true,
+    skillLevels: { [old]: 6, [id]: 3, 'samurai-blade-rhythm': 5 }, adminSkillRanks: { [old]: 2 },
+    troopProgress: { ...base.troopProgress, samurai: { ...base.troopProgress.samurai, activeSkillSlots: [null, old, null] } },
+  });
+  expect(saved.skillLevels).toMatchObject({ [id]: 6 });
+  expect(saved.skillLevels[old]).toBeUndefined();
+  expect(saved.adminSkillRanks?.[id]).toBe(2);
+  expect(saved.troopProgress.samurai.activeSkillSlots[1]).toBe(id);
+});
+
+it('migrates Lead Hail ranks and equipped slots to Death Carousel', () => {
+  const old = 'gunner-lead-hail', id = 'gunner-death-carousel';
+  const base = createProgression();
+  const saved = normalizeProgression({ ...base, skillSystemMigrated: true,
+    skillLevels: { [old]: 6, [id]: 3, 'gunner-armor-piercing-round': 5 }, adminSkillRanks: { [old]: 2 },
+    troopProgress: { ...base.troopProgress, gunner: { ...base.troopProgress.gunner, activeSkillSlots: [null, old, null] } },
+  });
+  expect(saved.skillLevels).toMatchObject({ [id]: 6 });
+  expect(saved.skillLevels[old]).toBeUndefined();
+  expect(saved.adminSkillRanks?.[id]).toBe(2);
+  expect(saved.troopProgress.gunner.activeSkillSlots[1]).toBe(id);
+});
+
+it('migrates Grim’s Reaper and Final Fist ranks and equipped slots to Last Reaping and Heaven-Shattering Fist', () => {
+  const base = createProgression();
+  const saved = normalizeProgression({
+    ...base,
+    skillSystemMigrated: true,
+    skillLevels: {
+      'reaper-grims-reaper': 5,
+      'reaper-grim-momentum': 5,
+      'brawler-final-fist': 4,
+      'brawler-concussive-blow': 5,
+    },
+    troopProgress: {
+      ...base.troopProgress,
+      reaper: { ...base.troopProgress.reaper, activeSkillSlots: ['reaper-grims-reaper', null, null] },
+      brawler: { ...base.troopProgress.brawler, activeSkillSlots: [null, 'brawler-final-fist', null] },
+    },
+  });
+  expect(saved.skillLevels['reaper-last-reaping']).toBe(5);
+  expect(saved.skillLevels['reaper-grims-reaper']).toBeUndefined();
+  expect(saved.troopProgress.reaper.activeSkillSlots[0]).toBe('reaper-last-reaping');
+  expect(saved.skillLevels['brawler-heaven-shattering-fist']).toBe(4);
+  expect(saved.skillLevels['brawler-final-fist']).toBeUndefined();
+  expect(saved.troopProgress.brawler.activeSkillSlots[1]).toBe('brawler-heaven-shattering-fist');
+});
+
+it('migrates Sonic Slash and Power Swing ranks and equipped slots to Thousand Cuts and Runaway Fortune', () => {
+  const base = createProgression();
+  const saved = normalizeProgression({
+    ...base,
+    skillSystemMigrated: true,
+    skillLevels: {
+      'rogue-sonic-slash': 6,
+      'rogue-backstab': 5,
+      'merchant-power-swing': 4,
+      'merchant-heavy-overhead': 5,
+    },
+    troopProgress: {
+      ...base.troopProgress,
+      rogue: { ...base.troopProgress.rogue, activeSkillSlots: ['rogue-sonic-slash', null, null] },
+      merchant: { ...base.troopProgress.merchant, activeSkillSlots: [null, 'merchant-power-swing', null] },
+    },
+  });
+  expect(saved.skillLevels['rogue-thousand-cuts']).toBe(6);
+  expect(saved.skillLevels['rogue-sonic-slash']).toBeUndefined();
+  expect(saved.troopProgress.rogue.activeSkillSlots[0]).toBe('rogue-thousand-cuts');
+  expect(saved.skillLevels['merchant-runaway-fortune']).toBe(4);
+  expect(saved.skillLevels['merchant-power-swing']).toBeUndefined();
+  expect(saved.troopProgress.merchant.activeSkillSlots[1]).toBe('merchant-runaway-fortune');
 });

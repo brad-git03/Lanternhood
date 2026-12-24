@@ -50,6 +50,8 @@ The default skeleton takes three Warden hits. The empowered guard scenario keeps
 
 ## Additional status stats
 
+Offensive ultimate hits skip the Hit vs Flee roll, including temporary evasion. Every strike that reaches a valid target follows the usual rules for damage, shields, and immunity.
+
 Add these fields to the status panel and combat stat model. The proposed defaults keep the first melee encounter's outcomes reproducible. Gear and class upgrades can raise them when those systems are added.
 
 | Status label | Field | Warden | Skeleton | Meaning |

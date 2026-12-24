@@ -1,12 +1,12 @@
-import { Capacitor } from '@capacitor/core';
 import { registerSW } from 'virtual:pwa-register';
+import { isNativeApp } from '../platform';
 
 const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 const STALE_RELOAD_KEY = 'lantern:stale-asset-reload';
 const STALE_RELOAD_COOLDOWN_MS = 30_000;
 
 export async function clearPwaCachesAndReload(force = false): Promise<boolean> {
-  if (import.meta.env.DEV || Capacitor.isNativePlatform() || typeof window === 'undefined') {
+  if (import.meta.env.DEV || isNativeApp() || typeof window === 'undefined') {
     return false;
   }
   if (!force) {
@@ -32,7 +32,7 @@ export async function clearPwaCachesAndReload(force = false): Promise<boolean> {
 export function mountPwaUpdateBanner(): void {
   if (
     import.meta.env.DEV
-    || Capacitor.isNativePlatform()
+    || isNativeApp()
     || typeof window === 'undefined'
     || !('serviceWorker' in navigator)
   ) {

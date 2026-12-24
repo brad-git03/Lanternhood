@@ -1,4 +1,8 @@
 import { blenderCast } from './class/blender';
+import { DIRECTIONS } from './clips';
+import { CAROUSEL, DEATH_CAROUSEL, carouselFacingAt } from './deathCarousel';
+import { HEAVEN_FIST, HEAVEN_SHATTERING_FIST } from './heavenShatteringFist';
+import { PETAL_TEMPEST, TEMPEST_DURATION, TEMPEST_HITS } from './petalTempest';
 import { isLanternClass, lanternAction, LANTERN_KITS } from './class/lanternhood';
 import { AEGIS_SAGE_CLIPS, type AegisSageAction } from './class/aegisSage';
 import { archerQuickstepAt } from './class/archer';
@@ -187,6 +191,19 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
         const row = anim.rowOrder.indexOf(actor.facing);
         return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, crusaderSkillClip: actor.attack.crusaderSkillClip };
       }
+      if (actor.attack?.skillId === DEATH_CAROUSEL) {
+        const attack = actor.attack;
+        const age = attack.elapsedMs - attack.castMs;
+        const clip = GUNNER_SKILL_CLIPS.buckshot;
+        const impact = impactTimeMs(clip);
+        const initial = attack.carouselFacing ?? actor.facing;
+        const direction = carouselFacingAt(initial, Math.min(CAROUSEL.durationMs, age));
+        const pose = age < 0 ? impact * attack.elapsedMs / Math.max(1, attack.castMs)
+          : impact + (age < CAROUSEL.durationMs ? age % CAROUSEL.intervalMs : age - CAROUSEL.durationMs);
+        index = frameAt(clip, pose);
+        const row = anim.rowOrder.indexOf(direction);
+        return { action, direction, index, frame: row * clip.framesPerDirection + index, gunnerSkillClip: 'buckshot' };
+      }
       if (actor.attack?.gunnerSkillClip) {
         const clip = GUNNER_SKILL_CLIPS[actor.attack.gunnerSkillClip];
         index = frameAt(clip, attackClipTime(actor.attack));
@@ -231,6 +248,31 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
       }
       if (actor.samurai && actor.attack) {
         const attack = actor.attack;
+        if (attack.skillId === PETAL_TEMPEST) {
+          const age = attack.elapsedMs - attack.castMs;
+          let direction = actor.facing;
+          let samuraiAction: SamuraiAction = 'cast';
+          let clip = SAMURAI_CHARGE_CLIP;
+          let ms = attack.elapsedMs / Math.max(1, attack.castMs) * clipLengthMs(clip);
+          if (age >= 0) {
+            let strike = 0;
+            while (strike < TEMPEST_HITS.length - 1 && age >= TEMPEST_HITS[strike+1]) strike++;
+            direction = DIRECTIONS[(DIRECTIONS.indexOf(actor.facing) + strike) % DIRECTIONS.length];
+            if (age >= TEMPEST_DURATION) {
+              samuraiAction = 'triple-slash';
+              clip = SAMURAI_SKILL_CLIPS[samuraiAction];
+              ms = impactTimeMs(clip) + age - TEMPEST_DURATION;
+            } else if (age >= 2460) {
+              ms = (age-2460) / (TEMPEST_DURATION-2460) * clipLengthMs(clip);
+            } else {
+              samuraiAction = strike % 2 ? 'attack-off' : 'attack-main';
+              clip = SAMURAI_BASIC_CLIPS[samuraiAction];
+              ms = impactTimeMs(clip) + age - TEMPEST_HITS[strike];
+            }
+          }
+          const index = frameAt(clip, ms);
+          return { action, direction, index, frame: anim.rowOrder.indexOf(direction)*clip.framesPerDirection+index, samuraiAction };
+        }
         const iaido = attack.iaido;
         const samuraiAction = iaido && attack.elapsedMs < iaido.chargeMs
           ? 'cast' : attack.samuraiSkillClip ?? attack.samuraiBasicClip ?? 'attack-main';
@@ -269,11 +311,11 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
         return { action, direction: actor.facing, index, frame: row * castClip.framesPerDirection + index, kharokCast: true };
       }
       // Attack speed shortens the clip; play the same frames on the scaled timeline.
-      if (actor.attack?.skillId === 'brawler-final-fist') {
+      if (actor.attack?.skillId === HEAVEN_SHATTERING_FIST) {
         const atk = actor.attack;
-        const index = atk.elapsedMs < 135 ? 0
-          : atk.elapsedMs < atk.castMs ? 2
-          : atk.elapsedMs < atk.castMs + 66 ? 3 : 4;
+        const index = atk.elapsedMs < 200 ? 0
+          : atk.elapsedMs < HEAVEN_FIST.castMs ? 2
+          : atk.elapsedMs < 1300 ? 3 : 4;
         return { action, direction: actor.facing, index, frame: frameId(anim, action, actor.facing, index) };
       }
       index = frameAt(anim.clips.attack, actor.attack ? attackClipTime(actor.attack) : actor.stateMs);

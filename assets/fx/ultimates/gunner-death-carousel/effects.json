@@ -1,0 +1,136 @@
+{
+  "effects": {
+    "carousel-charge": {
+      "file": "gunner-death-carousel/carousel-charge.png",
+      "frameSize": {
+        "width": 144,
+        "height": 112
+      },
+      "pivot": {
+        "x": 72,
+        "y": 81
+      },
+      "frames": 8,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "carousel-overdrive": {
+      "file": "gunner-death-carousel/carousel-overdrive.png",
+      "frameSize": {
+        "width": 528,
+        "height": 320
+      },
+      "pivot": {
+        "x": 264,
+        "y": 185
+      },
+      "frames": 7,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "carousel-burst": {
+      "file": "gunner-death-carousel/carousel-burst.png",
+      "frameSize": {
+        "width": 528,
+        "height": 352
+      },
+      "pivot": {
+        "x": 264,
+        "y": 211
+      },
+      "frames": 6,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "carousel-shockwave": {
+      "file": "gunner-death-carousel/carousel-shockwave.png",
+      "frameSize": {
+        "width": 528,
+        "height": 352
+      },
+      "pivot": {
+        "x": 264,
+        "y": 211
+      },
+      "frames": 8,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "carousel-casings": {
+      "file": "gunner-death-carousel/carousel-casings.png",
+      "frameSize": {
+        "width": 248,
+        "height": 168
+      },
+      "pivot": {
+        "x": 124,
+        "y": 111
+      },
+      "frames": 6,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "layer": "groundY",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

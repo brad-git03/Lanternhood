@@ -16,6 +16,7 @@ import Phaser from 'phaser';
 import { resolveGrip, resolvePose, type Grip, type GripTable, type PoseFrame } from '../sim/animation';
 import { clipLengthMs, frameAt, type ClipDef } from '../sim/clips';
 import type { Combatant } from '../sim/encounter';
+import { monsterCombatName } from '../sim/levelDifference';
 import { project, type IsoProjection } from '../sim/iso';
 import {
   ATTACK_ICONS, bardHandGearKey, bardSkillCuffKey,
@@ -88,6 +89,7 @@ export class ActorView {
   private hitReaction: { atMs: number; dirX: number; dirY: number; critical: boolean } | null = null;
   private legacyVharok?: LegacyVharok;
   private readonly levelUp = new LevelUpEffect();
+  private readonly monsterLabel?: Phaser.GameObjects.Text;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -124,6 +126,13 @@ export class ActorView {
     this.hpBar.setVisible(showCombatUi);
     this.debug = scene.add.graphics();
     this.container = scene.add.container(0, 0, [this.shadow, this.body, this.hpBar, this.debug]);
+    if (showCombatUi && actor.monsterLevel !== undefined) {
+      this.monsterLabel = scene.add.text(0, 0, monsterCombatName(actor), {
+        fontFamily: 'system-ui, sans-serif', fontSize: '10px', fontStyle: 'bold',
+        color: '#fff1d1', stroke: '#141019', strokeThickness: 3,
+      }).setOrigin(0.5, 1).setResolution(2);
+      this.container.add(this.monsterLabel);
+    }
     if (import.meta.env.DEV && actor.monster === 'abyssal-reaper'
         && new URLSearchParams(location.search).get('vharokReference') === '1') {
       void import('./legacyVharok').then(({ loadLocalLegacyVharok }) => loadLocalLegacyVharok()).then((reference) => {
@@ -405,7 +414,7 @@ export class ActorView {
       const act = pose.brawlerSkillClip ?? pose.action;
       const gearKey = resolveWeaponOverlayKey(actor.equippedWeaponId, troopClass, act) ?? brawlerBracerKey(act);
       this.handGear.setVisible(true).setTexture(gearKey, pose.frame);
-      if (actor.attack?.skillId === 'brawler-final-fist' && pose.action === 'attack') {
+      if (actor.attack?.skillId === 'brawler-heaven-shattering-fist' && pose.action === 'attack') {
         const socket = brawlerPunchSocket(pose.direction, pose.index);
         this.spellOrigin = { x: ground.x + (socket.x - ax) * this.scale, y: ground.y + (socket.y - ay) * this.scale };
       } else this.spellOrigin = null;
@@ -616,6 +625,8 @@ export class ActorView {
     const baseH = this.scale < ACTOR_SCALE ? 2 : 3;
     const h = isBoss ? baseH * 2 : baseH;
     const castBarOffset = isCasting ? h + 3 : 0;
+    this.monsterLabel?.setVisible(actor.state !== 'dead' && actor.state !== 'gone')
+      .setY(barY - castBarOffset - (isBoss ? 4 : 3));
     if (actor.state !== 'dead') {
       const baseW = this.scale < ACTOR_SCALE ? 18 : 26;
       const w = isBoss ? Math.round(baseW * 2.1) : baseW;
@@ -819,7 +830,15 @@ export class ActorView {
       this.body.setAlpha(opacity);
       this.handGear?.setAlpha(opacity);
     }
-    if (actor.samuraiWill && actor.samuraiWill.untilMs > now && actor.hp > 0) {
+    if (actor.rogue) {
+      const hidden = (actor.thousandCutsHiddenUntilMs ?? 0) > now && actor.hp > 0;
+      const alpha = hidden ? 0 : 1;
+      this.body.setAlpha(alpha);
+      this.handGear?.setAlpha(alpha);
+      this.offHandGear?.setAlpha(alpha);
+      this.shadow.setAlpha(alpha);
+    }
+    if ((actor.petalTempestUntilMs ?? 0) > now && actor.hp > 0) {
       if (!this.samuraiOutline.length) {
         this.samuraiOutline = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([x, y]) => {
           const sprite = this.scene.add.sprite(x, y, this.body.texture.key, this.body.frame.name)

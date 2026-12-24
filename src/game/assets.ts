@@ -118,6 +118,11 @@ import crusaderEnrageCallIcon from '../../assets/ui/skills/crusader/enrage-call.
 import crusaderJudgementSmiteIcon from '../../assets/ui/skills/crusader/judgement-smite.png';
 import crusaderShieldSlamIcon from '../../assets/ui/skills/crusader/shield-slam.png';
 import crusaderBastionIcon from '../../assets/ui/skills/crusader/bastion-of-faith.png';
+import deathCarouselIcon from '../../assets/ui/skills/gunner/death-carousel.png';
+import lastReapingIcon from '../../assets/ui/skills/reaper/last-reaping.png';
+import heavenShatteringFistIcon from '../../assets/ui/skills/brawler/heaven-shattering-fist.png';
+import thousandCutsIcon from '../../assets/ui/skills/rogue/thousand-cuts.png';
+import runawayFortuneIcon from '../../assets/ui/skills/merchant/runaway-fortune.png';
 import gunnerCarbineShotIcon from '../../assets/ui/skills/gunner/carbine-shot.png';
 import gunnerBuckshotIcon from '../../assets/ui/skills/gunner/buckshot-blast.png';
 import gunnerApRoundIcon from '../../assets/ui/skills/gunner/armor-piercing-round.png';
@@ -429,6 +434,11 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'crusader-shield-slam': crusaderShieldSlamIcon,
   'crusader-bastion-of-faith': crusaderBastionIcon,
   'gunner-carbine-shot': gunnerCarbineShotIcon,
+  'gunner-death-carousel': deathCarouselIcon,
+  'reaper-last-reaping': lastReapingIcon,
+  'brawler-heaven-shattering-fist': heavenShatteringFistIcon,
+  'rogue-thousand-cuts': thousandCutsIcon,
+  'merchant-runaway-fortune': runawayFortuneIcon,
   'gunner-buckshot-blast': gunnerBuckshotIcon,
   'gunner-armor-piercing-round': gunnerApRoundIcon,
   'gunner-bullet-rain': gunnerBulletRainIcon,

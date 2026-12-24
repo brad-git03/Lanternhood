@@ -14,6 +14,13 @@ import { WORK_RULES, type GoodsId, type WorkerRest } from './townWork';
 import { assignWorker, normalizeMiningSite, normalizeWorker, starterCrew, WORK_MATERIALS, type MiningSiteState, type RentedWorker, type WorkMaterial } from './workers';
 import { MAX_ACTIVE_PARTY, ownedTroopCounts, SHOP_OFFER_BY_ID } from './shop';
 import { BLESSING_ID, LEGACY_RADIANT_BOLT } from './priestBlessing';
+import { CATASTROPHIC_REACTION, LEGACY_ACID_JUGGLING } from './catastrophicReaction';
+import { PETAL_TEMPEST, LEGACY_SAMURAI_WILL } from './petalTempest';
+import { DEATH_CAROUSEL, LEGACY_LEAD_HAIL } from './deathCarousel';
+import { LAST_REAPING, LEGACY_GRIMS_REAPER } from './lastReaping';
+import { HEAVEN_SHATTERING_FIST, LEGACY_FINAL_FIST } from './heavenShatteringFist';
+import { THOUSAND_CUTS, LEGACY_SONIC_SLASH } from './thousandCuts';
+import { RUNAWAY_FORTUNE, LEGACY_POWER_SWING } from './runawayFortune';
 import { normalizeManuals, type ActiveManuals } from './manuals';
 import { isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, SKILLS, skillUpgradeCost } from './skills';
 import { RECRUIT_KIT } from './troops';
@@ -640,7 +647,19 @@ export function attributeAllocationCost(currentBase: number, amount: number): nu
 export const CRYPT_LEVELS = LEVEL_COUNT;
 
 export function xpToNext(level: number): number {
-  return 100 * level;
+  return Math.round(100 * Math.pow(Math.max(1, level), 1.6));
+}
+
+function canonicalSavedSkillId(id: string): string {
+  if (id === LEGACY_LEAD_HAIL) return DEATH_CAROUSEL;
+  if (id === LEGACY_SAMURAI_WILL) return PETAL_TEMPEST;
+  if (id === LEGACY_RADIANT_BOLT) return BLESSING_ID;
+  if (id === LEGACY_ACID_JUGGLING) return CATASTROPHIC_REACTION;
+  if (id === LEGACY_GRIMS_REAPER) return LAST_REAPING;
+  if (id === LEGACY_FINAL_FIST) return HEAVEN_SHATTERING_FIST;
+  if (id === LEGACY_SONIC_SLASH) return THOUSAND_CUTS;
+  if (id === LEGACY_POWER_SWING) return RUNAWAY_FORTUNE;
+  return id;
 }
 
 export function createTroopProgress(
@@ -653,8 +672,8 @@ export function createTroopProgress(
   const level = Math.max(1, nonNegInt(seed?.level, 1));
   const rawSlots = Array.isArray(seed?.activeSkillSlots) ? seed.activeSkillSlots : [];
   const activeSkillSlots: (string | null)[] = Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, (_, i) => {
-    const val = rawSlots[i] === LEGACY_RADIANT_BOLT ? BLESSING_ID : rawSlots[i];
-    return typeof val === 'string' && val.length > 0 ? val : null;
+    const val = rawSlots[i];
+    return typeof val === 'string' && val.length > 0 ? canonicalSavedSkillId(val) : null;
   });
   return {
     level,
@@ -2427,7 +2446,7 @@ function computeSkillCrystalRefund(raw: unknown): { cyan: number; purple: number
   const refund = { cyan: 0, purple: 0 };
   if (!raw || typeof raw !== 'object') return refund;
   for (const [id, val] of Object.entries(raw as Record<string, unknown>)) {
-    const def = SKILL_BY_ID[id === LEGACY_RADIANT_BOLT ? BLESSING_ID : id];
+    const def = SKILL_BY_ID[canonicalSavedSkillId(id)];
     if (!def || def.kind === 'basic') continue;
     if (typeof val !== 'number' || !Number.isInteger(val) || val <= SKILL_MIN_LEVEL) continue;
     const capped = Math.min(id === LEGACY_RADIANT_BOLT ? 10 : def.maxLevel, val);
@@ -2446,7 +2465,7 @@ function normalizeSkillLevels(raw: unknown): Record<string, number> {
   if (!raw || typeof raw !== 'object') return {};
   const out: Record<string, number> = {};
   for (const [savedId, val] of Object.entries(raw as Record<string, unknown>)) {
-    const id = savedId === LEGACY_RADIANT_BOLT ? BLESSING_ID : savedId;
+    const id = canonicalSavedSkillId(savedId);
     const def = SKILL_BY_ID[id];
     if (!def || isInnateSkill(def)) continue;
     if (typeof val === 'number' && Number.isInteger(val) && val >= 1) {

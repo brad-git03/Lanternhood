@@ -119,14 +119,14 @@ describe('live skill loadout sync', () => {
   });
 
   it('never uses Rogue Sonic Slash in dummy test when removed from active hotkeys', () => {
-    const withSonic = withHotkeys({ ...base, activeParty: ['rogue'] }, 'rogue', ['rogue-backstab', 'rogue-sonic-slash', null]);
+    const withSonic = withHotkeys({ ...base, activeParty: ['rogue'] }, 'rogue', ['rogue-backstab', 'rogue-thousand-cuts', null]);
     const withoutSonic = withHotkeys(withSonic, 'rogue', ['rogue-backstab', 'rogue-venom-coating', null]);
     const test = createDummyTest(withoutSonic, createDummyArena(1), ['rogue:1'], 60_000)!;
     const rogue = test.encounter.actors.find((a) => a.id === 'rogue')!;
-    expect(rogue.skillStates!.map((s) => s.skillId)).not.toContain('rogue-sonic-slash');
+    expect(rogue.skillStates!.map((s) => s.skillId)).not.toContain('rogue-thousand-cuts');
     for (let i = 0; i < 600; i++) stepDummyTest(test);
-    expect(casts(test.encounter.events, 'rogue-sonic-slash')).toBe(0);
-    expect(test.encounter.events.some((e) => e.type === 'ultimate-fx' && (e as { skillId?: string }).skillId === 'rogue-sonic-slash')).toBe(false);
+    expect(casts(test.encounter.events, 'rogue-thousand-cuts')).toBe(0);
+    expect(test.encounter.events.some((e) => e.type === 'ultimate-fx' && (e as { skillId?: string }).skillId === 'rogue-thousand-cuts')).toBe(false);
   });
 });
 

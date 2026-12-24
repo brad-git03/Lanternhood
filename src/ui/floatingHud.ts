@@ -21,6 +21,7 @@ import { countClaimableMilestones } from '../sim/monsterAlbum';
 import { isSupabaseConfigured, signOutAccount, type AuthAccount } from '../auth/authService';
 import { cloudSync, fetchCloudSave, summarizeSave, uploadCloudSave } from '../auth/cloudSave';
 import { finishSettingsSignOut, resolveGuestSignIn } from '../auth/settingsAccount';
+import { getDesktopApi } from '../platform';
 import { openAuthModal, openSaveConflictModal } from './authModals';
 import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 import {
@@ -307,6 +308,18 @@ export function mountFloatingHud({
               <input id="settings-import-file" type="file" accept="application/json,.json" hidden>
             </div>
           </fieldset>
+          <fieldset class="settings-sound settings-save-data" id="settings-desktop-section" hidden>
+            <legend>Desktop App</legend>
+            <label class="settings-toggle-row">
+              <span>Fullscreen (F11 / Alt+Enter)</span>
+              <input id="settings-desktop-fullscreen" type="checkbox">
+            </label>
+            <p class="settings-save-note" id="settings-desktop-patch-info">Checking patch info…</p>
+            <div class="settings-save-actions">
+              <button id="settings-desktop-update" type="button" class="settings-mini-btn">Check for Updates</button>
+              <button id="settings-desktop-quit" type="button" class="settings-mini-btn settings-danger-btn">Quit Game</button>
+            </div>
+          </fieldset>
           <p class="settings-version" id="settings-version"></p>
           <p id="settings-status" class="save-state" role="status"></p>
         </div>
@@ -413,19 +426,93 @@ export function mountFloatingHud({
     $('mobile-mail-badge'), store, () => getAccount?.()?.userId);
   mountGiftCodePanel($<HTMLButtonElement>('floating-gift-code-btn'), () => getAccount?.()?.userId,
     mailInbox.refreshAfterDelivery, menuToggle);
+  const desktopApi = getDesktopApi();
   const fullscreenBtn = $<HTMLButtonElement>('floating-fullscreen-btn');
-  const canFullscreen = Boolean(document.fullscreenEnabled || (document as unknown as { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
+  const desktopSection = $<HTMLFieldSetElement>('settings-desktop-section');
+  const desktopFullscreenInput = $<HTMLInputElement>('settings-desktop-fullscreen');
+  const desktopPatchInfoEl = $('settings-desktop-patch-info');
+  const desktopUpdateBtn = $<HTMLButtonElement>('settings-desktop-update');
+  const desktopQuitBtn = $<HTMLButtonElement>('settings-desktop-quit');
+  const canFullscreen = Boolean(desktopApi || document.fullscreenEnabled || (document as unknown as { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
   if (!canFullscreen) fullscreenBtn.hidden = true;
-  const syncFullscreenBtn = () => {
-    const active = Boolean(document.fullscreenElement || (document as unknown as { webkitFullscreenElement?: Element | null }).webkitFullscreenElement);
+  const applyFullscreenUi = (active: boolean) => {
     fullscreenBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     fullscreenBtn.setAttribute('aria-label', active ? 'Exit Fullscreen' : 'Fullscreen');
     fullscreenBtn.dataset.tooltip = active ? 'Exit Fullscreen' : 'Fullscreen';
     fullscreenBtn.querySelector('.mobile-dock-label')!.textContent = fullscreenBtn.dataset.tooltip;
+    desktopFullscreenInput.checked = active;
   };
-  document.addEventListener('fullscreenchange', syncFullscreenBtn);
-  document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+  const syncFullscreenBtn = () => {
+    if (desktopApi) {
+      void desktopApi.getFullscreen().then(applyFullscreenUi).catch(() => {});
+      return;
+    }
+    const active = Boolean(document.fullscreenElement || (document as unknown as { webkitFullscreenElement?: Element | null }).webkitFullscreenElement);
+    applyFullscreenUi(active);
+  };
+  if (desktopApi) {
+    desktopSection.hidden = false;
+    syncFullscreenBtn();
+    desktopApi.onFullscreenChange(applyFullscreenUi);
+    desktopFullscreenInput.addEventListener('change', () => {
+      void desktopApi.setFullscreen(desktopFullscreenInput.checked).then(applyFullscreenUi).catch(() => {});
+    });
+    const renderPatchInfo = (info: Awaited<ReturnType<typeof desktopApi.getPatchInfo>>) => {
+      if (!info) {
+        desktopPatchInfoEl.textContent = 'Live patching is active in packaged builds.';
+        return;
+      }
+      const modeLabel = info.patched ? `Live patch #${info.buildHash}` : `Build #${info.buildHash}`;
+      desktopPatchInfoEl.textContent = `${modeLabel} · Patch folder: ${info.patchDir}`;
+    };
+    void desktopApi.getPatchInfo().then(renderPatchInfo).catch(() => {});
+    let patchReadyToReload = false;
+    desktopUpdateBtn.addEventListener('click', () => {
+      if (patchReadyToReload) {
+        void desktopApi.reloadApp();
+        return;
+      }
+      desktopUpdateBtn.disabled = true;
+      desktopUpdateBtn.textContent = 'Checking…';
+      void desktopApi.checkForPatch().then((res) => {
+        if (res.info) renderPatchInfo(res.info);
+        if (res.status === 'updated') {
+          patchReadyToReload = true;
+          desktopUpdateBtn.disabled = false;
+          desktopUpdateBtn.textContent = 'Reload to Apply Update';
+          desktopPatchInfoEl.textContent = `Downloaded ${res.downloadedFiles ?? 0} file(s). Click "Reload to Apply Update" to apply.`;
+        } else if (res.status === 'up-to-date') {
+          desktopUpdateBtn.disabled = false;
+          desktopUpdateBtn.textContent = 'Up to Date';
+          window.setTimeout(() => {
+            if (!patchReadyToReload) desktopUpdateBtn.textContent = 'Check for Updates';
+          }, 2500);
+        } else {
+          desktopUpdateBtn.disabled = false;
+          desktopUpdateBtn.textContent = 'Check for Updates';
+          desktopPatchInfoEl.textContent = `Could not check for updates (${res.error ?? 'offline'}).`;
+        }
+      }).catch(() => {
+        desktopUpdateBtn.disabled = false;
+        desktopUpdateBtn.textContent = 'Check for Updates';
+      });
+    });
+    desktopQuitBtn.addEventListener('click', () => {
+      void desktopApi.quit();
+    });
+  } else {
+    document.addEventListener('fullscreenchange', syncFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+  }
   fullscreenBtn.addEventListener('click', async () => {
+    if (desktopApi) {
+      try {
+        applyFullscreenUi(await desktopApi.toggleFullscreen());
+      } catch {
+        // Ignore IPC errors while closing.
+      }
+      return;
+    }
     const doc = document as unknown as {
       fullscreenElement?: Element | null;
       webkitFullscreenElement?: Element | null;

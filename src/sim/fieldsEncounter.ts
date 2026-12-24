@@ -167,10 +167,10 @@ interface StoryBossLair {
 }
 
 const STORY_BOSS_LAIRS: Partial<Record<WildMapId, StoryBossLair>> = {
-  forest: { chapter: 2, boss: 'vaelthorn', hp: 320, damage: 18 },
-  steppe: { chapter: 3, boss: 'kharok', hp: 500, damage: 23 },
-  mirewood: { chapter: 4, boss: 'mycelion', hp: 680, damage: 26 },
-  frostveil: { chapter: 5, boss: 'skarr', hp: 800, damage: 30 },
+  forest: { chapter: 2, boss: 'vaelthorn', hp: 5450, damage: 79 },
+  steppe: { chapter: 3, boss: 'kharok', hp: 12540, damage: 125 },
+  mirewood: { chapter: 4, boss: 'mycelion', hp: 25450, damage: 250 },
+  frostveil: { chapter: 5, boss: 'skarr', hp: 54005, damage: 324 },
 };
 
 // Mirewood's repeatable elites use endgame HP pools. Use chapter-appropriate HP
@@ -180,6 +180,8 @@ const MIREWOOD_STORY_HP: Partial<Record<MonsterKind, number>> = {
   'blightcap-brute': 140,
   'gloomspore-puffball': 65,
 };
+
+const STAGE_LEVEL_BONUS: Record<FieldStage, number> = { 1: 0, 2: 0, 3: 1, 4: 1, 5: 2 };
 
 function makeFieldMonster(
   id: string,
@@ -193,6 +195,10 @@ function makeFieldMonster(
   storyTrail = false,
 ): Combatant {
   const def = MONSTERS[kind];
+  const mapConfig = getMapConfig(mapId);
+  const monsterLevel = boss
+    ? mapConfig.bosses.find((spawn) => spawn.kind === kind)?.level
+    : (mapConfig.monsters.find((spawn) => spawn.kind === kind)?.level ?? 1) + (stage ? STAGE_LEVEL_BONUS[stage] : 0);
   const scale = mapId === 'tutorial'
     ? TUTORIAL_FIELD_TUNING
     : (stage ? getFieldStageDef(stage) : null);
@@ -218,6 +224,7 @@ function makeFieldMonster(
     name: def.name,
     team: 'crypt',
     monster: kind,
+    monsterLevel,
     anim: def.anim,
     stats,
     hp: stats.maxHp,
@@ -569,7 +576,7 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       const scale = fe.mapId === 'tutorial'
         ? TUTORIAL_FIELD_TUNING
         : (fe.stage ? getFieldStageDef(fe.stage) : null);
-      const rawXp = Math.round((isBoss ? 60 : 12) * (scale?.xpScale ?? 1));
+      const rawXp = Math.round(MONSTERS[a.monster].exp * (scale?.xpScale ?? 1));
       fe.pendingXp += applyExpRate(boostedCombatXp(rawXp, manuals.exp?.tier), devCfg);
       fe.pendingKills += 1;
       fe.pendingMonsterKills[a.monster] = (fe.pendingMonsterKills[a.monster] ?? 0) + 1;

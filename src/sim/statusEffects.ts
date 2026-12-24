@@ -62,21 +62,17 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     modifiers: { maxPct: 15, hitsPerTrigger: 3 } },
   'fencer-thousandfold-thrust': { type: 'none', durationMs: 0, value: 0, tickMs: 0, activeMs: 0,
     modifiers: { finisherAtkMul: 2, exposedFinisherBonusPct: 25, maxProcHitsPerCast: 1, maxProcCritsPerCast: 1 } },
-  'rogue-sonic-slash': {
-    type: 'bleed', durationMs: 3000, value: 2, tickMs: 1000, activeMs: 0,
-    modifiers: { finalHitOnly: 1, scaleWithPower: 1 },
+  'rogue-thousand-cuts': {
+    type: 'bleed', durationMs: 5000, value: 30, tickMs: 1000, activeMs: 0,
+    modifiers: { healReductionPct: 25, casterDrPct: 30, scaleWithPower: 1 },
   },
-  'alchemist-acid-juggling': {
-    type: 'defenseShred', durationMs: 3000, value: 15, tickMs: 0, activeMs: 0,
-    modifiers: { refreshOnly: 1, requiresNonImmuneHit: 1, scaleWithPower: 0 },
+  'brawler-heaven-shattering-fist': {
+    type: 'stun', durationMs: 2000, value: 100, tickMs: 0, activeMs: 0,
+    modifiers: { ...ULTIMATE_STUN, defReductionPct: 20, defMs: 5000, slowPct: 35, slowMs: 4000 },
   },
-  'brawler-final-fist': {
-    type: 'stun', durationMs: 1000, value: 100, tickMs: 0, activeMs: 0,
-    modifiers: { ...ULTIMATE_STUN, knockbackTiles: 0.4 },
-  },
-  'merchant-power-swing': {
-    type: 'stun', durationMs: 1000, value: 100, tickMs: 0, activeMs: 0,
-    modifiers: ULTIMATE_STUN,
+  'merchant-runaway-fortune': {
+    type: 'stun', durationMs: 1500, value: 100, tickMs: 0, activeMs: 0,
+    modifiers: { ...ULTIMATE_STUN, defReductionPct: 20, defMs: 6000, pushTiles: 1 },
   },
   'wizard-thunderstorm': {
     type: 'stun', durationMs: 500, value: 12, tickMs: 500, activeMs: 2000,
@@ -90,14 +86,6 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     type: 'healingField', durationMs: 10000, value: 2.5, tickMs: 1000,
     modifiers: { healMatkMul: 0.15, maxHpHealCapPct: 3.5 },
   },
-  'samurai-samurai-will': {
-    type: 'attackCastBuff', durationMs: 8000, value: 15, tickMs: 0,
-    modifiers: {
-      attackSpeedPct: 15, attackSpeedPerLevelPct: 1, maxAttackSpeedPct: 25,
-      critChancePct: 10, critChancePerLevelPct: 1, maxCritChancePct: 20,
-      damageTakenPct: 20, damageTakenBeforeRedirect: 1, scaleWithPower: 0,
-    },
-  },
   'crusader-devotion': {
     type: 'damageRedirect', durationMs: 20000, value: 50, tickMs: 0,
     modifiers: { baseLinks: 1, levelsPerExtraLink: 3, maxLinks: 4, breakBelowHpPct: 25,
@@ -107,18 +95,9 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     type: 'knockback', durationMs: 0, value: 0.6, tickMs: 0,
     modifiers: { sideways: 1, regularEnemiesOnly: 1, scaleWithPower: 0 },
   },
-  'reaper-grims-reaper': {
-    type: 'lifeSiphon', durationMs: 15000, value: 6, tickMs: 0,
-    modifiers: { bonusCurrentHpPerLevelPct: 1, maxBonusCurrentHpPct: 15, bonusAtkCapMul: 1,
-      drainCurrentHpPct: 3, drainFloorMaxHpPct: 20, bonusCanCrit: 0, scaleWithPower: 0 },
-  },
-  'gunner-lead-hail': {
-    type: 'rootedChannel', durationMs: 3000, value: 0, tickMs: 250,
-    modifiers: { interruptOnStun: 1 },
-  },
-  'warden-sword-spin': {
-    type: 'damageField', durationMs: 10000, value: 0, tickMs: 500,
-    modifiers: { followsCaster: 1 },
+  'reaper-last-reaping': {
+    type: 'none', durationMs: 5000, value: 40, tickMs: 0, activeMs: 0,
+    modifiers: { executeThresholdPct: 25, executeBonusPct: 50, healPerKillPct: 5, healCapPct: 20, cdRefundPerKillMs: 2000, cdRefundCapMs: 8000 },
   },
   'warden-lantern-guard': { type: 'damageReduction', durationMs: 1500, value: 0.4, tickMs: 0, modifiers: { maxReduction: 0.6 } },
   'wizard-storm-rain': { type: 'freeze', durationMs: 1000, value: 20, tickMs: 0, activeMs: 0, modifiers: {} },

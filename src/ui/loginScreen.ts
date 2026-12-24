@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { isNativeApp } from '../platform';
 import { LATEST_APK_DOWNLOAD_URL } from './apkUpdate';
 import './loginScreen.css';
 import LOGIN_BG_URL from '../../assets/ui/login-bg.webp';
@@ -328,7 +328,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
 
           <footer class="login-footer">
             <span>v${escapeHtml(appVersion)} · ${activeAccount ? `Signed in as @${escapeHtml(activeAccount.username)}` : (authReady ? 'Cloud & Guest Mode' : 'Local Guest Mode')}</span>
-            ${Capacitor.isNativePlatform() ? '' : `
+            ${isNativeApp() ? '' : `
               <a class="login-apk-link" href="${LATEST_APK_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer">
                 Download Android APK
               </a>

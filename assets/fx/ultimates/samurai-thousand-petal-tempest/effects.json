@@ -1,0 +1,132 @@
+{
+  "effects": {
+    "tempest-charge": {
+      "file": "samurai-thousand-petal-tempest/tempest-charge.png",
+      "frameSize": {
+        "width": 112,
+        "height": 96
+      },
+      "pivot": {
+        "x": 56,
+        "y": 69
+      },
+      "frames": 6,
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "tempest-cyclone": {
+      "file": "samurai-thousand-petal-tempest/tempest-cyclone.png",
+      "frameSize": {
+        "width": 528,
+        "height": 368
+      },
+      "pivot": {
+        "x": 264,
+        "y": 236
+      },
+      "frames": 7,
+      "durationMs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "tempest-slash": {
+      "file": "samurai-thousand-petal-tempest/tempest-slash.png",
+      "frameSize": {
+        "width": 528,
+        "height": 352
+      },
+      "pivot": {
+        "x": 264,
+        "y": 217
+      },
+      "frames": 5,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "tempest-finisher": {
+      "file": "samurai-thousand-petal-tempest/tempest-finisher.png",
+      "frameSize": {
+        "width": 528,
+        "height": 384
+      },
+      "pivot": {
+        "x": 264,
+        "y": 246
+      },
+      "frames": 7,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        65,
+        60
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "tempest-motes": {
+      "file": "samurai-thousand-petal-tempest/tempest-motes.png",
+      "frameSize": {
+        "width": 424,
+        "height": 304
+      },
+      "pivot": {
+        "x": 212,
+        "y": 193
+      },
+      "frames": 6,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "layer": "groundY",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

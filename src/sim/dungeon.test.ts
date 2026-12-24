@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { clipLengthMs } from './clips';
 import {
-  cryptCleared, cryptFloorStatus, DIFFICULTIES, formatLabel, highestUnlocked, isUnlocked, LEVELS, levelSetup, levelStatus, LOBBY_SETUP, splitHp, waveLabel,
+  cryptCleared, cryptFloorStatus, cryptKillXpReward, DIFFICULTIES, formatLabel, highestUnlocked, isUnlocked, LEVELS, levelSetup, levelStatus, LOBBY_SETUP, splitHp, waveLabel,
 } from './dungeon';
+import { MONSTERS } from './monsters';
 import { cryptRewardTable, rollCryptLoot } from './dungeonRewards';
 import { createEncounter, stepEncounter, troopHealth, type Encounter, type EncounterEvent } from './encounter';
 import { isFloor, CRYPT_ROOM, cellOf } from './room';
@@ -205,5 +206,21 @@ describe('waves', () => {
     expect(enc.winner).toBeNull();
     expect(crypt(enc)).toHaveLength(0);
     expect(troopHealth(enc).deployed).toBe(3);
+  });
+
+  it('scales Crypt kill EXP from monsters.config.json by floor, boss tier, and difficulty', () => {
+    for (const def of Object.values(MONSTERS)) {
+      expect(def.exp).toBeGreaterThan(0);
+      expect(Number.isInteger(def.exp)).toBe(true);
+    }
+    const skelExp = MONSTERS.skeleton.exp;
+    expect(cryptKillXpReward('skeleton', 1, null, 'Normal')).toBe(skelExp);
+    expect(cryptKillXpReward('skeleton', 5, null, 'Normal')).toBe(Math.round(skelExp * (1 + 0.35 * 4)));
+    expect(cryptKillXpReward('skeleton', 1, 'mini', 'Normal')).toBe(Math.round(skelExp * 2.5));
+    expect(cryptKillXpReward('zombie', 10, 'mvp', 'Normal')).toBe(
+      Math.round(MONSTERS.zombie.exp * (1 + 0.35 * 9) * 4),
+    );
+    expect(cryptKillXpReward('skeleton', 1, null, 'Hard')).toBe(Math.round(skelExp * 1.65));
+    expect(cryptKillXpReward('skeleton', 1, null, 'Nightmare')).toBe(Math.round(skelExp * 2.55));
   });
 });

@@ -119,11 +119,20 @@
     "manaCost": 12,
     "maxLevel": 5,
     "powerPerLevelPct": 15,
-    "baseCost": { "cyan": 2, "purple": 1 },
-    "costStep": { "cyan": 2, "purple": 1 },
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
     "effectPerLevel": "+15% of the secondary wave's base damage per rank",
     "description": "For 5 seconds, basic swings send a Forced Neutral wave 2.5 tiles forward. It hits secondary enemies in a narrow line for 60% ATK at rank 1.",
-    "prereq": { "skillId": "warden-sweeping-cut", "level": 2 }
+    "prereq": {
+      "skillId": "warden-sweeping-cut",
+      "level": 2
+    }
   },
   "warden-moon-slice": {
     "id": "warden-moon-slice",
@@ -2387,11 +2396,20 @@
     "manaCost": 12,
     "maxLevel": 5,
     "powerPerLevelPct": 15,
-    "baseCost": { "cyan": 2, "purple": 1 },
-    "costStep": { "cyan": 2, "purple": 1 },
+    "baseCost": {
+      "cyan": 2,
+      "purple": 1
+    },
+    "costStep": {
+      "cyan": 2,
+      "purple": 1
+    },
     "effectPerLevel": "+15% of the base ranged mitigation per level",
     "description": "For 6 seconds, a 3 × 3 ward follows the Crusader and reduces ranged damage to allies inside by 25% at level 1.",
-    "prereq": { "skillId": "crusader-divine-intervention", "level": 2 }
+    "prereq": {
+      "skillId": "crusader-divine-intervention",
+      "level": 2
+    }
   },
   "crusader-retribution": {
     "id": "crusader-retribution",
@@ -3185,16 +3203,16 @@
       "level": 1
     }
   },
-  "rogue-sonic-slash": {
-    "id": "rogue-sonic-slash",
+  "rogue-thousand-cuts": {
+    "id": "rogue-thousand-cuts",
     "hitCount": 9,
     "troopId": "rogue",
-    "name": "Sonic Slash",
+    "name": "Crimson Art: Thousand Cuts",
     "kind": "active",
-    "category": "single",
+    "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 20000,
+    "cooldownMs": 45000,
     "manaCost": 28,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
@@ -3210,20 +3228,20 @@
       "skillId": "rogue-backstab",
       "level": 5
     },
-    "description": "Blink behind a target and land a series of slashes. Prefer the lowest-HP ranged enemy in reach. The final slash inflicts Bleed.",
-    "effectPerLevel": "+10% slash and bleed damage per level.",
+    "description": "Vanish after a 0.4s windup to deliver 8 rapid dagger slash waves (65% ATK each) and a circular finishing slash (280% ATK, up to 800% ATK total) across a 3.5-tile radius up to 5 tiles away, then return to origin. Applies Deep Wound (30% ATK/s bleed and -25% incoming healing for 5s). Gains 30% damage reduction during execution.",
+    "effectPerLevel": "+10% slash and bleed damage per level. Area, anti-heal, and DR stay fixed.",
     "element": "neutral"
   },
-  "alchemist-acid-juggling": {
-    "id": "alchemist-acid-juggling",
-    "hitCount": 5,
+  "alchemist-catastrophic-reaction": {
+    "id": "alchemist-catastrophic-reaction",
+    "hitCount": 3,
     "troopId": "alchemist",
-    "name": "Acid Juggling",
+    "name": "Catastrophic Reaction",
     "kind": "active",
     "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 12000,
+    "cooldownMs": 45000,
     "manaCost": 22,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
@@ -3239,20 +3257,20 @@
       "skillId": "alchemist-volatile-brew",
       "level": 5
     },
-    "description": "Bounce a poison flask between enemies. Each impact loses power and refreshes Corrode.",
-    "effectPerLevel": "+10% impact damage. Corrode stays at 15% for 3 s.",
-    "element": "poison"
+    "description": "Mix three reagents and lob a flask at an enemy within 7 tiles. Three expanding blasts deal 200%, 250%, and 350% MATK as Fire magic. First damaging blast per enemy applies four Chemical Burn ticks of 25% MATK and −15% MDEF for 6s.",
+    "effectPerLevel": "+10% blast and Chemical Burn damage per level. Radii and debuff duration stay fixed.",
+    "element": "fire"
   },
-  "brawler-final-fist": {
-    "id": "brawler-final-fist",
-    "hitCount": 1,
+  "brawler-heaven-shattering-fist": {
+    "id": "brawler-heaven-shattering-fist",
+    "hitCount": 3,
     "troopId": "brawler",
-    "name": "Final Fist",
+    "name": "Martial Art: Heaven-Shattering Fist",
     "kind": "active",
-    "category": "single",
+    "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 18000,
+    "cooldownMs": 45000,
     "manaCost": 25,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
@@ -3268,20 +3286,20 @@
       "skillId": "brawler-concussive-blow",
       "level": 5
     },
-    "description": "Telegraph a giant spirit fist for 600 ms, then strike. Regular enemies are knocked back and stunned.",
-    "effectPerLevel": "+10% damage. Stun and knockback stay fixed.",
-    "element": "neutral"
+    "description": "Charge for 1s and slam the ground to unleash three expanding Earth shockwaves: 350% ATK within 1.5 tiles (2s stun on regular enemies), 250% ATK within 2.5 tiles, and 200% ATK within 4 tiles (35% slow for 4s), up to 800% ATK total. All waves apply Fractured Armor (-20% DEF for 5s). Knockback-immune during execution.",
+    "effectPerLevel": "+10% shockwave damage per level. Radii and crowd control stay fixed.",
+    "element": "earth"
   },
-  "merchant-power-swing": {
-    "id": "merchant-power-swing",
-    "hitCount": 1,
+  "merchant-runaway-fortune": {
+    "id": "merchant-runaway-fortune",
+    "hitCount": 2,
     "troopId": "merchant",
-    "name": "Power Swing",
+    "name": "Grand Trade Art: Runaway Fortune",
     "kind": "active",
     "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 16000,
+    "cooldownMs": 45000,
     "manaCost": 22,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
@@ -3297,8 +3315,8 @@
       "skillId": "merchant-heavy-overhead",
       "level": 5
     },
-    "description": "Spin a greataxe through nearby enemies. Crits deal extra damage and regular enemies are stunned.",
-    "effectPerLevel": "+10% damage. The stun and +30 critical damage percentage points stay fixed.",
+    "description": "Summon and launch an oversized reinforced merchant cart up to 7 tiles (2.5-tile width) for 350% ATK, pushing regular enemies forward 1 tile. Upon reaching its destination or a wall, it explodes in a 3-tile radius for 450% ATK (up to 800% ATK total) and stuns regular enemies for 1.5s. Applies Broken Equipment (-20% DEF for 6s). Merchant remains at origin.",
+    "effectPerLevel": "+10% cart and explosion damage per level. Area, push, stun, and DEF shred stay fixed.",
     "element": "neutral"
   },
   "wizard-thunderstorm": {
@@ -3390,16 +3408,16 @@
     "effectPerLevel": "+6% healing. The max-HP term caps at 3.5% per tick. Undead damage stays fixed.",
     "element": "holy"
   },
-  "samurai-samurai-will": {
-    "id": "samurai-samurai-will",
-    "hitCount": 1,
+  "samurai-thousand-petal-tempest": {
+    "id": "samurai-thousand-petal-tempest",
+    "hitCount": 9,
     "troopId": "samurai",
-    "name": "Samurai Will",
+    "name": "Sword Art: Thousand Petal Tempest",
     "kind": "active",
-    "category": "buff",
+    "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 20000,
+    "cooldownMs": 50000,
     "manaCost": 20,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
@@ -3415,8 +3433,9 @@
       "skillId": "samurai-blade-rhythm",
       "level": 5
     },
-    "description": "For 8 s, gain attack speed and crit chance while taking 20% more damage.",
-    "effectPerLevel": "+1 percentage point each to attack speed and crit chance. Duration and drawback stay fixed."
+    "description": "Channel a stationary Wind tempest in a 4-tile radius. Eight slashes deal 65% ATK each, then a final 280% ATK slash knocks regular enemies back one tile. Petal Wound reduces attack speed by 20% for 5s. Enemies inside are slowed by 30%, and the Samurai takes 20% less damage during execution. Hard crowd control interrupts remaining strikes.",
+    "effectPerLevel": "+10% slash damage per level. Area and effects stay fixed.",
+    "element": "wind"
   },
   "crusader-devotion": {
     "id": "crusader-devotion",
@@ -3475,16 +3494,16 @@
     "effectPerLevel": "+10% damage. Distance and knockback stay fixed.",
     "element": "fire"
   },
-  "reaper-grims-reaper": {
-    "id": "reaper-grims-reaper",
-    "hitCount": 1,
+  "reaper-last-reaping": {
+    "id": "reaper-last-reaping",
+    "hitCount": 2,
     "troopId": "reaper",
-    "name": "Grim's Reaper",
+    "name": "Final Judgment: The Last Reaping",
     "kind": "active",
-    "category": "buff",
+    "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 30000,
+    "cooldownMs": 60000,
     "manaCost": 25,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
@@ -3500,20 +3519,20 @@
       "skillId": "reaper-grim-momentum",
       "level": 5
     },
-    "description": "For 15 s, attacks add damage based on current HP and drain 3% of current HP. Drain stops at 20% max HP.",
-    "effectPerLevel": "+1 percentage point of current HP as bonus damage. The 1 × ATK cap stays fixed.",
-    "element": "forcedNeutral"
+    "description": "Gather dark crimson energy for 1.2s to mark a 4-tile area up to 5 tiles away. A towering spectral Reaper deals 250% ATK, then executes for 450% ATK (+50% against enemies below 25% HP, up to 925% ATK total). Kills restore 5% Max HP (cap 20%) and refund 2s cooldown (cap 8s). Surviving enemies suffer Death's Curse (-40% healing for 5s).",
+    "effectPerLevel": "+10% damage per level. Threshold, healing, refund, and curse stay fixed.",
+    "element": "dark"
   },
-  "gunner-lead-hail": {
-    "id": "gunner-lead-hail",
-    "hitCount": 12,
+  "gunner-death-carousel": {
+    "id": "gunner-death-carousel",
+    "hitCount": 11,
     "troopId": "gunner",
-    "name": "Lead Hail",
+    "name": "Overdrive: Death Carousel",
     "kind": "active",
     "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 16000,
+    "cooldownMs": 45000,
     "manaCost": 24,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
@@ -3529,15 +3548,15 @@
       "skillId": "gunner-armor-piercing-round",
       "level": 5
     },
-    "description": "Stand still and channel a cone of gunfire for up to 3 s. A stun ends the channel.",
-    "effectPerLevel": "+10% damage per tick. The channel and tick interval stay fixed.",
+    "description": "Spin and fire both weapons across a moving 4-tile radius for 3s. Ten bursts deal 55% ATK each and refresh a 30% accuracy penalty for 4s on damaging hits. The final 250% ATK shockwave knocks regular enemies back 1.5 tiles. Move at 70% speed and take 25% less damage during the channel. Knockback cannot displace the Gunner. Stun or Freeze interrupts the channel.",
+    "effectPerLevel": "+10% damage per level. Timing and effects stay fixed.",
     "element": "neutral"
   },
   "warden-sword-spin": {
     "id": "warden-sword-spin",
-    "hitCount": 20,
+    "hitCount": 1,
     "troopId": "warden",
-    "name": "Sword Spin",
+    "name": "Golden Verdict",
     "kind": "active",
     "category": "aoe",
     "ultimate": true,
@@ -3558,8 +3577,8 @@
       "skillId": "warden-sweeping-cut",
       "level": 5
     },
-    "description": "Four spectral swords orbit the Warden for 10 s and damage enemies nearby every 0.5 s.",
-    "effectPerLevel": "+10% damage per tick. Duration and area stay fixed.",
+    "description": "Cast for 2.5s to swing a giant golden sword forward through two full lanes, up to eight tiles long. All marked enemies are hit once for 3.0× ATK as Neutral physical damage. Walls shorten each lane.",
+    "effectPerLevel": "+10% damage per level. Cast time and area stay fixed.",
     "element": "neutral"
   },
   "archer-sharpshoot": {
@@ -4878,14 +4897,14 @@
   "necromancer-army-of-the-dead": {
     "id": "necromancer-army-of-the-dead",
     "troopId": "necromancer",
-    "name": "Army of the Dead",
+    "name": "Dread Skull",
     "kind": "active",
     "category": "aoe",
-    "element": "neutral",
+    "element": "undead",
     "enabled": true,
-    "description": "Summons three skeletons for 10s; total summon cap four; each ultimate summon has 20% owner max HP and 0.30x MATK damage per attack. Consumes fragments for +4% ultimate summon damage per fragment (20% max). Range 4 tiles; 3 × 3 summon area; CD 65s; MP 45; cast 2.4s. Retains at most one normal skeleton. Ultimate summons disappear on owner death and cannot trigger Death's Servant.",
-    "effectPerLevel": "+7% Ultimate Skeleton HP and damage per level (cap 1.70x).",
-    "hitCount": 3,
+    "description": "Cast for 3s to send a skull forward up to 12 tiles at 4 tiles/s. Its moving 3 × 3 area hits each enemy once for 2.2× MATK as Undead magic damage. Damaging hits slow movement by 30% for 0.9s. Walls stop the skull. Consumes Soul Fragments for +4% damage each, up to +20%.",
+    "effectPerLevel": "+7% skull damage per level.",
+    "hitCount": 1,
     "cooldownMs": 65000,
     "manaCost": 45,
     "maxLevel": 10,

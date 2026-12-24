@@ -4,7 +4,8 @@ import { clipLengthMs, type Direction } from './clips';
 import { SKILL_COMBAT_BY_ID } from './combatSkills';
 import type { CombatStats } from './characters';
 import type { AttackInProgress, Combatant, Encounter } from './encounter';
-import type { GridPoint } from './iso';
+import { facingFromGridDelta, type GridPoint } from './iso';
+import { DREAD_SKULL, DREAD_SKULL_COMBAT, dreadSkullContact, dreadSkullDestination } from './dreadSkull';
 import { cellCenter, cellOf, isFloor } from './room';
 
 export type LanternFx = {
@@ -30,7 +31,6 @@ export const LANTERN_CAPS = {
   druidHealBonusTotalPct: 45,
   naturalRecoveryMp: 8,
   raiseSkeletonPowerMul: 1.80,
-  armyOfTheDeadPowerMul: 1.70,
   soulCurseMdefPct: 25,
   soulCurseBossMdefPct: 16,
   empowermentDmgPct: 35,
@@ -61,7 +61,7 @@ export type SkeletonSummon = {
   deathguard?: boolean; hits?: number; commander?: boolean; cleaveReady?: number;
 };
 type Flight = { actor: Combatant; id: string; attackId: number; start: GridPoint; end: GridPoint; target?: Combatant; primary?: string;
-  from: number; until: number; damage: number; hit: Set<string> };
+  from: number; until: number; damage: number; hit: Set<string>; position?: GridPoint };
 type Field = { actor: Combatant; id: string; at: GridPoint; attackId: number; next: number; last: number;
   damage: number; target?: Combatant; inside: Map<string, number>; frozen: Set<string>;
   weaponId?: string | null; noResource?: boolean };
@@ -132,6 +132,15 @@ export function chooseLanternSkill(enc: Encounter, caster: Combatant, focus: Com
       case 'frozen-heart':
         aim=caster;
         break;
+      case 'army-of-the-dead': {
+        const facing = facingFromGridDelta(focus.pos.gx - caster.pos.gx, focus.pos.gy - caster.pos.gy, caster.facing);
+        const end = dreadSkullDestination(enc.room, caster.pos, facing);
+        if (manual || foe.some(enemy => {
+          const contact = dreadSkullContact(caster.pos, end, enemy.pos);
+          return contact && h.clear(enc, contact, enemy.pos);
+        })) aim=focus;
+        break;
+      }
       case 'raise-skeleton':
         if (manual || foe.some(a=>dist(caster.pos,a.pos)<6)) aim=caster;
         break;
@@ -282,56 +291,30 @@ export function lanternDeath(enc: Encounter, actor: Combatant, attacker?: Combat
   }
 }
 
-function raise(enc:Encounter,h:Hooks,actor:Combatant,focus:GridPoint,ultimate:boolean) {
-  const owned=enc.actors.filter(a=>a.summon?.owner===actor.id && live(a));
-  const normal=owned.filter(a=>!a.summon!.ultimate);
-  const activeUltimate=owned.length-normal.length;
-  const retainedNormals = ultimate ? 1 : Math.min(1, 3 - activeUltimate);
+function raise(enc:Encounter,h:Hooks,actor:Combatant,focus:GridPoint) {
+  const normal=enc.actors.filter(a=>a.summon?.owner===actor.id && live(a));
   const center=gridCenter(focus);
   const tiles=[center,...[-1,0,1].flatMap(x=>[-1,0,1].filter(y=>x||y).map(y=>({gx:center.gx+x,gy:center.gy+y})))];
-  const spots=tiles.filter(p=>dist(actor.pos,p)<=(ultimate?4.8:3)
-    && isFloor(enc.room,cellOf(p)) && h.clear(enc,actor.pos,p)
+  const spot=tiles.find(p=>dist(actor.pos,p)<=3 && isFloor(enc.room,cellOf(p)) && h.clear(enc,actor.pos,p)
     && !enc.actors.some(a=>live(a) && dist(a.pos,p)<.62));
-  if (!spots.length) return;
-  for (const old of normal.slice(0,Math.max(0,normal.length-retainedNormals))) finishSummon(enc,old,'replaced');
-  const count=Math.min(ultimate ? 3-activeUltimate : 1, spots.length);
+  if (!spot) return;
+  for (const old of normal.slice(0,Math.max(0,normal.length-1))) finishSummon(enc,old,'replaced');
   const s=state(actor);
-  const power=ultimate ? 1+.04*(s.fragments??0):1;
-  const deathguard = !ultimate && hasWeapon(actor, 'codex-of-the-fallen');
-  const legion = ultimate && hasWeapon(actor, 'necronomicon-covenant-of-the-abyss');
-  if (ultimate && count>0) {
-    s.fragments=0;
-    lanternFx(enc,'necromancer','army-of-the-dead',center,{weaponId:legion ? actor.equippedWeaponId : undefined});
-  }
-  const summonScale = ultimate
-    ? Math.min(LANTERN_CAPS.armyOfTheDeadPowerMul, actor.skillPower['necromancer-army-of-the-dead'] ?? 1)
-    : Math.min(LANTERN_CAPS.raiseSkeletonPowerMul, actor.skillPower['necromancer-raise-skeleton'] ?? 1);
-  const chosen = spots.slice(0,Math.max(0,count));
-  for (let idx = 0; idx < chosen.length; idx++) {
-    const p = chosen[idx];
-    const isCommander = legion && idx === 0;
-    const hpMul = (isCommander ? .45 : deathguard ? .32 : ultimate ? .2 : .25) * summonScale;
-    const atkMul = (isCommander ? .65 : deathguard ? .42 : ultimate ? .3 : .35) * summonScale;
-    const pdefMul = isCommander ? .5 : deathguard ? .4 : .3;
-    const mdefMul = isCommander ? .4 : deathguard ? .35 : .3;
-    const duration = isCommander || legion ? 12000 : ultimate ? 10000 : 12000;
-    const stats:CombatStats={...actor.stats,maxHp:Math.max(1,Math.round(actor.stats.maxHp*hpMul)),
-      damage:actor.stats.magicAttack*atkMul,def:(actor.stats.def??0)*pdefMul,mdef:(actor.stats.mdef??0)*mdefMul,
-      range:isCommander ? 1.5 : 1,moveSpeed:actor.stats.moveSpeed*.9,maxMp:0,mpRegenPerSec:0,critChancePct:0,
-      attackSpeedPct:0,castSpeedPct:0,hit:100,magicAttack:0,recoveryMs:1500-clipLengthMs(SKELETON_WARRIOR_ANIM.clips.attack),
-      weaponAffixes:undefined,monsterCardPassives:undefined,weaponElement:'neutral',element:'undead'};
-    const minion=h.summon(actor,(isCommander?'abyssal-commander-':deathguard?'deathguard-':'skeleton-warrior-')+enc.nextEffectId++,p,actor.facing,stats);
-    minion.summon={
-      owner:actor.id,ultimate,until:enc.timeMs+duration,power,
-      deathguard:deathguard || undefined, hits:0,
-      commander:isCommander || undefined, cleaveReady:isCommander ? enc.timeMs+4000 : undefined,
-    };
-    enc.actors.push(minion);
-    lanternFx(enc,'necromancer',ultimate?'army-skeleton-rise':'raise-skeleton',p,
-      {weaponId:deathguard ? actor.equippedWeaponId : undefined});
-    if (active(s.empowerment, enc.timeMs)) lanternFx(enc, 'necromancer', 'undead-empowerment', p,
-      { actor: minion.id, duration: s.empowerment!.until - enc.timeMs });
-  }
+  const deathguard = hasWeapon(actor, 'codex-of-the-fallen');
+  const summonScale = Math.min(LANTERN_CAPS.raiseSkeletonPowerMul, actor.skillPower['necromancer-raise-skeleton'] ?? 1);
+  const hpMul = (deathguard ? .32 : .25) * summonScale;
+  const atkMul = (deathguard ? .42 : .35) * summonScale;
+  const stats:CombatStats={...actor.stats,maxHp:Math.max(1,Math.round(actor.stats.maxHp*hpMul)),
+    damage:actor.stats.magicAttack*atkMul,def:(actor.stats.def??0)*(deathguard ? .4 : .3),mdef:(actor.stats.mdef??0)*(deathguard ? .35 : .3),
+    range:1,moveSpeed:actor.stats.moveSpeed*.9,maxMp:0,mpRegenPerSec:0,critChancePct:0,
+    attackSpeedPct:0,castSpeedPct:0,hit:100,magicAttack:0,recoveryMs:1500-clipLengthMs(SKELETON_WARRIOR_ANIM.clips.attack),
+    weaponAffixes:undefined,monsterCardPassives:undefined,weaponElement:'neutral',element:'undead'};
+  const minion=h.summon(actor,(deathguard?'deathguard-':'skeleton-warrior-')+enc.nextEffectId++,spot,actor.facing,stats);
+  minion.summon={owner:actor.id,ultimate:false,until:enc.timeMs+12000,power:1,deathguard:deathguard || undefined,hits:0};
+  enc.actors.push(minion);
+  lanternFx(enc,'necromancer','raise-skeleton',spot,{weaponId:deathguard ? actor.equippedWeaponId : undefined});
+  if (active(s.empowerment, enc.timeMs)) lanternFx(enc, 'necromancer', 'undead-empowerment', spot,
+    { actor: minion.id, duration: s.empowerment!.until - enc.timeMs });
 }
 
 export function summonAttack(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,attackId:number) {
@@ -404,6 +387,20 @@ export function releaseLantern(enc:Encounter,h:Hooks,actor:Combatant,target:Comb
   const action=lanternAction(cls,id);
   const damage=actor.stats.magicAttack*(actor.skillPower[id]??1)*SKILL_COMBAT_BY_ID[id].damage.matkMul;
   const start={...actor.pos};
+  if (id === DREAD_SKULL && attack.dreadSkull) {
+    const { origin, facing } = attack.dreadSkull;
+    const end = dreadSkullDestination(enc.room, origin, facing);
+    const duration = Math.max(1, dist(origin, end) * 1000 / DREAD_SKULL_COMBAT.speed.projectileSpeed);
+    const soul = state(actor);
+    const empoweredDamage = damage * (1 + .04 * Math.min(5, soul.fragments ?? 0));
+    soul.fragments = 0;
+    world(enc).flights.push({ actor, id, attackId: attack.id, start: origin, end,
+      from: enc.timeMs, until: enc.timeMs + duration, damage: empoweredDamage, hit: new Set(), position: origin });
+    for (const effect of ['dread-skull-flight', 'dread-skull-field']) {
+      lanternFx(enc, 'necromancer', effect, origin, { facing, destination: end, travelMs: duration });
+    }
+    return;
+  }
   let at=attack.lanternCenter??target.pos;
   if (action==='raise-skeleton') at=dist(actor.pos,target.pos)<=3?target.pos:actor.pos;
   if (action==='frost-lance') {
@@ -535,8 +532,8 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
       fx(action,gridCenter(at),{duration:length, weaponId: wId});
       break;
     }
-    case 'raise-skeleton': case 'army-of-the-dead':
-      raise(enc,h,actor,at,action==='army-of-the-dead');
+    case 'raise-skeleton':
+      raise(enc,h,actor,at);
       break;
     case 'corpse-explosion': {
       const all=world(enc).souls;
@@ -618,6 +615,31 @@ export function stepLantern(enc:Encounter,h:Hooks) {
   if (!w) return;
   w.souls=w.souls.filter(s=>s.until>now);
   w.flights=w.flights.filter(p=>{
+    if (p.id === DREAD_SKULL) {
+      if (enc.winner || enc.waveClearedAt !== null) return false;
+      const ratio = Math.min(1, (now - p.from) / (p.until - p.from));
+      const next = { gx: p.start.gx + (p.end.gx - p.start.gx) * ratio,
+        gy: p.start.gy + (p.end.gy - p.start.gy) * ratio };
+      for (const enemy of opponents(enc, p.actor, h)) {
+        if (p.hit.has(enemy.id)) continue;
+        const contact = dreadSkullContact(p.position ?? p.start, next, enemy.pos);
+        if (!contact || !h.clear(enc, contact, enemy.pos)) continue;
+        p.hit.add(enemy.id);
+        const hp = enemy.hp;
+        if (deal(enc, h, p.actor, p.id, p.attackId, enemy, p.damage) && enemy.hp < hp) {
+          const { slowPct, slowMs } = DREAD_SKULL_COMBAT.extra;
+          if (live(enemy)) {
+            slow(enemy, DREAD_SKULL + ':' + p.actor.id, slowPct, now + slowMs);
+            lanternFx(enc, 'necromancer', 'dread-skull-slow', enemy.pos,
+              { actor: enemy.id, duration: slowMs, replace: 'dread-skull-slow' });
+          }
+          lanternFx(enc, 'necromancer', 'dread-skull-contact', enemy.pos);
+        }
+      }
+      p.position = next;
+      if (ratio === 1) lanternFx(enc, 'necromancer', 'dread-skull-dissipate', p.end);
+      return ratio < 1;
+    }
     if(!live(p.actor) || p.target&&!live(p.target)) return false;
     if(p.id==='cryomancer-frost-lance'){
       const total=dist(p.start,p.end)||1e-6;

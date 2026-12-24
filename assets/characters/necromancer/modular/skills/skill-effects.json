@@ -128,9 +128,12 @@
     "army-of-the-dead": {
       "clip": "army-of-the-dead",
       "effects": [
-        "army-of-the-dead",
-        "army-skeleton-rise",
-        "army-skeleton-expire"
+        "dread-skull-charge",
+        "dread-skull-flight",
+        "dread-skull-field",
+        "dread-skull-contact",
+        "dread-skull-slow",
+        "dread-skull-dissipate"
       ],
       "footprintTiles": [
         3,
@@ -138,16 +141,28 @@
       ],
       "timeline": [
         {
-          "effect": "army-of-the-dead",
-          "cue": "release"
+          "cue": "cast-start",
+          "effect": "dread-skull-charge"
         },
         {
-          "effect": "army-skeleton-rise",
-          "cue": "summon-spawn"
+          "cue": "release",
+          "effect": "dread-skull-flight"
         },
         {
-          "effect": "army-skeleton-expire",
-          "cue": "summon-expiry"
+          "cue": "release",
+          "effect": "dread-skull-field"
+        },
+        {
+          "cue": "confirmed-contact",
+          "effect": "dread-skull-contact"
+        },
+        {
+          "cue": "slow-applied",
+          "effect": "dread-skull-slow"
+        },
+        {
+          "cue": "travel-end",
+          "effect": "dread-skull-dissipate"
         }
       ]
     },
@@ -808,6 +823,188 @@
         50
       ],
       "lifetimeMs": 400
+    },
+    "dread-skull-charge": {
+      "file": "dread-skull-charge.png",
+      "frameSize": {
+        "width": 96,
+        "height": 88
+      },
+      "origin": {
+        "x": 48,
+        "y": 65
+      },
+      "frames": 8,
+      "attachTo": "caster-ground",
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "lifetimeMs": 680,
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      }
+    },
+    "dread-skull-flight": {
+      "file": "dread-skull-flight.png",
+      "frameSize": {
+        "width": 160,
+        "height": 112
+      },
+      "origin": {
+        "x": 80,
+        "y": 81
+      },
+      "frames": 8,
+      "attachTo": "projectile",
+      "durationMs": [
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65
+      ],
+      "lifetimeMs": 520,
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "directional": true
+    },
+    "dread-skull-field": {
+      "file": "dread-skull-field.png",
+      "frameSize": {
+        "width": 200,
+        "height": 104
+      },
+      "origin": {
+        "x": 100,
+        "y": 52
+      },
+      "frames": 8,
+      "attachTo": "ground",
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "lifetimeMs": 640,
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      },
+      "travelOnGround": true
+    },
+    "dread-skull-contact": {
+      "file": "dread-skull-contact.png",
+      "frameSize": {
+        "width": 96,
+        "height": 88
+      },
+      "origin": {
+        "x": 48,
+        "y": 65
+      },
+      "frames": 8,
+      "attachTo": "contact",
+      "durationMs": [
+        43,
+        43,
+        43,
+        43,
+        43,
+        43,
+        43,
+        43
+      ],
+      "lifetimeMs": 344,
+      "phaseFrames": {
+        "in": [
+          0,
+          7
+        ]
+      }
+    },
+    "dread-skull-slow": {
+      "file": "dread-skull-slow.png",
+      "frameSize": {
+        "width": 76,
+        "height": 60
+      },
+      "origin": {
+        "x": 38,
+        "y": 46
+      },
+      "frames": 8,
+      "attachTo": "target-ground",
+      "durationMs": [
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105
+      ],
+      "lifetimeMs": 840,
+      "phaseFrames": {
+        "loop": [
+          0,
+          7
+        ]
+      }
+    },
+    "dread-skull-dissipate": {
+      "file": "dread-skull-dissipate.png",
+      "frameSize": {
+        "width": 104,
+        "height": 88
+      },
+      "origin": {
+        "x": 52,
+        "y": 65
+      },
+      "frames": 8,
+      "attachTo": "contact",
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "lifetimeMs": 400,
+      "phaseFrames": {
+        "in": [
+          0,
+          7
+        ]
+      }
     }
   }
 }

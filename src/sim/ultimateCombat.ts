@@ -1,9 +1,20 @@
 import { soulHealing } from './soulburst/combat';
+import { CAROUSEL, DEATH_CAROUSEL, carouselFacingAt } from './deathCarousel';
+import { HEAVEN_FIST, HEAVEN_SHATTERING_FIST } from './heavenShatteringFist';
+import { LAST_REAPING, REAPING } from './lastReaping';
+import { FORTUNE, RUNAWAY_FORTUNE } from './runawayFortune';
+import { CUTS, THOUSAND_CUTS } from './thousandCuts';
+import { PETAL_TEMPEST, PETAL_WOUND_MS, TEMPEST_DURATION, TEMPEST_FINAL_ATK, TEMPEST_FINISH_MS, TEMPEST_HITS,
+  TEMPEST_NORMAL_ATK, TEMPEST_RADIUS, TEMPEST_TOTAL_ATK } from './petalTempest';
+import { DIRECTIONS } from './clips';
+import { CATASTROPHIC_REACTION, REACTION_BLASTS, REACTION_BURST_MATK_MUL, REACTION_BURN,
+  REACTION_FINALE_MS, REACTION_MDEF, REACTION_RESIDUE_MS } from './catastrophicReaction';
 import { SKILL_COMBAT_BY_ID, UNDEAD, skillCastMs } from './combatSkills';
 import type { Combatant, Encounter } from './encounter';
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
-import { cellCenter, cellOf } from './room';
+import { cellCenter, cellKey, cellOf } from './room';
+import { GOLDEN_VERDICT, VERDICT_CONTACT_HOLD_MS, VERDICT_REACH, goldenVerdictPattern } from './goldenVerdict';
 import { SKILL_BY_ID, skillHitCount, skillPowerPct } from './skills';
 import { activeExperimentalElixir } from './statusEffects';
 import { FENCER_SKILL_CLIPS, THOUSANDFOLD_HIT_OFFSETS_MS } from './class/fencer';
@@ -11,10 +22,10 @@ import { BARD_SKILL_CLIPS } from './class/bard';
 import { clipLengthMs, impactTimeMs, strikeTimings } from './clips';
 
 const ULTIMATE_RUNTIME_IDS = [
-  'rogue-sonic-slash', 'alchemist-acid-juggling', 'brawler-final-fist',
-  'merchant-power-swing', 'wizard-thunderstorm', 'ninja-shuriken-overthrow',
-  'priest-renovatio', 'samurai-samurai-will', 'crusader-devotion',
-  'dragoon-dragon-dash', 'reaper-grims-reaper', 'gunner-lead-hail',
+  THOUSAND_CUTS, CATASTROPHIC_REACTION, HEAVEN_SHATTERING_FIST,
+  RUNAWAY_FORTUNE, 'wizard-thunderstorm', 'ninja-shuriken-overthrow',
+  'priest-renovatio', PETAL_TEMPEST, 'crusader-devotion',
+  'dragoon-dragon-dash', LAST_REAPING, DEATH_CAROUSEL,
   'warden-sword-spin', 'archer-sharpshoot', 'fencer-thousandfold-thrust',
   'bard-grand-symphony',
 ] as const;
@@ -52,6 +63,7 @@ export interface UltimateFxCue {
   rotation?: number;
   frameOffset?: number;
   frames?: number;
+  reachScale?: number;
   mode?: 'link' | 'orbit' | 'aim';
 }
 
@@ -70,6 +82,9 @@ export interface UltimateCast {
   renovatioFacing?: Direction;
   sharpshootFacing?: Direction;
   fencerFacing?: Direction;
+  verdict?: ReturnType<typeof goldenVerdictPattern>;
+  carouselFacing?: Direction;
+  dashPos?: GridPoint;
   started: number;
   released: boolean;
   releaseAt: number;
@@ -88,7 +103,7 @@ export interface UltimateCast {
 }
 
 export interface UltimateHooks {
-  hit(cast: UltimateCast, source: Combatant, target: Combatant, damage: number, projectile?: boolean): { immune: boolean } | undefined;
+  hit(cast: UltimateCast, source: Combatant, target: Combatant, damage: number, projectile?: boolean): { immune: boolean; hpLost: number } | undefined;
   stun(actor: Combatant, duration: number, skillId: string): boolean;
   chance(pct: number): boolean;
   stand(actor: Combatant, at: GridPoint): boolean;
@@ -107,11 +122,9 @@ const byHp = (a: Combatant, b: Combatant) => a.hp - b.hp || byId(a,b);
 const EPS = 1e-6;
 const RENOVATIO_GROWTH_MS = 600;
 const PULSE_ULTIMATES: ReadonlySet<UltimateId> = new Set([
-  'wizard-thunderstorm', 'ninja-shuriken-overthrow', 'priest-renovatio', 'gunner-lead-hail', 'warden-sword-spin',
+  'wizard-thunderstorm', 'ninja-shuriken-overthrow', 'priest-renovatio',
 ]);
-const IMPACT_ULTIMATES: ReadonlySet<UltimateId> = new Set([
-  'rogue-sonic-slash', 'brawler-final-fist', 'merchant-power-swing', 'alchemist-acid-juggling',
-]);
+const IMPACT_ULTIMATES: ReadonlySet<UltimateId> = new Set([]);
 const thousandfoldCount = skillHitCount('fencer-thousandfold-thrust');
 const THOUSANDFOLD_STRIKES = thousandfoldCount === 1 ? [THOUSANDFOLD_HIT_OFFSETS_MS.at(-1)!]
   : strikeTimings(THOUSANDFOLD_HIT_OFFSETS_MS, thousandfoldCount);
@@ -122,6 +135,12 @@ const THOUSANDFOLD_FIELD_FORWARD = 1.4;
 const SYMPHONY_CLIP = BARD_SKILL_CLIPS['battle-song'];
 
 export function ultimateDurationMs(id: UltimateId, level: number): number {
+  if (id === DEATH_CAROUSEL) return CAROUSEL.durationMs;
+  if (id === PETAL_TEMPEST) return TEMPEST_DURATION;
+  if (id === LAST_REAPING) return REAPING.totalMs;
+  if (id === HEAVEN_SHATTERING_FIST) return HEAVEN_FIST.totalMs;
+  if (id === THOUSAND_CUTS) return CUTS.totalMs;
+  if (id === RUNAWAY_FORTUNE) return FORTUNE.totalMs;
   const s = status(id);
   return (s.activeMs ?? s.durationMs) + (s.modifiers.durationPerLevelMs ?? 0) * (level - 1);
 }
@@ -137,18 +156,8 @@ export function renovatioHeal(maxHp: number, matk: number, level: number): numbe
   return maxHp * Math.min(s.modifiers.maxHpHealCapPct, s.value * power) / 100 + s.modifiers.healMatkMul * matk * power;
 }
 
-export function samuraiWillStats(level: number) {
-  const m = status('samurai-samurai-will').modifiers;
-  return {
-    haste: Math.min(m.maxAttackSpeedPct, m.attackSpeedPct + m.attackSpeedPerLevelPct * (level - 1)),
-    crit: Math.min(m.maxCritChancePct, m.critChancePct + m.critChancePerLevelPct * (level - 1)), taken: m.damageTakenPct,
-  };
-}
-
-export function grimReaperBonus(hp: number, atk: number, level: number): number {
-  const s = status('reaper-grims-reaper');
-  return Math.min(atk * s.modifiers.bonusAtkCapMul,
-    hp * Math.min(s.modifiers.maxBonusCurrentHpPct, s.value + s.modifiers.bonusCurrentHpPerLevelPct * (level - 1)) / 100);
+export function grimReaperBonus(_hp: number, _atk: number, _level: number): number {
+  return 0;
 }
 
 function inside(id: UltimateId, point: GridPoint, center: GridPoint) {
@@ -184,14 +193,43 @@ function bestCluster(enc: Encounter, source: Combatant, focus: Combatant, range:
 
 export function ultimateTarget(enc: Encounter, actor: Combatant, focus: Combatant, id: UltimateId) {
   if (id === 'bard-grand-symphony') return { target: actor, center: { ...actor.pos } };
+  if (id === CATASTROPHIC_REACTION && !enemy(actor, focus)) return;
+  if (id === DEATH_CAROUSEL) {
+    if (!enc.actors.some(a => enemy(actor,a) && dist(actor.pos,a.pos) <= CAROUSEL.radius + EPS)) return;
+    return { target: focus, center: { ...actor.pos } };
+  }
+  if (id === HEAVEN_SHATTERING_FIST) {
+    if (!enc.actors.some(a => enemy(actor, a) && dist(actor.pos, a.pos) <= HEAVEN_FIST.waves[2].radius + EPS)) return;
+    return { target: focus, center: { ...actor.pos } };
+  }
+  if (id === LAST_REAPING) {
+    if (!enemy(actor, focus) || dist(actor.pos, focus.pos) > REAPING.range + EPS) return;
+    return { target: focus, center: { ...focus.pos } };
+  }
+  if (id === THOUSAND_CUTS) {
+    if (!enemy(actor, focus) || dist(actor.pos, focus.pos) > CUTS.range + EPS) return;
+    return { target: focus, center: { ...focus.pos } };
+  }
+  if (id === RUNAWAY_FORTUNE) {
+    if (!enemy(actor, focus) || dist(actor.pos, focus.pos) > FORTUNE.range + EPS) return;
+    return { target: focus, center: { ...focus.pos } };
+  }
+  if (id === PETAL_TEMPEST) {
+    if (!enc.actors.some(a => enemy(actor,a) && dist(actor.pos,a.pos) <= TEMPEST_RADIUS + EPS)) return;
+    return { target: focus, center: { ...actor.pos } };
+  }
+  if (id === GOLDEN_VERDICT) {
+    const { cells } = goldenVerdictPattern(enc.room, actor.pos, focus.pos, actor.facing);
+    const affected = new Set(cells.map(cellKey));
+    if (enc.actors.some(a => enemy(actor, a) && affected.has(cellKey(cellOf(a.pos))))) {
+      return { target: focus, center: { ...actor.pos } };
+    }
+    return;
+  }
   const c = config(id);
   const range = c.range ?? actor.stats.range;
-  const foes = enc.actors.filter((a) => enemy(actor,a));
   let target = focus;
   let center: GridPoint | undefined;
-  if (id === 'rogue-sonic-slash') {
-    target = foes.filter((a) => a.stats.range >= c.extra.preferredEnemyMinAttackRange && dist(actor.pos,a.pos) <= range).sort(byHp)[0] ?? focus;
-  }
   if (id === 'wizard-thunderstorm') {
     center = bestCluster(enc,actor,focus,range);
     if (!center) return;
@@ -200,12 +238,7 @@ export function ultimateTarget(enc: Encounter, actor: Combatant, focus: Combatan
       a !== actor && a.team === actor.team && living(a) && dist(a.pos,actor.pos) <= range)) return;
   } else if (range === 0) {
     center = actor.pos;
-    if (id === 'merchant-power-swing') {
-      const inRange = foes.filter((a) => inside(id,a.pos,actor.pos));
-      if (inRange.length < (c.trigger.minTargets ?? 2) && !inRange.some((a) => a.boss || a.trainingDummy)) return;
-    } else if (id === 'warden-sword-spin') {
-      if (!foes.some((a) => inside(id,a.pos,actor.pos))) return;
-    } else if (id === 'priest-renovatio') {
+    if (id === 'priest-renovatio') {
       if (!enc.actors.some((a) => living(a) && inside(id,a.pos,actor.pos) &&
         ((a.team === actor.team && a.hp < a.stats.maxHp) || (a.team !== actor.team && undead(a))))) return;
     } else if (dist(actor.pos,focus.pos) > actor.stats.range + EPS) return;
@@ -233,8 +266,13 @@ export function makeUltimate(enc: Encounter, actor: Combatant, target: Combatant
   const lastImpact = id === 'fencer-thousandfold-thrust' ? THOUSANDFOLD_STRIKES.at(-1)!
     : next + (skillHitCount(id, level) - 1) * c.multiHit.intervalMs;
   const end = Math.max(release + flight + duration, lastImpact, release + flight);
-  const lock = id === 'rogue-sonic-slash' ? end + 40 : id === 'gunner-lead-hail' ? end
-    : id === 'dragoon-dragon-dash' ? c.extra.dashMs : id === 'brawler-final-fist' ? c.multiHit.warningMs + 100
+  const lock = id === THOUSAND_CUTS ? CUTS.returnMs : id === RUNAWAY_FORTUNE ? FORTUNE.launchMs : id === DEATH_CAROUSEL ? release + CAROUSEL.durationMs + CAROUSEL.recoveryMs
+    : id === 'dragoon-dragon-dash' ? c.extra.dashMs
+    : id === HEAVEN_SHATTERING_FIST ? HEAVEN_FIST.lockMs
+    : id === LAST_REAPING ? REAPING.lockMs
+    : id === PETAL_TEMPEST ? release + TEMPEST_DURATION
+    : id === CATASTROPHIC_REACTION ? release + 150
+    : id === GOLDEN_VERDICT ? release + VERDICT_CONTACT_HOLD_MS
     : id === 'archer-sharpshoot' ? end
     : id === 'fencer-thousandfold-thrust' ? THOUSANDFOLD_LOCK_MS
     : id === 'bard-grand-symphony' ? clipLengthMs(SYMPHONY_CLIP)
@@ -242,6 +280,7 @@ export function makeUltimate(enc: Encounter, actor: Combatant, target: Combatant
   const now = enc.timeMs;
   return {
     id:enc.nextAttackId++,skillId:id,source:actor.id,target:target.id,origin:from,center:{ ...center },aim,
+    verdict: id === GOLDEN_VERDICT ? goldenVerdictPattern(enc.room, from, target.pos, actor.facing) : undefined,
     started:now,released:false,releaseAt:now+release,lockUntil:now+lock,
     ends:now+Math.max(end,lock), next:now + next,count:0,previewed:-1,level,power,
     damage:(c.damage.base + c.damage.atkMul*actor.stats.damage + c.damage.matkMul*actor.stats.magicAttack*(1 + (activeExperimentalElixir(actor, now)?.value ?? 0)/100)) *
@@ -257,32 +296,47 @@ function fx(enc: Encounter, cast: UltimateCast, effect: string, at: GridPoint, e
     ...(facing ? { facing } : {}), ...extra});
 }
 
-function startHop(enc: Encounter, cast: UltimateCast, from: GridPoint, target: Combatant) {
-  const travelMs = config(cast.skillId).multiHit.intervalMs;
-  const travel = { target:target.id,to:{...target.pos},travelMs,arcPx:24,fromSocket:cast.count===0 && enc.timeMs===cast.started };
-  fx(enc,cast,'hop-trail',from,travel);
-  fx(enc,cast,'flask',from,travel);
-  fx(enc,cast,'acid-splash',target.pos,{follow:target.id,t:enc.timeMs+travelMs-60});
-  cast.target = target.id;
-}
-
 export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Combatant, target: Combatant) {
   const at = cast.center;
   switch (cast.skillId) {
-    case 'rogue-sonic-slash':
-      cast.sonicSlashFacing = actor.facing;
-      fx(enc, cast, 'dash-afterimage', cast.origin, {
-        to: { ...target.pos }, travelMs: 150, facing: cast.sonicSlashFacing,
+    case THOUSAND_CUTS:
+      fx(enc, cast, 'cuts-arena', cast.center, { untilMs: cast.started + CUTS.totalMs });
+      break;
+    case RUNAWAY_FORTUNE:
+      fx(enc, cast, 'fortune-summon', cast.origin, {
+        facing: facingFromGridDelta(cast.aim.gx, cast.aim.gy, actor.facing),
+        follow: actor.id,
+        untilMs: cast.started + FORTUNE.launchMs,
       });
       break;
-    case 'alchemist-acid-juggling': startHop(enc,cast,cast.origin,target); break;
-    case 'brawler-final-fist': {
-      const facing = actor.facing;
-      cast.finalFistFacing = facing;
-      fx(enc, cast, 'cast-flare', actor.pos, { facing, follow: actor.id, untilMs: cast.next });
-      fx(enc, cast, 'ground-shadow', actor.pos, { facing, follow: actor.id, untilMs: cast.next });
+    case GOLDEN_VERDICT: {
+      const verdict = cast.verdict!;
+      fx(enc, cast, 'verdict-seal', cast.origin, { untilMs: cast.releaseAt });
+      fx(enc, cast, 'verdict-blade', cast.origin, {
+        facing: verdict.facing, reachScale: verdict.bladeReach / VERDICT_REACH, untilMs: cast.ends,
+      });
+      for (const { gx, gy } of verdict.cells) {
+        fx(enc, cast, 'verdict-warning', cellCenter(gx, gy), { untilMs: cast.releaseAt });
+      }
       break;
     }
+    case DEATH_CAROUSEL:
+      cast.carouselFacing = actor.facing;
+      fx(enc, cast, 'carousel-charge', cast.origin, { facing: actor.facing, follow: actor.id, untilMs: cast.releaseAt });
+      break;
+    case PETAL_TEMPEST:
+      fx(enc, cast, 'tempest-charge', cast.origin, { facing: actor.facing, untilMs: cast.releaseAt });
+      break;
+    case CATASTROPHIC_REACTION:
+      fx(enc, cast, 'reaction-mix', cast.origin, { follow: actor.id, untilMs: cast.releaseAt });
+      break;
+    case LAST_REAPING:
+      fx(enc, cast, 'reaping-sigil', cast.center, { untilMs: cast.started + REAPING.dissolveMs });
+      break;
+    case HEAVEN_SHATTERING_FIST:
+      actor.heavenFistUntilMs = cast.started + HEAVEN_FIST.totalMs;
+      fx(enc, cast, 'fist-charge', cast.origin, { follow: actor.id, untilMs: cast.started + HEAVEN_FIST.castMs });
+      break;
     case 'archer-sharpshoot':
       cast.sharpshootFacing = actor.facing;
       fx(enc, cast, 'bow-charge', actor.pos, { follow: actor.id, untilMs: cast.releaseAt, facing: cast.sharpshootFacing });
@@ -294,12 +348,6 @@ export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Comb
     case 'wizard-thunderstorm':
       cast.thunderstormFacing = actor.facing;
       fx(enc,cast,'ground-runes',at,{untilMs:cast.releaseAt}); break;
-    case 'merchant-power-swing':
-      cast.powerSwingFacing = actor.facing;
-      fx(enc, cast, 'greataxe-spin', actor.pos, {
-        follow: actor.id, facing: cast.powerSwingFacing, frames: 3, untilMs: cast.next,
-      });
-      break;
     case 'ninja-shuriken-overthrow':
       fx(enc,cast,'steel-shuriken',cast.origin,{to:at,travelMs:cast.releaseAt-cast.started,offsetY:-22});
       fx(enc,cast,'blade-shadow',cast.origin,{to:at,travelMs:cast.releaseAt-cast.started}); break;
@@ -349,11 +397,6 @@ function release(enc: Encounter, cast: UltimateCast, actor: Combatant) {
       }
       break;
     }
-    case 'samurai-samurai-will':
-      actor.samuraiWill = {...samuraiWillStats(cast.level),untilMs};
-      fx(enc,cast,'crimson-activation',actor.pos,{follow:actor.id}); fx(enc,cast,'eyes-and-katana',actor.pos,{follow:actor.id});
-      fx(enc,cast,'aura-loop',actor.pos,{follow:actor.id,untilMs,t:enc.timeMs+360});
-      fx(enc,cast,'cracked-shield',actor.pos,{follow:actor.id,untilMs,offsetY:-55}); break;
     case 'crusader-devotion': {
       const range = config(cast.skillId).range!;
       const targets = enc.actors.filter((a) => a !== actor && a.team === actor.team && living(a) && dist(a.pos,actor.pos)<=range)
@@ -365,23 +408,11 @@ function release(enc: Encounter, cast: UltimateCast, actor: Combatant) {
       }
       break;
     }
-    case 'reaper-grims-reaper':
-      actor.grimReaper = { level:cast.level, untilMs, spent:new Set(), carry:0, castId:cast.id };
-      fx(enc,cast,'ghost-scythe',actor.pos,{follow:actor.id}); fx(enc,cast,'blood-mist',actor.pos,{follow:actor.id});
-      fx(enc,cast,'foot-smoke',actor.pos,{follow:actor.id,untilMs}); break;
-    case 'gunner-lead-hail': {
-      const endpoint = {gx:actor.pos.gx+cast.aim.gx*7,gy:actor.pos.gy+cast.aim.gy*7};
-      fx(enc,cast,'cone-tint',actor.pos,{follow:actor.id,untilMs,to:endpoint,mode:'aim'});
-      fx(enc,cast,'muzzle-flash',actor.pos,{follow:actor.id,untilMs,to:endpoint,mode:'aim'}); break;
-    }
-    case 'warden-sword-spin':
-      fx(enc,cast,'amber-orbit-trail',actor.pos,{follow:actor.id,untilMs,mode:'orbit'});
-      fx(enc,cast,'copper-sword',actor.pos,{follow:actor.id,untilMs,mode:'orbit'}); break;
   }
 }
 
-function knock(hooks: UltimateHooks, target: Combatant, direction: GridPoint, tiles: number) {
-  if (target.boss || target.trainingDummy || !living(target)) return;
+function knock(enc: Encounter, hooks: UltimateHooks, target: Combatant, direction: GridPoint, tiles: number) {
+  if (target.boss || target.trainingDummy || !living(target) || (target.deathCarouselUntilMs ?? 0) > enc.timeMs || (target.heavenFistUntilMs ?? 0) > enc.timeMs) return;
   const start = target.pos;
   for (let i=1;i<=6;i++) {
     const at = {gx:start.gx+direction.gx*tiles*i/6,gy:start.gy+direction.gy*tiles*i/6};
@@ -422,18 +453,10 @@ function linearDash(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks:
     fx(enc,cast,'flame-impact',target.pos,{target:target.id,offsetY:-10});
     if (hitUltimateContact(cast, actor, target, hooks) && !target.boss) {
       const side = Math.sign(across) || 1;
-      knock(hooks,target,{gx:-cast.aim.gy*side,gy:cast.aim.gx*side},c.statusEffect.value);
+      knock(enc,hooks,target,{gx:-cast.aim.gy*side,gy:cast.aim.gx*side},c.statusEffect.value);
       fx(enc,cast,'landing-embers',target.pos);
     }
   }
-}
-
-function inHail(cast: UltimateCast, target: Combatant): boolean {
-  const c = config(cast.skillId), spread = c.spread!;
-  const dx = target.pos.gx-cast.origin.gx, dy = target.pos.gy-cast.origin.gy;
-  const forward = dx*cast.aim.gx+dy*cast.aim.gy, length = Math.hypot(dx,dy);
-  return forward >= 0 && forward <= spread.length && forward >= length*c.extra.coneDotMin &&
-    Math.abs(-dx*cast.aim.gy+dy*cast.aim.gx) <= spread.width/2;
 }
 
 function thunderstormStrikes(cast: UltimateCast): GridPoint[] {
@@ -443,47 +466,7 @@ function thunderstormStrikes(cast: UltimateCast): GridPoint[] {
 
 function hitTick(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
   const id = cast.skillId, c = config(id), s = c.statusEffect;
-  const target = enc.actors.find((a) => a.id === cast.target && living(a));
-  if (id === 'rogue-sonic-slash' || id === 'brawler-final-fist' || id === 'alchemist-acid-juggling') {
-    if (!target) { cast.next = Infinity; return; }
-    if (id === 'rogue-sonic-slash') {
-      const final = cast.count === c.multiHit.count-1;
-      if (final) fx(enc, cast, 'finisher', target.pos, { offsetY: -20, facing: cast.sonicSlashFacing });
-      const result = hooks.hit(cast,actor,target,cast.damage);
-      if (final && result && !result.immune && living(target)) {
-        target.ultimateBleed = {source:actor.id,skillId:id,damage:s.value*cast.power,nextTickMs:enc.timeMs+s.tickMs,
-          untilMs:enc.timeMs+s.durationMs,ultimateProcs:cast.procs};
-      }
-    } else if (id === 'brawler-final-fist') {
-      const facing = cast.finalFistFacing ?? actor.facing;
-      if (actor.attack?.id === cast.id) {
-        actor.attack.elapsedMs = actor.attack.castMs;
-      }
-      fx(enc, cast, 'spirit-fist', actor.pos, { facing, to: { ...target.pos } });
-      fx(enc, cast, 'ground-slam', target.pos, { facing });
-      if (hooks.hit(cast,actor,target,cast.damage)) {
-        const d = dist(actor.pos,target.pos);
-        if (d > EPS) knock(hooks,target,{gx:(target.pos.gx-actor.pos.gx)/d,gy:(target.pos.gy-actor.pos.gy)/d},s.modifiers.knockbackTiles);
-        hooks.stun(target,s.durationMs,id);
-      }
-    } else {
-      fx(enc,cast,'acid-stain',target.pos,{untilMs:enc.timeMs+1000});
-      const result = hooks.hit(cast,actor,target,cast.damage*(1-cast.count*c.extra.bounceFalloffPctPerHop/100),true);
-      if (result && !result.immune && living(target)) target.corrodeUntilMs = enc.timeMs+s.durationMs;
-      const radius = c.spread!.width/2;
-      const next = cast.count+1 < c.multiHit.count ? enc.actors.filter((a) => a !== target && enemy(actor,a) && dist(a.pos,target.pos)<=radius+EPS)
-        .sort((a,b) => dist(a.pos,target.pos)-dist(b.pos,target.pos) || byId(a,b))[0] : undefined;
-      if (next) startHop(enc,cast,target.pos,next); else cast.next = Infinity;
-    }
-    return;
-  }
-
-  const center = id === 'warden-sword-spin' || id === 'merchant-power-swing' ? actor.pos : cast.center;
-  if (id === 'merchant-power-swing') {
-    const facing = cast.powerSwingFacing ?? actor.facing;
-    fx(enc, cast, 'greataxe-spin', center, { facing, frameOffset: 3, frames: 5 });
-    fx(enc, cast, 'coin-crack', center, { facing });
-  }
+  const center = cast.center;
   if (id === 'wizard-thunderstorm') {
     fx(enc, cast, 'field-pulse', center);
     for (const strike of thunderstormStrikes(cast)) {
@@ -500,21 +483,15 @@ function hitTick(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: Ul
       fx(enc,cast,'healing-mote',ally.pos,{target:ally.id});
     }
   }
-  if (id === 'gunner-lead-hail') fx(enc,cast,'brass-casing',actor.pos,{follow:actor.id,offsetY:-29});
   for (const foe of enc.actors) {
-    if (!enemy(actor,foe) || (id === 'gunner-lead-hail' ? !inHail(cast,foe) : !inside(id,foe.pos,center))) continue;
+    if (!enemy(actor,foe) || !inside(id,foe.pos,center)) continue;
     if (id === 'priest-renovatio' && !undead(foe)) continue;
-    const result = hooks.hit(cast,actor,foe,cast.damage,id === 'gunner-lead-hail');
-    if (id === 'merchant-power-swing' && result && hooks.stun(foe,s.durationMs,id)) {
-      fx(enc,cast,'stun-stars',foe.pos,{follow:foe.id,untilMs:foe.stunUntilMs!,offsetY:-50});
-    } else if (id === 'wizard-thunderstorm') {
+    const result = hooks.hit(cast,actor,foe,cast.damage);
+    if (id === 'wizard-thunderstorm') {
       fx(enc,cast,'scorch-spark',foe.pos);
       if (result && !result.immune && !foe.boss && (foe.stunResistUntilMs ?? 0) <= enc.timeMs && hooks.chance(s.value)) hooks.stun(foe,s.durationMs,id);
     } else if (id === 'ninja-shuriken-overthrow') fx(enc,cast,'grinding-sparks',foe.pos,{offsetY:-10});
     else if (id === 'priest-renovatio') fx(enc,cast,'undead-flare',foe.pos);
-    else if (id === 'gunner-lead-hail') {
-      fx(enc,cast,'tracer',actor.pos,{to:foe.pos,mode:'aim',offsetY:-22}); fx(enc,cast,'dirt-sparks',foe.pos);
-    } else if (id === 'warden-sword-spin') fx(enc,cast,'cut-spark',foe.pos,{offsetY:-10});
     if (!living(actor)) break;
   }
 }
@@ -522,16 +499,7 @@ function hitTick(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: Ul
 function preImpactFx(enc: Encounter, cast: UltimateCast) {
   if (cast.previewed === cast.count || !Number.isFinite(cast.next) || enc.timeMs+EPS < cast.next-40) return;
   cast.previewed = cast.count;
-  if (cast.skillId === 'rogue-sonic-slash') {
-    const target = enc.actors.find((a)=>a.id===cast.target && living(a));
-    if (!target) return;
-    const final = cast.count === config(cast.skillId).multiHit.count - 1;
-    const first = final ? 6 : cast.count % 2 * 3;
-    fx(enc, cast, 'crescent-atlas', target.pos, {
-      follow: target.id, offsetY: -20, t: cast.next - 40,
-      facing: cast.sonicSlashFacing, frameOffset: first, frames: 3,
-    });
-  } else if (cast.skillId === 'wizard-thunderstorm' && cast.next <= cast.ends+EPS) {
+  if (cast.skillId === 'wizard-thunderstorm' && cast.next <= cast.ends+EPS) {
     for (const strike of thunderstormStrikes(cast)) {
       fx(enc, cast, 'lightning-bolt', strike, { t: cast.next - 40, frames: 1 });
     }
@@ -579,13 +547,14 @@ function finish(enc: Encounter, cast: UltimateCast, actor: Combatant | undefined
           fx(enc, cast, 'tree-wither', cast.center);
         }
         break;
-      case 'gunner-lead-hail': fx(enc,cast,'muzzle-smoke',actor.pos,{offsetY:-26}); break;
+      case DEATH_CAROUSEL: actor.deathCarouselUntilMs = undefined; break;
+      case THOUSAND_CUTS:
+        actor.thousandCutsUntilMs = undefined;
+        actor.thousandCutsHiddenUntilMs = undefined;
+        break;
+      case HEAVEN_SHATTERING_FIST: actor.heavenFistUntilMs = undefined; break;
       case 'dragoon-dragon-dash': fx(enc,cast,'landing-embers',actor.pos); break;
-      case 'warden-sword-spin':
-        fx(enc,cast,'orbit-fade',actor.pos,{follow:actor.id,mode:'orbit'});
-        fx(enc,cast,'trail-fade',actor.pos,{follow:actor.id,mode:'orbit'}); break;
-      case 'samurai-samurai-will': actor.samuraiWill = undefined; break;
-      case 'reaper-grims-reaper': actor.grimReaper = undefined; break;
+      case PETAL_TEMPEST: actor.petalTempestUntilMs = undefined; break;
       case 'fencer-thousandfold-thrust':
         if (!cancelled) fx(enc, cast, 'recovery-wisps', actor.pos, { follow: actor.id, facing: cast.fencerFacing, offsetY: -30 });
         break;
@@ -670,11 +639,453 @@ function stepThousandfold(enc: Encounter, cast: UltimateCast, actor: Combatant, 
   }
 }
 
+function stepCatastrophicReaction(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  if (!cast.released) {
+    if (!living(actor) || (actor.stunUntilMs ?? 0) > now || (actor.freezeUntilMs ?? 0) > now
+      || (actor.newSkillStatus?.silenceUntil ?? 0) > now) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (now + EPS < cast.releaseAt) return true;
+    const target = enc.actors.find(a => a.id === cast.target && enemy(actor, a));
+    if (!target || dist(actor.pos, target.pos) > config(cast.skillId).range! + EPS
+      || !hooks.clearShot(actor.pos, target.pos)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    cast.released = true;
+    cast.releaseAt = now;
+    cast.lockUntil = now + 150;
+    cast.center = { ...target.pos };
+    cast.ends = now + REACTION_BLASTS[2].afterReleaseMs + REACTION_FINALE_MS + REACTION_RESIDUE_MS;
+    const travelMs = REACTION_BLASTS[0].afterReleaseMs;
+    actor.facing = facingFromGridDelta(target.pos.gx - actor.pos.gx, target.pos.gy - actor.pos.gy, actor.facing);
+    fx(enc, cast, 'reaction-flask', actor.pos, { to: cast.center, travelMs,
+      arcPx: 66, fromSocket: true, mode: 'aim', facing: actor.facing });
+    fx(enc, cast, 'reaction-warning', cast.center, { untilMs: now + travelMs });
+  }
+
+  for (let blast = REACTION_BLASTS[cast.count]; blast && now + EPS >= cast.releaseAt + blast.afterReleaseMs;
+       blast = REACTION_BLASTS[++cast.count]) {
+    fx(enc, cast, blast.effect, cast.center);
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= blast.radius + EPS)) {
+      const result = hooks.hit(cast, actor, foe, cast.damage * blast.matkMul / REACTION_BURST_MATK_MUL);
+      if (!result || result.hpLost <= 0 || !living(foe) || cast.touched.has(foe.id)) continue;
+      cast.touched.add(foe.id);
+      foe.chemicalMdefUntilMs = Math.max(foe.chemicalMdefUntilMs ?? 0, now + REACTION_MDEF.durationMs);
+      const untilMs = now + REACTION_BURN.ticks * REACTION_BURN.tickMs;
+      (foe.chemicalBurns ??= []).push({ source: actor.id, skillId: CATASTROPHIC_REACTION,
+        damage: cast.damage * REACTION_BURN.matkMul / REACTION_BURST_MATK_MUL,
+        nextTickMs: now + REACTION_BURN.tickMs, untilMs });
+      fx(enc, cast, 'reaction-burn', foe.pos, { follow: foe.id, untilMs });
+    }
+    if (blast === REACTION_BLASTS[2]) fx(enc, cast, 'reaction-residue', cast.center, { t: now + REACTION_FINALE_MS });
+  }
+  if (now + EPS >= cast.lockUntil) hooks.endPose(actor, cast.id);
+  if (now + EPS < cast.ends) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
+function tempestInterrupted(actor: Combatant, now: number) {
+  return !living(actor) || (actor.stunUntilMs ?? 0) > now || (actor.freezeUntilMs ?? 0) > now
+    || (actor.newSkillStatus?.sleepUntil ?? 0) > now || (actor.newSkillStatus?.airborneUntil ?? 0) > now;
+}
+
+export function petalTempestMoveFactor(enc: Encounter, actor: Combatant): number {
+  for (const cast of enc.ultimates ?? []) {
+    if (cast.skillId !== PETAL_TEMPEST || !cast.released || enc.timeMs >= cast.ends
+      || dist(cast.center, actor.pos) > TEMPEST_RADIUS + EPS) continue;
+    const source = enc.actors.find(a => a.id === cast.source);
+    if (source && enemy(source, actor) && !tempestInterrupted(source, enc.timeMs)) {
+      return actor.boss ? .8 : .7;
+    }
+  }
+  return 1;
+}
+
+function stepPetalTempest(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  if (tempestInterrupted(actor, now) || dist(actor.pos, cast.origin) > EPS) {
+    finish(enc, cast, actor, hooks, true);
+    return false;
+  }
+  if (!cast.released) {
+    if (now + EPS < cast.releaseAt) return true;
+    cast.released = true;
+    cast.releaseAt = now;
+    cast.ends = now + TEMPEST_DURATION;
+    actor.petalTempestUntilMs = cast.ends;
+    fx(enc, cast, 'tempest-cyclone', cast.center, { untilMs: cast.ends });
+  }
+  while (cast.count < TEMPEST_HITS.length && now + EPS >= cast.releaseAt + TEMPEST_HITS[cast.count]) {
+    const final = cast.count === TEMPEST_HITS.length - 1;
+    const facing = DIRECTIONS[(DIRECTIONS.indexOf(actor.facing) + cast.count) % DIRECTIONS.length];
+    fx(enc, cast, final ? 'tempest-finisher' : 'tempest-slash', cast.center, { facing });
+    if (final) fx(enc, cast, 'tempest-motes', cast.center, { t: now + TEMPEST_FINISH_MS });
+    const damage = cast.damage * (final ? TEMPEST_FINAL_ATK : TEMPEST_NORMAL_ATK) / TEMPEST_TOTAL_ATK;
+    for (const foe of enc.actors.filter(a => enemy(actor,a) && dist(a.pos,cast.center) <= TEMPEST_RADIUS + EPS)) {
+      const result = hooks.hit(cast, actor, foe, damage);
+      if (!result || result.immune || !living(foe)) continue;
+      if (result.hpLost > 0) foe.petalWoundUntilMs = now + PETAL_WOUND_MS;
+      if (final && result.hpLost > 0) {
+        const d = dist(foe.pos, cast.center);
+        const outward = d > EPS ? { gx: (foe.pos.gx-cast.center.gx)/d, gy: (foe.pos.gy-cast.center.gy)/d } : cast.aim;
+        knock(enc, hooks, foe, outward, 1);
+      }
+    }
+    cast.count++;
+    if (final) break;
+    if (tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+  }
+  if (now + EPS >= cast.ends + TEMPEST_FINISH_MS) {
+    finish(enc, cast, actor, hooks);
+    return false;
+  }
+  return true;
+}
+
+function stepDeathCarousel(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  if (tempestInterrupted(actor, now)) {
+    finish(enc, cast, actor, hooks, true);
+    return false;
+  }
+  if (!cast.released) {
+    if (now + EPS < cast.releaseAt) return true;
+    cast.released = true;
+    cast.releaseAt = now;
+    actor.deathCarouselUntilMs = now + CAROUSEL.durationMs;
+    cast.ends = actor.deathCarouselUntilMs + CAROUSEL.recoveryMs;
+    fx(enc, cast, 'carousel-overdrive', actor.pos, { follow: actor.id, untilMs: actor.deathCarouselUntilMs });
+  }
+  while (cast.count <= CAROUSEL.bursts && now + EPS >= cast.releaseAt + cast.count * CAROUSEL.intervalMs) {
+    const final = cast.count === CAROUSEL.bursts;
+    const center = { ...actor.pos };
+    const facing = carouselFacingAt(cast.carouselFacing ?? actor.facing, cast.count * CAROUSEL.intervalMs);
+    fx(enc, cast, final ? 'carousel-shockwave' : 'carousel-burst', center,
+      final ? {} : { facing, follow: actor.id });
+    if (final) fx(enc, cast, 'carousel-casings', center, { t: now + 400 });
+    const damage = cast.damage * (final ? CAROUSEL.finaleAtk : CAROUSEL.burstAtk) / CAROUSEL.totalAtk;
+    for (const foe of enc.actors.filter(a => enemy(actor,a) && dist(a.pos,center) <= CAROUSEL.radius + EPS)) {
+      const result = hooks.hit(cast, actor, foe, damage, !final);
+      if (!result || result.hpLost <= 0 || !living(foe)) continue;
+      if (!final) foe.carouselAccuracyUntilMs = now + CAROUSEL.accuracyMs;
+      else {
+        const d = dist(foe.pos, center);
+        const outward = d > EPS ? { gx: (foe.pos.gx-center.gx)/d, gy: (foe.pos.gy-center.gy)/d } : cast.aim;
+        knock(enc, hooks, foe, outward, CAROUSEL.knockback);
+      }
+    }
+    cast.count++;
+    if (tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, !final);
+      return false;
+    }
+  }
+  if (now + EPS < cast.ends) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
+function stepLastReaping(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  const elapsed = now - cast.started;
+  if (!cast.released) {
+    if (tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (elapsed + EPS < REAPING.castMs) return true;
+    cast.released = true;
+    fx(enc, cast, 'reaping-avatar', cast.center);
+  }
+  if (cast.count === 0 && elapsed + EPS >= REAPING.soulStrikeMs) {
+    fx(enc, cast, 'reaping-soul-strike', cast.center);
+    const initDamage = cast.damage * REAPING.initialAtk / REAPING.baseTotalAtk;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= REAPING.radius + EPS)) {
+      const wasAlive = living(foe);
+      hooks.hit(cast, actor, foe, initDamage);
+      if (wasAlive && !living(foe)) {
+        cast.touched.add(foe.id);
+        fx(enc, cast, 'reaping-soul-orb', foe.pos, {
+          to: { ...actor.pos }, travelMs: 420, t: cast.started + REAPING.shockwaveMs, offsetY: -18,
+        });
+      } else if (living(foe) && foe.hp / foe.stats.maxHp < REAPING.executeThreshold + EPS) {
+        fx(enc, cast, 'reaping-mark', foe.pos, {
+          follow: foe.id, untilMs: cast.started + REAPING.shockwaveMs, offsetY: -44,
+        });
+      }
+    }
+    cast.count = 1;
+  }
+  if (cast.count === 1 && elapsed + EPS >= REAPING.executeMs) {
+    fx(enc, cast, 'reaping-slash', cast.center);
+    const baseExec = cast.damage * REAPING.finalAtk / REAPING.baseTotalAtk;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= REAPING.radius + EPS)) {
+      const execute = foe.hp / foe.stats.maxHp < REAPING.executeThreshold + EPS;
+      const dmg = execute ? baseExec * REAPING.executeBonusMul : baseExec;
+      const wasAlive = living(foe);
+      const res = hooks.hit(cast, actor, foe, dmg);
+      if (wasAlive && !living(foe)) {
+        cast.touched.add(foe.id);
+        fx(enc, cast, 'reaping-soul-orb', foe.pos, {
+          to: { ...actor.pos }, travelMs: 420, t: cast.started + REAPING.shockwaveMs, offsetY: -18,
+        });
+      } else if (living(foe) && res && !res.immune) {
+        foe.deathsCurseUntilMs = Math.max(foe.deathsCurseUntilMs ?? 0, now + REAPING.curseMs);
+      }
+    }
+    cast.count = 2;
+  }
+  if (cast.count === 2 && elapsed + EPS >= REAPING.shockwaveMs) {
+    fx(enc, cast, 'reaping-shockwave', cast.center);
+    hooks.endPose(actor, cast.id);
+    if (cast.touched.size > 0 && living(actor)) {
+      const healPct = Math.min(REAPING.healCapPct, cast.touched.size * REAPING.healPerKillPct);
+      const healAmt = soulHealing(enc, actor, Math.round(actor.stats.maxHp * healPct));
+      const before = actor.hp;
+      actor.hp = Math.min(actor.stats.maxHp, actor.hp + healAmt);
+      if (actor.hp > before) {
+        enc.events.push({
+          t: now, type: 'heal', healId: enc.nextEffectId++, source: actor.id, target: actor.id,
+          skillId: LAST_REAPING, amount: actor.hp - before, hpAfter: actor.hp,
+        });
+      }
+      const refund = Math.min(REAPING.cdRefundCapMs, cast.touched.size * REAPING.cdRefundPerKillMs);
+      const st = actor.skillStates?.find(s => s.skillId === LAST_REAPING);
+      if (st) st.remainingMs = Math.max(0, st.remainingMs - refund);
+    }
+    cast.count = 3;
+  }
+  if (elapsed + EPS < REAPING.totalMs) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
+function stepHeavenShatteringFist(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  const elapsed = now - cast.started;
+  if (!cast.released) {
+    if (elapsed < HEAVEN_FIST.castMs && tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (!living(actor)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+  }
+  while (cast.count < HEAVEN_FIST.waves.length && elapsed + EPS >= HEAVEN_FIST.waves[cast.count].atMs) {
+    const wave = HEAVEN_FIST.waves[cast.count];
+    if (cast.count === 0) {
+      cast.released = true;
+      cast.center = { ...actor.pos };
+      fx(enc, cast, 'fist-cracks', cast.center, { untilMs: cast.started + HEAVEN_FIST.totalMs });
+    }
+    fx(enc, cast, wave.effect, cast.center);
+    const dmg = cast.damage * wave.atk / HEAVEN_FIST.totalAtk;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= wave.radius + EPS)) {
+      const res = hooks.hit(cast, actor, foe, dmg);
+      if (!res || res.immune || !living(foe)) continue;
+      foe.fracturedArmorUntilMs = Math.max(foe.fracturedArmorUntilMs ?? 0, now + HEAVEN_FIST.defMs);
+      if (cast.count === 0) hooks.stun(foe, HEAVEN_FIST.stunMs, HEAVEN_SHATTERING_FIST);
+      if (cast.count === 2) foe.heavenFistSlowUntilMs = Math.max(foe.heavenFistSlowUntilMs ?? 0, now + HEAVEN_FIST.slowMs);
+    }
+    cast.count++;
+  }
+  if (elapsed + EPS < HEAVEN_FIST.totalMs) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
+function applyDeepWound(actor: Combatant, cast: UltimateCast, foe: Combatant, now: number) {
+  const dmg = Math.max(1, Math.round(actor.stats.damage * CUTS.bleedAtkPerSec * cast.power));
+  foe.ultimateBleed = {
+    source: actor.id,
+    skillId: THOUSAND_CUTS,
+    damage: dmg,
+    nextTickMs: foe.ultimateBleed?.skillId === THOUSAND_CUTS ? foe.ultimateBleed.nextTickMs : now + CUTS.bleedTickMs,
+    untilMs: now + CUTS.bleedMs,
+    ultimateProcs: cast.procs,
+  };
+  foe.deepWoundUntilMs = Math.max(foe.deepWoundUntilMs ?? 0, now + CUTS.bleedMs);
+}
+
+function stepThousandCuts(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  const elapsed = now - cast.started;
+  if (!cast.released) {
+    if (tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (elapsed + EPS < CUTS.castMs) return true;
+    cast.released = true;
+    actor.thousandCutsUntilMs = cast.started + CUTS.returnMs;
+    actor.thousandCutsHiddenUntilMs = cast.started + CUTS.finisherMs;
+    cast.dashPos = { ...cast.origin };
+    fx(enc, cast, 'cuts-vanish', cast.origin);
+    if (hooks.stand(actor, cast.center)) actor.pos = { ...cast.center };
+  }
+  if (!living(actor)) {
+    finish(enc, cast, actor, hooks, true);
+    return false;
+  }
+  while (cast.count < CUTS.slashCount && elapsed + EPS >= CUTS.vanishMs + cast.count * CUTS.slashIntervalMs) {
+    const foes = enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= CUTS.radius + EPS);
+    const primary = foes.length ? foes[cast.count % foes.length] : undefined;
+    const from = cast.dashPos ?? cast.origin;
+    const focus = primary ? primary.pos : {
+      gx: cast.center.gx + Math.cos(cast.count * 2.15) * 2.0,
+      gy: cast.center.gy + Math.sin(cast.count * 2.15) * 2.0,
+    };
+    let dx = focus.gx - from.gx;
+    let dy = focus.gy - from.gy;
+    let len = Math.hypot(dx, dy);
+    // Against a solo target (or close overlap), zigzag across the target from alternating angles.
+    let start = from;
+    if (len < 0.7) {
+      const ang = cast.count * 2.35;
+      dx = Math.cos(ang);
+      dy = Math.sin(ang);
+      len = 1;
+      start = { gx: focus.gx - dx * 1.4, gy: focus.gy - dy * 1.4 };
+    }
+    const ux = dx / len, uy = dy / len;
+    let to = { gx: focus.gx + ux * 1.15, gy: focus.gy + uy * 1.15 };
+    const offC = dist(to, cast.center);
+    if (offC > CUTS.radius - 0.2) {
+      const s = (CUTS.radius - 0.2) / offC;
+      to = { gx: cast.center.gx + (to.gx - cast.center.gx) * s, gy: cast.center.gy + (to.gy - cast.center.gy) * s };
+    }
+    const facing = facingFromGridDelta(to.gx - start.gx, to.gy - start.gy, actor.facing);
+    fx(enc, cast, 'cuts-dash-line', start, { to, mode: 'aim', offsetY: -18 });
+    // Streaking crimson Rogue silhouette + 2 staggered afterimage echoes
+    fx(enc, cast, 'cuts-dash-phantom', start, { to, travelMs: 175, facing });
+    fx(enc, cast, 'cuts-dash-phantom', start, { to, travelMs: 165, facing, t: now + 35 });
+    fx(enc, cast, 'cuts-dash-phantom', start, { to, travelMs: 155, facing, t: now + 70 });
+    fx(enc, cast, 'cuts-hit-slash', focus, { t: now + 65, offsetY: -18 });
+    cast.dashPos = to;
+
+    const dmg = cast.damage * CUTS.slashAtk / CUTS.totalAtk;
+    for (const foe of foes) {
+      const res = hooks.hit(cast, actor, foe, dmg);
+      if (res && !res.immune && living(foe)) applyDeepWound(actor, cast, foe, now);
+    }
+    cast.count++;
+  }
+  if (cast.count === CUTS.slashCount && elapsed + EPS >= CUTS.finisherMs) {
+    actor.thousandCutsHiddenUntilMs = undefined;
+    fx(enc, cast, 'cuts-finisher', cast.center);
+    const dmg = cast.damage * CUTS.finisherAtk / CUTS.totalAtk;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= CUTS.radius + EPS)) {
+      const res = hooks.hit(cast, actor, foe, dmg);
+      if (res && !res.immune && living(foe)) applyDeepWound(actor, cast, foe, now);
+    }
+    cast.count++;
+  }
+  if (cast.count === CUTS.slashCount + 1 && elapsed + EPS >= CUTS.returnMs) {
+    actor.thousandCutsUntilMs = undefined;
+    actor.thousandCutsHiddenUntilMs = undefined;
+    actor.pos = { ...cast.origin };
+    fx(enc, cast, 'cuts-vanish', cast.origin);
+    hooks.endPose(actor, cast.id);
+    cast.count++;
+  }
+  if (elapsed + EPS < CUTS.totalMs) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
+function stepRunawayFortune(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  const elapsed = now - cast.started;
+  if (!cast.released) {
+    if (elapsed < FORTUNE.castMs && tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (!living(actor)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (elapsed + EPS < FORTUNE.launchMs) return true;
+    cast.released = true;
+    hooks.endPose(actor, cast.id);
+    // Clip cart travel against room walls so hitting a wall crashes and explodes early.
+    let dest = { ...cast.origin };
+    const steps = 28;
+    for (let i = 1; i <= steps; i++) {
+      const d = FORTUNE.range * i / steps;
+      const pt = { gx: cast.origin.gx + cast.aim.gx * d, gy: cast.origin.gy + cast.aim.gy * d };
+      if (!hooks.stand(actor, pt)) break;
+      dest = pt;
+    }
+    cast.center = dest;
+    const travelDist = dist(cast.origin, dest);
+    const travelMs = Math.max(120, Math.round(FORTUNE.travelMs * (travelDist / FORTUNE.range)));
+    cast.next = now + travelMs;
+    cast.ends = cast.next + 900;
+    const facing = facingFromGridDelta(cast.aim.gx, cast.aim.gy, actor.facing);
+    fx(enc, cast, 'fortune-cart', cast.origin, { facing, to: dest, travelMs });
+    fx(enc, cast, 'fortune-dust', cast.origin, { facing, to: dest, travelMs });
+  }
+  if (cast.count === 0) {
+    const launchAt = cast.started + FORTUNE.launchMs;
+    const travelMs = Math.max(1, cast.next - launchAt);
+    const u = Math.min(1, Math.max(0, (now - launchAt) / travelMs));
+    const totalLen = dist(cast.origin, cast.center);
+    const curLen = totalLen * u;
+    const cartDmg = cast.damage * FORTUNE.cartAtk / FORTUNE.totalAtk;
+    for (const foe of enc.actors) {
+      if (!enemy(actor, foe) || cast.touched.has(foe.id)) continue;
+      const rx = foe.pos.gx - cast.origin.gx, ry = foe.pos.gy - cast.origin.gy;
+      const along = rx * cast.aim.gx + ry * cast.aim.gy;
+      const perp = Math.abs(rx * -cast.aim.gy + ry * cast.aim.gx);
+      if (along >= -0.25 && along <= curLen + 0.45 && perp <= FORTUNE.cartHalfWidth + EPS) {
+        cast.touched.add(foe.id);
+        const res = hooks.hit(cast, actor, foe, cartDmg);
+        if (res && !res.immune && living(foe)) {
+          foe.brokenEquipmentUntilMs = Math.max(foe.brokenEquipmentUntilMs ?? 0, now + FORTUNE.defMs);
+          knock(enc, hooks, foe, cast.aim, FORTUNE.pushTiles);
+        }
+      }
+    }
+    if (now + EPS >= cast.next) {
+      fx(enc, cast, 'fortune-explosion', cast.center);
+      fx(enc, cast, 'fortune-coins', cast.center, { t: now + 400 });
+      const expDmg = cast.damage * FORTUNE.explosionAtk / FORTUNE.totalAtk;
+      for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= FORTUNE.explosionRadius + EPS)) {
+        const res = hooks.hit(cast, actor, foe, expDmg);
+        if (!res || res.immune || !living(foe)) continue;
+        foe.brokenEquipmentUntilMs = Math.max(foe.brokenEquipmentUntilMs ?? 0, now + FORTUNE.defMs);
+        hooks.stun(foe, FORTUNE.stunMs, RUNAWAY_FORTUNE);
+      }
+      cast.count = 1;
+    }
+  }
+  if (now + EPS < cast.ends) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
 export function stepUltimates(enc: Encounter, hooks: UltimateHooks) {
   if (!enc.ultimates?.length) return;
   enc.ultimates = enc.ultimates.filter((cast) => {
     const actor = enc.actors.find((a) => a.id === cast.source);
-    if (!actor || !living(actor) || (cast.skillId === 'gunner-lead-hail' && (actor.stunUntilMs ?? 0) > enc.timeMs)) {
+    if (actor && cast.skillId === THOUSAND_CUTS) return stepThousandCuts(enc, cast, actor, hooks);
+    if (actor && cast.skillId === RUNAWAY_FORTUNE) return stepRunawayFortune(enc, cast, actor, hooks);
+    if (actor && cast.skillId === LAST_REAPING) return stepLastReaping(enc, cast, actor, hooks);
+    if (actor && cast.skillId === HEAVEN_SHATTERING_FIST) return stepHeavenShatteringFist(enc, cast, actor, hooks);
+    if (actor && cast.skillId === DEATH_CAROUSEL) return stepDeathCarousel(enc, cast, actor, hooks);
+    if (actor && cast.skillId === PETAL_TEMPEST) return stepPetalTempest(enc, cast, actor, hooks);
+    if (actor && cast.skillId === CATASTROPHIC_REACTION) return stepCatastrophicReaction(enc, cast, actor, hooks);
+    if (!actor || !living(actor)) {
       const releasedSymphony = cast.skillId === 'bard-grand-symphony' && cast.released;
       if (releasedSymphony && enc.timeMs + EPS < cast.ends) return true;
       finish(enc,cast,actor,hooks,!releasedSymphony);
@@ -682,18 +1093,26 @@ export function stepUltimates(enc: Encounter, hooks: UltimateHooks) {
     }
     const id = cast.skillId, c = config(id);
     if (id === 'archer-sharpshoot') return stepSharpshoot(enc, cast, actor, hooks);
-    if (id === 'brawler-final-fist' && cast.count === 0 &&
-        !enc.actors.some((target) => target.id === cast.target && enemy(actor, target))) {
-      finish(enc, cast, actor, hooks, true);
+    if (id === GOLDEN_VERDICT) {
+      if (!cast.released && ((actor.stunUntilMs ?? 0) > enc.timeMs || (actor.freezeUntilMs ?? 0) > enc.timeMs)) {
+        finish(enc, cast, actor, hooks, true);
+        return false;
+      }
+      if (!cast.released && enc.timeMs + EPS >= cast.releaseAt) {
+        cast.released = true;
+        const cells = cast.verdict!.cells;
+        const affected = new Set(cells.map(cellKey));
+        for (const { gx, gy } of cells) fx(enc, cast, 'verdict-impact', cellCenter(gx, gy));
+        for (const foe of enc.actors.filter(a => enemy(actor, a) && affected.has(cellKey(cellOf(a.pos))))) {
+          hooks.hit(cast, actor, foe, cast.damage);
+        }
+      }
+      if (enc.timeMs + EPS < cast.ends) return true;
+      finish(enc, cast, actor, hooks);
       return false;
     }
     if (!cast.released && enc.timeMs+EPS >= cast.releaseAt) { cast.released = true; release(enc,cast,actor); }
     if (id === 'crusader-devotion' && cast.released) checkLinks(enc,cast,actor);
-    if (id === 'rogue-sonic-slash' && !cast.touched.has(actor.id) && enc.timeMs+EPS >= cast.started+150) {
-      const target = enc.actors.find((a) => a.id === cast.target && living(a));
-      if (target) hooks.blink(actor,target);
-      cast.touched.add(actor.id);
-    }
     if (id === 'dragoon-dragon-dash') linearDash(enc,cast,actor,hooks);
     if (id === 'fencer-thousandfold-thrust') stepThousandfold(enc,cast,actor,hooks);
     if (id === 'ninja-shuriken-overthrow' && cast.released && enc.timeMs <= cast.ends+EPS) {

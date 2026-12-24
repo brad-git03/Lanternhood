@@ -358,6 +358,18 @@ export async function handleAuthUrlCallback(): Promise<AuthCallbackOutcome> {
     try {
       const { error } = await client.auth.exchangeCodeForSession(code);
       if (error) {
+        const lower = error.message.toLowerCase();
+        const isPkceMismatch = lower.includes('code verifier') || lower.includes('pkce');
+        // For email verification links opened in a different browser/device (e.g. desktop app -> Chrome),
+        // Supabase already confirmed the email before redirecting; treat it as verified instead of an error.
+        if (isPkceMismatch && (authMode === 'verified' || authMode === 'signup')) {
+          cleanUrl();
+          return {
+            kind: 'verified',
+            account: null,
+            message: 'Email verified! You can now sign in with your username or email.',
+          };
+        }
         cleanUrl();
         return { kind: 'error', message: mapAuthError(error.message) };
       }
@@ -397,6 +409,9 @@ function mapAuthError(raw: string): string {
   }
   if (lower.includes('rate limit') || lower.includes('too many requests') || lower.includes('for security purposes')) {
     return 'Too many attempts. Please wait a moment and try again.';
+  }
+  if (lower.includes('code verifier') || lower.includes('pkce')) {
+    return 'This link was opened in a different browser or app than where it was requested. Please request a new link from here or sign in directly.';
   }
   if (lower.includes('expired') || lower.includes('otp_expired') || lower.includes('invalid token')) {
     return 'This verification or reset link has expired. Please request a new one.';

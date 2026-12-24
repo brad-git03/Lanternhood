@@ -1,0 +1,30 @@
+export const LAST_REAPING = 'reaper-last-reaping';
+export const LEGACY_GRIMS_REAPER = 'reaper-grims-reaper';
+
+export const REAPING = {
+  range: 5,
+  radius: 4,
+  castMs: 1200,
+  emergeMs: 1800,
+  soulStrikeMs: 1800,
+  executeMs: 2200,
+  shockwaveMs: 2800,
+  dissolveMs: 3300,
+  totalMs: 3800,
+  lockMs: 2800,
+  initialAtk: 2.5,
+  finalAtk: 4.5,
+  baseTotalAtk: 7.0,
+  executeThreshold: 0.25,
+  executeBonusMul: 1.5,
+  healPerKillPct: 0.05,
+  healCapPct: 0.20,
+  cdRefundPerKillMs: 2000,
+  cdRefundCapMs: 8000,
+  curseHealReduction: 0.40,
+  curseMs: 5000,
+} as const;
+
+export function deathsCurseHealMultiplier(untilMs: number | undefined, now: number): number {
+  return (untilMs ?? 0) > now ? 1 - REAPING.curseHealReduction : 1;
+}

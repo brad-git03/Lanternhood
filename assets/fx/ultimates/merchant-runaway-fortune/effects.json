@@ -1,0 +1,133 @@
+{
+  "effects": {
+    "fortune-summon": {
+      "file": "merchant-runaway-fortune/fortune-summon.png",
+      "frameSize": {
+        "width": 128,
+        "height": 128
+      },
+      "pivot": {
+        "x": 64,
+        "y": 96
+      },
+      "frames": 6,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        115,
+        115,
+        115,
+        115,
+        115,
+        115
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "fortune-cart": {
+      "file": "merchant-runaway-fortune/fortune-cart.png",
+      "frameSize": {
+        "width": 128,
+        "height": 128
+      },
+      "pivot": {
+        "x": 64,
+        "y": 96
+      },
+      "frames": 6,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "fortune-dust": {
+      "file": "merchant-runaway-fortune/fortune-dust.png",
+      "frameSize": {
+        "width": 96,
+        "height": 64
+      },
+      "pivot": {
+        "x": 48,
+        "y": 42
+      },
+      "frames": 6,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "fortune-explosion": {
+      "file": "merchant-runaway-fortune/fortune-explosion.png",
+      "frameSize": {
+        "width": 416,
+        "height": 288
+      },
+      "pivot": {
+        "x": 208,
+        "y": 172
+      },
+      "frames": 8,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "fortune-coins": {
+      "file": "merchant-runaway-fortune/fortune-coins.png",
+      "frameSize": {
+        "width": 416,
+        "height": 288
+      },
+      "pivot": {
+        "x": 208,
+        "y": 172
+      },
+      "frames": 6,
+      "durationMs": [
+        83,
+        83,
+        83,
+        83,
+        83,
+        83
+      ],
+      "layer": "groundY",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

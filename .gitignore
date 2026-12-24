@@ -18,5 +18,7 @@ android-signing/
 # Local-only staging & NPC design pipeline (never commit or deploy)
 local/
 
-# Generated Windows launcher
+# Generated Windows launcher & Electron desktop release artifacts
 /Mobile Preview.exe
+release/
+build/icon.ico
