@@ -27,6 +27,7 @@ import { evaluateLanternQuest, LANTERN_QUEST_NPCS, LANTERN_QUESTS, type LanternQ
 import { mountTutorialSpotlight } from './ui/tutorialSpotlight';
 import { collectMonsterCards, diffBestiaryProgress } from './sim/monsterAlbum';
 import { syncFieldCardLoadout, type FieldDropEvent } from './sim/fieldsEncounter';
+import { syncLevelGapTroopLevels } from './sim/levelDifference';
 import { CRYPT_ROOM } from './sim/room';
 import { DUNGEON_NAME } from './sim/dungeon';
 import { HOME_NAME } from './sim/home';
@@ -38,7 +39,7 @@ import { mountBagAndLogs } from './ui/bagShop';
 import type { SummonHandle } from './ui/summon';
 import { createManualClock } from './game/manualClock';
 import { mountOverworld, type Location } from './ui/overworld';
-import { mountMapLoading } from './ui/mapLoading';
+import type { MapLoadingHandle } from './ui/mapLoading';
 import { mountRaidUi, type RaidController } from './ui/raidUi';
 import type { ArenaBattle } from './sim/battleArena';
 import type { BossRaidUiHandle } from './ui/bossRaidUi';
@@ -46,7 +47,6 @@ import type { GuildWarUiHandle } from './ui/guildWarUi';
 import { mountAlbumNotifications } from './ui/monsterCards';
 import { mountEquipLootBubble, type EquipLootBubbleHandle } from './ui/equipLootBubble';
 import { installUiSounds, musicFor } from './ui/uiSounds';
-import { clearPwaCachesAndReload } from './ui/pwaUpdate';
 import { sound } from './game/audio';
 
 // Debug handle for browser verification.
@@ -70,7 +70,13 @@ declare global {
   }
 }
 
-export async function bootGame(store: ProgressionStore, initialAccount: AuthAccount | null): Promise<void> {
+export function bootGame(
+  store: ProgressionStore,
+  initialAccount: AuthAccount | null,
+  mapLoading: MapLoadingHandle,
+  recoverStaleAssets: () => Promise<void>,
+): Promise<() => void> {
+  return new Promise<() => void>((resolveBoot) => {
   const { width, height } = CRYPT_ROOM.world;
   const stage = document.getElementById('stage')!;
   const hud = document.getElementById('hud')!;
@@ -85,21 +91,12 @@ export async function bootGame(store: ProgressionStore, initialAccount: AuthAcco
     ...MAP_NAMES, home: 'Home', crypt: DUNGEON_NAME, bossraid: 'Boss Raid', guildwar: 'Guild War', dummytest: 'Dummy Test',
     battlearena: 'Battle Arena',
   };
-  let staleRecoveryTriggered = false;
-  const recoverStaleAssets = async () => {
-    if (staleRecoveryTriggered) return;
-    staleRecoveryTriggered = true;
-    const reloaded = await clearPwaCachesAndReload();
-    if (!reloaded) {
-      mapLoading.showRetry(
-        'Game assets failed to load (possible stale cache after update). Tap below to refresh.',
-        () => void clearPwaCachesAndReload(true),
-      );
-    }
-  };
-  const mapLoading = mountMapLoading(() => void recoverStaleAssets());
-  let markHomeReady: () => void;
-  const firstMapReady = new Promise<void>((resolve) => { markHomeReady = resolve; });
+
+  if (initialAccount) {
+    void refreshVerifiedAdmin();
+  } else {
+    setVerifiedAdmin(false);
+  }
 
   function autoZoom(): number {
     const compact = location === 'crypt' && compactCryptLayout.matches;
@@ -187,15 +184,22 @@ export async function bootGame(store: ProgressionStore, initialAccount: AuthAcco
       (game.input as unknown as { isOver: boolean }).isOver = true;
     }, { passive: true });
 
+    let cryptLoaderHooked = false;
+    const hookCryptLoader = () => {
+      if (cryptLoaderHooked || !scene.load) return;
+      cryptLoaderHooked = true;
+      mapLoading.setProgress(18, 'Loading hero & combat assets…');
+      scene.load.on(Phaser.Loader.Events.PROGRESS, (p: number) => {
+        mapLoading.setProgress(18 + Math.round(p * 47), 'Loading hero & combat assets…');
+      });
+    };
+    hookCryptLoader();
+    scene.events.once(Phaser.Scenes.Events.START, hookCryptLoader);
+
     scene.events.once(Phaser.Scenes.Events.CREATE, async () => {
       game.scene.sleep('crypt');
+      mapLoading.setProgress(65, 'Loading Home…');
       let activeAccount = initialAccount;
-      if (activeAccount) {
-        await refreshVerifiedAdmin();
-      } else {
-        setVerifiedAdmin(false);
-      }
-      const homeLoading = mapLoading.show('home', LOCATION_NAMES.home, () => firstMapReady);
       setEquippedSkins(store.state.skins.equipped);
       let prevProg = store.state;
       store.onChange((p) => {
@@ -419,9 +423,16 @@ export async function bootGame(store: ProgressionStore, initialAccount: AuthAcco
         return true;
       };
       store.onChange((p) => {
-        if (world.activeFields) syncFieldCardLoadout(world.activeFields, p);
+        const savedLevel = (id: string) => p.troopProgress[id]?.level;
+        if (world.activeFields) {
+          syncLevelGapTroopLevels(world.activeFields.encounter, savedLevel);
+          syncFieldCardLoadout(world.activeFields, p);
+        }
         world.syncSkillLoadout(p);
-        if (expedition.phase === 'fighting') scene.syncSkillLoadout(p);
+        if (expedition.phase === 'fighting') {
+          syncLevelGapTroopLevels(scene.encounter, savedLevel);
+          scene.syncSkillLoadout(p);
+        }
         world.setCrispZoom(p.crispZoom);
         world.setWalkerEquipment(p.equipped);
         world.setActiveParty(p.activeParty, p.formationPattern);
@@ -740,17 +751,24 @@ export async function bootGame(store: ProgressionStore, initialAccount: AuthAcco
       };
       world.events.once(Phaser.Scenes.Events.START, () => {
         world.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onBootLoadError);
+        world.load.on(Phaser.Loader.Events.PROGRESS, (p: number) => {
+          mapLoading.setProgress(65 + Math.round(p * 30), 'Loading Home…');
+        });
       });
       world.events.once(Phaser.Scenes.Events.CREATE, () => {
         world.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onBootLoadError);
         ready = true;
+        mapLoading.setProgress(96, 'Preparing world…');
         floatingHud.refresh();
         questTracker?.refresh();
         tutorialSpotlight?.refresh();
-        void afterRender().then(() => markHomeReady());
-        void homeLoading.then(() => showMapTitle('home'));
+        void afterRender().then(() => {
+          mapLoading.setProgress(99, 'Preparing world…');
+          resolveBoot(() => showMapTitle('home'));
+        });
       });
       game.scene.run('overworld');
     });
+  });
   });
 }

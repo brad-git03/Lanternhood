@@ -1,18 +1,30 @@
 import './style.css';
 import './ui/onboarding.css';
 import { ProgressionStore } from './game/save';
-import { mountPwaUpdateBanner } from './ui/pwaUpdate';
+import { clearPwaCachesAndReload, mountPwaUpdateBanner } from './ui/pwaUpdate';
 import { initNativeAndroid } from './ui/nativeAndroid';
 import { showLoginScreen } from './ui/loginScreen';
-
-if (import.meta.env.DEV && window.top === window.self) {
-  void import('./ui/mobilePreview').then(({ mountMobilePreviewLauncher }) => mountMobilePreviewLauncher());
-}
+import { mountMapLoading } from './ui/mapLoading';
 
 mountPwaUpdateBanner();
 initNativeAndroid();
 (window as Window & { __APP_BOOTED__?: boolean }).__APP_BOOTED__ = true;
 document.getElementById('boot-splash')?.remove();
+
+let staleRecoveryTriggered = false;
+const mapLoading = mountMapLoading(() => void recoverStaleAssets());
+
+async function recoverStaleAssets(): Promise<void> {
+  if (staleRecoveryTriggered) return;
+  staleRecoveryTriggered = true;
+  const reloaded = await clearPwaCachesAndReload();
+  if (!reloaded) {
+    mapLoading.showRetry(
+      'Game assets failed to load (possible stale cache after update). Tap below to refresh.',
+      () => void clearPwaCachesAndReload(true),
+    );
+  }
+}
 
 async function start(): Promise<void> {
   const store = new ProgressionStore();
@@ -20,8 +32,20 @@ async function start(): Promise<void> {
   // Begin preloading Phaser and the game bundle in the background while the player is on the login screen.
   const gameBootPromise = import('./gameBoot');
   const activeAccount = await showLoginScreen(store);
-  const { bootGame } = await gameBootPromise;
-  await bootGame(store, activeAccount);
+
+  const onReady: { showTitle: (() => void) | null } = { showTitle: null };
+  await mapLoading.show(
+    'home',
+    'Home',
+    async () => {
+      mapLoading.setProgress(8, 'Loading game engine…');
+      const { bootGame } = await gameBootPromise;
+      mapLoading.setProgress(16, 'Starting renderer…');
+      onReady.showTitle = await bootGame(store, activeAccount, mapLoading, recoverStaleAssets);
+    },
+    { realProgress: true, initialStatus: 'Loading game engine…' },
+  );
+  onReady.showTitle?.();
 }
 
 void start();
