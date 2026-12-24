@@ -136,6 +136,8 @@ import { CombatSfx } from './combatSfx';
 import { sound } from './audio';
 import { filterOverworldTexture, setOverworldMagFilter } from './overworldTextures';
 import { bakeGround, type GroundPiece } from './groundBaker';
+import { getBiomeAtmosphere } from './dayNight';
+import { MapAtmosphereView } from './mapAtmosphere';
 import { clampHomeCenter, clampOverworldCenter, OverworldScenery } from './overworldScenery';
 import { setCanvasCursor, type GameCursorState } from './cursor';
 import { ViewCuller } from './viewCuller';
@@ -249,6 +251,10 @@ export class OverworldScene extends Phaser.Scene {
   private herbSprites = new Map<string, { sprite: Phaser.GameObjects.Sprite; stage: HerbStage | null; phase: number }>();
   /** Flat ground drawn into the baked chunks by drawLandscape. */
   private ground: GroundPiece[] = [];
+  /** Skewed sprite-silhouette cast shadows baked into their own chunks so night can fade them. */
+  private castShadows: GroundPiece[] = [];
+  private castShadowChunks: Phaser.GameObjects.RenderTexture[] = [];
+  private atmosphere!: MapAtmosphereView;
   private culler!: ViewCuller;
   private cutaway!: SceneryCutaway;
   private rankedScenery: DepthEntry['obj'][] = [];
@@ -619,6 +625,7 @@ export class OverworldScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.PRE_RENDER, this.prepareScenery, this);
       this.cutaway.destroy();
       this.scenery.clear();
+      this.atmosphere?.destroy();
     });
     registerBuildingAnimations(this);
     this.homeView = new HomeView(this);
@@ -626,6 +633,7 @@ export class OverworldScene extends Phaser.Scene {
     this.siteWorkView = new SiteWorkView(this);
     this.miningSiteView = new MiningSiteView(this);
     this.chatterView = new TownChatterView(this);
+    this.atmosphere = new MapAtmosphereView(this);
     this.initialized = true;
     this.cameras.main.setRoundPixels(true);
     this.culler = new ViewCuller(this.cameras.main);
@@ -1749,6 +1757,7 @@ export class OverworldScene extends Phaser.Scene {
       this.syncFieldsViews();
       this.fieldsTickListener?.(this.fieldsEnc);
       this.stepFollowCamera(dt);
+      this.stepAtmosphere(dt);
       return;
     }
     if (this.mapId === 'town' && this.map.town) {
@@ -1829,6 +1838,22 @@ export class OverworldScene extends Phaser.Scene {
       }
     }
     this.stepFollowCamera(dt);
+    this.stepAtmosphere(dt);
+  }
+
+  private stepAtmosphere(dt: number): void {
+    if (!this.atmosphere) return;
+    let leaderPos: { x: number; y: number } | null = null;
+    if (this.fieldsEnc) {
+      const alive = this.fieldsEnc.encounter.actors.find((a) => a.team === 'hero' && a.state !== 'dead');
+      if (alive) leaderPos = project(this.projection, alive.pos);
+    } else if (this.people[0]?.walker) {
+      leaderPos = project(this.projection, this.people[0].walker.pos);
+    }
+    const light = this.atmosphere.update(dt, Date.now(), leaderPos, this.castShadowChunks);
+    if (this.mapId === 'town') {
+      this.townView.setDayNight(light.nightIntensity, light.castShadowFade);
+    }
   }
 
   /**
@@ -2234,6 +2259,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     this.stopChatter();
     if (this.mapId === 'home') {
+      this.atmosphere?.setMap('home');
       this.townView.clear();
       this.siteWorkView.clear();
       this.miningSiteView.clear();
@@ -2256,6 +2282,8 @@ export class OverworldScene extends Phaser.Scene {
     this.projection = { originX: this.map.size * 32, originY: 0, halfW: 32, halfH: 16 };
     this.cameras.main.setBackgroundColor(mapBackground[this.mapId]);
     this.cameras.main.setSize(this.scale.width, this.scale.height);
+    const isArenaMode = !!(this.dummyArena || this.bossRaid || this.guildWar || this.battleArena);
+    this.atmosphere?.setMap(isArenaMode ? 'home' : this.mapId);
     this.drawScenery();
     this.drawLandscape();
     if (this.dummyArena || this.bossRaid || this.guildWar || this.battleArena) {
@@ -3053,14 +3081,18 @@ export class OverworldScene extends Phaser.Scene {
   private drawLandscape(): void {
     for (const object of this.landscape) object.destroy();
     this.landscape = [];
+    this.castShadowChunks = [];
     this.herbSprites.clear();
     this.interactiveStructures = [];
     this.culler.clear();
     if (this.mapId === 'home') return;
-    // Flat ground is baked into chunks in depth order: tiles (-100), ponds (-96), shadows (-90).
+    // Flat ground is baked into chunks in depth order: tiles (-100), ponds (-96), contact shadows (-90).
+    // Skewed silhouette cast shadows bake into their own chunks (-92) so night can soften them cleanly.
+    const bio = getBiomeAtmosphere(this.mapId);
     const tiles: GroundPiece[] = [];
     const ponds: GroundPiece[] = [];
     this.ground = [];
+    this.castShadows = [];
     const tileKey = `${this.mapId}-tiles`;
     const rows = terrainRows[this.mapId] ?? {};
     for (const tile of this.map.tiles) {
@@ -3070,15 +3102,21 @@ export class OverworldScene extends Phaser.Scene {
       tiles.push({ kind: 'frame', key: tileKey, frame: (rows[tile.ground] ?? 0) * 4 + tile.variant, x: x - 32, y: y - 16, width: 64, height: 32 });
       const anchored = tile.prop ? steppePropOrigins[tile.prop] : undefined;
       if (tile.prop && anchored) {
-        if (anchored.shadow) this.groundShadow(x, y + 1, anchored.shadow, Math.round(anchored.shadow * 0.4), 0x1a0c04);
-        this.landscape.push(this.add.image(x, y, `map-prop-${tile.prop}`)
-          .setOrigin(anchored.x, anchored.y).setFlipX(tile.flipped).setDepth(y));
+        const img = this.add.image(x, y, `map-prop-${tile.prop}`)
+          .setOrigin(anchored.x, anchored.y).setFlipX(tile.flipped).setDepth(y);
+        if (anchored.shadow) {
+          this.groundShadow(x, y + 1, Math.round(anchored.shadow * 0.85), Math.round(anchored.shadow * 0.34), bio.shadowColor, bio.contactAlpha);
+          this.addCastSilhouette(img, bio.shadowColor, bio.castAlpha);
+        }
+        this.landscape.push(img);
       } else if (tile.prop) {
-        this.groundShadow(x, y + 1, 42, 17, 0x090b12);
+        this.groundShadow(x, y + 1, 36, 14, bio.shadowColor, bio.contactAlpha);
         // The oak art has 8 px of empty space below its roots.
         const lift = tile.prop === 'oak' ? 15 : 7;
-        this.landscape.push(this.add.image(x, y + lift, `map-prop-${tile.prop}`)
-          .setOrigin(0.5, 1).setFlipX(tile.flipped).setDepth(y));
+        const img = this.add.image(x, y + lift, `map-prop-${tile.prop}`)
+          .setOrigin(0.5, 1).setFlipX(tile.flipped).setDepth(y);
+        this.addCastSilhouette(img, bio.shadowColor, bio.castAlpha);
+        this.landscape.push(img);
       }
     }
     // Multi-cell scenery (Emberstead Fields' ponds, Sunscar Steppe's oases), painted on the ground.
@@ -3096,14 +3134,39 @@ export class OverworldScene extends Phaser.Scene {
     }
     this.drawStructures();
     this.landscape.push(...bakeGround(this, [...tiles, ...ponds, ...this.ground], -100, this.magnifiedFilters));
+    this.castShadowChunks = bakeGround(this, this.castShadows, -92, this.magnifiedFilters);
+    this.landscape.push(...this.castShadowChunks);
     this.ground = [];
+    this.castShadows = [];
     for (const object of this.landscape) this.culler.add(object);
     // Lanternhold no longer has locked districts.
   }
 
   /** A soft contact shadow, baked into the ground chunks. */
-  private groundShadow(x: number, y: number, width: number, height: number, color: number): void {
-    this.ground.push({ kind: 'ellipse', x, y, width, height, color, alpha: 0.25 });
+  private groundShadow(x: number, y: number, width: number, height: number, color: number, alpha = 0.22): void {
+    this.ground.push({ kind: 'ellipse', x, y, width, height, color, alpha });
+  }
+
+  /** A skewed sprite-silhouette cast shadow, baked into the cast shadow chunk pass. */
+  private addCastSilhouette(
+    sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite,
+    color: number,
+    alpha: number,
+  ): void {
+    this.castShadows.push({
+      kind: 'silhouette',
+      key: sprite.texture.key,
+      frame: sprite.frame?.name,
+      x: sprite.x,
+      y: sprite.y,
+      originX: sprite.originX,
+      originY: sprite.originY,
+      scaleX: sprite.scaleX,
+      scaleY: sprite.scaleY,
+      flipX: sprite.flipX,
+      color,
+      alpha,
+    });
   }
 
   /** Show each herb plot's current stage (or hide it as bare soil), swaying within that stage's row. */
@@ -3132,6 +3195,7 @@ export class OverworldScene extends Phaser.Scene {
   /** Steppe Town's enlarged buildings, fences, stalls, wells, crops and farm names. */
   private drawStructures(): void {
     const herb = herbCropKit['herb-crop'];
+    const bio = getBiomeAtmosphere(this.mapId);
     for (const s of this.map.structures ?? []) {
       const scale = s.scale ?? 1;
       const center = project(this.projection, { gx: s.at.gx + s.w / 2, gy: s.at.gy + s.h / 2 });
@@ -3140,23 +3204,31 @@ export class OverworldScene extends Phaser.Scene {
       const building = createBuildingSprite(this, s.kind, cx, cy, scale, false);
       if (building) {
         // A faint sun-bleached tint settles the Emberstead stonework into the steppe palette.
-        this.landscape.push(building.setFlipX(!!s.flipped).setTint(0xfff1dc)
-          .setDepth(center.y + (s.w + s.h) * this.projection.halfH / 2));
+        building.setFlipX(!!s.flipped).setTint(0xfff1dc)
+          .setDepth(center.y + (s.w + s.h) * this.projection.halfH / 2);
+        this.addCastSilhouette(building, bio.shadowColor, bio.castAlpha);
+        this.landscape.push(building);
         if (s.kind === 'tool-shop' || s.kind === 'blacksmith-forgery' || s.kind === 'alchemy-house') {
           this.interactiveStructures.push({ kind: s.kind, at: s.at, w: s.w, h: s.h, sprite: building });
         }
         continue;
       }
       switch (s.kind) {
-        case 'wood-fence': case 'stone-fence':
-          this.landscape.push(this.add.image(cx, cy + 9, `home-${s.kind}${s.facing === 1 ? '-turn' : ''}`)
-            .setOrigin(0.5, 1).setScale(scale).setDepth(center.y + 9));
+        case 'wood-fence': case 'stone-fence': {
+          const fence = this.add.image(cx, cy + 9, `home-${s.kind}${s.facing === 1 ? '-turn' : ''}`)
+            .setOrigin(0.5, 1).setScale(scale).setDepth(center.y + 9);
+          this.addCastSilhouette(fence, bio.shadowColor, bio.castAlpha);
+          this.landscape.push(fence);
           break;
-        case 'stall': case 'well':
-          this.groundShadow(cx, cy + 1, 42 * scale, 17 * scale, 0x1a0c04);
-          this.landscape.push(this.add.image(cx, cy + 7, `map-prop-${s.kind}`)
-            .setOrigin(0.5, 1).setFlipX(!!s.flipped).setScale(scale).setDepth(center.y + 7));
+        }
+        case 'stall': case 'well': {
+          this.groundShadow(cx, cy + 1, 36 * scale, 14 * scale, bio.shadowColor, bio.contactAlpha);
+          const prop = this.add.image(cx, cy + 7, `map-prop-${s.kind}`)
+            .setOrigin(0.5, 1).setFlipX(!!s.flipped).setScale(scale).setDepth(center.y + 7);
+          this.addCastSilhouette(prop, bio.shadowColor, bio.castAlpha);
+          this.landscape.push(prop);
           break;
+        }
         case 'crop': {
           // Herb plots start bare: they are sown and grow only while a rented farmer works the
           // field (`syncHerbPlots`). The crop's authored stage is unused.
@@ -3185,6 +3257,18 @@ export class OverworldScene extends Phaser.Scene {
             }
             art.play(key).anims.setProgress(((s.at.gx * 37 + s.at.gy * 11) % 100) / 100);
           }
+          if (!walk) {
+            this.addCastSilhouette(art, bio.shadowColor, bio.castAlpha);
+          }
+          // Register warm light pools for outdoor lanterns, braziers, and glowing flora
+          const artName = s.art!;
+          if (artName.includes('lantern-post')) {
+            this.atmosphere?.addLight(cx, cy - 36 * scale, 64 * scale, 0xffc864, cy + 2);
+          } else if (artName.includes('trail-brazier')) {
+            this.atmosphere?.addLight(cx, cy - 22 * scale, 72 * scale, 0xffa84c, cy + 2);
+          } else if (artName.includes('glowing-toadstools')) {
+            this.atmosphere?.addLight(cx, cy - 6 * scale, 42 * scale, 0x6ef5c6, cy + 2);
+          }
           this.landscape.push(art);
           break;
         }
@@ -3192,10 +3276,12 @@ export class OverworldScene extends Phaser.Scene {
           // A full-grown oak from the gathering kit (first frame of its full row).
           const oak = herbCropKit['oak-tree'];
           const frame = oak.rowOrder.indexOf('full') * oak.framesPerState;
-          this.groundShadow(cx, cy + 4, 46, 18, 0x090b12);
-          this.landscape.push(this.add.sprite(cx, cy + 6, 'town-oak', frame)
+          this.groundShadow(cx, cy + 4, 40, 16, bio.shadowColor, bio.contactAlpha);
+          const oakSprite = this.add.sprite(cx, cy + 6, 'town-oak', frame)
             .setOrigin(oak.groundAnchor.x / oak.frameSize.width, oak.groundAnchor.y / oak.frameSize.height)
-            .setDepth(center.y + 6));
+            .setDepth(center.y + 6);
+          this.addCastSilhouette(oakSprite, bio.shadowColor, bio.castAlpha);
+          this.landscape.push(oakSprite);
           break;
         }
         default: break;

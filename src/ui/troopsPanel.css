@@ -1834,6 +1834,13 @@
   flex-direction: column;
   gap: 10px;
 }
+.equip-paperdoll-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
 .equip-pd-head {
   display: flex;
   align-items: center;
@@ -1971,12 +1978,15 @@
 
 /* Selected item */
 .equip-inspector-pane,
-.equip-inspector-body {
+.equip-inspector-body,
+.equip-insp-scroll {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
-.equip-inspector-body { flex: 1 1 auto; }
+.equip-inspector-body { flex: 1 1 auto; min-height: 0; }
+.equip-insp-scroll { flex: 1 1 auto; min-height: 0; }
 .equip-inspector-empty {
   font-size: 12px;
   color: #9e9182;
@@ -2191,6 +2201,7 @@
 }
 .equip-armory-grid .equip-bag-actions { gap: 6px; }
 .equip-armory-grid .equip-bag-slots {
+  flex: none;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
   gap: 4px;
@@ -2224,7 +2235,9 @@
   --equip-cell-gap: 4px;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: max-content;
   align-content: start;
+  align-items: start;
   gap: var(--equip-cell-gap);
   max-height: 400px;
   overflow: auto;
@@ -2391,6 +2404,126 @@
   .troops-stats-attrs .attribute-save button { min-height: 32px; }
   .troops-stat-group h4 { margin-bottom: 3px; }
   .troops-stat-group dl > div { padding-block: 2px; font-size: 12px; line-height: 1.2; }
+}
+
+@media (min-width: 901px) and (min-height: 501px) {
+  #troops-panel-equipment:not([hidden]) {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  #troops-equipment-pane {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .equip-armory-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 100%;
+    align-items: stretch;
+  }
+  .equip-armory-grid > .equip-card {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .equip-paperdoll-body {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 5px;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #6b5340 #121117;
+  }
+  .equip-pd-head {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .troops-content .equip-pd-head .equip-hero-name {
+    font-size: 16px;
+    line-height: 1.15;
+  }
+  .equip-paperdoll-col .equip-hero-meta {
+    font-size: 11px;
+    margin-top: 1px;
+  }
+  .equip-armory-grid .equip-paperdoll {
+    grid-template-columns: minmax(74px, 0.56fr) minmax(0, 1.44fr);
+    gap: 8px;
+  }
+  .equip-armory-grid .equip-pedestal {
+    max-width: 118px;
+  }
+  .equip-loadout-gear { gap: 4px; }
+  .equip-loadout-slots { gap: 3px; }
+  .equip-slot-square {
+    min-height: 28px;
+    padding: 2px 3px;
+  }
+  .equip-slot-square.locked { min-height: 20px; }
+  .equip-slot-label { font-size: 10.5px; line-height: 1.05; }
+  .equip-paperdoll-col .equip-stats-pane {
+    padding: 5px 0 0;
+    gap: 4px;
+  }
+  .equip-paperdoll-col .equip-stats-grid {
+    gap: 2px 10px;
+  }
+  .equip-paperdoll-col .equip-stat-row {
+    padding: 0;
+    font-size: 11.5px;
+    line-height: 1.18;
+  }
+  .equip-paperdoll-col .equip-stat-row em { font-size: 10.5px; }
+  .equip-paperdoll-col .equip-slot-summary {
+    padding-top: 4px;
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+  .equip-quick-actions {
+    margin-top: 0;
+    gap: 5px;
+  }
+  .equip-qa-btn {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 11.5px;
+  }
+  .equip-inspector-body {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    gap: 8px;
+  }
+  .equip-insp-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 8px;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #6b5340 #121117;
+  }
+  .equip-insp-actions {
+    flex: none;
+    margin-top: 0;
+  }
+  .equip-armory-grid .equip-bag-pane > .equip-bag-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+  .equip-armory-grid .equip-bag-legend {
+    margin-top: 0;
+  }
 }
 
 @media (max-width: 900px) {

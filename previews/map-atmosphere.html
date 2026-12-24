@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Last Lantern · Map Shadows, Day/Night &amp; Atmosphere Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0e14;
+      --panel: #141824;
+      --panel-2: #1b2131;
+      --border: #2c354c;
+      --gold: #f0c975;
+      --gold-dim: #b48c44;
+      --text: #e7ecf7;
+      --muted: #93a0ba;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #171d2c 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    header {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+    header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .layout {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .stage-wrap {
+      position: relative;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    /* Simulated in-game HUD time-of-day badge */
+    .hud-tod-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 201, 117, 0.45);
+      background: rgba(14, 17, 26, 0.82);
+      backdrop-filter: blur(6px);
+      color: #f6e7c4;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .hud-tod-badge:hover {
+      border-color: rgba(240, 201, 117, 0.85);
+      background: rgba(22, 27, 41, 0.92);
+      transform: translateY(-1px);
+    }
+    .hud-tod-badge .mode-pill {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(240, 201, 117, 0.16);
+      color: var(--gold);
+    }
+    .compare-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(14, 17, 26, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text);
+      pointer-events: none;
+    }
+    .compare-pill.after {
+      border-color: rgba(114, 214, 155, 0.6);
+      color: #8ce9b0;
+    }
+    .compare-pill.before {
+      border-color: rgba(235, 134, 118, 0.55);
+      color: #f4a497;
+    }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .group-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button.ctrl {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
+    }
+    button.ctrl:hover { border-color: #4c5b80; }
+    button.ctrl.active {
+      background: rgba(240, 201, 117, 0.16);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+    }
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .note {
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Map Shadows, Day/Night &amp; Biome Atmosphere · Preview</h1>
+      <p>Real game sprites &amp; tiles · Compare Before vs. After before we apply to all 10 outdoor maps.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-wrap">
+      <canvas id="stage" width="960" height="600"></canvas>
+      <div id="compare-pill" class="compare-pill after">After · Shadows + Day/Night + Particles</div>
+      <button id="hud-tod-badge" class="hud-tod-badge" type="button" title="Click to cycle Auto → Day → Dusk → Night">
+        <span id="hud-tod-icon">☀️</span>
+        <span id="hud-tod-label">Day</span>
+        <span id="hud-tod-mode" class="mode-pill">Auto</span>
+      </button>
+    </section>
+
+    <aside class="controls">
+      <div class="group">
+        <div class="group-title">Comparison</div>
+        <div class="btn-grid">
+          <button class="ctrl active" data-compare="after">After (New)</button>
+          <button class="ctrl" data-compare="before">Before (Current)</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Biome Preset</div>
+        <div class="btn-grid">
+          <button class="ctrl active" data-biome="lanternhold">Lanternhold</button>
+          <button class="ctrl" data-biome="steppe">Sunscar Steppe</button>
+          <button class="ctrl" data-biome="mirewood">Mirewood Fen</button>
+          <button class="ctrl" data-biome="frostveil">Frostveil</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Time of Day</div>
+        <div class="btn-row">
+          <button class="ctrl" data-time="auto">Auto Cycle</button>
+          <button class="ctrl" data-time="dawn">Dawn</button>
+          <button class="ctrl active" data-time="day">Day</button>
+          <button class="ctrl" data-time="dusk">Dusk</button>
+          <button class="ctrl" data-time="night">Night</button>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Clock</span><strong id="clock-readout">12:00 · Day</strong></div>
+          <input id="clock-slider" type="range" min="0" max="24" step="0.05" value="12" />
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Shadow Style</div>
+        <div class="btn-grid">
+          <button class="ctrl active" data-shadow-style="silhouette">Asset Silhouette</button>
+          <button class="ctrl" data-shadow-style="oval">Soft Oval</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Tuning &amp; Layers</div>
+        <label class="check"><input id="chk-shadows" type="checkbox" checked /> Directional + Contact Shadows</label>
+        <label class="check"><input id="chk-glows" type="checkbox" checked /> Warm Lantern Glows</label>
+        <label class="check"><input id="chk-particles" type="checkbox" checked /> Biome Ambient Particles</label>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>Shadow Strength</span><strong id="val-shadow">100%</strong></div>
+          <input id="rng-shadow" type="range" min="0.4" max="1.6" step="0.05" value="1.0" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Night Depth</span><strong id="val-night">100%</strong></div>
+          <input id="rng-night" type="range" min="0.5" max="1.5" step="0.05" value="1.0" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Lantern Glow</span><strong id="val-glow">100%</strong></div>
+          <input id="rng-glow" type="range" min="0.4" max="1.8" step="0.05" value="1.0" />
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>Tip:</strong> Click the top-right HUD badge on the canvas to test the real in-game click-to-cycle control (<em>Auto → Day → Dusk → Night</em>).
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./map-atmosphere-preview.js"></script>
+</body>
+</html>

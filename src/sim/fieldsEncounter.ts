@@ -151,14 +151,6 @@ function buildFieldsRoom(map: FieldsMap): {
   return { room, walkable, projection };
 }
 
-/** Super-weak tuning for Tutorial Field so any solo Level 1 starter hero comfortably clears Chapter I. */
-export const TUTORIAL_FIELD_TUNING = {
-  hpScale: 0.35,
-  atkScale: 0.30,
-  xpScale: 1.5,
-  dropRateScale: 1.0,
-} as const;
-
 interface StoryBossLair {
   chapter: number;
   boss: MonsterKind;
@@ -199,9 +191,7 @@ function makeFieldMonster(
   const monsterLevel = boss
     ? mapConfig.bosses.find((spawn) => spawn.kind === kind)?.level
     : (mapConfig.monsters.find((spawn) => spawn.kind === kind)?.level ?? 1) + (stage ? STAGE_LEVEL_BONUS[stage] : 0);
-  const scale = mapId === 'tutorial'
-    ? TUTORIAL_FIELD_TUNING
-    : (stage ? getFieldStageDef(stage) : null);
+  const scale = stage ? getFieldStageDef(stage) : null;
   // The first story clear uses the expected chapter party size. Later deployments use the farming preset.
   const hpScale = storyLair ? 1.4 : scale && scale.hpScale * (storyTrail ? 0.90 : 1);
   const atkScale = storyLair ? 1.15 : scale && scale.atkScale * (storyTrail ? 0.80 : 1);
@@ -573,9 +563,7 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       fe.lootedMonsterIds.add(a.id);
       const isBoss = fe.bossConfigs.has(a.id) || a.boss !== null;
       const devCfg = getDevConfig();
-      const scale = fe.mapId === 'tutorial'
-        ? TUTORIAL_FIELD_TUNING
-        : (fe.stage ? getFieldStageDef(fe.stage) : null);
+      const scale = fe.stage ? getFieldStageDef(fe.stage) : null;
       const rawXp = Math.round(MONSTERS[a.monster].exp * (scale?.xpScale ?? 1));
       fe.pendingXp += applyExpRate(boostedCombatXp(rawXp, manuals.exp?.tier), devCfg);
       fe.pendingKills += 1;

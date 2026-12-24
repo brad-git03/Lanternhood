@@ -36,7 +36,7 @@ import {
   hasFieldStages,
   maxUnlockedFieldStage,
 } from './fieldStages';
-import { createFieldsEncounter, TUTORIAL_FIELD_TUNING } from './fieldsEncounter';
+import { createFieldsEncounter } from './fieldsEncounter';
 import { getMapConfig } from './maps';
 import { MONSTERS } from './monsters';
 import { generateMap } from './overworld';
@@ -494,9 +494,10 @@ describe('adventurerRank & progression', () => {
     expect(monsters.length).toBe(getMapConfig('tutorial').maxMonsters);
     for (const m of monsters) {
       expect(m.boss).toBeNull();
+      expect(['tutorial-earthlime', 'tutorial-earthliar']).toContain(m.monster);
       const base = MONSTERS[m.monster!].base;
-      expect(m.stats.maxHp).toBe(Math.max(4, Math.round(base.maxHp * TUTORIAL_FIELD_TUNING.hpScale)));
-      expect(m.stats.damage).toBe(Math.max(1, Math.round(base.damage * TUTORIAL_FIELD_TUNING.atkScale)));
+      expect(m.stats.maxHp).toBe(base.maxHp);
+      expect(m.stats.damage).toBe(base.damage);
     }
   });
 

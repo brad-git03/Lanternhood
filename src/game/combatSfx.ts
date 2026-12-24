@@ -218,7 +218,9 @@ const MONSTER_ATTACK: Record<string, string> = {
   slime: 'monster_slime_attack',
   bat: 'monster_bat_attack',
   earthlime: 'monster_earthlime_attack',
+  'tutorial-earthlime': 'monster_earthlime_attack',
   earthliar: 'monster_earthliar_attack',
+  'tutorial-earthliar': 'monster_earthliar_attack',
   treant: 'monster_treant_attack',
   'two-headed-serpent': 'monster_serpent_bite',
 };
@@ -229,7 +231,9 @@ const MONSTER_DEATH: Record<string, string> = {
   slime: 'monster_slime_death',
   bat: 'monster_bat_death',
   earthlime: 'monster_slime_death',
+  'tutorial-earthlime': 'monster_slime_death',
   earthliar: 'monster_bat_death',
+  'tutorial-earthliar': 'monster_bat_death',
   treant: 'monster_treant_death',
   'two-headed-serpent': 'monster_serpent_death',
 };
@@ -237,7 +241,7 @@ const MONSTER_DEATH: Record<string, string> = {
 /** Surface the hit lands on, layered quietly under the weapon. */
 function material(target: Combatant): string {
   if (target.monster === 'skeleton') return 'combat_hit-bone';
-  if (target.monster === 'slime' || target.monster === 'earthlime') return 'combat_hit-slime';
+  if (target.monster === 'slime' || target.monster === 'earthlime' || target.monster === 'tutorial-earthlime') return 'combat_hit-slime';
   if (target.team === 'hero') {
     const kit = heroKit(target);
     return kit === 'warden' || kit === 'crusader' || target.dragoon ? 'combat_hit-armor' : 'combat_hit-flesh';

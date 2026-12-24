@@ -52,7 +52,9 @@ const spriteCache = new Map<string, HTMLImageElement>();
 function idleSheetUrl(kind: MonsterKind): string | undefined {
   const folder = kind === 'skeleton' ? 'crypt-skeleton'
     : kind === 'bat' ? 'bat-familiar'
-      : kind;
+      : kind === 'tutorial-earthlime' ? 'earthlime'
+        : kind === 'tutorial-earthliar' ? 'earthliar'
+          : kind;
   const stem = folder === 'two-headed-serpent' ? 'serpent' : folder;
   return idleSheets[`../../assets/monsters/${folder}/${stem}-idle-4dir.png`];
 }

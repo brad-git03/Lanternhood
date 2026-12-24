@@ -2,7 +2,7 @@ import { getCurrentAccount, signInWithIdentifier, isSupabaseConfigured, type Aut
 import { fetchLiveGameConfig, type LiveGameConfigRecord } from '../auth/liveConfig';
 import { getSupabaseClient } from '../auth/supabaseClient';
 import { normalizeDevConfig, type DevConfig } from '../sim/devConfig';
-import type { AdminPlayerFullSave, AdminPlayerRecord } from './types';
+import type { AdminPlayerFullSave, AdminPlayerRecord, AdminProgressResetRecord } from './types';
 
 export { isSupabaseConfigured, type AuthAccount, type LiveGameConfigRecord };
 
@@ -181,5 +181,106 @@ export async function publishAdminGameConfig(
     };
   } catch {
     return { ok: false, error: 'Could not publish global game config.' };
+  }
+}
+
+function normalizeResetRecord(row: Record<string, unknown>): AdminProgressResetRecord {
+  const scope = row.scope === 'account' ? 'account' : 'global';
+  return {
+    id: String(row.id ?? ''),
+    scope,
+    wipeEpoch: Math.max(0, asInt(row.wipe_epoch, 0)),
+    label: typeof row.label === 'string' ? row.label : '',
+    targetUserId: asStr(row.target_user_id),
+    targetUsername: asStr(row.target_username),
+    targetEmail: asStr(row.target_email),
+    triggeredByEmail: asStr(row.triggered_by_email),
+    deletedAccounts: Math.max(0, asInt(row.deleted_accounts, 0)),
+    deletedSaves: Math.max(0, asInt(row.deleted_saves, 0)),
+    deletedMail: Math.max(0, asInt(row.deleted_mail, 0)),
+    deletedGiftCodes: Math.max(0, asInt(row.deleted_gift_codes, 0)),
+    createdAt: String(row.created_at ?? new Date().toISOString()),
+  };
+}
+
+export async function fetchAdminRole(): Promise<{ ok: true; role: string | null } | { ok: false; error: string }> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, error: 'Supabase is not configured in this environment.' };
+  }
+  try {
+    const { data, error } = await client.rpc('admin_mail_role');
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true, role: typeof data === 'string' ? data : null };
+  } catch {
+    return { ok: false, error: 'Could not check admin role.' };
+  }
+}
+
+export async function fetchAdminProgressResets(): Promise<
+  { ok: true; resets: AdminProgressResetRecord[] } | { ok: false; error: string }
+> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, error: 'Supabase is not configured in this environment.' };
+  }
+  try {
+    const { data, error } = await client.rpc('admin_list_progress_resets');
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    const rows = Array.isArray(data) ? data : [];
+    return {
+      ok: true,
+      resets: rows.map((row) => normalizeResetRecord(row as Record<string, unknown>)),
+    };
+  } catch {
+    return { ok: false, error: 'Could not load progress reset history.' };
+  }
+}
+
+export async function resetAllPlayerProgress(
+  label: string,
+): Promise<{ ok: true; record: AdminProgressResetRecord } | { ok: false; error: string }> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, error: 'Supabase is not configured in this environment.' };
+  }
+  try {
+    const { data, error } = await client.rpc('admin_reset_all_progress', {
+      p_label: label.trim(),
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    const row = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+    return { ok: true, record: normalizeResetRecord(row) };
+  } catch {
+    return { ok: false, error: 'Could not execute global progress reset.' };
+  }
+}
+
+export async function resetSingleAccountProgress(
+  userId: string,
+  label: string,
+): Promise<{ ok: true; record: AdminProgressResetRecord } | { ok: false; error: string }> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, error: 'Supabase is not configured in this environment.' };
+  }
+  try {
+    const { data, error } = await client.rpc('admin_reset_account_progress', {
+      p_user_id: userId,
+      p_label: label.trim(),
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    const row = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+    return { ok: true, record: normalizeResetRecord(row) };
+  } catch {
+    return { ok: false, error: 'Could not reset account progress.' };
   }
 }

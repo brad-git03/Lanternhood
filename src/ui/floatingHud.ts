@@ -11,6 +11,7 @@ import { onDevConfigChange } from '../sim/devConfig';
 import { featureLockTooltip, resolveFeatureVisibility, type DockFeatureId } from '../sim/featureGates';
 import type { FieldStage } from '../sim/fieldStages';
 import { sound } from '../game/audio';
+import { dayNightClock, isOutdoorMap, type DayNightState } from '../game/dayNight';
 import { mountEnchantModal } from './enchantModal';
 import { getPortraitStyle } from './partyCards';
 import type { Location } from './overworld';
@@ -88,7 +89,14 @@ export function mountFloatingHud({
           <strong class="fh-name" id="fh-name">Xynezak</strong>
           <span class="fh-uid" id="fh-uid">UID #000000</span>
         </div>
-        <span class="fh-rank" id="fh-rank">Adventurer Rank 1</span>
+        <div class="fh-rank-row">
+          <span class="fh-rank" id="fh-rank">Adventurer Rank 1</span>
+          <button class="fh-tod" id="fh-tod" type="button" title="Time of day — click to cycle Auto / Day / Dusk / Night" hidden>
+            <span id="fh-tod-icon" aria-hidden="true">☀️</span>
+            <b id="fh-tod-label">Day</b>
+            <em id="fh-tod-mode">Auto</em>
+          </button>
+        </div>
         <div class="fh-meta">
           <button class="fh-cp" id="fh-cp" type="button" aria-haspopup="dialog" title="View Combat Power breakdown">CP 0</button>
           <span class="fh-fps" id="fh-fps" data-tier="good" title="Gameplay frame rate and ping">
@@ -717,6 +725,8 @@ export function mountFloatingHud({
     showSound(p.sound);
     fpsEl.hidden = !p.showFps;
     setFpsMeterActive(p.showFps);
+    syncTodBadge(dayNightClock.getState());
+    todBtn.hidden = !isOutdoorMap(loc);
     applyHudScale(p.hudScale);
     if (document.activeElement !== hudScaleInput) {
       const pct = Math.round(p.hudScale * 100);
@@ -731,6 +741,26 @@ export function mountFloatingHud({
 
   const cpBreakdownModal = $<HTMLDialogElement>('cp-breakdown-modal');
   const cpBreakdownBody = $('cp-breakdown-body');
+
+  const todBtn = $<HTMLButtonElement>('fh-tod');
+  const todIcon = $('fh-tod-icon');
+  const todLabel = $('fh-tod-label');
+  const todMode = $('fh-tod-mode');
+  function syncTodBadge(st: DayNightState): void {
+    todIcon.textContent = st.icon;
+    todLabel.textContent = st.phaseLabel;
+    todMode.textContent = st.mode === 'auto' ? 'Auto' : 'Lock';
+    todBtn.dataset.phase = st.phase;
+    todBtn.title = `Time of day: ${st.phaseLabel} (${st.mode === 'auto' ? 'Auto cycle' : 'Locked'}) — click to cycle Auto / Day / Dusk / Night`;
+  }
+  todBtn.addEventListener('click', () => {
+    sound.play('ui_click');
+    syncTodBadge(dayNightClock.cycleMode());
+  });
+  dayNightClock.subscribe(syncTodBadge);
+  window.setInterval(() => {
+    if (!todBtn.hidden) syncTodBadge(dayNightClock.getState());
+  }, 1500);
 
   function renderCpBreakdown(p: typeof store.state, cp = combatPowerBreakdown(p)): void {
     const rankMods = adventurerRankCpModifiers(p.adventurerRank);

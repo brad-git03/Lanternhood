@@ -167,19 +167,21 @@ export function mountEquipmentPane(
     <div class="equip-armory-grid">
       <section class="equip-card equip-paperdoll-col" aria-label="Equipped gear">
         <div class="equip-section-title">Loadout</div>
-        <div class="equip-pd-head">
-          <div class="equip-pd-title-wrap">
-            <h3 id="equip-hero-name" class="equip-hero-name" aria-live="polite"></h3>
-            <div id="equip-hero-meta" class="equip-hero-meta"></div>
+        <div class="equip-paperdoll-body">
+          <div class="equip-pd-head">
+            <div class="equip-pd-title-wrap">
+              <h3 id="equip-hero-name" class="equip-hero-name" aria-live="polite"></h3>
+              <div id="equip-hero-meta" class="equip-hero-meta"></div>
+            </div>
+            <span id="equip-role-badge" class="equip-role-chip"></span>
           </div>
-          <span id="equip-role-badge" class="equip-role-chip"></span>
+          <div id="equip-paperdoll" class="equip-paperdoll"></div>
+          <section class="equip-stats-pane" aria-label="Character stats">
+            <div class="equip-section-title">Character Stats</div>
+            <div id="equip-live-stats" class="equip-live-stats"></div>
+            <div id="equip-slot-summary" class="equip-slot-summary"></div>
+          </section>
         </div>
-        <div id="equip-paperdoll" class="equip-paperdoll"></div>
-        <section class="equip-stats-pane" aria-label="Character stats">
-          <div class="equip-section-title">Character Stats</div>
-          <div id="equip-live-stats" class="equip-live-stats"></div>
-          <div id="equip-slot-summary" class="equip-slot-summary"></div>
-        </section>
         <div class="equip-quick-actions" role="group" aria-label="Equipment quick actions">
           <button id="equip-auto-best-btn" class="equip-qa-btn is-primary" type="button">Auto-Equip Best</button>
           <button id="equip-unequip-all-btn" class="equip-qa-btn" type="button">Unequip All</button>
@@ -574,24 +576,26 @@ export function mountEquipmentPane(
         </button>`;
 
     inspectorBodyEl.innerHTML = `
-      <div class="equip-insp-head">
-        <span class="equip-insp-icon rarity-${item.rarity}" style="color:${ITEM_COLORS[item.kind]}">${iconHtml}</span>
-        <div class="equip-insp-title-col">
-          <strong class="equip-insp-name">${esc(item.name)}</strong>
-          <div class="equip-insp-sub">
-            <span class="rarity-text-${item.rarity}">${esc(EQUIP_RARITY_LABELS[item.rarity].toUpperCase())}</span>
-            <span>· ${esc(item.kind.toUpperCase())}</span>
-            ${temper > 0 ? `<span class="equip-temper-tag">+${temper}</span>` : ''}
-          </div>
-          <div class="equip-insp-pills">
-            ${item.element ? elementPillHtml(item.element) : ''}
-            ${verdictHtml}
+      <div class="equip-insp-scroll">
+        <div class="equip-insp-head">
+          <span class="equip-insp-icon rarity-${item.rarity}" style="color:${ITEM_COLORS[item.kind]}">${iconHtml}</span>
+          <div class="equip-insp-title-col">
+            <strong class="equip-insp-name">${esc(item.name)}</strong>
+            <div class="equip-insp-sub">
+              <span class="rarity-text-${item.rarity}">${esc(EQUIP_RARITY_LABELS[item.rarity].toUpperCase())}</span>
+              <span>· ${esc(item.kind.toUpperCase())}</span>
+              ${temper > 0 ? `<span class="equip-temper-tag">+${temper}</span>` : ''}
+            </div>
+            <div class="equip-insp-pills">
+              ${item.element ? elementPillHtml(item.element) : ''}
+              ${verdictHtml}
+            </div>
           </div>
         </div>
+        <div class="equip-insp-stats">${statsHtml}</div>
+        ${renderRandomOptionsHtml(itemOptions)}
+        ${item.description ? `<p class="equip-insp-desc">${esc(item.description)}</p>` : ''}
       </div>
-      <div class="equip-insp-stats">${statsHtml}</div>
-      ${renderRandomOptionsHtml(itemOptions)}
-      ${item.description ? `<p class="equip-insp-desc">${esc(item.description)}</p>` : ''}
       <div class="equip-insp-actions">${actionBtnHtml}</div>
     `;
 

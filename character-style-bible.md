@@ -191,3 +191,45 @@ Build the **full [CLASS_NAME] kit + all [N] equippable 3D [WEAPON_TYPE]** using 
 - Export `[ID]-body-{action}-4dir.png`, default weapon overlay (with `Character_Body` `holdout = True`), `[ID]-preview-{action}-4dir.png`, `{action}-poses.json`, all equippable weapon overlays (`weapons/{weaponId}/...` with `holdout = True`), and `[ID]-full-kit-preview.gif` (3×/4× nearest-neighbor).
 - Verify exact sheet dimensions, zero cell-border clipping, unobstructed eyes in `SE`/`SW` `idle`, and outward enemy-facing weapon arcs.
 ```
+
+---
+
+## 7. Character Skins Pipeline (`assets/characters/<class>/skins/<skin-id>/`)
+
+Generating a character skin in Blender MCP is **5×–10× faster** than building a class from scratch because **all animations, camera rigs, lighting, and weapon sockets already exist in `<class>-rig.blend`!**
+
+### 7.1 Why Skins Need ZERO Weapon Re-Renders
+- Skins in *The Last Lantern* live at `assets/characters/<class>/skins/<skin-id>/modular/` and are auto-discovered by `SKIN_SHEET_GLOB` in `src/game/assets.ts`.
+- Because every skin reuses the **exact same `<class>-rig.blend` armature and actions**, all existing default weapons and equippable weapon overlays (`Holdout`-aligned) automatically fit the skin pixel-perfectly — **only the `body` layer (and `cuff` mirror where used) needs to be rendered!**
+
+### 7.2 Skin Quality Standard (Full Costume + Custom Headgear)
+- **Never do lazy flat palette swaps alone** when a skin has a distinct theme (`jester-bard`, `lich-reaper`, `raijin-samurai`, `bishop-priest`, `valkyrie-alchemist`, `dragonslayer-dragoon`, etc.).
+- Inspect the skin's existing reference image (`assets/characters/<class>/skins/<skin-id>/<skin-id>-preview.png` and `README.md`).
+- Open `<class>-rig.blend` (or fork `<class>.py` into `skins/<skin-id>/source/blender/<skin-id>.py`), keep **100% of the armature, actions, camera, and frame timings untouched**, and swap:
+  1. **Materials:** New 3-band `CONSTANT` toon palettes + unlit `Emission` accents (glowing eyes, runes, lightning, shadow flames).
+  2. **Custom 3D Headwear, Armor & Accessories:** Swap helmet/hat/hair/crown/mask/pauldrons/cape meshes parented to the exact same `Head`, `Chest`, `UpperArm`, and `Cape/Scarf` bones.
+- **Export:** Render `Character_Body` ONLY (all weapon collections hidden) into `assets/characters/<class>/skins/<skin-id>/source/blender/out/<skin-id>-body-{action}-4dir.png` plus `<skin-id>-preview.png` and `<skin-id>-animations.gif`.
+- **Wire:** Copy `<skin-id>-body-{action}-4dir.png` into `assets/characters/<class>/skins/<skin-id>/modular/` (and mirror to `<skin-id>-cuff-{action}-4dir.png` for classes that load `-cuff-` sheets: Archer, Bard, Fencer, Merchant, Ninja, Priest, Reaper, Rogue, Wizard).
+
+### 7.3 Reusable Skin Prompt Template (GPT 6.3 Astra)
+```markdown
+Build the **[SKIN_NAME]** skin (`[SKIN_ID]`) for **[CLASS_NAME]** by reusing our existing Blender rig `assets/characters/[CLASS_ID]/source/blender/[CLASS_ID]-rig.blend` (and `[CLASS_ID].py`).
+
+1. **Inspect Reference:** `assets/characters/[CLASS_ID]/skins/[SKIN_ID]/[SKIN_ID]-preview.png` and `README.md`.
+2. **Keep 100% Locked:** Armature, all existing actions & frame counts, `frameSize`, `groundAnchor`, camera (`rot('X', 60)`, `se / sw / nw / ne`), and lighting — so all existing equippable weapons align automatically!
+3. **Swap Costume & Headgear:** Replace materials with `[SKIN_NAME]`'s 3-band `CONSTANT` toon palette (+ unlit `Emission` accents) and sculpt its signature 3D headwear, armor, and cape/accessory details onto the existing `Head`, `Chest`, `UpperArm`, and secondary-motion bones.
+4. **Render Body Only (No Weapons):** Hide all weapon collections and export `[SKIN_ID]-body-{action}-4dir.png` (1 px `#140d10` outline, zero border clipping) for every action in `[CLASS_ID]` into `assets/characters/[CLASS_ID]/skins/[SKIN_ID]/source/blender/out/`, plus `[SKIN_ID]-animations.gif` (3× nearest-neighbor).
+```
+
+---
+
+## 8. Future Back-Accessory / Wings & Aura Slot Architecture
+
+Because all 20 classes and all skins share the same standardized Blender armature (`Root`, `Pelvis`, `Spine`, `Chest`, `Head`), we can cleanly add **equippable Wings, Back Halos, and Character Auras** in a future pass without touching existing body or weapon sheets:
+
+- **Back-Accessory / Wings Slot (`Socket_BackAccessory` on `Chest`):**
+  - Model animated 3D wings, floating lightning drums, or shadow mantles parented to `Chest`.
+  - Render as **two depth-split or `Holdout`-occluded overlay sheets** (`behindBody` for `SE`/`SW` where the torso is in front of the wings, and front-occluded for `NW`/`NE` where the wings sit in front of the back!) using `Character_Body` `holdout = True` so wings wrap cleanly around any class or skin.
+- **Ground / Body Aura Slot (`Socket_Aura` on `Root`):**
+  - Render looping 6–8 frame elemental/celestial ground rings or rising energy wisps anchored at `groundAnchor` (`Root`), composited cleanly beneath/around the actor in `ActorView.ts`.
+

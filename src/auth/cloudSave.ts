@@ -1,5 +1,6 @@
 import type { ProgressionStore } from '../game/save';
 import { normalizeProgression, type Progression } from '../sim/progression';
+import { getLocalWipeEpoch } from './progressReset';
 import { getSupabaseClient } from './supabaseClient';
 
 export interface CloudSaveRecord {
@@ -76,7 +77,11 @@ export async function fetchCloudSave(userId: string): Promise<{ ok: true; record
 
 type CloudSaveResult = { ok: true; updatedAt: string } | { ok: false; error: string };
 
-export async function uploadCloudSave(userId: string, state: Progression): Promise<CloudSaveResult> {
+export async function uploadCloudSave(
+  userId: string,
+  state: Progression,
+  wipeEpoch = getLocalWipeEpoch(),
+): Promise<CloudSaveResult> {
   try {
     const client = getSupabaseClient();
     if (!client) return { ok: false, error: 'Cloud save service is not configured.' };
@@ -89,11 +94,29 @@ export async function uploadCloudSave(userId: string, state: Progression): Promi
           user_id: userId,
           save_data: state,
           updated_at: updatedAt,
+          wipe_epoch: wipeEpoch,
         },
         { onConflict: 'user_id' },
       );
 
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      // Backwards-compatible fallback if migration 006_progress_reset.sql is not yet applied
+      if (/wipe_epoch/i.test(error.message) && !/Progress reset required/i.test(error.message)) {
+        const retry = await client
+          .from('player_saves')
+          .upsert(
+            {
+              user_id: userId,
+              save_data: state,
+              updated_at: updatedAt,
+            },
+            { onConflict: 'user_id' },
+          );
+        if (retry.error) return { ok: false, error: retry.error.message };
+        return { ok: true, updatedAt };
+      }
+      return { ok: false, error: error.message };
+    }
     return { ok: true, updatedAt };
   } catch {
     return { ok: false, error: 'Could not sync save to cloud.' };
@@ -203,6 +226,12 @@ export class CloudSaveSyncManager {
         if (this.session === session) {
           if (res.ok) {
             this.setState({ status: 'synced', lastSyncedAt: res.updatedAt, lastError: null });
+          } else if (/Progress reset required/i.test(res.error)) {
+            this.setState({
+              ...this.state,
+              status: 'error',
+              lastError: 'Progress was reset by an admin. Reload the game to start fresh.',
+            });
           } else {
             this.scheduleSync(session);
             this.setState({ ...this.state, status: 'error', lastError: res.error });

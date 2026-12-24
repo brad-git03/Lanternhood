@@ -60,7 +60,9 @@ export type MonsterKind =
   | 'briarstalker'
   | 'gnarlroot-sentinel'
   | 'lanternshade'
-  | 'vaelthorn';
+  | 'vaelthorn'
+  | 'tutorial-earthlime'
+  | 'tutorial-earthliar';
 
 export type DropRarity = 'common' | 'uncommon' | 'rare' | 'epic';
 
@@ -144,6 +146,8 @@ const ANIM_KITS: Record<MonsterKind, ActorAnimDef> = {
   'gnarlroot-sentinel': anim(gnarlrootSentinelJson),
   lanternshade: anim(lanternshadeJson),
   vaelthorn: anim(vaelthornJson),
+  'tutorial-earthlime': anim(earthlimeJson),
+  'tutorial-earthliar': anim(earthliarJson),
 };
 
 export interface MonsterDef {
@@ -206,6 +210,8 @@ export const MONSTERS: Record<MonsterKind, MonsterDef> = {
   'gnarlroot-sentinel': buildMonsterDef('gnarlroot-sentinel'),
   lanternshade: buildMonsterDef('lanternshade'),
   vaelthorn: buildMonsterDef('vaelthorn'),
+  'tutorial-earthlime': buildMonsterDef('tutorial-earthlime'),
+  'tutorial-earthliar': buildMonsterDef('tutorial-earthliar'),
 };
 
 /** Look up a monster definition by its ID. */

@@ -28,10 +28,13 @@ export interface InspectorRenderState {
   loading: boolean;
   error: string | null;
   fullSave: AdminPlayerFullSave | null;
+  canResetAccount?: boolean;
+  resetBusy?: boolean;
+  resetMessage?: { tone: 'ok' | 'error'; text: string } | null;
 }
 
 export function renderInspectorContent(state: InspectorRenderState): string {
-  const { player, loading, error, fullSave } = state;
+  const { player, loading, error, fullSave, canResetAccount, resetBusy, resetMessage } = state;
   const displayName = player.playerName || player.username || 'Unnamed Player';
   const uidTag = player.playerUid ? `#${player.playerUid}` : 'No UID';
 
@@ -185,6 +188,41 @@ export function renderInspectorContent(state: InspectorRenderState): string {
         <h3>Raw Cloud Save JSON</h3>
         ${rawJsonSection}
       </section>
+
+      ${
+        canResetAccount
+          ? `
+      <section class="inspector-section inspector-danger-box">
+        <h3>Danger Zone · Reset Account Progress</h3>
+        <p class="muted">
+          Clears this account's cloud save, mail inbox/claims, and gift code redemptions, and invalidates
+          their local IndexedDB save on next login. Their login credentials and profile remain intact.
+        </p>
+        <div class="inspector-reset-row">
+          <input
+            type="text"
+            class="input"
+            id="inspector-reset-reason"
+            maxlength="120"
+            placeholder="Optional reason (e.g. QA retest)"
+            ${resetBusy ? 'disabled' : ''}
+          />
+          <button
+            type="button"
+            class="btn btn-sm btn-danger"
+            data-action="reset-account-progress"
+            ${resetBusy ? 'disabled' : ''}
+          >${resetBusy ? 'Resetting…' : 'Reset Progress'}</button>
+        </div>
+        ${
+          resetMessage
+            ? `<p class="${resetMessage.tone === 'error' ? 'alert-error' : 'inspector-reset-ok'}" role="status">${escapeHtml(resetMessage.text)}</p>`
+            : ''
+        }
+      </section>
+      `
+          : ''
+      }
     </div>
   `;
 }

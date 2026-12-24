@@ -8,8 +8,8 @@
     "heroRespawnMs": 8000,
     "heroAggroRange": 7.0,
     "monsters": [
-      { "kind": "earthlime", "level": 1, "weight": 2 },
-      { "kind": "earthliar", "level": 2, "weight": 1 }
+      { "kind": "tutorial-earthlime", "level": 1, "weight": 2 },
+      { "kind": "tutorial-earthliar", "level": 2, "weight": 1 }
     ],
     "bosses": []
   },

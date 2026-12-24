@@ -47,6 +47,22 @@ export interface AdminPlayerFullSave {
   updatedAt: string | null;
 }
 
+export interface AdminProgressResetRecord {
+  id: string;
+  scope: 'global' | 'account';
+  wipeEpoch: number;
+  label: string;
+  targetUserId: string | null;
+  targetUsername: string | null;
+  targetEmail: string | null;
+  triggeredByEmail: string | null;
+  deletedAccounts: number;
+  deletedSaves: number;
+  deletedMail: number;
+  deletedGiftCodes: number;
+  createdAt: string;
+}
+
 export interface AdminKpis {
   totalAccounts: number;
   verifiedAccounts: number;

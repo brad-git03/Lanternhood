@@ -688,8 +688,11 @@ export function mountTutorialSpotlight({
     }
   }
 
+  let lastScrolledTarget: Element | null = null;
+
   function layoutSpotlight(): void {
     if (!currentStep) {
+      lastScrolledTarget = null;
       root.hidden = true;
       syncHostContainer(null);
       return;
@@ -710,6 +713,7 @@ export function mountTutorialSpotlight({
     root.classList.toggle('is-spotlight', currentStep.mode === 'spotlight');
 
     if (currentStep.mode !== 'spotlight' || !currentStep.selector) {
+      lastScrolledTarget = null;
       // If banner is shown while a modal is open, mount inside the open modal so it stays visible above it.
       const openDialogs = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]'));
       const topDialog = openDialogs[openDialogs.length - 1] ?? null;
@@ -726,6 +730,7 @@ export function mountTutorialSpotlight({
 
     const target = document.querySelector(currentStep.selector);
     if (!isElementVisible(target)) {
+      lastScrolledTarget = null;
       syncHostContainer(null);
       root.classList.remove('is-spotlight');
       root.classList.add('is-banner');
@@ -733,6 +738,13 @@ export function mountTutorialSpotlight({
       card.style.left = '';
       card.style.top = '';
       return;
+    }
+
+    if (target !== lastScrolledTarget) {
+      lastScrolledTarget = target;
+      if (typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
     }
 
     syncHostContainer(target);

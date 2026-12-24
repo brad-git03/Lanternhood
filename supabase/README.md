@@ -13,6 +13,7 @@
      ```
    - For the player inbox and the admin Mail tab, also run [004_mail.sql](migrations/004_mail.sql).
    - For Redeem a Code and the superadmin Gift Codes tab, run [005_gift_codes.sql](migrations/005_gift_codes.sql) after Mail.
+   - For Global Progress Wipe, Single-Account Progress Reset, and Wipe History in the Admin Panel, run [006_progress_reset.sql](migrations/006_progress_reset.sql) after Gift Codes.
 3. **Configure Email Verification**:
    - Go to **Authentication → Providers → Email** and ensure **Confirm email** is enabled.
    - Go to **Authentication → URL Configuration**:

@@ -1,14 +1,17 @@
 import './admin.css';
 import { mountAdminMail } from './mailTab';
 import { mountGiftCodesTab } from './giftCodesTab';
+import { mountMaintenanceTab } from './maintenanceTab';
 import {
   checkIsCurrentUserAdmin,
   fetchAdminGameConfig,
   fetchAdminPlayers,
   fetchAdminPlayerSave,
+  fetchAdminRole,
   getAdminSessionAccount,
   isSupabaseConfigured,
   publishAdminGameConfig,
+  resetSingleAccountProgress,
   signInAdmin,
   signOutAdmin,
   type AuthAccount,
@@ -29,10 +32,10 @@ import {
   type FeatureFilterMode,
 } from './liveConfigTab';
 import { DEFAULT_DEV_CONFIG, normalizeDevConfig, type DevConfig, type FeatureOverride } from '../sim/devConfig';
-import type { AdminAnalytics, AdminPlayerFullSave, AdminPlayerRecord } from './types';
+import type { AdminAnalytics, AdminPlayerFullSave, AdminPlayerRecord, AdminProgressResetRecord } from './types';
 
 type GateState = 'loading' | 'unauthenticated' | 'forbidden' | 'ready';
-type ActiveTab = 'overview' | 'players' | 'accounts' | 'config' | 'mail' | 'gift-codes';
+type ActiveTab = 'overview' | 'players' | 'accounts' | 'config' | 'mail' | 'gift-codes' | 'maintenance';
 type SortDir = 'asc' | 'desc';
 
 type PlayerSortKey =
@@ -59,6 +62,7 @@ interface AppState {
   gate: GateState;
   isDemoMode: boolean;
   account: AuthAccount | null;
+  adminRole: string | null;
   authError: string | null;
   authBusy: boolean;
   dataLoading: boolean;
@@ -66,6 +70,7 @@ interface AppState {
   lastFetchedAt: string | null;
   players: AdminPlayerRecord[];
   demoSaves: Record<string, AdminPlayerFullSave>;
+  demoResetHistory: AdminProgressResetRecord[];
   analytics: AdminAnalytics | null;
   activeTab: ActiveTab;
   rankChartMode: RankChartMode;
@@ -87,6 +92,8 @@ interface AppState {
   inspectorLoading: boolean;
   inspectorError: string | null;
   inspectorSave: AdminPlayerFullSave | null;
+  inspectorResetBusy: boolean;
+  inspectorResetMessage: { tone: 'ok' | 'error'; text: string } | null;
   // Live Config & Features tab
   savedConfig: DevConfig;
   draftConfig: DevConfig;
@@ -103,6 +110,7 @@ const state: AppState = {
   gate: 'loading',
   isDemoMode: false,
   account: null,
+  adminRole: null,
   authError: null,
   authBusy: false,
   dataLoading: false,
@@ -110,6 +118,7 @@ const state: AppState = {
   lastFetchedAt: null,
   players: [],
   demoSaves: {},
+  demoResetHistory: [],
   analytics: null,
   activeTab: 'overview',
   rankChartMode: 'rank',
@@ -128,6 +137,8 @@ const state: AppState = {
   inspectorLoading: false,
   inspectorError: null,
   inspectorSave: null,
+  inspectorResetBusy: false,
+  inspectorResetMessage: null,
   savedConfig: cloneDevConfig(DEFAULT_DEV_CONFIG),
   draftConfig: cloneDevConfig(DEFAULT_DEV_CONFIG),
   configUpdatedAt: null,
@@ -188,6 +199,8 @@ async function enterDemoMode(): Promise<void> {
   const mod = await import('./demoData');
   const demo = mod.buildDemoDataset(Date.now());
   state.isDemoMode = true;
+  state.adminRole = 'superadmin';
+  state.demoResetHistory = [];
   state.gate = 'ready';
   state.dataError = null;
   state.players = demo.players;
@@ -274,9 +287,13 @@ async function verifySessionAndLoad(): Promise<void> {
   if (!adminCheck.isAdmin) {
     state.gate = 'forbidden';
     state.authError = null;
+    state.adminRole = null;
     render();
     return;
   }
+
+  const roleRes = await fetchAdminRole();
+  state.adminRole = roleRes.ok ? roleRes.role : null;
 
   state.gate = 'ready';
   await loadLivePlayers();
@@ -289,6 +306,8 @@ async function openInspector(userId: string): Promise<void> {
   state.inspectedPlayer = player;
   state.inspectorError = null;
   state.inspectorSave = null;
+  state.inspectorResetBusy = false;
+  state.inspectorResetMessage = null;
 
   if (!player.hasSave) {
     state.inspectorLoading = false;
@@ -323,6 +342,8 @@ function closeInspector(): void {
   state.inspectorLoading = false;
   state.inspectorError = null;
   state.inspectorSave = null;
+  state.inspectorResetBusy = false;
+  state.inspectorResetMessage = null;
   renderDrawerOnly();
 }
 
@@ -862,6 +883,8 @@ function renderDashboard(): string {
     tabBody = '<section id="admin-mail-tab" aria-label="Mail administration"></section>';
   } else if (state.activeTab === 'gift-codes') {
     tabBody = '<section id="admin-gift-codes-tab" aria-label="Gift code administration"></section>';
+  } else if (state.activeTab === 'maintenance') {
+    tabBody = '<section id="admin-maintenance-tab" aria-label="Maintenance and progress reset"></section>';
   } else if (state.dataLoading && !state.analytics) {
     tabBody = '<div class="empty-state">Loading player and account data from Supabase...</div>';
   } else if (state.dataError && !state.analytics) {
@@ -907,6 +930,7 @@ function renderDashboard(): string {
             <button type="button" class="nav-tab ${state.activeTab === 'config' ? 'active' : ''}" data-tab="config">Live Config &amp; Features${dirtyConfigCount > 0 ? ` <span class="tab-dot">${dirtyConfigCount}</span>` : ''}</button>
             <button type="button" class="nav-tab ${state.activeTab === 'mail' ? 'active' : ''}" data-tab="mail">Mail</button>
             <button type="button" class="nav-tab ${state.activeTab === 'gift-codes' ? 'active' : ''}" data-tab="gift-codes">Gift Codes</button>
+            <button type="button" class="nav-tab ${state.activeTab === 'maintenance' ? 'active' : ''}" data-tab="maintenance">Maintenance</button>
           </nav>
         </div>
 
@@ -954,9 +978,95 @@ function renderDrawerOnly(): void {
     loading: state.inspectorLoading,
     error: state.inspectorError,
     fullSave: state.inspectorSave,
+    canResetAccount: state.adminRole === 'superadmin' || state.isDemoMode,
+    resetBusy: state.inspectorResetBusy,
+    resetMessage: state.inspectorResetMessage,
   });
 
   panel.querySelector('[data-action="close-drawer"]')?.addEventListener('click', closeInspector);
+
+  panel.querySelector('[data-action="reset-account-progress"]')?.addEventListener('click', async () => {
+    const target = state.inspectedPlayer;
+    if (!target || state.inspectorResetBusy) return;
+    const labelName = target.username ? `@${target.username}` : target.email || target.userId;
+    const confirmed = window.confirm(
+      `Reset all game progress for ${labelName}?\n\nThis clears their cloud save, mail state, and gift code redemptions, and forces their local save to reset on next login. Their login account will remain intact.`,
+    );
+    if (!confirmed) return;
+
+    const reasonEl = panel.querySelector<HTMLInputElement>('#inspector-reset-reason');
+    const reason = reasonEl?.value.trim() ?? '';
+
+    state.inspectorResetBusy = true;
+    state.inspectorResetMessage = null;
+    renderDrawerOnly();
+
+    if (state.isDemoMode) {
+      delete state.demoSaves[target.userId];
+      state.players = state.players.map((p) =>
+        p.userId === target.userId
+          ? {
+              ...p,
+              hasSave: false,
+              saveUpdatedAt: null,
+              onboarded: false,
+              level: 1,
+              xp: 0,
+              marks: 0,
+              adventurerRank: 1,
+              adventurerRankXp: 0,
+              journalChapter: 1,
+              cryptHighestCleared: 0,
+              guildWarRank: 1,
+              guildWarTrophies: 0,
+              claimedRunsCount: 0,
+              activeParty: [],
+              materials: { cyanCrystal: 0, purpleCrystal: 0 },
+              gacha: { summons: 0, shards: 0, pity: 0, skinPity: 0 },
+            }
+          : p,
+      );
+      state.analytics = computeAdminAnalytics(state.players);
+      state.demoResetHistory = [
+        {
+          id: `demo-reset-${Date.now()}`,
+          scope: 'account',
+          wipeEpoch: state.demoResetHistory[0]?.wipeEpoch ?? 0,
+          label: reason,
+          targetUserId: target.userId,
+          targetUsername: target.username || null,
+          targetEmail: target.email || null,
+          triggeredByEmail: 'demo-admin@local',
+          deletedAccounts: 0,
+          deletedSaves: target.hasSave ? 1 : 0,
+          deletedMail: 0,
+          deletedGiftCodes: 0,
+          createdAt: new Date().toISOString(),
+        },
+        ...state.demoResetHistory,
+      ];
+      state.inspectedPlayer = state.players.find((p) => p.userId === target.userId) ?? null;
+      state.inspectorSave = null;
+      state.inspectorResetBusy = false;
+      state.inspectorResetMessage = { tone: 'ok', text: `Progress reset for ${labelName} (Demo Mode).` };
+      render();
+      return;
+    }
+
+    const res = await resetSingleAccountProgress(target.userId, reason);
+    state.inspectorResetBusy = false;
+    if (!res.ok) {
+      state.inspectorResetMessage = { tone: 'error', text: res.error };
+      renderDrawerOnly();
+      return;
+    }
+
+    state.inspectorSave = null;
+    state.inspectorResetMessage = { tone: 'ok', text: `Progress reset for ${labelName}.` };
+    await loadLivePlayers();
+    state.inspectedPlayer = state.players.find((p) => p.userId === target.userId) ?? null;
+    renderDrawerOnly();
+  });
 
   panel.querySelector('[data-action="copy-json"]')?.addEventListener('click', async (e) => {
     if (!state.inspectorSave) return;
@@ -1294,6 +1404,47 @@ function render(): void {
   if (mailTab) mountAdminMail(mailTab, state.players, state.isDemoMode);
   const giftCodesTab = appRoot.querySelector<HTMLElement>('#admin-gift-codes-tab');
   if (giftCodesTab) mountGiftCodesTab(giftCodesTab, state.isDemoMode);
+  const maintenanceTab = appRoot.querySelector<HTMLElement>('#admin-maintenance-tab');
+  if (maintenanceTab) {
+    mountMaintenanceTab(maintenanceTab, {
+      players: state.players,
+      isSuperadmin: state.adminRole === 'superadmin',
+      isDemoMode: state.isDemoMode,
+      demoHistory: state.demoResetHistory,
+      onGlobalWipeCompleted: async (record) => {
+        closeInspector();
+        if (state.isDemoMode) {
+          state.players = state.players
+            .filter((p) => p.isAdmin)
+            .map((p) => ({
+              ...p,
+              hasSave: false,
+              saveUpdatedAt: null,
+              onboarded: false,
+              level: 1,
+              xp: 0,
+              marks: 0,
+              adventurerRank: 1,
+              adventurerRankXp: 0,
+              journalChapter: 1,
+              cryptHighestCleared: 0,
+              guildWarRank: 1,
+              guildWarTrophies: 0,
+              claimedRunsCount: 0,
+              activeParty: [],
+              materials: { cyanCrystal: 0, purpleCrystal: 0 },
+              gacha: { summons: 0, shards: 0, pity: 0, skinPity: 0 },
+            }));
+          state.demoSaves = {};
+          state.demoResetHistory = [record, ...state.demoResetHistory];
+          state.analytics = computeAdminAnalytics(state.players);
+          render();
+        } else {
+          await loadLivePlayers();
+        }
+      },
+    });
+  }
 
   if (state.gate === 'ready' && state.activeTab === 'overview' && state.analytics) {
     charts.renderAll(state.analytics, {

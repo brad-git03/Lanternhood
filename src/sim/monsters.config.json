@@ -2005,5 +2005,79 @@
         "wildOnly": true
       }
     ]
+  },
+  "tutorial-earthlime": {
+    "id": "tutorial-earthlime",
+    "name": "Young Earthlime",
+    "element": "earth",
+    "exp": 21,
+    "stats": {
+      "maxHp": 18,
+      "damage": 2,
+      "range": 1.25,
+      "moveSpeed": 1,
+      "aggroRange": 5.5,
+      "recoveryMs": 750,
+      "attackSpeedPct": 0,
+      "critChancePct": 0,
+      "critDamagePct": 175,
+      "magicAttack": 0,
+      "castSpeedPct": 0
+    },
+    "drops": [
+      {
+        "itemId": "rich-loam",
+        "name": "Rich Loam",
+        "rarity": "common",
+        "dropRate": 0.1,
+        "minQty": 1,
+        "maxQty": 2
+      },
+      {
+        "itemId": "earthen-gel",
+        "name": "Earthen Gel",
+        "rarity": "common",
+        "dropRate": 0.1,
+        "minQty": 1,
+        "maxQty": 1
+      }
+    ]
+  },
+  "tutorial-earthliar": {
+    "id": "tutorial-earthliar",
+    "name": "Young Earthliar",
+    "element": "earth",
+    "exp": 30,
+    "stats": {
+      "maxHp": 22,
+      "damage": 2,
+      "range": 1.35,
+      "moveSpeed": 1.5,
+      "aggroRange": 6,
+      "recoveryMs": 650,
+      "attackSpeedPct": 0,
+      "critChancePct": 0,
+      "critDamagePct": 175,
+      "magicAttack": 0,
+      "castSpeedPct": 0
+    },
+    "drops": [
+      {
+        "itemId": "tanned-wing-leather",
+        "name": "Tanned Wing Leather",
+        "rarity": "common",
+        "dropRate": 0.1,
+        "minQty": 1,
+        "maxQty": 2
+      },
+      {
+        "itemId": "tufted-bat-fur",
+        "name": "Tufted Bat Fur",
+        "rarity": "common",
+        "dropRate": 0.1,
+        "minQty": 1,
+        "maxQty": 2
+      }
+    ]
   }
 }

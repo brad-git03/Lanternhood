@@ -4,6 +4,9 @@
 // and pond features. Farmers, crops and oaks follow the work simulation each frame.
 import { sound } from './audio';
 import Phaser from 'phaser';
+import { bakeGround, type GroundPiece } from './groundBaker';
+import { BIOME_ATMOSPHERE } from './dayNight';
+import { ensureRadialGlowTexture, RADIAL_GLOW_KEY } from './mapAtmosphere';
 import farmerKit from '../../assets/characters/farmer/farmer-animation.json';
 import farmerIdle from '../../assets/characters/farmer/farmer-idle-4dir.png';
 import farmerWalk from '../../assets/characters/farmer/farmer-walk-4dir.png';
@@ -67,7 +70,9 @@ export class TownView {
   private fishermen = new Map<string, { container: Phaser.GameObjects.Container; line: Phaser.GameObjects.Graphics; hook: Phaser.GameObjects.Image }>();
   private storage: Phaser.GameObjects.Sprite[] = [];
   private fx: { obj: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Alpha & Phaser.GameObjects.Components.Transform; t0: number; kind: 'item' | 'seed'; y0: number }[] = [];
-  private ambientFx: { obj: Phaser.GameObjects.Arc; kind: 'lantern' | 'sparkle'; phase: number; baseAlpha: number; baseScale: number }[] = [];
+  private ambientFx: { obj: Phaser.GameObjects.Arc | Phaser.GameObjects.Image; kind: 'lantern' | 'sparkle'; phase: number; baseAlpha: number; baseScale: number }[] = [];
+  private castShadowChunks: Phaser.GameObjects.RenderTexture[] = [];
+  private nightIntensity = 0;
   private lotOutline: Phaser.GameObjects.Graphics | null = null;
   private consumed = 0;
   /** Last seen action per fisherman, so each cast, bite and catch sounds once. */
@@ -99,15 +104,35 @@ export class TownView {
   /** Draw the layout's water, buildings, fences, props and trees. */
   draw(town: TownLayout, proj: IsoProjection): void {
     this.clear();
+    ensureRadialGlowTexture(this.scene);
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => { this.objects.push(o); return o; };
     const edge = this.area(proj, 0, 0, town.size, town.size);
     const maskShape = add(this.scene.make.graphics({}, false).fillStyle(0xffffff).fillPoints(edge, true));
     const mapMask = maskShape.createGeometryMask();
+    const castSilhouettes: GroundPiece[] = [];
+    const townBio = BIOME_ATMOSPHERE.town;
+    const flatKinds = new Set(['river', 'river-bridge', 'pond', 'flower-bed']);
     for (const f of town.features) {
       const sprite = this.createFeatureSprite(f, proj, false);
       if (!sprite) continue;
       if ((f.kind === 'river' || f.kind === 'river-bridge') && !riverContinuation(f, town.size)) {
         sprite.setMask(mapMask);
+      }
+      if (!flatKinds.has(f.kind)) {
+        castSilhouettes.push({
+          kind: 'silhouette',
+          key: sprite.texture.key,
+          frame: sprite.frame?.name,
+          x: sprite.x,
+          y: sprite.y,
+          originX: sprite.originX,
+          originY: sprite.originY,
+          scaleX: sprite.scaleX,
+          scaleY: sprite.scaleY,
+          flipX: sprite.flipX,
+          color: townBio.shadowColor,
+          alpha: townBio.castAlpha,
+        });
       }
       if (
         f.kind === 'pine' || f.kind === 'grove' || f.kind === 'cottage' || f.kind === 'cottage-townhouse' || f.kind === 'cottage-thatch'
@@ -117,26 +142,29 @@ export class TownView {
         const center = project(proj, { gx: f.at.gx + f.w / 2, gy: f.at.gy + f.h / 2 });
         const s = f.scale ?? 1;
         const [sw, sh] = f.kind === 'plaza-fountain' ? [102, 42]
-          : f.kind === 'lantern-post' || f.kind === 'signpost' ? [26, 11]
-          : [42, 17];
-        add(this.scene.add.ellipse(center.x, center.y + 1, sw * s, sh * s, 0x090b12, 0.25).setDepth(-90));
+          : f.kind === 'lantern-post' || f.kind === 'signpost' ? [22, 9]
+          : [38, 15];
+        add(this.scene.add.ellipse(center.x, center.y + 1, sw * s, sh * s, townBio.shadowColor, townBio.contactAlpha).setDepth(-90));
       }
       if (f.kind === 'lantern-post') {
         const center = project(proj, { gx: f.at.gx + f.w / 2, gy: f.at.gy + f.h / 2 });
         const s = f.scale ?? 1;
         const phase = (f.at.gx * 1.7 + f.at.gy * 2.3) % (Math.PI * 2);
-        const halo = add(this.scene.add.circle(Math.round(center.x - (f.flipped ? -5 : 5) * s), Math.round(center.y - 44 * s), 16 * s, 0xffc864, 0.24)
-          .setBlendMode(Phaser.BlendModes.ADD).setDepth(sprite.depth + 2));
-        this.ambientFx.push({ obj: halo, kind: 'lantern', phase, baseAlpha: 0.24, baseScale: 1 });
-        const pool = add(this.scene.add.circle(Math.round(center.x), Math.round(center.y + 2), 20 * s, 0xffb84d, 0.11)
-          .setScale(1.35, 0.65).setBlendMode(Phaser.BlendModes.ADD).setDepth(-89));
-        this.ambientFx.push({ obj: pool, kind: 'lantern', phase: phase + 0.5, baseAlpha: 0.11, baseScale: 1 });
+        const halo = add(this.scene.add.image(Math.round(center.x - (f.flipped ? -5 : 5) * s), Math.round(center.y - 44 * s), RADIAL_GLOW_KEY)
+          .setTint(0xffc864).setScale(2.1 * s).setAlpha(0.24)
+          .setBlendMode(Phaser.BlendModes.ADD).setDepth(4600));
+        this.ambientFx.push({ obj: halo, kind: 'lantern', phase, baseAlpha: 0.48, baseScale: 2.1 * s });
+        const pool = add(this.scene.add.image(Math.round(center.x), Math.round(center.y + 2), RADIAL_GLOW_KEY)
+          .setTint(0xffb84d).setScale(1.85 * s, 0.85 * s).setAlpha(0.12)
+          .setBlendMode(Phaser.BlendModes.ADD).setDepth(-88));
+        this.ambientFx.push({ obj: pool, kind: 'lantern', phase: phase + 0.5, baseAlpha: 0.28, baseScale: 1.85 * s });
       } else if (f.kind === 'plaza-fountain') {
         const center = project(proj, { gx: f.at.gx + f.w / 2, gy: f.at.gy + f.h / 2 });
         const s = f.scale ?? 1;
-        const finial = add(this.scene.add.circle(Math.round(center.x), Math.round(center.y - 96 * s), 13 * s, 0xffd27a, 0.26)
-          .setBlendMode(Phaser.BlendModes.ADD).setDepth(sprite.depth + 2));
-        this.ambientFx.push({ obj: finial, kind: 'lantern', phase: 0.4, baseAlpha: 0.26, baseScale: 1 });
+        const finial = add(this.scene.add.image(Math.round(center.x), Math.round(center.y - 96 * s), RADIAL_GLOW_KEY)
+          .setTint(0xffd27a).setScale(1.65 * s).setAlpha(0.26)
+          .setBlendMode(Phaser.BlendModes.ADD).setDepth(4600));
+        this.ambientFx.push({ obj: finial, kind: 'lantern', phase: 0.4, baseAlpha: 0.46, baseScale: 1.65 * s });
         const glints: [number, number, number][] = [[-22, -16, 0], [20, -14, 1.6], [-8, -6, 3.1], [12, -26, 4.7]];
         for (const [dx, dy, ph] of glints) {
           const sp = add(this.scene.add.circle(Math.round(center.x + dx * s), Math.round(center.y + dy * s), 2.5 * s, 0xd4f6ff, 0.6)
@@ -147,6 +175,10 @@ export class TownView {
       if (f.kind === 'storage') this.storage.push(sprite as Phaser.GameObjects.Sprite);
       add(sprite);
       if (f.id !== undefined) this.placed.push({ image: sprite, id: f.id, feature: f, tieY: sprite.depth });
+    }
+    if (castSilhouettes.length) {
+      this.castShadowChunks = bakeGround(this.scene, castSilhouettes, -92, false);
+      for (const chunk of this.castShadowChunks) add(chunk);
     }
     this.placed.sort((a, b) => b.image.depth - a.image.depth || b.id - a.id);
     // Lot names, painted on the ground.
@@ -374,12 +406,22 @@ export class TownView {
     });
   }
 
+  setDayNight(nightIntensity: number, castShadowFade: number): void {
+    this.nightIntensity = nightIntensity;
+    for (const chunk of this.castShadowChunks) {
+      if (chunk.active && Math.abs(chunk.alpha - castShadowFade) > 0.005) {
+        chunk.setAlpha(castShadowFade);
+      }
+    }
+  }
+
   private updateAmbientFx(now: number): void {
     const t = now * 0.001;
+    const nightBoost = 0.22 + this.nightIntensity * 1.1;
     for (const fx of this.ambientFx) {
       if (fx.kind === 'lantern') {
-        const pulse = 0.84 + 0.16 * Math.sin(t * 3.1 + fx.phase) + 0.07 * Math.sin(t * 7.3 + fx.phase * 1.7);
-        fx.obj.setAlpha(fx.baseAlpha * pulse);
+        const pulse = 0.86 + 0.14 * Math.sin(t * 3.1 + fx.phase) + 0.06 * Math.sin(t * 7.3 + fx.phase * 1.7);
+        fx.obj.setAlpha(Math.min(1, fx.baseAlpha * nightBoost * pulse));
       } else {
         const wave = Math.max(0, Math.sin(t * 2.6 + fx.phase));
         const shimmer = wave * wave;
@@ -504,7 +546,7 @@ export class TownView {
     for (const view of this.restViews.values()) view.root.destroy();
     this.restViews.clear();
     for (const f of this.fx) f.obj.destroy();
-    this.objects = []; this.placed = []; this.crops.clear(); this.cropBoxes.clear(); this.oaks.clear(); this.oakBoxes.clear(); this.farmers.clear(); this.farmerBoxes.clear(); this.fishermen.clear(); this.fx = []; this.ambientFx = []; this.storage = [];
+    this.objects = []; this.placed = []; this.crops.clear(); this.cropBoxes.clear(); this.oaks.clear(); this.oakBoxes.clear(); this.farmers.clear(); this.farmerBoxes.clear(); this.fishermen.clear(); this.fx = []; this.ambientFx = []; this.storage = []; this.castShadowChunks = [];
     this.lotOutline = null;
     this.consumed = 0;
     this.fisherActions.clear();

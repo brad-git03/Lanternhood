@@ -21,6 +21,12 @@ import {
   summarizeSave,
   uploadCloudSave,
 } from '../auth/cloudSave';
+import {
+  fetchAccountResetAt,
+  fetchServerResetState,
+  reconcileAccountReset,
+  reconcileGlobalWipe,
+} from '../auth/progressReset';
 import type { ProgressionStore } from '../game/save';
 import { DIRECTIONS } from '../sim/clips';
 import {
@@ -146,7 +152,10 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
         statusEl.dataset.tone = '';
       }
 
-      const cloudRes = await fetchCloudSave(account.userId);
+      const [cloudRes, accountResetRes] = await Promise.all([
+        fetchCloudSave(account.userId),
+        fetchAccountResetAt(account.userId),
+      ]);
       if (!cloudRes.ok) {
         if (statusEl) {
           statusEl.textContent = `Could not check cloud saves. Playing locally with sync paused. ${cloudRes.error}`;
@@ -164,6 +173,19 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
       }
 
       const cloudRecord = cloudRes.record;
+      if (accountResetRes.ok) {
+        const accountReset = await reconcileAccountReset(
+          account.userId,
+          store,
+          Boolean(cloudRecord),
+          accountResetRes.resetAt,
+        );
+        if (accountReset.wiped && accountReset.notice && statusEl) {
+          statusEl.textContent = accountReset.notice;
+          statusEl.dataset.tone = 'ok';
+        }
+      }
+
       const localState = store.state;
 
       if (cloudRecord) {
@@ -467,6 +489,22 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
         topBanner = { text: callback.message, tone: 'error' };
       } else {
         activeAccount = await getCurrentAccount();
+      }
+
+      if (isSupabaseConfigured()) {
+        const resetRes = await fetchServerResetState();
+        if (resetRes.ok) {
+          const reconciled = await reconcileGlobalWipe(store, resetRes.state, {
+            hadSession: Boolean(activeAccount),
+            signOutLocal: () => signOutAccount('local'),
+          });
+          if (reconciled.wiped) {
+            activeAccount = null;
+            if (reconciled.notice && (!topBanner || topBanner.tone !== 'error')) {
+              topBanner = { text: reconciled.notice, tone: 'ok' };
+            }
+          }
+        }
       }
 
       renderScreen();

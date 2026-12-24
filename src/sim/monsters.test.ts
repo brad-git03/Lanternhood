@@ -34,6 +34,8 @@ const ALL_KINDS: MonsterKind[] = [
   'gnarlroot-sentinel',
   'lanternshade',
   'vaelthorn',
+  'tutorial-earthlime',
+  'tutorial-earthliar',
 ];
 
 describe('monster DB config', () => {
@@ -57,6 +59,12 @@ describe('monster DB config', () => {
     expect(MONSTERS.lanternshade.anim.footprintTiles).toBeUndefined();
     expect(MONSTERS.vaelthorn.anim.footprintTiles).toBeUndefined();
     expect(MONSTERS.earthlime.isBoss).toBe(false);
+    expect(MONSTERS['tutorial-earthlime'].name).toBe('Young Earthlime');
+    expect(MONSTERS['tutorial-earthlime'].base.maxHp).toBe(18);
+    expect(MONSTERS['tutorial-earthliar'].name).toBe('Young Earthliar');
+    expect(MONSTERS['tutorial-earthliar'].base.maxHp).toBe(22);
+    expect(MONSTERS['tutorial-earthlime'].drops.every((d) => d.rarity === 'common')).toBe(true);
+    expect(MONSTERS['tutorial-earthliar'].drops.every((d) => d.rarity === 'common')).toBe(true);
   });
 
   it('gives Earthlime, Treant, and Earthliar at least 5 configured drops each', () => {
