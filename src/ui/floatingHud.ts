@@ -62,6 +62,19 @@ export interface FloatingHudHandle {
   refresh: () => void;
 }
 
+export function formatCompactNumber(value: number): string {
+  const abs = Math.abs(value);
+  if (abs < 10_000) return Math.round(value).toLocaleString();
+  if (abs < 1_000_000) {
+    const scaled = value / 1_000;
+    const text = Math.abs(scaled) >= 100 ? Math.round(scaled).toString() : scaled.toFixed(1).replace(/\.0$/, '');
+    return `${text}K`;
+  }
+  const scaled = value / 1_000_000;
+  const text = Math.abs(scaled) >= 100 ? Math.round(scaled).toString() : scaled.toFixed(2).replace(/\.?0+$/, '');
+  return `${text}M`;
+}
+
 export function mountFloatingHud({
   appRoot,
   scene,
@@ -83,39 +96,37 @@ export function mountFloatingHud({
   bar.className = 'floating-top-hud';
   bar.innerHTML = `
     <section class="player-hud-card" aria-label="Player status">
-      <div class="fh-avatar" aria-hidden="true"><span id="fh-avatar">X</span></div>
+      <button class="fh-avatar" id="fh-avatar-btn" type="button" aria-haspopup="dialog" aria-controls="settings-modal" aria-label="Open player profile and settings">
+        <span class="fh-avatar-frame" aria-hidden="true"><span id="fh-avatar">X</span></span>
+        <em class="fh-rank-badge" id="fh-rank-badge" aria-label="Adventurer Rank 1">1</em>
+      </button>
       <div class="fh-info">
-        <div class="fh-identity">
+        <div class="fh-top-row">
           <strong class="fh-name" id="fh-name">Xynezak</strong>
-          <span class="fh-uid" id="fh-uid">UID #000000</span>
-        </div>
-        <div class="fh-rank-row">
-          <span class="fh-rank" id="fh-rank">Adventurer Rank 1</span>
+          <button class="fh-cp" id="fh-cp" type="button" aria-haspopup="dialog" title="View Combat Power breakdown">CP 0</button>
           <button class="fh-tod" id="fh-tod" type="button" title="Time of day — click to cycle Auto / Day / Dusk / Night" hidden>
             <span id="fh-tod-icon" aria-hidden="true">☀️</span>
-            <b id="fh-tod-label">Day</b>
-            <em id="fh-tod-mode">Auto</em>
+            <i class="fh-tod-auto" id="fh-tod-auto" aria-hidden="true"></i>
           </button>
         </div>
         <div class="fh-meta">
-          <button class="fh-cp" id="fh-cp" type="button" aria-haspopup="dialog" title="View Combat Power breakdown">CP 0</button>
-          <span class="fh-fps" id="fh-fps" data-tier="good" title="Gameplay frame rate and ping">
-            <i aria-hidden="true"></i>
-            <b id="fh-fps-val">-- FPS · -- ms</b>
-          </span>
-          <span class="fh-gold" title="Gold">
-            <img src="${GOLD_COIN_URL}" width="14" height="14" alt="">
+          <span class="fh-gold" id="fh-gold-wrap" title="Gold">
+            <img src="${GOLD_COIN_URL}" width="13" height="13" alt="">
             <span class="fh-currency-label">Gold</span>
             <b id="fh-gold">0</b>
           </span>
-          <span class="fh-marks" title="Grave Marks">
-            <img src="${GRAVE_MARK_URL}" width="14" height="14" alt="">
-            <span class="fh-currency-label">Grave Marks</span>
+          <span class="fh-marks" id="fh-marks-wrap" title="Grave Marks">
+            <img src="${GRAVE_MARK_URL}" width="13" height="13" alt="">
+            <span class="fh-currency-label">Marks</span>
             <b id="fh-marks">0</b>
           </span>
         </div>
       </div>
     </section>
+    <span class="fh-fps" id="fh-fps" data-tier="good" title="Gameplay frame rate and ping">
+      <i aria-hidden="true"></i>
+      <b id="fh-fps-val">-- FPS · -- ms</b>
+    </span>
 
     <div class="mobile-menu-scrim" hidden></div>
     <nav class="mobile-quick-dock" aria-label="Quick actions">
@@ -246,6 +257,10 @@ export function mountFloatingHud({
             <span>Player UID</span>
             <strong id="settings-uid-val">UID #000000</strong>
           </div>
+          <div class="settings-uid-row">
+            <span>Adventurer Rank</span>
+            <strong id="settings-rank-val">Rank 1 · Lantern Initiate</strong>
+          </div>
           <label class="settings-field">
             <span>Crypt Zoom</span>
             <select id="settings-zoom-select">
@@ -354,14 +369,16 @@ export function mountFloatingHud({
   appRoot.appendChild(modals);
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const avatarBtn = $<HTMLButtonElement>('fh-avatar-btn');
   const avatarEl = $('fh-avatar');
+  const rankBadgeEl = $('fh-rank-badge');
   const nameEl = $('fh-name');
-  const uidEl = $('fh-uid');
-  const rankEl = $('fh-rank');
   const cpEl = $('fh-cp');
   const fpsEl = $('fh-fps');
   const fpsValEl = $('fh-fps-val');
+  const goldWrapEl = $('fh-gold-wrap');
   const goldEl = $('fh-gold');
+  const marksWrapEl = $('fh-marks-wrap');
   const marksEl = $('fh-marks');
 
   const homeBtn = $<HTMLButtonElement>('floating-home-btn');
@@ -548,6 +565,7 @@ export function mountFloatingHud({
   const settingsModal = $<HTMLDialogElement>('settings-modal');
   const nameInput = $<HTMLInputElement>('settings-name-input');
   const uidVal = $('settings-uid-val');
+  const settingsRankVal = $('settings-rank-val');
   const zoomSelect = $<HTMLSelectElement>('settings-zoom-select');
   const hudScaleInput = $<HTMLInputElement>('settings-hud-scale');
   const hudScaleVal = $('settings-hud-scale-val');
@@ -680,12 +698,11 @@ export function mountFloatingHud({
     avatarEl.style.backgroundImage = portrait?.backgroundImage ?? '';
     avatarEl.style.backgroundPosition = portrait?.backgroundPosition ?? '';
     nameEl.textContent = p.playerName;
-    uidEl.textContent = `UID #${p.playerUid}`;
     const tier = getRankTier(p.adventurerRank);
-    rankEl.textContent = p.activeTitle
-      ? `Rank ${p.adventurerRank} · ${p.activeTitle}`
-      : `Rank ${p.adventurerRank} · ${tier.name}`;
-    rankEl.title = `${tier.name} (${p.adventurerRankXp} Rank EXP)`;
+    const titleLabel = p.activeTitle || tier.name;
+    rankBadgeEl.textContent = String(p.adventurerRank);
+    rankBadgeEl.setAttribute('aria-label', `Adventurer Rank ${p.adventurerRank}`);
+    avatarBtn.title = `${p.playerName} · Rank ${p.adventurerRank} · ${titleLabel} · UID #${p.playerUid} — Click for Profile & Settings`;
     const claimableTotal = countClaimableJournalTasks(p).total;
     journalBadge.textContent = String(claimableTotal);
     journalBadge.hidden = claimableTotal === 0;
@@ -695,12 +712,17 @@ export function mountFloatingHud({
     const mobileMenuUpgradeDot = bar.querySelector<HTMLElement>('#mobile-menu-upgrade-dot');
     if (troopsUpgradeDot) troopsUpgradeDot.hidden = !hasEquipUpgrade;
     if (mobileMenuUpgradeDot) mobileMenuUpgradeDot.hidden = !hasEquipUpgrade && albumClaimable === 0;
-    goldEl.textContent = p.gold.toLocaleString();
-    marksEl.textContent = String(p.marks);
+    goldEl.textContent = formatCompactNumber(p.gold);
+    goldWrapEl.title = `Gold: ${p.gold.toLocaleString()}`;
+    marksEl.textContent = formatCompactNumber(p.marks);
+    marksWrapEl.title = `Grave Marks: ${p.marks.toLocaleString()}`;
     const cp = combatPowerBreakdown(p);
     cpEl.innerHTML = cp.buffDelta > 0
-      ? `CP ${cp.total.toLocaleString()} <span class="fh-cp-buff" title="Active Alchemy Buffs">+${cp.buffDelta.toLocaleString()}</span>`
-      : `CP ${cp.total.toLocaleString()}`;
+      ? `CP ${formatCompactNumber(cp.total)} <span class="fh-cp-buff" title="Active Alchemy Buffs">+${formatCompactNumber(cp.buffDelta)}</span>`
+      : `CP ${formatCompactNumber(cp.total)}`;
+    cpEl.title = cp.buffDelta > 0
+      ? `Combat Power: ${cp.total.toLocaleString()} (+${cp.buffDelta.toLocaleString()} Alchemy Buff) — Click for breakdown`
+      : `Combat Power: ${cp.total.toLocaleString()} — Click for breakdown`;
     const cpModal = document.getElementById('cp-breakdown-modal') as HTMLDialogElement | null;
     if (cpModal?.open) renderCpBreakdown(p, cp);
 
@@ -744,14 +766,15 @@ export function mountFloatingHud({
 
   const todBtn = $<HTMLButtonElement>('fh-tod');
   const todIcon = $('fh-tod-icon');
-  const todLabel = $('fh-tod-label');
-  const todMode = $('fh-tod-mode');
+  const todAuto = $('fh-tod-auto');
   function syncTodBadge(st: DayNightState): void {
     todIcon.textContent = st.icon;
-    todLabel.textContent = st.phaseLabel;
-    todMode.textContent = st.mode === 'auto' ? 'Auto' : 'Lock';
+    todAuto.hidden = st.mode !== 'auto';
     todBtn.dataset.phase = st.phase;
-    todBtn.title = `Time of day: ${st.phaseLabel} (${st.mode === 'auto' ? 'Auto cycle' : 'Locked'}) — click to cycle Auto / Day / Dusk / Night`;
+    todBtn.dataset.mode = st.mode;
+    const modeLabel = st.mode === 'auto' ? 'Auto cycle' : 'Locked';
+    todBtn.title = `Time of day: ${st.phaseLabel} (${modeLabel}) — click to cycle Auto / Day / Dusk / Night`;
+    todBtn.setAttribute('aria-label', `Time of day: ${st.phaseLabel}, ${modeLabel}`);
   }
   todBtn.addEventListener('click', () => {
     sound.play('ui_click');
@@ -849,18 +872,26 @@ export function mountFloatingHud({
     onTravel('dummytest');
   });
 
-  settingsBtn.addEventListener('click', () => {
-    nameInput.value = store.state.playerName;
-    uidVal.textContent = `UID #${store.state.playerUid}`;
-    raidsDisabledInput.checked = store.state.raidsDisabled;
-    showFpsInput.checked = store.state.showFps;
-    crispZoomInput.checked = store.state.crispZoom;
-    showSound(store.state.sound);
-    const pct = Math.round(store.state.hudScale * 100);
+  function openSettingsModal(): void {
+    const p = store.state;
+    const tier = getRankTier(p.adventurerRank);
+    nameInput.value = p.playerName;
+    uidVal.textContent = `UID #${p.playerUid}`;
+    settingsRankVal.textContent = `Rank ${p.adventurerRank} · ${p.activeTitle || tier.name}`;
+    raidsDisabledInput.checked = p.raidsDisabled;
+    showFpsInput.checked = p.showFps;
+    crispZoomInput.checked = p.crispZoom;
+    showSound(p.sound);
+    const pct = Math.round(p.hudScale * 100);
     hudScaleInput.value = String(pct);
     hudScaleVal.textContent = `${pct}%`;
     settingsStatus.textContent = '';
     settingsModal.showModal();
+  }
+  settingsBtn.addEventListener('click', openSettingsModal);
+  avatarBtn.addEventListener('click', () => {
+    sound.play('ui_click');
+    openSettingsModal();
   });
   $('settings-close').addEventListener('click', () => settingsModal.close());
   $('settings-save-name').addEventListener('click', async () => {

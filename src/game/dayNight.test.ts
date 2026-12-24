@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DAY_NIGHT_CYCLE_MS,
   DayNightController,
+  formatNextPhaseCountdown,
   getBiomeAtmosphere,
   isOutdoorMap,
   nextTimeOfDayMode,
@@ -59,13 +60,27 @@ describe('dayNight', () => {
     expect(lockedNight.phase).toBe('night');
   });
 
-  it('classifies all 10 outdoor maps and excludes indoor/underground scenes', () => {
-    for (const id of ['town', 'fields', 'tutorial', 'forest', 'steppe', 'steppetown', 'mirewood', 'frostveil', 'frostveiltown', 'miningsite']) {
+  it('classifies Emberstead and all outdoor maps and excludes indoor/arena scenes', () => {
+    for (const id of ['home', 'town', 'fields', 'tutorial', 'forest', 'steppe', 'steppetown', 'mirewood', 'frostveil', 'frostveiltown', 'miningsite']) {
       expect(isOutdoorMap(id)).toBe(true);
       expect(getBiomeAtmosphere(id).castAlpha).toBeGreaterThan(0);
     }
-    for (const indoor of ['home', 'crypt', 'bossraid', 'guildwar']) {
+    for (const indoor of ['crypt', 'bossraid', 'guildwar', 'dummytest', 'battlearena']) {
       expect(isOutdoorMap(indoor)).toBe(false);
     }
+  });
+
+  it('formats countdown to next Night during day and next Day during night', () => {
+    const dayCountdown = formatNextPhaseCountdown({ mode: 'auto', ...sampleDayNight(12.2) });
+    expect(dayCountdown.nextTarget).toBe('Night');
+    expect(dayCountdown.label).toBe('Night in 3:20');
+
+    const nightCountdown = formatNextPhaseCountdown({ mode: 'auto', ...sampleDayNight(23.2) });
+    expect(nightCountdown.nextTarget).toBe('Day');
+    expect(nightCountdown.label).toBe('Day in 2:30');
+
+    const locked = formatNextPhaseCountdown({ mode: 'night', ...sampleDayNight(23.0) });
+    expect(locked.nextTarget).toBeNull();
+    expect(locked.label).toBe('Night · Locked');
   });
 });

@@ -1,0 +1,228 @@
+{
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 51
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 6,
+  "durationMs": [
+    75,
+    85,
+    110,
+    95,
+    120,
+    0
+  ],
+  "playback": "hold-last",
+  "sockets": {
+    "se": [
+      {
+        "rightPalm": {
+          "x": 29,
+          "y": 40
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 26,
+          "y": 40
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 24,
+          "y": 42
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 24,
+          "y": 45
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 24,
+          "y": 47
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 24,
+          "y": 48
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      }
+    ],
+    "sw": [
+      {
+        "rightPalm": {
+          "x": 22,
+          "y": 33
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 23,
+          "y": 32
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 25,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 26,
+          "y": 38
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 28,
+          "y": 41
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 28,
+          "y": 42
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      }
+    ],
+    "nw": [
+      {
+        "rightPalm": {
+          "x": 35,
+          "y": 30
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 38,
+          "y": 31
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 40,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 40,
+          "y": 40
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 40,
+          "y": 43
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 40,
+          "y": 44
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      }
+    ],
+    "ne": [
+      {
+        "rightPalm": {
+          "x": 42,
+          "y": 36
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 41,
+          "y": 39
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 39,
+          "y": 43
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 38,
+          "y": 47
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 36,
+          "y": 49
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 36,
+          "y": 50
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      }
+    ]
+  }
+}

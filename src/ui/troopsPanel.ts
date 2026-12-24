@@ -73,15 +73,7 @@ function walkPreview(id: string, extraClass = ''): string {
     ?? walkSheets[`../../assets/characters/${kit}/modular/${kit}-body-walk-4dir.png`]
     ?? flatWalkSheets[`../../assets/characters/${kit}/${kit}-body-walk-4dir.png`];
   const loop = hasBlenderKit(kit) ? blenderLoop(kit, 'walk') : null;
-  const frames = loop
-    ? loop.framesPerDirection
-    : previewUrl
-      ? 8
-      : kit === 'alchemist'
-        ? 6
-        : kit === 'crimson-knight'
-          ? 4
-          : 8;
+  const frames = loop ? loop.framesPerDirection : 8;
   return `<span class="troops-walk${extraClass ? ` ${extraClass}` : ''}" aria-hidden="true" style="--sheet:url('${url}');--frames:${frames};--row:${DIRECTIONS.indexOf('sw')};--duration:${loop ? loop.durationMs.reduce((a, b) => a + b, 0) : frames * 100}ms"></span>`;
 }
 

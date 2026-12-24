@@ -90,11 +90,21 @@ def apply_blood_shinobi_skin():
         set_toon(name, steps)
     set_toon('CrimsonHair', '63131d a8202e e33b4a')
 
+    # Reassign head hair/cowl & chest meshes to vivid CrimsonHair / blood-red chestplate
+    hair_objs = {'Crown', 'Hood', 'Peak', 'Side lock', 'Side lock.001', 'Ponytail', 'Ponytail.001'}
+    for o in bpy.data.collections[body].objects:
+        if o.name in hair_objs:
+            o.data.materials[0] = bpy.data.materials['CrimsonHair']
+        elif o.name == 'Doublet':
+            o.data.materials[0] = bpy.data.materials['red']
+        elif o.name == 'Head wrap':
+            o.data.materials[0] = bpy.data.materials['cream']
+
     # Build iconic high sweeping crimson ponytail + pale gold hairband on Head (staying inside 48x48!)
-    add_oval('PonytailTie', 'Head', 'cream', (0, 5.2, 6.2), (2.4, 2.2, 2.0))
-    add_oval('PonytailUpper', 'Head', 'CrimsonHair', (0, 7.8, 5.2), (3.4, 4.6, 3.6))
-    add_oval('PonytailLower', 'Head', 'CrimsonHair', (0, 9.5, 1.4), (2.8, 3.4, 4.2))
-    add_oval('CrimsonBangs', 'Head', 'CrimsonHair', (0, -5.8, 3.6), (6.4, 2.8, 2.4))
+    add_oval('PonytailTie', 'Head', 'cream', (0, 5.4, 6.6), (2.6, 2.4, 2.1))
+    add_oval('PonytailUpper', 'Head', 'CrimsonHair', (0, 8.2, 5.4), (3.8, 5.0, 3.9))
+    add_oval('PonytailLower', 'Head', 'CrimsonHair', (0, 9.8, 1.2), (3.0, 3.6, 4.4))
+    add_oval('CrimsonBangs', 'Head', 'CrimsonHair', (0, -6.0, 3.4), (6.8, 2.8, 2.6))
 
 def export_skin(tmp):
     cols = bpy.data.collections

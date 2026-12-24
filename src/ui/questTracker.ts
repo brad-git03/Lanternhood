@@ -108,7 +108,6 @@ export function mountQuestTracker({
     <header class="qt-header">
       <button type="button" id="quest-tracker-head" class="qt-head" aria-label="Open Adventurer’s Journal"
         aria-haspopup="dialog" aria-controls="rank-journal-modal">
-        <span class="qt-rank-pill" id="qt-rank-pill">Rank 1</span>
         <span class="qt-chapter" id="qt-chapter">Lantern Initiate</span>
         <span class="qt-claim-dot" id="qt-claim-dot" hidden>0</span>
         <span class="qt-journal-link">Journal <span aria-hidden="true">›</span></span>
@@ -246,7 +245,6 @@ export function mountQuestTracker({
   `;
   appRoot.append(journal);
 
-  const rankPill = tracker.querySelector<HTMLElement>('#qt-rank-pill')!;
   const chapterEl = tracker.querySelector<HTMLElement>('#qt-chapter')!;
   const claimDotEl = tracker.querySelector<HTMLElement>('#qt-claim-dot')!;
   const bodyEl = tracker.querySelector<HTMLElement>('#qt-body')!;
@@ -784,7 +782,6 @@ export function mountQuestTracker({
     const trackedQuests = [...readyQuests, ...lanternQuests.filter(({ status }) => status === 'active')];
     const readyCount = countClaimableJournalTasks(p).total + readyQuests.length;
 
-    rankPill.textContent = `Rank ${xpStatus.rank}`;
     chapterEl.textContent = xpStatus.tier.name;
     claimDotEl.textContent = String(readyCount);
     claimDotEl.hidden = readyCount === 0;

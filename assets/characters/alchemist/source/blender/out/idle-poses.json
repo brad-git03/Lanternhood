@@ -1,0 +1,228 @@
+{
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 51
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 6,
+  "durationMs": [
+    180,
+    160,
+    175,
+    160,
+    175,
+    160
+  ],
+  "playback": "loop",
+  "sockets": {
+    "se": [
+      {
+        "rightPalm": {
+          "x": 31,
+          "y": 40
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 32,
+          "y": 40
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 31,
+          "y": 40
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 29,
+          "y": 41
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 29,
+          "y": 41
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 30,
+          "y": 41
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      }
+    ],
+    "sw": [
+      {
+        "rightPalm": {
+          "x": 22,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 21,
+          "y": 34
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 20,
+          "y": 34
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 20,
+          "y": 34
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 21,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 22,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      }
+    ],
+    "nw": [
+      {
+        "rightPalm": {
+          "x": 33,
+          "y": 30
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 32,
+          "y": 29
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 33,
+          "y": 28
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 35,
+          "y": 29
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 35,
+          "y": 31
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 34,
+          "y": 31
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      }
+    ],
+    "ne": [
+      {
+        "rightPalm": {
+          "x": 42,
+          "y": 36
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 43,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 44,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 44,
+          "y": 37
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 43,
+          "y": 38
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 42,
+          "y": 37
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      }
+    ]
+  }
+}

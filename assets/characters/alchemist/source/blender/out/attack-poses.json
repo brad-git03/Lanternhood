@@ -1,0 +1,275 @@
+{
+  "frameSize": {
+    "width": 64,
+    "height": 64
+  },
+  "groundAnchor": {
+    "x": 32,
+    "y": 51
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 7,
+  "durationMs": [
+    95,
+    90,
+    80,
+    55,
+    65,
+    90,
+    100
+  ],
+  "playback": "once",
+  "releaseIndex": 3,
+  "rearmIndex": 6,
+  "sockets": {
+    "se": [
+      {
+        "rightPalm": {
+          "x": 30,
+          "y": 41
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 24,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 21,
+          "y": 31
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 41,
+          "y": 39
+        },
+        "heldFlask": null,
+        "spellOrigin": {
+          "x": 44,
+          "y": 39
+        }
+      },
+      {
+        "rightPalm": {
+          "x": 42,
+          "y": 42
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 38,
+          "y": 41
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 30,
+          "y": 41
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      }
+    ],
+    "sw": [
+      {
+        "rightPalm": {
+          "x": 21,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 26,
+          "y": 28
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 27,
+          "y": 23
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 20,
+          "y": 38
+        },
+        "heldFlask": null,
+        "spellOrigin": {
+          "x": 18,
+          "y": 38
+        }
+      },
+      {
+        "rightPalm": {
+          "x": 24,
+          "y": 43
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 30,
+          "y": 43
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 21,
+          "y": 35
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      }
+    ],
+    "nw": [
+      {
+        "rightPalm": {
+          "x": 34,
+          "y": 30
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 40,
+          "y": 29
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 43,
+          "y": 27
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 23,
+          "y": 27
+        },
+        "heldFlask": null,
+        "spellOrigin": {
+          "x": 20,
+          "y": 25
+        }
+      },
+      {
+        "rightPalm": {
+          "x": 22,
+          "y": 34
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 26,
+          "y": 39
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 34,
+          "y": 31
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      }
+    ],
+    "ne": [
+      {
+        "rightPalm": {
+          "x": 43,
+          "y": 37
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 38,
+          "y": 36
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 37,
+          "y": 34
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 44,
+          "y": 29
+        },
+        "heldFlask": null,
+        "spellOrigin": {
+          "x": 46,
+          "y": 26
+        }
+      },
+      {
+        "rightPalm": {
+          "x": 40,
+          "y": 33
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 34,
+          "y": 37
+        },
+        "heldFlask": null,
+        "spellOrigin": null
+      },
+      {
+        "rightPalm": {
+          "x": 43,
+          "y": 37
+        },
+        "heldFlask": "basic",
+        "spellOrigin": null
+      }
+    ]
+  }
+}

@@ -1850,9 +1850,12 @@ export class OverworldScene extends Phaser.Scene {
     } else if (this.people[0]?.walker) {
       leaderPos = project(this.projection, this.people[0].walker.pos);
     }
-    const light = this.atmosphere.update(dt, Date.now(), leaderPos, this.castShadowChunks);
+    const nowMs = Date.now();
+    const light = this.atmosphere.update(dt, nowMs, leaderPos, this.castShadowChunks);
     if (this.mapId === 'town') {
       this.townView.setDayNight(light.nightIntensity, light.castShadowFade);
+    } else if (this.mapId === 'home') {
+      this.homeView.setDayNight(light.nightIntensity, light.castShadowFade, nowMs);
     }
   }
 
@@ -2283,7 +2286,7 @@ export class OverworldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(mapBackground[this.mapId]);
     this.cameras.main.setSize(this.scale.width, this.scale.height);
     const isArenaMode = !!(this.dummyArena || this.bossRaid || this.guildWar || this.battleArena);
-    this.atmosphere?.setMap(isArenaMode ? 'home' : this.mapId);
+    this.atmosphere?.setMap(isArenaMode ? 'arena' : this.mapId);
     this.drawScenery();
     this.drawLandscape();
     if (this.dummyArena || this.bossRaid || this.guildWar || this.battleArena) {

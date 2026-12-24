@@ -63,7 +63,10 @@ const LIGHT_KEYS: readonly (readonly [number, number, number, number, number, nu
   [24.0,  14,  24,  54, 0.40, 1.00, 0.35],
 ];
 
-export const BIOME_ATMOSPHERE: Record<MapId, BiomeAtmosphere> = {
+export type OutdoorMapId = MapId | 'home';
+
+export const BIOME_ATMOSPHERE: Record<OutdoorMapId, BiomeAtmosphere> = {
+  home:          { shadowColor: 0x0b121c, castAlpha: 0.31, contactAlpha: 0.22, particleKind: 'lanternhold' },
   town:          { shadowColor: 0x0b121c, castAlpha: 0.31, contactAlpha: 0.22, particleKind: 'lanternhold' },
   fields:        { shadowColor: 0x0b121c, castAlpha: 0.31, contactAlpha: 0.22, particleKind: 'lanternhold' },
   tutorial:      { shadowColor: 0x0b121c, castAlpha: 0.31, contactAlpha: 0.22, particleKind: 'lanternhold' },
@@ -76,7 +79,7 @@ export const BIOME_ATMOSPHERE: Record<MapId, BiomeAtmosphere> = {
   miningsite:    { shadowColor: 0x12141a, castAlpha: 0.30, contactAlpha: 0.22, particleKind: 'mining' },
 };
 
-export function isOutdoorMap(id: string): id is MapId {
+export function isOutdoorMap(id: string): id is OutdoorMapId {
   return Object.prototype.hasOwnProperty.call(BIOME_ATMOSPHERE, id);
 }
 
@@ -137,6 +140,33 @@ export function sampleDayNight(hour: number): DayNightSample {
 export function nextTimeOfDayMode(mode: TimeOfDayMode): TimeOfDayMode {
   const idx = MODE_CYCLE.indexOf(mode);
   return MODE_CYCLE[(idx + 1) % MODE_CYCLE.length];
+}
+
+/**
+ * Formats time remaining until the next Day (05:12 dawn) or Night (20:12 nightfall),
+ * or shows the locked label when manual override is active.
+ */
+export function formatNextPhaseCountdown(state: DayNightState): {
+  nextTarget: 'Day' | 'Night' | null;
+  remainingSec: number;
+  label: string;
+} {
+  if (state.mode !== 'auto') {
+    return { nextTarget: null, remainingSec: 0, label: `${state.phaseLabel} · Locked` };
+  }
+  const h = ((state.hour % 24) + 24) % 24;
+  const isNight = state.phase === 'night';
+  const targetHour = isNight ? 5.2 : 20.2;
+  const deltaHours = ((targetHour - h) + 24) % 24;
+  const remainingSec = Math.max(0, Math.ceil((deltaHours / 24) * (DAY_NIGHT_CYCLE_MS / 1000)));
+  const mins = Math.floor(remainingSec / 60);
+  const secs = remainingSec % 60;
+  const nextTarget = isNight ? 'Day' : 'Night';
+  return {
+    nextTarget,
+    remainingSec,
+    label: `${nextTarget} in ${mins}:${String(secs).padStart(2, '0')}`,
+  };
 }
 
 function readSavedMode(): TimeOfDayMode {

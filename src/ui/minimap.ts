@@ -1,5 +1,7 @@
 import type { OverworldScene } from '../game/OverworldScene';
 import { MENU_ICON_URLS } from '../game/assets';
+import { sound } from '../game/audio';
+import { dayNightClock, formatNextPhaseCountdown, isOutdoorMap, type DayNightState, type TimeOfDayPhase } from '../game/dayNight';
 import { HOME_NAME } from '../sim/home';
 import type { ScreenPoint } from '../sim/iso';
 import { MAP_NAMES } from '../sim/overworld';
@@ -24,6 +26,13 @@ const radarIcon = UI_ICONS.minimapRadar;
 const minusIcon = UI_ICONS.minimapMinus;
 const plusIcon = UI_ICONS.minimapPlus;
 
+const TOD_LOGOS: Record<TimeOfDayPhase, string> = {
+  day: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="4.2" fill="#ffd86b"/><g stroke="#ffd86b" stroke-width="1.6" stroke-linecap="round"><line x1="10" y1="2" x2="10" y2="4.2"/><line x1="10" y1="15.8" x2="10" y2="18"/><line x1="2" y1="10" x2="4.2" y2="10"/><line x1="15.8" y1="10" x2="18" y2="10"/><line x1="4.3" y1="4.3" x2="5.9" y2="5.9"/><line x1="14.1" y1="14.1" x2="15.7" y2="15.7"/><line x1="15.7" y1="4.3" x2="14.1" y2="5.9"/><line x1="5.9" y1="14.1" x2="4.3" y2="15.7"/></g></svg>',
+  dawn: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5.5 13a4.5 4.5 0 0 1 9 0z" fill="#ffad66"/><g stroke="#ffd27d" stroke-width="1.5" stroke-linecap="round"><line x1="10" y1="4" x2="10" y2="6.2"/><line x1="5.2" y1="6.4" x2="6.6" y2="7.8"/><line x1="14.8" y1="6.4" x2="13.4" y2="7.8"/><line x1="2.5" y1="14.2" x2="17.5" y2="14.2"/></g></svg>',
+  dusk: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5.5 13a4.5 4.5 0 0 1 9 0z" fill="#f08354"/><g stroke="#f6b272" stroke-width="1.5" stroke-linecap="round"><line x1="10" y1="4" x2="10" y2="6.2"/><line x1="5.2" y1="6.4" x2="6.6" y2="7.8"/><line x1="14.8" y1="6.4" x2="13.4" y2="7.8"/><line x1="2.5" y1="14.2" x2="17.5" y2="14.2"/></g></svg>',
+  night: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M13.6 13.8A5.8 5.8 0 0 1 7.2 4.3a5.8 5.8 0 1 0 8.5 8.5 5.7 5.7 0 0 1-2.1 1z" fill="#b7d4ff"/><circle cx="14.2" cy="5.6" r="1.1" fill="#ffe699"/><circle cx="16.2" cy="8.4" r="0.7" fill="#dcebff"/></svg>',
+};
+
 export function mountMinimap(
   root: HTMLElement,
   world: OverworldScene,
@@ -44,9 +53,11 @@ export function mountMinimap(
       <button type="button" class="minimap-control minimap-world" aria-label="World Map" aria-haspopup="dialog" aria-controls="${worldMap.dialogId}" title="World Map">
         <img src="${MENU_ICON_URLS.map}" alt="">
       </button>
+      <button type="button" class="minimap-control minimap-tod" aria-label="Time of day" title="Day / Night — click to cycle" hidden>${TOD_LOGOS.day}</button>
     </div>
     <div class="minimap-footer">
       <span class="minimap-location"></span>
+      <span class="minimap-tod-timer" hidden></span>
       <button type="button" class="minimap-control minimap-collapse" aria-label="Collapse minimap" aria-controls="minimap-ring" aria-expanded="true" title="Collapse minimap">${minusIcon}</button>
     </div>`;
   root.append(hud);
@@ -56,6 +67,8 @@ export function mountMinimap(
   const ctx = canvas.getContext('2d')!;
   const label = hud.querySelector<HTMLElement>('.minimap-location')!;
   const zoom = hud.querySelector<HTMLButtonElement>('.minimap-mode')!;
+  const todBtn = hud.querySelector<HTMLButtonElement>('.minimap-tod')!;
+  const todTimer = hud.querySelector<HTMLElement>('.minimap-tod-timer')!;
   const collapse = hud.querySelector<HTMLButtonElement>('.minimap-collapse')!;
   const paths = Object.fromEntries(Object.entries(icons).map(([id, path]) => [id, new Path2D(path)]));
   const cache = new Map<string, ReturnType<typeof createMinimapTerrain>>();
@@ -285,6 +298,34 @@ export function mountMinimap(
   });
   hud.querySelector('.minimap-world')!.addEventListener('click', worldMap.open);
 
+  let lastTodPhase: TimeOfDayPhase | null = null;
+  function syncMinimapTod(st: DayNightState = dayNightClock.getState()): void {
+    const outdoor = !!location && isOutdoorMap(location);
+    todBtn.hidden = !outdoor;
+    todTimer.hidden = !outdoor;
+    if (!outdoor) return;
+    if (lastTodPhase !== st.phase) {
+      lastTodPhase = st.phase;
+      todBtn.innerHTML = TOD_LOGOS[st.phase];
+    }
+    todBtn.dataset.phase = st.phase;
+    const countdown = formatNextPhaseCountdown(st);
+    todTimer.textContent = countdown.label;
+    todTimer.dataset.phase = st.phase;
+    const tip = `${st.phaseLabel} · ${countdown.label} (click to cycle Auto / Day / Dusk / Night)`;
+    todBtn.title = tip;
+    todBtn.setAttribute('aria-label', tip);
+    todTimer.title = tip;
+  }
+  todBtn.addEventListener('click', () => {
+    sound.play('ui_click');
+    syncMinimapTod(dayNightClock.cycleMode());
+  });
+  dayNightClock.subscribe(syncMinimapTod);
+  window.setInterval(() => {
+    if (!hud.hidden && !todBtn.hidden) syncMinimapTod();
+  }, 1000);
+
   return {
     refresh() {
       const next = getLocation();
@@ -292,6 +333,7 @@ export function mountMinimap(
         location = next;
         currentLocationChanged(next);
       }
+      syncMinimapTod();
       const visible = next !== 'crypt' && next !== 'dummytest' && isWorldReady();
       if (hud.hidden === !visible) return;
       hud.hidden = !visible;
