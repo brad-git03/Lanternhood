@@ -89,21 +89,32 @@ export function itemSellPrice(itemId: string): number {
   return Math.max(20, Math.floor(itemBuyPrice(itemId) * 0.5));
 }
 
-/** Generate a seeded random assortment of Tool Shop offers priced in Gold. */
+/** Share of Tool Shop gear slots that roll Rare (10%) vs Common (90%). Legendary & Mythic are excluded. */
+export const TOOL_SHOP_RARE_CHANCE = 0.1;
+
+/** Generate a seeded random assortment of Tool Shop offers priced in Gold (Common 90% / Rare 10%; no Legendary/Mythic). */
 export function rollToolShopOffers(seed: number, count = 6): ToolShopOffer[] {
   let state = (seed >>> 0) || 1;
-  const gearPool = [...EQUIPMENT];
+  const commonPool = EQUIPMENT.filter((e) => e.rarity === 'common');
+  const rarePool = EQUIPMENT.filter((e) => e.rarity === 'rare');
   const matPool = Object.values(ITEM_CATALOG);
   const offers: ToolShopOffer[] = [];
   const used = new Set<string>();
 
   // Pick mostly gear (up to 4) and 2 materials when available.
-  const gearTarget = Math.min(gearPool.length, Math.max(1, count - Math.min(2, matPool.length)));
-  for (let i = 0; i < gearTarget && gearPool.length > 0; i++) {
+  const totalEligibleGear = commonPool.length + rarePool.length;
+  const gearTarget = Math.min(totalEligibleGear, Math.max(1, count - Math.min(2, matPool.length)));
+  for (let i = 0; i < gearTarget && (commonPool.length > 0 || rarePool.length > 0); i++) {
+    const tierRoll = nextRandom(state);
+    state = tierRoll.state;
+    const wantRare = tierRoll.value < TOOL_SHOP_RARE_CHANCE;
+    const pool = wantRare
+      ? (rarePool.length > 0 ? rarePool : commonPool)
+      : (commonPool.length > 0 ? commonPool : rarePool);
     const r = nextRandom(state);
     state = r.state;
-    const idx = Math.floor(r.value * gearPool.length);
-    const eq = gearPool.splice(idx, 1)[0];
+    const idx = Math.floor(r.value * pool.length);
+    const eq = pool.splice(idx, 1)[0];
     if (!eq || used.has(eq.id)) continue;
     used.add(eq.id);
     offers.push({

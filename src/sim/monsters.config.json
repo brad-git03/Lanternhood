@@ -35,62 +35,6 @@
         "maxQty": 1
       },
       {
-        "itemId": "scuffed-iron-greaves",
-        "name": "Scuffed Iron Greaves",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "open-face-iron-helm",
-        "name": "Open-Face Iron Helm",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "iron-parrying-dagger",
-        "name": "Iron Parrying Dagger",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "lead-shot-pouch",
-        "name": "Lead Shot Pouch",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "riveted-leather-brigandine",
-        "name": "Riveted Leather Brigandine",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "watchmans-shortsword",
-        "name": "Watchman's Shortsword",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "templar-broadsword",
-        "name": "Templar Broadsword",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
         "itemId": "verdant-rune-stone",
         "name": "Verdant Rune Stone",
         "rarity": "rare",
@@ -135,62 +79,6 @@
         "dropRate": 0.05,
         "minQty": 1,
         "maxQty": 1
-      },
-      {
-        "itemId": "hemp-acolyte-cowl",
-        "name": "Hemp Acolyte Cowl",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "woven-cloth-sandals",
-        "name": "Woven Cloth Sandals",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "tin-wick-charm",
-        "name": "Tin Wick Charm",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "white-linen-vestment",
-        "name": "White Linen Vestment",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "chainmail-hauberk",
-        "name": "Chainmail Hauberk",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "bronze-cross-medallion",
-        "name": "Bronze Cross Medallion",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "birch-prayer-staff",
-        "name": "Birch Prayer Staff",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
       }
     ]
   },
@@ -228,62 +116,6 @@
         "dropRate": 0.0075,
         "minQty": 1,
         "maxQty": 1
-      },
-      {
-        "itemId": "soft-felt-slippers",
-        "name": "Soft Felt Slippers",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "wool-peddler-cap",
-        "name": "Wool Peddler Cap",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "brass-rosary-bead",
-        "name": "Brass Rosary Bead",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "linen-scholar-robe",
-        "name": "Linen Scholar Robe",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "padded-apron-coat",
-        "name": "Padded Apron Coat",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "glass-ember-ring",
-        "name": "Glass Ember Ring",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "ashwood-wand",
-        "name": "Ashwood Wand",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
       }
     ]
   },
@@ -319,62 +151,6 @@
         "name": "Purple Crystal Sliver",
         "rarity": "rare",
         "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "darkened-cloth-hood",
-        "name": "Darkened Cloth Hood",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "soft-sole-boots",
-        "name": "Soft Sole Boots",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "split-toe-tabi",
-        "name": "Split-Toe Tabi",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "stitched-leather-jerkin",
-        "name": "Stitched Leather Jerkin",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "hemp-smoke-pouch",
-        "name": "Hemp Smoke Pouch",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "lead-weighted-die",
-        "name": "Lead-Weighted Die",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "steel-kunai",
-        "name": "Steel Kunai",
-        "rarity": "epic",
-        "dropRate": 0.005,
         "minQty": 1,
         "maxQty": 1
       }
@@ -442,70 +218,6 @@
       {
         "itemId": "amber-touched-core",
         "name": "Amber-Touched Core",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "cloth-headband",
-        "name": "Cloth Headband",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "strapped-shin-guards",
-        "name": "Strapped Shin Guards",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "sturdy-cobbler-boots",
-        "name": "Sturdy Cobbler Boots",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "sleeveless-hide-vest",
-        "name": "Sleeveless Hide Vest",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "iron-grip-band",
-        "name": "Iron Grip Band",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "tarnished-coin-pendant",
-        "name": "Tarnished Coin Pendant",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "wrapped-knuckle-wraps",
-        "name": "Wrapped Knuckle Wraps",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "iron-scale-mace",
-        "name": "Iron Scale Mace",
         "rarity": "epic",
         "dropRate": 0.005,
         "minQty": 1,
@@ -590,70 +302,6 @@
         "maxQty": 1
       },
       {
-        "itemId": "forest-hood",
-        "name": "Forest Hood",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "quiet-stalker-boots",
-        "name": "Quiet Stalker Boots",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "feathered-felt-cap",
-        "name": "Feathered Felt Cap",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "boiled-leather-vest",
-        "name": "Boiled Leather Vest",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "fletched-wood-arrows",
-        "name": "Fletched Wood Arrows",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "leather-archer-bracer",
-        "name": "Leather Archer Bracer",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "yew-shortbow",
-        "name": "Yew Shortbow",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "pinewood-lute",
-        "name": "Pinewood Lute",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
         "itemId": "verdant-rune-stone",
         "name": "Verdant Rune Stone",
         "rarity": "rare",
@@ -732,70 +380,6 @@
         "maxQty": 1
       },
       {
-        "itemId": "linen-shinobi-mask",
-        "name": "Linen Shinobi Mask",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "buckled-stage-boots",
-        "name": "Buckled Stage Boots",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "iron-toed-jackboots",
-        "name": "Iron-Toed Jackboots",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "charcoal-wrap-gi",
-        "name": "Charcoal Wrap Gi",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "dyed-traveler-tunic",
-        "name": "Dyed Traveler Tunic",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "copper-tuning-fork",
-        "name": "Copper Tuning Fork",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "oiled-trench-coat",
-        "name": "Oiled Trench Coat",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "flintlock-pistol",
-        "name": "Flintlock Pistol",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
         "itemId": "verdant-rune-stone",
         "name": "Verdant Rune Stone",
         "rarity": "rare",
@@ -861,86 +445,6 @@
       {
         "itemId": "serpent-ember-heart",
         "name": "Twin-Headed Ember Heart",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "apprentice-lantern-hood",
-        "name": "Apprentice Lantern Hood",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "cloth-apprentice-hat",
-        "name": "Cloth Apprentice Hat",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "brass-rimmed-goggles",
-        "name": "Brass-Rimmed Goggles",
-        "rarity": "uncommon",
-        "dropRate": 0.05,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "steel-sabatons",
-        "name": "Steel Sabatons",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "brass-powder-horn",
-        "name": "Brass Powder Horn",
-        "rarity": "rare",
-        "dropRate": 0.0075,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "watchmans-shortsword",
-        "name": "Watchman's Shortsword",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "ashwood-wand",
-        "name": "Ashwood Wand",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "templar-broadsword",
-        "name": "Templar Broadsword",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "flintlock-pistol",
-        "name": "Flintlock Pistol",
-        "rarity": "epic",
-        "dropRate": 0.005,
-        "minQty": 1,
-        "maxQty": 1
-      },
-      {
-        "itemId": "yew-shortbow",
-        "name": "Yew Shortbow",
         "rarity": "epic",
         "dropRate": 0.005,
         "minQty": 1,

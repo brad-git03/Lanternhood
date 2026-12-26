@@ -1,5 +1,6 @@
 import { boostedCombatXp, type ActiveManuals } from './manuals';
 import { applyExpRate, getDevConfig } from './devConfig';
+import { rollFieldEquipmentDrops } from './equipmentDrops';
 import { applyStageToMapConfig, getFieldStageDef, hasFieldStages, type FieldStage } from './fieldStages';
 // Phaser-independent fixed-step simulation for the wild maps (Emberstead Fields, Sunscar Steppe):
 // - Spawns the map's configured monsters (maps.config.json) on eligible spawnCells
@@ -585,6 +586,9 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       const effectiveDropBonusPct = Math.round((dropMult - 1) * 100);
       const rolled = rollMonsterDrops(a.monster, fe.rngState, effectiveDropBonusPct);
       fe.rngState = rolled.rngState;
+      const equipRolled = rollFieldEquipmentDrops(fe.mapId, fe.stage, isBoss, dropMult, fe.rngState);
+      fe.rngState = equipRolled.rngState;
+      const allDrops = equipRolled.drops.length > 0 ? [...rolled.drops, ...equipRolled.drops] : rolled.drops;
       const cardDef = getMonsterCard(a.monster);
       let card: MonsterCardId | undefined;
       if (cardDef?.zone === fe.mapId && (cardDef.rarity === 'legendary') === fe.bossConfigs.has(a.id)) {
@@ -592,12 +596,12 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
         fe.cardRngState = roll.state;
         if (roll.value < CARD_DROP_CHANCE[cardDef.rarity] * dropMult) card = a.monster as MonsterCardId;
       }
-      if (rolled.drops.length > 0 || card) {
+      if (allDrops.length > 0 || card) {
         fe.pendingDrops.push({
           monsterId: a.id,
           monsterKind: a.monster,
           pos: { ...a.pos },
-          drops: rolled.drops,
+          drops: allDrops,
           ...(card ? { card } : {}),
         });
       }

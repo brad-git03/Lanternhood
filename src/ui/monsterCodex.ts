@@ -24,6 +24,7 @@ import {
   type CodexMapId,
   type CodexMonsterId,
 } from '../sim/monsterCodex';
+import { fieldEquipDropRates, formatDropRatePct } from '../sim/equipmentDrops';
 import { MONSTERS } from '../sim/monsters';
 import { elementPillHtml } from './elementPill';
 import './monsterCodex.css';
@@ -299,10 +300,10 @@ export function mountMonsterCodex(
     }
 
     // Selected Monster Detail Pane
-    renderDetail(selectedMonster, mapDef.name);
+    renderDetail(selectedMonster, mapDef.name, mapDef.id);
   }
 
-  function renderDetail(monsterId: CodexMonsterId, mapName: string): void {
+  function renderDetail(monsterId: CodexMonsterId, mapName: string, mapId: CodexMapId): void {
     const codex = store.state.monsterCodex;
     const def = MONSTERS[monsterId];
     const unlocked = isCodexMonsterUnlocked(codex, monsterId);
@@ -441,15 +442,42 @@ export function mountMonsterCodex(
           const chip = document.createElement('span');
           chip.className = `mcx-drop-chip is-${d.rarity}`;
           const iconUrl = getItemIconUrl(d.itemId);
-          const ratePct = Math.round(d.dropRate * 1000) / 10;
+          const rateLabel = formatDropRatePct(d.dropRate);
           chip.innerHTML = `
             <img src="${iconUrl}" alt="" width="18" height="18">
             <span>${d.name}</span>
-            <span class="mcx-drop-rate">${ratePct}%</span>
+            <span class="mcx-drop-rate">${rateLabel}</span>
           `;
           dropsList.append(chip);
         }
         intelSection.append(dropsList);
+      }
+
+      const eqRates = fieldEquipDropRates(mapId, 4, def.isBoss, 1);
+      if (eqRates.common > 0) {
+        const eqTitle = document.createElement('h4');
+        eqTitle.className = 'mcx-section-title';
+        eqTitle.style.marginTop = '12px';
+        eqTitle.textContent = 'Field Equipment Drops (All Classes)';
+        intelSection.append(eqTitle);
+
+        const eqList = document.createElement('div');
+        eqList.className = 'mcx-drops-list';
+        const rows: Array<{ label: string; rarity: string; rate: number }> = [
+          { label: 'Common Gear (Stg 01–05)', rarity: 'common', rate: eqRates.common },
+          { label: 'Rare Gear (Stg 01–05)', rarity: 'rare', rate: eqRates.rare },
+          { label: 'Legendary Gear (Stg 04–05)', rarity: 'epic', rate: eqRates.legendary },
+        ];
+        for (const row of rows) {
+          const chip = document.createElement('span');
+          chip.className = `mcx-drop-chip is-${row.rarity}`;
+          chip.innerHTML = `
+            <span>${row.label}</span>
+            <span class="mcx-drop-rate">${formatDropRatePct(row.rate)}</span>
+          `;
+          eqList.append(chip);
+        }
+        intelSection.append(eqList);
       }
     }
     detailPane.append(intelSection);

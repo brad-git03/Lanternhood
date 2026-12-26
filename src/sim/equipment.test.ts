@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, type CharacterId } from './characters';
 import { EQUIP_RARITIES, EQUIPMENT, EQUIPMENT_BY_ID } from './equipment';
-import { MONSTERS } from './monsters';
+import { EQUIPMENT_BY_RARITY } from './equipmentDrops';
 import {
   availableEquipCount,
   createProgression,
@@ -93,7 +93,7 @@ describe('troop equipment system', () => {
     expect(migrated.items['iron-cap']).toBeGreaterThan(0);
   });
 
-  it('wires all 57 class base items with icons and uncommon-or-higher monster drops', () => {
+  it('wires all 57 class base items into the common wild field equipment drop pool', () => {
     const baseItemIds = [
       'apprentice-lantern-hood', 'riveted-leather-brigandine', 'watchmans-shortsword', 'scuffed-iron-greaves', 'tin-wick-charm',
       'cloth-apprentice-hat', 'linen-scholar-robe', 'ashwood-wand', 'soft-felt-slippers', 'glass-ember-ring',
@@ -108,16 +108,10 @@ describe('troop equipment system', () => {
       'forest-hood', 'boiled-leather-vest', 'yew-shortbow', 'fletched-wood-arrows', 'quiet-stalker-boots', 'leather-archer-bracer',
     ];
 
-    const allMonsterDrops = Object.values(MONSTERS).flatMap((m) => m.drops);
+    const commonIds = new Set(EQUIPMENT_BY_RARITY.common.map((e) => e.id));
     for (const id of baseItemIds) {
       expect(EQUIPMENT_BY_ID[id], `missing equipment def for ${id}`).toBeDefined();
-
-      const matchingDrops = allMonsterDrops.filter((d) => d.itemId === id);
-      expect(matchingDrops.length, `missing monster drop for ${id}`).toBeGreaterThan(0);
-      for (const drop of matchingDrops) {
-        expect(drop.dropRate).toBeLessThanOrEqual(0.05);
-        expect(['uncommon', 'rare', 'epic']).toContain(drop.rarity);
-      }
+      expect(commonIds.has(id), `missing ${id} from common field drop pool`).toBe(true);
     }
   });
 

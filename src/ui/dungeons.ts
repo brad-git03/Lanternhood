@@ -23,10 +23,13 @@ interface Options {
 }
 
 function rewardTile(id: string, quantity: number, percent?: number): HTMLLIElement {
-  const specials: Record<string, { name: string; icon: string }> = {
+  const specials: Record<string, { name: string; icon?: string }> = {
     marks: { name: 'Grave Marks', icon: GRAVE_MARK_URL },
     cyanCrystal: { name: 'Cyan Crystal', icon: cyanIcon },
     purpleCrystal: { name: 'Purple Crystal', icon: purpleIcon },
+    'equip-pool:rare': { name: 'Random Rare Gear', icon: getItemIconUrl('frostbite-gladius') },
+    'equip-pool:legendary': { name: 'Random Legendary Gear', icon: getItemIconUrl('emberglass-blade') },
+    'equip-pool:mythic': { name: 'Random Mythic Gear', icon: getItemIconUrl('sovereigns-beacon-blade') },
   };
   const name = specials[id]?.name ?? getEquipmentDef(id)?.name ?? getItemMeta(id).name;
   const icon = specials[id]?.icon ?? getItemIconUrl(id);

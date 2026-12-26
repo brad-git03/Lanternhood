@@ -10,13 +10,21 @@
         { "id": "cyanCrystal", "percent": 100, "quantity": 2 },
         { "id": "purpleCrystal", "percent": 45, "quantity": 1 },
         { "id": "crypt-warden-seal", "percent": 5, "quantity": 1 },
-        { "id": "crypt-warden-seal", "percent": 12, "quantity": 1, "minFloor": 10 }
+        { "id": "crypt-warden-seal", "percent": 12, "quantity": 1, "minFloor": 10 },
+        { "id": "equip-pool:rare", "percent": 2, "quantity": 1 },
+        { "id": "equip-pool:rare", "percent": 5, "quantity": 1, "minFloor": 10 },
+        { "id": "equip-pool:legendary", "percent": 0.5, "quantity": 1, "minFloor": 10 }
       ],
       "Nightmare": [
         { "id": "cyanCrystal", "percent": 100, "quantity": 3 },
         { "id": "purpleCrystal", "percent": 65, "quantity": 2 },
         { "id": "sovereign-echo", "percent": 3, "quantity": 1 },
-        { "id": "sovereign-echo", "percent": 10, "quantity": 1, "minFloor": 10 }
+        { "id": "sovereign-echo", "percent": 10, "quantity": 1, "minFloor": 10 },
+        { "id": "equip-pool:rare", "percent": 5, "quantity": 1 },
+        { "id": "equip-pool:rare", "percent": 10, "quantity": 1, "minFloor": 10 },
+        { "id": "equip-pool:legendary", "percent": 0.5, "quantity": 1 },
+        { "id": "equip-pool:legendary", "percent": 1.5, "quantity": 1, "minFloor": 10 },
+        { "id": "equip-pool:mythic", "percent": 0.25, "quantity": 1, "minFloor": 10 }
       ]
     }
   },

@@ -30,6 +30,8 @@ import {
   type TroopSpawn,
 } from './encounter';
 import { facingFromGridDelta, type GridPoint, type IsoProjection } from './iso';
+import { EQUIPMENT_BY_ID } from './equipment';
+import { pickRandomEquipmentByRarity } from './equipmentDrops';
 import { MONSTERS, rollDropsFromTable, type DropRarity, type MonsterKind } from './monsters';
 import { equippedActiveSkillsMap, getTroopProgress, recordJournalFlag, type Applied, type Rejection, type BossRaidReward, type Progression } from './progression';
 import { nextRandom, seedFromString } from './rng';
@@ -56,6 +58,10 @@ export interface RaidBossDef {
   damage: number;
   addKind: MonsterKind;
   equipPool: readonly string[];
+  /** Chance in [0, 1] to drop a random all-class Legendary weapon on kill (1%–2%). */
+  legendaryChance: number;
+  /** Chance in [0, 1] to drop a random all-class Mythic weapon on kill (0.1%–0.3%). */
+  mythicChance: number;
   marksReward: number;
 }
 
@@ -71,6 +77,8 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     damage: 200,
     addKind: 'earthliar',
     equipPool: ['glacial-spire-wand', 'oak-longbow', 'lantern-charm'],
+    legendaryChance: 0.01,
+    mythicChance: 0.001,
     marksReward: 12,
   },
   {
@@ -84,6 +92,8 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     damage: 225,
     addKind: 'briarstalker',
     equipPool: ['mirebloom-staff-wand', 'oak-longbow', 'riveted-leather-brigandine'],
+    legendaryChance: 0.0115,
+    mythicChance: 0.0013,
     marksReward: 15,
   },
   {
@@ -97,6 +107,8 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     damage: 250,
     addKind: 'dune-stalker',
     equipPool: ['brass-carbine', 'iron-signet', 'riveted-leather-brigandine'],
+    legendaryChance: 0.013,
+    mythicChance: 0.0016,
     marksReward: 18,
   },
   {
@@ -110,6 +122,8 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     damage: 280,
     addKind: 'sporeling-dasher',
     equipPool: ['arcane-robe', 'scholar-circlet', 'crypt-treads'],
+    legendaryChance: 0.015,
+    mythicChance: 0.002,
     marksReward: 24,
   },
   {
@@ -123,6 +137,8 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     damage: 320,
     addKind: 'rimefang-wolf',
     equipPool: ['frostbite-gladius', 'crypt-mail', 'swift-greaves'],
+    legendaryChance: 0.0165,
+    mythicChance: 0.0023,
     marksReward: 30,
   },
   {
@@ -136,6 +152,8 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     damage: 360,
     addKind: 'skeleton',
     equipPool: ['crypt-mail', 'frostbite-gladius', 'ruby-ring', 'lantern-hood'],
+    legendaryChance: 0.0185,
+    mythicChance: 0.0026,
     marksReward: 40,
   },
   {
@@ -149,6 +167,8 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     damage: 390,
     addKind: 'skeleton',
     equipPool: ['crypt-mail', 'frostbite-gladius', 'ruby-ring', 'lantern-hood'],
+    legendaryChance: 0.02,
+    mythicChance: 0.003,
     marksReward: 55,
   },
 ] as const;
@@ -514,13 +534,52 @@ function rollBossShowerDrops(raid: BossRaidState, bossPos: GridPoint, dropBonusP
       dropId: `${raid.runId}-drop-${drops.length}`,
       kind: 'item',
       itemId: eqId,
-      name: eqId.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+      name: EQUIPMENT_BY_ID[eqId]?.name ?? eqId.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
       rarity: 'rare',
       qty: 1,
       from: { ...bossPos },
       to: pickCell(),
       collected: false,
     });
+  }
+
+  // 3b. All-class Legendary (1%–2%) & Mythic (0.1%–0.3%) bonus rolls
+  const raidDropMult = Math.max(0, 1 + dropBonusPct / 100);
+  const legRate = Math.min(1, raid.bossDef.legendaryChance * raidDropMult);
+  if (legRate > 0 && rand(raid) < legRate) {
+    const picked = pickRandomEquipmentByRarity('legendary', raid.rngState);
+    raid.rngState = picked.rngState;
+    if (picked.item) {
+      drops.push({
+        dropId: `${raid.runId}-drop-${drops.length}`,
+        kind: 'item',
+        itemId: picked.item.id,
+        name: picked.item.name,
+        rarity: 'epic',
+        qty: 1,
+        from: { ...bossPos },
+        to: pickCell(),
+        collected: false,
+      });
+    }
+  }
+  const mythicRate = Math.min(1, raid.bossDef.mythicChance * raidDropMult);
+  if (mythicRate > 0 && rand(raid) < mythicRate) {
+    const picked = pickRandomEquipmentByRarity('mythic', raid.rngState);
+    raid.rngState = picked.rngState;
+    if (picked.item) {
+      drops.push({
+        dropId: `${raid.runId}-drop-${drops.length}`,
+        kind: 'item',
+        itemId: picked.item.id,
+        name: picked.item.name,
+        rarity: 'epic',
+        qty: 1,
+        from: { ...bossPos },
+        to: pickCell(),
+        collected: false,
+      });
+    }
   }
 
   // 4. Pad up to 6–10 total drops with potions / extra materials so the shower always feels rich
@@ -820,7 +879,10 @@ function toSpoilsRarity(r: DropRarity): SpoilsRarity {
 }
 
 function classifyDropCategory(itemId: string, equipPool: readonly string[]): string {
-  if (equipPool.includes(itemId)) return 'Boss Gear';
+  const eq = EQUIPMENT_BY_ID[itemId];
+  if (eq?.rarity === 'mythic') return 'Mythic Gear';
+  if (eq?.rarity === 'legendary') return 'Legendary Gear';
+  if (equipPool.includes(itemId) || eq) return 'Boss Gear';
   if (itemId.startsWith('potion-')) return 'Consumable';
   if (itemId.includes('shard')) return 'Crystal Shard';
   return 'Boss Material';
