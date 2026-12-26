@@ -29,10 +29,10 @@ import { ARCHER_TROOP, deriveStats, WARDEN_TROOP } from './troops';
 
 describe('randomOptions', () => {
   it('classifies weapons into melee, ranged, and magic pools and excludes ammo', () => {
-    expect(optionPoolForItem(EQUIPMENT_BY_ID['copper-shortsword'])).toBe('weapon-melee');
+    expect(optionPoolForItem(EQUIPMENT_BY_ID['watchmans-shortsword'])).toBe('weapon-melee');
     expect(optionPoolForItem(EQUIPMENT_BY_ID['oak-longbow'])).toBe('weapon-ranged');
     expect(optionPoolForItem(EQUIPMENT_BY_ID['brass-carbine'])).toBe('weapon-ranged');
-    expect(optionPoolForItem(EQUIPMENT_BY_ID['ember-staff'])).toBe('weapon-magic');
+    expect(optionPoolForItem(EQUIPMENT_BY_ID['ashwood-wand'])).toBe('weapon-magic');
     expect(optionPoolForItem(EQUIPMENT_BY_ID['iron-cap'])).toBe('helm');
     expect(optionPoolForItem(EQUIPMENT_BY_ID['leather-coat'])).toBe('armor');
     expect(optionPoolForItem(EQUIPMENT_BY_ID['swift-greaves'])).toBe('boots');
@@ -99,13 +99,13 @@ describe('randomOptions', () => {
     const normalized = normalizeEquipInstances({
       'inst:2': {
         id: 'inst:2',
-        itemId: 'copper-shortsword',
+        itemId: 'watchmans-shortsword',
         options: [
           { stat: 'damage', value: 6, tier: 'red' },
           { stat: 'damage', value: 2, tier: 'green' }, // duplicate dropped
         ],
       },
-      'bad-key': { id: 'bad-key', itemId: 'copper-shortsword', options: [{ stat: 'damage', value: 3, tier: 'blue' }] },
+      'bad-key': { id: 'bad-key', itemId: 'watchmans-shortsword', options: [{ stat: 'damage', value: 3, tier: 'blue' }] },
       'inst:5': { id: 'inst:5', itemId: 'iron-arrows', options: [{ stat: 'damage', value: 3, tier: 'blue' }] }, // ammo dropped
     });
     expect(Object.keys(normalized)).toEqual(['inst:2']);
@@ -117,11 +117,12 @@ describe('randomOptions', () => {
     let p = createProgression();
     p = {
       ...p,
-      itemTemper: { 'copper-shortsword': 2 }, // +20% on base stats, shared across all copies
+      items: { ...p.items, 'frostbite-gladius': 0 },
+      itemTemper: { 'watchmans-shortsword': 2 }, // +20% on base stats, shared across all copies
       equipInstances: {
         'inst:1': {
           id: 'inst:1',
-          itemId: 'copper-shortsword',
+          itemId: 'watchmans-shortsword',
           options: [
             { stat: 'damage', value: 6, tier: 'red' },
             { stat: 'critChancePct', value: 5, tier: 'gold' },
@@ -129,7 +130,7 @@ describe('randomOptions', () => {
         },
         'inst:2': {
           id: 'inst:2',
-          itemId: 'copper-shortsword',
+          itemId: 'watchmans-shortsword',
           options: [{ stat: 'damage', value: 1, tier: 'green' }],
         },
       },
@@ -146,7 +147,7 @@ describe('randomOptions', () => {
     expect(availableEquipCount(auto.state, 'inst:1')).toBe(0);
     expect(availableEquipCount(auto.state, 'inst:2')).toBe(1);
 
-    // Derived stats include both shared temper (+20% on base 4 DMG) and red +6 DMG option
+    // Derived stats include both shared temper (+20% on base DMG) and red +6 DMG option
     const eqInst1 = equipItem(p, 'warden', 'weapon', 'inst:1');
     expect(eqInst1.ok).toBe(true);
     if (!eqInst1.ok) return;
@@ -154,7 +155,7 @@ describe('randomOptions', () => {
       WARDEN_TROOP, eqInst1.state.attributes, eqInst1.state.equipped.warden,
       eqInst1.state.customEquipStats, eqInst1.state.itemTemper, eqInst1.state, 1,
     );
-    const eqPlain = equipItem(p, 'warden', 'weapon', 'copper-shortsword');
+    const eqPlain = equipItem(p, 'warden', 'weapon', 'watchmans-shortsword');
     expect(eqPlain.ok).toBe(true);
     if (!eqPlain.ok) return;
     const statsPlain = deriveStats(
@@ -189,12 +190,12 @@ describe('randomOptions', () => {
 
   it('rolls options on drop (when enabled) and forge, while keeping plain addLootItems unrolled', () => {
     const base = createProgression();
-    const plainAdd = addLootItems(base, { 'copper-shortsword': 3 });
+    const plainAdd = addLootItems(base, { 'watchmans-shortsword': 3 });
     expect(plainAdd.ok).toBe(true);
     if (!plainAdd.ok) return;
     expect(Object.keys(plainAdd.state.equipInstances)).toHaveLength(0);
 
-    const dropAdd = addLootItems(base, { 'copper-shortsword': 15 }, { rollRandomOptions: true, seed: 42 });
+    const dropAdd = addLootItems(base, { 'watchmans-shortsword': 15 }, { rollRandomOptions: true, seed: 42 });
     expect(dropAdd.ok).toBe(true);
     if (!dropAdd.ok) return;
     expect(dropAdd.newInstanceIds.length).toBeGreaterThan(0);
@@ -218,7 +219,7 @@ describe('randomOptions', () => {
   });
 
   it.each([
-    { itemId: 'copper-shortsword', slot: 'weapon' },
+    { itemId: 'watchmans-shortsword', slot: 'weapon' },
     { itemId: 'crypt-mail', slot: 'armor' },
   ] as const)('keeps identical rolled copies of $itemId separate from each other and the plain stack', ({ itemId, slot }) => {
     const base = createProgression();

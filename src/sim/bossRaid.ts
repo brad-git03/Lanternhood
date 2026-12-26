@@ -70,7 +70,7 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     maxHp: 3800,
     damage: 200,
     addKind: 'earthliar',
-    equipPool: ['ember-staff', 'oak-longbow', 'lantern-charm'],
+    equipPool: ['glacial-spire-wand', 'oak-longbow', 'lantern-charm'],
     marksReward: 12,
   },
   {
@@ -83,7 +83,7 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     maxHp: 4500,
     damage: 225,
     addKind: 'briarstalker',
-    equipPool: ['ember-staff', 'oak-longbow', 'riveted-leather-brigandine'],
+    equipPool: ['mirebloom-staff-wand', 'oak-longbow', 'riveted-leather-brigandine'],
     marksReward: 15,
   },
   {
@@ -122,7 +122,7 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     maxHp: 7800,
     damage: 320,
     addKind: 'rimefang-wolf',
-    equipPool: ['grave-iron-broadsword', 'crypt-mail', 'swift-greaves'],
+    equipPool: ['frostbite-gladius', 'crypt-mail', 'swift-greaves'],
     marksReward: 30,
   },
   {
@@ -135,7 +135,7 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     maxHp: 9600,
     damage: 360,
     addKind: 'skeleton',
-    equipPool: ['crypt-mail', 'grave-iron-broadsword', 'ruby-ring', 'lantern-hood'],
+    equipPool: ['crypt-mail', 'frostbite-gladius', 'ruby-ring', 'lantern-hood'],
     marksReward: 40,
   },
   {
@@ -148,7 +148,7 @@ export const RAID_BOSSES: readonly RaidBossDef[] = [
     maxHp: 11800,
     damage: 390,
     addKind: 'skeleton',
-    equipPool: ['crypt-mail', 'grave-iron-broadsword', 'ruby-ring', 'lantern-hood'],
+    equipPool: ['crypt-mail', 'frostbite-gladius', 'ruby-ring', 'lantern-hood'],
     marksReward: 55,
   },
 ] as const;

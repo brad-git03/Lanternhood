@@ -59,7 +59,7 @@ describe('combatPower', () => {
     const withReserveProgress: Progression = {
       ...solo,
       equipped: {
-        wizard: { weapon: 'ember-staff' },
+        wizard: { weapon: 'glacial-spire-wand' },
       },
       skillLevels: {
         'wizard-firebolt': 10,
@@ -111,27 +111,27 @@ describe('combatPower', () => {
   });
 
   it('scores gear rarity, temper, enchant stats/procs, elemental endowments, and socketed card passives', () => {
-    const base = starterState('wizard');
-    const withStaff: Progression = {
+    const base = starterState('warden');
+    const withGladius: Progression = {
       ...base,
-      equipped: { wizard: { weapon: 'ember-staff' } }, // rare (+45) + fire element (+25) = +70 gearEffects
+      equipped: { warden: { weapon: 'frostbite-gladius' } }, // rare (+45) + water element (+25) = +70 gearEffects
     };
-    const cpStaff = combatPowerBreakdown(withStaff);
-    expect(cpStaff.gearEffects).toBe(70);
-    expect(cpStaff.stats).toBeGreaterThan(combatPowerBreakdown(base).stats);
+    const cpWeapon = combatPowerBreakdown(withGladius);
+    expect(cpWeapon.gearEffects).toBe(70);
+    expect(cpWeapon.stats).toBeGreaterThan(combatPowerBreakdown(base).stats);
 
     // Blacksmith temper increases derived stats CP
     const tempered: Progression = {
-      ...withStaff,
-      itemTemper: { 'ember-staff': 5 },
+      ...withGladius,
+      itemTemper: { 'frostbite-gladius': 5 },
     };
-    expect(combatPowerBreakdown(tempered).stats).toBeGreaterThan(cpStaff.stats);
+    expect(combatPowerBreakdown(tempered).stats).toBeGreaterThan(cpWeapon.stats);
 
     // Weapon enchant with Rare proc (+80) + Mythic proc (+350) = +430 gearEffects
     const enchanted: Progression = {
-      ...withStaff,
+      ...withGladius,
       weaponEnchants: {
-        'ember-staff': [
+        'frostbite-gladius': [
           { id: 'blazing', rarity: 'rare' },
           { id: 'tempest', rarity: 'mythic' },
         ],
@@ -139,7 +139,7 @@ describe('combatPower', () => {
     };
     const cpEnch = combatPowerBreakdown(enchanted);
     expect(cpEnch.gearEffects).toBe(70 + 80 + 350);
-    expect(cpEnch.stats).toBeGreaterThan(cpStaff.stats);
+    expect(cpEnch.stats).toBeGreaterThan(cpWeapon.stats);
 
     // Socketed card counts only when an item is equipped in that slot
     const cardInEmptySlot = heroGearEffectsPower('wizard', {}, undefined, {

@@ -3,7 +3,7 @@ import purpleIcon from '../../assets/ui/purple-crystal-icon.png';
 import { getItemIconUrl, GOLD_COIN_URL, GRAVE_MARK_URL, MENU_ICON_URLS } from '../game/assets';
 import type { ProgressionStore } from '../game/save';
 import { activatePotion, POTION_BY_ID } from '../sim/alchemy';
-import { getEquipmentDef, type EquipKind } from '../sim/equipment';
+import { formatEquipClassRestriction, getEquipmentDef, type EquipKind } from '../sim/equipment';
 import { formatRandomOption, type RandomOption } from '../sim/randomOptions';
 import { getItemMeta } from '../sim/monsters';
 import { setRaidsDisabled, toggleFavoriteItem } from '../sim/progression';
@@ -35,8 +35,6 @@ const EQUIPMENT_ART: Readonly<Record<string, string>> = {
   'lantern-hood': 'apprentice-lantern-hood',
   'leather-coat': 'boiled-leather-vest',
   'crypt-mail': 'chainmail-hauberk',
-  'grave-iron-broadsword': 'templar-broadsword',
-  'ember-staff': 'birch-prayer-staff',
   'oak-longbow': 'yew-shortbow',
   'brass-carbine': 'flintlock-pistol',
   'iron-arrows': 'fletched-wood-arrows',
@@ -45,7 +43,7 @@ const EQUIPMENT_ART: Readonly<Record<string, string>> = {
 const EQUIPMENT_KIND_ART: Record<EquipKind, string> = {
   helm: 'open-face-iron-helm',
   armor: 'riveted-leather-brigandine',
-  weapon: 'copper-shortsword',
+  weapon: 'watchmans-shortsword',
   ammo: 'lead-shot-pouch',
   boots: 'scuffed-iron-greaves',
   accessory: 'tin-wick-charm',
@@ -248,9 +246,10 @@ export function mountBagAndLogs(
       const rarity = equip?.rarity ?? meta.rarity;
       const iconId = equip && (EQUIPMENT_ART[itemId] ?? EQUIPMENT_KIND_ART[equip.kind]);
       const iconUrl = getItemIconUrl(itemId) ?? (iconId && getItemIconUrl(iconId)) ?? MENU_ICON_URLS.bag;
+      const classReq = equip ? formatEquipClassRestriction(equip) : null;
       items.push({
         id: `loot:${itemId}`, category: equip ? 'gear' : 'materials', name: equip?.name ?? pot?.name ?? meta.name, quantity,
-        label: pot ? `${pot.slot} potion` : `${rarity} ${equip?.kind ?? 'drop'}`,
+        label: pot ? `${pot.slot} potion` : `${rarity} ${equip?.kind ?? 'drop'}${classReq ? ` · ${classReq}` : ''}`,
         description: equip?.description ?? pot?.description ?? 'Dropped by monsters in the wilds.',
         tone: pot ? 'uncommon' : rarity, art: `<img src="${iconUrl}" alt="">`,
       });
@@ -261,9 +260,10 @@ export function mountBagAndLogs(
       if (!equip) continue;
       const iconId = EQUIPMENT_ART[inst.itemId] ?? EQUIPMENT_KIND_ART[equip.kind];
       const iconUrl = getItemIconUrl(inst.itemId) ?? (iconId && getItemIconUrl(iconId)) ?? MENU_ICON_URLS.bag;
+      const classReq = formatEquipClassRestriction(equip);
       items.push({
         id: `loot:${inst.id}`, category: 'gear', name: equip.name, quantity: 1,
-        label: `${equip.rarity} ${equip.kind}`,
+        label: `${equip.rarity} ${equip.kind}${classReq ? ` · ${classReq}` : ''}`,
         description: equip.description,
         tone: equip.rarity,
         art: `<img src="${iconUrl}" alt="">`,

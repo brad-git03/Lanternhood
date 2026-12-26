@@ -2053,6 +2053,14 @@
 .equip-verdict-pill.down { border-color: #a44747; background: #2d181a; color: var(--tp-down); }
 .equip-verdict-pill.mixed { border-color: #a98434; background: #2c2416; color: var(--tp-mixed); }
 .equip-verdict-pill.is-equipped { border-color: #8c6a4a; background: #29221c; color: #ffe1ad; }
+.equip-class-pill {
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid #6b5785;
+  background: #241d31;
+  color: #e6d4ff;
+}
 .equip-insp-stats {
   display: flex;
   flex-direction: column;
@@ -2304,6 +2312,20 @@
   border-color: #ffe1ad;
   color: #291b1a;
 }
+.equip-armory-grid .equip-rolled-badge {
+  position: absolute;
+  inset: auto auto 2px 2px;
+  padding: 0 3px;
+  background: #141319e6;
+  border: 1px solid #4d4356;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.equip-armory-grid .equip-rolled-badge.tier-green { color: #7ce39c; border-color: #3f7c54; }
+.equip-armory-grid .equip-rolled-badge.tier-blue { color: #7ac4ff; border-color: #3e6b99; }
+.equip-armory-grid .equip-rolled-badge.tier-gold { color: #f6cf6b; border-color: #9e7c2d; }
+.equip-armory-grid .equip-rolled-badge.tier-red { color: #ff7e7e; border-color: #a44747; }
 .equip-armory-grid .equip-bag-legend {
   flex: none;
   display: flex;

@@ -33,13 +33,13 @@ describe('toolShop', () => {
       ...p,
       items: {
         ...p.items,
-        'copper-shortsword': 2,
+        'watchmans-shortsword': 2,
         'lantern-hood': 1,
         'bone-shard': 5,
       },
     };
-    // Equip 1 copper-shortsword (1 spare remains) and 1 lantern-hood (0 spare remain)
-    const eq1 = equipItem(p, 'warden', 'weapon', 'copper-shortsword');
+    // Equip 1 watchmans-shortsword (1 spare remains) and 1 lantern-hood (0 spare remain)
+    const eq1 = equipItem(p, 'warden', 'weapon', 'watchmans-shortsword');
     expect(eq1.ok).toBe(true);
     if (eq1.ok) p = eq1.state;
     const eq2 = equipItem(p, 'wizard', 'helm', 'lantern-hood');
@@ -52,7 +52,7 @@ describe('toolShop', () => {
     if (fav.ok) p = fav.state;
 
     const sellable = getSellableItems(p);
-    const sword = sellable.find((i) => i.itemId === 'copper-shortsword');
+    const sword = sellable.find((i) => i.itemId === 'watchmans-shortsword');
     expect(sword?.sellableQty).toBe(1);
     expect(sellable.find((i) => i.itemId === 'lantern-hood')).toBeUndefined();
     expect(sellable.find((i) => i.itemId === 'bone-shard')).toBeUndefined();

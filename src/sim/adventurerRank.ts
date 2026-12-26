@@ -244,8 +244,10 @@ export interface AdventurerRankDef {
 }
 
 export function starterWeaponForHero(heroId: StarterHeroId | null): string {
-  if (heroId === 'wizard' || heroId === 'priest') return 'ember-staff';
-  return 'copper-shortsword';
+  if (heroId === 'wizard') return 'ashwood-wand';
+  if (heroId === 'priest') return 'birch-prayer-staff';
+  if (heroId === 'rogue') return 'iron-parrying-dagger';
+  return 'watchmans-shortsword';
 }
 
 function ownedTroopTotal(p: Progression): number {

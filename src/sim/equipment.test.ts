@@ -16,13 +16,13 @@ import { deriveStats, GUNNER_TROOP, WARDEN_TROOP } from './troops';
 describe('troop equipment system', () => {
   it('equips compatible items, tracks spare inventory, and rejects ammo on melee troops', () => {
     const p = createProgression();
-    // Copper Shortsword starts with 2 in starter bag
-    expect(availableEquipCount(p, 'copper-shortsword')).toBe(2);
+    // Watchman's Shortsword starts with 1 in starter bag
+    expect(availableEquipCount(p, 'watchmans-shortsword')).toBe(1);
 
-    const eqWarden = equipItem(p, 'warden', 'weapon', 'copper-shortsword');
+    const eqWarden = equipItem(p, 'warden', 'weapon', 'watchmans-shortsword');
     expect(eqWarden.ok).toBe(true);
     if (!eqWarden.ok) return;
-    expect(availableEquipCount(eqWarden.state, 'copper-shortsword')).toBe(1);
+    expect(availableEquipCount(eqWarden.state, 'watchmans-shortsword')).toBe(0);
 
     // Ammo is rejected for Warden (melee)
     const badAmmo = equipItem(eqWarden.state, 'warden', 'ammo', 'silver-bolts');
@@ -95,7 +95,7 @@ describe('troop equipment system', () => {
 
   it('wires all 57 class base items with icons and uncommon-or-higher monster drops', () => {
     const baseItemIds = [
-      'apprentice-lantern-hood', 'riveted-leather-brigandine', 'copper-shortsword', 'scuffed-iron-greaves', 'tin-wick-charm',
+      'apprentice-lantern-hood', 'riveted-leather-brigandine', 'watchmans-shortsword', 'scuffed-iron-greaves', 'tin-wick-charm',
       'cloth-apprentice-hat', 'linen-scholar-robe', 'ashwood-wand', 'soft-felt-slippers', 'glass-ember-ring',
       'hemp-acolyte-cowl', 'white-linen-vestment', 'birch-prayer-staff', 'woven-cloth-sandals', 'brass-rosary-bead',
       'feathered-felt-cap', 'dyed-traveler-tunic', 'pinewood-lute', 'buckled-stage-boots', 'copper-tuning-fork',
@@ -144,14 +144,47 @@ describe('troop equipment system', () => {
     const p = createProgression();
     // Non-admin cannot equip an unowned weapon.
     expect(equipItem(p, 'warden', 'weapon', 'emberglass-blade').ok).toBe(false);
-    // Admin can equip any weapon for a character (and even cross-class).
+    // Admin can equip unowned signature weapons for their own class, but NEVER cross-class.
     const adminWarden = equipItem(p, 'warden', 'weapon', 'emberglass-blade', { admin: true });
     expect(adminWarden.ok).toBe(true);
     if (adminWarden.ok) {
       expect(adminWarden.state.equipped.warden?.weapon).toBe('emberglass-blade');
       const crossClass = equipItem(adminWarden.state, 'wizard', 'weapon', 'emberglass-blade', { admin: true });
-      expect(crossClass.ok).toBe(true);
+      expect(crossClass).toEqual({ ok: false, reason: 'incompatible-slot-or-troop' });
+      const priestSword = equipItem(adminWarden.state, 'priest', 'weapon', 'watchmans-shortsword', { admin: true });
+      expect(priestSword).toEqual({ ok: false, reason: 'incompatible-slot-or-troop' });
+      const necroSword = equipItem(adminWarden.state, 'necromancer', 'weapon', 'watchmans-shortsword', { admin: true });
+      expect(necroSword).toEqual({ ok: false, reason: 'incompatible-slot-or-troop' });
     }
+  });
+
+  it('locks every weapon in the catalog strictly to signature classes and migrates legacy weapons on load', () => {
+    for (const item of EQUIPMENT) {
+      if (item.kind !== 'weapon') continue;
+      expect(item.allowedTroops?.length, `weapon ${item.id} must specify allowedTroops`).toBeGreaterThan(0);
+    }
+
+    const legacy = normalizeProgression({
+      items: { 'copper-shortsword': 2, 'ember-staff': 1 },
+      equipped: {
+        warden: { weapon: 'copper-shortsword' },
+        priest: { weapon: 'ember-staff' },
+      },
+      itemTemper: { 'copper-shortsword': 3 },
+      equipInstances: {
+        'inst:1': {
+          id: 'inst:1',
+          itemId: 'grave-iron-broadsword',
+          options: [{ stat: 'damage', value: 4, tier: 'blue' }],
+        },
+      },
+    });
+    expect(legacy.items['copper-shortsword']).toBeUndefined();
+    expect(legacy.items['ember-staff']).toBeUndefined();
+    expect(legacy.equipped.warden?.weapon).toBe('watchmans-shortsword');
+    expect(legacy.equipped.priest?.weapon).toBe('mirebloom-staff-wand');
+    expect(legacy.itemTemper['watchmans-shortsword']).toBe(3);
+    expect(legacy.equipInstances['inst:1']?.itemId).toBe('frostbite-gladius');
   });
 
   it('assigns valid rarities and at least 6 class-specific weapons per character', () => {

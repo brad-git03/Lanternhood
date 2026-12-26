@@ -80,7 +80,7 @@ describe('config elements', () => {
   });
 
   it('keeps equipment elements only on weapons, ammo and armor', () => {
-    expect(getEquipmentDef('ember-staff')!.element).toBe('fire');
+    expect(getEquipmentDef('emberglass-blade')!.element).toBe('fire');
     expect(getEquipmentDef('white-linen-vestment')!.element).toBe('holy');
     for (const item of EQUIPMENT) {
       if (item.element) expect(['weapon', 'ammo', 'armor'], item.id).toContain(item.kind);

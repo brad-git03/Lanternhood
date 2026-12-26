@@ -76,49 +76,6 @@
     },
     "rarity": "common"
   },
-  "copper-shortsword": {
-    "id": "copper-shortsword",
-    "name": "Copper Shortsword",
-    "kind": "weapon",
-    "allowedRoles": [
-      "melee"
-    ],
-    "description": "Balanced copper blade for quick close-quarters strikes.",
-    "stats": {
-      "damage": 4,
-      "attackSpeedPct": 5
-    },
-    "rarity": "common"
-  },
-  "grave-iron-broadsword": {
-    "id": "grave-iron-broadsword",
-    "name": "Grave-Iron Broadsword",
-    "kind": "weapon",
-    "allowedRoles": [
-      "melee"
-    ],
-    "description": "Dense crypt-forged blade with crushing edge weight.",
-    "stats": {
-      "damage": 8,
-      "critChancePct": 6
-    },
-    "rarity": "rare"
-  },
-  "ember-staff": {
-    "id": "ember-staff",
-    "name": "Ember Staff",
-    "kind": "weapon",
-    "element": "fire",
-    "allowedRoles": [
-      "mage"
-    ],
-    "description": "Crowned with a warm cinder that amplifies arcane bolts.",
-    "stats": {
-      "magicAttack": 5,
-      "castSpeedPct": 10
-    },
-    "rarity": "rare"
-  },
   "oak-longbow": {
     "id": "oak-longbow",
     "name": "Oak Longbow",

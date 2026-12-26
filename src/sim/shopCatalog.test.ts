@@ -26,9 +26,9 @@ describe('shop catalog', () => {
 
   it('buys equipment and brewing goods in stacks with one wallet deduction', () => {
     const p = rich();
-    const gear = buyShopOffer(p, 'copper-shortsword', 3);
+    const gear = buyShopOffer(p, 'watchmans-shortsword', 3);
     expect(gear.ok && gear.state.marks).toBe(158);
-    expect(gear.ok && gear.state.items['copper-shortsword']).toBe(p.items['copper-shortsword'] + 3);
+    expect(gear.ok && gear.state.items['watchmans-shortsword']).toBe(p.items['watchmans-shortsword'] + 3);
     const herbs = buyShopOffer(p, 'red-herb', 4);
     expect(herbs.ok && herbs.state.town.goods.redHerb).toBe(4);
     expect(herbs.ok && herbs.state.marks).toBe(192);

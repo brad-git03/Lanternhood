@@ -25,9 +25,9 @@ function ok(res: Applied | Rejection): Progression {
 describe('equipUpgrade', () => {
   it('detects only newly gained equipment IDs and ignores non-equipment or unchanged counts', () => {
     const prev = { 'iron-cap': 1, 'bone-shard': 3 };
-    const next = { 'iron-cap': 1, 'bone-shard': 5, 'grave-iron-broadsword': 1, 'ruby-ring': 2 };
+    const next = { 'iron-cap': 1, 'bone-shard': 5, 'frostbite-gladius': 1, 'ruby-ring': 2 };
     expect(detectNewlyAcquiredEquipment(prev, next).sort()).toEqual([
-      'grave-iron-broadsword',
+      'frostbite-gladius',
       'ruby-ring',
     ]);
     // Unequipping never changes `items`, so nothing is detected.
@@ -36,10 +36,10 @@ describe('equipUpgrade', () => {
 
   it('checks only active party members and respects compatibility + empty slots', () => {
     let p = createProgression();
-    p = { ...p, activeParty: ['warden', 'wizard'], items: { 'copper-shortsword': 1, 'silver-bolts': 1, 'iron-cap': 1 } };
+    p = { ...p, activeParty: ['warden', 'wizard'], items: { 'watchmans-shortsword': 1, 'silver-bolts': 1, 'iron-cap': 1 } };
 
-    // Copper shortsword is melee-only: Warden (empty weapon slot) qualifies, Wizard does not.
-    const swordTargets = findEquipUpgradesForItem(p, 'copper-shortsword');
+    // Watchman's Shortsword is Warden-only: Warden (empty weapon slot) qualifies, Wizard does not.
+    const swordTargets = findEquipUpgradesForItem(p, 'watchmans-shortsword');
     expect(swordTargets.map((t) => t.troopId)).toEqual(['warden']);
     expect(swordTargets[0].slot).toBe('weapon');
     expect(swordTargets[0].isEmptySlot).toBe(true);
@@ -57,22 +57,22 @@ describe('equipUpgrade', () => {
     p = {
       ...p,
       activeParty: ['warden'],
-      items: { 'copper-shortsword': 2, 'grave-iron-broadsword': 1 },
+      items: { 'watchmans-shortsword': 2, 'frostbite-gladius': 1 },
     };
-    p = ok(equipItem(p, 'warden', 'weapon', 'copper-shortsword'));
+    p = ok(equipItem(p, 'warden', 'weapon', 'watchmans-shortsword'));
 
     // Duplicate of the same item is NOT an upgrade.
-    expect(findEquipUpgradesForItem(p, 'copper-shortsword')).toEqual([]);
+    expect(findEquipUpgradesForItem(p, 'watchmans-shortsword')).toEqual([]);
 
     // Stronger sword IS an upgrade.
-    const stronger = findEquipUpgradesForItem(p, 'grave-iron-broadsword');
+    const stronger = findEquipUpgradesForItem(p, 'frostbite-gladius');
     expect(stronger).toHaveLength(1);
     expect(stronger[0].cpDelta).toBeGreaterThan(0);
     expect(stronger[0].isEmptySlot).toBe(false);
 
-    // If copper-shortsword is heavily tempered above grave-iron-broadsword, grave-iron is no longer an upgrade.
-    const tempered = { ...p, itemTemper: { 'copper-shortsword': 5 } };
-    const afterTemper = findEquipUpgradesForItem(tempered, 'grave-iron-broadsword');
+    // If watchmans-shortsword is heavily tempered above frostbite-gladius, frostbite-gladius is a smaller delta or excluded.
+    const tempered = { ...p, itemTemper: { 'watchmans-shortsword': 5 } };
+    const afterTemper = findEquipUpgradesForItem(tempered, 'frostbite-gladius');
     // Verify it respects temper in CP calculation (either smaller delta or excluded if CP <= 0).
     if (afterTemper.length > 0) {
       expect(afterTemper[0].cpDelta).toBeLessThan(stronger[0].cpDelta);
@@ -96,21 +96,21 @@ describe('equipUpgrade', () => {
 
   it('tracks one-time unseen red dots: clears on equip or view and never reappears on unequip', () => {
     let p = createProgression();
-    p = { ...p, activeParty: ['warden'], items: { 'copper-shortsword': 1 } };
-    p = ok(equipItem(p, 'warden', 'weapon', 'copper-shortsword'));
+    p = { ...p, activeParty: ['warden'], items: { 'watchmans-shortsword': 1 } };
+    p = ok(equipItem(p, 'warden', 'weapon', 'watchmans-shortsword'));
 
     // Acquire stronger sword and mark as unseen.
-    p = ok(addLootItems(p, { 'grave-iron-broadsword': 1 }));
-    p = ok(markUnseenEquipUpgrades(p, ['grave-iron-broadsword']));
+    p = ok(addLootItems(p, { 'frostbite-gladius': 1 }));
+    p = ok(markUnseenEquipUpgrades(p, ['frostbite-gladius']));
 
     const beforeEquip = summarizeUnseenEquipUpgrades(p);
     expect(beforeEquip.hasAny).toBe(true);
     expect(beforeEquip.troopIds.has('warden')).toBe(true);
     expect(beforeEquip.slotsByTroop.get('warden')?.has('weapon')).toBe(true);
-    expect(beforeEquip.itemsByTroopSlot.get('warden:weapon')).toEqual(['grave-iron-broadsword']);
+    expect(beforeEquip.itemsByTroopSlot.get('warden:weapon')).toEqual(['frostbite-gladius']);
 
     // Equipping clears the red dot.
-    p = ok(equipItem(p, 'warden', 'weapon', 'grave-iron-broadsword'));
+    p = ok(equipItem(p, 'warden', 'weapon', 'frostbite-gladius'));
     expect(summarizeUnseenEquipUpgrades(p).hasAny).toBe(false);
 
     // Unequipping does NOT bring the red dot back.
@@ -119,9 +119,9 @@ describe('equipUpgrade', () => {
     expect(summarizeUnseenEquipUpgrades(p).hasAny).toBe(false);
 
     // Viewing/clearing explicitly also removes the red dot.
-    p = ok(markUnseenEquipUpgrades(p, ['grave-iron-broadsword']));
+    p = ok(markUnseenEquipUpgrades(p, ['frostbite-gladius']));
     expect(summarizeUnseenEquipUpgrades(p).hasAny).toBe(true);
-    p = ok(clearUnseenEquipUpgrades(p, ['grave-iron-broadsword']));
+    p = ok(clearUnseenEquipUpgrades(p, ['frostbite-gladius']));
     expect(summarizeUnseenEquipUpgrades(p).hasAny).toBe(false);
   });
 });

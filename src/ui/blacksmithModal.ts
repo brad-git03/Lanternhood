@@ -27,6 +27,7 @@ import {
   EQUIP_STAT_KEYS,
   EQUIP_STAT_LABELS,
   EQUIPMENT_BY_ID,
+  formatEquipClassRestriction,
   slotToEquipKind,
   type EquipKind,
   type EquipSlot,
@@ -63,8 +64,6 @@ const EQUIPMENT_ART: Readonly<Record<string, string>> = {
   'lantern-hood': 'apprentice-lantern-hood',
   'leather-coat': 'boiled-leather-vest',
   'crypt-mail': 'chainmail-hauberk',
-  'grave-iron-broadsword': 'templar-broadsword',
-  'ember-staff': 'birch-prayer-staff',
   'oak-longbow': 'yew-shortbow',
   'brass-carbine': 'flintlock-pistol',
   'iron-arrows': 'fletched-wood-arrows',
@@ -73,7 +72,7 @@ const EQUIPMENT_ART: Readonly<Record<string, string>> = {
 const EQUIPMENT_KIND_ART: Record<EquipKind, string> = {
   helm: 'open-face-iron-helm',
   armor: 'riveted-leather-brigandine',
-  weapon: 'copper-shortsword',
+  weapon: 'watchmans-shortsword',
   ammo: 'lead-shot-pouch',
   boots: 'scuffed-iron-greaves',
   accessory: 'tin-wick-charm',
@@ -742,13 +741,15 @@ export function mountBlacksmithModal(
           return `<span class="craft-ing-chip${have < need ? ' is-short' : ''}">${esc(getItemMeta(id).name)} ${have}/${need}</span>`;
         }),
       ];
+      const itemDef = EQUIPMENT_BY_ID[r.itemId];
+      const classReq = itemDef ? formatEquipClassRestriction(itemDef) : null;
       return `
         <article class="bs-card">
           <div class="ts-offer-top">
             <div class="ts-icon-box"><img src="${resolveGearIcon(r.itemId)}" alt=""></div>
             <div class="ts-offer-meta">
               <h3 class="ts-offer-name">${esc(r.name)}</h3>
-              <span class="ts-offer-cat">Tier ${r.tier}</span>
+              <span class="ts-offer-cat">Tier ${r.tier}${classReq ? ` · ${esc(classReq)}` : ''}</span>
               <p class="ts-offer-summary">${esc(forgeRecipeSummary(r))}</p>
             </div>
           </div>

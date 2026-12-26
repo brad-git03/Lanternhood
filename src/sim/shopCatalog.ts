@@ -1,4 +1,4 @@
-import { formatEquipStats, getEquipmentDef, type EquipKind } from './equipment';
+import { formatEquipClassRestriction, formatEquipStats, getEquipmentDef, type EquipKind } from './equipment';
 import { MANUAL_KINDS, MANUAL_PERCENTAGES, MANUAL_TIERS, type ManualKind, type ManualTier } from './manuals';
 import { addLootItems, type Applied, type Progression, type Rejection } from './progression';
 import { buyShopTroop, SHOP_TROOPS } from './shop';
@@ -47,7 +47,7 @@ const CLASSES: ShopOffer[] = SHOP_TROOPS.map((troop) => ({
 }));
 
 const GEAR: readonly [string, number, string?][] = [
-  ['copper-shortsword', 14, 'Copper Sword'], ['templar-broadsword', 44, 'Templar Sword'],
+  ['watchmans-shortsword', 14, "Watchman's Sword"], ['templar-broadsword', 44, 'Templar Sword'],
   ['livingwood-staff', 26], ['soulbound-grimoire', 26], ['frostbound-staff', 26],
   ['birch-prayer-staff', 26, 'Prayer Staff'], ['iron-parrying-dagger', 24, 'Iron Dagger'],
   ['yew-shortbow', 24, 'Yew Bow'], ['flintlock-pistol', 32, 'Flintlock'],
@@ -102,7 +102,12 @@ export const SHOP_CATALOG: readonly ShopOffer[] = [
   ...WORKERS,
   ...GEAR.map(([id, price, name]): ShopOffer => {
     const gear = getEquipmentDef(id)!;
-    return { id, price, name: name ?? gear.name, filter: gear.kind, category: 'Equipments', chips: formatEquipStats(gear.stats).split(' · ') };
+    const classReq = formatEquipClassRestriction(gear);
+    const chips = [
+      ...(classReq ? [classReq] : []),
+      ...formatEquipStats(gear.stats).split(' · '),
+    ];
+    return { id, price, name: name ?? gear.name, filter: gear.kind, category: 'Equipments', chips };
   }),
   ...MATERIALS,
   ...MANUAL_KINDS.flatMap((kind) => MANUAL_PERCENTAGES.map((tier): ShopOffer => ({

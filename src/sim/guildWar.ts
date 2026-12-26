@@ -173,7 +173,7 @@ export const RIVAL_GUILDS: readonly RivalGuildDef[] = [
       marks: 60,
       cyanCrystals: 28,
       purpleCrystals: 18,
-      items: ['ember-staff', 'riveted-leather-brigandine'],
+      items: ['glacial-spire-wand', 'riveted-leather-brigandine'],
       trophies: 60,
     },
   },

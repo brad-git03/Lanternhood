@@ -22,8 +22,6 @@ const EQUIPMENT_ART: Readonly<Record<string, string>> = {
   'lantern-hood': 'apprentice-lantern-hood',
   'leather-coat': 'boiled-leather-vest',
   'crypt-mail': 'chainmail-hauberk',
-  'grave-iron-broadsword': 'templar-broadsword',
-  'ember-staff': 'birch-prayer-staff',
   'oak-longbow': 'yew-shortbow',
   'brass-carbine': 'flintlock-pistol',
   'iron-arrows': 'fletched-wood-arrows',
@@ -32,7 +30,7 @@ const EQUIPMENT_ART: Readonly<Record<string, string>> = {
 const EQUIPMENT_KIND_ART: Record<EquipKind, string> = {
   helm: 'open-face-iron-helm',
   armor: 'riveted-leather-brigandine',
-  weapon: 'copper-shortsword',
+  weapon: 'watchmans-shortsword',
   ammo: 'lead-shot-pouch',
   boots: 'scuffed-iron-greaves',
   accessory: 'tin-wick-charm',

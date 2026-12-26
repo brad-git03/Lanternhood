@@ -42,17 +42,17 @@ describe('Dummy Test', () => {
 
   it('uses equipped gear, enchants, skill levels and already-active buffs from the save', () => {
     const base = createProgression();
-    const equipped = equipItem(base, 'warden', 'weapon', 'copper-shortsword');
+    const equipped = equipItem(base, 'warden', 'weapon', 'watchmans-shortsword');
     if (!equipped.ok) throw new Error(equipped.reason);
     const save: Progression = {
       ...equipped.state,
       activeElixir: 'potion-fury-elixir',
-      weaponEnchants: { 'copper-shortsword': [{ id: 'blazing', rarity: 'rare' }, null] },
+      weaponEnchants: { 'watchmans-shortsword': [{ id: 'blazing', rarity: 'rare' }, null] },
       skillLevels: { 'warden-sword-swing': 3 },
     };
     const [warden] = createDummyTest(save, arena, ['warden:1'], null)!.encounter.actors;
     const [withoutElixir] = createDummyTest({ ...save, activeElixir: null }, arena, ['warden:1'], null)!.encounter.actors;
-    expect(warden.equippedWeaponId).toBe('copper-shortsword');
+    expect(warden.equippedWeaponId).toBe('watchmans-shortsword');
     expect(warden.stats.weaponAffixes?.[0]?.id).toBe('blazing');
     expect(warden.stats.damage).toBeGreaterThan(withoutElixir.stats.damage);
     expect(warden.skillPower['warden-sword-swing']).toBe(1.3);

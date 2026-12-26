@@ -76,8 +76,10 @@ import {
   EQUIP_SLOTS,
   EQUIP_STAT_KEYS,
   EQUIPMENT_BY_ID,
+  LEGACY_WEAPON_FALLBACK,
   STARTER_EQUIPMENT_BAG,
   canTroopEquip,
+  migrateLegacyWeaponId,
   type EquipSlot,
   type EquipStats,
 } from './equipment';
@@ -1879,22 +1881,115 @@ export function normalizeProgression(raw: unknown): Progression {
     // Older saves start with resting farmers and no goods.
     town: normalizeTownSave(r.town),
     ...(() => {
-      const equipInstances = normalizeEquipInstances(r.equipInstances);
-      const equipped = normalizeEquipped(r.equipped, equipInstances);
-      const items = seedStarterEquipmentIfEmpty(ownedItems, equipped, equipInstances);
+      // Map equipped instance refs -> troopId so legacy rolled weapons migrate to that troop's signature weapon.
+      const equippedOwnerByRef: Record<string, string> = {};
+      if (r.equipped && typeof r.equipped === 'object') {
+        for (const [troopId, slots] of Object.entries(r.equipped as Record<string, unknown>)) {
+          if (!slots || typeof slots !== 'object') continue;
+          for (const slot of EQUIP_SLOTS) {
+            const ref = (slots as Record<string, unknown>)[slot];
+            if (typeof ref === 'string') equippedOwnerByRef[ref] = troopId;
+          }
+        }
+      }
+
+      const equipInstances = normalizeEquipInstances(r.equipInstances, equippedOwnerByRef);
+
+      // Migrate legacy role-wide weapons in equipped slots & bag items while preserving counts/temper/enchants.
+      const migratedItems: Record<string, number> = { ...ownedItems };
+      const migratedTargetsByLegacy: Record<string, Set<string>> = {};
+      const recordLegacyTarget = (oldId: string, newId: string) => {
+        (migratedTargetsByLegacy[oldId] ??= new Set()).add(newId);
+      };
+
+      let rawEquipped: unknown = r.equipped;
+      if (r.equipped && typeof r.equipped === 'object') {
+        const nextEquipped: Record<string, Record<string, unknown>> = {};
+        for (const [troopId, slots] of Object.entries(r.equipped as Record<string, unknown>)) {
+          if (!slots || typeof slots !== 'object') continue;
+          const copy: Record<string, unknown> = { ...(slots as Record<string, unknown>) };
+          const wRef = copy.weapon;
+          if (typeof wRef === 'string' && wRef in LEGACY_WEAPON_FALLBACK) {
+            const nextId = migrateLegacyWeaponId(wRef, troopId);
+            copy.weapon = nextId;
+            recordLegacyTarget(wRef, nextId);
+            if ((migratedItems[wRef] ?? 0) > 0) {
+              migratedItems[wRef] -= 1;
+              if (migratedItems[wRef] <= 0) delete migratedItems[wRef];
+            }
+            migratedItems[nextId] = (migratedItems[nextId] ?? 0) + 1;
+          }
+          nextEquipped[troopId] = copy;
+        }
+        rawEquipped = nextEquipped;
+      }
+
+      for (const [oldId, fallbackId] of Object.entries(LEGACY_WEAPON_FALLBACK)) {
+        const qty = migratedItems[oldId] ?? 0;
+        if (qty > 0) {
+          delete migratedItems[oldId];
+          migratedItems[fallbackId] = (migratedItems[fallbackId] ?? 0) + qty;
+          recordLegacyTarget(oldId, fallbackId);
+        }
+      }
+
+      const remapNumericRecord = (rawRec: unknown, min: number, max: number): Record<string, number> => {
+        const out = normalizeIntRecord(rawRec, min, max);
+        for (const [oldId, fallbackId] of Object.entries(LEGACY_WEAPON_FALLBACK)) {
+          const val = out[oldId];
+          if (val === undefined) continue;
+          delete out[oldId];
+          const targets = migratedTargetsByLegacy[oldId] ?? new Set([fallbackId]);
+          for (const targetId of targets) {
+            out[targetId] = Math.max(out[targetId] ?? 0, val);
+          }
+        }
+        return out;
+      };
+
+      const remapObjRecord = <T>(rawRec: unknown): unknown => {
+        if (!rawRec || typeof rawRec !== 'object' || Array.isArray(rawRec)) return rawRec;
+        const next: Record<string, T> = { ...(rawRec as Record<string, T>) };
+        for (const [oldId, fallbackId] of Object.entries(LEGACY_WEAPON_FALLBACK)) {
+          if (!(oldId in next)) continue;
+          const val = next[oldId];
+          delete next[oldId];
+          const targets = migratedTargetsByLegacy[oldId] ?? new Set([fallbackId]);
+          for (const targetId of targets) {
+            if (!(targetId in next)) next[targetId] = val;
+          }
+        }
+        return next;
+      };
+
+      const remapDraft = (rawDraft: unknown): unknown => {
+        if (!rawDraft || typeof rawDraft !== 'object') return rawDraft;
+        const d = rawDraft as Record<string, unknown>;
+        if (typeof d.itemId === 'string' && d.itemId in LEGACY_WEAPON_FALLBACK) {
+          return { ...d, itemId: migrateLegacyWeaponId(d.itemId) };
+        }
+        return rawDraft;
+      };
+
+      const equipped = normalizeEquipped(rawEquipped, equipInstances);
+      const items = seedStarterEquipmentIfEmpty(migratedItems, equipped, equipInstances);
       return {
         items,
         equipInstances,
         equipped,
-        unseenEquipUpgrades: [...new Set(strings(r.unseenEquipUpgrades))].filter(
+        unseenEquipUpgrades: [...new Set(strings(r.unseenEquipUpgrades).map((id) => migrateLegacyWeaponId(id)))].filter(
           (id) => Boolean(EQUIPMENT_BY_ID[id] || equipInstances[id]),
         ),
-        customEquipStats: normalizeCustomEquipStats(r.customEquipStats),
-        favoriteItems: normalizeFavoriteItems(r.favoriteItems),
-        itemTemper: normalizeIntRecord(r.itemTemper, 0, 5),
-        temperPity: normalizeIntRecord(r.temperPity, 0, 100),
-        weaponEnchants: normalizeWeaponEnchants(r.weaponEnchants, items, equipInstances),
-        enchantDraft: normalizeEnchantDraft(r.enchantDraft, items, equipInstances),
+        customEquipStats: normalizeCustomEquipStats(remapObjRecord(r.customEquipStats)),
+        favoriteItems: normalizeFavoriteItems(
+          Array.isArray(r.favoriteItems)
+            ? r.favoriteItems.map((id) => (typeof id === 'string' ? migrateLegacyWeaponId(id) : id))
+            : r.favoriteItems,
+        ),
+        itemTemper: remapNumericRecord(r.itemTemper, 0, 5),
+        temperPity: remapNumericRecord(r.temperPity, 0, 100),
+        weaponEnchants: normalizeWeaponEnchants(remapObjRecord(r.weaponEnchants), items, equipInstances),
+        enchantDraft: normalizeEnchantDraft(remapDraft(r.enchantDraft), items, equipInstances),
       };
     })(),
     ...(() => {
@@ -2575,10 +2670,10 @@ export function equipItem(
   if (!troop) return { ok: false, reason: 'unknown-troop' };
   const item = resolveEquipDef(itemRef, p.equipInstances);
   if (!item) return { ok: false, reason: 'unknown-item' };
-  const adminWeapon = Boolean(opts?.admin && slot === 'weapon' && item.kind === 'weapon');
-  if (!adminWeapon && !canTroopEquip(troopId, troop.role, slot, item)) {
+  if (!canTroopEquip(troopId, troop.role, slot, item)) {
     return { ok: false, reason: 'incompatible-slot-or-troop' };
   }
+  const adminWeapon = Boolean(opts?.admin && slot === 'weapon' && item.kind === 'weapon');
 
   const currentInSlot = p.equipped[troopId]?.[slot];
   if (currentInSlot === itemRef) return { ok: true, state: p };

@@ -1,7 +1,7 @@
 // Equipment random options: slot-specific stat pools, rarity-scaled ranges,
 // tier-weighted rolling (green / blue / gold / red), and gear instance helpers.
 // Pure simulation module (no Phaser).
-import { EQUIPMENT_BY_ID, type EquipRarity, type EquipmentDef } from './equipment';
+import { EQUIPMENT_BY_ID, migrateLegacyWeaponId, type EquipRarity, type EquipmentDef } from './equipment';
 import { nextRandom } from './rng';
 
 export const EQUIP_INSTANCE_PREFIX = 'inst:';
@@ -330,13 +330,17 @@ const VALID_STATS = new Set<string>(RANDOM_OPTION_STAT_KEYS);
 const VALID_TIERS = new Set<string>(RANDOM_OPTION_TIERS);
 
 /** Validate and normalize persisted `equipInstances` from IndexedDB/cloud saves. */
-export function normalizeEquipInstances(raw: unknown): Record<string, EquipInstance> {
+export function normalizeEquipInstances(
+  raw: unknown,
+  equippedOwnerByRef?: Readonly<Record<string, string>>,
+): Record<string, EquipInstance> {
   if (!raw || typeof raw !== 'object') return {};
   const out: Record<string, EquipInstance> = {};
   for (const [id, entry] of Object.entries(raw as Record<string, unknown>)) {
     if (!id.startsWith(EQUIP_INSTANCE_PREFIX) || !entry || typeof entry !== 'object') continue;
     const rec = entry as Record<string, unknown>;
-    const itemId = typeof rec.itemId === 'string' ? rec.itemId : '';
+    const rawItemId = typeof rec.itemId === 'string' ? rec.itemId : '';
+    const itemId = migrateLegacyWeaponId(rawItemId, equippedOwnerByRef?.[id]);
     const def = EQUIPMENT_BY_ID[itemId];
     if (!def || !isRandomOptionEligible(def)) continue;
     if (!Array.isArray(rec.options)) continue;

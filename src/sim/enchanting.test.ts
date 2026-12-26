@@ -10,7 +10,7 @@ import { createProgression, normalizeProgression } from './progression';
 import { cellCenter } from './room';
 import { deriveStats, WARDEN_TROOP } from './troops';
 
-const weapon = 'copper-shortsword';
+const weapon = 'watchmans-shortsword';
 const stone = ENCHANT_STONES[0];
 const funded = () => ({
   ...createProgression(),

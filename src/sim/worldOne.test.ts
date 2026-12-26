@@ -60,7 +60,7 @@ function scoutOpening(): Progression {
   p = saved(recordWorldOneScoutMeeting(p));
   p = saved(claimRankTask(p, 'w1-c1-01'));
   expect(p.adventurerRankXp).toBe(210);
-  expect(p.items['copper-shortsword']).toBe(fresh().items['copper-shortsword'] + 1);
+  expect(p.items['watchmans-shortsword']).toBe(fresh().items['watchmans-shortsword'] + 1);
   expect(isFeatureUnlocked('fields', p)).toBe(true);
   return p;
 }
@@ -75,7 +75,7 @@ describe('World I campaign save flow', () => {
       p = recruit(p, id);
       hireSpend += before - p.marks;
     }
-    const equipped = saved(equipItem(p, 'warden', 'weapon', 'copper-shortsword'));
+    const equipped = saved(equipItem(p, 'warden', 'weapon', 'watchmans-shortsword'));
     const deployed = createFieldsEncounter(equipped, generateMap('fields', worldSeed) as FieldsMap, 42, 42, 1);
     for (let i = 0; i < 4800 && deployed.pendingKills < 5 && !deployed.defeated; i++) stepFieldsEncounter(deployed, FIELDS_STEP_MS);
     expect(deployed.pendingKills).toBeGreaterThanOrEqual(5);
@@ -142,10 +142,10 @@ describe('World I campaign save flow', () => {
     // The progression run uses recorded stage clears. A separate earned-XP loadout
     // exercises the real finale fight without minting any account Rank XP or loot.
     let prepared = addPartyCombatXp(p, p.activeParty, 13000).state;
-    prepared = saved(equipItem(prepared, 'warden', 'weapon', 'grave-iron-broadsword'));
+    prepared = saved(equipItem(prepared, 'warden', 'weapon', 'frostbite-gladius'));
     prepared = saved(equipItem(prepared, 'warden', 'armor', 'crypt-mail'));
-    prepared = saved(equipItem(prepared, 'priest', 'weapon', 'ember-staff'));
-    prepared = saved(equipItem(prepared, 'wizard', 'weapon', 'ember-staff'));
+    prepared = saved(equipItem(prepared, 'priest', 'weapon', 'birch-prayer-staff'));
+    prepared = saved(equipItem(prepared, 'wizard', 'weapon', 'ashwood-wand'));
     for (const id of prepared.activeParty) {
       const points = getTroopProgress(prepared, id).unspentPoints;
       const ranged = id === 'wizard' || id === 'priest';
@@ -196,13 +196,13 @@ describe('World I campaign save flow', () => {
 
   it('credits legacy early claims exactly once and preserves tutorial history on replay', () => {
     let p = normalizeProgression({
-      ...fresh(), adventurerRankXp: 110, marks: 88, items: { 'copper-shortsword': 1 },
+      ...fresh(), adventurerRankXp: 110, marks: 88, items: { 'watchmans-shortsword': 1 },
       claimedRankTasks: ['r1-hunt-fields-01', 'c1-visit-town'],
       seenContextualSpotlights: ['market'], fieldStagesCleared: { fields: 1 },
     });
     p = claimReady(p);
     expect(p.adventurerRankXp).toBe(370);
-    expect(p.items['copper-shortsword']).toBe(1);
+    expect(p.items['watchmans-shortsword']).toBe(1);
     expect(p.fieldStagesCleared.fields).toBe(1);
     expect(claimRankTask(p, 'w1-c1-01').ok).toBe(false);
     p = saved(resetTutorialForReplay(p));
@@ -237,13 +237,13 @@ describe('World I campaign save flow', () => {
 
   it('keeps a previously completed save at Chapter VI with its unlocks, gear, bank and titles', () => {
     const prior = { ...fresh(), journalChapter: 6, adventurerRank: 22, adventurerRankXp: 11000,
-      cryptHighestCleared: 7, marks: 204, items: { 'copper-shortsword': 2 },
+      cryptHighestCleared: 7, marks: 204, items: { 'watchmans-shortsword': 2 },
       claimedRankTasks: ['c5-frostveil-05'], fieldStagesCleared: { fields: 4, frostveil: 5 },
       earnedTitles: ['Master of the Lantern'], activeTitle: 'Master of the Lantern' };
     const p = normalizeProgression(JSON.parse(JSON.stringify(prior)));
     expect(p).toMatchObject({ journalChapter: 6, adventurerRank: 22, adventurerRankXp: 11000,
       cryptHighestCleared: 7, marks: 204, activeTitle: 'Master of the Lantern' });
-    expect(p.items['copper-shortsword']).toBe(2);
+    expect(p.items['watchmans-shortsword']).toBe(2);
     expect(p.fieldStagesCleared).toMatchObject(prior.fieldStagesCleared);
     expect(isFeatureUnlocked('guildWar', p)).toBe(true);
     expect(worldOneComplete(p)).toBe(false);

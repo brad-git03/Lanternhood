@@ -18,7 +18,7 @@ const MANUAL_ART = { exp: expManual, drop: dropManual };
 const CATEGORY_ART: Record<ShopCategory, string> = {
   Class: MENU_ICON_URLS.troops,
   Workers: MENU_ICON_URLS.worker,
-  Equipments: getItemIconUrl('copper-shortsword')!,
+  Equipments: getItemIconUrl('watchmans-shortsword')!,
   Materials: getItemIconUrl('red-herb')!,
   Bonus: expManual,
 };

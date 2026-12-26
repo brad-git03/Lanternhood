@@ -1,7 +1,7 @@
 // Equipment catalog, slot validation, and custom stat helpers.
 // Pure simulation module (no Phaser).
 import equipmentConfigJson from './equipment.config.json';
-import type { CharacterId, Role } from './characters';
+import { CHARACTERS, type CharacterId, type Role } from './characters';
 import { isElement, type Element } from './elements';
 
 export const EQUIP_SLOTS = [
@@ -170,15 +170,64 @@ export function formatEquipStats(stats: EquipStats): string {
   return parts.length > 0 ? parts.join(' · ') : 'No stat bonuses';
 }
 
+/** Format a human-readable class/role restriction label, or null when unrestricted. */
+export function formatEquipClassRestriction(item: EquipmentDef): string | null {
+  if (item.allowedTroops && item.allowedTroops.length > 0) {
+    const names = item.allowedTroops.map((id) => CHARACTERS[id]?.name ?? id);
+    return `${names.join(' / ')} only`;
+  }
+  if (item.allowedRoles && item.allowedRoles.length > 0) {
+    const ROLE_LABELS: Record<Role, string> = { melee: 'Melee', ranged: 'Ranged', mage: 'Mage' };
+    const names = item.allowedRoles.map((r) => ROLE_LABELS[r] ?? r);
+    return `${names.join(' / ')} only`;
+  }
+  return null;
+}
+
+/** Legacy role-wide weapon IDs removed in favor of per-class signature weapons. */
+export const LEGACY_WEAPON_FALLBACK: Readonly<Record<string, string>> = {
+  'copper-shortsword': 'watchmans-shortsword',
+  'grave-iron-broadsword': 'frostbite-gladius',
+  'ember-staff': 'glacial-spire-wand',
+};
+
+const LEGACY_WEAPON_TARGET_RARITY: Readonly<Record<string, EquipRarity>> = {
+  'copper-shortsword': 'common',
+  'grave-iron-broadsword': 'rare',
+  'ember-staff': 'rare',
+};
+
+/**
+ * Map a removed legacy weapon ID to a valid class-specific signature weapon.
+ * When `troopId` is provided (e.g. migrating an equipped slot), picks a weapon
+ * usable by that troop with matching rarity when available.
+ */
+export function migrateLegacyWeaponId(itemId: string, troopId?: string): string {
+  const fallback = LEGACY_WEAPON_FALLBACK[itemId];
+  if (!fallback) return itemId;
+  if (troopId) {
+    const wantRarity = LEGACY_WEAPON_TARGET_RARITY[itemId] ?? 'common';
+    const troopWeapons = EQUIPMENT.filter(
+      (e) => e.kind === 'weapon' && e.allowedTroops?.includes(troopId as CharacterId),
+    );
+    const sameRarity = troopWeapons.find((e) => e.rarity === wantRarity);
+    if (sameRarity) return sameRarity.id;
+    if (troopWeapons[0]) return troopWeapons[0].id;
+  }
+  return fallback;
+}
+
 /** Starter equipment items granted to new saves (or when bag has none) so players can test immediately. */
 export const STARTER_EQUIPMENT_BAG: Readonly<Record<string, number>> = {
   'iron-cap': 2,
   'lantern-hood': 1,
   'leather-coat': 2,
   'crypt-mail': 1,
-  'copper-shortsword': 2,
-  'grave-iron-broadsword': 1,
-  'ember-staff': 2,
+  'watchmans-shortsword': 1,
+  'frostbite-gladius': 1,
+  'ashwood-wand': 1,
+  'birch-prayer-staff': 1,
+  'iron-parrying-dagger': 1,
   'brass-carbine': 1,
   'silver-bolts': 1,
   'ember-shells': 1,

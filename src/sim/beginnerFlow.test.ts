@@ -282,7 +282,7 @@ describe('adventurerRank & progression', () => {
     expect(claimRankTask(p, 'r1-hunt-fields-01').ok).toBe(false);
 
     // Task 2: Equip starter weapon
-    const eq = equipItem(p, 'warden', 'weapon', 'copper-shortsword');
+    const eq = equipItem(p, 'warden', 'weapon', 'watchmans-shortsword');
     expect(eq.ok).toBe(true);
     if (!eq.ok) return;
     p = eq.state;
@@ -343,7 +343,7 @@ describe('adventurerRank & progression', () => {
     const opening = claimRankTask(meeting.state, 'w1-c1-01');
     if (!opening.ok) throw new Error(opening.reason);
     expect(opening.state.adventurerRankXp).toBe(210);
-    expect(opening.state.items['copper-shortsword']).toBe(p.items['copper-shortsword']);
+    expect(opening.state.items['watchmans-shortsword']).toBe(p.items['watchmans-shortsword']);
     expect(opening.state.items['rich-loam']).toBe(p.items['rich-loam']);
     expect(isFeatureUnlocked('fields', opening.state)).toBe(true);
   });

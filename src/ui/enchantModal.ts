@@ -14,7 +14,7 @@ import './enchantModal.css';
 
 const crystal = (color: 'cyan' | 'purple') =>
   `<img src="${CRYSTAL_FRAGMENT_URLS[color]}" width="22" height="22" alt="">`;
-const gearIcon = (id: string) => getItemIconUrl(id) ?? getItemIconUrl('copper-shortsword');
+const gearIcon = (id: string) => getItemIconUrl(id) ?? getItemIconUrl('watchmans-shortsword');
 const vfxDuration = (kind: EnchantVfxKind) =>
   ENCHANT_VFX[kind].frames.reduce((sum, frame) => sum + frame.durationMs, 0);
 /** Full channeling cycles played before the reveal (one cycle is ~665 ms). */

@@ -509,10 +509,10 @@ describe('fieldsEncounter', () => {
     };
     const initial = { ...createProgression(), journalChapter: 2, activeParty: ['warden', 'priest'] };
     let prepared = addPartyCombatXp(initial, initial.activeParty, 1400).state;
-    prepared = save(addLootItems(prepared, { 'grave-iron-broadsword': 1, 'crypt-mail': 1, 'ember-staff': 1 }));
-    prepared = save(equipItem(prepared, 'warden', 'weapon', 'grave-iron-broadsword'));
+    prepared = save(addLootItems(prepared, { 'frostbite-gladius': 1, 'crypt-mail': 1, 'mirebloom-staff-wand': 1 }));
+    prepared = save(equipItem(prepared, 'warden', 'weapon', 'frostbite-gladius'));
     prepared = save(equipItem(prepared, 'warden', 'armor', 'crypt-mail'));
-    prepared = save(equipItem(prepared, 'priest', 'weapon', 'ember-staff'));
+    prepared = save(equipItem(prepared, 'priest', 'weapon', 'mirebloom-staff-wand'));
     for (const [hero, stat] of [['warden', 'str'], ['priest', 'int']] as const) {
       let rem = getTroopProgress(prepared, hero).unspentPoints;
       const alloc: Partial<Record<'vit' | 'str' | 'int', number>> = { vit: 0, [stat]: 0 };

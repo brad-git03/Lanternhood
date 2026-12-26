@@ -75,8 +75,8 @@
         "maxQty": 1
       },
       {
-        "itemId": "copper-shortsword",
-        "name": "Copper Shortsword",
+        "itemId": "watchmans-shortsword",
+        "name": "Watchman's Shortsword",
         "rarity": "epic",
         "dropRate": 0.005,
         "minQty": 1,
@@ -907,8 +907,8 @@
         "maxQty": 1
       },
       {
-        "itemId": "copper-shortsword",
-        "name": "Copper Shortsword",
+        "itemId": "watchmans-shortsword",
+        "name": "Watchman's Shortsword",
         "rarity": "epic",
         "dropRate": 0.005,
         "minQty": 1,

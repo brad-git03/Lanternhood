@@ -34,9 +34,9 @@ export interface ForgeRecipe {
 export const FORGE_RECIPES: readonly ForgeRecipe[] = [
   // Tier 1 (90% base)
   {
-    id: 'forge-copper-shortsword',
-    itemId: 'copper-shortsword',
-    name: 'Copper Shortsword',
+    id: 'forge-watchmans-shortsword',
+    itemId: 'watchmans-shortsword',
+    name: "Watchman's Shortsword",
     tier: 1,
     baseSuccessPct: 90,
     gold: 60,
@@ -74,9 +74,9 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     items: { 'rusted-scrap': 2, 'bat-wing': 2 },
   },
   {
-    id: 'forge-ember-staff',
-    itemId: 'ember-staff',
-    name: 'Ember Staff',
+    id: 'forge-ashwood-wand',
+    itemId: 'ashwood-wand',
+    name: 'Ashwood Wand',
     tier: 1,
     baseSuccessPct: 90,
     gold: 80,
@@ -96,9 +96,9 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
 
   // Tier 2 (75% base)
   {
-    id: 'forge-grave-iron-broadsword',
-    itemId: 'grave-iron-broadsword',
-    name: 'Grave Iron Broadsword',
+    id: 'forge-frostbite-gladius',
+    itemId: 'frostbite-gladius',
+    name: 'Frostbite Gladius',
     tier: 2,
     baseSuccessPct: 75,
     gold: 140,

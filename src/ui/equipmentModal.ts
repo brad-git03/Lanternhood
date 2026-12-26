@@ -37,6 +37,7 @@ import {
   EQUIPMENT,
   canTroopEquip,
   effectiveItemStats,
+  formatEquipClassRestriction,
   formatEquipStats,
   getEquipmentDef,
   isAmmoSlotSupported,
@@ -202,16 +203,12 @@ export function mountEquipmentPane(
         <div class="equip-bag-head">
           <strong id="equip-bag-title" class="equip-section-title">WEAPON BAG</strong>
           <div class="equip-bag-actions">
-            <label id="equip-all-weapons-wrap" class="equip-all-weapons" style="display:none;">
-              <input id="equip-all-weapons-chk" type="checkbox">
-              <span>All classes</span>
-            </label>
-            <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all weapons for any character and edit custom stats" hidden>Admin: Off</button>
+            <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all class weapons and edit custom stats" hidden>Admin: Off</button>
           </div>
         </div>
         <div id="equip-bag-slots" class="equip-bag-slots" role="tablist" aria-label="Gear slot tabs"></div>
         <div id="equip-skins-note" class="equip-skins-note" hidden></div>
-        <p id="equip-bag-empty" class="equip-empty-msg" hidden>No compatible gear for this slot.</p>
+        <p id="equip-bag-empty" class="equip-empty-msg" hidden>No owned gear for this slot.</p>
         <div id="equip-bag-grid" class="equip-bag-grid" role="group" aria-labelledby="equip-bag-title"></div>
         <div class="equip-bag-legend" id="equip-bag-legend" aria-hidden="true">
           <span><i class="up">▲</i> Better</span>
@@ -235,8 +232,6 @@ export function mountEquipmentPane(
   const slotSummaryEl = container.querySelector<HTMLElement>('#equip-slot-summary')!;
   const bagSlotsEl = container.querySelector<HTMLElement>('#equip-bag-slots')!;
   const bagTitleEl = container.querySelector<HTMLElement>('#equip-bag-title')!;
-  const allWeaponsWrap = container.querySelector<HTMLLabelElement>('#equip-all-weapons-wrap')!;
-  const allWeaponsChk = container.querySelector<HTMLInputElement>('#equip-all-weapons-chk')!;
   const bagGridEl = container.querySelector<HTMLElement>('#equip-bag-grid')!;
   const bagEmptyEl = container.querySelector<HTMLElement>('#equip-bag-empty')!;
   const armoryGridEl = bagGridEl.closest<HTMLElement>('.equip-armory-grid')!;
@@ -249,7 +244,6 @@ export function mountEquipmentPane(
   let bagView: 'gear' | 'skins' = 'gear';
   let inspectedItemId: string | null = null;
   let lastTroopId = '';
-  let showAllClassWeapons = false;
   let spriteAnimRaf = 0;
   let active = false;
 
@@ -525,7 +519,9 @@ export function mountEquipmentPane(
     const inspectedRef = inspectedItemId;
     const item = inspectedRef ? resolveEquipDef(inspectedRef, p.equipInstances) ?? null : null;
     if (!item || !inspectedRef) {
-      inspectorBodyEl.innerHTML = `<p class="equip-inspector-empty">Select a gear slot or item in the bag to inspect its stats.</p>`;
+      inspectorBodyEl.innerHTML = `<p class="equip-inspector-empty">${
+        compatible.length === 0 ? 'No gear owned for this slot yet.' : 'Select a gear slot or item in the bag to inspect its stats.'
+      }</p>`;
       return;
     }
 
@@ -587,6 +583,10 @@ export function mountEquipmentPane(
               ${temper > 0 ? `<span class="equip-temper-tag">+${temper}</span>` : ''}
             </div>
             <div class="equip-insp-pills">
+              ${(() => {
+                const req = formatEquipClassRestriction(item);
+                return req ? `<span class="equip-class-pill">${esc(req)}</span>` : '';
+              })()}
               ${item.element ? elementPillHtml(item.element) : ''}
               ${verdictHtml}
             </div>
@@ -664,7 +664,6 @@ export function mountEquipmentPane(
 
   function renderSkins(p: Progression, troop: TroopDef): void {
     bagTitleEl.textContent = 'SKINS';
-    allWeaponsWrap.style.display = 'none';
     bagLegendEl.hidden = true;
     bagEmptyEl.hidden = true;
     skinsNoteEl.hidden = false;
@@ -731,22 +730,25 @@ export function mountEquipmentPane(
 
     const admin = isAdminMode();
     const isWeaponSlot = selectedSlot === 'weapon';
-    const compatibleDefs = EQUIPMENT.filter((item) => {
-      if (admin && isWeaponSlot && showAllClassWeapons) return item.kind === 'weapon';
-      return canTroopEquip(troop.id, troop.role, selectedSlot, item);
-    });
+    const adminUnlockedSlot = admin && isWeaponSlot;
+    const currentEquippedId = p.equipped[troop.id]?.[selectedSlot];
+    const currentEquipped = currentEquippedId ? resolveEquipDef(currentEquippedId, p.equipInstances) ?? null : null;
+    const currentOptions = currentEquippedId ? resolveEquipOptions(currentEquippedId, p.equipInstances) : [];
+
+    const compatibleDefs = EQUIPMENT.filter((item) => canTroopEquip(troop.id, troop.role, selectedSlot, item));
     const compatibleIds = new Set(compatibleDefs.map((d) => d.id));
     const rolledEntries: BagEntry[] = [];
     for (const inst of Object.values(p.equipInstances ?? {})) {
       if (!compatibleIds.has(inst.itemId)) continue;
+      if (inst.id !== currentEquippedId && availableEquipCount(p, inst.id) <= 0) continue;
       const def = getEquipmentDef(inst.itemId);
       if (!def) continue;
       rolledEntries.push({ ref: inst.id, item: def, options: inst.options });
     }
-    const compatible: BagEntry[] = [
-      ...rolledEntries,
-      ...compatibleDefs.map((item) => ({ ref: item.id, item, options: [] as readonly RandomOption[] })),
-    ];
+    const plainEntries: BagEntry[] = compatibleDefs
+      .filter((item) => adminUnlockedSlot || item.id === currentEquippedId || availableEquipCount(p, item.id) > 0)
+      .map((item) => ({ ref: item.id, item, options: [] as readonly RandomOption[] }));
+    const compatible: BagEntry[] = [...rolledEntries, ...plainEntries];
 
     armoryGridEl.classList.toggle('is-skins', bagView === 'skins');
     if (bagView === 'skins') {
@@ -757,12 +759,6 @@ export function mountEquipmentPane(
     skinsNoteEl.hidden = true;
     bagLegendEl.hidden = false;
     bagTitleEl.textContent = `${EQUIP_SLOT_LABELS[selectedSlot].toUpperCase()} BAG`;
-    allWeaponsWrap.style.display = admin && isWeaponSlot ? 'inline-flex' : 'none';
-    allWeaponsChk.checked = showAllClassWeapons;
-
-    const currentEquippedId = p.equipped[troop.id]?.[selectedSlot];
-    const currentEquipped = currentEquippedId ? resolveEquipDef(currentEquippedId, p.equipInstances) ?? null : null;
-    const currentOptions = currentEquippedId ? resolveEquipOptions(currentEquippedId, p.equipInstances) : [];
 
     bagEmptyEl.hidden = compatible.length > 0;
 
@@ -773,6 +769,7 @@ export function mountEquipmentPane(
     const slotUnseenItems = unseen.itemsByTroopSlot.get(`${troop.id}:${selectedSlot}`) ?? [];
     for (const id of slotUnseenItems) viewedUpgradeIds.add(id);
 
+    const TIER_RANK: Record<string, number> = { green: 1, blue: 2, gold: 3, red: 4 };
     const scrollTop = bagGridEl.scrollTop;
     const tiles = compatible.map(({ ref, item, options: entryOptions }) => {
       const verdict = currentEquippedId === ref
@@ -788,19 +785,26 @@ export function mountEquipmentPane(
       const spare = availableEquipCount(p, ref);
       const isEquippedHere = currentEquippedId === ref;
       const isInspected = inspectedItemId === ref;
-      const disabled = !isEquippedHere && !adminUnlocked && spare <= 0;
       const color = ITEM_COLORS[item.kind];
       const customDot = p.customEquipStats[item.id] ? '<span class="equip-custom-dot"></span>' : '';
       const upgradeDot = slotUnseenItems.includes(ref)
         ? '<span class="equip-upgrade-dot" title="New stronger equipment"></span>'
         : '';
+      const bestTier = entryOptions.reduce<string>(
+        (best, o) => ((TIER_RANK[o.tier] ?? 0) > (TIER_RANK[best] ?? 0) ? o.tier : best),
+        '',
+      );
+      const rolledBadge = entryOptions.length > 0
+        ? `<span class="equip-rolled-badge tier-${bestTier}" title="${entryOptions.length} random option${entryOptions.length === 1 ? '' : 's'}">✦${entryOptions.length}</span>`
+        : '';
       const iconUrl = getItemIconUrl(item.id);
       const iconHtml = iconUrl
         ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="40" height="40">`
         : KIND_ICONS[item.kind];
-      const badge = isEquippedHere ? 'EQ' : adminUnlocked ? '∞' : `x${spare}`;
+      const badge = isEquippedHere ? 'EQ' : (adminUnlocked && entryOptions.length === 0) ? '∞' : (entryOptions.length > 0 ? '' : `x${spare}`);
+      const badgeHtml = badge ? `<span class="equip-qty-badge${isEquippedHere ? ' eq' : ''}">${badge}</span>` : '';
       return `<button type="button" aria-pressed="${isInspected}"
-        class="equip-bag-tile rarity-${item.rarity}${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${disabled ? ' empty-qty' : ''}"
+        class="equip-bag-tile rarity-${item.rarity}${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${entryOptions.length > 0 ? ' is-rolled' : ''}"
         data-bag-item="${ref}"
         title="${esc(item.name)} · Click to inspect, double-click to equip"
         aria-label="${esc(item.name)}${verdict && verdict.icon ? ` (${verdict.label})` : ''}">
@@ -808,7 +812,8 @@ export function mountEquipmentPane(
         ${customDot}
         ${upgradeDot}
         ${verdictMark}
-        <span class="equip-qty-badge${isEquippedHere ? ' eq' : ''}">${badge}</span>
+        ${rolledBadge}
+        ${badgeHtml}
       </button>`;
     }).join('');
     const emptyCells = '<span class="equip-bag-placeholder" aria-hidden="true"></span>'
@@ -955,11 +960,6 @@ export function mountEquipmentPane(
     await store.commit((cur) => unequipAllItems(cur, troop.id));
     inspectedItemId = null;
     options.onChanged?.();
-    render();
-  });
-  allWeaponsChk.addEventListener('change', () => {
-    showAllClassWeapons = allWeaponsChk.checked;
-    bagGridEl.scrollTop = 0;
     render();
   });
   onAdminModeChange(() => {
