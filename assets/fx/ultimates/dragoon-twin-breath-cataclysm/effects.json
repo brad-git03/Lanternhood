@@ -1,0 +1,156 @@
+{
+  "effects": {
+    "cataclysm-charge": {
+      "file": "dragoon-twin-breath-cataclysm/cataclysm-charge.png",
+      "frameSize": {
+        "width": 160,
+        "height": 144
+      },
+      "pivot": {
+        "x": 80,
+        "y": 108
+      },
+      "frames": 10,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "cataclysm-wyvern": {
+      "file": "dragoon-twin-breath-cataclysm/cataclysm-wyvern.png",
+      "frameSize": {
+        "width": 184,
+        "height": 168
+      },
+      "pivot": {
+        "x": 92,
+        "y": 146
+      },
+      "frames": 8,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "cataclysm-lane": {
+      "file": "dragoon-twin-breath-cataclysm/cataclysm-lane.png",
+      "frameSize": {
+        "width": 560,
+        "height": 352
+      },
+      "pivot": {
+        "x": 280,
+        "y": 176
+      },
+      "frames": 12,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118,
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "cataclysm-breath": {
+      "file": "dragoon-twin-breath-cataclysm/cataclysm-breath.png",
+      "frameSize": {
+        "width": 560,
+        "height": 352
+      },
+      "pivot": {
+        "x": 280,
+        "y": 176
+      },
+      "frames": 12,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "cataclysm-hit": {
+      "file": "dragoon-twin-breath-cataclysm/cataclysm-hit.png",
+      "frameSize": {
+        "width": 112,
+        "height": 112
+      },
+      "pivot": {
+        "x": 56,
+        "y": 64
+      },
+      "frames": 7,
+      "durationMs": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

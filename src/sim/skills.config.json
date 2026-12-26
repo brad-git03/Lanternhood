@@ -3349,20 +3349,19 @@
     "effectPerLevel": "+5% damage per tick and +200 ms duration. Base cast time stays at 1.5 s.",
     "element": "wind"
   },
-  "ninja-shuriken-overthrow": {
-    "id": "ninja-shuriken-overthrow",
-    "hitCount": 6,
-    "hitCountPerLevel": 0.3,
+  "ninja-phantom-clone-ambush": {
+    "id": "ninja-phantom-clone-ambush",
+    "hitCount": 7,
     "troopId": "ninja",
-    "name": "Shuriken Overthrow",
+    "name": "Shadow Art: Phantom Clone Ambush",
     "kind": "active",
     "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 16000,
-    "manaCost": 26,
+    "cooldownMs": 45000,
+    "manaCost": 32,
     "maxLevel": 10,
-    "powerPerLevelPct": 5,
+    "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
       "purple": 3
@@ -3375,23 +3374,23 @@
       "skillId": "ninja-shadow-star",
       "level": 5
     },
-    "description": "Throw a giant shuriken that lingers over a 3 × 3 area and slows enemies inside.",
-    "effectPerLevel": "+5% damage per tick and +150 ms duration. Chill stays at 15%.",
-    "element": "neutral"
+    "description": "Summon 4 Shadow Clones around a 4-tile area to hurl 6 converging shuriken waves (6 × 90% ATK) and detonate a Shadow Seal Burst (260% ATK), reducing enemy accuracy by 25% for 5 s and slowing them by 30% for 4 s.",
+    "effectPerLevel": "+10% total damage per level. Blindness, slow, and clone count stay fixed.",
+    "element": "shadow"
   },
-  "priest-renovatio": {
-    "id": "priest-renovatio",
-    "hitCount": 10,
+  "priest-seraphim-sanctuary": {
+    "id": "priest-seraphim-sanctuary",
+    "hitCount": 5,
     "troopId": "priest",
-    "name": "Renovatio",
+    "name": "Sacred Art: Seraphim Sanctuary",
     "kind": "active",
-    "category": "buff",
+    "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 35000,
-    "manaCost": 35,
+    "cooldownMs": 50000,
+    "manaCost": 36,
     "maxLevel": 10,
-    "powerPerLevelPct": 6,
+    "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
       "purple": 3
@@ -3404,8 +3403,8 @@
       "skillId": "priest-purifying-light",
       "level": 5
     },
-    "description": "Plant a 10 s tree of life that heals nearby allies and deals Holy damage to undead enemies inside.",
-    "effectPerLevel": "+6% healing. The max-HP term caps at 3.5% per tick. Undead damage stays fixed.",
+    "description": "Consecrate a 4.5-tile cathedral sanctuary for 4 s (5 pulses), healing allies for 12% Max HP + 80% MATK total, cleansing 1 debuff, and granting 15% damage reduction while smiting enemies for 5 × 140% MATK Holy (+50% vs Undead/Dark).",
+    "effectPerLevel": "+10% healing and Holy smite damage per level. Cleanse and 15% DR stay fixed.",
     "element": "holy"
   },
   "samurai-thousand-petal-tempest": {
@@ -3437,17 +3436,17 @@
     "effectPerLevel": "+10% slash damage per level. Area and effects stay fixed.",
     "element": "wind"
   },
-  "crusader-devotion": {
-    "id": "crusader-devotion",
-    "hitCount": 1,
+  "crusader-grand-cross-cathedral": {
+    "id": "crusader-grand-cross-cathedral",
+    "hitCount": 4,
     "troopId": "crusader",
-    "name": "Devotion",
+    "name": "Paladin Art: Grand Cross Cathedral",
     "kind": "active",
-    "category": "buff",
+    "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 40000,
-    "manaCost": 30,
+    "cooldownMs": 45000,
+    "manaCost": 32,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
     "baseCost": {
@@ -3462,20 +3461,21 @@
       "skillId": "crusader-divine-intervention",
       "level": 5
     },
-    "description": "Link the lowest-HP allies within 5 tiles and take half of their final damage for up to 20 s.",
-    "effectPerLevel": "One extra link at levels 3, 6, and 9. Redirect stays at 50%."
+    "description": "Unleash a 4.5-tile blazing Holy Cross around the Crusader for 4 rhythmic shockwaves (4 × 180% ATK = 720% ATK, +40% vs Undead/Shadow), granting a 25% Max HP Radiant Shield + 30% DR for 5 s and stunning regular enemies for 1.5 s on Wave 1.",
+    "effectPerLevel": "+10% Holy Cross damage per level. Radiant Shield, 30% DR, and stun stay fixed.",
+    "element": "holy"
   },
-  "dragoon-dragon-dash": {
-    "id": "dragoon-dragon-dash",
-    "hitCount": 1,
+  "dragoon-twin-breath-cataclysm": {
+    "id": "dragoon-twin-breath-cataclysm",
+    "hitCount": 5,
     "troopId": "dragoon",
-    "name": "Dragon Dash",
+    "name": "Wyvern Art: Twin-Breath Cataclysm",
     "kind": "active",
     "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 14000,
-    "manaCost": 18,
+    "cooldownMs": 45000,
+    "manaCost": 32,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
     "baseCost": {
@@ -3490,8 +3490,8 @@
       "skillId": "dragoon-dragonrend-sweep",
       "level": 5
     },
-    "description": "Dash up to 3 tiles, hit enemies in the path, and knock regular enemies sideways.",
-    "effectPerLevel": "+10% damage. Distance and knockback stay fixed.",
+    "description": "Summon a towering spectral Crimson Wyvern behind the Dragoon to exhale 5 fire-and-gale pulses (5 × 160% ATK) down an 8 × 3 lane, pushing regular enemies back 1.5 tiles and shredding DEF by 20% for 5 s while knockback-immune.",
+    "effectPerLevel": "+10% total damage per level. Lane size, pushback, and DEF shred stay fixed.",
     "element": "fire"
   },
   "reaper-last-reaping": {
@@ -3581,18 +3581,18 @@
     "effectPerLevel": "+10% damage per level. Cast time and area stay fixed.",
     "element": "neutral"
   },
-  "archer-sharpshoot": {
-    "id": "archer-sharpshoot",
-    "hitCount": 1,
+  "archer-gale-prism-barrage": {
+    "id": "archer-gale-prism-barrage",
+    "hitCount": 3,
     "troopId": "archer",
-    "name": "Sharpshoot",
+    "name": "Ranger Art: Gale-Prism Barrage",
     "kind": "active",
-    "category": "single",
+    "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "element": "forcedNeutral",
-    "cooldownMs": 20000,
-    "manaCost": 18,
+    "element": "wind",
+    "cooldownMs": 45000,
+    "manaCost": 22,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
     "baseCost": {
@@ -3607,8 +3607,8 @@
       "skillId": "archer-piercing-shot",
       "level": 5
     },
-    "description": "Aim for a fixed 3 seconds, then fire one powerful Neutral arrow at the locked enemy.",
-    "effectPerLevel": "+10% damage per level. Cast time and cooldown stay fixed."
+    "description": "Charge a wind-infused bow for 1.1s, then unleash 3 sweeping piercing fan waves across an 8 × 3 tile cone (3 × 260% ATK = 780% ATK Wind damage). Pierces 25% DEF, deals +20% bonus damage to enemies farther than 4 tiles away, and knocks regular enemies back 1 tile on the final wave.",
+    "effectPerLevel": "+10% wave damage per level. Pierce, long-range bonus, and knockback stay fixed."
   },
   "aegis-sage-gold-dart": {
     "id": "aegis-sage-gold-dart",
@@ -3802,29 +3802,29 @@
     "description": "Restores mana on an offensive skill kill, once per cast.",
     "manaCost": 0
   },
-  "aegis-sage-arcane-barrier": {
-    "id": "aegis-sage-arcane-barrier",
-    "hitCount": 1,
+  "aegis-sage-runic-convergence": {
+    "id": "aegis-sage-runic-convergence",
+    "hitCount": 4,
     "troopId": "aegis-sage",
-    "name": "Arcane Barrier",
+    "name": "Archmage Art: Tri-Elemental Runic Convergence",
     "kind": "active",
-    "category": "buff",
+    "category": "aoe",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 60000,
+    "cooldownMs": 45000,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 10,
     "baseCost": {
-      "cyan": 2,
-      "purple": 1
+      "cyan": 6,
+      "purple": 3
     },
     "costStep": {
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% power per level, subject to skill caps",
-    "description": "Raises a 3 × 3 barrier when an enemy area telegraph threatens two allies.",
-    "manaCost": 30,
+    "effectPerLevel": "+10% elemental wave and Golden Runic Supernova damage per level. MDEF shred and ally Aegis Ward stay fixed.",
+    "description": "Etch a 4.5-tile golden runic astrolabe that unleashes Fire, Water, and Wind waves (3 × 180% MATK) followed by a Golden Runic Supernova (260% MATK = 800% MATK), shredding enemy MDEF by 25% for 5 s and granting nearby allies a 15% Max HP Aegis Ward.",
+    "manaCost": 36,
     "ultimate": true,
     "prereq": {
       "skillId": "aegis-sage-aegis-ward",
@@ -4020,16 +4020,16 @@
     "enabled": true,
     "maxLevel": 10
   },
-  "fencer-thousandfold-thrust": {
-    "id": "fencer-thousandfold-thrust",
-    "hitCount": 9,
-    "name": "Thousandfold Thrust",
+  "fencer-starpoint-constellation": {
+    "id": "fencer-starpoint-constellation",
+    "hitCount": 6,
+    "name": "Duelist Art: Starpoint Constellation",
     "kind": "active",
-    "category": "single",
+    "category": "aoe",
     "element": "neutral",
     "ultimate": true,
-    "cooldownMs": 40000,
-    "manaCost": 22,
+    "cooldownMs": 45000,
+    "manaCost": 24,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -4043,8 +4043,8 @@
       "skillId": "fencer-exploit-weakness",
       "level": 5
     },
-    "effectPerLevel": "+10% thrust damage per level",
-    "description": "Stands firm for 2 s and lands needle thrusts for 0.5x damage each, then a 2x finisher (+25% against Exposed foes).",
+    "effectPerLevel": "+10% lunge and detonation damage per level. Area, Exposed, and DR stay fixed.",
+    "description": "Trace a 5-point celestial rapier star across a 3.5-tile area up to 5 tiles away: 5 rapid vertex lunges (5 × 110% ATK) followed by a blinding central Starpoint detonation (250% ATK, +25% vs Exposed targets; 800% ATK base). Applies Exposed (+15% damage taken for 5s). Gains 25% damage reduction and returns to origin.",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -4649,24 +4649,24 @@
       "purple": 1
     }
   },
-  "druid-garden-of-eden": {
-    "id": "druid-garden-of-eden",
+  "druid-briar-thorn-maelstrom": {
+    "id": "druid-briar-thorn-maelstrom",
     "troopId": "druid",
-    "name": "Garden of Eden",
+    "name": "Verdant Art: Briar-Thorn Maelstrom",
     "kind": "active",
     "category": "aoe",
-    "element": "neutral",
+    "element": "earth",
     "enabled": true,
-    "description": "Heal 0.40x per second for 8s (3.20x maximum per ally); range 5 tiles; stationary 5 × 5 field; CD 60s; MP ; cast 2.2s. Allies inside receive 10% damage reduction; enemies slowed 25%, bosses 10%. No damage.",
-    "effectPerLevel": "+7% field healing per tick per level. DR and slow stay fixed.",
-    "hitCount": 8,
-    "cooldownMs": 60000,
-    "manaCost": 40,
+    "description": "Conjure a 3.2 s swirling 4-tile vortex of razor brambles and toxic spores (6 × 100% MATK + 200% MATK Briar Shatter = 800% MATK Earth), inflicting Venomous Thorns (30% MATK/s Earth DoT for 5 s) and −25% enemy attack speed for 5 s.",
+    "effectPerLevel": "+10% vortex, shatter, and Venomous Thorns damage per level. −25% attack speed stays fixed.",
+    "hitCount": 7,
+    "cooldownMs": 45000,
+    "manaCost": 34,
     "maxLevel": 10,
-    "powerPerLevelPct": 7,
+    "powerPerLevelPct": 10,
     "baseCost": {
-      "cyan": 3,
-      "purple": 1
+      "cyan": 6,
+      "purple": 3
     },
     "costStep": {
       "cyan": 2,

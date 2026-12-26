@@ -84,7 +84,7 @@
       "priest-purifying-light",
       "priest-consecrated-nova",
       "priest-devotion",
-      "priest-renovatio"
+      "priest-seraphim-sanctuary"
     ],
     "base": {
       "maxHp": 30,
@@ -221,7 +221,7 @@
       "ninja-kunai-barrage",
       "ninja-caltrops",
       "ninja-shadow-reflex",
-      "ninja-shuriken-overthrow"
+      "ninja-phantom-clone-ambush"
     ],
     "base": {
       "maxHp": 28,
@@ -291,7 +291,7 @@
       "crusader-divine-intervention",
       "crusader-divine-retribution",
       "crusader-retribution",
-      "crusader-devotion"
+      "crusader-grand-cross-cathedral"
     ],
     "base": {
       "maxHp": 48,
@@ -393,7 +393,7 @@
       "archer-longbow-shot",
       "archer-marked-prey",
       "archer-eagle-eye",
-      "archer-sharpshoot"
+      "archer-gale-prism-barrage"
     ],
     "base": {
       "maxHp": 30,
@@ -428,7 +428,7 @@
       "dragoon-dragonrend-sweep",
       "dragoon-tailwind-stride",
       "dragoon-impale",
-      "dragoon-dragon-dash"
+      "dragoon-twin-breath-cataclysm"
     ],
     "base": {
       "maxHp": 42,
@@ -535,7 +535,7 @@
       "aegis-sage-arcane-wisdom",
       "aegis-sage-mystic-resistance",
       "aegis-sage-aether-recovery",
-      "aegis-sage-arcane-barrier"
+      "aegis-sage-runic-convergence"
     ],
     "base": {
       "maxHp": 30,
@@ -570,7 +570,7 @@
       "fencer-duelists-precision",
       "fencer-masterful-parry",
       "fencer-exploit-weakness",
-      "fencer-thousandfold-thrust"
+      "fencer-starpoint-constellation"
     ],
     "base": {
       "maxHp": 36,
@@ -605,7 +605,7 @@
       "druid-natures-blessing",
       "druid-flourishing-life",
       "druid-natural-recovery",
-      "druid-garden-of-eden"
+      "druid-briar-thorn-maelstrom"
     ],
     "base": {
       "maxHp": 35,

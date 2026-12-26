@@ -1,0 +1,115 @@
+{
+  "effects": {
+    "grand-cross-field": {
+      "file": "crusader-grand-cross-cathedral/grand-cross-field.png",
+      "frameSize": {
+        "width": 448,
+        "height": 248
+      },
+      "pivot": {
+        "x": 224,
+        "y": 124
+      },
+      "frames": 12,
+      "durationMs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "grand-cross-pillars": {
+      "file": "crusader-grand-cross-cathedral/grand-cross-pillars.png",
+      "frameSize": {
+        "width": 448,
+        "height": 320
+      },
+      "pivot": {
+        "x": 224,
+        "y": 198
+      },
+      "frames": 12,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "grand-cross-shield": {
+      "file": "crusader-grand-cross-cathedral/grand-cross-shield.png",
+      "frameSize": {
+        "width": 128,
+        "height": 128
+      },
+      "pivot": {
+        "x": 64,
+        "y": 96
+      },
+      "frames": 12,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "grand-cross-hit": {
+      "file": "crusader-grand-cross-cathedral/grand-cross-hit.png",
+      "frameSize": {
+        "width": 128,
+        "height": 128
+      },
+      "pivot": {
+        "x": 64,
+        "y": 80
+      },
+      "frames": 7,
+      "durationMs": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

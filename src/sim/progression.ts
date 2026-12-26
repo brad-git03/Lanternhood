@@ -21,6 +21,14 @@ import { LAST_REAPING, LEGACY_GRIMS_REAPER } from './lastReaping';
 import { HEAVEN_SHATTERING_FIST, LEGACY_FINAL_FIST } from './heavenShatteringFist';
 import { THOUSAND_CUTS, LEGACY_SONIC_SLASH } from './thousandCuts';
 import { RUNAWAY_FORTUNE, LEGACY_POWER_SWING } from './runawayFortune';
+import { GALE_PRISM_BARRAGE, LEGACY_SHARPSHOOT } from './galePrismBarrage';
+import { STARPOINT_CONSTELLATION, LEGACY_THOUSANDFOLD } from './starpointConstellation';
+import { PHANTOM_CLONE_AMBUSH, LEGACY_SHURIKEN_OVERTHROW } from './phantomCloneAmbush';
+import { TWIN_BREATH_CATACLYSM, LEGACY_DRAGON_DASH } from './twinBreathCataclysm';
+import { SERAPHIM_SANCTUARY, LEGACY_RENOVATIO } from './seraphimSanctuary';
+import { BRIAR_THORN_MAELSTROM, LEGACY_GARDEN_OF_EDEN } from './briarThornMaelstrom';
+import { GRAND_CROSS_CATHEDRAL, LEGACY_DEVOTION } from './grandCrossCathedral';
+import { RUNIC_CONVERGENCE, LEGACY_ARCANE_BARRIER } from './runicConvergence';
 import { normalizeManuals, type ActiveManuals } from './manuals';
 import { isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, SKILLS, skillUpgradeCost } from './skills';
 import { RECRUIT_KIT } from './troops';
@@ -661,6 +669,14 @@ function canonicalSavedSkillId(id: string): string {
   if (id === LEGACY_FINAL_FIST) return HEAVEN_SHATTERING_FIST;
   if (id === LEGACY_SONIC_SLASH) return THOUSAND_CUTS;
   if (id === LEGACY_POWER_SWING) return RUNAWAY_FORTUNE;
+  if (id === LEGACY_SHARPSHOOT) return GALE_PRISM_BARRAGE;
+  if (id === LEGACY_THOUSANDFOLD) return STARPOINT_CONSTELLATION;
+  if (id === LEGACY_SHURIKEN_OVERTHROW) return PHANTOM_CLONE_AMBUSH;
+  if (id === LEGACY_DRAGON_DASH) return TWIN_BREATH_CATACLYSM;
+  if (id === LEGACY_RENOVATIO) return SERAPHIM_SANCTUARY;
+  if (id === LEGACY_GARDEN_OF_EDEN) return BRIAR_THORN_MAELSTROM;
+  if (id === LEGACY_DEVOTION) return GRAND_CROSS_CATHEDRAL;
+  if (id === LEGACY_ARCANE_BARRIER) return RUNIC_CONVERGENCE;
   return id;
 }
 

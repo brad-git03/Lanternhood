@@ -1,6 +1,5 @@
 import { brawlerPunchSocket } from '../sim/class/brawler';
 import Phaser from 'phaser';
-import { archerShotSockets } from '../sim/class/archer';
 import { carouselFacingAt } from '../sim/deathCarousel';
 import type { Encounter } from '../sim/encounter';
 import { project } from '../sim/iso';
@@ -73,18 +72,12 @@ export class UltimateFxView {
     for (const entry of this.playing) {
       const { cue } = entry;
       if (cue.castId !== castId || cue.effect === 'ally-emblem') continue;
-      const pendingField = cue.skillId === 'priest-renovatio' && cue.effect === 'tree-sway';
-      if (cancelled && pendingField && cue.t >= time) {
-        entry.cue = { ...cue, t: time, untilMs: time };
-        continue;
-      }
-      if (cancelled && (cue.skillId === 'warden-sword-spin' || cue.skillId === 'alchemist-catastrophic-reaction' || cue.skillId === 'samurai-thousand-petal-tempest' || cue.skillId === 'gunner-death-carousel' || cue.skillId === 'reaper-last-reaping' || cue.skillId === 'brawler-heaven-shattering-fist' || cue.skillId === 'rogue-thousand-cuts' || cue.skillId === 'merchant-runaway-fortune')) {
+      if (cancelled && (cue.skillId === 'warden-sword-spin' || cue.skillId === 'alchemist-catastrophic-reaction' || cue.skillId === 'samurai-thousand-petal-tempest' || cue.skillId === 'gunner-death-carousel' || cue.skillId === 'reaper-last-reaping' || cue.skillId === 'brawler-heaven-shattering-fist' || cue.skillId === 'rogue-thousand-cuts' || cue.skillId === 'merchant-runaway-fortune' || cue.skillId === 'archer-gale-prism-barrage' || cue.skillId === 'fencer-starpoint-constellation' || cue.skillId === 'ninja-phantom-clone-ambush' || cue.skillId === 'dragoon-twin-breath-cataclysm' || cue.skillId === 'priest-seraphim-sanctuary' || cue.skillId === 'druid-briar-thorn-maelstrom' || cue.skillId === 'crusader-grand-cross-cathedral' || cue.skillId === 'aegis-sage-runic-convergence')) {
         entry.cue = { ...cue, t: time, untilMs: time };
         continue;
       }
       if (cue.t > time) continue;
-      const dashDragon = cue.skillId === 'dragoon-dragon-dash' && cue.effect === 'spectral-dragon';
-      if (dashDragon || (cancelled && cue.t < time && (cue.untilMs !== undefined || cue.travelMs))) {
+      if (cancelled && cue.t < time && (cue.untilMs !== undefined || cue.travelMs)) {
         entry.cue = { ...cue, untilMs: time };
       }
     }
@@ -118,12 +111,10 @@ export class UltimateFxView {
       const row = Math.max(0, strip.directionOrder?.indexOf(direction) ?? 0);
       const target = find(cue.target);
       const source = find(cue.source);
-      const devotion = cue.skillId === 'crusader-devotion' && (cue.effect === 'gold-chain' || cue.effect === 'holy-sigil');
-      const linked = !devotion || enc.ultimates?.some((cast) => cast.id === cue.castId && cue.target && cast.links.has(cue.target));
       const symphonyAura = cue.skillId === 'bard-grand-symphony' && (cue.effect === 'ally-emblem' || cue.effect === 'prismatic-waves');
       const activeSymphony = !symphonyAura || !!(follower && follower.hp > 0 && follower.state !== 'leaving'
         && follower.grandSymphony?.castId === cue.castId && !enc.winner);
-      if (age >= lifetime || !linked || !activeSymphony || (cue.follow && (!follower || follower.state === 'gone'))) {
+      if (age >= lifetime || !activeSymphony || (cue.follow && (!follower || follower.state === 'gone'))) {
         this.resize(entry, 0);
         return false;
       }
@@ -154,16 +145,7 @@ export class UltimateFxView {
           punchScale = Math.max(.55, Math.min(1.55, Math.hypot(x, y) / (67 * Math.hypot(1, .5) * scale)));
         }
       }
-      const aimedArrow = cue.skillId === 'archer-sharpshoot' && cue.effect === 'aimed-arrow';
-      if (cue.skillId === 'archer-sharpshoot' && (aimedArrow || strip.anchor === 'bow-socket')) {
-        Object.assign(position, archerShotSockets({ position: cue.at, facing: direction }, projection, this.actorScale).muzzle);
-        if (aimedArrow && destination) {
-          destination.y -= 23 * scale;
-          const axis = { se: [1, 1], sw: [-1, 1], nw: [-1, -1], ne: [1, -1] }[direction];
-          rotation = Math.atan2(destination.y - position.y, destination.x - position.x)
-            - Math.atan2(axis[1] * .5, axis[0]);
-        }
-      }
+      const aimedArrow = false;
       if (cue.travelMs && destination) {
         if (cue.effect === 'reaction-flask') {
           entry.launch ??= this.weaponOrigin(cue.source) ?? { x: position.x, y: position.y - 24 * scale };
@@ -185,18 +167,34 @@ export class UltimateFxView {
       const fist = cue.effect.startsWith('fist-');
       const cuts = cue.effect.startsWith('cuts-');
       const fortune = cue.effect.startsWith('fortune-');
-      const artScale = carousel || tempest || reaping || fist || cuts || fortune || cue.effect.startsWith('reaction-') ? scale : verdict ? scale * reach
+      const gale = cue.effect.startsWith('gale-');
+      const star = cue.effect.startsWith('star-');
+      const ambush = cue.effect.startsWith('ambush-');
+      const cataclysm = cue.effect.startsWith('cataclysm-');
+      const sanctuary = cue.effect.startsWith('sanctuary-');
+      const maelstrom = cue.effect.startsWith('maelstrom-');
+      const grandCross = cue.effect.startsWith('grand-cross-');
+      const runic = cue.effect.startsWith('runic-');
+      const artScale = carousel || tempest || reaping || fist || cuts || fortune || gale || star || ambush || cataclysm || sanctuary || maelstrom || grandCross || runic || cue.effect.startsWith('reaction-') ? scale : verdict ? scale * reach
         : COVERAGE_EFFECTS.has(cue.effect) ? scale : scale * skillFxScale(cue.skillId);
       const reactionField = ['reaction-warning', 'reaction-rupture', 'reaction-chain', 'reaction-finale', 'reaction-residue'].includes(cue.effect);
       const isoField = reactionField || tempest || carousel || fist
         || (reaping && cue.effect !== 'reaping-avatar' && cue.effect !== 'reaping-mark' && cue.effect !== 'reaping-soul-orb')
         || (cuts && (cue.effect === 'cuts-arena' || cue.effect === 'cuts-finisher'))
-        || (fortune && (cue.effect === 'fortune-explosion' || cue.effect === 'fortune-coins' || cue.effect === 'fortune-dust'));
+        || (fortune && (cue.effect === 'fortune-explosion' || cue.effect === 'fortune-coins' || cue.effect === 'fortune-dust'))
+        || (gale && (cue.effect === 'gale-cone' || cue.effect === 'gale-wave'))
+        || (star && (cue.effect === 'star-ring' || cue.effect === 'star-detonation'))
+        || (ambush && (cue.effect === 'ambush-ring' || cue.effect === 'ambush-shuriken-wave' || cue.effect === 'ambush-seal-burst'))
+        || (cataclysm && (cue.effect === 'cataclysm-lane' || cue.effect === 'cataclysm-breath'))
+        || (sanctuary && (cue.effect === 'sanctuary-halo' || cue.effect === 'sanctuary-pulse'))
+        || (maelstrom && (cue.effect === 'maelstrom-vortex' || cue.effect === 'maelstrom-thorns' || cue.effect === 'maelstrom-shatter'))
+        || (grandCross && (cue.effect === 'grand-cross-field' || cue.effect === 'grand-cross-pillars'))
+        || (runic && cue.effect !== 'runic-hit');
       const heightScale = verdict ? projection.halfH / 16 * reach : isoField ? projection.halfH / 16 : artScale;
-      const frameAge = cue.effect === 'reaction-mix' || cue.effect === 'tempest-charge' || cue.effect === 'carousel-charge' || cue.effect === 'fist-charge' || cue.effect === 'fortune-summon' ? age * duration / lifetime : age;
+      const frameAge = cue.effect === 'reaction-mix' || cue.effect === 'tempest-charge' || cue.effect === 'carousel-charge' || cue.effect === 'fist-charge' || cue.effect === 'fortune-summon' || cue.effect === 'gale-charge' || cue.effect === 'cataclysm-charge' ? age * duration / lifetime : age;
       const paint = (sprite: Phaser.GameObjects.Sprite, x: number, y: number, phase = 0, angle = rotation, stretch = 1) => {
         const frame = row * strip.frames + frameAt(strip, frameAge + phase + (verdict ? 1e-6 : 0), offset, count, strip.playback === 'loop');
-        const widthScale = cue.mode === 'link' || cue.effect === 'tracer' || cue.effect === 'cuts-dash-line' ? scale : artScale;
+        const widthScale = cue.mode === 'link' || cue.effect === 'tracer' || cue.effect === 'cuts-dash-line' || cue.effect === 'star-line' ? scale : artScale;
         sprite.setFrame(frame).setPosition(Math.round(x), Math.round(y))
           .setRotation(strip.directionOrder && !aimedArrow && !forwardFist ? 0 : angle)
           .setScale(widthScale * stretch * punchScale, heightScale * punchScale)
@@ -232,9 +230,9 @@ export class UltimateFxView {
           const start = project(projection, anchor);
           const angle = Math.atan2(destination.y - start.y, destination.x - start.x);
           if (cue.effect === 'cone-tint') rotation = angle - Math.atan2(projection.halfH, projection.halfW);
-          else if (cue.effect === 'tracer' || cue.effect === 'cuts-dash-line') {
+          else if (cue.effect === 'tracer' || cue.effect === 'cuts-dash-line' || cue.effect === 'star-line') {
             rotation = Math.atan2(destination.y - position.y, destination.x - position.x);
-            stretch = Math.max(.1, Math.hypot(destination.x - position.x, destination.y - position.y) / ((cue.effect === 'cuts-dash-line' ? 64 : 53) * scale));
+            stretch = Math.max(.1, Math.hypot(destination.x - position.x, destination.y - position.y) / ((cue.effect === 'tracer' ? 53 : 64) * scale));
           } else rotation = angle;
         }
         paint(entry.sprites[0], position.x, position.y, 0, rotation, stretch);

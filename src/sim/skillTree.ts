@@ -6,7 +6,7 @@ import type { CombatStats } from './characters';
 import { getSkillCombatConfig, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, type SkillScalingStat, type StatusEffectType } from './combatSkills';
 import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
 import { RETREAT_BY_ID } from './emergencyRetreats';
-import { devotionLinkCount, isUltimate, ultimateDurationMs } from './ultimateCombat';
+import { isUltimate, ultimateDurationMs } from './ultimateCombat';
 import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, isSkillEnabled, SKILL_BY_ID, skillHitCount, skillPowerPct, skillsForTroop, type SkillDef } from './skills';
 
 export interface SkillTreeNode {
@@ -441,8 +441,21 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Broken Equipment', '−20% DEF for 6 s · Merchant remains at origin'],
     ];
     case 'wizard-thunderstorm': return [['Damage',tick],['Cast',`${seconds(c.speed.baseCastMs)} base, reduced by Cast Speed`],['Shock',`${s.value}% per tick · ${seconds(s.durationMs)} stun on regular enemies`]];
-    case 'ninja-shuriken-overthrow': return [['Damage',tick],['Chill',`${s.value*100}% slow · lingers ${seconds(s.durationMs)}`]];
-    case 'priest-renovatio': return [['Heal',`Per ally each second · ${amount(Math.min(s.value*power,m.maxHpHealCapPct))}% Max HP + ${amount(m.healMatkMul*stats.magicAttack*power)}`],['Undead',`${amount(c.damage.base+c.damage.matkMul*stats.magicAttack)} Holy damage each second`],['Pulses',String(count)]];
+    case 'ninja-phantom-clone-ambush': return [
+      ['Shadow physical damage', `${amount(d)} total (6 × 90% ATK waves + 260% ATK seal burst)`],
+      ['Cast & Area', '0.6 s hand-seal windup · 6-tile range · 4-tile radius · 4 Shadow Clones'],
+      ['Shadow Veil', '−25% enemy accuracy for 5 s · −30% movement speed for 4 s'],
+    ];
+    case 'priest-seraphim-sanctuary': return [
+      ['Sanctuary Heal', `12% Max HP + ${amount(0.8 * stats.magicAttack * power)} across 5 pulses · cleanses 1 debuff · 15% ally DR`],
+      ['Holy Smite', `${amount(d)} Holy magic damage across 5 pulses (+50% vs Undead/Dark)`],
+      ['Cast & Area', '0.8 s windup · 6-tile range · 4.5-tile radius · 4 s duration'],
+    ];
+    case 'druid-briar-thorn-maelstrom': return [
+      ['Earth magic damage', `${amount(d)} total (6 × 100% MATK vortex + 200% MATK Briar Shatter)`],
+      ['Venomous Thorns', `${amount(0.3 * stats.magicAttack * power)}/s Earth DoT for 5 s · −25% enemy attack speed for 5 s`],
+      ['Cast & Area', '0.7 s windup · 6-tile range · 4-tile radius · 3.2 s vortex'],
+    ];
     case 'bard-grand-symphony': return [
       ['Target', 'All living allies, including the Bard'],
       ['Damage', `+${s.value}% physical and magic damage`],
@@ -456,8 +469,21 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Samurai', '20% damage reduction during the tempest'],
       ['Finisher', 'Knocks eligible enemies back 1 tile'],
     ];
-    case 'crusader-devotion': return [['Links',`${devotionLinkCount(level)} lowest-HP allies within ${c.range} tiles`],['Redirect',`${s.value}% after ally defenses · bypasses the Crusader's defenses`],['Break',`Below ${m.breakBelowHpPct}% caster HP, out of range, or death`]];
-    case 'dragoon-dragon-dash': return [['Damage',`${amount(d)}${damageHitLabel(id, level)} per enemy · Impale excluded`],['Dash',`${c.range} tiles, stops at walls`],['Knockback',`${s.value} tile sideways on regular enemies`]];
+    case 'crusader-grand-cross-cathedral': return [
+      ['Holy physical damage', `${amount(d)} total (4 × 180% ATK · +40% vs Undead/Shadow)`],
+      ['Cast & Cross', '0.7 s windup · 4.5-tile Grand Cross arms · 1.5 s stun on regular enemies (Wave 1)'],
+      ['Radiant Bastion', '25% Max HP Radiant Shield + 30% damage reduction for 5 s'],
+    ];
+    case 'aegis-sage-runic-convergence': return [
+      ['Tri-Elemental magic damage', `${amount(d)} total (Fire, Water, Wind 3 × 180% MATK + 260% MATK Supernova)`],
+      ['Cast & Astrolabe', '0.8 s windup · 6-tile range · 4.5-tile golden runic astrolabe'],
+      ['Runic Aegis', '−25% enemy MDEF for 5 s · 15% Max HP Aegis Ward on nearby allies'],
+    ];
+    case 'dragoon-twin-breath-cataclysm': return [
+      ['Fire physical damage', `${amount(d)} total (5 × 160% ATK fire-and-gale pulses · Impale excluded)`],
+      ['Cast & Lane', '0.8 s windup · 8 × 3 tile forward corridor · Rooted & knockback-immune'],
+      ['Cataclysm', '1.5-tile pushback on regular enemies · −20% DEF for 5 s'],
+    ];
     case 'reaper-last-reaping': return [
       ['Dark physical damage', amount(d) + ' base (250% + 450% ATK) · up to 925% ATK below 25% HP'],
       ['Cast & Area', '1.2 s fixed windup · 5-tile range · 4-tile radius'],
@@ -471,8 +497,16 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Channel', '70% movement speed · 25% damage reduction · knockback immunity'],
       ['Finisher', '1.5-tile knockback on regular enemies'],
     ];
-    case 'archer-sharpshoot': return [['Damage', amount(d) + damageHitLabel(id, level) + ' · Neutral physical damage'],
-      ['Cast', seconds(c.speed.baseCastMs) + ' fixed'], ['Target', 'One enemy within ' + c.range + ' tiles']];
+    case 'archer-gale-prism-barrage': return [
+      ['Wind physical damage', amount(d) + ' across 3 piercing fan waves (3 × 260% ATK) · 25% DEF pierce'],
+      ['Fan & Range', '1.1 s fixed windup · 8 × 3 tile piercing fan · +20% bonus > 4 tiles'],
+      ['Finisher', '1-tile knockback on regular enemies on Wave 3'],
+    ];
+    case 'fencer-starpoint-constellation': return [
+      ['Neutral physical damage', amount(d) + ' base (5 × 110% star lunges + 250% Starpoint detonation)'],
+      ['Area & Return', '5-tile range · 3.5-tile 5-point star · returns to origin'],
+      ['Exposed & DR', 'Applies Exposed (+15% dmg taken, 5 s) · +25% finisher vs Exposed · 25% DR'],
+    ];
     case 'warden-sword-spin': return [['Damage', amount(d) + ' per enemy in one impact · Neutral physical'],
       ['Cast', seconds(c.speed.baseCastMs) + ' fixed'], ['Area', '8 × 2 tiles forward · each lane stops at walls']];
   }
@@ -601,7 +635,7 @@ export function computeSkillPreviewStats(
 
   // AoE
   const spread = combat?.spread;
-  const aoe = (skillId === 'samurai-thousand-petal-tempest' || skillId === 'gunner-death-carousel' || skillId === 'reaper-last-reaping') ? '4-tile radius' : skillId === 'rogue-thousand-cuts' ? '3.5-tile radius' : skillId === 'merchant-runaway-fortune' ? '2.5-tile cart · 3-tile blast' : skillId === 'brawler-heaven-shattering-fist' ? '1.5, 2.5, 4 tile shockwaves' : skillId === BLESSING_ID ? 'Whole party' : skillId === 'alchemist-catastrophic-reaction' ? '1.5, 2.5, 3.5 tile blast radii'
+  const aoe = (skillId === 'samurai-thousand-petal-tempest' || skillId === 'gunner-death-carousel' || skillId === 'reaper-last-reaping') ? '4-tile radius' : (skillId === 'rogue-thousand-cuts' || skillId === 'fencer-starpoint-constellation') ? '3.5-tile radius' : skillId === 'archer-gale-prism-barrage' ? '8 × 3 tile piercing fan' : skillId === 'merchant-runaway-fortune' ? '2.5-tile cart · 3-tile blast' : skillId === 'brawler-heaven-shattering-fist' ? '1.5, 2.5, 4 tile shockwaves' : skillId === BLESSING_ID ? 'Whole party' : skillId === 'alchemist-catastrophic-reaction' ? '1.5, 2.5, 3.5 tile blast radii'
     : spread ? `${Number(spread.width.toFixed(2))} × ${Number(spread.length.toFixed(2))} tiles` : 'Single target';
   const rangeTiles = combat?.range ?? stats.range;
   const range = rangeTiles === 0 ? 'Self' : `${rangeTiles} tiles`;

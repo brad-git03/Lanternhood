@@ -1,0 +1,167 @@
+{
+  "effects": {
+    "runic-astrolabe": {
+      "file": "aegis-sage-runic-convergence/runic-astrolabe.png",
+      "frameSize": {
+        "width": 448,
+        "height": 248
+      },
+      "pivot": {
+        "x": 224,
+        "y": 124
+      },
+      "frames": 12,
+      "durationMs": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "runic-fire-wave": {
+      "file": "aegis-sage-runic-convergence/runic-fire-wave.png",
+      "frameSize": {
+        "width": 448,
+        "height": 280
+      },
+      "pivot": {
+        "x": 224,
+        "y": 156
+      },
+      "frames": 10,
+      "durationMs": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "runic-water-wave": {
+      "file": "aegis-sage-runic-convergence/runic-water-wave.png",
+      "frameSize": {
+        "width": 448,
+        "height": 280
+      },
+      "pivot": {
+        "x": 224,
+        "y": 156
+      },
+      "frames": 10,
+      "durationMs": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "runic-wind-wave": {
+      "file": "aegis-sage-runic-convergence/runic-wind-wave.png",
+      "frameSize": {
+        "width": 448,
+        "height": 280
+      },
+      "pivot": {
+        "x": 224,
+        "y": 156
+      },
+      "frames": 10,
+      "durationMs": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "runic-supernova": {
+      "file": "aegis-sage-runic-convergence/runic-supernova.png",
+      "frameSize": {
+        "width": 448,
+        "height": 320
+      },
+      "pivot": {
+        "x": 224,
+        "y": 198
+      },
+      "frames": 12,
+      "durationMs": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "runic-hit": {
+      "file": "aegis-sage-runic-convergence/runic-hit.png",
+      "frameSize": {
+        "width": 128,
+        "height": 128
+      },
+      "pivot": {
+        "x": 64,
+        "y": 76
+      },
+      "frames": 7,
+      "durationMs": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

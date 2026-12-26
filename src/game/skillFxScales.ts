@@ -14,7 +14,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'aegis-sage-arcane-wisdom': 1,
   'aegis-sage-mystic-resistance': 1,
   'aegis-sage-aether-recovery': 1,
-  'aegis-sage-arcane-barrier': 1,
+  'aegis-sage-runic-convergence': 1,
 
   'alchemist-flask-toss': 1,
   'alchemist-miasma-pool': 1,
@@ -33,7 +33,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'archer-longbow-shot': 1,
   'archer-marked-prey': 1,
   'archer-eagle-eye': 1,
-  'archer-sharpshoot': 1.75,
+  'archer-gale-prism-barrage': 1,
 
   'bard-sound-wave': 1,
   'bard-battle-song': 1,
@@ -80,7 +80,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'fencer-duelists-precision': 1,
   'fencer-masterful-parry': 1,
   'fencer-exploit-weakness': 1,
-  'fencer-thousandfold-thrust': 1,
+  'fencer-starpoint-constellation': 1,
 
   'crusader-mace-strike': 1,
   'crusader-enrage-call': 1,
@@ -90,7 +90,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'crusader-consecrated-ground': 1,
   'crusader-divine-intervention': 1,
   'crusader-retribution': 1,
-  'crusader-devotion': 1,
+  'crusader-grand-cross-cathedral': 1,
 
   'dragoon-halberd-thrust': 1,
   'dragoon-skyward-leap': 1.5,
@@ -100,7 +100,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'dragoon-dragonrend-sweep': 1,
   'dragoon-tailwind-stride': 1,
   'dragoon-impale': 1,
-  'dragoon-dragon-dash': 1,
+  'dragoon-twin-breath-cataclysm': 1,
 
   'gunner-carbine-shot': 1,
   'gunner-buckshot-blast': 1,
@@ -130,7 +130,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'ninja-kunai-barrage': 1,
   'ninja-caltrops': 1,
   'ninja-shadow-reflex': 1,
-  'ninja-shuriken-overthrow': 1,
+  'ninja-phantom-clone-ambush': 1,
 
   'priest-fireball': 1,
   'priest-mend': 1,
@@ -140,7 +140,8 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'priest-purifying-light': 1,
   'priest-consecrated-nova': 1,
   'priest-devotion': 1,
-  'priest-renovatio': 1,
+  'priest-seraphim-sanctuary': 1,
+  'druid-briar-thorn-maelstrom': 1,
 
   'reaper-scythe-sweep': 1,
   'reaper-blood-harvest': 1,

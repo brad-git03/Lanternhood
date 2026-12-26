@@ -1,0 +1,111 @@
+{
+  "effects": {
+    "maelstrom-vortex": {
+      "file": "druid-briar-thorn-maelstrom/maelstrom-vortex.png",
+      "frameSize": {
+        "width": 416,
+        "height": 236
+      },
+      "pivot": {
+        "x": 208,
+        "y": 118
+      },
+      "frames": 12,
+      "durationMs": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68,
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "maelstrom-thorns": {
+      "file": "druid-briar-thorn-maelstrom/maelstrom-thorns.png",
+      "frameSize": {
+        "width": 416,
+        "height": 236
+      },
+      "pivot": {
+        "x": 208,
+        "y": 118
+      },
+      "frames": 10,
+      "durationMs": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "maelstrom-shatter": {
+      "file": "druid-briar-thorn-maelstrom/maelstrom-shatter.png",
+      "frameSize": {
+        "width": 416,
+        "height": 236
+      },
+      "pivot": {
+        "x": 208,
+        "y": 118
+      },
+      "frames": 10,
+      "durationMs": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "maelstrom-hit": {
+      "file": "druid-briar-thorn-maelstrom/maelstrom-hit.png",
+      "frameSize": {
+        "width": 112,
+        "height": 112
+      },
+      "pivot": {
+        "x": 56,
+        "y": 56
+      },
+      "frames": 7,
+      "durationMs": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

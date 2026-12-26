@@ -8,6 +8,14 @@ import reaperUltimate from '../../assets/fx/ultimates/reaper-last-reaping/effect
 import brawlerUltimate from '../../assets/fx/ultimates/brawler-heaven-shattering-fist/effects.json';
 import rogueUltimate from '../../assets/fx/ultimates/rogue-thousand-cuts/effects.json';
 import merchantUltimate from '../../assets/fx/ultimates/merchant-runaway-fortune/effects.json';
+import archerUltimate from '../../assets/fx/ultimates/archer-gale-prism-barrage/effects.json';
+import fencerStarpointUltimate from '../../assets/fx/ultimates/fencer-starpoint-constellation/effects.json';
+import ninjaAmbushUltimate from '../../assets/fx/ultimates/ninja-phantom-clone-ambush/effects.json';
+import dragoonCataclysmUltimate from '../../assets/fx/ultimates/dragoon-twin-breath-cataclysm/effects.json';
+import priestSanctuaryUltimate from '../../assets/fx/ultimates/priest-seraphim-sanctuary/effects.json';
+import druidMaelstromUltimate from '../../assets/fx/ultimates/druid-briar-thorn-maelstrom/effects.json';
+import crusaderGrandCrossUltimate from '../../assets/fx/ultimates/crusader-grand-cross-cathedral/effects.json';
+import aegisSageConvergenceUltimate from '../../assets/fx/ultimates/aegis-sage-runic-convergence/effects.json';
 import samuraiUltimate from '../../assets/fx/ultimates/samurai-thousand-petal-tempest/effects.json';
 import bardUltimate from '../../assets/fx/ultimates/bard-grand-symphony/effects.json';
 import fencerUltimate from '../../assets/fx/ultimates/fencer-thousandfold-thrust/effects.json';
@@ -65,6 +73,14 @@ export const ULTIMATE_FX_SKILLS: Readonly<Record<string, { effects: Record<strin
   'brawler-heaven-shattering-fist': brawlerUltimate as { effects: Record<string, UltimateStrip> },
   'rogue-thousand-cuts': rogueUltimate as { effects: Record<string, UltimateStrip> },
   'merchant-runaway-fortune': merchantUltimate as { effects: Record<string, UltimateStrip> },
+  'archer-gale-prism-barrage': archerUltimate as { effects: Record<string, UltimateStrip> },
+  'fencer-starpoint-constellation': fencerStarpointUltimate as { effects: Record<string, UltimateStrip> },
+  'ninja-phantom-clone-ambush': ninjaAmbushUltimate as { effects: Record<string, UltimateStrip> },
+  'dragoon-twin-breath-cataclysm': dragoonCataclysmUltimate as { effects: Record<string, UltimateStrip> },
+  'priest-seraphim-sanctuary': priestSanctuaryUltimate as { effects: Record<string, UltimateStrip> },
+  'druid-briar-thorn-maelstrom': druidMaelstromUltimate as { effects: Record<string, UltimateStrip> },
+  'crusader-grand-cross-cathedral': crusaderGrandCrossUltimate as { effects: Record<string, UltimateStrip> },
+  'aegis-sage-runic-convergence': aegisSageConvergenceUltimate as { effects: Record<string, UltimateStrip> },
   'samurai-thousand-petal-tempest': samuraiUltimate as { effects: Record<string, UltimateStrip> },
   'bard-grand-symphony': bardUltimate as { effects: Record<string, UltimateStrip> },
   'fencer-thousandfold-thrust': {
@@ -79,8 +95,6 @@ export const ULTIMATE_FX_SKILLS: Readonly<Record<string, { effects: Record<strin
 
 /** Equipped variants share frame timing, placement and simulation cues with the originals. */
 const weaponUltimateArt = {
-  'thousandfold-starpoint': { skillId: 'fencer-thousandfold-thrust', prefix: 'starpoint', effects: ['sword-barrage', 'final-thrust'] },
-  'eagle-eye-composite-greatbow': { skillId: 'archer-sharpshoot', effects: ['bow-charge', 'target-lock', 'release-shock', 'aimed-arrow', 'impact-star'] },
   'elixir-of-the-last-lantern': { skillId: 'alchemist-catastrophic-reaction', effects: ['reaction-flask'] },
   'sanctified-tower-shield-mace': { skillId: 'crusader-devotion', effects: ['gold-chain', 'holy-sigil', 'transfer-pulse', 'chain-break'] },
 } satisfies Record<string, { skillId: string; effects: string[]; prefix?: string }>;

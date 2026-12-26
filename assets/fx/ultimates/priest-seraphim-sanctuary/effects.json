@@ -1,0 +1,135 @@
+{
+  "effects": {
+    "sanctuary-halo": {
+      "file": "priest-seraphim-sanctuary/sanctuary-halo.png",
+      "frameSize": {
+        "width": 432,
+        "height": 236
+      },
+      "pivot": {
+        "x": 216,
+        "y": 118
+      },
+      "frames": 10,
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "sanctuary-wings": {
+      "file": "priest-seraphim-sanctuary/sanctuary-wings.png",
+      "frameSize": {
+        "width": 256,
+        "height": 188
+      },
+      "pivot": {
+        "x": 128,
+        "y": 164
+      },
+      "frames": 10,
+      "durationMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "sanctuary-pulse": {
+      "file": "priest-seraphim-sanctuary/sanctuary-pulse.png",
+      "frameSize": {
+        "width": 432,
+        "height": 236
+      },
+      "pivot": {
+        "x": 216,
+        "y": 118
+      },
+      "frames": 10,
+      "durationMs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "sanctuary-smite": {
+      "file": "priest-seraphim-sanctuary/sanctuary-smite.png",
+      "frameSize": {
+        "width": 128,
+        "height": 176
+      },
+      "pivot": {
+        "x": 64,
+        "y": 146
+      },
+      "frames": 8,
+      "durationMs": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "sanctuary-heal": {
+      "file": "priest-seraphim-sanctuary/sanctuary-heal.png",
+      "frameSize": {
+        "width": 104,
+        "height": 112
+      },
+      "pivot": {
+        "x": 52,
+        "y": 88
+      },
+      "frames": 8,
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

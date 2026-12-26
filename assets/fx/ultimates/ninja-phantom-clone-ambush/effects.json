@@ -1,0 +1,132 @@
+{
+  "effects": {
+    "ambush-ring": {
+      "file": "ninja-phantom-clone-ambush/ambush-ring.png",
+      "frameSize": {
+        "width": 384,
+        "height": 224
+      },
+      "pivot": {
+        "x": 192,
+        "y": 112
+      },
+      "frames": 8,
+      "durationMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "ambush-clone": {
+      "file": "ninja-phantom-clone-ambush/ambush-clone.png",
+      "frameSize": {
+        "width": 80,
+        "height": 80
+      },
+      "pivot": {
+        "x": 40,
+        "y": 62
+      },
+      "frames": 6,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "ambush-shuriken-wave": {
+      "file": "ninja-phantom-clone-ambush/ambush-shuriken-wave.png",
+      "frameSize": {
+        "width": 384,
+        "height": 224
+      },
+      "pivot": {
+        "x": 192,
+        "y": 112
+      },
+      "frames": 10,
+      "durationMs": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "ambush-seal-burst": {
+      "file": "ninja-phantom-clone-ambush/ambush-seal-burst.png",
+      "frameSize": {
+        "width": 384,
+        "height": 224
+      },
+      "pivot": {
+        "x": 192,
+        "y": 112
+      },
+      "frames": 8,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "ambush-hit": {
+      "file": "ninja-phantom-clone-ambush/ambush-hit.png",
+      "frameSize": {
+        "width": 88,
+        "height": 88
+      },
+      "pivot": {
+        "x": 44,
+        "y": 44
+      },
+      "frames": 5,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

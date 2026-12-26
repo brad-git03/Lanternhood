@@ -92,12 +92,12 @@ const gridCenter = (p: GridPoint) => cellCenter(cellOf(p).gx,cellOf(p).gy);
 const square = (p: GridPoint, at: GridPoint, size: number) =>
   Math.abs(cellOf(p).gx-cellOf(at).gx)<=Math.floor(size/2) && Math.abs(cellOf(p).gy-cellOf(at).gy)<=Math.floor(size/2);
 const skillsByClass: Record<LanternClass, readonly string[]> = {
-  druid: ['garden-of-eden','natures-blessing','bloom','rejuvenation','barkskin','entangling-roots'],
+  druid: ['natures-blessing','bloom','rejuvenation','barkskin','entangling-roots'],
   necromancer: ['army-of-the-dead','raise-skeleton','undead-empowerment','corpse-explosion','soul-curse','bone-prison'],
   cryomancer: ['absolute-zero','frozen-heart','glacial-burst','frozen-ground','ice-prison','frost-lance'],
 };
 
-export const LANTERN_ULTIMATES = new Set(['druid-garden-of-eden','necromancer-army-of-the-dead','cryomancer-absolute-zero']);
+export const LANTERN_ULTIMATES = new Set(['necromancer-army-of-the-dead','cryomancer-absolute-zero']);
 export const LANTERN_AREAS = ['druid-entangling-roots','necromancer-corpse-explosion','necromancer-bone-prison',
   'cryomancer-frozen-ground','cryomancer-glacial-burst','cryomancer-absolute-zero'];
 

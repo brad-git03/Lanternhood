@@ -1,0 +1,123 @@
+{
+  "effects": {
+    "gale-charge": {
+      "file": "archer-gale-prism-barrage/gale-charge.png",
+      "frameSize": {
+        "width": 144,
+        "height": 128
+      },
+      "pivot": {
+        "x": 72,
+        "y": 96
+      },
+      "frames": 10,
+      "durationMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "gale-cone": {
+      "file": "archer-gale-prism-barrage/gale-cone.png",
+      "frameSize": {
+        "width": 560,
+        "height": 352
+      },
+      "pivot": {
+        "x": 280,
+        "y": 176
+      },
+      "frames": 10,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "gale-wave": {
+      "file": "archer-gale-prism-barrage/gale-wave.png",
+      "frameSize": {
+        "width": 560,
+        "height": 352
+      },
+      "pivot": {
+        "x": 280,
+        "y": 176
+      },
+      "frames": 12,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "gale-burst": {
+      "file": "archer-gale-prism-barrage/gale-burst.png",
+      "frameSize": {
+        "width": 96,
+        "height": 96
+      },
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "frames": 7,
+      "durationMs": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

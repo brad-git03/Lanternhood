@@ -123,6 +123,14 @@ import lastReapingIcon from '../../assets/ui/skills/reaper/last-reaping.png';
 import heavenShatteringFistIcon from '../../assets/ui/skills/brawler/heaven-shattering-fist.png';
 import thousandCutsIcon from '../../assets/ui/skills/rogue/thousand-cuts.png';
 import runawayFortuneIcon from '../../assets/ui/skills/merchant/runaway-fortune.png';
+import galePrismBarrageIcon from '../../assets/ui/skills/archer/gale-prism-barrage.png';
+import starpointConstellationIcon from '../../assets/ui/skills/fencer/starpoint-constellation.png';
+import phantomCloneAmbushIcon from '../../assets/ui/skills/ninja-phantom-clone-ambush.png';
+import twinBreathCataclysmIcon from '../../assets/ui/skills/dragoon-twin-breath-cataclysm.png';
+import seraphimSanctuaryIcon from '../../assets/ui/skills/priest-seraphim-sanctuary.png';
+import briarThornMaelstromIcon from '../../assets/ui/skills/druid-briar-thorn-maelstrom.png';
+import grandCrossCathedralIcon from '../../assets/ui/skills/crusader-grand-cross-cathedral.png';
+import runicConvergenceIcon from '../../assets/ui/skills/aegis-sage-runic-convergence.png';
 import gunnerCarbineShotIcon from '../../assets/ui/skills/gunner/carbine-shot.png';
 import gunnerBuckshotIcon from '../../assets/ui/skills/gunner/buckshot-blast.png';
 import gunnerApRoundIcon from '../../assets/ui/skills/gunner/armor-piercing-round.png';
@@ -439,6 +447,14 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'brawler-heaven-shattering-fist': heavenShatteringFistIcon,
   'rogue-thousand-cuts': thousandCutsIcon,
   'merchant-runaway-fortune': runawayFortuneIcon,
+  'archer-gale-prism-barrage': galePrismBarrageIcon,
+  'fencer-starpoint-constellation': starpointConstellationIcon,
+  'ninja-phantom-clone-ambush': phantomCloneAmbushIcon,
+  'dragoon-twin-breath-cataclysm': twinBreathCataclysmIcon,
+  'priest-seraphim-sanctuary': seraphimSanctuaryIcon,
+  'druid-briar-thorn-maelstrom': briarThornMaelstromIcon,
+  'crusader-grand-cross-cathedral': grandCrossCathedralIcon,
+  'aegis-sage-runic-convergence': runicConvergenceIcon,
   'gunner-buckshot-blast': gunnerBuckshotIcon,
   'gunner-armor-piercing-round': gunnerApRoundIcon,
   'gunner-bullet-rain': gunnerBulletRainIcon,
@@ -547,13 +563,15 @@ export const ATTACK_ICONS: Readonly<Record<string, { key: string; url: string } 
 
 export const skillIconKey = (skillId: string) => `skill-icon-${skillId}`;
 
-const SHEETS: Record<string, Record<Action, string> & Partial<Record<'cast' | 'hurt' | 'attack-hook' | 'phase-transition', string>>> = {
+type SheetExtraAction = 'cast' | 'hurt' | 'attack-hook' | 'phase-transition' | 'attack-trail' | 'slam-trail' | 'hit-chips';
+
+const SHEETS: Record<string, Record<Action, string> & Partial<Record<SheetExtraAction, string>>> = {
   'lantern-warden': { idle: wardenIdle, walk: wardenWalk, attack: wardenAttack, death: wardenDeath },
   'crimson-knight': { idle: crimsonIdle, walk: crimsonWalk, attack: crimsonAttack, death: crimsonDeath },
   'crypt-skeleton': { idle: skelIdle, walk: skelWalk, attack: skelAttack, death: skelDeath },
 };
 
-export const sheetKey = (actorId: string, action: Action | 'cast' | 'hurt' | 'attack-hook' | 'phase-transition') => `${actorId}-${action}`;
+export const sheetKey = (actorId: string, action: Action | SheetExtraAction) => `${actorId}-${action}`;
 
 export interface WeaponDef {
   id: string;
@@ -1212,9 +1230,13 @@ import cryowispAttack from '../../assets/monsters/cryowisp/cryowisp-attack-4dir.
 import cryowispDeath from '../../assets/monsters/cryowisp/cryowisp-death-4dir.png';
 import skarrIdle from '../../assets/monsters/skarr/skarr-idle-4dir.png';
 import skarrWalk from '../../assets/monsters/skarr/skarr-walk-4dir.png';
+import skarrHurt from '../../assets/monsters/skarr/skarr-hurt-4dir.png';
 import skarrAttack from '../../assets/monsters/skarr/skarr-attack-4dir.png';
 import skarrCast from '../../assets/monsters/skarr/skarr-cast-4dir.png';
 import skarrDeath from '../../assets/monsters/skarr/skarr-death-4dir.png';
+import skarrAttackTrail from '../../assets/monsters/skarr/skarr-attack-trail-4dir.png';
+import skarrSlamTrail from '../../assets/monsters/skarr/skarr-slam-trail-4dir.png';
+import skarrHitChips from '../../assets/monsters/skarr/skarr-hit-chips-4dir.png';
 import hollowRegentIdle from '../../assets/monsters/hollow-regent/hollow-regent-idle-4dir.png';
 import hollowRegentWalk from '../../assets/monsters/hollow-regent/hollow-regent-walk-4dir.png';
 import hollowRegentAttack from '../../assets/monsters/hollow-regent/hollow-regent-attack-4dir.png';
@@ -1317,7 +1339,8 @@ SHEETS['cryowisp'] = {
   idle: cryowispIdle, walk: cryowispWalk, attack: cryowispAttack, death: cryowispDeath,
 };
 SHEETS['skarr'] = {
-  idle: skarrIdle, walk: skarrWalk, attack: skarrAttack, cast: skarrCast, death: skarrDeath,
+  idle: skarrIdle, walk: skarrWalk, hurt: skarrHurt, attack: skarrAttack, cast: skarrCast, death: skarrDeath,
+  'attack-trail': skarrAttackTrail, 'slam-trail': skarrSlamTrail, 'hit-chips': skarrHitChips,
 };
 SHEETS['hollow-regent'] = {
   idle: hollowRegentIdle, walk: hollowRegentWalk, attack: hollowRegentAttack, cast: hollowRegentCast, death: hollowRegentDeath,

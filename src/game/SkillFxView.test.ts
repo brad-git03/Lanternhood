@@ -59,31 +59,30 @@ it('uses the resolved Rogue hand, facing and speed for the impact trail', () => 
 });
 
 it.each([
-  ['se', 0], ['sw', 6], ['nw', 12], ['ne', 18],
-] as const)('plays every %s Dragon Dash frame after Dummy Test drains the cast event', (facing, offset) => {
+  ['se', 0], ['sw', 8], ['nw', 16], ['ne', 24],
+] as const)('plays every %s Twin-Breath Cataclysm wyvern frame after Dummy Test drains the cast event', (facing, offset) => {
   const { encounter } = createDummyTest(createProgression(), createDummyArena(42), ['dragoon:1'], null)!;
   const [dragoon] = encounter.actors;
   const { view, addSprite } = fakeSkillView();
 
   encounter.events.push({
-    t: 0, type: 'ultimate-fx', castId: 1, skillId: 'dragoon-dragon-dash',
-    effect: 'spectral-dragon', source: dragoon.id, at: dragoon.pos, follow: dragoon.id, facing,
-    mode: 'aim', to: { gx: dragoon.pos.gx + 1, gy: dragoon.pos.gy },
+    t: 0, type: 'ultimate-fx', castId: 1, skillId: 'dragoon-twin-breath-cataclysm',
+    effect: 'cataclysm-wyvern', source: dragoon.id, at: dragoon.pos, facing, untilMs: 1120,
   });
   view.sync(encounter, true);
   const sprite = addSprite.mock.results[0].value;
   encounter.events.length = 0;
 
-  for (const time of [40, 80, 120, 160, 200]) {
+  for (const time of [140, 280, 420, 560, 700, 840, 980]) {
     encounter.timeMs = time;
     view.sync(encounter, true);
   }
   expect(addSprite).toHaveBeenCalledTimes(1);
-  expect(sprite.setFrame.mock.calls).toEqual([0, 1, 2, 3, 4, 5].map((frame) => [offset + frame]));
-  expect(sprite.setRotation.mock.calls).toEqual([[0], [0], [0], [0], [0], [0]]);
+  expect(sprite.setFrame.mock.calls).toEqual([0, 1, 2, 3, 4, 5, 6, 7].map((frame) => [offset + frame]));
+  expect(sprite.setRotation.mock.calls).toEqual([[0], [0], [0], [0], [0], [0], [0], [0]]);
   expect(sprite.destroy).not.toHaveBeenCalled();
 
-  encounter.timeMs = 250;
+  encounter.timeMs = 1130;
   view.sync(encounter, true);
   expect(sprite.destroy).toHaveBeenCalledTimes(1);
 });

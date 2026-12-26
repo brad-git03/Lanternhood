@@ -115,7 +115,7 @@ const SKILL_HIT: Record<string, string | null> = {
   'fencer-feinting-step': fc('hero_fencer_lunge-hit', 'hero_rogue_backstab-hit'),
   'fencer-piercing-lunge': fc('hero_fencer_lunge-hit', 'hero_rogue_backstab-hit'),
   'fencer-riposte': fc('hero_fencer_riposte-counter', 'hero_warden_tempered-impact'),
-  'fencer-thousandfold-thrust': fc('hero_fencer_thousandfold-needle', 'hero_rogue_dagger-slash'),
+  'fencer-starpoint-constellation': fc('hero_fencer_thousandfold-needle', 'hero_rogue_dagger-slash'),
 };
 
 /** Windups and instant reactions, on the `skill-cast` event. */
@@ -132,15 +132,15 @@ const SKILL_CAST: Record<string, string> = {
   'reaper-executioners-mark': 'hero_reaper_executioners-mark',
   'brawler-iron-guard': 'hero_brawler_iron-guard',
   'aegis-sage-arcane-enlightenment': 'hero_sage_enlightenment',
-  'aegis-sage-arcane-barrier': 'hero_sage_arcane-barrier',
+  'aegis-sage-runic-convergence': 'hero_sage_arcane-barrier',
   // Ultimates (every ultimate emits `skill-cast` when it starts).
   'rogue-thousand-cuts': 'hero_rogue_sonic-slash',
   'brawler-heaven-shattering-fist': 'hero_brawler_final-fist-charge',
   'wizard-thunderstorm': 'hero_wizard_channel',
-  'ninja-shuriken-overthrow': 'hero_ninja_shuriken-overthrow',
-  'dragoon-dragon-dash': 'hero_dragoon_dragon-dash',
+  'ninja-phantom-clone-ambush': 'hero_ninja_shuriken-overthrow',
+  'dragoon-twin-breath-cataclysm': 'hero_dragoon_dragon-dash',
   'fencer-en-garde': fc('hero_fencer_en-garde', 'hero_samurai_blade-rhythm'),
-  'fencer-thousandfold-thrust': fc('hero_fencer_thousandfold', 'hero_rogue_sonic-slash'),
+  'fencer-starpoint-constellation': fc('hero_fencer_thousandfold', 'hero_rogue_sonic-slash'),
 };
 
 /** Ultimate visuals that carry a sound, keyed `skillId:effect`. Played once per cast and moment. */
@@ -152,19 +152,25 @@ const ULTIMATE_FX: Record<string, string> = {
   'brawler-heaven-shattering-fist:fist-wave-3': 'hero_brawler_final-fist',
   'merchant-runaway-fortune:fortune-explosion': 'hero_merchant_power-swing',
   'wizard-thunderstorm:field-pulse': 'hero_wizard_thunderstorm',
-  'ninja-shuriken-overthrow:grinding-sparks': 'hero_ninja_overthrow-grind',
-  'priest-renovatio:tree-growth': 'hero_priest_renovatio',
+  'ninja-phantom-clone-ambush:ambush-shuriken-wave': 'hero_ninja_overthrow-grind',
+  'ninja-phantom-clone-ambush:ambush-seal-burst': 'hero_ninja_shuriken-overthrow',
+  'priest-seraphim-sanctuary:sanctuary-wings': 'hero_priest_renovatio',
+  'priest-seraphim-sanctuary:sanctuary-pulse': 'hero_priest_renovatio',
+  'druid-briar-thorn-maelstrom:maelstrom-thorns': 'hero_druid_entangling-roots',
+  'druid-briar-thorn-maelstrom:maelstrom-shatter': 'hero_druid_entangling-roots',
   'samurai-thousand-petal-tempest:tempest-finisher': 'hero_samurai_samurai-will',
-  'crusader-devotion:gold-chain': 'hero_crusader_devotion',
-  'crusader-devotion:chain-break': 'hero_crusader_devotion-break',
-  'dragoon-dragon-dash:flame-impact': 'hero_dragoon_dragon-dash-hit',
+  'crusader-grand-cross-cathedral:grand-cross-pillars': 'hero_crusader_devotion',
+  'aegis-sage-runic-convergence:runic-supernova': 'hero_sage_arcane-barrier',
+  'dragoon-twin-breath-cataclysm:cataclysm-breath': 'hero_dragoon_dragon-dash',
+  'dragoon-twin-breath-cataclysm:cataclysm-hit': 'hero_dragoon_dragon-dash-hit',
   'reaper-last-reaping:reaping-slash': 'hero_reaper_grims-reaper',
   'reaper-last-reaping:reaping-shockwave': 'hero_reaper_grims-reaper',
   'gunner-death-carousel:carousel-burst': 'hero_gunner_buckshot',
   'gunner-death-carousel:carousel-shockwave': 'hero_gunner_buckshot',
   'warden-sword-spin:copper-sword': 'hero_warden_sword-spin',
-  'archer-sharpshoot:bow-charge': 'hero_archer_sharpshoot-charge',
-  'fencer-thousandfold-thrust:final-thrust': fc('hero_fencer_thousandfold-finisher', 'hero_rogue_sonic-finisher'),
+  'archer-gale-prism-barrage:gale-charge': 'hero_archer_sharpshoot-charge',
+  'archer-gale-prism-barrage:gale-wave': 'hero_archer_arrow-release',
+  'fencer-starpoint-constellation:star-detonation': fc('hero_fencer_thousandfold-finisher', 'hero_rogue_sonic-finisher'),
 };
 
 /** Aegis Sage area spells, on `sage-release`. */
@@ -344,7 +350,7 @@ export class CombatSfx {
         case 'discord-debuff': sound.play('hero_bard_discord-impact'); break;
         case 'archer-quickstep': sound.play('hero_archer_quickstep'); break;
         case 'ultimate-fx': {
-          if (e.skillId === 'archer-sharpshoot' && e.effect === 'aimed-arrow') sound.play('hero_archer_arrow-release');
+          if (e.skillId === 'archer-gale-prism-barrage' && e.effect === 'gale-wave') sound.play('hero_archer_arrow-release');
           const cue = ULTIMATE_FX[`${e.skillId}:${e.effect}`];
           // Some cues are scheduled a little ahead of the moment they show.
           if (cue) play(cue, `ult:${e.castId}:${e.effect}@${e.t}`, { delay: Math.max(0, (e.t - enc.timeMs) / 1000) });

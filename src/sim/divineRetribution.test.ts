@@ -89,25 +89,4 @@ describe('Divine Retribution', () => {
     expect(hitWithProjectile(enc, shooter, ally)).toBe(100);
     expect(enc.events.filter((event) => event.type === 'divine-ward-block')).toHaveLength(1);
   });
-
-  it('mitigates the ranged hit before the active Devotion link redirects it', () => {
-    const demo = createSkillDemo('crusader', 'crusader-devotion', room);
-    const { encounter: enc } = demo;
-    const caster = enc.actors[0];
-    const ally = enc.actors.find((actor) => actor !== caster && actor.team === caster.team)!;
-    const shooter = enc.actors.find((actor) => actor.team !== caster.team)!;
-    demo.play();
-    for (const actor of [ally, shooter]) ready(actor);
-    ally.skillStates = [];
-    ally.skillPower = {};
-    shooter.pos = { gx: 3, gy: .5 };
-    tickTo(enc, 700);
-    for (const actor of [caster, ally]) ready(actor);
-    expect(enc.ultimates?.some((cast) => cast.skillId === 'crusader-devotion' && cast.links.has(ally.id))).toBe(true);
-    caster.divineWard = { startedAt: enc.timeMs, endsAt: enc.timeMs + 6000, reductionPct: 25 };
-    expect(hitWithProjectile(enc, shooter, ally)).toBe(38);
-    expect(caster.hp).toBe(963);
-    expect(enc.events).toContainEqual(expect.objectContaining({ type: 'ultimate-cost', cost: 'redirect', amount: 37 }));
-    expect(enc.events).toContainEqual(expect.objectContaining({ type: 'divine-ward-block', prevented: 25 }));
-  });
 });

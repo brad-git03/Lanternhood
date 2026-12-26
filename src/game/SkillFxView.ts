@@ -226,6 +226,12 @@ import { ABSOLUTE_ZERO } from '../sim/absoluteZero';
 import skarrSlam from '../../assets/monsters/skarr/skarr-slam-shockwave.png';
 import skarrTelegraph from '../../assets/monsters/skarr/skarr-glacial-shatter-telegraph.png';
 import skarrEruption from '../../assets/monsters/skarr/skarr-glacial-shatter-eruption.png';
+import skarrAttackGround from '../../assets/monsters/skarr/skarr-attack-ground-4dir.png';
+import skarrAttackIce from '../../assets/monsters/skarr/skarr-attack-ice-4dir.png';
+import skarrSlamGround from '../../assets/monsters/skarr/skarr-slam-ground-4dir.png';
+import skarrSlamIce from '../../assets/monsters/skarr/skarr-slam-ice-4dir.png';
+import skarrIceBurstSmall from '../../assets/monsters/skarr/skarr-ice-burst-small.png';
+import skarrIceBurstBig from '../../assets/monsters/skarr/skarr-ice-burst-big.png';
 import rimefangJson from '../../assets/monsters/rimefang-wolf/rimefang-wolf-animation.json';
 import cryowispJson from '../../assets/monsters/cryowisp/cryowisp-animation.json';
 import skarrJson from '../../assets/monsters/skarr/skarr-animation.json';
@@ -956,6 +962,42 @@ export const FX = {
     frameCount: skarrJson.effects['slam-shockwave'].frames,
     frameMs: skarrJson.effects['slam-shockwave'].durationMs[0],
     origin: skarrJson.effects['slam-shockwave'].groundAnchor,
+  }),
+  skarrAttackGround: sheet('fx-skarr-attack-ground', skarrAttackGround, {
+    frameSize: skarrJson.effects['attack-ground'].frameSize,
+    frameCount: skarrJson.effects['attack-ground'].frames,
+    frameMs: skarrJson.effects['attack-ground'].durationMs[0],
+    origin: skarrJson.effects['attack-ground'].groundAnchor,
+  }),
+  skarrAttackIce: sheet('fx-skarr-attack-ice', skarrAttackIce, {
+    frameSize: skarrJson.effects['attack-ice'].frameSize,
+    frameCount: skarrJson.effects['attack-ice'].frames,
+    frameMs: skarrJson.effects['attack-ice'].durationMs[0],
+    origin: skarrJson.effects['attack-ice'].groundAnchor,
+  }),
+  skarrSlamGround: sheet('fx-skarr-slam-ground', skarrSlamGround, {
+    frameSize: skarrJson.effects['slam-ground'].frameSize,
+    frameCount: skarrJson.effects['slam-ground'].frames,
+    frameMs: skarrJson.effects['slam-ground'].durationMs[0],
+    origin: skarrJson.effects['slam-ground'].groundAnchor,
+  }),
+  skarrSlamIce: sheet('fx-skarr-slam-ice', skarrSlamIce, {
+    frameSize: skarrJson.effects['slam-ice'].frameSize,
+    frameCount: skarrJson.effects['slam-ice'].frames,
+    frameMs: skarrJson.effects['slam-ice'].durationMs[0],
+    origin: skarrJson.effects['slam-ice'].groundAnchor,
+  }),
+  skarrIceBurstSmall: sheet('fx-skarr-ice-burst-small', skarrIceBurstSmall, {
+    frameSize: skarrJson.effects['ice-burst-small'].frameSize,
+    frameCount: skarrJson.effects['ice-burst-small'].frames,
+    frameMs: skarrJson.effects['ice-burst-small'].durationMs[0],
+    origin: skarrJson.effects['ice-burst-small'].groundAnchor,
+  }),
+  skarrIceBurstBig: sheet('fx-skarr-ice-burst-big', skarrIceBurstBig, {
+    frameSize: skarrJson.effects['ice-burst-big'].frameSize,
+    frameCount: skarrJson.effects['ice-burst-big'].frames,
+    frameMs: skarrJson.effects['ice-burst-big'].durationMs[0],
+    origin: skarrJson.effects['ice-burst-big'].groundAnchor,
   }),
   skarrTelegraph: sheet('fx-skarr-telegraph', skarrTelegraph, {
     frameSize: skarrJson.effects['glacial-shatter-telegraph'].frameSize,
@@ -2792,6 +2834,15 @@ export class SkillFxView {
           break;
         }
         case 'absolute-zero-impact': {
+          const boss = enc.actors.find((actor) => actor.id === e.source);
+          if (boss?.monster === 'skarr') {
+            const bg = project(enc.room.projection, boss.pos);
+            const row = Math.max(0, boss.anim.rowOrder.indexOf(boss.facing));
+            this.play(FX.skarrSlamGround, bg.x, bg.y, e.t, { frameOffset: row * FX.skarrSlamGround.frameCount }, 2)
+              .sprite.setDepth(bg.y - 2);
+            this.play(FX.skarrSlamIce, bg.x, bg.y, e.t, { frameOffset: row * FX.skarrSlamIce.frameCount }, 2)
+              .sprite.setDepth(bg.y + 4);
+          }
           for (const cell of e.cells) {
             const g = project(enc.room.projection, { gx: cell.gx + 0.5, gy: cell.gy + 0.5 });
             const spikes = this.play(FX.zeroEruption, g.x, g.y, e.t, {}, 1 / this.fxScale);
@@ -2870,6 +2921,16 @@ export class SkillFxView {
           const c = project(enc.room.projection, e.center);
           const a = this.play(FX.skarrEruption, c.x, c.y, e.t, {}, 1 / this.fxScale);
           a.sprite.setDepth(c.y + 40);
+          const boss = enc.actors.find((actor) => actor.id === e.source);
+          if (boss?.monster === 'skarr') {
+            const bg = project(enc.room.projection, boss.pos);
+            const row = Math.max(0, boss.anim.rowOrder.indexOf(boss.facing));
+            this.play(FX.skarrSlamGround, bg.x, bg.y, e.t, { frameOffset: row * FX.skarrSlamGround.frameCount }, 2)
+              .sprite.setDepth(bg.y - 2);
+            this.play(FX.skarrSlamIce, bg.x, bg.y, e.t, { frameOffset: row * FX.skarrSlamIce.frameCount }, 2)
+              .sprite.setDepth(bg.y + 4);
+          }
+          this.play(FX.skarrIceBurstBig, c.x, c.y, e.t, {}, 2).sprite.setDepth(c.y + 42);
           break;
         }
         case 'vaelthorn-pyre-mark': {
@@ -2966,8 +3027,14 @@ export class SkillFxView {
             const g = this.ground(enc, e.target);
             if (g) this.play(FX.amberHexImpact, g.x, g.y - CHEST * this.fxScale, e.t);
           } else if (attacker?.monster === 'skarr' && !e.skillId) {
+            const ag = project(enc.room.projection, attacker.pos);
+            const row = Math.max(0, attacker.anim.rowOrder.indexOf(attacker.facing));
+            this.play(FX.skarrAttackGround, ag.x, ag.y, e.t, { frameOffset: row * FX.skarrAttackGround.frameCount }, 2)
+              .sprite.setDepth(ag.y - 2);
+            this.play(FX.skarrAttackIce, ag.x, ag.y, e.t, { frameOffset: row * FX.skarrAttackIce.frameCount }, 2)
+              .sprite.setDepth(ag.y + 4);
             const g = this.ground(enc, e.target);
-            if (g) this.play(FX.skarrSlam, g.x, g.y, e.t);
+            if (g) this.play(FX.skarrIceBurstSmall, g.x, g.y, e.t, {}, 2).sprite.setDepth(g.y + 6);
           } else if (attacker?.monster === 'abyssal-reaper' && !e.skillId) {
             const g = this.ground(enc, e.target);
             if (g) this.play(FX.vharokSlash, g.x, g.y - CHEST * this.fxScale, e.t);

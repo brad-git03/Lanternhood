@@ -20,6 +20,14 @@ import { HEAVEN_SHATTERING_FIST, fracturedArmorDefMultiplier, heavenFistSlowFact
 import { LAST_REAPING } from './lastReaping';
 import { RUNAWAY_FORTUNE, brokenEquipmentDefMultiplier } from './runawayFortune';
 import { CUTS, THOUSAND_CUTS } from './thousandCuts';
+import { GALE_PRISM_BARRAGE } from './galePrismBarrage';
+import { STARPOINT, STARPOINT_CONSTELLATION } from './starpointConstellation';
+import { PHANTOM_CLONE_AMBUSH, phantomAmbushAccuracyChance, phantomAmbushSlowFactor } from './phantomCloneAmbush';
+import { TWIN_BREATH_CATACLYSM, scorchedArmorDefMultiplier } from './twinBreathCataclysm';
+import { SERAPHIM, SERAPHIM_SANCTUARY } from './seraphimSanctuary';
+import { BRIAR_MAELSTROM, BRIAR_THORN_MAELSTROM } from './briarThornMaelstrom';
+import { GRAND_CROSS, GRAND_CROSS_CATHEDRAL } from './grandCrossCathedral';
+import { RUNIC_CONVERGENCE, runicMdefMultiplier } from './runicConvergence';
 import { PETAL_TEMPEST, TEMPEST_DR, PETAL_WOUND_ASPD } from './petalTempest';
 import { CATASTROPHIC_REACTION, REACTION_BURN, REACTION_MDEF } from './catastrophicReaction';
 import { SWORD_SLASH, SWORD_SLASH_AXES, SWORD_SLASH_COMBAT, type SwordSlashWave } from './swordSlash';
@@ -176,11 +184,21 @@ export interface Combatant {
   deathsCurseUntilMs?: number;
   thousandCutsUntilMs?: number;
   thousandCutsHiddenUntilMs?: number;
+  starpointUntilMs?: number;
+  starpointHiddenUntilMs?: number;
   deepWoundUntilMs?: number;
   heavenFistUntilMs?: number;
+  twinBreathUntilMs?: number;
   fracturedArmorUntilMs?: number;
   brokenEquipmentUntilMs?: number;
+  scorchedArmorUntilMs?: number;
   heavenFistSlowUntilMs?: number;
+  phantomAmbushAccuracyUntilMs?: number;
+  phantomAmbushSlowUntilMs?: number;
+  seraphimDrUntilMs?: number;
+  briarSlowAspdUntilMs?: number;
+  grandCrossDrUntilMs?: number;
+  runicMdefShredUntilMs?: number;
   petalWoundUntilMs?: number;
   grimReaper?: { level: number; untilMs: number; spent: Set<number>; carry: number; castId: number };
   cardCombat?: CardCombatState;
@@ -1563,7 +1581,8 @@ function rollPhysicalHit(enc: Encounter, attacker: Combatant | undefined, target
   const evade = (target.feintEvasionUntilMs ?? 0) > enc.timeMs ? skillStatusEffect('fencer-feinting-step').value : 0;
   const burst = target.soulBurst?.cast?.classId;
   const soulEvade = burst === 'fencer' ? 30 : burst === 'rogue' ? 25 : 0;
-  return rollCombatChance(enc, carouselAccuracyChance(chancePct - Math.max(evade, soulEvade), attacker?.carouselAccuracyUntilMs, enc.timeMs));
+  const accAfterCarousel = carouselAccuracyChance(chancePct - Math.max(evade, soulEvade), attacker?.carouselAccuracyUntilMs, enc.timeMs);
+  return rollCombatChance(enc, phantomAmbushAccuracyChance(accAfterCarousel, attacker?.phantomAmbushAccuracyUntilMs, enc.timeMs));
 }
 
 /** Duelist's Precision and En Garde crit chance, capped separately. */
@@ -1619,7 +1638,7 @@ function applyContactHits(count: number, ...hit: Parameters<typeof applyHit>): R
 
 const DIRECT_RANGED_SKILLS: ReadonlySet<string> = new Set([
   'gunner-buckshot-blast', 'gunner-backstep-shot', 'gunner-bullet-rain', DEATH_CAROUSEL,
-  'archer-volley', 'archer-sharpshoot',
+  'archer-volley', GALE_PRISM_BARRAGE, PHANTOM_CLONE_AMBUSH,
 ]);
 
 /** Resolve one hit: physical Hit vs Flee roll, seeded crit roll, damage, clamp, event, death. */
@@ -1733,7 +1752,7 @@ function applyHit(
   const eligible = (!secondary || secondaryCanCrit) && baseDmg > 0 && (offense.soul?.critical ?? config?.critical ?? true);
   const critical = eligible && rollCritical(enc, { critChancePct: offense.critChancePct
     + (offense.soul ? 0 : ((attacker?.newSkillStatus?.determinationUntil ?? 0) > enc.timeMs ? 20 : 0) + (killingIntent?.modifiers.critChancePct ?? 0) + (spirit?.modifiers.critChancePct ?? 0) + steadyAimBonus + focusCritBonus + fencerCritBonus) });
-  const impaleDist = !secondary && critical && !offense.ultimateProcs?.crit && skillId !== 'dragoon-dragon-dash' && attacker?.dragoon && attacker.skillPower['dragoon-impale']
+  const impaleDist = !secondary && critical && !offense.ultimateProcs?.crit && skillId !== TWIN_BREATH_CATACLYSM && attacker?.dragoon && attacker.skillPower['dragoon-impale']
     ? dist(attacker.pos, target.pos)
     : -1;
   const impaleProc = impaleDist >= SKILL_TUNING.impale.minReachTiles && impaleDist <= SKILL_TUNING.impale.maxReachTiles;
@@ -1768,6 +1787,9 @@ function applyHit(
     let remaining = (1 - resistance / 100) * lanternDr(enc, target);
     if ((target.deathCarouselUntilMs ?? 0) > enc.timeMs) remaining *= 1 - CAROUSEL.reduction;
     if ((target.thousandCutsUntilMs ?? 0) > enc.timeMs) remaining *= 1 - CUTS.dr;
+    if ((target.starpointUntilMs ?? 0) > enc.timeMs) remaining *= 1 - STARPOINT.dr;
+    if ((target.seraphimDrUntilMs ?? 0) > enc.timeMs) remaining *= 1 - SERAPHIM.allyDrPct / 100;
+    if ((target.grandCrossDrUntilMs ?? 0) > enc.timeMs) remaining *= 1 - GRAND_CROSS.drPct / 100;
     if ((target.petalTempestUntilMs ?? 0) > enc.timeMs) remaining *= 1 - TEMPEST_DR;
     const soulDr = target.soulBurst?.cast ? 0.3
       : soulDomain(enc, target, 'crusader', true) || soulDomain(enc, target, 'aegis-sage', true) ? 0.2 : 0;
@@ -1801,11 +1823,12 @@ function applyHit(
     if (opposingHit && target.fencer && attacker) remaining *= 1 - fencerGuardCut(enc, target, attacker, magic) / 100;
     const pierce = !magic && opposingHit ? cardArmorPierce(attacker, cardHit) : 0;
     const chemicalShred = (target.chemicalMdefUntilMs ?? 0) > enc.timeMs ? REACTION_MDEF.pct : 0;
-    const magicArmor = (target.stats.mdef ?? 0) * (1 - Math.max(chemicalShred, lanternCurse(target, enc.timeMs)) / 100);
+    const magicArmor = (target.stats.mdef ?? 0) * (1 - Math.max(chemicalShred, lanternCurse(target, enc.timeMs)) / 100) * runicMdefMultiplier(target.runicMdefShredUntilMs, enc.timeMs);
     const magicShare = offense.soul?.magicShare ?? Number(magic);
     const physArmor = (target.stats.def ?? 0) * Math.min(
       fracturedArmorDefMultiplier(target.fracturedArmorUntilMs, enc.timeMs),
       brokenEquipmentDefMultiplier(target.brokenEquipmentUntilMs, enc.timeMs),
+      scorchedArmorDefMultiplier(target.scorchedArmorUntilMs, enc.timeMs),
     );
     const armorBeforeBypass = Math.max(0, magicArmor * magicShare + physArmor * (1 - magicShare) - pierce);
     const domainShred = magic
@@ -2573,7 +2596,7 @@ function moveSupportToward(
   }
   const slow = actor.archerSlow && actor.archerSlow.untilMs > enc.timeMs ? actor.archerSlow.factor : 1;
   const chill = actor.boss ? chillMultiplier(actor, enc.timeMs) : 1;
-  const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs), petalTempestMoveFactor(enc, actor), heavenFistSlowFactor(actor.heavenFistSlowUntilMs, enc.timeMs)) * combatDt) / 1000;
+  const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs), petalTempestMoveFactor(enc, actor), heavenFistSlowFactor(actor.heavenFistSlowUntilMs, enc.timeMs), phantomAmbushSlowFactor(actor.phantomAmbushSlowUntilMs, enc.timeMs)) * combatDt) / 1000;
   const step = Math.min(speedStep, Math.max(0, d - stopDist));
   const footprint = actor.anim.footprintTiles;
   let moveGoal: GridPoint = goal;
@@ -3115,7 +3138,6 @@ function applyGrimBonus(_enc: Encounter, _actor: Combatant, _attackId: number, _
 function ultimateHooks(enc: Encounter): UltimateHooks {
   return {
     hit: (cast, source, target, damage, projectile) => {
-      if (cast.skillId === 'archer-sharpshoot') reactToEnemyAttack(enc, source, target, damage);
       return applyHit(enc, source.id, cast.id, target, {
         damage, critChancePct: source.stats.critChancePct, critDamagePct: source.stats.critDamagePct,
         ultimateProcs: cast.procs, shot: cast.skillId !== DEATH_CAROUSEL, projectile,
@@ -3142,17 +3164,14 @@ function startUltimate(enc: Encounter, actor: Combatant, target: Combatant, id: 
   refreshUltimate(enc, actor, id, ultimateHooks(enc));
   const cast = makeUltimate(enc, actor, target, id, center);
   (enc.ultimates ??= []).push(cast);
-  const castMs = id === 'wizard-thunderstorm' || id === 'archer-sharpshoot' || id === GOLDEN_VERDICT || id === CATASTROPHIC_REACTION || id === PETAL_TEMPEST || id === DEATH_CAROUSEL || id === LAST_REAPING || id === HEAVEN_SHATTERING_FIST || id === THOUSAND_CUTS || id === RUNAWAY_FORTUNE ? cast.releaseAt - cast.started : 0;
-  // Thousandfold Thrust plays its 12-frame clip on the manifest's fixed hit offsets, unscaled.
-  const thousandfold = id === 'fencer-thousandfold-thrust' ? FENCER_SKILL_CLIPS['thousandfold-thrust'] : undefined;
+  const castMs = id === 'wizard-thunderstorm' || id === GALE_PRISM_BARRAGE || id === STARPOINT_CONSTELLATION || id === PHANTOM_CLONE_AMBUSH || id === TWIN_BREATH_CATACLYSM || id === SERAPHIM_SANCTUARY || id === BRIAR_THORN_MAELSTROM || id === GRAND_CROSS_CATHEDRAL || id === RUNIC_CONVERGENCE || id === GOLDEN_VERDICT || id === CATASTROPHIC_REACTION || id === PETAL_TEMPEST || id === DEATH_CAROUSEL || id === LAST_REAPING || id === HEAVEN_SHATTERING_FIST || id === THOUSAND_CUTS || id === RUNAWAY_FORTUNE ? cast.releaseAt - cast.started : 0;
   const symphony = id === 'bard-grand-symphony' ? BARD_SKILL_CLIPS['battle-song'] : undefined;
-  const fixedClip = thousandfold ?? symphony;
+  const fixedClip = symphony;
   const timing = fixedClip
     ? { impactMs: impactTimeMs(fixedClip), lengthMs: clipLengthMs(fixedClip), timeScale: 1, windupScale: 1, impactClipMs: impactTimeMs(fixedClip), castMs: 0 }
     : attackTiming(actor, id === CATASTROPHIC_REACTION ? ALCHEMIST_SKILL_CLIPS['volatile-flask'] : undefined, castMs);
   actor.attack = {
     ...timing, id: cast.id, targetId: target.id, elapsedMs: 0, hitApplied: true, skillId: id, skillClip: null,
-    ...(thousandfold ? { fencerSkillClip: 'thousandfold-thrust' as const } : {}),
     ...(symphony ? { bardSkillClip: 'battle-song' as const } : {}),
     ...(id === CATASTROPHIC_REACTION ? { alchemistSkillClip: 'volatile-flask' as const } : {}),
   };
@@ -3164,7 +3183,7 @@ function startUltimate(enc: Encounter, actor: Combatant, target: Combatant, id: 
   setState(actor, 'attack');
   startCooldown(enc, actor, id);
   enc.events.push({ t: enc.timeMs, type: 'skill-cast', actor: actor.id, skillId: id, target: target.id });
-  if (id !== 'archer-sharpshoot' && target.team !== actor.team && SKILL_BY_ID[id].category === 'single') reactToEnemyAttack(enc, actor, target, cast.damage);
+  if (target.team !== actor.team && SKILL_BY_ID[id].category === 'single') reactToEnemyAttack(enc, actor, target, cast.damage);
   announceUltimate(enc, cast, actor, target);
 }
 
@@ -3177,7 +3196,7 @@ function tryUltimate(enc: Encounter, actor: Combatant, focus: Combatant): boolea
     const queueIndex = manual ? enc.queuedSkills.findIndex((q) => q.actorId === actor.id && q.skillId === id) : -1;
     if (manual && queueIndex < 0) continue;
     const aim = ultimateTarget(enc, actor, focus, id);
-    if (!aim || ((id === 'archer-sharpshoot' || id === CATASTROPHIC_REACTION) && !lineClear(enc.room, actor.pos, aim.target.pos))) continue;
+    if (!aim || ((id === GALE_PRISM_BARRAGE || id === CATASTROPHIC_REACTION) && !lineClear(enc.room, actor.pos, aim.target.pos))) continue;
     if (queueIndex >= 0) enc.queuedSkills.splice(queueIndex, 1);
     startUltimate(enc, actor, aim.target, id, aim.center);
     return true;
@@ -5610,7 +5629,7 @@ export function effectiveAttackRange(actor: Combatant, target: Combatant): numbe
 }
 
 function pushWeight(actor: Combatant, now: number): number {
-  if ((actor.deathCarouselUntilMs ?? 0) > now || (actor.heavenFistUntilMs ?? 0) > now) return Infinity;
+  if ((actor.deathCarouselUntilMs ?? 0) > now || (actor.heavenFistUntilMs ?? 0) > now || (actor.twinBreathUntilMs ?? 0) > now) return Infinity;
   if (actor.ultimatePoseId !== undefined && actor.attack?.skillId === PETAL_TEMPEST) return Infinity;
   if (immovable(actor) || actor.soulBurst?.cast || actor.exitPath !== null || lanternRooted(actor, now)) return Infinity;
   if (actor.boss || (actor.anim.footprintTiles ?? 1) > 1) return 6;
@@ -6012,7 +6031,7 @@ export function inRaidSlam(area: Pick<RaidSlamArea, 'center' | 'radius'>, pos: G
 }
 
 function chillMultiplier(actor: Combatant, at: number): number {
-  return (actor.ultimateChillUntilMs ?? 0) > at ? 1 - skillStatusEffect('ninja-shuriken-overthrow').value : 1;
+  return (actor.ultimateChillUntilMs ?? 0) > at ? 0.7 : 1;
 }
 
 function combatClockScale(actor: Combatant, at: number): number {
@@ -6782,7 +6801,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   }
   if (actor.ultimatePoseId !== undefined) {
     if (actor.attack) {
-      const fixed = actor.attack.skillId === 'archer-sharpshoot' || actor.attack.skillId === 'bard-grand-symphony' || actor.attack.skillId === GOLDEN_VERDICT || actor.attack.skillId === CATASTROPHIC_REACTION || actor.attack.skillId === PETAL_TEMPEST || actor.attack.skillId === DEATH_CAROUSEL || actor.attack.skillId === LAST_REAPING || actor.attack.skillId === HEAVEN_SHATTERING_FIST || actor.attack.skillId === THOUSAND_CUTS || actor.attack.skillId === RUNAWAY_FORTUNE;
+      const fixed = actor.attack.skillId === GALE_PRISM_BARRAGE || actor.attack.skillId === STARPOINT_CONSTELLATION || actor.attack.skillId === PHANTOM_CLONE_AMBUSH || actor.attack.skillId === TWIN_BREATH_CATACLYSM || actor.attack.skillId === SERAPHIM_SANCTUARY || actor.attack.skillId === BRIAR_THORN_MAELSTROM || actor.attack.skillId === GRAND_CROSS_CATHEDRAL || actor.attack.skillId === RUNIC_CONVERGENCE || actor.attack.skillId === 'bard-grand-symphony' || actor.attack.skillId === GOLDEN_VERDICT || actor.attack.skillId === CATASTROPHIC_REACTION || actor.attack.skillId === PETAL_TEMPEST || actor.attack.skillId === DEATH_CAROUSEL || actor.attack.skillId === LAST_REAPING || actor.attack.skillId === HEAVEN_SHATTERING_FIST || actor.attack.skillId === THOUSAND_CUTS || actor.attack.skillId === RUNAWAY_FORTUNE;
       actor.attack.elapsedMs += fixed ? dt : combatDt;
       if (actor.attack.skillId === DEATH_CAROUSEL && (actor.deathCarouselUntilMs ?? 0) > enc.timeMs) {
         const locked = enc.actors.find(other => other.id === actor.attack?.targetId && living(other));
@@ -7138,7 +7157,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     const slow = actor.archerSlow && actor.archerSlow.untilMs > enc.timeMs ? actor.archerSlow.factor : 1;
     const chill = actor.boss ? chillMultiplier(actor, enc.timeMs) : 1;
     if (lanternRooted(actor, enc.timeMs) || (actor.rootUntilMs && enc.timeMs < actor.rootUntilMs)) { setState(actor, 'idle'); return; }
-    const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs), petalTempestMoveFactor(enc, actor), heavenFistSlowFactor(actor.heavenFistSlowUntilMs, enc.timeMs)) * combatDt) / 1000;
+    const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs), petalTempestMoveFactor(enc, actor), heavenFistSlowFactor(actor.heavenFistSlowUntilMs, enc.timeMs), phantomAmbushSlowFactor(actor.phantomAmbushSlowUntilMs, enc.timeMs)) * combatDt) / 1000;
     const step = fieldEngagement ? speedStep : Math.min(speedStep, d - reach * 0.9);
     const footprint = actor.anim.footprintTiles;
     let moveGoal: GridPoint = fieldEngagement?.goal ?? target.pos;
@@ -7253,7 +7272,9 @@ export function troopHealth(enc: Encounter): { hp: number; maxHp: number; deploy
 }
 
 function petalWoundFactor(actor: Combatant, now: number) {
-  return (actor.petalWoundUntilMs ?? 0) > now ? 1 - PETAL_WOUND_ASPD : 1;
+  const petal = (actor.petalWoundUntilMs ?? 0) > now ? 1 - PETAL_WOUND_ASPD : 1;
+  const briar = (actor.briarSlowAspdUntilMs ?? 0) > now ? 1 - BRIAR_MAELSTROM.aspdSlowPct / 100 : 1;
+  return Math.min(petal, briar);
 }
 
 function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride = 0, now = 0, minionHaste = 0) {
@@ -7464,7 +7485,7 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
       team: 'crypt', pos: targetPos, facing: 'nw', stats: { ...idleStats, maxHp: 2000 } });
   }
   const target = enc.actors[1];
-  if (allySkill || thornDemo || lullabyDemo || id === 'priest-renovatio' || id === 'crusader-devotion') {
+  if (allySkill || thornDemo || lullabyDemo || id === SERAPHIM_SANCTUARY) {
     const ally = createClassCombatant({
       id: 'warden', classId: 'warden', team: 'hero',
       pos: isUltimate(id) ? { gx: heroPos.gx + 0.8, gy: heroPos.gy + 0.5 }
@@ -7569,16 +7590,12 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
     }
     if (isUltimate(id)) {
       const foe = target ?? hero;
-      const center = id === 'priest-renovatio' || id === GOLDEN_VERDICT
+      const center = id === GOLDEN_VERDICT
         ? hero.pos : ultimateTarget(enc, hero, foe, id)?.center ?? foe.pos;
       if (id === LAST_REAPING && enc.actors[2]) {
         enc.actors[2].hp = Math.floor(enc.actors[2].stats.maxHp * 0.2);
       }
       startUltimate(enc, hero, foe, id, center);
-      if (id === 'crusader-devotion' && target) {
-        const ally = enc.actors.find((a) => a !== hero && a.team === 'hero');
-        if (ally) startAttack(enc, target, ally, null);
-      }
       return;
     }
     switch (id) {

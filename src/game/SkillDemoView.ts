@@ -177,7 +177,7 @@ export class SkillDemoView extends Phaser.Scene {
       const longCast = ['wizard-storm-rain', 'wizard-meteor-storm', 'samurai-crimson-iaido'].includes(this.selection.skillId ?? '');
       const id = this.selection.skillId;
       const lanternDuration = id === 'necromancer-army-of-the-dead' ? 7000 : id === 'necromancer-raise-skeleton' ? 14_000
-        : id === 'druid-garden-of-eden' || id === 'cryomancer-absolute-zero' ? 10_500
+        : id === 'cryomancer-absolute-zero' ? 10_500
         : id === 'druid-rejuvenation' || id === 'cryomancer-frozen-ground' ? 7800 : 0;
       const newField = id === 'aegis-sage-volcano' || id === 'aegis-sage-deluge' || id === 'aegis-sage-gale';
       const newSkillDuration = id === 'alchemist-catastrophic-reaction' ? 6800 : newField ? 5200 : id === 'gunner-gunners-determination' ? 7900

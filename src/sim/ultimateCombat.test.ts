@@ -4,7 +4,7 @@ import { createEncounter, createSkillDemo, queueManualSkill, stepEncounter, type
 import { CRYPT_ROOM } from './room';
 import { LANTERN_ULTIMATES } from './lanternhoodCombat';
 import { SKILLS } from './skills';
-import { devotionLinkCount, type UltimateId } from './ultimateCombat';
+import { type UltimateId } from './ultimateCombat';
 import { carouselAccuracyChance } from './deathCarousel';
 import { goldenVerdictPattern } from './goldenVerdict';
 
@@ -18,7 +18,7 @@ function demo(troop: LiveClassId,id: UltimateId) {
   hero.stats.hit = 250;
   for (const a of e.actors) if (a.team === 'crypt') {
     a.stats.hit = 250;
-    a.stats.element = id === 'priest-renovatio' ? 'undead' : 'neutral';
+    a.stats.element = id === 'priest-seraphim-sanctuary' ? 'undead' : 'neutral';
   }
   return {...view,e,hero};
 }
@@ -221,49 +221,64 @@ describe('live Ultimates', () => {
     expect(midFoe.brokenEquipmentUntilMs).toBeGreaterThan(1800);
   });
 
-  it('locks Sharpshoot for three seconds, fires one forced-Neutral hit and starts a 20-second cooldown', () => {
-    const id = 'archer-sharpshoot';
+  it('fires three Gale-Prism Barrage fan waves with 25% DEF pierce, +20% long-range bonus, and Wave 3 knockback', () => {
+    const id = 'archer-gale-prism-barrage';
     const d = demo('archer', id);
-    const target = d.e.actors[1];
-    const bystander = { ...target, id: 'bystander', pos: { ...target.pos } };
-    d.e.actors.push(bystander);
-    d.hero.stats.castSpeedPct = 200;
-    d.hero.stats.weaponElement = 'fire';
-    const hp = bystander.hp;
+    d.e.room = { ...room, bounds: { minGx: -12, maxGx: 12, minGy: -12, maxGy: 12 } };
+    const [archer, near, far] = d.e.actors;
+    archer.pos = { gx: 0, gy: 0 };
+    archer.skillPower = {};
+    archer.stats.damage = 100;
+    archer.stats.hit = 1000;
+    archer.stats.critChancePct = 0;
+    near.pos = { gx: 2.5, gy: 0 };
+    far.pos = { gx: 6.0, gy: 0.5 };
+    for (const foe of [near, far]) {
+      foe.stats.def = 0;
+      foe.stats.flee = 0;
+      foe.stats.moveSpeed = 0;
+      foe.hp = foe.stats.maxHp = 20_000;
+    }
     d.play();
-    const state = d.hero.skillStates!.find((s) => s.skillId === id)!;
-    expect(d.hero.attack?.castMs).toBe(3000);
-    expect(state.remainingMs).toBe(20000);
-    run(d.e, 2980);
-    expect(hits(d.e, id)).toHaveLength(0);
-    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'aimed-arrow')).toBe(false);
-    run(d.e, 3060);
-    const arrow = d.e.events.find((e) => e.type === 'ultimate-fx' && e.effect === 'aimed-arrow');
-    expect(arrow).toMatchObject({ t: expect.closeTo(3000), target: target.id, facing: 'se', travelMs: 180 });
-    expect(hits(d.e, id)).toHaveLength(0);
-    run(d.e, 3240);
-    expect(hits(d.e, id)).toHaveLength(1);
-    const hit = hits(d.e, id)[0];
-    expect(hit).toMatchObject({ target: target.id, element: 'neutral' });
-    expect(d.e.events).toContainEqual(expect.objectContaining({ type: 'ultimate-fx', effect: 'impact-star', t: hit.t }));
-    expect(bystander.hp).toBe(hp);
-    expect(state.remainingMs).toBeCloseTo(20000 - d.e.timeMs);
+    run(d.e, 2450);
+    const dmgFor = (who: string) => hits(d.e, id).filter(e => e.target === who).map(e => e.damage);
+    expect(dmgFor(near.id)).toEqual([260, 260, 260]);
+    expect(dmgFor(far.id)).toEqual([312, 312, 312]);
+    expect(near.pos.gx).toBeCloseTo(3.5, 1);
+    expect(far.pos.gx).toBeCloseTo(7.0, 1);
   });
 
-  it('cancels Sharpshoot when the locked enemy dies or a wall blocks the shot during the windup', () => {
-    for (const reason of ['target', 'wall'] as const) {
-      const id = 'archer-sharpshoot';
-      const d = demo('archer', id);
-      d.play();
-      run(d.e, 1000);
-      if (reason === 'target') {
-        d.e.actors[1].hp = 0;
-        d.e.actors[1].state = 'dead';
-      } else d.e.room = { ...d.e.room, walls: [{ gx: 0, gy: 0 }] };
-      run(d.e, 3300);
-      expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'aimed-arrow')).toBe(false);
-      expect(d.e.events).toContainEqual(expect.objectContaining({ type: 'ultimate-end', skillId: id, cancelled: true }));
+  it('traces Starpoint Constellation across 5 star lunges + Exposed-boosted detonation and returns to origin', () => {
+    const id = 'fencer-starpoint-constellation';
+    const d = demo('fencer', id);
+    d.e.room = { ...room, bounds: { minGx: -12, maxGx: 12, minGy: -12, maxGy: 12 } };
+    const [fencer, foe1, foe2] = d.e.actors;
+    const origin = { gx: -2, gy: 0 };
+    fencer.pos = { ...origin };
+    fencer.stats.damage = 100;
+    fencer.stats.hit = 1000;
+    fencer.stats.critChancePct = 0;
+    foe1.pos = { gx: 2, gy: 0 };
+    foe2.pos = { gx: 3.2, gy: 1.2 };
+    for (const foe of [foe1, foe2]) {
+      foe.stats.def = 0;
+      foe.stats.flee = 0;
+      foe.stats.moveSpeed = 0;
+      foe.hp = foe.stats.maxHp = 20_000;
     }
+    d.play();
+    run(d.e, 1000);
+    expect(fencer.starpointUntilMs).toBe(2150);
+    expect(fencer.starpointHiddenUntilMs).toBe(1850);
+    run(d.e, 2650);
+    expect(fencer.pos).toEqual(origin);
+    expect(fencer.starpointUntilMs).toBeUndefined();
+    // 5 lunges (first hit 110, next 4 boosted by +15% Exposed -> 127) + detonation (250 * 1.25 * 1.15 = 359)
+    expect(hits(d.e, id).filter(e => e.target === foe1.id)).toHaveLength(6);
+    expect(hits(d.e, id).filter(e => e.target === foe2.id)).toHaveLength(6);
+    expect(foe1.exposed?.bonusPct).toBe(15);
+    expect(d.e.events.filter(e => e.type === 'ultimate-fx' && e.effect === 'star-line')).toHaveLength(5);
+    expect(d.e.events.some(e => e.type === 'ultimate-fx' && e.effect === 'star-detonation')).toBe(true);
   });
 
   it('uses a fixed Thunderstorm windup and seven ticks at Lv 10', () => {
@@ -441,21 +456,63 @@ describe('live Ultimates', () => {
     expect(boss.pos).toEqual(bossPosBeforeFinale);
   });
 
-  it('redirects Devotion after the ally shield and bypasses the Crusader shield', () => {
-    const id = 'crusader-devotion';
-    const d = demo('crusader',id);
-    const ally = d.e.actors.find((a)=>a.team==='hero' && a!==d.hero)!;
-    ally.skillStates=[];
-    ally.skillPower={};
-    ally.shield={amount:4,untilMs:10000,skillId:'test'};
-    d.hero.shield={amount:100,untilMs:10000,skillId:'test'};
-    const startingHp=d.hero.hp;
+  it('unleashes Grand Cross Cathedral with 4 Holy waves (+40% vs Undead/Shadow), Radiant Shield, 30% DR, and Wave 1 stun', () => {
+    const id = 'crusader-grand-cross-cathedral';
+    const d = demo('crusader', id);
+    const foe = d.e.actors.find((a) => a.team !== d.hero.team)!;
+    d.hero.stats.damage = 100;
+    d.hero.stats.maxHp = 1000;
+    d.hero.hp = 1000;
+    d.hero.stats.hit = 999;
+    d.hero.stats.critChancePct = 0;
+    d.hero.skillPower = {};
+    foe.stats.maxHp = 5000;
+    foe.hp = 5000;
+    foe.stats.def = 0;
+    foe.stats.flee = 0;
+    foe.stats.element = 'shadow';
+    foe.boss = null;
+    foe.pos = { gx: d.hero.pos.gx + 2, gy: d.hero.pos.gy };
     d.play();
-    run(d.e,800);
-    expect(d.hero.hp).toBe(startingHp-4);
-    expect(d.hero.shield?.amount).toBe(100);
-    expect(ally.hp).toBe(ally.stats.maxHp-4);
-    expect([1,3,6,9,10].map(devotionLinkCount)).toEqual([1,2,3,4,4]);
+    run(d.e, 800);
+
+    // Wave 1 grants 25% Max HP shield, 30% DR, and stuns regular enemy
+    expect(d.hero.shield?.amount).toBeGreaterThanOrEqual(250);
+    expect(d.hero.grandCrossDrUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(foe.stunUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    run(d.e, 2700);
+
+    const h = hits(d.e, id).filter((e) => e.target === foe.id);
+    expect(h).toHaveLength(4);
+    expect(h.every((e) => e.element === 'holy' && e.hpLost >= 252)).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'grand-cross-field')).toBe(true);
+    expect(d.e.events.filter((e) => e.type === 'ultimate-fx' && e.effect === 'grand-cross-pillars')).toHaveLength(4);
+  });
+
+  it('converges Fire, Water, Wind waves and Golden Runic Supernova with -25% MDEF and 15% ally Aegis Ward', () => {
+    const id = 'aegis-sage-runic-convergence';
+    const d = demo('aegis-sage', id);
+    const foe = d.e.actors.find((a) => a.team !== d.hero.team)!;
+    d.hero.stats.magicAttack = 100;
+    d.hero.stats.maxHp = 1000;
+    d.hero.hp = 1000;
+    d.hero.stats.critChancePct = 0;
+    d.hero.skillPower = {};
+    foe.stats.maxHp = 5000;
+    foe.hp = 5000;
+    foe.stats.mdef = 0;
+    foe.stats.moveSpeed = 0;
+    d.play();
+    run(d.e, 3000);
+
+    const h = hits(d.e, id).filter((e) => e.target === foe.id);
+    expect(h).toHaveLength(4);
+    expect(h.slice(0, 3).every((e) => e.hpLost === 180)).toBe(true);
+    expect(h[3].hpLost).toBe(260);
+    expect(foe.runicMdefShredUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(d.hero.shield?.amount).toBeGreaterThanOrEqual(150);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'runic-astrolabe')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'runic-supernova')).toBe(true);
   });
 
   it('executes below 25% HP, refunds HP and cooldown on kills, and applies Death’s Curse on Last Reaping', () => {
@@ -496,34 +553,55 @@ describe('live Ultimates', () => {
     expect(d.e.events.some(e => e.type === 'ultimate-fx' && e.effect === 'reaping-soul-orb')).toBe(true);
   });
 
-  it('heals allies and deals Holy damage to undead inside Renovatio on its own clock', () => {
-    const id = 'priest-renovatio';
-    const d = demo('priest',id);
-    const ally = d.e.actors.find((a)=>a.team==='hero' && a!==d.hero)!;
-    const hp = ally.hp;
+  it('consecrates Seraphim Sanctuary to heal, cleanse, grant 15% ally DR, and smite enemies (+50% vs Undead/Dark)', () => {
+    const id = 'priest-seraphim-sanctuary';
+    const d = demo('priest', id);
+    const foe = d.e.actors.find((a) => a.team !== d.hero.team)!;
+    const ally = d.e.actors.find((a) => a.team === 'hero' && a !== d.hero) ?? d.hero;
+    d.hero.stats.magicAttack = 100;
+    d.hero.skillPower = {};
+    ally.hp = 10;
+    ally.pos = { gx: foe.pos.gx - 1, gy: foe.pos.gy };
+    ally.deathsCurseUntilMs = 9999; // debuff to cleanse
+    foe.stats.maxHp = 5000;
+    foe.hp = 5000;
+    foe.stats.mdef = 0;
+    foe.stats.element = 'shadow';
     d.play();
-    run(d.e,1001);
-    expect(ally.hp).toBeGreaterThan(hp);
-    const strike = hits(d.e,id)[0];
-    expect(strike).toMatchObject({target:'skeleton',element:'holy',elementPct:150,t:expect.closeTo(1000)});
-    const cues = d.e.events.filter((e): e is Extract<EncounterEvent, { type: 'ultimate-fx' }> =>
-      e.type === 'ultimate-fx' && e.skillId === id);
-    const growth = cues.find((e) => e.effect === 'tree-growth')!;
-    const sway = cues.find((e) => e.effect === 'tree-sway')!;
-    const pulse = cues.find((e) => e.effect === 'healing-pulse')!;
-    expect(growth.facing).toBeDefined();
-    expect(sway.t - growth.t).toBe(600);
-    expect(growth.untilMs).toBe(sway.t);
-    expect(cues.every((e) => e.facing === growth.facing)).toBe(true);
-    expect(pulse.at).toEqual(growth.at);
-    expect(pulse.t).toBe(strike.t);
-    expect(cues.some((e) => e.effect === 'healing-mote' && e.target === ally.id && e.t === pulse.t)).toBe(true);
-    const nonUndead = demo('priest',id);
-    nonUndead.e.actors[1].monster='slime';
-    nonUndead.e.actors[1].stats.element='neutral';
-    nonUndead.play();
-    run(nonUndead.e,1001);
-    expect(hits(nonUndead.e,id)).toHaveLength(0);
+    run(d.e, 4500);
+
+    expect(ally.deathsCurseUntilMs).toBeUndefined();
+    expect(ally.hp).toBeGreaterThan(10);
+    expect(ally.seraphimDrUntilMs ?? 0).toBeGreaterThan(4000);
+    const h = hits(d.e, id).filter((e) => e.target === foe.id);
+    expect(h).toHaveLength(5);
+    expect(h.every((e) => e.element === 'holy' && e.hpLost >= 210)).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'sanctuary-wings')).toBe(true);
+    expect(d.e.events.filter((e) => e.type === 'ultimate-fx' && e.effect === 'sanctuary-pulse')).toHaveLength(5);
+  });
+
+  it('conjures Briar-Thorn Maelstrom with 6 vortex pulses, Briar Shatter, Venomous Thorns DoT, and -25% ASPD', () => {
+    const id = 'druid-briar-thorn-maelstrom';
+    const d = demo('druid', id);
+    const foe = d.e.actors.find((a) => a.team !== d.hero.team)!;
+    d.hero.stats.magicAttack = 100;
+    d.hero.stats.critChancePct = 0;
+    d.hero.skillPower = {};
+    foe.stats.maxHp = 5000;
+    foe.hp = 5000;
+    foe.stats.mdef = 0;
+    foe.stats.moveSpeed = 0;
+    d.play();
+    run(d.e, 4100);
+
+    const h = hits(d.e, id).filter((e) => e.target === foe.id);
+    expect(h.length).toBeGreaterThanOrEqual(7);
+    expect(h[0].hpLost).toBe(100);
+    expect(h.some((e) => e.hpLost === 200)).toBe(true);
+    expect(foe.briarSlowAspdUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(foe.ultimateBleed?.skillId).toBe(id);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'maelstrom-vortex')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'maelstrom-shatter')).toBe(true);
   });
 
   it('lands Golden Verdict on its marked tiles together after a fixed cast', () => {
@@ -569,19 +647,65 @@ describe('live Ultimates', () => {
     expect(block.cells).toContainEqual({ gx: dx*8-dy, gy: dy*8+dx });
   });
 
-  it('stops Dragon Dash at terrain', () => {
-    const dragoon = demo('dragoon','dragoon-dragon-dash');
-    dragoon.e.room={...dragoon.e.room,walls:[{gx:0,gy:0}]};
+  it('summons 4 Shadow Clones for Phantom Clone Ambush with 6 waves, seal burst, blind and slow', () => {
+    const id = 'ninja-phantom-clone-ambush';
+    const ninja = demo('ninja', id);
+    const foe = ninja.e.actors.find((a) => a.team !== ninja.hero.team)!;
+    ninja.hero.stats.damage = 100;
+    ninja.hero.stats.critChancePct = 0;
+    ninja.hero.skillPower = {};
+    foe.stats.maxHp = 5000;
+    foe.hp = 5000;
+    foe.stats.def = 0;
+    foe.stats.flee = 0;
+    foe.stats.moveSpeed = 0;
+    const startPos = { ...ninja.hero.pos };
+    ninja.play();
+    run(ninja.e, 2700);
+
+    const h = hits(ninja.e, id).filter((e) => e.target === foe.id);
+    expect(h).toHaveLength(7); // 6 waves + 1 seal burst
+    expect(h.slice(0, 6).every((e) => e.hpLost === 90)).toBe(true);
+    expect(h[6].hpLost).toBe(260);
+    expect(foe.phantomAmbushAccuracyUntilMs ?? 0).toBeGreaterThan(ninja.e.timeMs);
+    expect(foe.phantomAmbushSlowUntilMs ?? 0).toBeGreaterThan(ninja.e.timeMs);
+    expect(ninja.hero.pos).toEqual(startPos);
+    const clones = ninja.e.events.filter((e) => e.type === 'ultimate-fx' && e.effect === 'ambush-clone');
+    expect(clones).toHaveLength(4);
+    expect(ninja.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'ambush-seal-burst')).toBe(true);
+  });
+
+  it('channels Twin-Breath Cataclysm with 5 fire-gale pulses, pushback, scorched DEF shred, and wyvern FX', () => {
+    const id = 'dragoon-twin-breath-cataclysm';
+    const dragoon = demo('dragoon', id);
+    const foe = dragoon.e.actors.find((a) => a.team !== dragoon.hero.team)!;
+    dragoon.hero.stats.damage = 100;
+    dragoon.hero.stats.hit = 999;
+    dragoon.hero.stats.critChancePct = 0;
+    dragoon.hero.skillPower = {};
+    foe.stats.maxHp = 5000;
+    foe.hp = 5000;
+    foe.stats.def = 0;
+    foe.stats.flee = 0;
+    foe.stats.moveSpeed = 0;
+    foe.boss = null;
+    foe.trainingDummy = undefined;
+    const foeStartGx = foe.pos.gx;
+    const heroStart = { ...dragoon.hero.pos };
     dragoon.play();
-    run(dragoon.e,400);
-    expect(dragoon.hero.pos.gx).toBeLessThan(0);
-    expect(hits(dragoon.e,'dragoon-dragon-dash')).toHaveLength(0);
-    const wake = dragoon.e.events.filter((e) => e.type === 'ultimate-fx' && e.effect === 'fire-streak');
-    for (const e of wake) {
-      if (e.type !== 'ultimate-fx') continue;
-      expect(e.at.gx).toBeLessThan(0);
-      expect(e.follow).toBeUndefined();
-    }
+    run(dragoon.e, 900);
+    // Knockback-immune during channel
+    expect(dragoon.hero.twinBreathUntilMs ?? 0).toBeGreaterThan(dragoon.e.timeMs);
+    run(dragoon.e, 2700);
+
+    const h = hits(dragoon.e, id).filter((e) => e.target === foe.id);
+    expect(h).toHaveLength(5);
+    expect(h.every((e) => e.hpLost === 160)).toBe(true);
+    expect(foe.scorchedArmorUntilMs ?? 0).toBeGreaterThan(dragoon.e.timeMs);
+    expect(foe.pos.gx - foeStartGx).toBeGreaterThan(1.0);
+    expect(dragoon.hero.pos).toEqual(heroStart);
+    expect(dragoon.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'cataclysm-wyvern')).toBe(true);
+    expect(dragoon.e.events.filter((e) => e.type === 'ultimate-fx' && e.effect === 'cataclysm-breath')).toHaveLength(5);
   });
 });
 

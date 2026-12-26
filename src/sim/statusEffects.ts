@@ -44,8 +44,8 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     modifiers: { maxPct: 25 } },
   'aegis-sage-aether-recovery': { type: 'none', durationMs: 0, value: 5, tickMs: 0,
     modifiers: { maxPct: 8 } },
-  'aegis-sage-arcane-barrier': { type: 'damageReduction', durationMs: 5000, value: 60, tickMs: 0,
-    modifiers: { maxPct: 70, raiseMs: 400, collapseMs: 540 } },
+  'aegis-sage-runic-convergence': { type: 'shield', durationMs: 5000, value: 15, tickMs: 450,
+    modifiers: { mdefShredPct: 25, mdefShredMs: 5000 } },
   // Fencer. Values scale with skill power (+15% per level) up to their max.
   'fencer-feinting-step': { type: 'evasion', durationMs: 2000, value: 20, tickMs: 0, modifiers: {} },
   'fencer-piercing-lunge': { type: 'weakness', durationMs: 5000, value: 10, tickMs: 0,
@@ -60,8 +60,8 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     modifiers: { maxPct: 45, internalCooldownMs: 8000 } },
   'fencer-exploit-weakness': { type: 'weakness', durationMs: 5000, value: 10, tickMs: 0,
     modifiers: { maxPct: 15, hitsPerTrigger: 3 } },
-  'fencer-thousandfold-thrust': { type: 'none', durationMs: 0, value: 0, tickMs: 0, activeMs: 0,
-    modifiers: { finisherAtkMul: 2, exposedFinisherBonusPct: 25, maxProcHitsPerCast: 1, maxProcCritsPerCast: 1 } },
+  'fencer-starpoint-constellation': { type: 'weakness', durationMs: 5000, value: 15, tickMs: 0, activeMs: 0,
+    modifiers: { exposedFinisherBonusPct: 25, casterDrPct: 25, maxProcHitsPerCast: 1, maxProcCritsPerCast: 1 } },
   'rogue-thousand-cuts': {
     type: 'bleed', durationMs: 5000, value: 30, tickMs: 1000, activeMs: 0,
     modifiers: { healReductionPct: 25, casterDrPct: 30, scaleWithPower: 1 },
@@ -78,22 +78,25 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     type: 'stun', durationMs: 500, value: 12, tickMs: 500, activeMs: 2000,
     modifiers: { ...ULTIMATE_STUN, durationPerLevelMs: 200 },
   },
-  'ninja-shuriken-overthrow': {
-    type: 'chill', durationMs: 500, value: 0.15, tickMs: 500, activeMs: 3000,
-    modifiers: { durationPerLevelMs: 150, refreshWhileInside: 1, scaleWithPower: 0 },
+  'ninja-phantom-clone-ambush': {
+    type: 'blind', durationMs: 5000, value: 25, tickMs: 220, activeMs: 2550,
+    modifiers: { slowPct: 30, slowMs: 4000, cloneCount: 4, scaleWithPower: 0 },
   },
-  'priest-renovatio': {
-    type: 'healingField', durationMs: 10000, value: 2.5, tickMs: 1000,
-    modifiers: { healMatkMul: 0.15, maxHpHealCapPct: 3.5 },
+  'priest-seraphim-sanctuary': {
+    type: 'healingField', durationMs: 4400, value: 12, tickMs: 800, activeMs: 4400,
+    modifiers: { healMatkMul: 0.8, allyDrPct: 15, cleanseCount: 1, undeadDarkMul: 1.5 },
   },
-  'crusader-devotion': {
-    type: 'damageRedirect', durationMs: 20000, value: 50, tickMs: 0,
-    modifiers: { baseLinks: 1, levelsPerExtraLink: 3, maxLinks: 4, breakBelowHpPct: 25,
-      afterAllyMitigation: 1, bypassRedirectTargetDefense: 1, scaleWithPower: 0 },
+  'druid-briar-thorn-maelstrom': {
+    type: 'poison', durationMs: 5000, value: 30, tickMs: 1000, activeMs: 3900,
+    modifiers: { aspdSlowPct: 25, aspdSlowMs: 5000 },
   },
-  'dragoon-dragon-dash': {
-    type: 'knockback', durationMs: 0, value: 0.6, tickMs: 0,
-    modifiers: { sideways: 1, regularEnemiesOnly: 1, scaleWithPower: 0 },
+  'crusader-grand-cross-cathedral': {
+    type: 'shield', durationMs: 5000, value: 25, tickMs: 450, activeMs: 2600,
+    modifiers: { drPct: 30, stunMs: 1500, undeadShadowMul: 1.4 },
+  },
+  'dragoon-twin-breath-cataclysm': {
+    type: 'knockback', durationMs: 5000, value: 1.5, tickMs: 280, activeMs: 2550,
+    modifiers: { defReductionPct: 20, defMs: 5000, regularEnemiesOnly: 1, scaleWithPower: 0 },
   },
   'reaper-last-reaping': {
     type: 'none', durationMs: 5000, value: 40, tickMs: 0, activeMs: 0,
