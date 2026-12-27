@@ -299,6 +299,8 @@ export interface Combatant {
   /** Enemies: which kit they use, and whether they're a boss. */
   monster: MonsterKind | null;
   boss: 'mini' | 'mvp' | 'field' | null;
+  /** Enemies: cumulative HP damage dealt per non-summon hero ID (for drop-level credit). */
+  damageByHero?: Record<string, number>;
   serpentCastReadyAt?: number;
   serpentRelease?: { t: number; facing: Direction; origin: GridPoint };
   kharokCastReadyAt?: number;
@@ -1882,6 +1884,11 @@ function applyHit(
   }
   if (!target.trainingDummy) target.hp = Math.max(0, hpBefore - taken);
   const hpLost = target.trainingDummy ? taken : hpBefore - target.hp;
+  if (hpLost > 0 && attacker?.team === 'hero' && target.team === 'crypt') {
+    const heroId = attacker.summon?.owner ?? attacker.id;
+    target.damageByHero ??= {};
+    target.damageByHero[heroId] = (target.damageByHero[heroId] ?? 0) + hpLost;
+  }
   if (hpLost > 0) newSkillHealthChanged(enc, target, hpBefore);
   if (hpLost > 0 && lanternBark(target, enc.timeMs)) {
     lanternFx(enc, 'druid', 'barkskin-chip', target.pos, { actor: target.id });

@@ -2,6 +2,7 @@
 // for Wild Fields, Boss Raids, and The Crypt. Pure simulation module (no Phaser).
 import { EQUIPMENT, type EquipmentDef, type EquipRarity } from './equipment';
 import type { FieldStage } from './fieldStages';
+import { effectiveDropRate } from './levelDifference';
 import type { DropRarity, RolledDrop } from './monsters';
 import type { WildMapId } from './overworld';
 import { nextRandom } from './rng';
@@ -67,24 +68,29 @@ export function pickRandomEquipmentByRarity(
 
 /**
  * Compute effective per-kill equipment drop probabilities for a wild field stage.
- * `dropMult` includes stage `dropRateScale`, Drop Manual bonus, and `devConfig.dropRate`.
+ * `serverMult` includes stage `dropRateScale` and `devConfig.dropRate`.
+ * `dropFactorPct` applies the drop level factor to regular monsters (bosses are exempt).
+ * `manualMult` applies player Drop Manual bonuses after the level factor.
  */
 export function fieldEquipDropRates(
   mapId: WildMapId,
   stage: FieldStage | null,
   isBoss = false,
-  dropMult = 1,
+  serverMult = 1,
+  dropFactorPct = 100,
+  manualMult = 1,
 ): FieldEquipRates {
   const regionScale = FIELD_REGION_DROP_SCALE[mapId] ?? 0;
   if (regionScale <= 0 || stage === null) {
     return { common: 0, rare: 0, legendary: 0 };
   }
-  const mult = Math.max(0, dropMult) * regionScale * (isBoss ? FIELD_BOSS_EQUIP_MULT : 1);
+  const mult = Math.max(0, serverMult) * regionScale * (isBoss ? FIELD_BOSS_EQUIP_MULT : 1);
+  const factor = isBoss ? 100 : dropFactorPct;
   return {
-    common: Math.min(1, FIELD_EQUIP_BASE_RATES.common * mult),
-    rare: Math.min(1, FIELD_EQUIP_BASE_RATES.rare * mult),
+    common: effectiveDropRate(FIELD_EQUIP_BASE_RATES.common, mult, factor, manualMult),
+    rare: effectiveDropRate(FIELD_EQUIP_BASE_RATES.rare, mult, factor, manualMult),
     legendary: stage >= FIELD_LEGENDARY_MIN_STAGE
-      ? Math.min(1, FIELD_EQUIP_BASE_RATES.legendary * mult)
+      ? effectiveDropRate(FIELD_EQUIP_BASE_RATES.legendary, mult, factor, manualMult)
       : 0,
   };
 }
@@ -97,10 +103,12 @@ export function rollFieldEquipmentDrops(
   mapId: WildMapId,
   stage: FieldStage | null,
   isBoss: boolean,
-  dropMult: number,
+  serverMult: number,
   rngState: number,
+  dropFactorPct = 100,
+  manualMult = 1,
 ): { drops: RolledDrop[]; rngState: number } {
-  const rates = fieldEquipDropRates(mapId, stage, isBoss, dropMult);
+  const rates = fieldEquipDropRates(mapId, stage, isBoss, serverMult, dropFactorPct, manualMult);
   let state = rngState;
   const drops: RolledDrop[] = [];
 

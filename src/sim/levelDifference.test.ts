@@ -2,10 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { DIFFICULTIES, LEVELS, levelSetup } from './dungeon';
 import { createEncounter, resolveEnemyAreaHit, stepEncounter, type Combatant, type Encounter } from './encounter';
 import { generateFields } from './fields';
-import { createFieldsEncounter, stepFieldsEncounter } from './fieldsEncounter';
+import { createFieldsEncounter, fieldStageMonsterLevelRange, stepFieldsEncounter } from './fieldsEncounter';
 import { getFieldStageDef } from './fieldStages';
-import { levelGapDamagePct, syncLevelGapTroopLevels } from './levelDifference';
-import { MONSTERS } from './monsters';
+import {
+  effectiveDropRate,
+  levelGapDamagePct,
+  levelGapDropPct,
+  lootLevelForMonster,
+  MIN_DROP_CHANCE,
+  monsterDropFactorPct,
+  syncLevelGapTroopLevels,
+} from './levelDifference';
+import { fieldEquipDropRates } from './equipmentDrops';
+import { MONSTERS, rollDropsFromTable } from './monsters';
 import { createProgression } from './progression';
 
 function fight() {
@@ -133,5 +142,119 @@ describe('monster level differences', () => {
     hit(enc, hero, monster, 10_000);
     stepFieldsEncounter(fields);
     expect(fields.pendingXp).toBe(expected);
+  });
+});
+
+describe('drop-rate level penalty', () => {
+  it.each([
+    [50, 50], [30, 50],
+    [29, 60], [15, 60],
+    [14, 75], [10, 75],
+    [9, 90], [6, 90],
+    [5, 100], [1, 100], [0, 100], [-1, 100], [-10, 100],
+    [-11, 75], [-14, 75],
+    [-15, 50], [-40, 50],
+  ])('returns %i%% drop factor at player-monster diff %i', (diff, expected) => {
+    expect(levelGapDropPct(diff)).toBe(expected);
+  });
+
+  it('applies server cap first, then drop factor with 0.001% floor, then Drop Manual bonus', () => {
+    // 0% stays 0%
+    expect(effectiveDropRate(0, 2, 50, 2)).toBe(0);
+    // 0.01% card at 50% penalty = 0.005%
+    expect(effectiveDropRate(0.0001, 1, 50, 1)).toBeCloseTo(0.00005, 8);
+    // 10% item at 75% penalty = 7.5%
+    expect(effectiveDropRate(0.1, 1, 75, 1)).toBeCloseTo(0.075, 8);
+    // Tiny rate never drops below 0.001% (0.00001)
+    expect(effectiveDropRate(0.000015, 1, 50, 1)).toBe(MIN_DROP_CHANCE);
+    // Server rate clamps to 100% before penalty, then Drop Manual applies after penalty
+    expect(effectiveDropRate(1, 2, 50, 1)).toBeCloseTo(0.5, 8);
+    expect(effectiveDropRate(1, 2, 50, 1.5)).toBeCloseTo(0.75, 8);
+    expect(effectiveDropRate(1, 2, 50, 2)).toBe(1);
+  });
+
+  it('credits the top damage dealer (including summons), ties to higher level, and falls back to highest living hero', () => {
+    const { enc, warden, wizard, monster } = fight();
+    monster.monsterLevel = 60;
+    warden.stats.troopLevel = 70; // +10 -> 75%
+    wizard.stats.troopLevel = 95; // +35 -> 50%
+
+    // Fallback with no recorded damage: highest living hero (wizard Lv. 95 -> 50%)
+    expect(lootLevelForMonster(enc, monster)).toBe(95);
+    expect(monsterDropFactorPct(enc, monster)).toBe(50);
+
+    // Warden deals more damage -> Warden's level counts (70 -> +10 -> 75%)
+    hit(enc, warden, monster, 120);
+    hit(enc, wizard, monster, 50);
+    expect(lootLevelForMonster(enc, monster)).toBe(70);
+    expect(monsterDropFactorPct(enc, monster)).toBe(75);
+
+    // Exact damage tie breaks to higher level (wizard Lv. 95 -> 50%)
+    hit(enc, wizard, monster, 70);
+    expect(lootLevelForMonster(enc, monster)).toBe(95);
+    expect(monsterDropFactorPct(enc, monster)).toBe(50);
+
+    // Summon damage is credited to its owner (warden)
+    const summon: Combatant = {
+      ...warden,
+      id: 'warden-summon',
+      summon: { owner: warden.id, ultimate: false, until: 10_000, power: 1 },
+    };
+    enc.actors.push(summon);
+    hit(enc, summon, monster, 10);
+    expect(lootLevelForMonster(enc, monster)).toBe(70);
+    expect(monsterDropFactorPct(enc, monster)).toBe(75);
+
+    // Refreshed saved level overrides combat stat snapshot
+    syncLevelGapTroopLevels(enc, (id) => (id === warden.id ? 62 : undefined));
+    expect(lootLevelForMonster(enc, monster)).toBe(62);
+    expect(monsterDropFactorPct(enc, monster)).toBe(100);
+  });
+
+  it('exempts bosses (field, mini, mvp) and unlevelled monsters from drop penalties', () => {
+    const { enc, warden, monster } = fight();
+    warden.stats.troopLevel = 99;
+    monster.monsterLevel = 10;
+    hit(enc, warden, monster, 100);
+
+    monster.boss = null;
+    expect(monsterDropFactorPct(enc, monster)).toBe(50);
+
+    for (const bossKind of ['field', 'mini', 'mvp'] as const) {
+      monster.boss = bossKind;
+      expect(monsterDropFactorPct(enc, monster)).toBe(100);
+    }
+
+    monster.boss = null;
+    monster.monsterLevel = undefined;
+    expect(monsterDropFactorPct(enc, monster)).toBe(100);
+  });
+
+  it('reduces regular monster & equipment drop rolls while leaving boss equipment drops untouched', () => {
+    const table = [{ itemId: 'bone', name: 'Bone', rarity: 'common' as const, dropRate: 1, minQty: 1, maxQty: 1 }];
+    let fullHits = 0;
+    let halfHits = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      fullHits += rollDropsFromTable(table, seed, true, 0, 1, 100).drops.length;
+      halfHits += rollDropsFromTable(table, seed, true, 0, 1, 50).drops.length;
+    }
+    expect(fullHits).toBe(200);
+    expect(halfHits).toBeGreaterThan(70);
+    expect(halfHits).toBeLessThan(130);
+
+    const regFull = fieldEquipDropRates('fields', 4, false, 1, 100, 1);
+    const regHalf = fieldEquipDropRates('fields', 4, false, 1, 50, 1);
+    expect(regHalf.common).toBeCloseTo(regFull.common * 0.5, 8);
+    expect(regHalf.legendary).toBeCloseTo(regFull.legendary * 0.5, 8);
+
+    // Bosses stay at 100% even if a lower dropFactorPct is passed
+    const bossFull = fieldEquipDropRates('fields', 5, true, 1, 100, 1);
+    const bossPassedHalf = fieldEquipDropRates('fields', 5, true, 1, 50, 1);
+    expect(bossPassedHalf).toEqual(bossFull);
+
+    const range = fieldStageMonsterLevelRange('fields', 1);
+    expect(range).not.toBeNull();
+    expect(range!.min).toBeGreaterThan(0);
+    expect(range!.max).toBeGreaterThanOrEqual(range!.min);
   });
 });

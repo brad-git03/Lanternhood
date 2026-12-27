@@ -19,6 +19,7 @@ import { fitFormationPattern, formationTemplate, isSingleFile, type FormationCel
 import { facingFromGridDelta, type GridPoint, type IsoProjection } from './iso';
 import { getMapConfig, pickMapMonsterKind, rollBossRespawnMs, rollMapRespawnMs, type MapBossSpawn, type MapConfig } from './maps';
 import { CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from './monsterCards';
+import { effectiveDropRate, monsterDropFactorPct } from './levelDifference';
 import { advanceWalker, createWalker, MAP_NAMES, type Walker, type WildMapId } from './overworld';
 import { findPath, walkSegmentClear } from './pathing';
 import { MONSTERS, rollMonsterDrops, type MonsterKind, type RolledDrop } from './monsters';
@@ -176,7 +177,22 @@ const MIREWOOD_STORY_HP: Partial<Record<MonsterKind, number>> = {
   'gloomspore-puffball': 65,
 };
 
-const STAGE_LEVEL_BONUS: Record<FieldStage, number> = { 1: 0, 2: 0, 3: 1, 4: 1, 5: 2 };
+export const STAGE_LEVEL_BONUS: Readonly<Record<FieldStage, number>> = { 1: 0, 2: 0, 3: 1, 4: 1, 5: 2 };
+
+/** Return the [min, max] regular monster level for a wild map stage. */
+export function fieldStageMonsterLevelRange(mapId: WildMapId, stage: FieldStage): { min: number; max: number } | null {
+  const cfg = applyStageToMapConfig(getMapConfig(mapId), stage);
+  if (cfg.monsters.length === 0) return null;
+  const bonus = STAGE_LEVEL_BONUS[stage];
+  let min = Infinity;
+  let max = -Infinity;
+  for (const m of cfg.monsters) {
+    const lvl = (m.level ?? 1) + bonus;
+    if (lvl < min) min = lvl;
+    if (lvl > max) max = lvl;
+  }
+  return { min, max };
+}
 
 function makeFieldMonster(
   id: string,
@@ -582,11 +598,13 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       if (isBoss) {
         fe.pendingBossDefeats.push(a.name);
       }
-      const dropMult = (1 + (manuals.drop?.tier ?? 0) / 100) * (scale?.dropRateScale ?? 1) * devCfg.dropRate;
-      const effectiveDropBonusPct = Math.round((dropMult - 1) * 100);
-      const rolled = rollMonsterDrops(a.monster, fe.rngState, effectiveDropBonusPct);
+      const serverMult = (scale?.dropRateScale ?? 1) * devCfg.dropRate;
+      const manualBonusPct = manuals.drop?.tier ?? 0;
+      const manualMult = 1 + manualBonusPct / 100;
+      const dropFactorPct = isBoss ? 100 : monsterDropFactorPct(enc, a);
+      const rolled = rollMonsterDrops(a.monster, fe.rngState, manualBonusPct, serverMult, dropFactorPct);
       fe.rngState = rolled.rngState;
-      const equipRolled = rollFieldEquipmentDrops(fe.mapId, fe.stage, isBoss, dropMult, fe.rngState);
+      const equipRolled = rollFieldEquipmentDrops(fe.mapId, fe.stage, isBoss, serverMult, fe.rngState, dropFactorPct, manualMult);
       fe.rngState = equipRolled.rngState;
       const allDrops = equipRolled.drops.length > 0 ? [...rolled.drops, ...equipRolled.drops] : rolled.drops;
       const cardDef = getMonsterCard(a.monster);
@@ -594,7 +612,8 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       if (cardDef?.zone === fe.mapId && (cardDef.rarity === 'legendary') === fe.bossConfigs.has(a.id)) {
         const roll = nextRandom(fe.cardRngState);
         fe.cardRngState = roll.state;
-        if (roll.value < CARD_DROP_CHANCE[cardDef.rarity] * dropMult) card = a.monster as MonsterCardId;
+        const cardRate = effectiveDropRate(CARD_DROP_CHANCE[cardDef.rarity], serverMult, dropFactorPct, manualMult);
+        if (roll.value < cardRate) card = a.monster as MonsterCardId;
       }
       if (allDrops.length > 0 || card) {
         fe.pendingDrops.push({

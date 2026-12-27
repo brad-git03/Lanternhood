@@ -32,6 +32,7 @@ import dungeonRewardsConfig from './dungeonRewards.config.json';
 import { isElement, type Element } from './elements';
 import type { CombatStats } from './characters';
 import type { Action, ActorAnimDef, ClipDef, Direction } from './clips';
+import { effectiveDropRate } from './levelDifference';
 import { nextRandom } from './rng';
 
 export type MonsterKind =
@@ -230,15 +231,18 @@ export function rollDropsFromTable(
   rngState: number,
   wild = false,
   dropBonusPct = 0,
+  serverMult = 1,
+  dropFactorPct = 100,
 ): { drops: RolledDrop[]; rngState: number } {
   let state = rngState;
   const drops: RolledDrop[] = [];
+  const manualMult = Math.max(0, 1 + dropBonusPct / 100);
 
   for (const entry of table) {
     if (entry.wildOnly && !wild) continue;
     const roll = nextRandom(state);
     state = roll.state;
-    const rate = Math.max(0, Math.min(1, entry.dropRate * (1 + dropBonusPct / 100)));
+    const rate = effectiveDropRate(entry.dropRate, serverMult, dropFactorPct, manualMult);
     if (roll.value >= rate) continue;
 
     const min = Math.max(1, Math.floor(entry.minQty));
@@ -265,8 +269,10 @@ export function rollMonsterDrops(
   kind: MonsterKind,
   rngState: number,
   dropBonusPct = 0,
+  serverMult = 1,
+  dropFactorPct = 100,
 ): { drops: RolledDrop[]; rngState: number } {
-  return rollDropsFromTable(MONSTERS[kind].drops, rngState, true, dropBonusPct);
+  return rollDropsFromTable(MONSTERS[kind].drops, rngState, true, dropBonusPct, serverMult, dropFactorPct);
 }
 
 export interface ItemMeta {

@@ -6,10 +6,13 @@ import type { ProgressionStore } from '../game/save';
 import { adventurerRankCpModifiers, combatPowerBreakdown } from '../sim/combatPower';
 import { summarizeUnseenEquipUpgrades } from '../sim/equipUpgrade';
 import { countClaimableJournalTasks, getRankTier } from '../sim/adventurerRank';
-import { HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, resetTutorialForReplay, setHudScale, setPlayerName, setCrispZoom, setRaidsDisabled, setShowFps, setSound, type SoundSettings } from '../sim/progression';
+import { getTroopProgress, HUD_SCALE_DEFAULT, HUD_SCALE_MAX, HUD_SCALE_MIN, resetTutorialForReplay, setHudScale, setPlayerName, setCrispZoom, setRaidsDisabled, setShowFps, setSound, type SoundSettings } from '../sim/progression';
 import { onDevConfigChange } from '../sim/devConfig';
 import { featureLockTooltip, resolveFeatureVisibility, type DockFeatureId } from '../sim/featureGates';
-import type { FieldStage } from '../sim/fieldStages';
+import { hasFieldStages, type FieldStage } from '../sim/fieldStages';
+import { fieldStageMonsterLevelRange } from '../sim/fieldsEncounter';
+import { DROP_LEVEL_FACTOR_TOOLTIP, levelGapDropPct } from '../sim/levelDifference';
+import { isWildMap } from '../sim/overworld';
 import { sound } from '../game/audio';
 import { dayNightClock, isOutdoorMap, type DayNightState } from '../game/dayNight';
 import { mountEnchantModal } from './enchantModal';
@@ -127,6 +130,13 @@ export function mountFloatingHud({
       <i aria-hidden="true"></i>
       <b id="fh-fps-val">-- FPS · -- ms</b>
     </span>
+    <div class="fh-drop-wrap" id="fh-drop-wrap" hidden>
+      <button type="button" class="fh-drop-penalty" id="fh-drop-penalty" data-tier="warn" aria-expanded="false" aria-controls="fh-drop-popover">
+        <i aria-hidden="true"></i>
+        <b id="fh-drop-penalty-val">Drop 100%</b>
+      </button>
+      <div class="fh-drop-popover" id="fh-drop-popover" role="tooltip" hidden></div>
+    </div>
 
     <div class="mobile-menu-scrim" hidden></div>
     <nav class="mobile-quick-dock" aria-label="Quick actions">
@@ -647,6 +657,28 @@ export function mountFloatingHud({
   journalBtn.addEventListener('click', () => {
     onOpenJournal?.();
   });
+  const dropPenaltyBtn = bar.querySelector<HTMLButtonElement>('#fh-drop-penalty');
+  const dropPenaltyPop = bar.querySelector<HTMLElement>('#fh-drop-popover');
+  if (dropPenaltyBtn && dropPenaltyPop) {
+    dropPenaltyBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const opening = dropPenaltyPop.hidden;
+      dropPenaltyPop.hidden = !opening;
+      dropPenaltyBtn.setAttribute('aria-expanded', String(opening));
+    });
+    document.addEventListener('click', (event) => {
+      if (dropPenaltyPop.hidden) return;
+      if (event.target instanceof Node && (dropPenaltyBtn.contains(event.target) || dropPenaltyPop.contains(event.target))) return;
+      dropPenaltyPop.hidden = true;
+      dropPenaltyBtn.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !dropPenaltyPop.hidden) {
+        dropPenaltyPop.hidden = true;
+        dropPenaltyBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
   dungeonsBtn.addEventListener('click', () => {
     if (isWorldReady()) onOpenDungeons(dungeonsBtn);
   });
@@ -747,6 +779,39 @@ export function mountFloatingHud({
     showSound(p.sound);
     fpsEl.hidden = !p.showFps;
     setFpsMeterActive(p.showFps);
+    const dropWrapEl = bar.querySelector<HTMLElement>('#fh-drop-wrap');
+    const dropBtnEl = bar.querySelector<HTMLButtonElement>('#fh-drop-penalty');
+    const dropValEl = bar.querySelector<HTMLElement>('#fh-drop-penalty-val');
+    const dropPopEl = bar.querySelector<HTMLElement>('#fh-drop-popover');
+    if (dropWrapEl && dropBtnEl && dropValEl && dropPopEl) {
+      const stage = getActiveFieldStage?.() ?? 1;
+      const range = isWildMap(loc) && hasFieldStages(loc) ? fieldStageMonsterLevelRange(loc, stage) : null;
+      if (range) {
+        const partyLevel = p.activeParty.reduce((max, id) => Math.max(max, getTroopProgress(p, id).level), 1);
+        const pctAtMin = levelGapDropPct(partyLevel - range.min);
+        const pctAtMax = levelGapDropPct(partyLevel - range.max);
+        const lowPct = Math.min(pctAtMin, pctAtMax);
+        const highPct = Math.max(pctAtMin, pctAtMax);
+        if (lowPct < 100) {
+          const pctText = lowPct === highPct ? `${lowPct}%` : `${lowPct}–${highPct}%`;
+          const lvlText = range.min === range.max ? `Lv. ${range.min}` : `Lv. ${range.min}–${range.max}`;
+          dropWrapEl.hidden = false;
+          dropBtnEl.dataset.tier = lowPct <= 60 ? 'low' : 'warn';
+          dropValEl.textContent = `Drop ${pctText}`;
+          const tip = `Stage monsters: ${lvlText} · Highest party hero: Lv. ${partyLevel}\n${DROP_LEVEL_FACTOR_TOOLTIP}`;
+          dropBtnEl.title = tip;
+          dropPopEl.textContent = tip;
+        } else {
+          dropWrapEl.hidden = true;
+          dropPopEl.hidden = true;
+          dropBtnEl.setAttribute('aria-expanded', 'false');
+        }
+      } else {
+        dropWrapEl.hidden = true;
+        dropPopEl.hidden = true;
+        dropBtnEl.setAttribute('aria-expanded', 'false');
+      }
+    }
     syncTodBadge(dayNightClock.getState());
     todBtn.hidden = !isOutdoorMap(loc);
     applyHudScale(p.hudScale);

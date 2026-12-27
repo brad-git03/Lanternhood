@@ -2417,6 +2417,86 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   box-shadow: 0 0 5px rgba(248, 113, 113, 0.8);
 }
 
+.fh-drop-wrap {
+  position: relative;
+  order: 4;
+  justify-self: start;
+  margin-top: 4px;
+  pointer-events: auto;
+}
+.fh-drop-wrap[hidden] { display: none; }
+.fh-drop-penalty {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  min-height: 0;
+  border-radius: 999px;
+  background: rgba(16, 12, 11, 0.72);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(243, 193, 108, 0.55);
+  color: #f9d88c;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+}
+.fh-drop-penalty i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f3c16c;
+  box-shadow: 0 0 5px rgba(243, 193, 108, 0.75);
+}
+.fh-drop-penalty[data-tier="low"] {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.6);
+}
+.fh-drop-penalty[data-tier="low"] i {
+  background: #f87171;
+  box-shadow: 0 0 5px rgba(248, 113, 113, 0.8);
+}
+.fh-drop-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  width: min(280px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(18, 14, 12, 0.94);
+  border: 1px solid rgba(214, 170, 111, 0.45);
+  color: #f3e4cc;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: pre-line;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+.fh-drop-popover[hidden] { display: none; }
+
+.world-map-stage-drop-factor {
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(214, 170, 111, 0.25);
+  color: #a7f3d0;
+}
+.world-map-stage-drop-factor[data-tier="warn"] {
+  color: #f9d88c;
+  border-color: rgba(243, 193, 108, 0.5);
+  background: rgba(243, 193, 108, 0.08);
+}
+.world-map-stage-drop-factor[data-tier="low"] {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(248, 113, 113, 0.08);
+}
+
 .fh-tod {
   position: relative;
   flex: none;

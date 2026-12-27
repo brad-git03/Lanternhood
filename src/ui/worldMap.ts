@@ -12,10 +12,13 @@ import {
   maxUnlockedFieldStage,
   type FieldStage,
 } from '../sim/fieldStages';
+import { fieldStageMonsterLevelRange } from '../sim/fieldsEncounter';
 import { HOME_NAME } from '../sim/home';
+import { DROP_LEVEL_FACTOR_TOOLTIP, levelGapDropPct } from '../sim/levelDifference';
 import mapsConfigJson from '../sim/maps.config.json';
 import { MONSTERS, type MonsterKind } from '../sim/monsters';
 import { isWildMap, MAP_NAMES, type WildMapId } from '../sim/overworld';
+import { getTroopProgress } from '../sim/progression';
 import { elementPillHtml } from './elementPill';
 import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 import type { Location } from './overworld';
@@ -297,6 +300,7 @@ export function mountWorldMap(
           </div>
           <div class="world-map-stage-pills" role="group" aria-label="Select field stage"></div>
           <p class="world-map-stage-sub"></p>
+          <div class="world-map-stage-drop-factor" hidden></div>
         </section>
         <button type="button" class="world-map-travel"></button>
         <section class="world-map-monsters" aria-label="Area monsters" hidden>
@@ -332,6 +336,7 @@ export function mountWorldMap(
   const stageGoalEl = find<HTMLElement>('.world-map-stage-goal');
   const stagePills = find<HTMLElement>('.world-map-stage-pills');
   const stageSubEl = find<HTMLElement>('.world-map-stage-sub');
+  const stageDropFactorEl = find<HTMLElement>('.world-map-stage-drop-factor');
   const dummyTestBtn = find<HTMLButtonElement>('#travel-dummy-test');
   const monstersSection = find<HTMLElement>('.world-map-monsters');
   let selectedStage: FieldStage = 1;
@@ -466,6 +471,25 @@ export function mountWorldMap(
       stageGoalEl.className = 'world-map-stage-goal';
     }
     stageSubEl.textContent = `${stageDef.label} — ${stageDef.subtitle}`;
+
+    const levelRange = fieldStageMonsterLevelRange(mapId, selectedStage);
+    if (p && levelRange) {
+      const partyLevel = p.activeParty.reduce((max, id) => Math.max(max, getTroopProgress(p, id).level), 1);
+      const pctAtMin = levelGapDropPct(partyLevel - levelRange.min);
+      const pctAtMax = levelGapDropPct(partyLevel - levelRange.max);
+      const lowPct = Math.min(pctAtMin, pctAtMax);
+      const highPct = Math.max(pctAtMin, pctAtMax);
+      const lvlText = levelRange.min === levelRange.max
+        ? `Lv. ${levelRange.min}`
+        : `Lv. ${levelRange.min}–${levelRange.max}`;
+      const pctText = lowPct === highPct ? `${lowPct}%` : `${lowPct}–${highPct}%`;
+      stageDropFactorEl.hidden = false;
+      stageDropFactorEl.dataset.tier = lowPct <= 60 ? 'low' : lowPct < 100 ? 'warn' : 'ok';
+      stageDropFactorEl.textContent = `Monsters ${lvlText} · Normal Drop Rate: ${pctText}`;
+      stageDropFactorEl.title = `Your highest active hero is Lv. ${partyLevel}.\n${DROP_LEVEL_FACTOR_TOOLTIP}`;
+    } else {
+      stageDropFactorEl.hidden = true;
+    }
 
     const frag = document.createDocumentFragment();
     for (const st of FIELD_STAGES) {

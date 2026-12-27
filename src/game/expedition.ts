@@ -12,6 +12,7 @@ import {
   collectMonsterCards, diffBestiaryProgress, recordMonsterKills,
 } from '../sim/monsterAlbum';
 import { BOSS_RAID_CARD_DROP_CHANCE, CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
+import { effectiveDropRate, monsterDropFactorPct } from '../sim/levelDifference';
 import type { MonsterKind } from '../sim/monsters';
 import { addGold, addPartyCombatXp, claimDungeonClear, cryptKillGoldReward, equippedActiveSkillsMap, getTroopProgress } from '../sim/progression';
 import { boostedCombatXp, type ActiveManuals } from '../sim/manuals';
@@ -336,9 +337,11 @@ export class Expedition {
             monsterKills[a.monster] = (monsterKills[a.monster] ?? 0) + 1;
             const cardDef = getMonsterCard(a.monster);
             if (cardDef) {
-              const rate = a.boss === 'mvp' ? BOSS_RAID_CARD_DROP_CHANCE : CARD_DROP_CHANCE[cardDef.rarity];
+              const baseRate = a.boss === 'mvp' ? BOSS_RAID_CARD_DROP_CHANCE : CARD_DROP_CHANCE[cardDef.rarity];
+              const dropFactorPct = monsterDropFactorPct(enc, a);
+              const rate = effectiveDropRate(baseRate, 1, dropFactorPct, dropMult);
               const roll = nextRandom(seedFromString(`${this.runId}:card:${a.id}`)).value;
-              if (roll < rate * dropMult) droppedCards.push(cardDef.monsterId);
+              if (roll < rate) droppedCards.push(cardDef.monsterId);
             }
           }
         }
