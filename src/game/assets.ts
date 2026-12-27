@@ -131,6 +131,8 @@ import seraphimSanctuaryIcon from '../../assets/ui/skills/priest-seraphim-sanctu
 import briarThornMaelstromIcon from '../../assets/ui/skills/druid-briar-thorn-maelstrom.png';
 import grandCrossCathedralIcon from '../../assets/ui/skills/crusader-grand-cross-cathedral.png';
 import runicConvergenceIcon from '../../assets/ui/skills/aegis-sage-runic-convergence.png';
+import eternalDamnationIcon from '../../assets/ui/skills/necromancer-eternal-damnation.png';
+import glacialCataclysmIcon from '../../assets/ui/skills/cryomancer-glacial-cataclysm.png';
 import gunnerCarbineShotIcon from '../../assets/ui/skills/gunner/carbine-shot.png';
 import gunnerBuckshotIcon from '../../assets/ui/skills/gunner/buckshot-blast.png';
 import gunnerApRoundIcon from '../../assets/ui/skills/gunner/armor-piercing-round.png';
@@ -455,6 +457,8 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'druid-briar-thorn-maelstrom': briarThornMaelstromIcon,
   'crusader-grand-cross-cathedral': grandCrossCathedralIcon,
   'aegis-sage-runic-convergence': runicConvergenceIcon,
+  'necromancer-eternal-damnation': eternalDamnationIcon,
+  'cryomancer-glacial-cataclysm': glacialCataclysmIcon,
   'gunner-buckshot-blast': gunnerBuckshotIcon,
   'gunner-armor-piercing-round': gunnerApRoundIcon,
   'gunner-bullet-rain': gunnerBulletRainIcon,

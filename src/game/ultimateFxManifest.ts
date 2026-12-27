@@ -16,6 +16,8 @@ import priestSanctuaryUltimate from '../../assets/fx/ultimates/priest-seraphim-s
 import druidMaelstromUltimate from '../../assets/fx/ultimates/druid-briar-thorn-maelstrom/effects.json';
 import crusaderGrandCrossUltimate from '../../assets/fx/ultimates/crusader-grand-cross-cathedral/effects.json';
 import aegisSageConvergenceUltimate from '../../assets/fx/ultimates/aegis-sage-runic-convergence/effects.json';
+import necromancerDamnationUltimate from '../../assets/fx/ultimates/necromancer-eternal-damnation/effects.json';
+import cryomancerCataclysmUltimate from '../../assets/fx/ultimates/cryomancer-glacial-cataclysm/effects.json';
 import samuraiUltimate from '../../assets/fx/ultimates/samurai-thousand-petal-tempest/effects.json';
 import bardUltimate from '../../assets/fx/ultimates/bard-grand-symphony/effects.json';
 import fencerUltimate from '../../assets/fx/ultimates/fencer-thousandfold-thrust/effects.json';
@@ -81,6 +83,8 @@ export const ULTIMATE_FX_SKILLS: Readonly<Record<string, { effects: Record<strin
   'druid-briar-thorn-maelstrom': druidMaelstromUltimate as { effects: Record<string, UltimateStrip> },
   'crusader-grand-cross-cathedral': crusaderGrandCrossUltimate as { effects: Record<string, UltimateStrip> },
   'aegis-sage-runic-convergence': aegisSageConvergenceUltimate as { effects: Record<string, UltimateStrip> },
+  'necromancer-eternal-damnation': necromancerDamnationUltimate as { effects: Record<string, UltimateStrip> },
+  'cryomancer-glacial-cataclysm': cryomancerCataclysmUltimate as { effects: Record<string, UltimateStrip> },
   'samurai-thousand-petal-tempest': samuraiUltimate as { effects: Record<string, UltimateStrip> },
   'bard-grand-symphony': bardUltimate as { effects: Record<string, UltimateStrip> },
   'fencer-thousandfold-thrust': {

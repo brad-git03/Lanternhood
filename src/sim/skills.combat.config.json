@@ -5427,39 +5427,38 @@
     },
     "extra": {}
   },
-  "necromancer-army-of-the-dead": {
+  "necromancer-eternal-damnation": {
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 2.2,
+      "matkMul": 8.0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": 12,
-    "critical": false,
+    "range": 7,
+    "critical": true,
     "damageType": "magic",
+    "element": "shadow",
     "scaling": {},
     "speed": {
-      "projectileSpeed": 4,
-      "baseCastMs": 3000,
+      "projectileSpeed": 0,
+      "baseCastMs": 1000,
       "castMsPerLevel": 0,
       "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
-      "intervalMs": 0,
+      "intervalMs": 1000,
       "warningMs": 0
     },
     "extra": {
       "maxProcHitsPerCast": 1,
-      "maxProcCritsPerCast": 1,
-      "slowMs": 900,
-      "slowPct": 30
+      "maxProcCritsPerCast": 1
     },
     "spread": {
-      "shape": "rectangle",
-      "width": 3,
-      "length": 3
+      "shape": "circle",
+      "width": 8,
+      "length": 8
     }
   },
   "necromancer-spectral-passage": {
@@ -5683,26 +5682,28 @@
     },
     "extra": {}
   },
-  "cryomancer-absolute-zero": {
+  "cryomancer-glacial-cataclysm": {
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 0.55,
+      "matkMul": 8.0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": 5,
-    "critical": false,
+    "range": 7,
+    "critical": true,
     "damageType": "magic",
+    "element": "water",
     "scaling": {},
     "speed": {
-      "projectileSpeed": 8,
-      "baseCastMs": 2400,
-      "castMsPerLevel": 0
+      "projectileSpeed": 0,
+      "baseCastMs": 1500,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
-      "intervalMs": 0,
+      "intervalMs": 3000,
       "warningMs": 0
     },
     "extra": {
@@ -5710,9 +5711,9 @@
       "maxProcCritsPerCast": 1
     },
     "spread": {
-      "shape": "rectangle",
-      "width": 5,
-      "length": 5
+      "shape": "circle",
+      "width": 10,
+      "length": 10
     }
   },
   "cryomancer-frost-slide": {

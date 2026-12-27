@@ -28,6 +28,8 @@ import { SERAPHIM, SERAPHIM_SANCTUARY } from './seraphimSanctuary';
 import { BRIAR_MAELSTROM, BRIAR_THORN_MAELSTROM } from './briarThornMaelstrom';
 import { GRAND_CROSS, GRAND_CROSS_CATHEDRAL } from './grandCrossCathedral';
 import { RUNIC_CONVERGENCE, runicMdefMultiplier } from './runicConvergence';
+import { ETERNAL_DAMNATION } from './eternalDamnation';
+import { GLACIAL_CATACLYSM } from './glacialCataclysm';
 import { PETAL_TEMPEST, TEMPEST_DR, PETAL_WOUND_ASPD } from './petalTempest';
 import { CATASTROPHIC_REACTION, REACTION_BURN, REACTION_MDEF } from './catastrophicReaction';
 import { SWORD_SLASH, SWORD_SLASH_AXES, SWORD_SLASH_COMBAT, type SwordSlashWave } from './swordSlash';
@@ -3171,7 +3173,7 @@ function startUltimate(enc: Encounter, actor: Combatant, target: Combatant, id: 
   refreshUltimate(enc, actor, id, ultimateHooks(enc));
   const cast = makeUltimate(enc, actor, target, id, center);
   (enc.ultimates ??= []).push(cast);
-  const castMs = id === 'wizard-thunderstorm' || id === GALE_PRISM_BARRAGE || id === STARPOINT_CONSTELLATION || id === PHANTOM_CLONE_AMBUSH || id === TWIN_BREATH_CATACLYSM || id === SERAPHIM_SANCTUARY || id === BRIAR_THORN_MAELSTROM || id === GRAND_CROSS_CATHEDRAL || id === RUNIC_CONVERGENCE || id === GOLDEN_VERDICT || id === CATASTROPHIC_REACTION || id === PETAL_TEMPEST || id === DEATH_CAROUSEL || id === LAST_REAPING || id === HEAVEN_SHATTERING_FIST || id === THOUSAND_CUTS || id === RUNAWAY_FORTUNE ? cast.releaseAt - cast.started : 0;
+  const castMs = id === 'wizard-thunderstorm' || id === GALE_PRISM_BARRAGE || id === STARPOINT_CONSTELLATION || id === PHANTOM_CLONE_AMBUSH || id === TWIN_BREATH_CATACLYSM || id === SERAPHIM_SANCTUARY || id === BRIAR_THORN_MAELSTROM || id === GRAND_CROSS_CATHEDRAL || id === RUNIC_CONVERGENCE || id === ETERNAL_DAMNATION || id === GLACIAL_CATACLYSM || id === GOLDEN_VERDICT || id === CATASTROPHIC_REACTION || id === PETAL_TEMPEST || id === DEATH_CAROUSEL || id === LAST_REAPING || id === HEAVEN_SHATTERING_FIST || id === THOUSAND_CUTS || id === RUNAWAY_FORTUNE ? cast.releaseAt - cast.started : 0;
   const symphony = id === 'bard-grand-symphony' ? BARD_SKILL_CLIPS['battle-song'] : undefined;
   const fixedClip = symphony;
   const timing = fixedClip
@@ -6808,7 +6810,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   }
   if (actor.ultimatePoseId !== undefined) {
     if (actor.attack) {
-      const fixed = actor.attack.skillId === GALE_PRISM_BARRAGE || actor.attack.skillId === STARPOINT_CONSTELLATION || actor.attack.skillId === PHANTOM_CLONE_AMBUSH || actor.attack.skillId === TWIN_BREATH_CATACLYSM || actor.attack.skillId === SERAPHIM_SANCTUARY || actor.attack.skillId === BRIAR_THORN_MAELSTROM || actor.attack.skillId === GRAND_CROSS_CATHEDRAL || actor.attack.skillId === RUNIC_CONVERGENCE || actor.attack.skillId === 'bard-grand-symphony' || actor.attack.skillId === GOLDEN_VERDICT || actor.attack.skillId === CATASTROPHIC_REACTION || actor.attack.skillId === PETAL_TEMPEST || actor.attack.skillId === DEATH_CAROUSEL || actor.attack.skillId === LAST_REAPING || actor.attack.skillId === HEAVEN_SHATTERING_FIST || actor.attack.skillId === THOUSAND_CUTS || actor.attack.skillId === RUNAWAY_FORTUNE;
+      const fixed = actor.attack.skillId === GALE_PRISM_BARRAGE || actor.attack.skillId === STARPOINT_CONSTELLATION || actor.attack.skillId === PHANTOM_CLONE_AMBUSH || actor.attack.skillId === TWIN_BREATH_CATACLYSM || actor.attack.skillId === SERAPHIM_SANCTUARY || actor.attack.skillId === BRIAR_THORN_MAELSTROM || actor.attack.skillId === GRAND_CROSS_CATHEDRAL || actor.attack.skillId === RUNIC_CONVERGENCE || actor.attack.skillId === ETERNAL_DAMNATION || actor.attack.skillId === GLACIAL_CATACLYSM || actor.attack.skillId === 'bard-grand-symphony' || actor.attack.skillId === GOLDEN_VERDICT || actor.attack.skillId === CATASTROPHIC_REACTION || actor.attack.skillId === PETAL_TEMPEST || actor.attack.skillId === DEATH_CAROUSEL || actor.attack.skillId === LAST_REAPING || actor.attack.skillId === HEAVEN_SHATTERING_FIST || actor.attack.skillId === THOUSAND_CUTS || actor.attack.skillId === RUNAWAY_FORTUNE;
       actor.attack.elapsedMs += fixed ? dt : combatDt;
       if (actor.attack.skillId === DEATH_CAROUSEL && (actor.deathCarouselUntilMs ?? 0) > enc.timeMs) {
         const locked = enc.actors.find(other => other.id === actor.attack?.targetId && living(other));

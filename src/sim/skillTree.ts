@@ -479,6 +479,16 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Cast & Astrolabe', '0.8 s windup · 6-tile range · 4.5-tile golden runic astrolabe'],
       ['Runic Aegis', '−25% enemy MDEF for 5 s · 15% Max HP Aegis Ward on nearby allies'],
     ];
+    case 'necromancer-eternal-damnation': return [
+      ['Shadow magic damage', `${amount(d)} total (150% rise + 3 × 100% chains + 350% coffin explosion)`],
+      ['Cast & Chains', '1.0 s windup · 7-tile range · 4-tile radius · pulls 2 tiles & roots 1.5 s'],
+      ['Soul Corruption', '−20% MDEF & −25% incoming healing for 6 s on explosion'],
+    ];
+    case 'cryomancer-glacial-cataclysm': return [
+      ['Ice magic damage', `${amount(d)} total (450% crystal eruption + 350% simultaneous shatter)`],
+      ['Snowflake Pattern', '1.5 s windup · 7-tile range · 5-tile snowflake formation · unmarked tiles stay safe'],
+      ['Glacial Fracture', '3.0 s Freeze on eligible targets · −20% MDEF for 5 s'],
+    ];
     case 'dragoon-twin-breath-cataclysm': return [
       ['Fire physical damage', `${amount(d)} total (5 × 160% ATK fire-and-gale pulses · Impale excluded)`],
       ['Cast & Lane', '0.8 s windup · 8 × 3 tile forward corridor · Rooted & knockback-immune'],

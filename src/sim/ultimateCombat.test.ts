@@ -515,6 +515,64 @@ describe('live Ultimates', () => {
     expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'runic-supernova')).toBe(true);
   });
 
+  it('rises cursed coffin, chains & pulls enemies inward, deals 150%+3x100%+350% MATK, and applies Soul Corruption on Eternal Damnation', () => {
+    const id = 'necromancer-eternal-damnation';
+    const d = demo('necromancer', id);
+    const foe = d.e.actors.find((a) => a.team !== d.hero.team)!;
+    d.hero.stats.magicAttack = 100;
+    d.hero.stats.critChancePct = 0;
+    d.hero.skillPower = {};
+    foe.stats.maxHp = 5000;
+    foe.hp = 5000;
+    foe.stats.mdef = 0;
+    foe.stats.moveSpeed = 0;
+    d.play();
+    run(d.e, 5600);
+
+    const h = hits(d.e, id).filter((e) => e.target === foe.id);
+    expect(h).toHaveLength(5);
+    expect(h[0].element).toBe('shadow');
+    expect(h[0].hpLost).toBe(150);
+    expect(h.slice(1, 4).every((e) => e.hpLost === 100)).toBe(true);
+    expect(h[4].hpLost).toBe(350);
+    expect(foe.runicMdefShredUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(foe.deathsCurseUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'coffin-rise')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'coffin-chain')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'coffin-explosion')).toBe(true);
+  });
+
+  it('highlights snowflake tiles, erupts for 450% MATK + 3s Freeze + -20% MDEF, shatters for 350% MATK, and keeps unmarked tiles safe on Glacial Cataclysm', () => {
+    const id = 'cryomancer-glacial-cataclysm';
+    const d = demo('cryomancer', id);
+    const [hero, onTile] = d.e.actors;
+    const safeFoe = { ...onTile, id: 'safe-foe', pos: { gx: onTile.pos.gx + 2, gy: onTile.pos.gy + 1 }, stats: { ...onTile.stats } };
+    d.e.actors = [hero, onTile, safeFoe];
+    hero.stats.magicAttack = 100;
+    hero.stats.critChancePct = 0;
+    hero.skillPower = {};
+    for (const f of [onTile, safeFoe]) {
+      f.stats.maxHp = 5000;
+      f.hp = 5000;
+      f.stats.mdef = 0;
+      f.stats.moveSpeed = 0;
+    }
+    d.play();
+    run(d.e, 5600);
+
+    const hOn = hits(d.e, id).filter((e) => e.target === onTile.id);
+    const hSafe = hits(d.e, id).filter((e) => e.target === safeFoe.id);
+    expect(hOn).toHaveLength(2);
+    expect(hOn[0].element).toBe('water');
+    expect(hOn[0].hpLost).toBe(450);
+    expect(hOn[1].hpLost).toBe(350);
+    expect(hSafe).toHaveLength(0);
+    expect(onTile.runicMdefShredUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'cataclysm-tile-telegraph')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'cataclysm-crystal')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'cataclysm-shatter')).toBe(true);
+  });
+
   it('executes below 25% HP, refunds HP and cooldown on kills, and applies Death’s Curse on Last Reaping', () => {
     const id = 'reaper-last-reaping';
     const d = demo('reaper', id);

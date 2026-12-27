@@ -1,0 +1,138 @@
+{
+  "effects": {
+    "coffin-ritual": {
+      "file": "necromancer-eternal-damnation/coffin-ritual.png",
+      "frameSize": {
+        "width": 528,
+        "height": 280
+      },
+      "pivot": {
+        "x": 264,
+        "y": 140
+      },
+      "frames": 12,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "coffin-rise": {
+      "file": "necromancer-eternal-damnation/coffin-rise.png",
+      "frameSize": {
+        "width": 192,
+        "height": 192
+      },
+      "pivot": {
+        "x": 96,
+        "y": 152
+      },
+      "frames": 12,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "coffin-chain": {
+      "file": "necromancer-eternal-damnation/coffin-chain.png",
+      "frameSize": {
+        "width": 96,
+        "height": 20
+      },
+      "pivot": {
+        "x": 0,
+        "y": 10
+      },
+      "frames": 6,
+      "durationMs": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "coffin-tick": {
+      "file": "necromancer-eternal-damnation/coffin-tick.png",
+      "frameSize": {
+        "width": 96,
+        "height": 96
+      },
+      "pivot": {
+        "x": 48,
+        "y": 62
+      },
+      "frames": 7,
+      "durationMs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "coffin-explosion": {
+      "file": "necromancer-eternal-damnation/coffin-explosion.png",
+      "frameSize": {
+        "width": 512,
+        "height": 320
+      },
+      "pivot": {
+        "x": 256,
+        "y": 198
+      },
+      "frames": 12,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

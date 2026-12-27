@@ -93,13 +93,13 @@ const square = (p: GridPoint, at: GridPoint, size: number) =>
   Math.abs(cellOf(p).gx-cellOf(at).gx)<=Math.floor(size/2) && Math.abs(cellOf(p).gy-cellOf(at).gy)<=Math.floor(size/2);
 const skillsByClass: Record<LanternClass, readonly string[]> = {
   druid: ['natures-blessing','bloom','rejuvenation','barkskin','entangling-roots'],
-  necromancer: ['army-of-the-dead','raise-skeleton','undead-empowerment','corpse-explosion','soul-curse','bone-prison'],
-  cryomancer: ['absolute-zero','frozen-heart','glacial-burst','frozen-ground','ice-prison','frost-lance'],
+  necromancer: ['raise-skeleton','undead-empowerment','corpse-explosion','soul-curse','bone-prison'],
+  cryomancer: ['frozen-heart','glacial-burst','frozen-ground','ice-prison','frost-lance'],
 };
 
-export const LANTERN_ULTIMATES = new Set(['necromancer-army-of-the-dead','cryomancer-absolute-zero']);
+export const LANTERN_ULTIMATES = new Set<string>();
 export const LANTERN_AREAS = ['druid-entangling-roots','necromancer-corpse-explosion','necromancer-bone-prison',
-  'cryomancer-frozen-ground','cryomancer-glacial-burst','cryomancer-absolute-zero'];
+  'cryomancer-frozen-ground','cryomancer-glacial-burst'];
 
 export function chooseLanternSkill(enc: Encounter, caster: Combatant, focus: Combatant,
   h: Hooks, pick: (eligible: (id: string) => boolean) => string | null,

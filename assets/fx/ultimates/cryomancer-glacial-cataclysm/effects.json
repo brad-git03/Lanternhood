@@ -1,0 +1,108 @@
+{
+  "effects": {
+    "cataclysm-tile-telegraph": {
+      "file": "cryomancer-glacial-cataclysm/cataclysm-tile-telegraph.png",
+      "frameSize": {
+        "width": 68,
+        "height": 36
+      },
+      "pivot": {
+        "x": 34,
+        "y": 18
+      },
+      "frames": 8,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "cataclysm-crystal": {
+      "file": "cryomancer-glacial-cataclysm/cataclysm-crystal.png",
+      "frameSize": {
+        "width": 88,
+        "height": 108
+      },
+      "pivot": {
+        "x": 44,
+        "y": 90
+      },
+      "frames": 8,
+      "durationMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "cataclysm-mist": {
+      "file": "cryomancer-glacial-cataclysm/cataclysm-mist.png",
+      "frameSize": {
+        "width": 512,
+        "height": 300
+      },
+      "pivot": {
+        "x": 256,
+        "y": 178
+      },
+      "frames": 10,
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "cataclysm-shatter": {
+      "file": "cryomancer-glacial-cataclysm/cataclysm-shatter.png",
+      "frameSize": {
+        "width": 180,
+        "height": 180
+      },
+      "pivot": {
+        "x": 90,
+        "y": 118
+      },
+      "frames": 10,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

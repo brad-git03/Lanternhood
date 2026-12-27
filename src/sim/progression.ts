@@ -29,6 +29,8 @@ import { SERAPHIM_SANCTUARY, LEGACY_RENOVATIO } from './seraphimSanctuary';
 import { BRIAR_THORN_MAELSTROM, LEGACY_GARDEN_OF_EDEN } from './briarThornMaelstrom';
 import { GRAND_CROSS_CATHEDRAL, LEGACY_DEVOTION } from './grandCrossCathedral';
 import { RUNIC_CONVERGENCE, LEGACY_ARCANE_BARRIER } from './runicConvergence';
+import { ETERNAL_DAMNATION, LEGACY_ARMY_OF_THE_DEAD, LEGACY_SOVEREIGN_OSSUARY } from './eternalDamnation';
+import { GLACIAL_CATACLYSM, LEGACY_ABSOLUTE_ZERO, LEGACY_ETERNAL_GLACIER } from './glacialCataclysm';
 import { normalizeManuals, type ActiveManuals } from './manuals';
 import { isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, SKILLS, skillUpgradeCost } from './skills';
 import { RECRUIT_KIT } from './troops';
@@ -677,6 +679,8 @@ function canonicalSavedSkillId(id: string): string {
   if (id === LEGACY_GARDEN_OF_EDEN) return BRIAR_THORN_MAELSTROM;
   if (id === LEGACY_DEVOTION) return GRAND_CROSS_CATHEDRAL;
   if (id === LEGACY_ARCANE_BARRIER) return RUNIC_CONVERGENCE;
+  if (id === LEGACY_ARMY_OF_THE_DEAD || id === LEGACY_SOVEREIGN_OSSUARY) return ETERNAL_DAMNATION;
+  if (id === LEGACY_ABSOLUTE_ZERO || id === LEGACY_ETERNAL_GLACIER) return GLACIAL_CATACLYSM;
   return id;
 }
 

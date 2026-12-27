@@ -15,6 +15,8 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'aegis-sage-mystic-resistance': 1,
   'aegis-sage-aether-recovery': 1,
   'aegis-sage-runic-convergence': 1,
+  'necromancer-eternal-damnation': 1,
+  'cryomancer-glacial-cataclysm': 1,
 
   'alchemist-flask-toss': 1,
   'alchemist-miasma-pool': 1,

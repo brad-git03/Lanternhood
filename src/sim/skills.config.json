@@ -4894,21 +4894,21 @@
       "purple": 1
     }
   },
-  "necromancer-army-of-the-dead": {
-    "id": "necromancer-army-of-the-dead",
+  "necromancer-eternal-damnation": {
+    "id": "necromancer-eternal-damnation",
     "troopId": "necromancer",
-    "name": "Dread Skull",
+    "name": "Death Ritual: Coffin of Eternal Damnation",
     "kind": "active",
     "category": "aoe",
-    "element": "undead",
+    "element": "shadow",
     "enabled": true,
-    "description": "Cast for 3s to send a skull forward up to 12 tiles at 4 tiles/s. Its moving 3 × 3 area hits each enemy once for 2.2× MATK as Undead magic damage. Damaging hits slow movement by 30% for 0.9s. Walls stop the skull. Consumes Soul Fragments for +4% damage each, up to +20%.",
-    "effectPerLevel": "+7% skull damage per level.",
-    "hitCount": 1,
-    "cooldownMs": 65000,
+    "description": "Summons an enormous cursed coffin at the targeted location (7-tile range, 4-tile radius). Deals 150% MATK as it rises, then shoots spectral chains that pull movable enemies up to 2 tiles inward, root for 1.5s, and deal 3 × 100% MATK. At 4.5s the doors burst open for 350% MATK (800% MATK total) and apply Soul Corruption (-20% MDEF, -25% healing for 6s).",
+    "effectPerLevel": "+15% ultimate damage per level.",
+    "hitCount": 5,
+    "cooldownMs": 55000,
     "manaCost": 45,
     "maxLevel": 10,
-    "powerPerLevelPct": 7,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 3,
       "purple": 1
@@ -5139,21 +5139,21 @@
       "purple": 1
     }
   },
-  "cryomancer-absolute-zero": {
-    "id": "cryomancer-absolute-zero",
+  "cryomancer-glacial-cataclysm": {
+    "id": "cryomancer-glacial-cataclysm",
     "troopId": "cryomancer",
-    "name": "Absolute Zero",
+    "name": "Glacial Cataclysm",
     "kind": "active",
     "category": "aoe",
     "element": "water",
     "enabled": true,
-    "description": "Damage 0.55x Ice per second for 8s (4.40x maximum); range 5 tiles; stationary 5 × 5 AoE; CD 65s; MP 45; cast 2.4s. Slow 35% (bosses 15%); one Chill stack per enemy per tick. Regular enemies remaining inside for three consecutive seconds freeze for 1s, once per enemy per cast. Bosses immune to freeze.",
-    "effectPerLevel": "+7% field damage per tick per level. Slow and freeze stay fixed.",
-    "hitCount": 8,
-    "cooldownMs": 65000,
+    "description": "Creates a 5-tile snowflake-shaped frost formation (7-tile range). After 1.5s, massive ice crystals erupt from every highlighted tile for 450% MATK Ice, applying Freeze for 3s to eligible enemies and Glacial Fracture (-20% MDEF for 5s). After 3s, all crystals shatter for 350% MATK (800% MATK total). Unmarked tiles stay safe.",
+    "effectPerLevel": "+15% ultimate damage per level.",
+    "hitCount": 2,
+    "cooldownMs": 60000,
     "manaCost": 45,
     "maxLevel": 10,
-    "powerPerLevelPct": 7,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 3,
       "purple": 1

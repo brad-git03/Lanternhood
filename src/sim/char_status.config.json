@@ -641,7 +641,7 @@
       "necromancer-undead-empowerment",
       "necromancer-soul-collector",
       "necromancer-deaths-servant",
-      "necromancer-army-of-the-dead"
+      "necromancer-eternal-damnation"
     ],
     "base": {
       "maxHp": 32,
@@ -677,7 +677,7 @@
       "cryomancer-frozen-heart",
       "cryomancer-permafrost",
       "cryomancer-cold-efficiency",
-      "cryomancer-absolute-zero"
+      "cryomancer-glacial-cataclysm"
     ],
     "base": {
       "maxHp": 29,

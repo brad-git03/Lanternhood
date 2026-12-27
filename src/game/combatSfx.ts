@@ -133,6 +133,8 @@ const SKILL_CAST: Record<string, string> = {
   'brawler-iron-guard': 'hero_brawler_iron-guard',
   'aegis-sage-arcane-enlightenment': 'hero_sage_enlightenment',
   'aegis-sage-runic-convergence': 'hero_sage_arcane-barrier',
+  'necromancer-eternal-damnation': 'hero_necromancer_corpse-explosion',
+  'cryomancer-glacial-cataclysm': 'hero_cryomancer_glacial-burst',
   // Ultimates (every ultimate emits `skill-cast` when it starts).
   'rogue-thousand-cuts': 'hero_rogue_sonic-slash',
   'brawler-heaven-shattering-fist': 'hero_brawler_final-fist-charge',
@@ -161,6 +163,8 @@ const ULTIMATE_FX: Record<string, string> = {
   'samurai-thousand-petal-tempest:tempest-finisher': 'hero_samurai_samurai-will',
   'crusader-grand-cross-cathedral:grand-cross-pillars': 'hero_crusader_devotion',
   'aegis-sage-runic-convergence:runic-supernova': 'hero_sage_arcane-barrier',
+  'necromancer-eternal-damnation:coffin-explosion': 'hero_necromancer_corpse-explosion',
+  'cryomancer-glacial-cataclysm:cataclysm-shatter': 'hero_cryomancer_glacial-burst',
   'dragoon-twin-breath-cataclysm:cataclysm-breath': 'hero_dragoon_dragon-dash',
   'dragoon-twin-breath-cataclysm:cataclysm-hit': 'hero_dragoon_dragon-dash-hit',
   'reaper-last-reaping:reaping-slash': 'hero_reaper_grims-reaper',

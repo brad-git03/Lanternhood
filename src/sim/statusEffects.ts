@@ -46,6 +46,10 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     modifiers: { maxPct: 8 } },
   'aegis-sage-runic-convergence': { type: 'shield', durationMs: 5000, value: 15, tickMs: 450,
     modifiers: { mdefShredPct: 25, mdefShredMs: 5000 } },
+  'necromancer-eternal-damnation': { type: 'weakness', durationMs: 6000, value: 20, tickMs: 1000,
+    modifiers: { rootMs: 1500, healReductionPct: 25, pullTiles: 2 } },
+  'cryomancer-glacial-cataclysm': { type: 'freeze', durationMs: 5000, value: 20, tickMs: 3000,
+    modifiers: { freezeMs: 3000 } },
   // Fencer. Values scale with skill power (+15% per level) up to their max.
   'fencer-feinting-step': { type: 'evasion', durationMs: 2000, value: 20, tickMs: 0, modifiers: {} },
   'fencer-piercing-lunge': { type: 'weakness', durationMs: 5000, value: 10, tickMs: 0,

@@ -28,6 +28,7 @@ export const AREA_SKILLS: ReadonlySet<string> = new Set([
   'reaper-last-reaping', 'brawler-heaven-shattering-fist', 'archer-gale-prism-barrage', 'fencer-starpoint-constellation',
   'dragoon-twin-breath-cataclysm', 'priest-seraphim-sanctuary', 'druid-briar-thorn-maelstrom',
   'crusader-grand-cross-cathedral', 'aegis-sage-runic-convergence',
+  'necromancer-eternal-damnation', 'cryomancer-glacial-cataclysm',
 ]);
 
 export interface SageCast {

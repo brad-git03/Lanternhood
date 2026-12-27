@@ -12,6 +12,8 @@ import { SERAPHIM, SERAPHIM_SANCTUARY } from './seraphimSanctuary';
 import { BRIAR_MAELSTROM, BRIAR_THORN_MAELSTROM } from './briarThornMaelstrom';
 import { GRAND_CROSS, GRAND_CROSS_CATHEDRAL } from './grandCrossCathedral';
 import { CONVERGENCE, RUNIC_CONVERGENCE } from './runicConvergence';
+import { DAMNATION, ETERNAL_DAMNATION } from './eternalDamnation';
+import { GLACIAL, GLACIAL_CATACLYSM, glacialSnowflakeCells, SNOWFLAKE_CRYSTAL_OFFSETS } from './glacialCataclysm';
 import { PETAL_TEMPEST, PETAL_WOUND_MS, TEMPEST_DURATION, TEMPEST_FINAL_ATK, TEMPEST_FINISH_MS, TEMPEST_HITS,
   TEMPEST_NORMAL_ATK, TEMPEST_RADIUS, TEMPEST_TOTAL_ATK } from './petalTempest';
 import { DIRECTIONS } from './clips';
@@ -36,6 +38,7 @@ const ULTIMATE_RUNTIME_IDS = [
   TWIN_BREATH_CATACLYSM, LAST_REAPING, DEATH_CAROUSEL,
   'warden-sword-spin', GALE_PRISM_BARRAGE, STARPOINT_CONSTELLATION,
   'bard-grand-symphony', BRIAR_THORN_MAELSTROM, RUNIC_CONVERGENCE,
+  ETERNAL_DAMNATION, GLACIAL_CATACLYSM,
 ] as const;
 
 export type UltimateId = typeof ULTIMATE_RUNTIME_IDS[number];
@@ -148,6 +151,8 @@ export function ultimateDurationMs(id: UltimateId, level: number): number {
   if (id === BRIAR_THORN_MAELSTROM) return BRIAR_MAELSTROM.totalMs;
   if (id === GRAND_CROSS_CATHEDRAL) return GRAND_CROSS.totalMs;
   if (id === RUNIC_CONVERGENCE) return CONVERGENCE.totalMs;
+  if (id === ETERNAL_DAMNATION) return DAMNATION.totalMs;
+  if (id === GLACIAL_CATACLYSM) return GLACIAL.totalMs;
   const s = status(id);
   return (s.activeMs ?? s.durationMs) + (s.modifiers.durationPerLevelMs ?? 0) * (level - 1);
 }
@@ -279,6 +284,8 @@ export function makeUltimate(enc: Encounter, actor: Combatant, target: Combatant
     : id === BRIAR_THORN_MAELSTROM ? BRIAR_MAELSTROM.castMs
     : id === GRAND_CROSS_CATHEDRAL ? GRAND_CROSS.castMs
     : id === RUNIC_CONVERGENCE ? CONVERGENCE.castMs
+    : id === ETERNAL_DAMNATION ? DAMNATION.castMs
+    : id === GLACIAL_CATACLYSM ? GLACIAL.castMs
     : id === HEAVEN_SHATTERING_FIST ? HEAVEN_FIST.lockMs
     : id === LAST_REAPING ? REAPING.lockMs
     : id === GALE_PRISM_BARRAGE ? GALE_PRISM.lockMs
@@ -364,6 +371,16 @@ export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Comb
     case RUNIC_CONVERGENCE:
       fx(enc, cast, 'runic-astrolabe', cast.center, { untilMs: cast.started + CONVERGENCE.totalMs });
       break;
+    case ETERNAL_DAMNATION:
+      fx(enc, cast, 'coffin-ritual', cast.center, { untilMs: cast.started + DAMNATION.totalMs });
+      break;
+    case GLACIAL_CATACLYSM: {
+      const cells = glacialSnowflakeCells(cast.center);
+      for (const { gx, gy } of cells) {
+        fx(enc, cast, 'cataclysm-tile-telegraph', cellCenter(gx, gy), { untilMs: cast.started + GLACIAL.shatterMs });
+      }
+      break;
+    }
     case 'wizard-thunderstorm':
       cast.thunderstormFacing = actor.facing;
       fx(enc,cast,'ground-runes',at,{untilMs:cast.releaseAt}); break;
@@ -1337,12 +1354,133 @@ function stepRunicConvergence(enc: Encounter, cast: UltimateCast, actor: Combata
   return false;
 }
 
+function stepEternalDamnation(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  const elapsed = now - cast.started;
+  if (!cast.released) {
+    if (tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (elapsed + EPS < DAMNATION.riseMs) return true;
+    cast.released = true;
+    hooks.endPose(actor, cast.id);
+    // 1,000 ms: Enormous obsidian coffin rises vertically (150% MATK initial damage)
+    fx(enc, cast, 'coffin-rise', cast.center, { untilMs: cast.started + DAMNATION.explosionMs });
+    const initDmg = cast.damage * DAMNATION.initialMatkMul / DAMNATION.totalMatkMul;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= DAMNATION.radius + EPS)) {
+      hooks.hit(cast, actor, foe, initDmg);
+    }
+  }
+  // 1,500 ms: Spectral chains shoot out, pull movable enemies up to 2 tiles inward, and root for 1.5 s
+  if (cast.previewed < 1 && elapsed + EPS >= DAMNATION.chainAttachMs) {
+    cast.previewed = 1;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= DAMNATION.radius + EPS)) {
+      cast.links.add(foe.id);
+      if (!foe.boss) {
+        // Pull up to 2 tiles toward coffin center
+        const d = dist(foe.pos, cast.center);
+        if (d > 0.6) {
+          const pull = Math.min(DAMNATION.pullTiles, d - 0.5);
+          const nx = foe.pos.gx + ((cast.center.gx - foe.pos.gx) / d) * pull;
+          const ny = foe.pos.gy + ((cast.center.gy - foe.pos.gy) / d) * pull;
+          hooks.stand(foe, { gx: nx, gy: ny });
+        }
+        hooks.stun(foe, DAMNATION.rootMs, ETERNAL_DAMNATION);
+      }
+      fx(enc, cast, 'coffin-chain', cast.center, {
+        to: foe.pos, mode: 'link', untilMs: cast.started + DAMNATION.explosionMs,
+      });
+    }
+  }
+  // 2,000 / 3,000 / 4,000 ms: 3 × 100% MATK periodic spiritual strikes
+  while (cast.count < DAMNATION.chainTicks.length && elapsed + EPS >= DAMNATION.chainTicks[cast.count]) {
+    const tickDmg = cast.damage * DAMNATION.chainMatkMul / DAMNATION.totalMatkMul;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= DAMNATION.radius + EPS)) {
+      const res = hooks.hit(cast, actor, foe, tickDmg);
+      if (res && !res.immune) fx(enc, cast, 'coffin-tick', foe.pos, { offsetY: -18 });
+    }
+    cast.count++;
+  }
+  // 4,500 ms: Coffin doors violently open -> 350% MATK final explosion + Soul Corruption (6 s)
+  if (cast.count === DAMNATION.chainTicks.length && elapsed + EPS >= DAMNATION.explosionMs) {
+    fx(enc, cast, 'coffin-explosion', cast.center);
+    const expDmg = cast.damage * DAMNATION.explosionMatkMul / DAMNATION.totalMatkMul;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && dist(a.pos, cast.center) <= DAMNATION.radius + EPS)) {
+      const res = hooks.hit(cast, actor, foe, expDmg);
+      if (res && !res.immune && living(foe)) {
+        foe.runicMdefShredUntilMs = Math.max(foe.runicMdefShredUntilMs ?? 0, now + DAMNATION.corruptionMs);
+        foe.deathsCurseUntilMs = Math.max(foe.deathsCurseUntilMs ?? 0, now + DAMNATION.corruptionMs);
+      }
+    }
+    cast.count++;
+  }
+  if (elapsed + EPS < DAMNATION.totalMs) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
+function stepGlacialCataclysm(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  const elapsed = now - cast.started;
+  if (!cast.released) {
+    if (tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (elapsed + EPS < GLACIAL.eruptMs) return true;
+    cast.released = true;
+    hooks.endPose(actor, cast.id);
+    // 1,500 ms: Massive ice crystals erupt simultaneously on snowflake pattern (450% MATK + 3 s Freeze + -20% MDEF)
+    const cells = glacialSnowflakeCells(cast.center);
+    const affected = new Set(cells.map(cellKey));
+    const hub = cellOf(cast.center);
+    for (const [dx, dy] of SNOWFLAKE_CRYSTAL_OFFSETS) {
+      fx(enc, cast, 'cataclysm-crystal', cellCenter(hub.gx + dx, hub.gy + dy), { untilMs: cast.started + GLACIAL.shatterMs });
+    }
+    fx(enc, cast, 'cataclysm-mist', cast.center, { untilMs: cast.started + GLACIAL.shatterMs });
+    const eruptDmg = cast.damage * GLACIAL.eruptMatkMul / GLACIAL.totalMatkMul;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && affected.has(cellKey(cellOf(a.pos))))) {
+      const res = hooks.hit(cast, actor, foe, eruptDmg);
+      if (res && !res.immune && living(foe)) {
+        foe.runicMdefShredUntilMs = Math.max(foe.runicMdefShredUntilMs ?? 0, now + GLACIAL.fractureMs);
+        if (!foe.boss) {
+          hooks.stun(foe, GLACIAL.freezeMs, GLACIAL_CATACLYSM);
+          foe.freezeUntilMs = Math.max(foe.freezeUntilMs ?? 0, now + GLACIAL.freezeMs);
+        }
+      }
+    }
+  }
+  // 4,500 ms (3 s later): All ice crystals shatter simultaneously (350% MATK)
+  if (cast.count === 0 && elapsed + EPS >= GLACIAL.shatterMs) {
+    const cells = glacialSnowflakeCells(cast.center);
+    const affected = new Set(cells.map(cellKey));
+    const hub = cellOf(cast.center);
+    for (const [dx, dy] of SNOWFLAKE_CRYSTAL_OFFSETS) {
+      fx(enc, cast, 'cataclysm-shatter', cellCenter(hub.gx + dx, hub.gy + dy));
+    }
+    const shatterDmg = cast.damage * GLACIAL.shatterMatkMul / GLACIAL.totalMatkMul;
+    for (const foe of enc.actors.filter(a => enemy(actor, a) && affected.has(cellKey(cellOf(a.pos))))) {
+      const res = hooks.hit(cast, actor, foe, shatterDmg);
+      if (res && !res.immune && living(foe)) {
+        foe.runicMdefShredUntilMs = Math.max(foe.runicMdefShredUntilMs ?? 0, now + GLACIAL.fractureMs);
+      }
+    }
+    cast.count = 1;
+  }
+  if (elapsed + EPS < GLACIAL.totalMs) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
 export function stepUltimates(enc: Encounter, hooks: UltimateHooks) {
   if (!enc.ultimates?.length) return;
   enc.ultimates = enc.ultimates.filter((cast) => {
     const actor = enc.actors.find((a) => a.id === cast.source);
     if (actor && cast.skillId === GRAND_CROSS_CATHEDRAL) return stepGrandCrossCathedral(enc, cast, actor, hooks);
     if (actor && cast.skillId === RUNIC_CONVERGENCE) return stepRunicConvergence(enc, cast, actor, hooks);
+    if (actor && cast.skillId === ETERNAL_DAMNATION) return stepEternalDamnation(enc, cast, actor, hooks);
+    if (actor && cast.skillId === GLACIAL_CATACLYSM) return stepGlacialCataclysm(enc, cast, actor, hooks);
     if (actor && cast.skillId === SERAPHIM_SANCTUARY) return stepSeraphimSanctuary(enc, cast, actor, hooks);
     if (actor && cast.skillId === BRIAR_THORN_MAELSTROM) return stepBriarThornMaelstrom(enc, cast, actor, hooks);
     if (actor && cast.skillId === PHANTOM_CLONE_AMBUSH) return stepPhantomCloneAmbush(enc, cast, actor, hooks);
