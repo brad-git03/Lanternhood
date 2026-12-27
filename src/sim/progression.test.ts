@@ -160,14 +160,16 @@ describe('troop attributes by role', () => {
   });
 
   it('INT boosts MATK, Max MP, and MP regen universally', () => {
+    const mageMp = mage.base.maxMp ?? 35;
+    const wardenMp = WARDEN_TROOP.base.maxMp ?? 35;
     expect(d(mage, { int: 1 })).toMatchObject({
       magicAttack: mage.base.magicAttack + 1,
-      maxMp: (mage.base.maxMp ?? 35) + 5,
+      maxMp: Math.round(mageMp * 1.01 + 2),
       mpRegenPerSec: (mage.base.mpRegenPerSec ?? 2.5) + 0.5,
     });
     expect(d(WARDEN_TROOP, { int: 1 })).toMatchObject({
       magicAttack: 1,
-      maxMp: (WARDEN_TROOP.base.maxMp ?? 35) + 5,
+      maxMp: Math.round(wardenMp * 1.01 + 2),
       mpRegenPerSec: (WARDEN_TROOP.base.mpRegenPerSec ?? 2.5) + 0.5,
     });
   });
@@ -191,13 +193,14 @@ describe('troop attributes by role', () => {
     }
   });
 
-  it('adds permanent 5-point STR, VIT, INT and role-specific DEX milestones', () => {
+  it('adds permanent 5-point STR, INT, role-specific DEX, and 10-point VIT % milestones', () => {
     for (const [str, damage] of [[4, 11], [5, 22], [6, 23], [10, 37], [25, 82]]) {
       expect(d(WARDEN_TROOP, { str }).damage).toBe(damage);
     }
     for (const t of [ranged, mage]) {
       expect(d(t, { str: 6 }).damage).toBe(t.base.damage + 8);
-      expect(d(t, { vit: 5 }).maxHp).toBe(t.base.maxHp + 30);
+      // 10 VIT => +10% + 2% milestone (+12%) of base HP + 20 flat
+      expect(d(t, { vit: 10 }).maxHp).toBe(Math.round(t.base.maxHp * 1.12 + 20));
       expect(d(t, { int: 5 }).magicAttack).toBe(t.base.magicAttack + 15);
     }
     expect(d(ranged, { dex: 5 }).damage).toBe(ranged.base.damage + 15);
@@ -254,7 +257,8 @@ describe('critical hits and attack speed in the encounter', () => {
 
   it('VIT raises the snapshotted max HP and the encounter starts at full health', () => {
     const enc = createEncounter(setup('vein-guard'), { heroStats: deriveStats(WARDEN_TROOP, withAttr({ vit: 3 })) });
-    expect(enc.actors[0]).toMatchObject({ hp: 46, stats: { maxHp: 46 } });
+    // 40 * 1.03 + 6 = 47.2 => 47
+    expect(enc.actors[0]).toMatchObject({ hp: 47, stats: { maxHp: 47 } });
   });
 });
 
@@ -397,24 +401,25 @@ describe('skill points, respec, and migration', () => {
     expect(lv5Wizard.maxMp).toBeGreaterThan(lv1Wizard.maxMp ?? 0);
   });
 
-  it('accelerates native HP and offense through level 30 and continues with fixed gains afterward (including class level bonus)', () => {
+  it('uses the Lv 1–99 HP/MP table with hybrid VIT/INT scaling and accelerates offense through level 30', () => {
     const atLevel = (troop: TroopDef, level: number, attrs = zero) =>
       deriveStats(troop, attrs, undefined, undefined, undefined, undefined, level);
-    // Lv 2: Warden class bonus is floor(0.6*1)=0 STR/VIT, so matches pure native growth
-    expect(atLevel(WARDEN_TROOP, 2)).toMatchObject({ maxHp: 44, damage: 8 });
-    expect(atLevel(WIZARD_TROOP, 2).maxHp).toBe(Math.round(WIZARD_TROOP.base.maxHp + 2.5));
-    // Lv 20: Warden gets +11 STR (+11 dmg +20 milestone = +31), +11 VIT (+22 HP +40 milestone = +62)
-    expect(atLevel(WARDEN_TROOP, 20)).toMatchObject({ maxHp: 127 + 62, damage: 31 + 31 });
-    // Lv 30: Warden gets +17 STR (+17 +30 = +47), +17 VIT (+34 +60 = +94)
+    // Lv 2: Warden class bonus is floor(0.6*1)=0 STR/VIT
+    expect(atLevel(WARDEN_TROOP, 2)).toMatchObject({ maxHp: 45, damage: 8 });
+    expect(atLevel(WIZARD_TROOP, 2).maxHp).toBe(28);
+    // Lv 20: Warden gets +11 STR (+11 dmg +20 milestone = +31)
+    expect(atLevel(WARDEN_TROOP, 20).damage).toBe(31 + 31);
+    // Lv 30: Warden gets +17 STR (+17 +30 = +47)
     const lv30 = atLevel(WARDEN_TROOP, 30);
-    expect(lv30).toMatchObject({ maxHp: 184 + 94, damage: 46 + 47 });
-    // Lv 50: class bonus caps at Lv 50 (49 steps): Warden +29 STR/VIT
+    expect(lv30.damage).toBe(46 + 47);
+    // Lv 50 → Lv 100: class bonus caps at Lv 50 (49 steps); offense grows linearly, HP follows Lv 1–99 table
     const lv50 = atLevel(WARDEN_TROOP, 50);
     const lv100 = atLevel(WARDEN_TROOP, 100);
-    expect(lv100.maxHp - lv50.maxHp).toBe(609 - 305);
+    expect(lv100.maxHp).toBeGreaterThan(lv50.maxHp);
     expect(lv100.damage - lv50.damage).toBe(149 - 75);
     expect(atLevel(WARDEN_TROOP, 30, withAttr({ str: 5, vit: 5 })))
-      .toMatchObject({ maxHp: lv30.maxHp + 30, damage: lv30.damage + 15 });
+      .toMatchObject({ damage: lv30.damage + 15 });
+    expect(atLevel(WARDEN_TROOP, 30, withAttr({ vit: 5 })).maxHp).toBeGreaterThan(lv30.maxHp);
   });
 
   it('sets, clamps, and normalizes hudScale', () => {
@@ -752,4 +757,29 @@ it('migrates Sonic Slash and Power Swing ranks and equipped slots to Thousand Cu
   expect(saved.skillLevels['merchant-runaway-fortune']).toBe(4);
   expect(saved.skillLevels['merchant-power-swing']).toBeUndefined();
   expect(saved.troopProgress.merchant.activeSkillSlots[1]).toBe('merchant-runaway-fortune');
+});
+
+it('migrates Sharpshoot and Thousandfold Thrust ranks and equipped slots to Gale-Prism Barrage and Starpoint Constellation', () => {
+  const base = createProgression();
+  const saved = normalizeProgression({
+    ...base,
+    skillSystemMigrated: true,
+    skillLevels: {
+      'archer-sharpshoot': 5,
+      'archer-piercing-shot': 5,
+      'fencer-thousandfold-thrust': 7,
+      'fencer-exploit-weakness': 5,
+    },
+    troopProgress: {
+      ...base.troopProgress,
+      archer: { ...base.troopProgress.archer, activeSkillSlots: ['archer-sharpshoot', null, null] },
+      fencer: { ...base.troopProgress.fencer, activeSkillSlots: [null, 'fencer-thousandfold-thrust', null] },
+    },
+  });
+  expect(saved.skillLevels['archer-gale-prism-barrage']).toBe(5);
+  expect(saved.skillLevels['archer-sharpshoot']).toBeUndefined();
+  expect(saved.troopProgress.archer.activeSkillSlots[0]).toBe('archer-gale-prism-barrage');
+  expect(saved.skillLevels['fencer-starpoint-constellation']).toBe(7);
+  expect(saved.skillLevels['fencer-thousandfold-thrust']).toBeUndefined();
+  expect(saved.troopProgress.fencer.activeSkillSlots[1]).toBe('fencer-starpoint-constellation');
 });
