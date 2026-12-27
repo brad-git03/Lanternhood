@@ -7,9 +7,9 @@ import { nextRandom, seedFromString } from './rng';
 import { cellKey, type Cell } from './room';
 import type { MapFeature, MapTile, OverworldMap, WildMapId } from './overworld';
 
-/** Bigger than Lanternhold (44 × 44). */
-export const FIELDS_SIZE = 64;
-export const FIELDS_ENTRANCE: Cell = { gx: 2, gy: 32 };
+/** Matches Gloamroot Forest (40 × 40). */
+export const FIELDS_SIZE = 40;
+export const FIELDS_ENTRANCE: Cell = { gx: 2, gy: 20 };
 const POND = 6;
 /** Lowers the woods field so roughly 60% of the map is open meadow. */
 const WOODS_SHIFT = 0.14;
@@ -72,12 +72,12 @@ export interface FieldsMap extends OverworldMap {
 export function generateFields(worldSeed: number, size = FIELDS_SIZE): FieldsMap {
   const seed = seedFromString(`${worldSeed}:fields`);
   const random = rng(seed);
-  const broad = valueNoise(size, 11, random);
+  const broad = valueNoise(size, 8, random);
   const fine = valueNoise(size, 4, random);
-  const soil = valueNoise(size, 6, random);
+  const soil = valueNoise(size, 5, random);
   const woods = (gx: number, gy: number) => {
     const edge = Math.min(gx, gy, size - 1 - gx, size - 1 - gy);
-    const border = Math.max(0, 1 - edge / 5) * 0.55;
+    const border = Math.max(0, 1 - edge / 4) * 0.55;
     // Shifted down so open meadow dominates; woods form groves and a ring at the edges.
     return Math.max(0, Math.min(1, 0.7 * broad(gx, gy) + 0.3 * fine(gx, gy) - WOODS_SHIFT + border));
   };
@@ -85,7 +85,7 @@ export function generateFields(worldSeed: number, size = FIELDS_SIZE): FieldsMap
   // Trails: one west-to-east from the entrance, one north-to-south, crossing the meadows.
   const trails = new Set<string>();
   for (const c of trail(size, random, FIELDS_ENTRANCE, true)) trails.add(cellKey(c));
-  for (const c of trail(size, random, { gx: 12 + Math.floor(random() * (size - 24)), gy: 0 }, false)) trails.add(cellKey(c));
+  for (const c of trail(size, random, { gx: 8 + Math.floor(random() * (size - 16)), gy: 0 }, false)) trails.add(cellKey(c));
   const nearTrail = (gx: number, gy: number) =>
     [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => trails.has(cellKey({ gx: gx + dx, gy: gy + dy })));
   const nearEntrance = (gx: number, gy: number) => Math.abs(gx - FIELDS_ENTRANCE.gx) <= 3 && Math.abs(gy - FIELDS_ENTRANCE.gy) <= 3;
@@ -94,9 +94,9 @@ export function generateFields(worldSeed: number, size = FIELDS_SIZE): FieldsMap
   const features: MapFeature[] = [];
   const pondArea = new Set<string>();
   const blocked = new Set<string>();
-  for (let tries = 0; tries < 200 && features.length < 5; tries++) {
-    const gx = 3 + Math.floor(random() * (size - POND - 6));
-    const gy = 3 + Math.floor(random() * (size - POND - 6));
+  for (let tries = 0; tries < 200 && features.length < 3; tries++) {
+    const gx = 2 + Math.floor(random() * (size - POND - 4));
+    const gy = 2 + Math.floor(random() * (size - POND - 4));
     let ok = woods(gx + 3, gy + 3) < 0.5;
     for (let x = gx - 1; ok && x <= gx + POND; x++) for (let y = gy - 1; ok && y <= gy + POND; y++) {
       if (trails.has(cellKey({ gx: x, gy: y })) || pondArea.has(cellKey({ gx: x, gy: y })) || nearEntrance(x, y)) ok = false;
@@ -142,7 +142,7 @@ export function generateFields(worldSeed: number, size = FIELDS_SIZE): FieldsMap
   const spawnCells: Cell[] = [];
   for (const t of tiles) {
     if (t.ground !== 'grass' || props.has(cellKey(t)) || pondArea.has(cellKey(t))) continue;
-    if (Math.abs(t.gx - FIELDS_ENTRANCE.gx) + Math.abs(t.gy - FIELDS_ENTRANCE.gy) < 10) continue;
+    if (Math.abs(t.gx - FIELDS_ENTRANCE.gx) + Math.abs(t.gy - FIELDS_ENTRANCE.gy) < 8) continue;
     let clear = true;
     for (let dx = -1; clear && dx <= 1; dx++) for (let dy = -1; clear && dy <= 1; dy++) {
       if (props.has(cellKey({ gx: t.gx + dx, gy: t.gy + dy }))) clear = false;

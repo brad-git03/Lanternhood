@@ -16,7 +16,7 @@
   "fields": {
     "id": "fields",
     "name": "Emberstead Fields",
-    "maxMonsters": 5000,
+    "maxMonsters": 50,
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 20000,
@@ -34,7 +34,7 @@
   "steppe": {
     "id": "steppe",
     "name": "Sunscar Steppe",
-    "maxMonsters": 5000,
+    "maxMonsters": 50,
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 20000,
@@ -61,7 +61,7 @@
   "mirewood": {
     "id": "mirewood",
     "name": "Mirewood Fen",
-    "maxMonsters": 500,
+    "maxMonsters": 50,
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 20000,
@@ -78,7 +78,7 @@
   "frostveil": {
     "id": "frostveil",
     "name": "Frostveil Field",
-    "maxMonsters": 500,
+    "maxMonsters": 50,
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 20000,

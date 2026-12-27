@@ -1,4 +1,4 @@
-// Sunscar Steppe: a seeded 64 × 64 sun-baked savanna, the same size as Emberstead Fields.
+// Sunscar Steppe: a seeded 40 × 40 sun-baked savanna, the same size as Emberstead Fields.
 // Layered value noise decides where scrub grows (thicker toward the edges), where sandstone
 // outcrops break the ground, and where the earth cracks. Two sandy trails cross the map,
 // desert oases sit in open ground, and a few weathered ruin sites hold the old archways.
@@ -9,8 +9,8 @@ import { seedFromString } from './rng';
 import { cellKey, type Cell } from './room';
 import type { MapFeature, MapTile } from './overworld';
 
-export const STEPPE_SIZE = 64;
-export const STEPPE_ENTRANCE: Cell = { gx: 2, gy: 32 };
+export const STEPPE_SIZE = 40;
+export const STEPPE_ENTRANCE: Cell = { gx: 2, gy: 20 };
 const OASIS = oasis.footprint[0];
 /** Lowers the scrub field so most of the steppe stays open savanna. */
 const SCRUB_SHIFT = 0.12;
@@ -29,13 +29,13 @@ export const STEPPE_BLOCKING_PROPS = new Set<NonNullable<MapTile['prop']>>([
 export function generateSteppe(worldSeed: number, size = STEPPE_SIZE): FieldsMap {
   const seed = seedFromString(`${worldSeed}:steppe`);
   const random = rng(seed);
-  const broad = valueNoise(size, 12, random);
+  const broad = valueNoise(size, 9, random);
   const fine = valueNoise(size, 4, random);
-  const rockNoise = valueNoise(size, 7, random);
-  const crackNoise = valueNoise(size, 9, random);
+  const rockNoise = valueNoise(size, 6, random);
+  const crackNoise = valueNoise(size, 7, random);
   const edgeOf = (gx: number, gy: number) => Math.min(gx, gy, size - 1 - gx, size - 1 - gy);
   const scrub = (gx: number, gy: number) => {
-    const border = Math.max(0, 1 - edgeOf(gx, gy) / 5) * 0.5;
+    const border = Math.max(0, 1 - edgeOf(gx, gy) / 4) * 0.5;
     return Math.max(0, Math.min(1, 0.7 * broad(gx, gy) + 0.3 * fine(gx, gy) - SCRUB_SHIFT + border));
   };
   const rock = (gx: number, gy: number) => rockNoise(gx, gy) + Math.max(0, 1 - edgeOf(gx, gy) / 4) * 0.25;
@@ -43,7 +43,7 @@ export function generateSteppe(worldSeed: number, size = STEPPE_SIZE): FieldsMap
   // Trails: one west-to-east from the entrance, one north-to-south.
   const trails = new Set<string>();
   for (const c of trail(size, random, STEPPE_ENTRANCE, true)) trails.add(cellKey(c));
-  for (const c of trail(size, random, { gx: 14 + Math.floor(random() * (size - 28)), gy: 0 }, false)) trails.add(cellKey(c));
+  for (const c of trail(size, random, { gx: 9 + Math.floor(random() * (size - 18)), gy: 0 }, false)) trails.add(cellKey(c));
   const nearTrail = (gx: number, gy: number) =>
     [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => trails.has(cellKey({ gx: gx + dx, gy: gy + dy })));
   const nearEntrance = (gx: number, gy: number) =>
@@ -60,9 +60,9 @@ export function generateSteppe(worldSeed: number, size = STEPPE_SIZE): FieldsMap
     }
     return true;
   };
-  for (let tries = 0; tries < 200 && features.length < 4; tries++) {
-    const gx = 4 + Math.floor(random() * (size - OASIS - 8));
-    const gy = 4 + Math.floor(random() * (size - OASIS - 8));
+  for (let tries = 0; tries < 200 && features.length < 2; tries++) {
+    const gx = 3 + Math.floor(random() * (size - OASIS - 6));
+    const gy = 3 + Math.floor(random() * (size - OASIS - 6));
     if (scrub(gx + 3, gy + 3) >= 0.5 || !areaFree(gx, gy, OASIS, OASIS, 1)) continue;
     features.push({ kind: 'oasis', at: { gx, gy }, w: OASIS, h: OASIS });
     for (let x = gx; x < gx + OASIS; x++) for (let y = gy; y < gy + OASIS; y++) reserved.add(cellKey({ gx: x, gy: y }));
@@ -71,9 +71,9 @@ export function generateSteppe(worldSeed: number, size = STEPPE_SIZE): FieldsMap
 
   // Ruin sites: a weathered archway ringed by broken sandstone and a cairn or two.
   const placed = new Map<string, NonNullable<MapTile['prop']>>();
-  for (let tries = 0, sites = 0; tries < 200 && sites < 3; tries++) {
-    const gx = 6 + Math.floor(random() * (size - 16));
-    const gy = 6 + Math.floor(random() * (size - 16));
+  for (let tries = 0, sites = 0; tries < 200 && sites < 2; tries++) {
+    const gx = 4 + Math.floor(random() * (size - 12));
+    const gy = 4 + Math.floor(random() * (size - 12));
     if (!areaFree(gx, gy, 5, 5, 1) || scrub(gx + 2, gy + 2) >= THICKET_AT) continue;
     sites++;
     for (let x = gx; x < gx + 5; x++) for (let y = gy; y < gy + 5; y++) reserved.add(cellKey({ gx: x, gy: y }));
@@ -133,7 +133,7 @@ export function generateSteppe(worldSeed: number, size = STEPPE_SIZE): FieldsMap
   for (const t of tiles) {
     const k = cellKey(t);
     if (t.ground === 'earth' || props.has(k) || reserved.has(k)) continue;
-    if (Math.abs(t.gx - STEPPE_ENTRANCE.gx) + Math.abs(t.gy - STEPPE_ENTRANCE.gy) < 10) continue;
+    if (Math.abs(t.gx - STEPPE_ENTRANCE.gx) + Math.abs(t.gy - STEPPE_ENTRANCE.gy) < 8) continue;
     let clear = true;
     for (let dx = -1; clear && dx <= 1; dx++) for (let dy = -1; clear && dy <= 1; dy++) {
       if (props.has(cellKey({ gx: t.gx + dx, gy: t.gy + dy }))) clear = false;

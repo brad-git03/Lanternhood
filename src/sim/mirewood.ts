@@ -1,4 +1,4 @@
-// Mirewood Fen: a seeded 64 × 64 swamp forest, the same size as Emberstead Fields.
+// Mirewood Fen: a seeded 40 × 40 swamp forest, the same size as Emberstead Fields.
 // Layered value noise floods low ground into shallow bog (impassable, except on boardwalks)
 // and grows a canopy of gnarled willows and mangrove thickets that thickens toward the edges.
 // Two muddy peat trails cross the fen, laid on wooden boardwalks wherever they meet the bog,
@@ -12,10 +12,10 @@ import { seedFromString } from './rng';
 import { cellKey, type Cell } from './room';
 import type { MapStructure, MapTile } from './overworld';
 
-export const MIREWOOD_SIZE = 64;
-export const MIREWOOD_ENTRANCE: Cell = { gx: 2, gy: 32 };
+export const MIREWOOD_SIZE = 40;
+export const MIREWOOD_ENTRANCE: Cell = { gx: 2, gy: 20 };
 /** Bog field level where ground floods into shallow bog. */
-const BOG_AT = 0.57;
+const BOG_AT = 0.59;
 /** Canopy field level where dense swamp woods begin. */
 const WOODS_AT = 0.55;
 
@@ -44,13 +44,13 @@ const BLOCKS: Record<MirewoodArt, 'all' | 'none' | [number, number][]> = {
 export function generateMirewood(worldSeed: number, size = MIREWOOD_SIZE): FieldsMap {
   const seed = seedFromString(`${worldSeed}:mirewood`);
   const random = rng(seed);
-  const broad = valueNoise(size, 10, random);
+  const broad = valueNoise(size, 8, random);
   const fine = valueNoise(size, 4, random);
-  const wetBroad = valueNoise(size, 9, random);
+  const wetBroad = valueNoise(size, 7, random);
   const wetFine = valueNoise(size, 3, random);
   const edgeOf = (gx: number, gy: number) => Math.min(gx, gy, size - 1 - gx, size - 1 - gy);
   const woods = (gx: number, gy: number) =>
-    0.65 * broad(gx, gy) + 0.35 * fine(gx, gy) + Math.max(0, 1 - edgeOf(gx, gy) / 5) * 0.5;
+    0.65 * broad(gx, gy) + 0.35 * fine(gx, gy) + Math.max(0, 1 - edgeOf(gx, gy) / 4) * 0.5;
   const nearEntrance = (gx: number, gy: number) =>
     Math.abs(gx - MIREWOOD_ENTRANCE.gx) <= 3 && Math.abs(gy - MIREWOOD_ENTRANCE.gy) <= 3;
   const bogAt = (gx: number, gy: number) =>
@@ -79,7 +79,7 @@ export function generateMirewood(worldSeed: number, size = MIREWOOD_SIZE): Field
     }
   };
   layTrail(MIREWOOD_ENTRANCE, true);
-  const northSouthX = 16 + Math.floor(random() * (size - 32));
+  const northSouthX = 10 + Math.floor(random() * (size - 20));
   layTrail({ gx: northSouthX, gy: 0 }, false);
 
   const structures: MapStructure[] = [];
@@ -147,15 +147,23 @@ export function generateMirewood(worldSeed: number, size = MIREWOOD_SIZE): Field
   };
   for (let gx = 0; gx < size; gx++) for (let gy = 0; gy < size; gy++) if (nearEntrance(gx, gy)) reserved.add(cellKey({ gx, gy }));
 
-  // ---- Ruins: overgrown archways straddling the north–south trail where it runs straight.
+  // ---- Ruins: overgrown archway straddling the north–south trail where it runs straight.
   let arches = 0;
-  for (let gy = 8; gy < size - 8 && arches < 2; gy++) {
+  for (let gy = 6; gy < size - 6 && arches < 1; gy++) {
     const x = trailCells.find((c) => c.gy === gy && c.gx >= 4 && c.gx < size - 4 && c.gx !== MIREWOOD_ENTRANCE.gx)?.gx;
     if (x === undefined || [-2, -1, 1, 2].some((d) => !trails.has(cellKey({ gx: x, gy: gy + d })))) continue;
     const at = { gx: x - 2, gy: gy - 2 };
     if (Math.abs(gy - MIREWOOD_ENTRANCE.gy) < 6 || bogAt(x - 1, gy) || bogAt(x + 1, gy)) continue;
-    // The trail itself is reserved; only the pillar cells and the rest of the clearance must be free.
-    const free = [[1, 2], [3, 2], [0, 0], [4, 4]].every(([dx, dy]) => !trails.has(cellKey({ gx: at.gx + dx, gy: at.gy + dy })));
+    // The trail itself is reserved; verify no boardwalk or other scenery occupies the 5 × 5 footprint.
+    let free = true;
+    for (let dx = 0; free && dx < 5; dx++) {
+      for (let dy = 0; free && dy < 5; dy++) {
+        const cx = at.gx + dx, cy = at.gy + dy;
+        const k = cellKey({ gx: cx, gy: cy });
+        if (cx < 0 || cy < 0 || cx >= size || cy >= size || walkway.has(k)) { free = false; break; }
+        if (cx !== x && reserved.has(k)) { free = false; break; }
+      }
+    }
     if (!free) continue;
     place('overgrown-stone-archway', at.gx, at.gy);
     arches++;
@@ -170,14 +178,14 @@ export function generateMirewood(worldSeed: number, size = MIREWOOD_SIZE): Field
     }
   });
   // Sunken idols half-drowned in the bog, mossy boulders on the banks.
-  for (let tries = 0, n = 0; tries < 400 && n < 6; tries++) {
+  for (let tries = 0, n = 0; tries < 400 && n < 3; tries++) {
     const gx = 2 + Math.floor(random() * (size - 5));
     const gy = 2 + Math.floor(random() * (size - 5));
     if (!bogAt(gx + 1, gy + 1) || nearTrail(gx + 1, gy + 1, 2) || !fits(gx, gy, 3, 3, () => true)) continue;
     place('sunken-stone-idol', gx, gy, { flipped: random() < 0.5 });
     n++;
   }
-  for (let tries = 0, n = 0; tries < 600 && n < 22; tries++) {
+  for (let tries = 0, n = 0; tries < 600 && n < 10; tries++) {
     const gx = 1 + Math.floor(random() * (size - 3));
     const gy = 1 + Math.floor(random() * (size - 3));
     if (nearTrail(gx, gy, 1) || !fits(gx, gy, 2, 2, (c) => !bogAt(c.gx, c.gy))) continue;
@@ -250,7 +258,7 @@ export function generateMirewood(worldSeed: number, size = MIREWOOD_SIZE): Field
   const spawnCells: Cell[] = [];
   for (const t of tiles) {
     if (t.ground !== 'grass' || !reachable.has(cellKey(t))) continue;
-    if (Math.abs(t.gx - MIREWOOD_ENTRANCE.gx) + Math.abs(t.gy - MIREWOOD_ENTRANCE.gy) < 10) continue;
+    if (Math.abs(t.gx - MIREWOOD_ENTRANCE.gx) + Math.abs(t.gy - MIREWOOD_ENTRANCE.gy) < 8) continue;
     let clear = true;
     for (let dx = -1; clear && dx <= 1; dx++) for (let dy = -1; clear && dy <= 1; dy++) if (isBlocked({ gx: t.gx + dx, gy: t.gy + dy })) clear = false;
     if (clear) spawnCells.push({ gx: t.gx, gy: t.gy });

@@ -1,4 +1,4 @@
-// Frostveil Field: a seeded 64 × 64 frozen tundra, the same size as Emberstead Fields.
+// Frostveil Field: a seeded 40 × 40 frozen tundra, the same size as Emberstead Fields.
 // Layered value noise grows snow-laden pine forest on dark permafrost (thicker toward the
 // edges, with 4 × 4 dense groves deep inside) and leaves open deep snowfield between.
 // Two packed frost trails cross the map; trail braziers and cairns mark their bends and
@@ -14,8 +14,8 @@ import { seedFromString } from './rng';
 import { cellKey, type Cell } from './room';
 import type { MapFeature, MapStructure, MapTile } from './overworld';
 
-export const FROSTVEIL_SIZE = 64;
-export const FROSTVEIL_ENTRANCE: Cell = { gx: 2, gy: 32 };
+export const FROSTVEIL_SIZE = 40;
+export const FROSTVEIL_ENTRANCE: Cell = { gx: 2, gy: 20 };
 /** Forest field level where pine forest (on permafrost) begins. */
 const FOREST_AT = 0.56;
 /** Forest field level for 4 × 4 dense pine groves. */
@@ -34,18 +34,18 @@ const ARCH_OPENING = new Set(landmarks['frost-carved-archway'].centerOpeningTile
 export function generateFrostveil(worldSeed: number, size = FROSTVEIL_SIZE): FieldsMap {
   const seed = seedFromString(`${worldSeed}:frostveil`);
   const random = rng(seed);
-  const broad = valueNoise(size, 11, random);
+  const broad = valueNoise(size, 8, random);
   const fine = valueNoise(size, 4, random);
-  const frost = valueNoise(size, 7, random);
+  const frost = valueNoise(size, 6, random);
   const edgeOf = (gx: number, gy: number) => Math.min(gx, gy, size - 1 - gx, size - 1 - gy);
   const forest = (gx: number, gy: number) => Math.max(0, Math.min(1,
-    0.7 * broad(gx, gy) + 0.3 * fine(gx, gy) - 0.12 + Math.max(0, 1 - edgeOf(gx, gy) / 5) * 0.55));
+    0.7 * broad(gx, gy) + 0.3 * fine(gx, gy) - 0.12 + Math.max(0, 1 - edgeOf(gx, gy) / 4) * 0.55));
   const nearEntrance = (gx: number, gy: number) =>
     Math.abs(gx - FROSTVEIL_ENTRANCE.gx) <= 3 && Math.abs(gy - FROSTVEIL_ENTRANCE.gy) <= 3;
 
   // ---- Trails: west → east from the entrance, and north → south.
   const ew = trail(size, random, FROSTVEIL_ENTRANCE, true);
-  const ns = trail(size, random, { gx: 14 + Math.floor(random() * (size - 28)), gy: 0 }, false);
+  const ns = trail(size, random, { gx: 9 + Math.floor(random() * (size - 18)), gy: 0 }, false);
   const trails = new Set<string>([...ew, ...ns].map(cellKey));
   const nearTrail = (gx: number, gy: number, r = 1) => {
     for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) if (trails.has(cellKey({ gx: gx + dx, gy: gy + dy }))) return true;
@@ -75,8 +75,8 @@ export function generateFrostveil(worldSeed: number, size = FROSTVEIL_SIZE): Fie
     structures.push({ kind: 'scenery', art: frostveilArt(art), at: { gx, gy }, w, h, ...extra });
   };
 
-  // ---- Frozen lakes: one or two in open snowfield, clear of trails and the entrance.
-  for (let tries = 0; tries < 300 && features.length < 2; tries++) {
+  // ---- Frozen lake: one in open snowfield, clear of trails and the entrance.
+  for (let tries = 0; tries < 300 && features.length < 1; tries++) {
     const gx = 2 + Math.floor(random() * (size - LAKE - 4));
     const gy = 2 + Math.floor(random() * (size - LAKE - 4));
     if (forest(gx + LAKE / 2, gy + LAKE / 2) >= 0.5) continue;
@@ -91,9 +91,9 @@ export function generateFrostveil(worldSeed: number, size = FROSTVEIL_SIZE): Fie
     for (const [x, y] of lake.water) blocked.add(cellKey({ gx: gx + x, gy: gy + y }));
   }
 
-  // ---- Frost-carved archways straddling straight north–south trail stretches.
+  // ---- Frost-carved archway straddling a straight north–south trail stretch.
   let arches = 0;
-  for (let i = 6; i < ns.length - 6 && arches < 2; i++) {
+  for (let i = 4; i < ns.length - 4 && arches < 1; i++) {
     const c = ns[i];
     const next = ns[i + 1];
     if (next.gx !== c.gx || next.gy !== c.gy + 1 || Math.abs(c.gy - FROSTVEIL_ENTRANCE.gy) < 6) continue;
@@ -128,9 +128,9 @@ export function generateFrostveil(worldSeed: number, size = FROSTVEIL_SIZE): Fie
   }
 
   // ---- Ruin landmarks on the snowfield: a frozen ruin with boulders, a log or a cairn.
-  for (let tries = 0, sites = 0; tries < 400 && sites < 5; tries++) {
-    const gx = 4 + Math.floor(random() * (size - 10));
-    const gy = 4 + Math.floor(random() * (size - 10));
+  for (let tries = 0, sites = 0; tries < 400 && sites < 2; tries++) {
+    const gx = 3 + Math.floor(random() * (size - 8));
+    const gy = 3 + Math.floor(random() * (size - 8));
     if (forest(gx, gy) >= FOREST_AT || nearTrail(gx, gy, 3) || !fits(gx, gy, 2, 2)) continue;
     place('frozen-stone-ruin', gx, gy);
     sites++;
@@ -181,7 +181,7 @@ export function generateFrostveil(worldSeed: number, size = FROSTVEIL_SIZE): Fie
     tiles.push({ gx, gy, ground, variant: Math.floor(random() * 4), flipped: random() < 0.5 });
   }
 
-  // Spawn spots: open snowfield, nothing blocking around it, reachable, ≥ 10 steps from the entrance.
+  // Spawn spots: open snowfield, nothing blocking around it, reachable, ≥ 8 steps from the entrance.
   const isBlocked = (c: Cell) => props.has(cellKey(c));
   const reachable = new Set<string>([cellKey(FROSTVEIL_ENTRANCE)]);
   const queue: Cell[] = [FROSTVEIL_ENTRANCE];
@@ -198,7 +198,7 @@ export function generateFrostveil(worldSeed: number, size = FROSTVEIL_SIZE): Fie
   for (const t of tiles) {
     const k = cellKey(t);
     if (t.ground !== 'grass' || !reachable.has(k) || reserved.has(k)) continue;
-    if (Math.abs(t.gx - FROSTVEIL_ENTRANCE.gx) + Math.abs(t.gy - FROSTVEIL_ENTRANCE.gy) < 10) continue;
+    if (Math.abs(t.gx - FROSTVEIL_ENTRANCE.gx) + Math.abs(t.gy - FROSTVEIL_ENTRANCE.gy) < 8) continue;
     let open = true;
     for (let dx = -1; open && dx <= 1; dx++) {
       for (let dy = -1; open && dy <= 1; dy++) {

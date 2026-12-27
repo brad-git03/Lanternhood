@@ -23,10 +23,10 @@ describe('Mirewood Fen', () => {
       const bog = map.tiles.filter((t) => t.ground === 'moss').length;
       expect(bog).toBeGreaterThan(MIREWOOD_SIZE * MIREWOOD_SIZE * 0.12);
       expect(bog).toBeLessThan(MIREWOOD_SIZE * MIREWOOD_SIZE * 0.45);
-      expect(count('gnarled-swamp-tree') + count('mangrove-thicket')).toBeGreaterThan(180);
-      expect(count('cattail-reed-clump')).toBeGreaterThan(40);
-      expect(count('glowing-toadstools')).toBeGreaterThan(20);
-      expect(count('swamp-lantern-post')).toBeGreaterThan(5);
+      expect(count('gnarled-swamp-tree') + count('mangrove-thicket')).toBeGreaterThan(45);
+      expect(count('cattail-reed-clump')).toBeGreaterThan(15);
+      expect(count('glowing-toadstools')).toBeGreaterThan(8);
+      expect(count('swamp-lantern-post')).toBeGreaterThan(2);
       expect(count('wooden-swamp-boardwalk')).toBeGreaterThan(0);
       expect(count('sunken-stone-idol') + count('overgrown-stone-archway')).toBeGreaterThan(0);
       expect(map.structures!.every((s) => s.kind === 'scenery')).toBe(true);

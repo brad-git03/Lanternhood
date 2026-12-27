@@ -24,7 +24,8 @@ describe('Sunscar Steppe', () => {
     const map = generateSteppe(7);
     for (const t of map.tiles) if (t.prop) expect(STEPPE_PROPS).toContain(t.prop);
     expect(map.features!.every((f) => f.kind === 'oasis')).toBe(true);
-    expect(map.features!.length).toBeGreaterThanOrEqual(2);
+    expect(map.features!.length).toBeGreaterThanOrEqual(1);
+    expect(map.features!.length).toBeLessThanOrEqual(2);
     const kinds = new Set(map.tiles.flatMap((t) => (t.prop ? [t.prop] : [])));
     expect(kinds.has('ancient-sandstone-archway')).toBe(true);
     expect(kinds.size).toBeGreaterThanOrEqual(8);
@@ -34,7 +35,7 @@ describe('Sunscar Steppe', () => {
     const map = generateSteppe(7);
     const blocking = map.tiles.filter((t) => t.prop && STEPPE_BLOCKING_PROPS.has(t.prop)).length;
     const open = map.tiles.filter((t) => !map.props.has(cellKey(t))).length;
-    expect(blocking).toBeGreaterThan(150);
+    expect(blocking).toBeGreaterThan(60);
     expect(open).toBeGreaterThan(STEPPE_SIZE * STEPPE_SIZE * 0.6);
     expect(map.tiles.some((t) => t.ground === 'moss')).toBe(true);
     // Tall grass is decoration: never a wall.

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { FIELDS_ENTRANCE, FIELDS_SIZE, generateFields } from './fields';
 import { findPath } from './pathing';
 import { cellKey } from './room';
-import { TOWN_SIZE } from './town';
+import { GLOAMROOT_SIZE } from './gloamroot';
 import { generateMap, MAP_NAMES } from './overworld';
 
 describe('Emberstead Fields', () => {
-  it('is a named map bigger than Lanternhold', () => {
+  it('is a named map the same size as Gloamroot Forest', () => {
     expect(MAP_NAMES.fields).toBe('Emberstead Fields');
-    expect(FIELDS_SIZE).toBeGreaterThan(TOWN_SIZE);
+    expect(FIELDS_SIZE).toBe(GLOAMROOT_SIZE);
     const map = generateMap('fields', 7);
     expect(map.tiles).toHaveLength(FIELDS_SIZE * FIELDS_SIZE);
   });
@@ -18,14 +18,15 @@ describe('Emberstead Fields', () => {
     const props = new Set(map.tiles.flatMap((t) => (t.prop ? [t.prop] : [])));
     for (const p of props) expect(['pine', 'grove', 'oak']).toContain(p);
     expect(map.features!.every((f) => f.kind === 'pond')).toBe(true);
-    expect(map.features!.length).toBeGreaterThanOrEqual(2);
+    expect(map.features!.length).toBeGreaterThanOrEqual(1);
+    expect(map.features!.length).toBeLessThanOrEqual(3);
   });
 
   it('mixes woods and open meadow', () => {
     const map = generateFields(7);
     const trees = map.tiles.filter((t) => t.prop).length;
     const meadow = map.tiles.filter((t) => t.ground === 'grass' && !t.prop).length;
-    expect(trees).toBeGreaterThan(200);
+    expect(trees).toBeGreaterThan(75);
     expect(meadow).toBeGreaterThan(FIELDS_SIZE * FIELDS_SIZE * 0.3);
   });
 
@@ -43,7 +44,7 @@ describe('Emberstead Fields', () => {
       expect(map.spawnCells.length).toBeGreaterThan(100);
       for (const c of map.spawnCells.slice(0, 50)) {
         expect(map.props.has(cellKey(c))).toBe(false);
-        expect(Math.abs(c.gx - FIELDS_ENTRANCE.gx) + Math.abs(c.gy - FIELDS_ENTRANCE.gy)).toBeGreaterThanOrEqual(10);
+        expect(Math.abs(c.gx - FIELDS_ENTRANCE.gx) + Math.abs(c.gy - FIELDS_ENTRANCE.gy)).toBeGreaterThanOrEqual(8);
       }
     }
   });

@@ -21,7 +21,7 @@ describe('Frostveil Field', () => {
     expect(MAP_NAMES.frostveil).toBe('Frostveil Field');
     expect(isWildMap('frostveil')).toBe(true);
     expect(FROSTVEIL_SIZE).toBe(FIELDS_SIZE);
-    expect(FROSTVEIL_ENTRANCE).toEqual({ gx: 2, gy: 32 });
+    expect(FROSTVEIL_ENTRANCE).toEqual({ gx: 2, gy: 20 });
     expect(generateMap('frostveil', 7).tiles).toHaveLength(FROSTVEIL_SIZE * FROSTVEIL_SIZE);
   });
 
@@ -47,15 +47,14 @@ describe('Frostveil Field', () => {
       const count = (a: string) => map.structures!.filter((s) => art(s) === a).length;
       const ground = (g: string) => map.tiles.filter((t) => t.ground === g).length;
       expect(ground('grass')).toBeGreaterThan(FROSTVEIL_SIZE * FROSTVEIL_SIZE * 0.3);
-      expect(ground('earth')).toBeGreaterThan(100);
-      expect(ground('moss')).toBeGreaterThan(300);
-      expect(count('snow-laden-pine')).toBeGreaterThan(60);
+      expect(ground('earth')).toBeGreaterThan(60);
+      expect(ground('moss')).toBeGreaterThan(100);
+      expect(count('snow-laden-pine')).toBeGreaterThan(20);
       expect(count('dense-pine-grove')).toBeGreaterThan(0);
       expect(count('frozen-stone-ruin')).toBeGreaterThan(0);
-      expect(count('trail-brazier') + count('stone-cairn')).toBeGreaterThan(2);
+      expect(count('trail-brazier') + count('stone-cairn')).toBeGreaterThan(1);
       const lakes = map.features!.filter((f) => f.kind === 'ice-lake');
-      expect(lakes.length).toBeGreaterThanOrEqual(1);
-      expect(lakes.length).toBeLessThanOrEqual(2);
+      expect(lakes.length).toBe(1);
       for (const l of lakes) expect([l.w, l.h]).toEqual([12, 12]);
     }
   });
@@ -81,11 +80,11 @@ describe('Frostveil Field', () => {
       const blocked = (c: { gx: number; gy: number }) => map.props.has(cellKey(c));
       const east = map.tiles.find((t) => t.gx === FROSTVEIL_SIZE - 1 && t.ground === 'earth')!;
       expect(findPath(map.grid, FROSTVEIL_ENTRANCE, east, blocked)).not.toBeNull();
-      expect(map.spawnCells.length).toBeGreaterThan(150);
+      expect(map.spawnCells.length).toBeGreaterThan(60);
       for (const c of map.spawnCells.slice(0, 40)) {
         expect(map.props.has(cellKey(c))).toBe(false);
         expect(map.tiles[c.gy * FROSTVEIL_SIZE + c.gx].ground).toBe('grass');
-        expect(Math.abs(c.gx - FROSTVEIL_ENTRANCE.gx) + Math.abs(c.gy - FROSTVEIL_ENTRANCE.gy)).toBeGreaterThanOrEqual(10);
+        expect(Math.abs(c.gx - FROSTVEIL_ENTRANCE.gx) + Math.abs(c.gy - FROSTVEIL_ENTRANCE.gy)).toBeGreaterThanOrEqual(8);
         expect(findPath(map.grid, FROSTVEIL_ENTRANCE, c, blocked)).not.toBeNull();
       }
     }
