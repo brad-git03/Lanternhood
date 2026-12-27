@@ -1,0 +1,906 @@
+/* ==========================================================================
+   Wayside Lantern Camp — Interactive 2.5D Character Selection Screen
+   ========================================================================== */
+
+.char-select-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  overflow: hidden;
+  background: #0d101b;
+  color: #f6ead4;
+  font-family: 'Pixelify Sans', ui-sans-serif, system-ui, sans-serif;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.char-select-overlay.is-visible {
+  opacity: 1;
+}
+
+.char-select-overlay.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- 2.5D Camera Stage (1920x1080 aspect-locked cover rig) ---- */
+.cs-stage-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0e111d;
+}
+
+.cs-camera-rig {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-backdrop-poster,
+.cs-backdrop-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.cs-backdrop-video {
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.cs-backdrop-video.is-playing {
+  opacity: 1;
+}
+
+/* ---- Interactive Camp Heroes ---- */
+.cs-hero-hotspot,
+.cs-hero-hotspot:hover:enabled,
+.cs-hero-hotspot:focus,
+.cs-hero-hotspot:focus-visible,
+.cs-hero-hotspot:active {
+  position: absolute;
+  transform: translate(-50%, -86%);
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  outline: none;
+  transition:
+    opacity 380ms ease,
+    filter 380ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cs-hero-hotspot.is-dimmed {
+  opacity: 0.34;
+  filter: saturate(0.55) brightness(0.75);
+}
+
+.cs-hero-hotspot:hover:not(.is-selected),
+.cs-hero-hotspot:focus-visible:not(.is-selected) {
+  opacity: 1;
+  filter: brightness(1.08);
+}
+
+.cs-hero-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  pointer-events: none;
+  transform-origin: 50% 86%;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+.cs-hero-hotspot:hover .cs-hero-sprite,
+.cs-hero-hotspot:focus-visible .cs-hero-sprite {
+  transform: scale(1.06) translateY(-3px);
+  filter:
+    drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--hero-accent, #f0b84c) 65%, transparent));
+}
+
+.cs-hero-ring {
+  position: absolute;
+  left: 50%;
+  top: 86%;
+  width: 62%;
+  height: 16%;
+  transform: translate(-50%, -50%) scale(0.92);
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--hero-accent, #f0b84c) 85%, #fff 15%);
+  box-shadow:
+    0 0 20px color-mix(in srgb, var(--hero-accent, #f0b84c) 70%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--hero-accent, #f0b84c) 45%, transparent);
+  opacity: 0;
+  transition: opacity 220ms ease, transform 240ms ease;
+  pointer-events: none;
+}
+
+.cs-hero-hotspot:hover .cs-hero-ring,
+.cs-hero-hotspot:focus-visible .cs-hero-ring,
+.cs-hero-hotspot.is-selected .cs-hero-ring {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cs-hero-nameplate {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(14, 15, 26, 0.88);
+  border: 2px solid color-mix(in srgb, var(--hero-accent, #f0b84c) 75%, #fff 10%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.92;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.cs-hero-nameplate strong {
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  color: #fff3d6;
+}
+
+.cs-hero-nameplate span {
+  font-size: 11px;
+  color: var(--hero-accent, #f0b84c);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cs-hero-hotspot:hover .cs-hero-nameplate,
+.cs-hero-hotspot:focus-visible .cs-hero-nameplate {
+  opacity: 1;
+  transform: translate(-50%, -112%);
+}
+
+.char-select-overlay.is-zoomed .cs-hero-nameplate {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Atmospheric Vignette Overlay ---- */
+.cs-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 52%, transparent 36%, rgba(8, 10, 18, 0.62) 100%),
+    linear-gradient(180deg, rgba(8, 10, 18, 0.56) 0%, transparent 24%, transparent 78%, rgba(8, 10, 18, 0.68) 100%);
+  transition: background 380ms ease;
+}
+
+.char-select-overlay.is-zoomed .cs-vignette {
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 20%, rgba(8, 10, 18, 0.72) 86%),
+    linear-gradient(90deg, rgba(8, 10, 18, 0.72) 0%, transparent 30%, transparent 70%, rgba(8, 10, 18, 0.72) 100%);
+}
+
+/* ---- Top Bar (Overview Header & Back to Login) ---- */
+.cs-top-bar {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.cs-top-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 2px solid rgba(201, 150, 73, 0.7);
+  background: rgba(16, 15, 26, 0.84);
+  backdrop-filter: blur(6px);
+  color: #f6ead4;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.cs-top-btn:hover,
+.cs-top-btn:focus-visible {
+  border-color: #f5c96b;
+  background: rgba(28, 24, 42, 0.94);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.cs-overview-banner {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  max-width: min(560px, calc(100vw - 180px));
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.char-select-overlay.is-zoomed .cs-overview-banner {
+  opacity: 0;
+  transform: translate(-50%, -14px);
+  pointer-events: none;
+}
+
+.cs-overview-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #f3c46b;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.cs-overview-title {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 34px);
+  color: #fff3d1;
+  text-shadow:
+    0 3px 0 #5b3112,
+    0 6px 18px rgba(0, 0, 0, 0.88);
+}
+
+.cs-overview-sub {
+  margin: 0;
+  font-size: clamp(12px, 1.4vw, 14px);
+  color: #dfd4c2;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+
+/* ---- Side Panels (Desktop Landscape 3-Zone Layout) ---- */
+.cs-panel {
+  position: absolute;
+  top: 50%;
+  z-index: 15;
+  width: min(330px, 28.5vw);
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
+  padding: 18px;
+  border-radius: 12px;
+  background: rgba(15, 14, 24, 0.88);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(201, 150, 73, 0.72);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 224, 160, 0.14),
+    0 18px 42px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 320ms ease,
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-panel-left {
+  left: max(18px, env(safe-area-inset-left));
+  transform: translate(-28px, -50%);
+}
+
+.cs-panel-right {
+  right: max(18px, env(safe-area-inset-right));
+  transform: translate(28px, -50%);
+}
+
+.char-select-overlay.is-zoomed .cs-panel-left,
+.char-select-overlay.is-zoomed .cs-panel-right {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+  transition-delay: 140ms;
+}
+
+/* ---- Left Panel: Hero Identity & Name Entry ---- */
+.cs-hero-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cs-role-pill {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--panel-accent, #f0b84c) 18%, rgba(16, 16, 28, 0.9));
+  border: 1px solid color-mix(in srgb, var(--panel-accent, #f0b84c) 70%, transparent);
+  color: color-mix(in srgb, var(--panel-accent, #f0b84c) 85%, #fff 15%);
+}
+
+.cs-hero-title {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.08;
+  color: #fff4da;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+}
+
+.cs-hero-hook {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #d9cebc;
+}
+
+/* 3 Visual Stat Bars */
+.cs-stat-bars {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(9, 10, 18, 0.62);
+  border: 1px solid rgba(255, 224, 160, 0.12);
+}
+
+.cs-stat-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-stat-label {
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: #cfc2ac;
+}
+
+.cs-stat-pips {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.cs-stat-pip {
+  height: 8px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 240ms ease, box-shadow 240ms ease;
+}
+
+.cs-stat-pip.is-filled {
+  background: linear-gradient(180deg, #ffe08a 0%, var(--panel-accent, #f0b84c) 100%);
+  border-color: rgba(255, 245, 210, 0.5);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--panel-accent, #f0b84c) 55%, transparent);
+}
+
+/* Adventurer Name Field */
+.cs-name-field {
+  display: grid;
+  gap: 6px;
+}
+
+.cs-name-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f2d59a;
+}
+
+.cs-name-count {
+  font-size: 11px;
+  color: #a79c8c;
+  text-transform: none;
+}
+
+.cs-name-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cs-name-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid rgba(201, 150, 73, 0.6);
+  background: rgba(8, 9, 16, 0.88);
+  color: #fff5df;
+  font-family: inherit;
+  font-size: 15px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.cs-name-input:focus {
+  outline: none;
+  border-color: #ffd070;
+  box-shadow: 0 0 0 3px rgba(245, 192, 85, 0.22);
+}
+
+.cs-dice-btn {
+  width: 42px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 2px solid rgba(201, 150, 73, 0.6);
+  background: rgba(34, 28, 44, 0.9);
+  color: #ffe3a3;
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.cs-dice-btn:hover,
+.cs-dice-btn:focus-visible {
+  border-color: #ffd070;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.cs-name-hint {
+  font-size: 11px;
+  color: #a99f90;
+}
+
+.cs-error {
+  margin: 0;
+  min-height: 16px;
+  font-size: 12px;
+  color: #ff8e8e;
+}
+
+.cs-panel > * {
+  flex-shrink: 0;
+}
+
+.cs-cta-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 9px;
+  border: 2px solid #ffe094;
+  background: linear-gradient(180deg, #f3b549 0%, #c8761f 100%);
+  color: #1c1005;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow:
+    0 6px 20px rgba(240, 160, 48, 0.36),
+    inset 0 1px 0 rgba(255, 250, 220, 0.65);
+  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+}
+
+.cs-cta-btn:hover:not(:disabled),
+.cs-cta-btn:focus-visible:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 26px rgba(245, 180, 65, 0.5),
+    inset 0 1px 0 rgba(255, 250, 220, 0.8);
+  outline: none;
+}
+
+.cs-cta-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.cs-reassurance {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: center;
+  color: #b9ae9e;
+}
+
+/* ---- Right Panel: Live Combat Skill Preview ---- */
+.cs-skill-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-skill-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f3c46b;
+}
+
+.cs-skill-cat-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f6e7c8;
+  border: 1px solid rgba(255, 224, 160, 0.22);
+}
+
+.cs-demo-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 480 / 264;
+  border-radius: 9px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 62%, rgba(56, 48, 76, 0.72) 0%, rgba(16, 15, 26, 0.96) 78%);
+  border: 2px solid rgba(201, 150, 73, 0.45);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
+}
+
+.cs-demo-stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: pixelated;
+}
+
+.cs-demo-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #d6c8b0;
+  background: rgba(12, 12, 20, 0.72);
+  transition: opacity 220ms ease;
+}
+
+.cs-demo-loading.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cs-active-skill-meta {
+  display: grid;
+  gap: 4px;
+}
+
+.cs-active-skill-name {
+  margin: 0;
+  font-size: 16px;
+  color: #fff3d4;
+}
+
+.cs-active-skill-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #cfc4b2;
+  min-height: 34px;
+}
+
+.cs-skill-pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.cs-skill-pill {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 224, 160, 0.18);
+  background: rgba(12, 13, 22, 0.78);
+  color: #e6dac6;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 120ms ease;
+}
+
+.cs-skill-pill:hover,
+.cs-skill-pill:focus-visible {
+  border-color: rgba(245, 201, 107, 0.75);
+  background: rgba(26, 24, 42, 0.92);
+  outline: none;
+}
+
+.cs-skill-pill.is-active {
+  border-color: var(--panel-accent, #f0b84c);
+  background: color-mix(in srgb, var(--panel-accent, #f0b84c) 16%, rgba(18, 17, 30, 0.95));
+  color: #fff7e2;
+}
+
+.cs-skill-pill-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.cs-skill-pill-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-skill-pill-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--panel-accent, #f0b84c);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.cs-skill-pill.is-active.is-cycling .cs-skill-pill-bar {
+  animation: cs-skill-progress var(--cycle-ms, 3600ms) linear forwards;
+}
+
+@keyframes cs-skill-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---- Bottom Hero Switcher Bar ---- */
+.cs-bottom-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
+  transform: translate(-50%, 16px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(14, 14, 24, 0.86);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(201, 150, 73, 0.65);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease, transform 300ms ease;
+}
+
+.char-select-overlay.is-zoomed .cs-bottom-bar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.cs-switch-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 150, 73, 0.5);
+  background: rgba(24, 22, 36, 0.88);
+  color: #f6e7c8;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cs-switch-arrow:hover,
+.cs-switch-arrow:focus-visible {
+  border-color: #ffd070;
+  color: #fff;
+  outline: none;
+}
+
+.cs-switch-dot {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #bfb4a2;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.cs-switch-dot.is-active {
+  background: color-mix(in srgb, var(--dot-accent, #f0b84c) 22%, rgba(20, 18, 32, 0.95));
+  border-color: var(--dot-accent, #f0b84c);
+  color: #fff5dd;
+}
+
+.cs-camp-back-btn {
+  margin-left: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 224, 160, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6dac6;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cs-camp-back-btn:hover,
+.cs-camp-back-btn:focus-visible {
+  border-color: #f5c96b;
+  color: #fff;
+  outline: none;
+}
+
+/* ---- Mobile Tabs (Hidden on Desktop) ---- */
+.cs-mobile-tabs {
+  display: none;
+}
+
+/* ==========================================================================
+   Mobile Portrait (<= 780px): Top 40% Zoomed Hero + Bottom 60% 2-Tab Sheet
+   ========================================================================== */
+@media (max-width: 780px) {
+  .cs-overview-banner {
+    top: 44px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .cs-hero-nameplate {
+    padding: 4px 8px;
+  }
+
+  .cs-hero-nameplate strong {
+    font-size: 13px;
+  }
+
+  .cs-hero-nameplate span {
+    font-size: 9.5px;
+  }
+
+  .char-select-overlay.is-zoomed .cs-bottom-bar {
+    top: calc(40dvh - 42px);
+    bottom: auto;
+    max-width: calc(100vw - 12px);
+    padding: 4px 6px;
+    gap: 3px;
+  }
+
+  .cs-switch-arrow {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .cs-switch-dot {
+    padding: 4px 6px;
+    font-size: 10.5px;
+  }
+
+  .cs-camp-back-btn {
+    margin-left: 2px;
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+
+  .cs-mobile-tabs {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 40dvh;
+    z-index: 22;
+    height: 44px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(14, 13, 24, 0.96);
+    border-top: 2px solid rgba(201, 150, 73, 0.72);
+    border-bottom: 1px solid rgba(255, 224, 160, 0.16);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+  }
+
+  .char-select-overlay.is-zoomed .cs-mobile-tabs {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cs-mobile-tab {
+    border: 0;
+    background: transparent;
+    color: #b7ab99;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+
+  .cs-mobile-tab.is-active {
+    color: #fff3d4;
+    border-bottom-color: #f3b549;
+    background: rgba(243, 181, 73, 0.08);
+  }
+
+  .cs-panel {
+    top: calc(40dvh + 44px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+    padding: 14px 16px max(16px, env(safe-area-inset-bottom));
+    transform: translateY(20px);
+    background: rgba(14, 13, 24, 0.96);
+  }
+
+  .char-select-overlay.is-zoomed .cs-panel-left,
+  .char-select-overlay.is-zoomed .cs-panel-right {
+    transform: translateY(0);
+    transition-delay: 60ms;
+  }
+
+  .char-select-overlay.is-zoomed[data-mobile-tab='hero'] .cs-panel-right {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .char-select-overlay.is-zoomed[data-mobile-tab='skills'] .cs-panel-left {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cs-camera-rig,
+  .cs-panel,
+  .cs-bottom-bar,
+  .cs-hero-hotspot,
+  .cs-hero-ring,
+  .cs-hero-nameplate,
+  .cs-overview-banner,
+  .cs-vignette {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .cs-skill-pill.is-active.is-cycling .cs-skill-pill-bar {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

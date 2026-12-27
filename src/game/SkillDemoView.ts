@@ -112,6 +112,12 @@ export class SkillDemoView extends Phaser.Scene {
     this.paused = paused;
   }
 
+  dispose(): void {
+    this.clearDemo();
+    this.selection = undefined;
+    this.game.destroy(true);
+  }
+
   private applySelection(): void {
     if (this.selection) {
       this.scene.wake();

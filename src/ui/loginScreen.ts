@@ -30,12 +30,11 @@ import {
 import type { ProgressionStore } from '../game/save';
 import { DIRECTIONS } from '../sim/clips';
 import {
-  completeGuestOnboarding,
   STARTER_HERO_IDS,
   type StarterHeroId,
 } from '../sim/progression';
-import { deriveStats, ROSTER } from '../sim/troops';
 import { openAuthModal, openSaveConflictModal } from './authModals';
+import { openCharacterSelect } from './characterSelect';
 
 interface StarterCardDef {
   id: StarterHeroId;
@@ -81,11 +80,6 @@ const STARTER_CARDS: readonly StarterCardDef[] = [
   },
 ];
 
-const RANDOM_NAMES = [
-  'Aldric', 'Lyra', 'Kaelen', 'Seraphina', 'Bramwell', 'Vesper',
-  'Rowan', 'Isolde', 'Cinder', 'Thane', 'Mira', 'Orin',
-];
-
 const IDLE_ROW_SW = DIRECTIONS.indexOf('sw');
 
 function escapeHtml(text: string): string {
@@ -94,18 +88,6 @@ function escapeHtml(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-function starterStatsSummary(id: StarterHeroId): { hp: number; atkLabel: string; atkVal: number; critPct: number } {
-  const def = ROSTER.find((t) => t.id === id) ?? ROSTER[0];
-  const stats = deriveStats(def, { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 }, undefined, undefined, undefined, undefined, 1);
-  const isMage = def.role === 'mage';
-  return {
-    hp: stats.maxHp,
-    atkLabel: isMage ? 'MATK' : 'ATK',
-    atkVal: isMage ? stats.magicAttack : stats.damage,
-    critPct: Math.round(stats.critChancePct),
-  };
 }
 
 function spriteSpanMarkup(sheetUrl: string, extraClass = ''): string {
@@ -164,7 +146,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
         if (store.state.onboarded) {
           finishToHome(account, false);
         } else {
-          openOnboardingModal(store, root, () => finishToHome(account, false), {
+          openCharacterSelect(store, root, () => finishToHome(account, false), {
             defaultName: account.username,
             accountLabel: `sync paused for @${account.username}`,
           });
@@ -226,7 +208,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
         await store.reset();
       }
 
-      openOnboardingModal(
+      openCharacterSelect(
         store,
         root,
         async () => {
@@ -428,7 +410,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
       });
 
       root.querySelector<HTMLButtonElement>('#login-guest-btn')?.addEventListener('click', () => {
-        openOnboardingModal(store, root, () => finishToHome(null));
+        openCharacterSelect(store, root, () => finishToHome(null));
       });
 
       root.querySelector<HTMLButtonElement>('#login-new-guest-btn')?.addEventListener('click', async () => {
@@ -437,7 +419,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
         }
         try {
           await store.reset();
-          openOnboardingModal(store, root, () => finishToHome(null));
+          openCharacterSelect(store, root, () => finishToHome(null));
         } catch {
           statusEl.textContent = 'Could not reset local save.';
           statusEl.dataset.tone = 'error';
@@ -529,292 +511,4 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
 
     void boot();
   });
-}
-
-function openOnboardingModal(
-  store: ProgressionStore,
-  host: HTMLElement,
-  onComplete: () => void | Promise<void>,
-  options?: { defaultName?: string; accountLabel?: string },
-): void {
-  const existing = document.getElementById('guest-onboarding-modal') as HTMLDialogElement | null;
-  if (existing) existing.remove();
-
-  let selectedIdx = 0;
-  let step: 1 | 2 = 1;
-  let touchStartX: number | null = null;
-  const initialName = (options?.defaultName ?? '').trim().slice(0, 24);
-  const saveHintLabel = options?.accountLabel ?? 'saved locally as Guest';
-
-  const dialog = document.createElement('dialog');
-  dialog.id = 'guest-onboarding-modal';
-  dialog.className = 'pixel-onboarding-dialog';
-  dialog.setAttribute('aria-labelledby', 'onboarding-title');
-
-  const cardsMarkup = STARTER_CARDS.map((card, idx) => {
-    const stats = starterStatsSummary(card.id);
-    return `
-      <button
-        type="button"
-        class="starter-card"
-        data-starter-idx="${idx}"
-        data-starter-id="${card.id}"
-        style="--card-accent:${card.accent}"
-        aria-pressed="${idx === 0 ? 'true' : 'false'}"
-      >
-        <div class="starter-card-stage">
-          <span class="starter-card-aura" aria-hidden="true"></span>
-          ${spriteSpanMarkup(card.idleSheet)}
-        </div>
-        <strong class="starter-card-name">${card.name}</strong>
-        <span class="starter-card-role">${card.roleLabel}</span>
-        <div class="starter-card-stats">
-          <span>HP <b>${stats.hp}</b></span>
-          <span>${stats.atkLabel} <b>${stats.atkVal}</b></span>
-          <span>CRIT <b>${stats.critPct}%</b></span>
-        </div>
-      </button>
-    `;
-  }).join('');
-
-  dialog.innerHTML = `
-    <div class="pixel-onboarding-frame">
-      <header class="pixel-onboarding-header">
-        <div class="onboarding-steps" aria-label="Setup steps">
-          <span class="onboarding-step-pill" data-step-pill="1">1. Choose Hero</span>
-          <span class="onboarding-step-sep" aria-hidden="true">▸</span>
-          <span class="onboarding-step-pill" data-step-pill="2">2. Your Name</span>
-        </div>
-        <h2 id="onboarding-title" class="onboarding-title">Choose Your First Hero</h2>
-        <button id="onboarding-close" type="button" class="onboarding-close" aria-label="Back to login">×</button>
-      </header>
-
-      <div class="onboarding-body">
-        <section id="onboarding-step-1" class="onboarding-pane" aria-label="Character selection">
-          <div class="starter-carousel">
-            <button id="carousel-prev" type="button" class="carousel-nav-btn" aria-label="Previous hero">◀</button>
-            <div id="starter-carousel-track" class="starter-carousel-track" role="listbox" aria-label="Starter heroes">
-              ${cardsMarkup}
-            </div>
-            <button id="carousel-next" type="button" class="carousel-nav-btn" aria-label="Next hero">▶</button>
-          </div>
-          <div class="starter-carousel-dots" id="starter-carousel-dots" role="tablist" aria-label="Hero slides">
-            ${STARTER_CARDS.map((c, idx) => `<button type="button" class="carousel-dot" data-dot-idx="${idx}" aria-label="Select ${c.name}"></button>`).join('')}
-          </div>
-          <p id="starter-blurb" class="starter-blurb"></p>
-        </section>
-
-        <section id="onboarding-step-2" class="onboarding-pane" aria-label="Adventurer name setup" hidden>
-          <div class="name-setup-hero">
-            <div id="name-setup-sprite" class="name-setup-pedestal"></div>
-            <div class="name-setup-hero-meta">
-              <strong id="name-setup-hero-name"></strong>
-              <span id="name-setup-hero-role"></span>
-            </div>
-          </div>
-          <label class="name-setup-field" for="onboarding-name-input">
-            <span>Adventurer Name</span>
-            <div class="name-input-row">
-              <input
-                id="onboarding-name-input"
-                type="text"
-                maxlength="24"
-                autocomplete="nickname"
-                placeholder="Enter your name…"
-                value="${escapeHtml(initialName)}"
-              >
-              <button id="onboarding-random-name" type="button" class="onboarding-dice-btn" title="Roll a random fantasy name" aria-label="Random name">🎲</button>
-            </div>
-            <span class="name-setup-hint"><span id="onboarding-name-count">${initialName.length}</span> / 24 characters · ${escapeHtml(saveHintLabel)}</span>
-          </label>
-          <p id="onboarding-error" class="onboarding-error" role="alert"></p>
-        </section>
-      </div>
-
-      <footer class="pixel-onboarding-footer">
-        <button id="onboarding-back-btn" type="button" class="onboarding-btn onboarding-btn-secondary">Back</button>
-        <button id="onboarding-next-btn" type="button" class="onboarding-btn onboarding-btn-primary">Next: Set Name ▸</button>
-      </footer>
-    </div>
-  `;
-
-  host.appendChild(dialog);
-
-  const $ = <T extends HTMLElement>(id: string) => dialog.querySelector<T>(`#${id}`)!;
-  const titleEl = $('onboarding-title');
-  const step1El = $('onboarding-step-1');
-  const step2El = $('onboarding-step-2');
-  const stepPills = [...dialog.querySelectorAll<HTMLElement>('[data-step-pill]')];
-  const cards = [...dialog.querySelectorAll<HTMLButtonElement>('.starter-card')];
-  const dots = [...dialog.querySelectorAll<HTMLButtonElement>('.carousel-dot')];
-  const track = $('starter-carousel-track');
-  const blurbEl = $('starter-blurb');
-  const nameSpriteEl = $('name-setup-sprite');
-  const nameHeroNameEl = $('name-setup-hero-name');
-  const nameHeroRoleEl = $('name-setup-hero-role');
-  const nameInput = $<HTMLInputElement>('onboarding-name-input');
-  const nameCountEl = $('onboarding-name-count');
-  const errorEl = $('onboarding-error');
-  const backBtn = $<HTMLButtonElement>('onboarding-back-btn');
-  const nextBtn = $<HTMLButtonElement>('onboarding-next-btn');
-
-  const syncCarousel = () => {
-    const total = STARTER_CARDS.length;
-    const prevIdx = (selectedIdx - 1 + total) % total;
-    const nextIdx = (selectedIdx + 1) % total;
-    const current = STARTER_CARDS[selectedIdx];
-
-    cards.forEach((card, idx) => {
-      const isSelected = idx === selectedIdx;
-      let pos: 'center' | 'left' | 'right' | 'far' = 'far';
-      if (isSelected) pos = 'center';
-      else if (idx === prevIdx) pos = 'left';
-      else if (idx === nextIdx) pos = 'right';
-      card.dataset.pos = pos;
-      card.classList.toggle('is-selected', isSelected);
-      card.setAttribute('aria-pressed', String(isSelected));
-    });
-
-    dots.forEach((dot, idx) => {
-      dot.classList.toggle('is-active', idx === selectedIdx);
-      dot.setAttribute('aria-selected', String(idx === selectedIdx));
-    });
-
-    blurbEl.textContent = current.blurb;
-  };
-
-  const syncStep = () => {
-    step1El.hidden = step !== 1;
-    step2El.hidden = step !== 2;
-    stepPills.forEach((pill) => {
-      const pNum = Number(pill.dataset.stepPill);
-      pill.classList.toggle('is-current', pNum === step);
-      pill.classList.toggle('is-done', pNum < step);
-    });
-
-    if (step === 1) {
-      titleEl.textContent = 'Choose Your First Hero';
-      backBtn.textContent = 'Back';
-      nextBtn.textContent = 'Next: Set Name ▸';
-      errorEl.textContent = '';
-      syncCarousel();
-    } else {
-      const chosen = STARTER_CARDS[selectedIdx];
-      titleEl.textContent = 'Name Your Adventurer';
-      backBtn.textContent = '◂ Change Hero';
-      nextBtn.textContent = 'Enter Home ▸';
-      nameSpriteEl.style.setProperty('--card-accent', chosen.accent);
-      nameSpriteEl.innerHTML = `<span class="starter-card-aura" aria-hidden="true"></span>${spriteSpanMarkup(chosen.idleSheet, 'is-playing')}`;
-      nameHeroNameEl.textContent = chosen.name;
-      nameHeroRoleEl.textContent = chosen.roleLabel;
-      nameCountEl.textContent = String(nameInput.value.trim().length);
-      window.setTimeout(() => nameInput.focus(), 30);
-    }
-  };
-
-  const move = (delta: number) => {
-    selectedIdx = (selectedIdx + delta + STARTER_CARDS.length) % STARTER_CARDS.length;
-    syncCarousel();
-  };
-
-  $('carousel-prev').addEventListener('click', () => move(-1));
-  $('carousel-next').addEventListener('click', () => move(1));
-
-  cards.forEach((card, idx) => {
-    card.addEventListener('click', () => {
-      selectedIdx = idx;
-      syncCarousel();
-    });
-  });
-
-  dots.forEach((dot, idx) => {
-    dot.addEventListener('click', () => {
-      selectedIdx = idx;
-      syncCarousel();
-    });
-  });
-
-  track.addEventListener('touchstart', (e) => {
-    touchStartX = e.touches[0]?.clientX ?? null;
-  }, { passive: true });
-  track.addEventListener('touchend', (e) => {
-    if (touchStartX === null) return;
-    const endX = e.changedTouches[0]?.clientX ?? touchStartX;
-    const dx = endX - touchStartX;
-    touchStartX = null;
-    if (Math.abs(dx) >= 36) move(dx < 0 ? 1 : -1);
-  }, { passive: true });
-
-  dialog.addEventListener('keydown', (e) => {
-    if (step === 1) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
-    } else if (step === 2 && e.key === 'Enter' && document.activeElement === nameInput) {
-      e.preventDefault();
-      nextBtn.click();
-    }
-  });
-
-  nameInput.addEventListener('input', () => {
-    nameCountEl.textContent = String(nameInput.value.trim().length);
-    if (errorEl.textContent) errorEl.textContent = '';
-  });
-
-  $('onboarding-random-name').addEventListener('click', () => {
-    const current = nameInput.value.trim();
-    const pool = RANDOM_NAMES.filter((n) => n !== current);
-    const pick = pool[Math.floor(Math.random() * pool.length)] ?? RANDOM_NAMES[0];
-    nameInput.value = pick;
-    nameCountEl.textContent = String(pick.length);
-    errorEl.textContent = '';
-    nameInput.focus();
-  });
-
-  $('onboarding-close').addEventListener('click', () => {
-    dialog.close();
-    dialog.remove();
-  });
-
-  backBtn.addEventListener('click', () => {
-    if (step === 1) {
-      dialog.close();
-      dialog.remove();
-    } else {
-      step = 1;
-      syncStep();
-    }
-  });
-
-  nextBtn.addEventListener('click', async () => {
-    if (step === 1) {
-      step = 2;
-      syncStep();
-      return;
-    }
-    const rawName = nameInput.value.trim();
-    if (!rawName) {
-      errorEl.textContent = 'Please enter a name for your adventurer.';
-      nameInput.focus();
-      return;
-    }
-    const chosen = STARTER_CARDS[selectedIdx];
-    nextBtn.disabled = true;
-    try {
-      const res = await store.commit((p) => completeGuestOnboarding(p, chosen.id, rawName));
-      if (!res.ok) {
-        errorEl.textContent = 'Please enter a valid name (1–24 characters).';
-        nextBtn.disabled = false;
-        return;
-      }
-      dialog.close();
-      dialog.remove();
-      await onComplete();
-    } catch {
-      errorEl.textContent = 'Could not save your profile. Please try again.';
-      nextBtn.disabled = false;
-    }
-  });
-
-  syncStep();
-  dialog.showModal();
 }

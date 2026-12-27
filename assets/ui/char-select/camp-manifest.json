@@ -1,0 +1,120 @@
+{
+  "stage": {
+    "width": 1920,
+    "height": 1080
+  },
+  "backdrop": {
+    "poster": "camp-bg.webp",
+    "video": "camp-bg.mp4"
+  },
+  "heroes": {
+    "warden": {
+      "anchorX": 0.34,
+      "anchorY": 0.66,
+      "feetOffsetY": 0.86,
+      "scale": 0.78125,
+      "zoomScale": 2.15,
+      "idle": {
+        "sheet": "heroes/warden-idle.png",
+        "frames": 8,
+        "frameWidth": 384,
+        "frameHeight": 384,
+        "fps": 10
+      },
+      "select": {
+        "sheet": "heroes/warden-select.png",
+        "frames": 10,
+        "frameWidth": 384,
+        "frameHeight": 384,
+        "fps": 14
+      },
+      "zoomTarget": {
+        "x": 0.34,
+        "y": 0.5627778,
+        "screenX": 0.5,
+        "screenY": 0.54
+      }
+    },
+    "wizard": {
+      "anchorX": 0.46,
+      "anchorY": 0.59,
+      "feetOffsetY": 0.86,
+      "scale": 0.78125,
+      "zoomScale": 2.15,
+      "idle": {
+        "sheet": "heroes/wizard-idle.png",
+        "frames": 8,
+        "frameWidth": 384,
+        "frameHeight": 384,
+        "fps": 10
+      },
+      "select": {
+        "sheet": "heroes/wizard-select.png",
+        "frames": 10,
+        "frameWidth": 384,
+        "frameHeight": 384,
+        "fps": 14
+      },
+      "zoomTarget": {
+        "x": 0.46,
+        "y": 0.4927778,
+        "screenX": 0.5,
+        "screenY": 0.54
+      }
+    },
+    "priest": {
+      "anchorX": 0.56,
+      "anchorY": 0.6,
+      "feetOffsetY": 0.86,
+      "scale": 0.78125,
+      "zoomScale": 2.15,
+      "idle": {
+        "sheet": "heroes/priest-idle.png",
+        "frames": 8,
+        "frameWidth": 384,
+        "frameHeight": 384,
+        "fps": 10
+      },
+      "select": {
+        "sheet": "heroes/priest-select.png",
+        "frames": 10,
+        "frameWidth": 384,
+        "frameHeight": 384,
+        "fps": 14
+      },
+      "zoomTarget": {
+        "x": 0.56,
+        "y": 0.5027778,
+        "screenX": 0.5,
+        "screenY": 0.54
+      }
+    },
+    "rogue": {
+      "anchorX": 0.68,
+      "anchorY": 0.67,
+      "feetOffsetY": 0.86,
+      "scale": 0.78125,
+      "zoomScale": 2.15,
+      "idle": {
+        "sheet": "heroes/rogue-idle.png",
+        "frames": 8,
+        "frameWidth": 384,
+        "frameHeight": 384,
+        "fps": 10
+      },
+      "select": {
+        "sheet": "heroes/rogue-select.png",
+        "frames": 10,
+        "frameWidth": 384,
+        "frameHeight": 384,
+        "fps": 14
+      },
+      "zoomTarget": {
+        "x": 0.68,
+        "y": 0.5727778,
+        "screenX": 0.5,
+        "screenY": 0.54
+      }
+    }
+  }
+}
