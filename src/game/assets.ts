@@ -567,7 +567,7 @@ export const ATTACK_ICONS: Readonly<Record<string, { key: string; url: string } 
 
 export const skillIconKey = (skillId: string) => `skill-icon-${skillId}`;
 
-type SheetExtraAction = 'cast' | 'hurt' | 'attack-hook' | 'phase-transition' | 'attack-trail' | 'slam-trail' | 'hit-chips';
+type SheetExtraAction = 'cast' | 'hurt' | 'attack-thrust' | 'attack-slam' | 'attack-guillotine' | 'attack-hook' | 'phase-transition' | 'attack-trail' | 'slam-trail' | 'hit-chips';
 
 const SHEETS: Record<string, Record<Action, string> & Partial<Record<SheetExtraAction, string>>> = {
   'lantern-warden': { idle: wardenIdle, walk: wardenWalk, attack: wardenAttack, death: wardenDeath },
@@ -1244,6 +1244,8 @@ import skarrHitChips from '../../assets/monsters/skarr/skarr-hit-chips-4dir.png'
 import hollowRegentIdle from '../../assets/monsters/hollow-regent/hollow-regent-idle-4dir.png';
 import hollowRegentWalk from '../../assets/monsters/hollow-regent/hollow-regent-walk-4dir.png';
 import hollowRegentAttack from '../../assets/monsters/hollow-regent/hollow-regent-attack-4dir.png';
+import hollowRegentThrust from '../../assets/monsters/hollow-regent/hollow-regent-attack-thrust-4dir.png';
+import hollowRegentSlam from '../../assets/monsters/hollow-regent/hollow-regent-attack-slam-4dir.png';
 import hollowRegentCast from '../../assets/monsters/hollow-regent/hollow-regent-cast-4dir.png';
 import hollowRegentDeath from '../../assets/monsters/hollow-regent/hollow-regent-death-4dir.png';
 import hollowRegentSigilUrl from '../../assets/monsters/hollow-regent/hollow-regent-violet-sigil.png';
@@ -1252,6 +1254,7 @@ import vharokWalk from '../../assets/monsters/abyssal-reaper/abyssal-reaper-walk
 import vharokHurt from '../../assets/monsters/abyssal-reaper/abyssal-reaper-hurt-4dir.png';
 import vharokAttack from '../../assets/monsters/abyssal-reaper/abyssal-reaper-attack-4dir.png';
 import vharokAttackHook from '../../assets/monsters/abyssal-reaper/abyssal-reaper-attack-hook-4dir.png';
+import vharokGuillotine from '../../assets/monsters/abyssal-reaper/abyssal-reaper-attack-guillotine-4dir.png';
 import vharokCast from '../../assets/monsters/abyssal-reaper/abyssal-reaper-cast-4dir.png';
 import vharokPhase from '../../assets/monsters/abyssal-reaper/abyssal-reaper-phase-transition-4dir.png';
 import vharokDeath from '../../assets/monsters/abyssal-reaper/abyssal-reaper-death-4dir.png';
@@ -1348,10 +1351,11 @@ SHEETS['skarr'] = {
 };
 SHEETS['hollow-regent'] = {
   idle: hollowRegentIdle, walk: hollowRegentWalk, attack: hollowRegentAttack, cast: hollowRegentCast, death: hollowRegentDeath,
+  'attack-thrust': hollowRegentThrust, 'attack-slam': hollowRegentSlam,
 };
 SHEETS['abyssal-reaper'] = {
   idle: vharokIdle, walk: vharokWalk, hurt: vharokHurt, attack: vharokAttack,
-  'attack-hook': vharokAttackHook, cast: vharokCast, 'phase-transition': vharokPhase, death: vharokDeath,
+  'attack-hook': vharokAttackHook, 'attack-guillotine': vharokGuillotine, cast: vharokCast, 'phase-transition': vharokPhase, death: vharokDeath,
 };
 SHEETS['briarstalker'] = {
   idle: briarstalkerIdle, walk: briarstalkerWalk, attack: briarstalkerAttack, death: briarstalkerDeath,

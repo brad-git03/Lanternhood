@@ -15,42 +15,46 @@
   ],
   "groundAnchor": {
     "x": 72,
-    "y": 135
+    "y": 125
   },
   "sheetPattern": "mycelion-{action}-4dir.png",
   "clips": {
     "idle": {
       "durationMs": [
-        240,
-        240,
-        240,
-        240
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
       ],
       "playback": "loop",
-      "framesPerDirection": 4
+      "framesPerDirection": 6
     },
     "walk": {
       "durationMs": [
-        120,
-        110,
-        120,
-        120,
-        110,
-        120
+        90,
+        85,
+        90,
+        85,
+        90,
+        85,
+        90,
+        85
       ],
       "playback": "loop",
       "footfallIndices": [
         0,
-        3
+        4
       ],
-      "framesPerDirection": 6,
+      "framesPerDirection": 8,
       "footfallOrigins": {
         "se": {
           "0": {
             "x": 87,
             "y": 133
           },
-          "3": {
+          "4": {
             "x": 57,
             "y": 133
           }
@@ -60,7 +64,7 @@
             "x": 56,
             "y": 133
           },
-          "3": {
+          "4": {
             "x": 86,
             "y": 133
           }
@@ -70,7 +74,7 @@
             "x": 59,
             "y": 133
           },
-          "3": {
+          "4": {
             "x": 85,
             "y": 133
           }
@@ -80,7 +84,7 @@
             "x": 84,
             "y": 133
           },
-          "3": {
+          "4": {
             "x": 58,
             "y": 133
           }
@@ -91,7 +95,7 @@
         "name": "canopy-spores",
         "cueIndices": [
           0,
-          3
+          4
         ],
         "origins": {
           "se": {
@@ -115,17 +119,20 @@
     },
     "attack": {
       "durationMs": [
-        120,
-        130,
-        140,
+        90,
+        105,
+        115,
+        80,
         65,
-        135,
-        125,
-        110
+        75,
+        80,
+        75,
+        75,
+        65
       ],
       "playback": "once",
-      "impactIndex": 3,
-      "framesPerDirection": 7,
+      "impactIndex": 4,
+      "framesPerDirection": 10,
       "impactOrigins": {
         "se": {
           "x": 119,
@@ -149,19 +156,20 @@
     },
     "cast": {
       "durationMs": [
+        90,
+        95,
         110,
-        125,
-        135,
-        65,
-        130,
-        120,
-        105
+        75,
+        100,
+        115,
+        105,
+        100
       ],
       "playback": "once",
-      "impactIndex": 3,
-      "framesPerDirection": 7,
+      "impactIndex": 4,
+      "framesPerDirection": 8,
       "skillId": "sporefall-bloom",
-      "releaseIndex": 3,
+      "releaseIndex": 4,
       "bodyFx": {
         "name": "canopy-spores",
         "cueIndices": [
@@ -189,16 +197,19 @@
     },
     "death": {
       "durationMs": [
-        95,
-        105,
-        115,
-        125,
-        130,
-        135,
+        65,
+        70,
+        75,
+        80,
+        85,
+        85,
+        80,
+        80,
+        85,
         0
       ],
       "playback": "hold-last",
-      "framesPerDirection": 7
+      "framesPerDirection": 10
     }
   },
   "effects": {
@@ -327,7 +338,7 @@
       "warningMs": 500,
       "anticipationHoldMs": 130,
       "clipWindupMs": 370,
-      "impactIndex": 3,
+      "impactIndex": 4,
       "hits": "every-party-member-in-mark-at-impact",
       "isHeavy": true,
       "telegraphFx": "sporefall-bloom-telegraph",

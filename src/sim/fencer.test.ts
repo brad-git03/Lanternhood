@@ -1,7 +1,5 @@
 // Fencer: Exposed marks, Masterful Parry, Riposte, Piercing Lunge, En Garde and Thousandfold Thrust.
 import { describe, expect, it } from 'vitest';
-import { FENCER_SKILL_CLIPS, THOUSANDFOLD_HIT_OFFSETS_MS } from './class/fencer';
-import { clipLengthMs } from './clips';
 import { SKILL_TUNING } from './combatSkills';
 import {
   createClassCombatant, createEncounter, createSkillDemo, SETUPS, stepEncounter,
@@ -103,26 +101,25 @@ describe('Fencer', () => {
     expect(fencer.enGarde).toBeUndefined();
   });
 
-  it('Thousandfold Thrust lands 8 needles and a 2x finisher while standing still', () => {
+  it('Starpoint Constellation traces 5 star lunges plus a central detonation and returns to origin', () => {
+    const id = 'fencer-starpoint-constellation';
     const hero = createClassCombatant({ id: 'fencer', classId: 'fencer', team: 'hero', pos: { gx: -0.7, gy: 0 }, facing: 'se',
-      skillLevels: { 'fencer-thousandfold-thrust': 1 } });
-    const demo = createSkillDemo('fencer', 'fencer-thousandfold-thrust', room);
+      skillLevels: { [id]: 1 } });
+    const demo = createSkillDemo('fencer', id, room);
     const enc = demo.encounter;
     const fencer = enc.actors[0];
-    fencer.stats.hit = 300;
-    // High enough that rounding the 0.5× needles cannot skew the 2× finisher ratio.
-    fencer.stats.damage = 20;
-    expect(hero.skillStates?.some((s) => s.skillId === 'fencer-thousandfold-thrust')).toBe(true);
+    fencer.stats.hit = 1000;
+    fencer.stats.damage = 40;
+    fencer.stats.critChancePct = 0;
+    expect(hero.skillStates?.some((s) => s.skillId === id)).toBe(true);
     const from = { ...fencer.pos };
     demo.play();
-    run(enc, clipLengthMs(FENCER_SKILL_CLIPS['thousandfold-thrust']) + 200);
-    const hits = hitsBy(enc, 'fencer', 'fencer-thousandfold-thrust');
-    expect(hits.length).toBe(THOUSANDFOLD_HIT_OFFSETS_MS.length);
-    const needle = hits.slice(0, -1).find((h) => !h.critical)!.damage; // crits from Precision would skew the ratio
-    const finisher = hits.at(-1)!.damage;
-    expect(finisher).toBeGreaterThanOrEqual(needle * 3);
+    run(enc, 2700);
+    const hits = hitsBy(enc, 'fencer', id).filter((h) => h.target === enc.actors[1].id);
+    expect(hits.length).toBe(6);
+    expect(hits.at(-1)!.damage).toBeGreaterThan(hits[0].damage * 2);
     expect(fencer.pos).toEqual(from);
-    expect(enc.events.some((x) => x.type === 'ultimate-end' && x.skillId === 'fencer-thousandfold-thrust' && !x.cancelled)).toBe(true);
+    expect(enc.events.some((x) => x.type === 'ultimate-end' && x.skillId === id && !x.cancelled)).toBe(true);
   });
 
   it('every Fencer skill has a playable preview', () => {

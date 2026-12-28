@@ -76,7 +76,7 @@ describe('skills DB configs', () => {
       expect(skill).toMatchObject({ kind: 'active', enabled: true, maxLevel: 10, prereq: { level: 5 } });
       expect(CHARACTERS[skill.troopId].skillIds).toContain(skill.id);
       const parent = buildTroopSkillTree(skill.troopId).find((node) => node.skillId === skill.prereq?.skillId);
-      expect(parent?.tier, skill.id).toBe(skill.id === 'archer-sharpshoot' || skill.id === 'fencer-thousandfold-thrust' ? 3 : 2);
+      expect(parent?.tier, skill.id).toBe(skill.id === 'archer-gale-prism-barrage' || skill.id === 'fencer-starpoint-constellation' ? 3 : 2);
       const combat = getSkillCombatConfig(skill.id);
       expect(combat?.extra).toMatchObject({ maxProcHitsPerCast: 1, maxProcCritsPerCast: 1 });
       expect(upgradeSkill(p, skill.id)).toEqual({ ok: false, reason: 'prerequisite-not-met' });

@@ -14,6 +14,7 @@ import {
 import { createBossRaid, RAID_BOSSES, startBossRaidFight, stepBossRaid } from './bossRaid';
 import { clipLengthMs, impactTimeMs, type ClipDef } from './clips';
 import { startVharokSkill, STEP_MS, stepEncounter } from './encounter';
+import { resolvePose } from './animation';
 import { MONSTERS } from './monsters';
 import { createProgression } from './progression';
 import { cellCenter, cellKey } from './room';
@@ -29,7 +30,7 @@ function makeVharokRaid(seed = 4242) {
   return { raid, boss, heroes };
 }
 
-describe('Vharok — The Abyssal Reaper', () => {
+describe('Vharok â€” The Abyssal Reaper', () => {
   it('registers abyssal-reaper in MONSTERS and RAID_BOSSES with shadow element', () => {
     expect(MONSTERS['abyssal-reaper']).toBeDefined();
     expect(MONSTERS['abyssal-reaper'].base.element).toBe('shadow');
@@ -49,11 +50,33 @@ describe('Vharok — The Abyssal Reaper', () => {
     expect(clipLengthMs(clips['phase-transition'])).toBe(VHAROK_TUNING.phaseTransitionDurationMs);
   });
 
+  it.each([
+    ['earthbreaker', 'attack-guillotine'],
+    ['abyssal-cleave', 'attack'],
+    ['phantom-reap', 'cast'],
+  ] as const)('syncs %s to its own body clip in all four directions', (skill, sheet) => {
+    const { raid, boss, heroes } = makeVharokRaid();
+    boss.pos = cellCenter(15, 15);
+    heroes[0].pos = cellCenter(16, 15);
+    expect(startVharokSkill(raid.encounter, boss, skill, heroes[0])).toBe(true);
+    const clip = (boss.anim.clips as Record<string, ClipDef>)[sheet];
+    const attack = boss.attack!;
+    for (const [row, facing] of boss.anim.rowOrder.entries()) {
+      boss.facing = facing;
+      attack.elapsedMs = attack.impactMs - 1;
+      expect(resolvePose(boss).index).toBe(3);
+      attack.elapsedMs = attack.impactMs;
+      expect(resolvePose(boss)).toMatchObject({ vharokAction: sheet, index: 4, frame: row * clip.framesPerDirection + 4 });
+      attack.elapsedMs = attack.lengthMs - 1;
+      expect(resolvePose(boss).index).toBe(clip.framesPerDirection - 1);
+    }
+  });
+
   it('computes accurate tile masks for S1-S5 and the 7x7 Eclipse of the Damned pattern', () => {
     const { raid } = makeVharokRaid();
     const origin = { gx: 15, gy: 15 };
 
-    // S1: frontal 120° cone
+    // S1: frontal 120Â° cone
     const cleave = abyssalCleaveCells(raid.room, cellCenter(15, 15), cellCenter(18, 15));
     expect(cleave.length).toBeGreaterThan(5);
     expect(cleave.every((c) => c.gx >= 15)).toBe(true);

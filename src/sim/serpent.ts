@@ -1,9 +1,10 @@
 import kit from '../../assets/monsters/two-headed-serpent/serpent-animation.json';
-import type { ClipDef } from './clips';
+import { clipLengthMs, type ClipDef } from './clips';
 
 export const SERPENT_KIT = kit;
 export const SERPENT_CAST_CLIP = { ...kit.clips.cast, playback: 'once' } satisfies ClipDef;
-export const SERPENT_RELEASE_POSE_MS = 100;
+// The breath ends the combat action. Finish the remaining poses without extending its cooldown.
+export const SERPENT_CAST_TAIL_MS = clipLengthMs(SERPENT_CAST_CLIP) - kit.castRelease.delayMs;
 export type SerpentElement = keyof typeof kit.effects;
 
 // Initial field boss balance. The kit supplies the animation and release timing.

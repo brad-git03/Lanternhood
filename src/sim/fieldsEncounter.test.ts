@@ -217,6 +217,22 @@ describe('fieldsEncounter', () => {
     expect(priest.skillStates!.find((state) => state.skillId === 'priest-divine-passage')?.remainingMs).toBe(0);
   });
 
+  it('pins Basilisk to the breath origin only until the jaws start closing', () => {
+    const { boss } = serpentFight('ice');
+    const origin = { gx: 20, gy: 20 };
+    boss.serpentRelease = { t: 900, facing: 'nw', origin };
+    boss.state = 'idle';
+    expect(resolvePose(boss, 999)).toMatchObject({ index: 4, frame: 20, releaseOrigin: origin });
+    for (const [now, index] of [[1000, 5], [1090, 6], [1175, 7]]) {
+      const pose = resolvePose(boss, now);
+      expect(pose).toMatchObject({ serpentCast: true, direction: 'nw', index, frame: 16 + index });
+      expect(pose.releaseOrigin).toBeUndefined();
+    }
+    expect(resolvePose(boss, 1255).action).toBe('idle');
+    boss.state = 'walk';
+    expect(resolvePose(boss, 1000).action).toBe('walk');
+  });
+
   it('uses the normal bite while the spell is on cooldown', () => {
     const { fe, enc, boss, heroes } = serpentFight('fire');
     heroes[0].pos.gx = boss.pos.gx + 1;

@@ -47,16 +47,17 @@ describe('Absolute Zero', () => {
     expect(mark.cells).toContainEqual({ gx: 10, gy: 10 });
     expect(mark.cells).not.toContainEqual({ gx: 19, gy: 20 });
     expect(resolvePose(boss)).toMatchObject({ kharokCast: true, index: 0 });
+    const castImpact = (boss.anim.clips as Record<string, { impactIndex?: number } | undefined>).cast?.impactIndex ?? 3;
     advance(179);
     expect(boss.pos).toEqual(initialPosition);
-    expect(resolvePose(boss)).toMatchObject({ kharokCast: true, index: 2 });
+    expect(resolvePose(boss)).toMatchObject({ kharokCast: true, index: castImpact - 1 });
     expect(enc.events.find((event) => event.type === 'absolute-zero-impact')).toBeUndefined();
     priest.pos = cellCenter(18, 14);
     advance(1);
     const impact = enc.events.find((event) => event.type === 'absolute-zero-impact')!;
     expect(impact.t - mark.t).toBeCloseTo(3000);
     expect(impact.cells).toEqual(mark.cells);
-    expect(resolvePose(boss)).toMatchObject({ kharokCast: true, index: 3 });
+    expect(resolvePose(boss)).toMatchObject({ kharokCast: true, index: castImpact });
     expect(enc.events.filter((event) => event.type === 'hit' && event.skillId === ABSOLUTE_ZERO.id))
       .toEqual([expect.objectContaining({ target: warden.id, damage: 480, hpLost: 480, element: 'water' })]);
     expect(wizard.hp).toBe(2000);

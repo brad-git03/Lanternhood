@@ -17,7 +17,7 @@
   ],
   "groundAnchor": {
     "x": 72,
-    "y": 135
+    "y": 127
   },
   "chromaKey": "#FF00FF",
   "sheetPattern": "vaelthorn-{action}-4dir.png",
@@ -25,69 +25,80 @@
   "clips": {
     "idle": {
       "durationMs": [
-        240,
-        240,
-        240,
-        240
-      ],
-      "playback": "loop",
-      "framesPerDirection": 4
-    },
-    "walk": {
-      "durationMs": [
-        115,
-        115,
-        115,
-        115,
-        115,
-        115
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
       ],
       "playback": "loop",
       "framesPerDirection": 6
     },
+    "walk": {
+      "durationMs": [
+        90,
+        85,
+        85,
+        85,
+        90,
+        85,
+        85,
+        85
+      ],
+      "playback": "loop",
+      "framesPerDirection": 8
+    },
     "attack": {
       "durationMs": [
-        115,
-        125,
-        135,
+        90,
+        100,
+        110,
+        75,
         65,
-        130,
-        120,
-        105
+        70,
+        75,
+        75,
+        70,
+        65
       ],
       "playback": "once",
-      "framesPerDirection": 7,
-      "impactIndex": 3,
+      "framesPerDirection": 10,
+      "impactIndex": 4,
       "isHeavy": true
     },
     "cast": {
       "durationMs": [
+        90,
+        95,
         110,
-        125,
-        135,
-        65,
-        130,
-        120,
-        105
+        75,
+        100,
+        115,
+        105,
+        100
       ],
       "playback": "once",
-      "framesPerDirection": 7,
-      "impactIndex": 3,
-      "releaseIndex": 3,
+      "framesPerDirection": 8,
+      "impactIndex": 4,
+      "releaseIndex": 4,
       "skillId": "amber-pyre-rupture"
     },
     "death": {
       "durationMs": [
-        95,
-        105,
-        115,
-        125,
-        130,
-        135,
+        65,
+        70,
+        75,
+        80,
+        85,
+        85,
+        80,
+        80,
+        85,
         0
       ],
       "playback": "hold-last",
-      "framesPerDirection": 7
+      "framesPerDirection": 10
     }
   },
   "effects": {

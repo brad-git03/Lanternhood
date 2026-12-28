@@ -87,6 +87,7 @@ export class ActorView {
   private dragoonSpiritWings?: Phaser.GameObjects.Sprite;
   private grimTint = false;
   private hitReaction: { atMs: number; dirX: number; dirY: number; critical: boolean } | null = null;
+  private skarrOverlay?: Phaser.GameObjects.Sprite;
   private legacyVharok?: LegacyVharok;
   private readonly levelUp = new LevelUpEffect();
   private readonly monsterLabel?: Phaser.GameObjects.Text;
@@ -359,9 +360,13 @@ export class ActorView {
     } else if (actor.alchemist) {
       this.body.setTexture(alchemistBodyKey(pose.alchemistSkillClip ?? pose.action), pose.frame);
     } else {
-      this.body.setTexture(sheetKey(this.sheetId, pose.vharokAction ?? (pose.serpentCast || pose.kharokCast || pose.regentCast ? 'cast' : pose.action)), pose.frame);
+      this.body.setTexture(sheetKey(this.sheetId, pose.regentAction ?? pose.vharokAction ?? (pose.serpentCast || pose.kharokCast || pose.regentCast ? 'cast' : pose.action)), pose.frame);
     }
     if (this.legacyVharok) this.drawLegacyVharok(this.legacyVharok, actor, pose);
+    if (actor.monster === 'skarr') {
+      const overlayAction = pose.action === 'attack' ? (pose.kharokCast ? 'slam-trail' : 'attack-trail') : null;
+      this.syncSkarrOverlay(actor, overlayAction, pose.frame);
+    }
     this.syncSkillFx(actor, pose, ax, ay, now);
 
     const troopClass = hasBlenderKit(actor.anim.id) ? actor.anim.id : actor.id.replace(/-\d+$/, '');
@@ -648,7 +653,7 @@ export class ActorView {
       if (isCasting && actor.attack) {
         const castFrac = Phaser.Math.Clamp(actor.attack.elapsedMs / actor.attack.castMs, 0, 1);
         const castBarY = barY - castBarOffset;
-        const castColor = pose.regentCast || pose.vharokAction === 'cast' || pose.vharokAction === 'phase-transition' ? 0xb15cff
+        const castColor = pose.regentCast || actor.attack.vharokCast || actor.attack.vharokPhaseTransition ? 0xb15cff
           : actor.attack.absoluteZero || actor.attack.skillId === 'wizard-storm-rain' || actor.attack.serpentCast?.element === 'ice'
             ? 0x5cc8ff : 0xf49838;
         this.hpBar.fillStyle(0x07080c, 0.85).fillRect(-w / 2 - 1, castBarY - 1, w + 2, h + 2);
@@ -838,6 +843,13 @@ export class ActorView {
       this.offHandGear?.setAlpha(alpha);
       this.shadow.setAlpha(alpha);
     }
+    if (actor.fencer) {
+      const hidden = (actor.starpointHiddenUntilMs ?? 0) > now && actor.hp > 0;
+      const alpha = hidden ? 0 : 1;
+      this.body.setAlpha(alpha);
+      this.handGear?.setAlpha(alpha);
+      this.shadow.setAlpha(alpha);
+    }
     if ((actor.petalTempestUntilMs ?? 0) > now && actor.hp > 0) {
       if (!this.samuraiOutline.length) {
         this.samuraiOutline = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([x, y]) => {
@@ -891,6 +903,22 @@ export class ActorView {
     this.body.setTexture(key);
   }
 
+  private syncSkarrOverlay(actor: Combatant, action: 'attack-trail' | 'slam-trail' | 'hit-chips' | null, frame: number): void {
+    const key = action ? sheetKey(this.sheetId, action) : null;
+    if (key && this.scene.textures.exists(key)) {
+      if (!this.skarrOverlay) {
+        const { width, height } = actor.anim.frameSize;
+        this.skarrOverlay = this.scene.add.sprite(0, 0, key, 0)
+          .setOrigin(actor.anim.groundAnchor.x / width, actor.anim.groundAnchor.y / height)
+          .setScale(this.scale);
+        this.container.addAt(this.skarrOverlay, this.container.getIndex(this.body) + 1);
+      }
+      this.skarrOverlay.setVisible(true).setTexture(key, frame);
+    } else {
+      this.skarrOverlay?.setVisible(false);
+    }
+  }
+
   /** Split-second blinding white flash + subtle squash/stretch + visual-only knockback on hit. */
   private syncHitReaction(actor: Combatant, now: number): void {
     const react = this.hitReaction;
@@ -899,7 +927,8 @@ export class ActorView {
     const flashMs = react.critical ? 105 : 90;
     // Use the authored flinch while idle. Attacks and movement keep their own poses.
     const isVharok = actor.monster === 'abyssal-reaper';
-    const hurtClip = isVharok && !this.legacyVharok && this.lastPose?.action === 'idle'
+    const isSkarr = actor.monster === 'skarr';
+    const hurtClip = ((isVharok && !this.legacyVharok) || isSkarr) && this.lastPose?.action === 'idle'
       ? (actor.anim.clips as Record<string, ClipDef | undefined>).hurt
       : undefined;
     const reactMs = hurtClip ? clipLengthMs(hurtClip) : react.critical ? 175 : 140;
@@ -909,7 +938,9 @@ export class ActorView {
     }
     if (hurtClip) {
       const row = actor.anim.rowOrder.indexOf(actor.facing);
-      this.body.setTexture(sheetKey(this.sheetId, 'hurt'), row * hurtClip.framesPerDirection + frameAt(hurtClip, elapsed));
+      const frame = row * hurtClip.framesPerDirection + frameAt(hurtClip, elapsed);
+      this.body.setTexture(sheetKey(this.sheetId, 'hurt'), frame);
+      if (isSkarr) this.syncSkarrOverlay(actor, 'hit-chips', frame);
       return;
     }
     const t = elapsed / reactMs;

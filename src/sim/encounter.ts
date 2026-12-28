@@ -350,6 +350,8 @@ export interface Combatant {
   /** Chains of Damnation: roots movement without preventing attacks or casts. */
   rootUntilMs?: number | null;
   /** Alternates Vharok's Reaper Slash and Hook Cleave basic animations. */
+  regentBasic?: 'attack' | 'attack-thrust' | 'attack-slam';
+  regentCastTail?: true;
   vharokLastBasic?: 'slash' | 'hook';
   /** Freeze status: stops actor movement and attacks until expiry (bosses immune). */
   freezeUntilMs?: number | null;
@@ -3500,6 +3502,10 @@ function startAttack(
     t: enc.timeMs, type: 'attack-start', attackId: actor.attack.id, attacker: actor.id, target: target.id,
     facing: actor.facing,
   });
+  if (actor.monster === 'hollow-regent' && !skillId) {
+    actor.regentBasic = actor.regentBasic === 'attack' ? 'attack-thrust'
+      : actor.regentBasic === 'attack-thrust' ? 'attack-slam' : 'attack';
+  }
   if (actor.monster === 'abyssal-reaper' && !skillId && actor.attack) {
     const nextVariant = actor.vharokLastBasic === 'slash' ? 'hook' : 'slash';
     actor.vharokLastBasic = nextVariant;
@@ -5565,6 +5571,7 @@ function faceToward(enc: Encounter, actor: Combatant, to: GridPoint): void {
 
 function setState(actor: Combatant, state: ActorState): void {
   if (actor.state === state) return;
+  if (actor.regentCastTail) delete actor.regentCastTail;
   if (state === 'walk') actor.walkMs = 0;
   actor.state = state;
   actor.stateMs = 0;
@@ -6520,6 +6527,7 @@ function stepVoidSingularity(enc: Encounter, dt: number): Set<Combatant> | undef
     if (boss.attack?.voidWindup) {
       boss.attack = null;
       setState(boss, 'idle');
+      boss.regentCastTail = true;
     }
     enc.events.push({ t: now, type: 'void-singularity-open', center: field.center });
   }

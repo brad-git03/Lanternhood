@@ -9,7 +9,7 @@
   },
   "groundAnchor": {
     "x": 48,
-    "y": 90
+    "y": 84
   },
   "rowOrder": [
     "se",
@@ -21,36 +21,40 @@
   "clips": {
     "idle": {
       "durationMs": [
-        240,
-        240,
-        240,
-        240
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
       ],
       "playback": "loop",
-      "framesPerDirection": 4
+      "framesPerDirection": 6
     },
     "walk": {
       "durationMs": [
-        120,
-        110,
-        120,
-        120,
-        110,
-        120
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
       ],
       "playback": "loop",
       "footfallIndices": [
         0,
-        3
+        4
       ],
-      "framesPerDirection": 6,
+      "framesPerDirection": 8,
       "footfallOrigins": {
         "se": {
           "0": {
             "x": 54,
             "y": 88
           },
-          "3": {
+          "4": {
             "x": 41,
             "y": 88
           }
@@ -60,7 +64,7 @@
             "x": 41,
             "y": 88
           },
-          "3": {
+          "4": {
             "x": 54,
             "y": 88
           }
@@ -70,7 +74,7 @@
             "x": 39,
             "y": 88
           },
-          "3": {
+          "4": {
             "x": 51,
             "y": 88
           }
@@ -80,7 +84,7 @@
             "x": 56,
             "y": 88
           },
-          "3": {
+          "4": {
             "x": 44,
             "y": 88
           }
@@ -90,17 +94,20 @@
     },
     "attack": {
       "durationMs": [
-        120,
-        130,
-        140,
-        65,
-        135,
-        125,
-        110
+        90,
+        100,
+        110,
+        60,
+        75,
+        95,
+        95,
+        90,
+        85,
+        80
       ],
       "playback": "once",
-      "impactIndex": 3,
-      "framesPerDirection": 7,
+      "impactIndex": 4,
+      "framesPerDirection": 10,
       "impactOrigins": {
         "se": {
           "x": 67,
@@ -124,32 +131,36 @@
     },
     "cast": {
       "durationMs": [
+        95,
+        105,
         110,
-        125,
-        135,
-        65,
-        130,
-        120,
-        105
+        80,
+        95,
+        100,
+        90,
+        85
       ],
       "playback": "once",
-      "impactIndex": 3,
-      "framesPerDirection": 7,
+      "impactIndex": 4,
+      "framesPerDirection": 8,
       "skillId": "solar-rupture",
-      "releaseIndex": 3
+      "releaseIndex": 4
     },
     "death": {
       "durationMs": [
+        75,
+        85,
+        90,
         95,
+        100,
         105,
+        110,
         115,
-        125,
-        130,
-        135,
+        120,
         0
       ],
       "playback": "hold-last",
-      "framesPerDirection": 7
+      "framesPerDirection": 10
     }
   },
   "effects": {

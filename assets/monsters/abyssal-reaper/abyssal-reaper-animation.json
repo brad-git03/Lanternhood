@@ -19,99 +19,132 @@
   "sheetPattern": "abyssal-reaper-{action}-4dir.png",
   "clips": {
     "idle": {
-      "framesPerDirection": 5,
+      "framesPerDirection": 6,
       "durationMs": [
-        190,
-        150,
-        180,
-        150,
-        130
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
       ],
       "playback": "loop"
     },
     "walk": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 8,
       "durationMs": [
-        148,
-        174,
-        174,
-        176
+        110,
+        95,
+        105,
+        110,
+        110,
+        95,
+        105,
+        110
       ],
       "playback": "loop"
     },
     "hurt": {
-      "framesPerDirection": 2,
+      "framesPerDirection": 4,
       "durationMs": [
-        90,
-        85
+        31,
+        50,
+        49,
+        45
       ],
       "playback": "once"
     },
     "attack": {
-      "framesPerDirection": 8,
+      "framesPerDirection": 10,
       "durationMs": [
-        60,
-        80,
-        210,
+        87,
+        106,
+        168,
+        59,
+        50,
+        64,
+        102,
+        65,
         70,
-        110,
-        120,
-        110,
-        70
+        59
       ],
       "playback": "once",
       "impactIndex": 4
     },
     "attack-hook": {
-      "framesPerDirection": 7,
+      "framesPerDirection": 8,
       "durationMs": [
-        80,
-        190,
-        150,
-        78,
-        94,
-        138,
-        100
+        126,
+        140,
+        154,
+        68,
+        74,
+        87,
+        93,
+        88
       ],
       "playback": "once",
       "impactIndex": 3
     },
-    "cast": {
-      "framesPerDirection": 7,
+    "attack-guillotine": {
+      "framesPerDirection": 10,
       "durationMs": [
+        86,
+        101,
+        109,
+        124,
         70,
-        100,
-        150,
-        340,
-        112,
-        128,
-        160
+        77,
+        66,
+        60,
+        70,
+        67
       ],
       "playback": "once",
+      "impactIndex": 4
+    },
+    "cast": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        128,
+        147,
+        183,
+        202,
+        100,
+        105,
+        109,
+        86
+      ],
+      "playback": "once",
+      "releaseIndex": 4,
       "impactIndex": 4
     },
     "phase-transition": {
       "framesPerDirection": 8,
       "durationMs": [
-        140,
-        180,
+        181,
+        229,
+        323,
         200,
-        460,
-        160,
-        240,
-        220,
-        400
+        286,
+        295,
+        257,
+        229
       ],
       "playback": "once"
     },
     "death": {
-      "framesPerDirection": 6,
+      "framesPerDirection": 10,
       "durationMs": [
-        112,
-        208,
-        220,
-        176,
-        1444,
+        214,
+        235,
+        246,
+        235,
+        257,
+        214,
+        235,
+        257,
+        267,
         0
       ],
       "playback": "hold-last"

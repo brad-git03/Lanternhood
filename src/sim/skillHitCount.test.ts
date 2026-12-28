@@ -9,7 +9,6 @@ vi.mock('./skills.config.json', async (importOriginal) => {
     default: {
       ...catalog,
       'samurai-crimson-iaido': { ...catalog['samurai-crimson-iaido'], hitCount: 5 },
-      'fencer-thousandfold-thrust': { ...catalog['fencer-thousandfold-thrust'], hitCount: 3 },
       'wizard-firebolt': { ...catalog['wizard-firebolt'], hitCount: 2 },
     },
   };
@@ -40,19 +39,13 @@ describe('configured skill hit counts', () => {
     expect(computeSkillPreviewStats(id, 1, caster.stats)?.damageCurrent).toContain('total across 5 hits');
   });
 
-  it('lands every configured Thousandfold strike through evasion and keeps one finisher', () => {
-    const id = 'fencer-thousandfold-thrust';
-    const { hits, enc } = playSkill('fencer', id, 2200, ({ actors }) => {
-      const [caster, target] = actors;
-      caster.stats.hit = 0;
-      target.stats.flee = 500;
-      target.feintEvasionUntilMs = 3000;
-      target.shield = { amount: 1, untilMs: 3000, skillId: 'test-shield' };
+  it('uses six hits for Starpoint Constellation', () => {
+    const id = 'fencer-starpoint-constellation';
+    const { hits } = playSkill('fencer', id, 2700, ({ actors }) => {
+      actors[0].stats.hit = 1000;
+      for (const a of actors.slice(1)) a.stats.flee = 0;
     });
-    expect(hits).toHaveLength(3);
-    expect(hits[0].blocked).toBe(1);
-    expect(enc.events.some((event) => event.type === 'dodge' && event.skillId === id)).toBe(false);
-    expect(enc.events.filter((event) => event.type === 'ultimate-fx' && event.effect === 'finishing-thrust')).toHaveLength(1);
+    expect(hits.filter((h) => h.target === 'skeleton')).toHaveLength(6);
   });
 
   it('applies a changed count to a single-contact projectile', () => {

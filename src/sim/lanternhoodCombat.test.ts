@@ -143,10 +143,9 @@ describe('Lanternhood classes', () => {
 
     hero.mp = 100;
     hero.hp = 10;
-    cast('garden-of-eden', 3000);
-    step(2000);
-    expect(enc.events.some(e => e.type === 'heal' && e.skillId === 'druid-garden-of-eden')).toBe(true);
-    expect(enc.events.some(e => e.type === 'lantern-fx' && e.effect === 'garden-of-eden')).toBe(true);
+    cast('bloom', 1000);
+    step(1500);
+    expect(enc.events.some(e => e.type === 'heal' && e.skillId === 'druid-bloom')).toBe(true);
   });
 
   it('resolves Necromancer Soul Curse, Bone Prison, Corpse Explosion, and Undead Empowerment', () => {

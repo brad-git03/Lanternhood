@@ -1,0 +1,78 @@
+{
+  "id": "mirage-jackal",
+  "name": "Mirage Jackal",
+  "combatRole": "Fast pack skirmisher",
+  "element": "fire",
+  "frameSize": {
+    "width": 48,
+    "height": 48
+  },
+  "groundAnchor": {
+    "x": 24,
+    "y": 41
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "mirage-jackal-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "playback": "loop"
+    },
+    "attack": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        85,
+        105,
+        55,
+        65,
+        90,
+        95,
+        80,
+        75
+      ],
+      "playback": "once",
+      "impactIndex": 3
+    },
+    "death": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        70,
+        80,
+        85,
+        90,
+        95,
+        100,
+        110,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  }
+}

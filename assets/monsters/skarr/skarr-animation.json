@@ -4,12 +4,12 @@
   "isBoss": true,
   "combatRole": "field-boss-heavy-anchor",
   "frameSize": {
-    "width": 144,
-    "height": 144
+    "width": 180,
+    "height": 180
   },
   "groundAnchor": {
-    "x": 72,
-    "y": 135
+    "x": 90,
+    "y": 156
   },
   "rowOrder": [
     "se",
@@ -21,135 +21,116 @@
   "clips": {
     "idle": {
       "durationMs": [
-        240,
-        240,
-        240,
-        240
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "playback": "loop",
-      "framesPerDirection": 4
+      "framesPerDirection": 12
     },
     "walk": {
       "durationMs": [
-        120,
-        110,
-        120,
-        120,
-        110,
-        120
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
       ],
       "playback": "loop",
-      "footfallIndices": [
-        0,
-        3
+      "framesPerDirection": 12
+    },
+    "hurt": {
+      "durationMs": [
+        50,
+        60,
+        70,
+        80,
+        80
       ],
-      "framesPerDirection": 6,
-      "footfallOrigins": {
-        "se": {
-          "0": {
-            "x": 83,
-            "y": 134
-          },
-          "3": {
-            "x": 63,
-            "y": 134
-          }
-        },
-        "sw": {
-          "0": {
-            "x": 60,
-            "y": 134
-          },
-          "3": {
-            "x": 80,
-            "y": 134
-          }
-        },
-        "nw": {
-          "0": {
-            "x": 59,
-            "y": 134
-          },
-          "3": {
-            "x": 80,
-            "y": 134
-          }
-        },
-        "ne": {
-          "0": {
-            "x": 84,
-            "y": 134
-          },
-          "3": {
-            "x": 63,
-            "y": 134
-          }
-        }
-      },
-      "footfallFx": "footfall-dust"
+      "playback": "once",
+      "framesPerDirection": 5
     },
     "attack": {
       "durationMs": [
-        120,
-        130,
-        140,
-        65,
-        135,
-        125,
+        80,
+        80,
+        80,
+        80,
+        70,
+        60,
+        50,
+        40,
+        40,
+        40,
+        90,
+        110,
+        110,
         110
       ],
       "playback": "once",
-      "impactIndex": 3,
-      "framesPerDirection": 7,
-      "impactOrigins": {
-        "se": {
-          "x": 125,
-          "y": 132
-        },
-        "sw": {
-          "x": 18,
-          "y": 132
-        },
-        "nw": {
-          "x": 20,
-          "y": 129
-        },
-        "ne": {
-          "x": 123,
-          "y": 129
-        }
-      },
-      "impactFx": "slam-shockwave",
+      "impactIndex": 10,
+      "framesPerDirection": 14,
+      "impactFx": "attack-ground",
       "isHeavy": true
     },
     "cast": {
       "durationMs": [
-        110,
-        125,
-        135,
-        65,
-        130,
+        90,
+        90,
+        90,
+        100,
         120,
-        105
+        80,
+        50,
+        40,
+        40,
+        50,
+        110,
+        120,
+        110,
+        110
       ],
       "playback": "once",
-      "impactIndex": 3,
-      "framesPerDirection": 7,
+      "impactIndex": 10,
+      "framesPerDirection": 14,
       "skillId": "glacial-shatter",
-      "releaseIndex": 3
+      "releaseIndex": 10
     },
     "death": {
       "durationMs": [
-        95,
-        105,
-        115,
-        125,
+        90,
+        90,
+        90,
+        90,
+        90,
+        80,
+        60,
+        60,
+        50,
+        60,
+        80,
+        110,
         130,
-        135,
         0
       ],
       "playback": "hold-last",
-      "framesPerDirection": 7
+      "framesPerDirection": 14
     }
   },
   "effects": {
@@ -233,6 +214,260 @@
         "y": 15
       },
       "playback": "once"
+    },
+    "attack-trail": {
+      "file": "skarr-attack-trail-4dir.png",
+      "frameSize": {
+        "width": 180,
+        "height": 180
+      },
+      "frames": 14,
+      "rows": 4,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        70,
+        60,
+        50,
+        40,
+        40,
+        40,
+        90,
+        110,
+        110,
+        110
+      ],
+      "groundAnchor": {
+        "x": 90,
+        "y": 156
+      },
+      "layer": "above",
+      "playback": "once"
+    },
+    "slam-trail": {
+      "file": "skarr-slam-trail-4dir.png",
+      "frameSize": {
+        "width": 180,
+        "height": 180
+      },
+      "frames": 14,
+      "rows": 4,
+      "durationMs": [
+        90,
+        90,
+        90,
+        100,
+        120,
+        80,
+        50,
+        40,
+        40,
+        50,
+        110,
+        120,
+        110,
+        110
+      ],
+      "groundAnchor": {
+        "x": 90,
+        "y": 156
+      },
+      "layer": "above",
+      "playback": "once"
+    },
+    "hit-chips": {
+      "file": "skarr-hit-chips-4dir.png",
+      "frameSize": {
+        "width": 180,
+        "height": 180
+      },
+      "frames": 5,
+      "rows": 4,
+      "durationMs": [
+        50,
+        60,
+        70,
+        80,
+        80
+      ],
+      "groundAnchor": {
+        "x": 90,
+        "y": 156
+      },
+      "layer": "above",
+      "playback": "once"
+    },
+    "attack-ground": {
+      "file": "skarr-attack-ground-4dir.png",
+      "frameSize": {
+        "width": 210,
+        "height": 160
+      },
+      "frames": 12,
+      "rows": 4,
+      "durationMs": [
+        40,
+        50,
+        50,
+        60,
+        50,
+        60,
+        50,
+        60,
+        100,
+        100,
+        100,
+        200
+      ],
+      "groundAnchor": {
+        "x": 105,
+        "y": 100
+      },
+      "layer": "below",
+      "playback": "once",
+      "startOnFrame": 10
+    },
+    "attack-ice": {
+      "file": "skarr-attack-ice-4dir.png",
+      "frameSize": {
+        "width": 210,
+        "height": 160
+      },
+      "frames": 8,
+      "rows": 4,
+      "durationMs": [
+        40,
+        50,
+        50,
+        60,
+        50,
+        60,
+        50,
+        60
+      ],
+      "groundAnchor": {
+        "x": 105,
+        "y": 100
+      },
+      "layer": "above",
+      "playback": "once",
+      "startOnFrame": 10
+    },
+    "slam-ground": {
+      "file": "skarr-slam-ground-4dir.png",
+      "frameSize": {
+        "width": 210,
+        "height": 160
+      },
+      "frames": 12,
+      "rows": 4,
+      "durationMs": [
+        50,
+        60,
+        60,
+        60,
+        50,
+        60,
+        50,
+        60,
+        100,
+        100,
+        100,
+        200
+      ],
+      "groundAnchor": {
+        "x": 105,
+        "y": 100
+      },
+      "layer": "below",
+      "playback": "once",
+      "startOnFrame": 10
+    },
+    "slam-ice": {
+      "file": "skarr-slam-ice-4dir.png",
+      "frameSize": {
+        "width": 210,
+        "height": 160
+      },
+      "frames": 8,
+      "rows": 4,
+      "durationMs": [
+        50,
+        60,
+        60,
+        60,
+        50,
+        60,
+        50,
+        60
+      ],
+      "groundAnchor": {
+        "x": 105,
+        "y": 100
+      },
+      "layer": "above",
+      "playback": "once",
+      "startOnFrame": 10
+    },
+    "ice-burst-small": {
+      "file": "skarr-ice-burst-small.png",
+      "frameSize": {
+        "width": 200,
+        "height": 160
+      },
+      "frames": 12,
+      "rows": 1,
+      "durationMs": [
+        40,
+        50,
+        50,
+        60,
+        50,
+        60,
+        50,
+        60,
+        100,
+        100,
+        100,
+        200
+      ],
+      "groundAnchor": {
+        "x": 100,
+        "y": 104
+      },
+      "layer": "above",
+      "playback": "once"
+    },
+    "ice-burst-big": {
+      "file": "skarr-ice-burst-big.png",
+      "frameSize": {
+        "width": 200,
+        "height": 160
+      },
+      "frames": 12,
+      "rows": 1,
+      "durationMs": [
+        50,
+        60,
+        60,
+        60,
+        50,
+        60,
+        50,
+        60,
+        100,
+        100,
+        100,
+        200
+      ],
+      "groundAnchor": {
+        "x": 100,
+        "y": 104
+      },
+      "layer": "above",
+      "playback": "once"
     }
   },
   "skills": {
@@ -256,8 +491,8 @@
       "lockCenterAtTelegraphStart": true,
       "warningMs": 500,
       "anticipationHoldMs": 130,
-      "clipWindupMs": 370,
-      "impactIndex": 3,
+      "clipWindupMs": 750,
+      "impactIndex": 10,
       "hits": "every-party-member-in-mark-at-impact",
       "isHeavy": true,
       "telegraphFx": "glacial-shatter-telegraph",

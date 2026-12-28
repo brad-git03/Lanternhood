@@ -7,7 +7,7 @@
   },
   "groundAnchor": {
     "x": 48,
-    "y": 90
+    "y": 83
   },
   "rowOrder": [
     "se",
@@ -18,12 +18,14 @@
   "sheetPattern": "serpent-{action}-4dir.png",
   "clips": {
     "idle": {
-      "framesPerDirection": 4,
+      "framesPerDirection": 6,
       "durationMs": [
-        230,
-        210,
-        230,
-        210
+        150,
+        145,
+        145,
+        150,
+        145,
+        145
       ],
       "playback": "loop"
     },
@@ -42,45 +44,48 @@
       "playback": "loop"
     },
     "cast": {
-      "framesPerDirection": 9,
+      "framesPerDirection": 8,
       "durationMs": [
-        70,
-        60,
-        130,
-        80,
-        170,
-        80,
+        200,
+        205,
+        240,
+        205,
+        150,
+        90,
         85,
-        65,
-        160
+        80
       ],
       "playback": "once"
     },
     "attack": {
-      "framesPerDirection": 9,
+      "framesPerDirection": 10,
       "durationMs": [
         55,
         45,
         125,
         45,
         55,
-        20,
-        75,
-        60,
-        110
+        25,
+        65,
+        55,
+        55,
+        65
       ],
       "playback": "once",
       "impactIndex": 4
     },
     "death": {
-      "framesPerDirection": 7,
+      "framesPerDirection": 10,
       "durationMs": [
-        120,
-        75,
         70,
-        65,
+        50,
+        45,
+        45,
+        45,
         60,
-        160,
+        65,
+        80,
+        90,
         0
       ],
       "playback": "hold-last"
@@ -90,47 +95,47 @@
     "trigger": "cast-complete",
     "delayMs": 900,
     "oncePerCast": true,
-    "sourceFrameIndex": 8,
+    "sourceFrameIndex": 4,
     "selection": "Choose fire or ice at cast start.",
     "mouths": {
       "se": {
         "fire": {
-          "x": 63,
-          "y": 67
+          "x": 50,
+          "y": 50
         },
         "ice": {
-          "x": 85,
-          "y": 58
+          "x": 84,
+          "y": 48
         }
       },
       "sw": {
         "fire": {
-          "x": 29,
-          "y": 69
+          "x": 12,
+          "y": 46
         },
         "ice": {
-          "x": 12,
-          "y": 56
+          "x": 46,
+          "y": 52
         }
       },
       "nw": {
         "fire": {
-          "x": 7,
-          "y": 36
+          "x": 46,
+          "y": 27
         },
         "ice": {
-          "x": 39,
-          "y": 40
+          "x": 12,
+          "y": 33
         }
       },
       "ne": {
         "fire": {
-          "x": 88,
-          "y": 37
+          "x": 84,
+          "y": 31
         },
         "ice": {
-          "x": 57,
-          "y": 33
+          "x": 50,
+          "y": 29
         }
       }
     }

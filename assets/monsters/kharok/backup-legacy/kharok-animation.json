@@ -1,0 +1,284 @@
+{
+  "id": "kharok",
+  "name": "Kharok, the Sunscarred Colossus",
+  "isBoss": true,
+  "combatRole": "field-boss-heavy-anchor",
+  "frameSize": {
+    "width": 96,
+    "height": 96
+  },
+  "groundAnchor": {
+    "x": 48,
+    "y": 90
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "kharok-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "durationMs": [
+        240,
+        240,
+        240,
+        240
+      ],
+      "playback": "loop",
+      "framesPerDirection": 4
+    },
+    "walk": {
+      "durationMs": [
+        120,
+        110,
+        120,
+        120,
+        110,
+        120
+      ],
+      "playback": "loop",
+      "footfallIndices": [
+        0,
+        3
+      ],
+      "framesPerDirection": 6,
+      "footfallOrigins": {
+        "se": {
+          "0": {
+            "x": 54,
+            "y": 88
+          },
+          "3": {
+            "x": 41,
+            "y": 88
+          }
+        },
+        "sw": {
+          "0": {
+            "x": 41,
+            "y": 88
+          },
+          "3": {
+            "x": 54,
+            "y": 88
+          }
+        },
+        "nw": {
+          "0": {
+            "x": 39,
+            "y": 88
+          },
+          "3": {
+            "x": 51,
+            "y": 88
+          }
+        },
+        "ne": {
+          "0": {
+            "x": 56,
+            "y": 88
+          },
+          "3": {
+            "x": 44,
+            "y": 88
+          }
+        }
+      },
+      "footfallFx": "footfall-dust"
+    },
+    "attack": {
+      "durationMs": [
+        120,
+        130,
+        140,
+        65,
+        135,
+        125,
+        110
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "framesPerDirection": 7,
+      "impactOrigins": {
+        "se": {
+          "x": 67,
+          "y": 87
+        },
+        "sw": {
+          "x": 28,
+          "y": 87
+        },
+        "nw": {
+          "x": 26,
+          "y": 83
+        },
+        "ne": {
+          "x": 69,
+          "y": 83
+        }
+      },
+      "impactFx": "slam-shockwave",
+      "isHeavy": true
+    },
+    "cast": {
+      "durationMs": [
+        110,
+        125,
+        135,
+        65,
+        130,
+        120,
+        105
+      ],
+      "playback": "once",
+      "impactIndex": 3,
+      "framesPerDirection": 7,
+      "skillId": "solar-rupture",
+      "releaseIndex": 3
+    },
+    "death": {
+      "durationMs": [
+        95,
+        105,
+        115,
+        125,
+        130,
+        135,
+        0
+      ],
+      "playback": "hold-last",
+      "framesPerDirection": 7
+    }
+  },
+  "effects": {
+    "solar-rupture-telegraph": {
+      "file": "kharok-solar-rupture-telegraph.png",
+      "frameSize": {
+        "width": 192,
+        "height": 96
+      },
+      "frames": 4,
+      "durationMs": [
+        120,
+        130,
+        120,
+        130
+      ],
+      "groundAnchor": {
+        "x": 96,
+        "y": 48
+      },
+      "playback": "once"
+    },
+    "solar-rupture-eruption": {
+      "file": "kharok-solar-rupture-eruption.png",
+      "frameSize": {
+        "width": 192,
+        "height": 128
+      },
+      "frames": 5,
+      "durationMs": [
+        60,
+        85,
+        90,
+        95,
+        100
+      ],
+      "groundAnchor": {
+        "x": 96,
+        "y": 80
+      },
+      "playback": "once"
+    },
+    "slam-shockwave": {
+      "file": "kharok-slam-shockwave.png",
+      "frameSize": {
+        "width": 112,
+        "height": 68
+      },
+      "frames": 6,
+      "durationMs": [
+        45,
+        50,
+        60,
+        70,
+        80,
+        85
+      ],
+      "groundAnchor": {
+        "x": 56,
+        "y": 37
+      },
+      "playback": "once"
+    },
+    "footfall-dust": {
+      "file": "kharok-footfall-dust.png",
+      "frameSize": {
+        "width": 34,
+        "height": 23
+      },
+      "frames": 6,
+      "durationMs": [
+        38,
+        42,
+        48,
+        55,
+        65,
+        75
+      ],
+      "groundAnchor": {
+        "x": 17,
+        "y": 15
+      },
+      "playback": "once"
+    }
+  },
+  "skills": {
+    "solar-rupture": {
+      "name": "Solar Rupture",
+      "clip": "cast",
+      "openingPriority": "first-action-before-basic-attacks",
+      "repeat": "whenever-cooldown-ready",
+      "area": {
+        "widthTiles": 3,
+        "heightTiles": 3,
+        "tileShapePx": [
+          64,
+          32
+        ]
+      },
+      "centerPriority": [
+        "largest-party-cluster",
+        "primary-target"
+      ],
+      "lockCenterAtTelegraphStart": true,
+      "warningMs": 500,
+      "anticipationHoldMs": 130,
+      "clipWindupMs": 370,
+      "impactIndex": 3,
+      "hits": "every-party-member-in-mark-at-impact",
+      "isHeavy": true,
+      "telegraphFx": "solar-rupture-telegraph",
+      "eruptionFx": "solar-rupture-eruption"
+    }
+  },
+  "drops": [
+    {
+      "itemId": "runed-sandstone-fragment",
+      "name": "Runed Sandstone Fragment",
+      "rarity": "uncommon"
+    },
+    {
+      "itemId": "solar-ember-core",
+      "name": "Solar Ember Core",
+      "rarity": "rare"
+    },
+    {
+      "itemId": "sunscarred-relic",
+      "name": "Sunscarred Relic",
+      "rarity": "epic"
+    }
+  ]
+}

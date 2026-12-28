@@ -109,7 +109,32 @@ describe('bossRaid simulation', () => {
     }
   });
 
-  it('warns a 5 × 5 patch, pulls and spins troops, then resolves five ticks and a defended collapse', () => {
+  it('cycles Regent strikes without changing their impact clock', () => {
+    const raid = createBossRaid('hollow-regent', createProgression(), { seed: 77 });
+    startBossRaidFight(raid);
+    const boss = raid.encounter.actors.find(a => a.monster === 'hollow-regent')!;
+    raid.aoeCooldownMs = 60_000;
+    for (const actor of raid.encounter.actors) {
+      actor.pos = { gx: actor === boss ? 15.5 : 16.5, gy: 15.5 };
+      if (actor !== boss) actor.stunUntilMs = 60_000;
+      actor.hp = actor.stats.maxHp = 100_000;
+    }
+    const seen = new Set<number>();
+    const strikes = [];
+    for (let i = 0; i < 1200 && strikes.length < 4; i++) {
+      stepBossRaid(raid);
+      const atk = boss.attack;
+      if (!atk || seen.has(atk.id) || atk.elapsedMs < atk.impactMs) continue;
+      seen.add(atk.id);
+      const pose = resolvePose(boss);
+      strikes.push([pose.regentAction ?? pose.action, pose.index, atk.impactClipMs]);
+    }
+    expect(strikes).toEqual([
+      ['attack', 4, 370], ['attack-thrust', 3, 370], ['attack-slam', 4, 370], ['attack', 4, 370],
+    ]);
+  });
+
+  it('warns a 5 Ã— 5 patch, pulls and spins troops, then resolves five ticks and a defended collapse', () => {
     const p = createProgression();
     p.activeParty = ['warden', 'wizard', 'priest', 'brawler'];
     p.skillLevels = { 'warden-lantern-guard': 1, 'priest-sanctuary': 1 };
@@ -147,10 +172,11 @@ describe('bossRaid simulation', () => {
     const range = () => Math.hypot(warden.pos.gx - 12.5, warden.pos.gy - 12.5);
     for (let i = 0; i < 89; i++) stepBossRaid(raid);
     expect(warden.pos).toEqual(start);
-    expect(resolvePose(boss)).toMatchObject({ regentCast: true, index: 4 });
+    expect(resolvePose(boss)).toMatchObject({ regentCast: true, index: 3 });
     expect(enc.events.some((event) => event.type === 'void-singularity-open')).toBe(false);
     stepBossRaid(raid);
     expect(enc.events.find((event) => event.type === 'void-singularity-open')?.t).toBeCloseTo(field.startedAt + 1500);
+    expect(resolvePose(boss)).toMatchObject({ regentCast: true, index: 4 });
     const facings = new Set<string>();
     for (let i = 0; i < 155; i++) {
       stepBossRaid(raid);

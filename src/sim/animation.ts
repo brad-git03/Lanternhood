@@ -20,7 +20,7 @@ import {
   type AlchemistSkillClip, type BrawlerSkillClip, type CrusaderSkillClip, type DragoonSkillClip, type GunnerSkillClip, type NinjaSkillClip, type ReaperSkillClip, type SamuraiAction,
 } from './class';
 import { WARDEN_SKILL_CLIPS, type WardenSkillClip } from './class';
-import { SERPENT_CAST_CLIP, SERPENT_KIT, SERPENT_RELEASE_POSE_MS } from './serpent';
+import { SERPENT_CAST_CLIP, SERPENT_KIT, SERPENT_CAST_TAIL_MS } from './serpent';
 import type { GridPoint } from './iso';
 
 const REGENT_CAST_CLIP = regent.clips.cast as ClipDef;
@@ -55,7 +55,8 @@ export interface PoseFrame {
   serpentCast?: true;
   kharokCast?: true;
   regentCast?: true;
-  vharokAction?: 'cast' | 'attack-hook' | 'phase-transition';
+  regentAction?: 'attack-thrust' | 'attack-slam';
+  vharokAction?: 'attack' | 'attack-guillotine' | 'cast' | 'attack-hook' | 'phase-transition';
   /** Ground point of the held release pose while the breath leaves the mouth. */
   releaseOrigin?: GridPoint;
 }
@@ -115,11 +116,16 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
   }
   const release = actor.serpentRelease;
   if ((actor.state === 'idle' || actor.state === 'walk') && release && now !== undefined
-      && now >= release.t && now - release.t < SERPENT_RELEASE_POSE_MS) {
-    const index = SERPENT_KIT.castRelease.sourceFrameIndex;
-    const row = anim.rowOrder.indexOf(release.facing);
-    return { action: 'attack', direction: release.facing, index,
-      frame: row * SERPENT_CAST_CLIP.framesPerDirection + index, serpentCast: true, releaseOrigin: release.origin };
+      && now >= release.t && now - release.t < SERPENT_CAST_TAIL_MS) {
+    const index = frameAt(SERPENT_CAST_CLIP, SERPENT_KIT.castRelease.delayMs + (now - release.t));
+    // Pin the jaws to the jet only during release. Movement can interrupt recovery.
+    const emitting = index === SERPENT_KIT.castRelease.sourceFrameIndex;
+    if (emitting || actor.state === 'idle') {
+      const row = anim.rowOrder.indexOf(release.facing);
+      return { action: 'attack', direction: release.facing, index,
+        frame: row * SERPENT_CAST_CLIP.framesPerDirection + index, serpentCast: true,
+        ...(emitting ? { releaseOrigin: release.origin } : {}) };
+    }
   }
   if (actor.bladeReversal && actor.state === 'attack') {
     const index = Math.min(1, frameAt(SAMURAI_CHARGE_CLIP, actor.stateMs));
@@ -128,6 +134,15 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
   }
   let action: Action;
   let index: number;
+  // Void opens on release. Play the remaining frames only while the boss stays idle.
+  if (actor.regentCastTail && actor.state === 'idle') {
+    const elapsed = impactTimeMs(REGENT_CAST_CLIP) + actor.stateMs;
+    if (elapsed < clipLengthMs(REGENT_CAST_CLIP)) {
+      index = frameAt(REGENT_CAST_CLIP, elapsed);
+      return { action: 'attack', direction: actor.facing, index, regentCast: true,
+        frame: anim.rowOrder.indexOf(actor.facing) * REGENT_CAST_CLIP.framesPerDirection + index };
+    }
+  }
   switch (actor.state) {
     case 'dead':
       action = 'death';
@@ -136,10 +151,16 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
     case 'attack':
       action = 'attack';
       if (actor.attack?.voidWindup) {
-        const elapsed = actor.attack.elapsedMs * clipLengthMs(REGENT_CAST_CLIP) / actor.attack.castMs;
+        const elapsed = actor.attack.elapsedMs * impactTimeMs(REGENT_CAST_CLIP) / actor.attack.castMs;
         index = frameAt(REGENT_CAST_CLIP, elapsed);
         const row = anim.rowOrder.indexOf(actor.facing);
         return { action, direction: actor.facing, index, frame: row * REGENT_CAST_CLIP.framesPerDirection + index, regentCast: true };
+      }
+      if (actor.attack && !actor.attack.skillId && actor.regentBasic && actor.regentBasic !== 'attack') {
+        const clip = regent.clips[actor.regentBasic] as ClipDef;
+        index = frameAt(clip, attackClipTime(actor.attack));
+        return { action, direction: actor.facing, index, regentAction: actor.regentBasic,
+          frame: anim.rowOrder.indexOf(actor.facing) * clip.framesPerDirection + index };
       }
       if (actor.attack?.serpentCast) {
         const clip = SERPENT_CAST_CLIP;
@@ -293,10 +314,17 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
         return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, vharokAction: 'phase-transition' };
       }
       if (actor.attack?.vharokCast) {
-        const castClip = (anim.clips as Record<string, typeof anim.clips.attack | undefined>).cast ?? anim.clips.attack;
-        index = frameAt(castClip, attackClipTime(actor.attack));
+        const atk = actor.attack;
+        const vharokAction = atk.skillId === 'earthbreaker' ? 'attack-guillotine'
+          : atk.skillId === 'abyssal-cleave' ? 'attack' : 'cast';
+        const clip = (anim.clips as Record<string, ClipDef>)[vharokAction];
+        // Each skill has its own warning and recovery, independent of the body sheet.
+        const cue = impactTimeMs(clip);
+        const elapsed = atk.elapsedMs < atk.impactMs ? atk.elapsedMs * cue / atk.impactMs
+          : cue + (atk.elapsedMs - atk.impactMs) * (clipLengthMs(clip) - cue) / (atk.lengthMs - atk.impactMs);
+        index = frameAt(clip, elapsed);
         const row = anim.rowOrder.indexOf(actor.facing);
-        return { action, direction: actor.facing, index, frame: row * castClip.framesPerDirection + index, vharokAction: 'cast' };
+        return { action, direction: actor.facing, index, frame: row * clip.framesPerDirection + index, vharokAction };
       }
       if (actor.attack?.vharokBasicVariant === 'hook') {
         const hookClip = (anim.clips as Record<string, typeof anim.clips.attack | undefined>)['attack-hook'] ?? anim.clips.attack;

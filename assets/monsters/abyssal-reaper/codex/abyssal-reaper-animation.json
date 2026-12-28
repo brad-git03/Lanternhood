@@ -1,0 +1,151 @@
+{
+  "id": "abyssal-reaper",
+  "name": "Vharok",
+  "frameSize": {
+    "width": 200,
+    "height": 186
+  },
+  "groundAnchor": {
+    "x": 100,
+    "y": 156
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "sheetPattern": "abyssal-reaper-{action}-4dir.png",
+  "clips": {
+    "idle": {
+      "framesPerDirection": 6,
+      "durationMs": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "playback": "loop"
+    },
+    "walk": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        110,
+        95,
+        105,
+        110,
+        110,
+        95,
+        105,
+        110
+      ],
+      "playback": "loop"
+    },
+    "hurt": {
+      "framesPerDirection": 4,
+      "durationMs": [
+        70,
+        110,
+        110,
+        100
+      ],
+      "playback": "once"
+    },
+    "attack": {
+      "framesPerDirection": 10,
+      "durationMs": [
+        85,
+        103,
+        164,
+        58,
+        68,
+        88,
+        139,
+        89,
+        96,
+        80
+      ],
+      "playback": "once",
+      "impactIndex": 4
+    },
+    "attack-hook": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        90,
+        100,
+        110,
+        70,
+        75,
+        90,
+        95,
+        90
+      ],
+      "playback": "once",
+      "impactIndex": 3
+    },
+    "attack-guillotine": {
+      "framesPerDirection": 10,
+      "durationMs": [
+        110,
+        130,
+        140,
+        160,
+        105,
+        115,
+        100,
+        90,
+        105,
+        100
+      ],
+      "playback": "once",
+      "impactIndex": 4
+    },
+    "cast": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        105,
+        120,
+        150,
+        165,
+        105,
+        110,
+        115,
+        90
+      ],
+      "playback": "once",
+      "releaseIndex": 4
+    },
+    "phase-transition": {
+      "framesPerDirection": 8,
+      "durationMs": [
+        95,
+        120,
+        170,
+        105,
+        150,
+        155,
+        135,
+        120
+      ],
+      "playback": "once"
+    },
+    "death": {
+      "framesPerDirection": 10,
+      "durationMs": [
+        100,
+        110,
+        115,
+        110,
+        120,
+        100,
+        110,
+        120,
+        125,
+        0
+      ],
+      "playback": "hold-last"
+    }
+  }
+}
