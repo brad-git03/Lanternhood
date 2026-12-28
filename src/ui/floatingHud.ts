@@ -21,6 +21,7 @@ import type { Location } from './overworld';
 import { mountWorldMap } from './worldMap';
 import { mountMinimap } from './minimap';
 import { mountMonsterAlbum } from './monsterCards';
+import { mountAdventureGuide } from './adventureGuide';
 import { countClaimableMilestones } from '../sim/monsterAlbum';
 import { isSupabaseConfigured, signOutAccount, type AuthAccount } from '../auth/authService';
 import { cloudSync, fetchCloudSave, summarizeSave, uploadCloudSave } from '../auth/cloudSave';
@@ -213,6 +214,9 @@ export function mountFloatingHud({
           <button id="floating-journal-btn" class="dock-icon-btn" type="button" aria-label="Adventurer's Journal" data-tooltip="Journal" aria-haspopup="dialog" aria-controls="rank-journal-modal">
             <span class="dock-journal-glyph" aria-hidden="true">📜</span>
             <span id="floating-journal-badge" class="floating-badge" hidden>0</span>
+          </button>
+          <button id="floating-guide-btn" class="dock-icon-btn" type="button" aria-label="Adventure Guide" data-tooltip="Adventure Guide" aria-haspopup="dialog" aria-controls="adventure-guide-modal">
+            <span class="dock-journal-glyph" aria-hidden="true">📘</span>
           </button>
           <button id="floating-workers-btn" class="dock-icon-btn" type="button" aria-label="Workers" data-tooltip="Workers" aria-haspopup="dialog" aria-controls="workers-modal" hidden>
             <img src="${MENU_ICON_URLS.worker}" width="28" height="28" alt="">
@@ -628,6 +632,14 @@ export function mountFloatingHud({
   const settingsStatus = $('settings-status');
 
   mountMonsterAlbum(appRoot, store, bar.querySelector<HTMLButtonElement>('#floating-monster-album-btn')!);
+  mountAdventureGuide({
+    root: appRoot,
+    store,
+    opener: bar.querySelector<HTMLButtonElement>('#floating-guide-btn')!,
+    isWorldReady,
+    onTravel: (loc) => onTravel(loc),
+    onOpenDungeons,
+  });
 
   const DOCK_FEATURE_BUTTONS: ReadonlyArray<{ id: string; feature: DockFeatureId; baseTooltip: string }> = [
     { id: 'floating-shop-btn', feature: 'shop', baseTooltip: 'Shop' },

@@ -1,0 +1,1246 @@
+/* ============================================================================
+   Adventure Guide — Archive Grid & Lantern Tome Showcase Pedestal
+   Palette: Dark Wood #3e2824/#55372d, Obsidian #17161c/#1f1d25,
+            Lantern Gold #d5a676/#ffe5b4/#f2c97d, Emerald #7ce39c, Coral #ff8e8e
+   Desktop: Centered Modal (~58% Archive Grid | ~42% Showcase Pedestal)
+   Mobile Landscape (max-height: 500px): True 100vw x 100dvh + Left Sidebar
+   Mobile Portrait (max-width: 760px): Fullscreen 4-col Grid -> Showcase Drill-down
+   ============================================================================ */
+
+#adventure-guide-modal {
+  --guide-gutter: clamp(8px, 2.5vmin, 24px);
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: min(1140px, calc(100dvw - 2 * var(--guide-gutter) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  height: min(780px, calc(100dvh - 2 * var(--guide-gutter) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  overflow: hidden;
+  padding: 0;
+}
+
+#adventure-guide-modal .inventory-header {
+  flex: none;
+  gap: 10px;
+}
+
+.guide-header-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #55372d;
+  background: #2b1d1b;
+  font-size: 18px;
+  flex: 0 0 auto;
+}
+
+.guide-header-sub {
+  margin-left: auto;
+  margin-right: 10px;
+  padding: 4px 10px;
+  border: 2px solid #55372d;
+  background: #2b1d1b;
+  color: #ffe5b4;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Shell: Desktop top 6-tab bar + main workspace */
+.guide-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 2px solid #55372d;
+  background: #17161c;
+}
+
+.guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  padding: 7px 8px;
+  background: #3e2824;
+  border-bottom: 2px solid #55372d;
+}
+
+.guide-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 2px solid #57382b;
+  background: #573b35;
+  color: #f4dcc0;
+  font: 700 13px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#adventure-guide-modal .guide-tabs .guide-tab:hover {
+  background: #6b4940;
+  color: #fff2de;
+}
+
+#adventure-guide-modal .guide-tabs .guide-tab.active,
+#adventure-guide-modal .guide-tabs .guide-tab[aria-selected='true'],
+#adventure-guide-modal .guide-tabs .guide-tab[aria-selected='true']:hover {
+  background: #d5a676;
+  color: #291b1a;
+  border-color: #ffe1ad;
+  box-shadow: inset 0 2px #f2cca0;
+}
+
+.guide-tab:focus-visible {
+  outline: 2px solid #ffe5b4;
+  outline-offset: 2px;
+}
+
+.guide-tab-ico {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  fill: currentColor;
+  opacity: 0.92;
+}
+
+/* Main workspace: Archive Split (~58% Left Grid | ~42% Right Showcase) */
+.guide-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 78% 24%, rgba(213, 166, 118, 0.14), transparent 46%),
+    linear-gradient(180deg, #1b1822 0%, #15141a 100%);
+}
+
+/* Basics tab uses a narrower topic list + wider readable guide pane */
+.guide-body.is-basics-mode {
+  grid-template-columns: 270px minmax(0, 1fr);
+}
+
+/* ============================================================================
+   LEFT ARCHIVE PANE (Filter Pills + Grouped Square Icon Grid)
+   ============================================================================ */
+.guide-master {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 2px solid #3c2c2c;
+  background: rgba(23, 21, 29, 0.88);
+}
+
+.guide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  background: #241f2a;
+  border-bottom: 2px solid #362d3c;
+  flex: none;
+}
+
+.guide-search {
+  flex: 1 1 160px;
+  min-width: 120px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 2px solid #4e3b3a;
+  background: #141319;
+  color: #f6ead9;
+  font: 600 12px/1.2 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.guide-search::placeholder {
+  color: #98899d;
+}
+
+.guide-search:focus {
+  outline: none;
+  border-color: #d5a676;
+}
+
+.guide-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Compact pill-like dropdowns inspired by the reference */
+.guide-select {
+  padding: 6px 10px;
+  border: 2px solid #5a4035;
+  background: #2f2326;
+  color: #ffe5b4;
+  font: 700 12px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.guide-select:hover,
+.guide-select:focus {
+  outline: none;
+  border-color: #d5a676;
+  background: #3b2b2c;
+}
+
+.guide-chip-btn {
+  padding: 5px 10px;
+  border: 2px solid #553c34;
+  background: #2b2126;
+  color: #e6d3be;
+  font: 700 12px/1.15 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.guide-chip-btn:hover {
+  background: #3d2d30;
+  color: #fff2de;
+}
+
+#adventure-guide-modal .guide-chip-btn.active {
+  background: #d5a676;
+  color: #291b1a;
+  border-color: #ffe1ad;
+}
+
+.guide-list-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: #b4a3b5;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Scrollable archive container */
+.guide-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Ornamental centered section divider (like "Lv.90 - Lv.99") */
+.guide-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-group-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d5a676;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.guide-group-divider::before,
+.guide-group-divider::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #6c4c3c, transparent);
+}
+
+/* Square Icon-Tile Grid (5-6 columns on desktop) */
+.guide-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.guide-tile-grid.has-captions {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.guide-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 6px;
+  border: 2px solid #3c3447;
+  background: linear-gradient(180deg, #24212d 0%, #191720 100%);
+  color: #f4e6d2;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.guide-tile:hover {
+  border-color: #9e7356;
+  background: linear-gradient(180deg, #2f2937 0%, #1f1c28 100%);
+  transform: translateY(-1px);
+}
+
+/* Rarity & Role subtle tile borders */
+.guide-tile.tile-common { border-color: #5b5a6b; }
+.guide-tile.tile-rare { border-color: #4b7db8; background: linear-gradient(180deg, #1f293a 0%, #171c28 100%); }
+.guide-tile.tile-legendary { border-color: #c78f3c; background: linear-gradient(180deg, #332719 0%, #211914 100%); }
+.guide-tile.tile-mythic { border-color: #a959cc; background: linear-gradient(180deg, #2d1e38 0%, #1c1524 100%); }
+.guide-tile.tile-boss { border-color: #b84b4b; background: linear-gradient(180deg, #331c22 0%, #1e1418 100%); }
+.guide-tile.tile-melee { border-color: #915538; }
+.guide-tile.tile-ranged { border-color: #467b58; }
+.guide-tile.tile-mage { border-color: #54649c; }
+
+/* Selected square tile highlight (warm gold ring) */
+#adventure-guide-modal .guide-tile.selected {
+  border-color: #ffe5b4;
+  box-shadow: 0 0 0 2px #d5a676, inset 0 0 14px rgba(242, 201, 125, 0.25);
+  background: linear-gradient(180deg, #3d2c25 0%, #251b1a 100%);
+}
+
+.guide-tile-art {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 26px;
+}
+
+.guide-tile-art img,
+.guide-tile-art canvas {
+  max-width: 48px;
+  max-height: 48px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.guide-tile-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 1px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  background: rgba(20, 18, 24, 0.88);
+  border: 1px solid #6a4c3e;
+  color: #ffe5b4;
+  line-height: 1.1;
+}
+
+.guide-tile-caption {
+  width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f3dfbe;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Basics topic list item */
+.guide-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 2px solid #2e2938;
+  background: #1f1d25;
+  color: #f4e6d2;
+  text-align: left;
+  cursor: pointer;
+  font: 600 13px/1.25 'Pixelify Sans', system-ui, sans-serif;
+}
+
+.guide-list-item:hover {
+  background: #292533;
+  border-color: #6b4940;
+}
+
+.guide-list-item.selected {
+  background: #332625;
+  border-color: #d5a676;
+  box-shadow: inset 3px 0 0 #ffe1ad;
+}
+
+.guide-list-thumb {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #3c3447;
+  background: #15141a;
+  font-size: 17px;
+}
+
+.guide-list-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.guide-list-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe5b4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guide-list-sub {
+  font-size: 11px;
+  color: #b7a9be;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================================================
+   RIGHT SHOWCASE PEDESTAL PANE
+   ============================================================================ */
+.guide-detail {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 14px;
+  gap: 10px;
+  color: #efe2cf;
+}
+
+.guide-detail.is-scrollable-basics {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px 22px;
+  gap: 14px;
+}
+
+.guide-back-btn {
+  display: none;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 2px solid #57382b;
+  background: #3e2824;
+  color: #ffe5b4;
+  font: 700 12px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+  flex: none;
+}
+
+/* Centered Title Banner (like "Angelic Ring [2]" in reference) */
+.guide-showcase-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.guide-banner-title {
+  width: 100%;
+  max-width: 340px;
+  margin: 0;
+  padding: 6px 16px;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.2;
+  color: #ffe5b4;
+  border: 2px solid #8a6248;
+  background: linear-gradient(90deg, rgba(62, 40, 36, 0.3) 0%, #4b312a 20%, #5a3b30 50%, #4b312a 80%, rgba(62, 40, 36, 0.3) 100%);
+  box-shadow: inset 0 1px rgba(255, 229, 180, 0.25);
+}
+
+.guide-banner-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f2c97d;
+}
+
+/* Floating Sprite/Icon over Open Lantern Tome Pedestal */
+.guide-pedestal {
+  position: relative;
+  height: 126px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+}
+
+.guide-pedestal-glow {
+  position: absolute;
+  top: 8px;
+  width: 130px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 201, 125, 0.36) 0%, rgba(213, 166, 118, 0.12) 48%, transparent 72%);
+  pointer-events: none;
+}
+
+.guide-pedestal-art {
+  position: relative;
+  z-index: 2;
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  margin-bottom: -10px;
+  font-size: 42px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  animation: guideFloat 3.2s ease-in-out infinite;
+}
+
+.guide-pedestal-art img,
+.guide-pedestal-art canvas {
+  max-width: 72px;
+  max-height: 72px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.guide-pedestal-book {
+  position: relative;
+  z-index: 1;
+  width: 196px;
+  height: 44px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+
+@keyframes guideFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-pedestal-art { animation: none; }
+}
+
+/* 3-Column Quick Spec Strip (like Type | Level | Socket) */
+.guide-spec-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 4px;
+  border-top: 1px solid #3c2f36;
+  border-bottom: 1px solid #3c2f36;
+  flex: none;
+}
+
+.guide-spec-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+
+.guide-spec-label {
+  font-size: 11px;
+  color: #a998ac;
+  font-weight: 600;
+}
+
+.guide-spec-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe5b4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Sub-tabbed Inspection Card (like Stats | Recommend) */
+.guide-subcard {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #44353c;
+  background: rgba(25, 22, 31, 0.92);
+  overflow: hidden;
+}
+
+.guide-subtabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #2b2126;
+  border-bottom: 2px solid #44353c;
+  flex: none;
+}
+
+.guide-subtab {
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  color: #c8b6c2;
+  font: 700 12px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.guide-subtab:hover {
+  background: rgba(213, 166, 118, 0.12);
+  color: #ffe5b4;
+}
+
+#adventure-guide-modal .guide-subtab.active {
+  background: #d5a676;
+  color: #291b1a;
+  box-shadow: inset 0 2px #f2cca0;
+}
+
+.guide-subpanel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Prominent Bottom CTA Button (like "How to Obtain") */
+.guide-cta-wrap {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  padding-top: 2px;
+}
+
+.guide-cta-btn {
+  min-width: 190px;
+  padding: 9px 22px;
+  border: 2px solid #ffe1ad;
+  background: linear-gradient(180deg, #e2b886 0%, #c8945e 100%);
+  color: #291b1a;
+  font: 700 14px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: inset 0 2px rgba(255, 245, 224, 0.55), 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.guide-cta-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #edc798 0%, #d4a16c 100%);
+}
+
+.guide-cta-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-color: #55372d;
+  background: #3a2e2e;
+  color: #b5a7a7;
+  box-shadow: none;
+}
+
+/* In-card Overlay Sheet ("How to Obtain" / "Where to Find") */
+.guide-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(14, 12, 18, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.guide-sheet-backdrop[hidden] {
+  display: none;
+}
+
+.guide-sheet {
+  width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #d5a676;
+  background: #1e1a24;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+
+.guide-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #3e2824;
+  border-bottom: 2px solid #55372d;
+}
+
+.guide-sheet-title {
+  margin: 0;
+  font-size: 14px;
+  color: #ffe5b4;
+}
+
+.guide-sheet-close {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #55372d;
+  background: #2b1d1b;
+  color: #ffe5b4;
+  font: 700 16px/1 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.guide-sheet-close:hover {
+  background: #573b35;
+}
+
+.guide-sheet-body {
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Shared detail content typography & chips */
+.guide-stat-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-stat-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed rgba(213, 166, 118, 0.16);
+}
+
+.guide-stat-line:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.guide-stat-k {
+  color: #b7a9be;
+}
+
+.guide-stat-v {
+  font-weight: 700;
+  color: #ffe5b4;
+  text-align: right;
+}
+
+.guide-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #dcd0e0;
+}
+
+.guide-tip-box {
+  padding: 9px 11px;
+  border: 2px solid #57452a;
+  background: #272018;
+  color: #f7dfb4;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.guide-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.guide-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid #4c4156;
+  background: #2a2534;
+  color: #efe2cf;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.guide-badge-gold { border-color: #d5a676; background: #3d2c22; color: #ffe5b4; }
+.guide-badge-melee { border-color: #b46a3f; background: #36221b; color: #f0a46b; }
+.guide-badge-ranged { border-color: #4f8e64; background: #1d3126; color: #8fd4a4; }
+.guide-badge-mage { border-color: #6273b5; background: #21263d; color: #a7b8ff; }
+.guide-badge-boss { border-color: #d95b5b; background: #3d1c22; color: #ff9c9c; }
+
+.guide-rarity-common { border-color: #828291; color: #dcdce6; background: #262630; }
+.guide-rarity-rare { border-color: #5b9be6; color: #9ecbff; background: #1d293b; }
+.guide-rarity-legendary { border-color: #e6a947; color: #ffd787; background: #382a17; }
+.guide-rarity-mythic { border-color: #c86bf0; color: #ebadff; background: #311d3d; }
+
+.guide-weak { color: #7ce39c; font-weight: 700; }
+.guide-resist { color: #ff8e8e; font-weight: 700; }
+
+.guide-link-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.guide-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 2px solid #55372d;
+  background: #2c2224;
+  color: #ffe5b4;
+  font: 700 11.5px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.guide-link-btn:hover {
+  background: #46322d;
+  border-color: #d5a676;
+}
+
+.guide-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.guide-row-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 9px;
+  border: 1px solid #353042;
+  background: #17151d;
+}
+
+.guide-row-ico {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  image-rendering: pixelated;
+  border: 1px solid #493b4f;
+  background: #121116;
+  object-fit: contain;
+}
+
+.guide-row-main {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.guide-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.guide-row-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffe5b4;
+}
+
+.guide-row-sub {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #cfc3d4;
+}
+
+.guide-row-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7ce39c;
+}
+
+/* Basics Cards */
+.guide-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 2px solid #3c3447;
+  background: linear-gradient(180deg, #25212d 0%, #1d1a24 100%);
+}
+
+.guide-hero-art {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #55372d;
+  background: #141319;
+  font-size: 28px;
+}
+
+.guide-hero-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.guide-hero-title {
+  margin: 0;
+  font-size: 19px;
+  color: #ffe5b4;
+}
+
+.guide-hero-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #dcd0e0;
+}
+
+.guide-card {
+  padding: 12px 14px;
+  border: 2px solid #332e3c;
+  background: #1f1d25;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-card-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #f2c97d;
+  border-bottom: 1px solid #332e3c;
+  padding-bottom: 6px;
+}
+
+.guide-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #e5d9e8;
+}
+
+.guide-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: #9e90a8;
+  font-size: 13px;
+}
+
+.guide-class-walk {
+  transform: scale(1.25);
+}
+
+/* ============================================================================
+   MOBILE PORTRAIT (<= 760px): Fullscreen 4-col Grid -> Showcase Drill-down
+   ============================================================================ */
+@media (max-width: 760px) {
+  #adventure-guide-modal {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+  }
+
+  .guide-header-sub {
+    display: none;
+  }
+
+  .guide-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 6px;
+    scrollbar-width: none;
+  }
+
+  .guide-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .guide-tab {
+    flex: 1 0 auto;
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .guide-body,
+  .guide-body.is-basics-mode {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-master {
+    border-right: 0;
+  }
+
+  .guide-tile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .guide-tile-grid.has-captions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .guide-detail {
+    display: none;
+    padding: 10px 12px 14px;
+  }
+
+  .guide-body.is-detail-open .guide-master {
+    display: none;
+  }
+
+  .guide-body.is-detail-open .guide-detail {
+    display: flex;
+  }
+
+  .guide-back-btn {
+    display: inline-flex;
+  }
+}
+
+/* ============================================================================
+   MOBILE LANDSCAPE (short viewport <= 500px): True 100vw x 100dvh Fullscreen
+   Left 104px Tab Sidebar | 52% 4-col Archive Grid | 48% Compact Showcase Pedestal
+   ============================================================================ */
+@media (orientation: landscape) and (max-height: 500px) {
+  #adventure-guide-modal {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+  }
+
+  #adventure-guide-modal .inventory-header {
+    min-height: 36px;
+    padding: 3px 10px;
+  }
+
+  .guide-header-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+
+  #adventure-guide-modal .inventory-header h2 {
+    font-size: 15px;
+  }
+
+  .guide-header-sub {
+    display: none;
+  }
+
+  .guide-shell {
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .guide-tabs {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 5px;
+    gap: 4px;
+    border-bottom: 0;
+    border-right: 2px solid #55372d;
+  }
+
+  .guide-tab {
+    justify-content: flex-start;
+    min-height: 34px;
+    padding: 4px 7px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+
+  .guide-body {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+
+  .guide-body.is-basics-mode {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .guide-body.is-detail-open .guide-master {
+    display: flex;
+  }
+
+  .guide-detail,
+  .guide-body.is-detail-open .guide-detail {
+    display: flex;
+    padding: 7px 10px 8px;
+    gap: 6px;
+  }
+
+  .guide-back-btn {
+    display: none;
+  }
+
+  .guide-controls {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  .guide-search {
+    padding: 4px 7px;
+    font-size: 11px;
+    min-width: 90px;
+  }
+
+  .guide-select {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .guide-chip-btn {
+    padding: 3px 7px;
+    font-size: 10.5px;
+  }
+
+  .guide-list {
+    padding: 7px 8px;
+    gap: 8px;
+  }
+
+  .guide-tile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .guide-tile-grid.has-captions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .guide-tile {
+    min-height: 60px;
+    padding: 4px;
+  }
+
+  .guide-tile-art {
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+  }
+
+  .guide-tile-art img,
+  .guide-tile-art canvas {
+    max-width: 38px;
+    max-height: 38px;
+  }
+
+  .guide-banner-title {
+    font-size: 14px;
+    padding: 4px 10px;
+  }
+
+  .guide-banner-sub {
+    font-size: 11px;
+  }
+
+  .guide-pedestal {
+    height: 78px;
+    padding-bottom: 2px;
+  }
+
+  .guide-pedestal-glow {
+    width: 96px;
+    height: 62px;
+  }
+
+  .guide-pedestal-art {
+    width: 54px;
+    height: 54px;
+    margin-bottom: -8px;
+    font-size: 30px;
+  }
+
+  .guide-pedestal-art img,
+  .guide-pedestal-art canvas {
+    max-width: 48px;
+    max-height: 48px;
+  }
+
+  .guide-pedestal-book {
+    width: 140px;
+    height: 30px;
+  }
+
+  .guide-spec-strip {
+    padding: 4px 2px;
+  }
+
+  .guide-spec-label {
+    font-size: 10px;
+  }
+
+  .guide-spec-val {
+    font-size: 11.5px;
+  }
+
+  .guide-subtab {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .guide-subpanel {
+    padding: 7px 9px;
+    gap: 6px;
+  }
+
+  .guide-stat-line {
+    font-size: 11.5px;
+    padding-bottom: 3px;
+  }
+
+  .guide-cta-btn {
+    min-width: 150px;
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+}
