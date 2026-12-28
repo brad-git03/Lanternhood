@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Last Lantern · Kill XP Popup Mockup</title>
+  <style>
+    :root {
+      --bg: #0f1219;
+      --panel: #171c27;
+      --border: #2a3346;
+      --text: #e6ebf5;
+      --muted: #9aa6be;
+      --xp-bg: rgba(11, 34, 24, 0.88);
+      --xp-border: #34d399;
+      --xp-text: #7ef9b4;
+      --xp-star: #fde68a;
+      --boss-bg: rgba(34, 24, 10, 0.92);
+      --boss-border: #f5c25b;
+      --boss-text: #86efac;
+      --boss-star: #fde047;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 20px; }
+    header h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: 0.01em; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* Static comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 12px;
+    }
+    .swatch {
+      background: radial-gradient(circle at 50% 60%, #263144 0%, #151a24 100%);
+      border: 1px solid #263044;
+      border-radius: 10px;
+      padding: 18px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 102px;
+      justify-content: space-between;
+    }
+    .swatch.wild {
+      background: radial-gradient(circle at 50% 60%, #4b6b3c 0%, #2f4727 100%);
+    }
+    .swatch .caption {
+      font-size: 11px;
+      color: #c5d0e6;
+      text-align: center;
+    }
+
+    /* Combat popup styles matching CryptScene / OverworldScene */
+    .dmg {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: #ffe2a0;
+      text-shadow:
+        -1.5px -1.5px 0 #090b12,
+         1.5px -1.5px 0 #090b12,
+        -1.5px  1.5px 0 #090b12,
+         1.5px  1.5px 0 #090b12,
+         0      2px   2px rgba(0,0,0,0.6);
+    }
+    .dmg.adv { font-size: 18px; color: #ff7a4a; }
+    .dmg.heal { font-size: 15px; color: #9ff0b0; }
+    .dmg.crit {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 10px;
+      background: radial-gradient(circle, #ff9933 0%, #e65c00 62%, transparent 72%);
+      color: #fff4dc;
+      font-size: 17px;
+      line-height: 1;
+    }
+    .dmg.crit small {
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      margin-bottom: 1px;
+    }
+
+    /* New XP pill badge */
+    .xp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px 2px 6px;
+      border-radius: 999px;
+      background: var(--xp-bg);
+      border: 1.5px solid var(--xp-border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55), 0 0 8px rgba(52, 211, 153, 0.25);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--xp-text);
+      white-space: nowrap;
+      line-height: 1.2;
+      user-select: none;
+    }
+    .xp-pill .star {
+      color: var(--xp-star);
+      font-size: 11px;
+      line-height: 1;
+    }
+    .xp-pill.boss {
+      padding: 3px 10px 3px 8px;
+      background: var(--boss-bg);
+      border-color: var(--boss-border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 12px rgba(245, 194, 91, 0.38);
+      font-size: 13px;
+      color: var(--boss-text);
+    }
+    .xp-pill.boss .star {
+      color: var(--boss-star);
+      font-size: 12px;
+    }
+
+    /* Live interactive stage */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    button {
+      background: #222b3d;
+      color: var(--text);
+      border: 1px solid #35435e;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #2c3850; border-color: #4f648a; }
+    button.primary { background: #144332; border-color: #34d399; color: #a7f3d0; }
+    button.primary:hover { background: #1a5841; }
+    button.boss-btn { background: #3f2d11; border-color: #f5c25b; color: #fde68a; }
+    button.boss-btn:hover { background: #523b16; }
+
+    .spacer { flex: 1; }
+
+    .stage {
+      position: relative;
+      height: 280px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2a3346;
+      background:
+        radial-gradient(ellipse at 50% 68%, rgba(74, 88, 120, 0.28), transparent 62%),
+        repeating-linear-gradient(30deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(-30deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 28px),
+        #161b26;
+      transition: background 0.25s ease;
+    }
+    .stage.wild {
+      background:
+        radial-gradient(ellipse at 50% 68%, rgba(124, 178, 86, 0.35), transparent 65%),
+        repeating-linear-gradient(30deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(-30deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 28px),
+        #37542e;
+    }
+    .stage-inner {
+      position: absolute;
+      inset: 0;
+      transform-origin: center center;
+      transition: transform 0.2s ease;
+    }
+    .stage.zoom-2 .stage-inner { transform: scale(1.65); }
+
+    .actor {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .actor-sprite {
+      width: 34px;
+      height: 40px;
+      border-radius: 8px 8px 4px 4px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 6px 10px rgba(0,0,0,0.45);
+      transition: opacity 0.35s ease, transform 0.25s ease;
+    }
+    .actor.hero .actor-sprite {
+      background: linear-gradient(180deg, #4b5e82, #2b3852);
+      border: 1.5px solid #93c5fd;
+    }
+    .actor.monster .actor-sprite {
+      background: linear-gradient(180deg, #6d4c5c, #3e2834);
+      border: 1.5px solid #d6a2b7;
+    }
+    .actor.boss .actor-sprite {
+      width: 48px;
+      height: 54px;
+      font-size: 24px;
+      background: linear-gradient(180deg, #6b3434, #331414);
+      border: 2px solid #f5c25b;
+    }
+    .actor.dead .actor-sprite {
+      opacity: 0.32;
+      transform: translateY(6px) scaleY(0.75);
+    }
+    .actor-label {
+      margin-top: 4px;
+      font-size: 10px;
+      color: #cbd5e1;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .floating {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .spec-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      display: grid;
+      gap: 4px;
+    }
+    .spec-list strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Kill XP Popup Mockup · <code>✦ +N Exp</code></h1>
+      <p>Visual comparison against existing damage/heal popups, plus an interactive playback stage for normal kills, crits, bosses, and AoE multi-kills.</p>
+    </header>
+
+    <section class="card">
+      <h2>1 · Side-by-Side Visual Distinction</h2>
+      <div class="compare-grid">
+        <div class="swatch">
+          <span class="dmg">18</span>
+          <span class="caption">Normal Damage<br>Serif · Bouncy arc</span>
+        </div>
+        <div class="swatch">
+          <span class="dmg adv">24+</span>
+          <span class="caption">Element Advantage<br>Serif · Bouncy arc</span>
+        </div>
+        <div class="swatch">
+          <span class="dmg crit"><small>CRIT</small>31</span>
+          <span class="caption">Critical Hit<br>Orange starburst</span>
+        </div>
+        <div class="swatch">
+          <span class="dmg heal">+12</span>
+          <span class="caption">Heal (Mend)<br>Plain mint serif</span>
+        </div>
+        <div class="swatch">
+          <span class="xp-pill"><span class="star">✦</span>+35 Exp</span>
+          <span class="caption"><strong>Normal Kill (Crypt)</strong><br>Emerald pill · Slow rise</span>
+        </div>
+        <div class="swatch wild">
+          <span class="xp-pill"><span class="star">✦</span>+35 Exp</span>
+          <span class="caption"><strong>Normal Kill (Wild)</strong><br>High contrast on grass</span>
+        </div>
+        <div class="swatch">
+          <span class="xp-pill boss"><span class="star">✦</span>+240 Exp</span>
+          <span class="caption"><strong>Boss / MVP Kill</strong><br>Gold-trimmed pill</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Interactive Motion &amp; Timing Preview</h2>
+      <div class="controls">
+        <button class="primary" id="btn-kill">Normal Kill (+35 Exp)</button>
+        <button class="primary" id="btn-crit">Crit Kill (+65 Exp)</button>
+        <button class="boss-btn" id="btn-boss">Boss / MVP Kill (+480 Exp)</button>
+        <button id="btn-aoe">AoE Triple Kill</button>
+        <span class="spacer"></span>
+        <button id="btn-bg">Toggle Wild / Crypt</button>
+        <button id="btn-zoom">Toggle 1× / 2× Zoom</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="stage-inner" id="stage-inner">
+          <div class="actor hero" style="left: 28%; top: 68%;">
+            <div class="actor-sprite">⚔️</div>
+            <div class="actor-label">Warden</div>
+          </div>
+          <div class="actor monster" id="m-main" style="left: 62%; top: 66%;">
+            <div class="actor-sprite">💀</div>
+            <div class="actor-label">Crypt Skeleton</div>
+          </div>
+          <div class="actor monster" id="m-left" style="left: 52%; top: 56%; display: none;">
+            <div class="actor-sprite">🟢</div>
+            <div class="actor-label">Slime</div>
+          </div>
+          <div class="actor monster" id="m-right" style="left: 72%; top: 74%; display: none;">
+            <div class="actor-sprite">🦇</div>
+            <div class="actor-label">Bat</div>
+          </div>
+          <div class="actor boss" id="m-boss" style="left: 64%; top: 68%; display: none;">
+            <div class="actor-sprite">👑</div>
+            <div class="actor-label">Crypt Sovereign (MVP)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3 · Agreed Behavior Spec</h2>
+      <ul class="spec-list">
+        <li><strong>Spawn location:</strong> Above the slain monster's ground position (vertical offset above the corpse).</li>
+        <li><strong>Combat modes:</strong> Both <strong>Wild maps</strong> (Overworld) and <strong>Crypt Dungeons</strong> (skipped in QA / Replay where no XP is awarded).</li>
+        <li><strong>Visual distinction:</strong> Compact dark-emerald rounded pill, thin bright emerald border, gold <code>✦</code> star, crisp sans-serif <code>+N Exp</code> text (matches party XP bar).</li>
+        <li><strong>Boss / MVP highlight:</strong> Slightly larger gold-trimmed pill (<code>#f5c25b</code> border, warm dark base) for mini-bosses and MVPs.</li>
+        <li><strong>Timing &amp; motion:</strong> Spawns ~150 ms after the killing blow so the bouncy damage number clears first, then gently pops in (scale 0.85 → 1.0) and drifts smoothly straight upward over ~1,200 ms (hold 450 ms, fade 750 ms). Respects simulation clock / Pause &amp; Step in CryptScene.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const inner = document.getElementById('stage-inner');
+    const mMain = document.getElementById('m-main');
+    const mLeft = document.getElementById('m-left');
+    const mRight = document.getElementById('m-right');
+    const mBoss = document.getElementById('m-boss');
+
+    function showOnly(list) {
+      [mMain, mLeft, mRight, mBoss].forEach((el) => {
+        el.style.display = list.includes(el) ? 'flex' : 'none';
+        el.classList.remove('dead');
+      });
+    }
+
+    function actorAnchor(el) {
+      const r = el.getBoundingClientRect();
+      const ir = inner.getBoundingClientRect();
+      const scale = stage.classList.contains('zoom-2') ? 1.65 : 1;
+      return {
+        x: (r.left + r.width / 2 - ir.left) / scale,
+        y: (r.top - ir.top) / scale,
+      };
+    }
+
+    function spawnDamage(x, y, text, isCrit) {
+      const el = document.createElement('div');
+      el.className = 'floating';
+      el.innerHTML = isCrit
+        ? `<span class="dmg crit"><small>CRIT</small>${text}</span>`
+        : `<span class="dmg">${text}</span>`;
+      inner.appendChild(el);
+      const start = performance.now();
+      const dur = isCrit ? 900 : 850;
+      const vx = (Math.random() > 0.5 ? 1 : -1) * (isCrit ? 34 : 26);
+      const vy = isCrit ? -110 : -88;
+      const g = 250;
+
+      function frame(now) {
+        const age = now - start;
+        if (age >= dur) { el.remove(); return; }
+        const s = age / 1000;
+        const bx = x + vx * s;
+        const by = y + vy * s + 0.5 * g * s * s;
+        const fade = Math.max(0, age - 200) / (dur - 200);
+        const pop = Math.min(1, age / 130);
+        const sc = pop < 0.5 ? 0.8 + 0.5 * (pop / 0.5) : 1.3 - 0.3 * ((pop - 0.5) / 0.5);
+        el.style.transform = `translate(${bx}px, ${by}px) translate(-50%, -100%) scale(${sc})`;
+        el.style.opacity = String(1 - fade);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function spawnXp(x, y, amount, isBoss, delayMs = 150) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'floating';
+        const formatted = amount.toLocaleString('en-US');
+        el.innerHTML = `<span class="xp-pill${isBoss ? ' boss' : ''}"><span class="star">✦</span>+${formatted} Exp</span>`;
+        inner.appendChild(el);
+        const start = performance.now();
+        const holdMs = isBoss ? 600 : 450;
+        const fadeMs = isBoss ? 800 : 750;
+        const total = holdMs + fadeMs;
+        const risePx = isBoss ? 34 : 28;
+
+        function frame(now) {
+          const age = now - start;
+          if (age >= total) { el.remove(); return; }
+          const t = age / total;
+          const easeOut = 1 - Math.pow(1 - t, 2);
+          const cy = y - risePx * easeOut;
+          const popT = Math.min(1, age / 160);
+          const sc = 0.84 + 0.16 * (1 - Math.pow(1 - popT, 3));
+          const fade = Math.max(0, age - holdMs) / fadeMs;
+          el.style.transform = `translate(${x}px, ${cy}px) translate(-50%, -100%) scale(${sc})`;
+          el.style.opacity = String(1 - fade);
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }, delayMs);
+    }
+
+    function playKill(el, dmg, xp, isCrit, isBoss) {
+      el.classList.remove('dead');
+      const pt = actorAnchor(el);
+      spawnDamage(pt.x, pt.y - 4, dmg, isCrit);
+      el.classList.add('dead');
+      spawnXp(pt.x, pt.y - 10, xp, isBoss, 150);
+      setTimeout(() => el.classList.remove('dead'), 1550);
+    }
+
+    document.getElementById('btn-kill').addEventListener('click', () => {
+      showOnly([mMain]);
+      playKill(mMain, '18', 35, false, false);
+    });
+    document.getElementById('btn-crit').addEventListener('click', () => {
+      showOnly([mMain]);
+      playKill(mMain, '42', 65, true, false);
+    });
+    document.getElementById('btn-boss').addEventListener('click', () => {
+      showOnly([mBoss]);
+      playKill(mBoss, '128', 480, true, true);
+    });
+    document.getElementById('btn-aoe').addEventListener('click', () => {
+      showOnly([mMain, mLeft, mRight]);
+      playKill(mLeft, '24+', 28, false, false);
+      setTimeout(() => playKill(mMain, '24+', 35, false, false), 60);
+      setTimeout(() => playKill(mRight, '24+', 28, false, false), 120);
+    });
+    document.getElementById('btn-bg').addEventListener('click', () => stage.classList.toggle('wild'));
+    document.getElementById('btn-zoom').addEventListener('click', () => stage.classList.toggle('zoom-2'));
+
+    // Auto-play once on load so the user sees it immediately.
+    setTimeout(() => document.getElementById('btn-kill').click(), 400);
+  </script>
+</body>
+</html>

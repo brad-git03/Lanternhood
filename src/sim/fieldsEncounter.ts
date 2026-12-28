@@ -45,6 +45,13 @@ export interface FieldDropEvent {
   card?: MonsterCardId;
 }
 
+export interface FieldXpPopupEvent {
+  monsterId: string;
+  pos: GridPoint;
+  xp: number;
+  isBoss: boolean;
+}
+
 export interface FieldsEncounter {
   /** Which wild map this deployment runs on. */
   mapId: WildMapId;
@@ -78,6 +85,8 @@ export interface FieldsEncounter {
   pendingXp: number;
   /** Per-troop combat XP earned on monster defeat (only living heroes at kill time), drained by the view/store. */
   pendingXpByTroop: Record<string, number>;
+  /** World-space XP popup events emitted on monster defeat, drained by the view. */
+  pendingXpPopups: FieldXpPopupEvent[];
   /** Number of monsters defeated since last drain (used for Field Stage hunt progress). */
   pendingKills: number;
   /** Per-monster-kind kills since last drain (used for Bestiary tracking). */
@@ -369,6 +378,7 @@ export function createFieldsEncounter(
     pendingDrops: [],
     pendingXp: 0,
     pendingXpByTroop: {},
+    pendingXpPopups: [],
     pendingKills: 0,
     pendingMonsterKills: {},
     pendingBossDefeats: [],
@@ -592,6 +602,12 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
         for (const heroId of eligibleHeroes) {
           fe.pendingXpByTroop[heroId] = (fe.pendingXpByTroop[heroId] ?? 0) + killXp;
         }
+        fe.pendingXpPopups.push({
+          monsterId: a.id,
+          pos: { ...a.pos },
+          xp: killXp,
+          isBoss,
+        });
       }
       fe.pendingKills += 1;
       fe.pendingMonsterKills[a.monster] = (fe.pendingMonsterKills[a.monster] ?? 0) + 1;

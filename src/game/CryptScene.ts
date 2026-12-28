@@ -9,7 +9,7 @@ import {
   createEncounter, queueManualSkill, restoreActorsOnLevelUp, setSkillMode as setEncSkillMode, syncSkillLoadout, SETUPS, STEP_MS, stepEncounter,
   type Encounter, type EncounterOptions, type EncounterSetup,
 } from '../sim/encounter';
-import { project } from '../sim/iso';
+import { project, type GridPoint } from '../sim/iso';
 import { gunnerShotSockets } from '../sim/class/gunner';
 import { attachPiercingTrail, drawPiercingTrail, projectileArcPx, projectilePath, sageShotOrigin, type BarrelLead } from './projectilePath';
 import { CRYSTAL_COLORS, stepMining, type MiningRun } from '../sim/mining';
@@ -18,6 +18,7 @@ import { ACTOR_SCALE, ActorView, SKILL_ICON_POPUP_OFFSET } from './ActorView';
 import { CASTER_KITS, PROJECTILE } from '../sim/class';
 import { MiningView } from './MiningView';
 import { formatDamagePopup, type DamagePopupSpec } from './damagePopup';
+import { createXpPopupContainer, formatXpPopup, sampleXpPopupFrame, type XpPopupSpec } from './xpPopup';
 import { resolveSkillProjectile, SkillFxView } from './SkillFxView';
 import { skillFxScale } from './skillFxScales';
 import { preloadCombatActors } from './preloadCombatActors';
@@ -52,6 +53,7 @@ interface DamagePopup {
   y: number;
   baseAlpha?: number;
   bounce?: { x0: number; vx: number; vy: number; gravity: number; punch: number };
+  xpSpec?: XpPopupSpec;
 }
 
 const textStyle = (size: number, color: string): Phaser.Types.GameObjects.Text.TextStyle => ({
@@ -543,6 +545,17 @@ export class CryptScene extends Phaser.Scene {
     }
   }
 
+  /** Spawn a floating `+N Exp` pill badge above a slain monster, timed on simulation time. */
+  spawnXpPopup(pos: GridPoint, amount: number, isBoss = false): void {
+    if (amount <= 0 || !this.encounter) return;
+    const ground = project(this.encounter.room.projection, pos);
+    const x = Math.round(ground.x);
+    const y = Math.round(ground.y) + POPUP_HEAD_OFFSET - 8;
+    const spec = formatXpPopup(amount, isBoss, 13);
+    const obj = createXpPopupContainer(this, x, y, spec, POPUP_DEPTH + 1);
+    this.popups.push({ obj, label: spec.label, spawnMs: this.encounter.timeMs, y, xpSpec: spec });
+  }
+
   /** A plain floating label (heals, blocks) that rises and fades like damage numbers. */
   private textPopup(x: number, y: number, text: string, color: string, t: number): void {
     const obj = this.add.text(Math.round(x), Math.round(y), text, textStyle(text.length > 4 ? 11 : 16, color))
@@ -554,6 +567,18 @@ export class CryptScene extends Phaser.Scene {
     const now = this.encounter.timeMs;
     this.popups = this.popups.filter((p) => {
       const ageMs = Math.max(0, now - p.spawnMs);
+      if (p.xpSpec) {
+        const frame = sampleXpPopupFrame(ageMs, p.xpSpec);
+        if (frame.done) {
+          p.obj.destroy();
+          return false;
+        }
+        p.obj.setVisible(frame.visible)
+          .setY(Math.round(p.y + frame.offsetY))
+          .setScale(frame.scale)
+          .setAlpha(frame.alpha);
+        return true;
+      }
       const fade = Math.max(0, ageMs - POPUP_HOLD_MS) / POPUP_FADE_MS;
       if (fade >= 1) {
         p.obj.destroy();

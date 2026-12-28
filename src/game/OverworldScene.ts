@@ -68,6 +68,7 @@ import {
 } from '../sim/guildWar';
 import { CRYSTAL_META, CRYSTAL_SHEETS, crystalSheetKey } from './assets';
 import { formatDamagePopup, type DamagePopupSpec } from './damagePopup';
+import { createXpPopupContainer, formatXpPopup, sampleXpPopupFrame, xpPopupTotalMs } from './xpPopup';
 import type { Element } from '../sim/elements';
 import { STEP_MS, type Team } from '../sim/encounter';
 import wizardWalk from '../../assets/characters/wizard/source/blender/out/wizard-body-walk-4dir.png';
@@ -2642,6 +2643,13 @@ export class OverworldScene extends Phaser.Scene {
       }
     }
 
+    if (this.fieldsEnc.pendingXpPopups.length > 0) {
+      const xpPopups = this.fieldsEnc.pendingXpPopups.splice(0, this.fieldsEnc.pendingXpPopups.length);
+      if (onFields) {
+        for (const xpEv of xpPopups) this.spawnXpPopup(xpEv.pos, xpEv.xp, xpEv.isBoss);
+      }
+    }
+
     const hadBossDefeat = this.fieldsEnc.pendingBossDefeats.length > 0;
     if (this.fieldsEnc.pendingKills > 0 || hadBossDefeat) {
       const kills = this.fieldsEnc.pendingKills;
@@ -2670,6 +2678,30 @@ export class OverworldScene extends Phaser.Scene {
         }
       }
     }
+  }
+
+  private spawnXpPopup(pos: { gx: number; gy: number }, amount: number, isBoss: boolean): void {
+    if (amount <= 0) return;
+    const p = project(this.projection, pos);
+    const x = Math.round(p.x);
+    const y = Math.round(p.y - 34);
+    const spec = formatXpPopup(amount, isBoss, 11);
+    const box = createXpPopupContainer(this, x, y, spec, 5050);
+    const duration = xpPopupTotalMs(spec);
+    this.tweens.addCounter({
+      from: 0,
+      to: duration,
+      duration,
+      onUpdate: (tw) => {
+        if (!box.scene) return;
+        const frame = sampleXpPopupFrame(tw.getValue() ?? 0, spec);
+        box.setVisible(frame.visible)
+          .setPosition(x, Math.round(y + frame.offsetY))
+          .setScale(frame.scale)
+          .setAlpha(frame.alpha);
+      },
+      onComplete: () => box.destroy(),
+    });
   }
 
   private spawnMvpPopup(x: number, y: number): void {

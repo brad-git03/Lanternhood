@@ -321,6 +321,7 @@ export class Expedition {
     if (this.phase === 'fighting') {
       let killXp = 0;
       let killGold = 0;
+      const killedXpPopups: Array<{ pos: { gx: number; gy: number }; xp: number; isBoss: boolean }> = [];
       const monsterKills: Partial<Record<MonsterKind, number>> = {};
       const droppedCards: MonsterCardId[] = [];
       const lvl = this.level ?? 1;
@@ -331,7 +332,11 @@ export class Expedition {
         if (a.team === 'crypt' && a.state === 'dead' && !this.awardedKillIds.has(a.id)) {
           this.awardedKillIds.add(a.id);
           const baseKillXp = cryptKillXpReward(a.monster ?? 'skeleton', lvl, a.boss, this.difficulty);
-          killXp += boostedCombatXp(baseKillXp, expTier);
+          const monsterXp = boostedCombatXp(baseKillXp, expTier);
+          killXp += monsterXp;
+          if (monsterXp > 0) {
+            killedXpPopups.push({ pos: { ...a.pos }, xp: monsterXp, isBoss: Boolean(a.boss) });
+          }
           killGold += cryptKillGoldReward(lvl, Boolean(a.boss));
           if (a.monster) {
             monsterKills[a.monster] = (monsterKills[a.monster] ?? 0) + 1;
@@ -348,6 +353,11 @@ export class Expedition {
       }
       if (killXp > 0 || killGold > 0 || Object.keys(monsterKills).length > 0 || droppedCards.length > 0) {
         const aliveHeroIds = livingHeroIds(enc);
+        if (aliveHeroIds.length > 0) {
+          for (const xpEv of killedXpPopups) {
+            this.scene.spawnXpPopup?.(xpEv.pos, xpEv.xp, xpEv.isBoss);
+          }
+        }
         const beforeAlbum = this.store.state.monsterAlbum;
         const cardEvents = droppedCards.map((id) => ({ id, isNew: !beforeAlbum.unlocked.includes(id) }));
         void this.store.commit((p) => {
