@@ -43,6 +43,7 @@ import { LevelUpEffect } from './levelUpFx';
 import { SKILL_ICON_SIZE, SkillIconView } from './SkillIconView';
 import { getWeaponEffect, getWeaponVisual, resolveWeaponOverlayKey } from './weaponAssets';
 import type { LegacyVharok } from './legacyVharok';
+import { ActorCastShadow, CRYPT_SHADOW_STYLE } from './castSilhouette';
 
 /** Integer scale from native sheet pixels to world pixels. */
 export const ACTOR_SCALE = 2;
@@ -58,6 +59,8 @@ export const SKILL_ICON_POPUP_OFFSET = SKILL_ICON_SIZE + SKILL_ICON_GAP;
 export class ActorView {
   readonly container: Phaser.GameObjects.Container;
   private readonly shadow: Phaser.GameObjects.Ellipse;
+  private readonly castShadow: ActorCastShadow;
+  private shadowCulled = false;
   private readonly body: Phaser.GameObjects.Sprite;
   private weapon: Phaser.GameObjects.Sprite | null = null;
   private weaponDef: WeaponDef | null = null;
@@ -108,7 +111,8 @@ export class ActorView {
 
     const { anim } = actor;
     const { width, height } = anim.frameSize;
-    this.shadow = scene.add.ellipse(0, 0, 13 * this.scale, 5 * this.scale, 0x000000, 0.35);
+    this.shadow = scene.add.ellipse(0, 0, 13 * this.scale, 5 * this.scale, 0x000000, 0.24);
+    this.castShadow = new ActorCastShadow(scene, CRYPT_SHADOW_STYLE);
     const initKey = isLanternClass(anim.id) ? lanternKey(anim.id, 'body', 'idle') : anim === AEGIS_SAGE_ANIM ? aegisSageBodyKey('idle') : actor.archer ? sheetKey('archer-cuff', 'idle') : actor.merchant ? merchantCuffKey('idle')
       : actor.ninja ? ninjaCuffKey('idle')
         : actor.brawler ? brawlerBodyKey('idle')
@@ -617,6 +621,7 @@ export class ActorView {
     this.syncEmergencyRetreat(actor);
     if (actor.dragoon) this.syncDragoonSpirit(actor, pose, now);
     this.syncBodyEffects(actor, now);
+    this.syncCastShadow(actor, pose, ground, lift);
     this.syncHitReaction(actor, now);
     this.hpBar.clear();
     const uiScale = Math.min(1, this.scale / ACTOR_SCALE);
@@ -1063,7 +1068,52 @@ export class ActorView {
     this.levelUp.step(deltaMs);
   }
 
+  /** Update the directional cast silhouette tint and effective alpha (biome + day/night). */
+  setShadowStyle(color: number, alpha: number): void {
+    this.castShadow.setStyle(color, alpha);
+  }
+
+  /** Hide or unhide the cast silhouette (e.g. when a scene hides or culls this actor). */
+  setShadowVisible(visible: boolean): void {
+    this.castShadow.setVisible(visible);
+  }
+
+  /** Mark whether this actor is culled off-screen so sync skips silhouette texture lookup. */
+  setShadowCulled(culled: boolean): void {
+    if (this.shadowCulled === culled) return;
+    this.shadowCulled = culled;
+    if (culled) this.castShadow.setVisible(false);
+  }
+
+  private syncCastShadow(actor: Combatant, pose: PoseFrame, ground: { x: number; y: number }, lift: number): void {
+    let alpha = this.body.alpha;
+    let visible = !this.shadowCulled && actor.state !== 'gone' && this.container.visible && this.body.visible;
+    if (actor.state === 'dead') {
+      const lastIdx = Math.max(1, actor.anim.clips.death.framesPerDirection - 1);
+      const frac = Math.min(1, pose.index / lastIdx);
+      alpha *= Math.max(0, 1 - frac);
+      if (alpha <= 0.01) visible = false;
+    }
+    const liftScale = lift > 0 ? 1 - Math.min(0.2, lift / 120) : 1;
+    if (lift > 0) alpha *= 1 - Math.min(0.35, lift / 80);
+    const s = this.scale * liftScale;
+    this.castShadow.sync({
+      key: this.body.texture.key,
+      frame: this.body.frame.name,
+      x: ground.x,
+      y: ground.y,
+      originX: this.body.originX,
+      originY: this.body.originY,
+      scaleX: s,
+      scaleY: s,
+      flipX: this.body.flipX,
+      visible,
+      alpha,
+    });
+  }
+
   destroy(): void {
+    this.castShadow.destroy();
     this.levelUp.destroy();
     this.skillIcon?.destroy();
     this.container.destroy();

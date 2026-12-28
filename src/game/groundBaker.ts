@@ -25,7 +25,16 @@ const SIL_B = 0.06;
 const SIL_C = -0.62;
 const SIL_D = 0.34;
 
-interface SilhouetteMeta {
+export interface SilhouetteRequest {
+  key: string;
+  frame?: string | number;
+  originX: number;
+  originY: number;
+  flipX?: boolean;
+  color: number;
+}
+
+export interface SilhouetteMeta {
   texKey: string;
   outW: number;
   outH: number;
@@ -35,9 +44,9 @@ interface SilhouetteMeta {
 
 const silhouetteMetaCache = new WeakMap<Phaser.Textures.TextureManager, Map<string, SilhouetteMeta | null>>();
 
-function getSilhouetteMeta(
+export function getSilhouetteMeta(
   scene: Phaser.Scene,
-  p: Extract<GroundPiece, { kind: 'silhouette' }>,
+  p: SilhouetteRequest,
 ): SilhouetteMeta | null {
   let cache = silhouetteMetaCache.get(scene.textures);
   if (!cache) {
@@ -49,7 +58,7 @@ function getSilhouetteMeta(
   const cacheKey = `__sil:${p.key}:${p.frame ?? 0}:${p.color.toString(16)}:${p.flipX ? 1 : 0}:${oxBucket}:${oyBucket}`;
   if (cache.has(cacheKey)) return cache.get(cacheKey)!;
 
-  if (!scene.textures.exists(p.key)) {
+  if (!scene.textures || typeof scene.textures.exists !== 'function' || typeof scene.textures.getFrame !== 'function' || !scene.textures.exists(p.key)) {
     cache.set(cacheKey, null);
     return null;
   }

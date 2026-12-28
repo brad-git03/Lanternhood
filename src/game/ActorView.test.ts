@@ -156,7 +156,7 @@ function makeFakeScene() {
         sprites.push(s);
         return s;
       }),
-      ellipse: vi.fn(() => ({ setDepth: vi.fn().mockReturnThis(), destroy: vi.fn() })),
+      ellipse: vi.fn(() => ({ setDepth: vi.fn().mockReturnThis(), setAlpha: vi.fn().mockReturnThis(), destroy: vi.fn() })),
       graphics: vi.fn(makeGraphics),
       container: vi.fn(makeContainer),
       text: addText,

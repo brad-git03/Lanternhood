@@ -137,6 +137,7 @@ import { CombatSfx } from './combatSfx';
 import { sound } from './audio';
 import { filterOverworldTexture, setOverworldMagFilter } from './overworldTextures';
 import { bakeGround, type GroundPiece } from './groundBaker';
+import { ActorCastShadow, type ActorShadowStyle } from './castSilhouette';
 import { getBiomeAtmosphere } from './dayNight';
 import { MapAtmosphereView } from './mapAtmosphere';
 import { clampHomeCenter, clampOverworldCenter, OverworldScenery } from './overworldScenery';
@@ -237,6 +238,7 @@ interface WalkerView {
   levelUp?: LevelUpEffect;
   questNpc?: { id: LanternQuestNpc; label: Phaser.GameObjects.Text };
   npcArt?: LanternNpcArt;
+  castShadow?: ActorCastShadow;
 }
 
 export class OverworldScene extends Phaser.Scene {
@@ -255,6 +257,7 @@ export class OverworldScene extends Phaser.Scene {
   /** Skewed sprite-silhouette cast shadows baked into their own chunks so night can fade them. */
   private castShadows: GroundPiece[] = [];
   private castShadowChunks: Phaser.GameObjects.RenderTexture[] = [];
+  private activeShadowStyle: ActorShadowStyle = { color: 0x0b121c, alpha: 0.31 };
   private atmosphere!: MapAtmosphereView;
   private culler!: ViewCuller;
   private cutaway!: SceneryCutaway;
@@ -991,6 +994,7 @@ export class OverworldScene extends Phaser.Scene {
     this.dummyAccumulator = 0;
     const target = createDummyTarget(this.dummyArena);
     this.dummyTargetView = new ActorView(this, target, null, null, target.anim.id, 1, false);
+    this.dummyTargetView.setShadowStyle(this.activeShadowStyle.color, this.activeShadowStyle.alpha);
     this.dummyTargetView.sync(target, this.projection, false, 0, false);
     this.dummyTargetView.container.setDepth(project(this.projection, target.pos).y + 1);
     this.dummyTickListener?.(undefined);
@@ -1584,7 +1588,10 @@ export class OverworldScene extends Phaser.Scene {
       0.5,
       { stormCircleDepth: -89, wizardImpactScale: 1 },
     );
-    for (const person of this.people) person.view.setVisible(false);
+    for (const person of this.people) {
+      person.view.setVisible(false);
+      person.castShadow?.setVisible(false);
+    }
     this.syncRaidViews();
   }
 
@@ -1600,7 +1607,10 @@ export class OverworldScene extends Phaser.Scene {
     this.raidConsumedEvents = 0;
     this.raidSfx.reset();
     this.raidOutcomeFired = false;
-    for (const person of this.people) person.view.setVisible(true);
+    for (const person of this.people) {
+      person.view.setVisible(true);
+      person.castShadow?.setVisible(true);
+    }
   }
 
   stepRaidOnce(): void {
@@ -1853,11 +1863,25 @@ export class OverworldScene extends Phaser.Scene {
     }
     const nowMs = Date.now();
     const light = this.atmosphere.update(dt, nowMs, leaderPos, this.castShadowChunks);
+    const bio = getBiomeAtmosphere(this.mapId);
+    this.applyActorShadowStyle(bio.shadowColor, bio.castAlpha * light.castShadowFade);
     if (this.mapId === 'town') {
       this.townView.setDayNight(light.nightIntensity, light.castShadowFade);
     } else if (this.mapId === 'home') {
       this.homeView.setDayNight(light.nightIntensity, light.castShadowFade, nowMs);
     }
+  }
+
+  private applyActorShadowStyle(color: number, alpha: number): void {
+    if (this.activeShadowStyle.color === color && Math.abs(this.activeShadowStyle.alpha - alpha) <= 0.002) return;
+    this.activeShadowStyle = { color, alpha };
+    for (const person of this.people) person.castShadow?.setStyle(color, alpha);
+    for (const person of this.townsfolk) person.castShadow?.setStyle(color, alpha);
+    for (const view of this.fieldsViews.values()) view.setShadowStyle(color, alpha);
+    for (const view of this.raidViews.values()) view.setShadowStyle(color, alpha);
+    for (const view of this.arenaViews.values()) view.setShadowStyle(color, alpha);
+    for (const view of this.guildWarViews.values()) view.setShadowStyle(color, alpha);
+    this.dummyTargetView?.setShadowStyle(color, alpha);
   }
 
   /**
@@ -2099,6 +2123,7 @@ export class OverworldScene extends Phaser.Scene {
 
   private spawnOverworldParty(start: Cell, leader = createWalker(start, 3), trail = new FormationTrail(leader.pos)): void {
     for (const person of this.people) {
+      person.castShadow?.destroy();
       person.levelUp?.destroy();
       person.view.destroy();
     }
@@ -2113,7 +2138,9 @@ export class OverworldScene extends Phaser.Scene {
         ? leader
         : { ...leader, pos: trail.position(i), pace: inTown ? 1.8 : leader.pace, route: [], walkMs: 0, restMs: Math.random() * 1200 };
       const person = this.makePerson(sheet, walker, i === 0, this.activeParty[i]);
-      person.view.setVisible(!this.raid || this.mapId !== 'home');
+      const visible = !this.raid || this.mapId !== 'home';
+      person.view.setVisible(visible);
+      person.castShadow?.setVisible(visible);
       this.people.push(person);
     }
     this.spawnTownsfolk(start);
@@ -2122,6 +2149,7 @@ export class OverworldScene extends Phaser.Scene {
   private clearTownsfolk(): void {
     this.stopChatter();
     for (const person of this.townsfolk) {
+      person.castShadow?.destroy();
       person.levelUp?.destroy();
       person.questNpc?.label.destroy();
       person.view.destroy();
@@ -2257,6 +2285,8 @@ export class OverworldScene extends Phaser.Scene {
   private buildMap(): void {
     this.rankedScenery = [];
     this.pendingBuildingAction = null;
+    const bio = getBiomeAtmosphere(this.mapId);
+    this.activeShadowStyle = { color: bio.shadowColor, alpha: bio.castAlpha };
     // A deployment belongs to one wild map; leaving it withdraws the party.
     if (this.fieldsEnc && this.fieldsEnc.mapId !== this.mapId) {
       this.clearFieldsParty();
@@ -2377,11 +2407,14 @@ export class OverworldScene extends Phaser.Scene {
                     : !actor.monster
                       ? new ActorView(this, actor, guardSkin.grips as GripTable, guardSkin.weapon, guardSkin.sheetId, raidScale)
                       : new ActorView(this, actor, null, null, actor.anim.id, raidScale);
+        view.setShadowStyle(this.activeShadowStyle.color, this.activeShadowStyle.alpha);
         this.raidViews.set(actor.id, view);
       }
       view.container.setVisible(onHome && actor.state !== 'gone');
       if (onHome) {
         view.sync(actor, this.projection, false, enc.timeMs, !this.raid.outcome);
+      } else {
+        view.setShadowVisible(false);
       }
     }
     if (onHome) {
@@ -2524,15 +2557,20 @@ export class OverworldScene extends Phaser.Scene {
                   : actor.team === 'hero'
                     ? new ActorView(this, actor, guardSkin.grips as GripTable, guardSkin.weapon, guardSkin.sheetId, fieldScale)
                     : new ActorView(this, actor, null, null, actor.anim.id, fieldScale);
+        view.setShadowStyle(this.activeShadowStyle.color, this.activeShadowStyle.alpha);
         this.fieldsViews.set(actor.id, view);
       }
       view.container.setVisible(onFields && actor.state !== 'gone');
       if (onFields) {
-        view.sync(actor, this.projection, false, enc.timeMs, true);
         const g = project(this.projection, actor.pos);
-        setDepthIfChanged(view.container, actor.state === 'dead' ? g.y - 3 : g.y + 1);
         // Large maps hold ~100 monsters; skip drawing the ones off screen (bosses reach ~150 px).
-        this.culler.setCulled(view.container, !this.culler.inView(g.x, g.y, 200));
+        const culled = !this.culler.inView(g.x, g.y, 200);
+        view.setShadowCulled(culled);
+        view.sync(actor, this.projection, false, enc.timeMs, true);
+        setDepthIfChanged(view.container, actor.state === 'dead' ? g.y - 3 : g.y + 1);
+        this.culler.setCulled(view.container, culled);
+      } else {
+        view.setShadowVisible(false);
       }
     }
     if (onFields) {
@@ -2964,7 +3002,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private makePerson(sheet: string, walker: Walker, player: boolean, troopId = sheet): WalkerView {
-    const shadow = this.add.ellipse(0, -1, 17, 7, 0x090912, 0.4);
+    const shadow = this.add.ellipse(0, -1, 17, 7, 0x090912, 0.24);
     if (player) shadow.setStrokeStyle(1, 0xe4ba71, 0.9);
     const key = this.overworldSpriteKey(sheet, 'idle');
     const originY = sheet === 'merchant' ? 54 / 64 : (sheet === 'crusader' || sheet === 'gunner') ? 49 / 56 : sheet === 'reaper' ? 66 / 88 : sheet === 'dragoon' ? 72 / 96 : sheet === 'samurai' ? SAMURAI_ANIM.groundAnchor.y / SAMURAI_ANIM.frameSize.height
@@ -2975,7 +3013,14 @@ export class OverworldScene extends Phaser.Scene {
       : sheet === 'fencer' ? FENCER_ANIM.groundAnchor.y / FENCER_ANIM.frameSize.height : 45 / 48;
     const sprite = this.add.sprite(0, 0, key, 0).setOrigin(0.5, originY);
     const view = this.add.container(0, 0, [shadow, sprite]);
-    const person: WalkerView = { walker, view, sprite, sheet, troopId };
+    const person: WalkerView = {
+      walker,
+      view,
+      sprite,
+      sheet,
+      troopId,
+      castShadow: new ActorCastShadow(this, this.activeShadowStyle),
+    };
     if (hasBlenderKit(sheet)) {
       person.gear = this.add.sprite(0, 0, this.walkerGearKey(sheet, 'idle'), 0).setOrigin(0.5, originY);
       view.add(person.gear);
@@ -2994,7 +3039,7 @@ export class OverworldScene extends Phaser.Scene {
     return person;
   }
 
-  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, gear, shield, troopId, npcArt }: WalkerView): void {
+  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, gear, shield, troopId, npcArt, castShadow }: WalkerView): void {
     const p = project(this.projection, this.mapId === 'town' ? townWalkerGround(walker.pos) : walker.pos);
     if (npcArt) {
       const row = npcArt.rows.indexOf(walker.facing);
@@ -3033,6 +3078,19 @@ export class OverworldScene extends Phaser.Scene {
       sprite.setTexture(this.overworldSpriteKey(sheet, action), frame);
     }
     view.setPosition(Math.round(p.x), Math.round(p.y));
+    castShadow?.sync({
+      key: sprite.texture.key,
+      frame: sprite.frame.name,
+      x: p.x,
+      y: p.y,
+      originX: sprite.originX,
+      originY: sprite.originY,
+      scaleX: sprite.scaleX,
+      scaleY: sprite.scaleY,
+      flipX: sprite.flipX,
+      visible: view.visible && sprite.visible,
+      alpha: sprite.alpha * view.alpha,
+    });
     // Home and Lanternhold order people in sortSceneDepths.
     if (this.mapId !== 'home' && this.mapId !== 'town') setDepthIfChanged(view, p.y + 1);
   }
@@ -3395,6 +3453,7 @@ export class OverworldScene extends Phaser.Scene {
                       ? new ActorView(this, actor, guardSkin.grips as GripTable, guardSkin.weapon, guardSkin.sheetId, scale)
                       : new ActorView(this, actor, null, null, actor.anim.id, scale);
         if (fighter) view.showActiveHotkeys(actor, fighter.activeSkills);
+        view.setShadowStyle(this.activeShadowStyle.color, this.activeShadowStyle.alpha);
         this.arenaViews.set(actor.id, view);
       }
       view.container.setVisible(actor.state !== 'gone');
@@ -3777,6 +3836,7 @@ export class OverworldScene extends Phaser.Scene {
                     : actor.team === 'hero'
                       ? new ActorView(this, actor, guardSkin.grips as GripTable, guardSkin.weapon, guardSkin.sheetId, scale)
                       : new ActorView(this, actor, null, null, actor.anim.id, scale);
+        view.setShadowStyle(this.activeShadowStyle.color, this.activeShadowStyle.alpha);
         this.guildWarViews.set(actor.id, view);
       }
       view.container.setVisible(actor.state !== 'gone');
