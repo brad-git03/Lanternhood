@@ -26,11 +26,31 @@ import briarstalkerJson from '../../assets/monsters/briarstalker/briarstalker-an
 import gnarlrootSentinelJson from '../../assets/monsters/gnarlroot-sentinel/gnarlroot-sentinel-animation.json';
 import lanternshadeJson from '../../assets/monsters/lanternshade/lanternshade-animation.json';
 import vaelthornJson from '../../assets/monsters/vaelthorn/vaelthorn-animation.json';
+import fieldBoarJson from '../../assets/monsters/field-boar/field-boar-animation.json';
+import brambleHareJson from '../../assets/monsters/bramble-hare/bramble-hare-animation.json';
+import mossBeetleJson from '../../assets/monsters/moss-beetle/moss-beetle-animation.json';
+import cinderCrowJson from '../../assets/monsters/cinder-crow/cinder-crow-animation.json';
+import sporeMothJson from '../../assets/monsters/spore-moth/spore-moth-animation.json';
+import hollowHoundJson from '../../assets/monsters/hollow-hound/hollow-hound-animation.json';
+import rootCreeperJson from '../../assets/monsters/root-creeper/root-creeper-animation.json';
+import wispOwlJson from '../../assets/monsters/wisp-owl/wisp-owl-animation.json';
+import sandViperJson from '../../assets/monsters/sand-viper/sand-viper-animation.json';
+import mirageJackalJson from '../../assets/monsters/mirage-jackal/mirage-jackal-animation.json';
+import cactusGolemJson from '../../assets/monsters/cactus-golem/cactus-golem-animation.json';
+import sunScarabJson from '../../assets/monsters/sun-scarab/sun-scarab-animation.json';
+import bogToadJson from '../../assets/monsters/bog-toad/bog-toad-animation.json';
+import leechCrawlerJson from '../../assets/monsters/leech-crawler/leech-crawler-animation.json';
+import fenWraithJson from '../../assets/monsters/fen-wraith/fen-wraith-animation.json';
+import mireSnapperJson from '../../assets/monsters/mire-snapper/mire-snapper-animation.json';
+import icicleBatJson from '../../assets/monsters/icicle-bat/icicle-bat-animation.json';
+import frostFoxJson from '../../assets/monsters/frost-fox/frost-fox-animation.json';
+import glacierBeetleJson from '../../assets/monsters/glacier-beetle/glacier-beetle-animation.json';
+import frostYetiJson from '../../assets/monsters/frost-yeti/frost-yeti-animation.json';
 import { SERPENT_KIT } from './serpent';
 import monsterConfigJson from './monsters.config.json';
 import dungeonRewardsConfig from './dungeonRewards.config.json';
 import { isElement, type Element } from './elements';
-import type { CombatStats } from './characters';
+import type { CharacterId, CombatStats } from './characters';
 import type { Action, ActorAnimDef, ClipDef, Direction } from './clips';
 import { effectiveDropRate } from './levelDifference';
 import { nextRandom } from './rng';
@@ -62,6 +82,26 @@ export type MonsterKind =
   | 'gnarlroot-sentinel'
   | 'lanternshade'
   | 'vaelthorn'
+  | 'field-boar'
+  | 'bramble-hare'
+  | 'moss-beetle'
+  | 'cinder-crow'
+  | 'spore-moth'
+  | 'hollow-hound'
+  | 'root-creeper'
+  | 'wisp-owl'
+  | 'sand-viper'
+  | 'mirage-jackal'
+  | 'cactus-golem'
+  | 'sun-scarab'
+  | 'bog-toad'
+  | 'leech-crawler'
+  | 'fen-wraith'
+  | 'mire-snapper'
+  | 'icicle-bat'
+  | 'frost-fox'
+  | 'glacier-beetle'
+  | 'frost-yeti'
   | 'tutorial-earthlime'
   | 'tutorial-earthliar';
 
@@ -91,6 +131,8 @@ export interface MonsterConfigEntry {
   isBoss?: boolean;
   element?: Element;
   attackElement?: Element;
+  /** Optional class whose equipment pool this monster targets on wild equipment drops. */
+  equipDropClass?: CharacterId;
   /** Base character EXP awarded when defeated (scaled by Wild stage or Crypt floor/boss/difficulty). */
   exp: number;
   stats: CombatStats;
@@ -147,6 +189,26 @@ const ANIM_KITS: Record<MonsterKind, ActorAnimDef> = {
   'gnarlroot-sentinel': anim(gnarlrootSentinelJson),
   lanternshade: anim(lanternshadeJson),
   vaelthorn: anim(vaelthornJson),
+  'field-boar': anim(fieldBoarJson),
+  'bramble-hare': anim(brambleHareJson),
+  'moss-beetle': anim(mossBeetleJson),
+  'cinder-crow': anim(cinderCrowJson),
+  'spore-moth': anim(sporeMothJson),
+  'hollow-hound': anim(hollowHoundJson),
+  'root-creeper': anim(rootCreeperJson),
+  'wisp-owl': anim(wispOwlJson),
+  'sand-viper': anim(sandViperJson),
+  'mirage-jackal': anim(mirageJackalJson),
+  'cactus-golem': anim(cactusGolemJson),
+  'sun-scarab': anim(sunScarabJson),
+  'bog-toad': anim(bogToadJson),
+  'leech-crawler': anim(leechCrawlerJson),
+  'fen-wraith': anim(fenWraithJson),
+  'mire-snapper': anim(mireSnapperJson),
+  'icicle-bat': anim(icicleBatJson),
+  'frost-fox': anim(frostFoxJson),
+  'glacier-beetle': anim(glacierBeetleJson),
+  'frost-yeti': anim(frostYetiJson),
   'tutorial-earthlime': anim(earthlimeJson),
   'tutorial-earthliar': anim(earthliarJson),
 };
@@ -156,6 +218,7 @@ export interface MonsterDef {
   name: string;
   isBoss: boolean;
   exp: number;
+  equipDropClass?: CharacterId;
   anim: ActorAnimDef;
   base: CombatStats;
   drops: readonly MonsterDropEntry[];
@@ -173,6 +236,7 @@ function buildMonsterDef(kind: MonsterKind): MonsterDef {
     name: entry.name,
     isBoss: Boolean(entry.isBoss),
     exp: Math.max(0, Math.round(entry.exp)),
+    ...(entry.equipDropClass ? { equipDropClass: entry.equipDropClass } : {}),
     anim: ANIM_KITS[kind],
     base: {
       ...entry.stats,
@@ -211,6 +275,26 @@ export const MONSTERS: Record<MonsterKind, MonsterDef> = {
   'gnarlroot-sentinel': buildMonsterDef('gnarlroot-sentinel'),
   lanternshade: buildMonsterDef('lanternshade'),
   vaelthorn: buildMonsterDef('vaelthorn'),
+  'field-boar': buildMonsterDef('field-boar'),
+  'bramble-hare': buildMonsterDef('bramble-hare'),
+  'moss-beetle': buildMonsterDef('moss-beetle'),
+  'cinder-crow': buildMonsterDef('cinder-crow'),
+  'spore-moth': buildMonsterDef('spore-moth'),
+  'hollow-hound': buildMonsterDef('hollow-hound'),
+  'root-creeper': buildMonsterDef('root-creeper'),
+  'wisp-owl': buildMonsterDef('wisp-owl'),
+  'sand-viper': buildMonsterDef('sand-viper'),
+  'mirage-jackal': buildMonsterDef('mirage-jackal'),
+  'cactus-golem': buildMonsterDef('cactus-golem'),
+  'sun-scarab': buildMonsterDef('sun-scarab'),
+  'bog-toad': buildMonsterDef('bog-toad'),
+  'leech-crawler': buildMonsterDef('leech-crawler'),
+  'fen-wraith': buildMonsterDef('fen-wraith'),
+  'mire-snapper': buildMonsterDef('mire-snapper'),
+  'icicle-bat': buildMonsterDef('icicle-bat'),
+  'frost-fox': buildMonsterDef('frost-fox'),
+  'glacier-beetle': buildMonsterDef('glacier-beetle'),
+  'frost-yeti': buildMonsterDef('frost-yeti'),
   'tutorial-earthlime': buildMonsterDef('tutorial-earthlime'),
   'tutorial-earthliar': buildMonsterDef('tutorial-earthliar'),
 };

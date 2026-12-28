@@ -620,7 +620,10 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       const dropFactorPct = isBoss ? 100 : monsterDropFactorPct(enc, a);
       const rolled = rollMonsterDrops(a.monster, fe.rngState, manualBonusPct, serverMult, dropFactorPct);
       fe.rngState = rolled.rngState;
-      const equipRolled = rollFieldEquipmentDrops(fe.mapId, fe.stage, isBoss, serverMult, fe.rngState, dropFactorPct, manualMult);
+      const equipDropClass = MONSTERS[a.monster]?.equipDropClass;
+      const equipRolled = rollFieldEquipmentDrops(
+        fe.mapId, fe.stage, isBoss, serverMult, fe.rngState, dropFactorPct, manualMult, equipDropClass,
+      );
       fe.rngState = equipRolled.rngState;
       const allDrops = equipRolled.drops.length > 0 ? [...rolled.drops, ...equipRolled.drops] : rolled.drops;
       const cardDef = getMonsterCard(a.monster);

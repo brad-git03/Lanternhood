@@ -1,5 +1,6 @@
-// Stage-gated all-class equipment drop pools and deterministic roll helpers
+// Stage-gated all-class & class-targeted equipment drop pools and deterministic roll helpers
 // for Wild Fields, Boss Raids, and The Crypt. Pure simulation module (no Phaser).
+import type { CharacterId } from './characters';
 import { EQUIPMENT, type EquipmentDef, type EquipRarity } from './equipment';
 import type { FieldStage } from './fieldStages';
 import { effectiveDropRate } from './levelDifference';
@@ -54,12 +55,17 @@ export function equipRarityToDropRarity(rarity: EquipRarity): DropRarity {
   return 'epic';
 }
 
-/** Pick one random equipment item of `rarity` deterministically from `rngState`. */
+/** Pick one random equipment item of `rarity` deterministically from `rngState`, optionally filtered to `targetClass`. */
 export function pickRandomEquipmentByRarity(
   rarity: EquipRarity,
   rngState: number,
+  targetClass?: CharacterId,
 ): { item: EquipmentDef | null; rngState: number } {
-  const pool = EQUIPMENT_BY_RARITY[rarity];
+  const basePool = EQUIPMENT_BY_RARITY[rarity];
+  const classPool = targetClass
+    ? basePool.filter((e) => e.allowedTroops?.includes(targetClass))
+    : basePool;
+  const pool = classPool.length > 0 ? classPool : basePool;
   if (pool.length === 0) return { item: null, rngState };
   const r = nextRandom(rngState);
   const idx = Math.floor(r.value * pool.length) % pool.length;
@@ -107,6 +113,7 @@ export function rollFieldEquipmentDrops(
   rngState: number,
   dropFactorPct = 100,
   manualMult = 1,
+  targetClass?: CharacterId,
 ): { drops: RolledDrop[]; rngState: number } {
   const rates = fieldEquipDropRates(mapId, stage, isBoss, serverMult, dropFactorPct, manualMult);
   let state = rngState;
@@ -123,7 +130,7 @@ export function rollFieldEquipmentDrops(
     const roll = nextRandom(state);
     state = roll.state;
     if (roll.value >= rate) continue;
-    const picked = pickRandomEquipmentByRarity(rarity, state);
+    const picked = pickRandomEquipmentByRarity(rarity, state, targetClass);
     state = picked.rngState;
     if (!picked.item) continue;
     drops.push({

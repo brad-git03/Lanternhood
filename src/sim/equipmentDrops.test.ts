@@ -11,6 +11,8 @@ import {
   formatDropRatePct,
   rollFieldEquipmentDrops,
 } from './equipmentDrops';
+import { applyStageToMapConfig } from './fieldStages';
+import { MAPS } from './maps';
 import { MONSTERS } from './monsters';
 import { rollToolShopOffers } from './toolShop';
 
@@ -147,5 +149,43 @@ describe('equipmentDrops (wild fields, boss raid, crypt, tool shop)', () => {
     }
     expect(commonCount).toBeGreaterThan(rareCount);
     expect(rareCount).toBeGreaterThan(0);
+  });
+
+  it('staggers the 20 new wild monsters across Stages 03–05 and targets all 20 classes 1-to-1', () => {
+    const targeted = Object.values(MONSTERS).filter((m) => Boolean(m.equipDropClass));
+    expect(targeted).toHaveLength(20);
+    expect(new Set(targeted.map((m) => m.equipDropClass)).size).toBe(20);
+
+    for (const mapId of ['fields', 'forest', 'steppe', 'mirewood', 'frostveil'] as const) {
+      const base = MAPS[mapId];
+      const s1 = applyStageToMapConfig(base, 1).monsters.map((m) => m.kind);
+      const s2 = applyStageToMapConfig(base, 2).monsters.map((m) => m.kind);
+      const s3 = applyStageToMapConfig(base, 3).monsters.map((m) => m.kind);
+      const s4 = applyStageToMapConfig(base, 4).monsters.map((m) => m.kind);
+      const s5 = applyStageToMapConfig(base, 5).monsters.map((m) => m.kind);
+
+      for (const k of [...s1, ...s2]) {
+        expect(MONSTERS[k].equipDropClass).toBeUndefined();
+      }
+      expect(s3.filter((k) => MONSTERS[k].equipDropClass)).toHaveLength(2);
+      expect(s4.filter((k) => MONSTERS[k].equipDropClass)).toHaveLength(3);
+      expect(s5.filter((k) => MONSTERS[k].equipDropClass)).toHaveLength(4);
+    }
+
+    // Verify class-targeted equipment rolls only return equipment usable by that monster's class
+    let state = 1337;
+    let hits = 0;
+    for (let i = 0; i < 400; i++) {
+      const res = rollFieldEquipmentDrops('frostveil', 5, false, 50, state, 100, 1, 'dragoon');
+      state = res.rngState;
+      for (const d of res.drops) {
+        const eq = EQUIPMENT_BY_ID[d.itemId];
+        expect(eq).toBeDefined();
+        expect(eq.allowedTroops).toContain('dragoon');
+        expect(eq.rarity).not.toBe('mythic');
+        hits++;
+      }
+    }
+    expect(hits).toBeGreaterThan(0);
   });
 });

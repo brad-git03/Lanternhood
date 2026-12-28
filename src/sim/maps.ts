@@ -10,6 +10,8 @@ export interface MapMonsterSpawn {
   level: number;
   /** Relative spawn weight (higher = more common). Defaults to 1. */
   weight: number;
+  /** Optional minimum Field Stage (1–5) required for this monster to spawn. */
+  minStage?: number;
 }
 
 export interface MapBossSpawn {
@@ -56,6 +58,7 @@ function buildMapConfig(id: MapId): MapConfig {
       kind: m.kind,
       level: m.level,
       weight: Math.max(0, m.weight ?? 1),
+      ...(m.minStage !== undefined ? { minStage: m.minStage } : {}),
     })),
     bosses: (entry.bosses ?? []).map((b) => ({
       kind: b.kind,

@@ -163,7 +163,8 @@ export function maxUnlockedFieldStage(
  */
 export function applyStageToMapConfig(base: MapConfig, stage: FieldStage): MapConfig {
   const def = FIELD_STAGE_DEFS[stage];
-  const monsters = base.monsters.slice(0, Math.max(1, Math.min(base.monsters.length, def.monsterKindCount)));
+  const eligible = base.monsters.filter((m) => (m.minStage ?? 1) <= stage);
+  const monsters = eligible.slice(0, Math.max(1, Math.min(eligible.length, def.monsterKindCount)));
   return {
     ...base,
     maxMonsters: Math.min(base.maxMonsters, def.maxMonsters),
