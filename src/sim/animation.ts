@@ -262,8 +262,8 @@ export function resolvePose(actor: Combatant, now?: number): PoseFrame {
               samuraiAction = 'triple-slash';
               clip = SAMURAI_SKILL_CLIPS[samuraiAction];
               ms = impactTimeMs(clip) + age - TEMPEST_DURATION;
-            } else if (age >= 2460) {
-              ms = (age-2460) / (TEMPEST_DURATION-2460) * clipLengthMs(clip);
+            } else if (age >= 2500) {
+              ms = (age - 2500) / (TEMPEST_DURATION - 2500) * clipLengthMs(clip);
             } else {
               samuraiAction = strike % 2 ? 'attack-off' : 'attack-main';
               clip = SAMURAI_BASIC_CLIPS[samuraiAction];

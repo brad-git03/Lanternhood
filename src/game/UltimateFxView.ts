@@ -8,6 +8,19 @@ import { skillFxScale } from './skillFxScales';
 import { WEAPON_ULTIMATE_STRIPS, ULTIMATE_FX_SKILLS, type UltimateStrip } from './ultimateFxManifest';
 
 const COVERAGE_EFFECTS = new Set(['ground-runes', 'field-pulse', 'ground-halo', 'cone-tint', 'acid-stain']);
+/** Circular AoE field effects authored at 128 px/tile-radius instead of isometric 64*sqrt(2) px/tile-radius. */
+const ISO_CIRCLE_FX_SCALE = Math.SQRT1_2;
+const OVERSIZED_CIRCLE_EFFECTS = new Set([
+  'tempest-cyclone', 'tempest-slash', 'tempest-finisher', 'tempest-motes',
+  'carousel-overdrive', 'carousel-burst', 'carousel-shockwave',
+  'fist-wave-1', 'fist-wave-2', 'fist-wave-3', 'fist-cracks',
+  'reaping-sigil', 'reaping-soul-strike', 'reaping-slash', 'reaping-shockwave',
+  'cuts-arena', 'cuts-finisher',
+  'star-ring', 'star-detonation',
+  'reaction-warning', 'reaction-rupture', 'reaction-chain', 'reaction-finale', 'reaction-residue',
+  'coffin-ritual', 'coffin-explosion',
+  'fortune-explosion', 'fortune-coins',
+]);
 
 type Strip = UltimateStrip;
 
@@ -190,11 +203,12 @@ export class UltimateFxView {
         || (maelstrom && (cue.effect === 'maelstrom-vortex' || cue.effect === 'maelstrom-thorns' || cue.effect === 'maelstrom-shatter'))
         || (grandCross && (cue.effect === 'grand-cross-field' || cue.effect === 'grand-cross-pillars'))
         || (runic && cue.effect !== 'runic-hit');
-      const heightScale = verdict ? projection.halfH / 16 * reach : isoField ? projection.halfH / 16 : artScale;
+      const circleScale = OVERSIZED_CIRCLE_EFFECTS.has(cue.effect) ? ISO_CIRCLE_FX_SCALE : 1;
+      const heightScale = (verdict ? projection.halfH / 16 * reach : isoField ? projection.halfH / 16 : artScale) * circleScale;
       const frameAge = cue.effect === 'reaction-mix' || cue.effect === 'tempest-charge' || cue.effect === 'carousel-charge' || cue.effect === 'fist-charge' || cue.effect === 'fortune-summon' || cue.effect === 'gale-charge' || cue.effect === 'cataclysm-charge' ? age * duration / lifetime : age;
       const paint = (sprite: Phaser.GameObjects.Sprite, x: number, y: number, phase = 0, angle = rotation, stretch = 1) => {
         const frame = row * strip.frames + frameAt(strip, frameAge + phase + (verdict ? 1e-6 : 0), offset, count, strip.playback === 'loop');
-        const widthScale = cue.mode === 'link' || cue.effect === 'tracer' || cue.effect === 'cuts-dash-line' || cue.effect === 'star-line' ? scale : artScale;
+        const widthScale = (cue.mode === 'link' || cue.effect === 'tracer' || cue.effect === 'cuts-dash-line' || cue.effect === 'star-line' ? scale : artScale) * circleScale;
         sprite.setFrame(frame).setPosition(Math.round(x), Math.round(y))
           .setRotation(strip.directionOrder && !aimedArrow && !forwardFist ? 0 : angle)
           .setScale(widthScale * stretch * punchScale, heightScale * punchScale)

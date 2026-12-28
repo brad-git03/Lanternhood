@@ -795,7 +795,7 @@ it('keeps Thousand Petal Tempest planted through eight slashes and one radial fi
   caster.stats.damage = 100;
   caster.stats.castSpeedPct = 100;
   near.pos = { gx: 2, gy: 0 };
-  outside.pos = { gx: -4.1, gy: 0 };
+  outside.pos = { gx: -4.4, gy: 0 };
   for (const foe of [near, outside]) {
     foe.stats.def = 0;
     foe.stats.moveSpeed = 0;
@@ -835,4 +835,38 @@ it('cancels Thousand Petal Tempest on hard crowd control without refreshing exis
   expect(d.hero.petalTempestUntilMs).toBeUndefined();
   expect(d.e.events.some(e => e.type === 'ultimate-end' && e.skillId === id && e.cancelled)).toBe(true);
   expect(d.e.events.some(e => e.type === 'ultimate-fx' && e.effect === 'tempest-finisher')).toBe(false);
+});
+
+it('hits enemies that enter Thousand Petal Tempest mid-channel with no >500ms silent gap and respects bodyRadius on the edge', () => {
+  const id = 'samurai-thousand-petal-tempest';
+  const d = demo('samurai', id);
+  d.e.room = { ...room, bounds: { minGx: -12, maxGx: 12, minGy: -12, maxGy: 12 } };
+  const [caster, edgeFoe, lateFoe] = d.e.actors;
+  caster.pos = { gx: 0, gy: 0 };
+  caster.stats.damage = 100;
+  caster.stats.castSpeedPct = 100;
+  // Normal enemy bodyRadius is 0.25: 4.15 touches the 4-tile ring; 5.5 starts well outside.
+  edgeFoe.pos = { gx: 4.15, gy: 0 };
+  lateFoe.pos = { gx: 5.5, gy: 0 };
+  for (const foe of [edgeFoe, lateFoe]) {
+    foe.stats.def = 0;
+    foe.stats.moveSpeed = 0;
+    foe.hp = foe.stats.maxHp = 20_000;
+  }
+  d.play();
+  const cast = d.e.ultimates![0];
+  run(d.e, cast.releaseAt + 1950);
+  const edgeHitsBefore = hits(d.e, id).filter(e => e.target === edgeFoe.id);
+  expect(edgeHitsBefore.length).toBeGreaterThan(0);
+  expect(hits(d.e, id).filter(e => e.target === lateFoe.id)).toHaveLength(0);
+
+  // Move lateFoe inside during what used to be the 1980->3000ms dead window.
+  lateFoe.pos = { gx: 2.5, gy: 0 };
+  run(d.e, cast.releaseAt + 2600);
+  const lateHitsMid = hits(d.e, id).filter(e => e.target === lateFoe.id);
+  expect(lateHitsMid.map(e => e.damage)).toEqual([65, 65]);
+
+  run(d.e, cast.releaseAt + 3050);
+  const lateHitsAll = hits(d.e, id).filter(e => e.target === lateFoe.id);
+  expect(lateHitsAll.at(-1)?.damage).toBe(280);
 });

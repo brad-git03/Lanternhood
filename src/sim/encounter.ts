@@ -31,6 +31,8 @@ import { RUNIC_CONVERGENCE, runicMdefMultiplier } from './runicConvergence';
 import { ETERNAL_DAMNATION } from './eternalDamnation';
 import { GLACIAL_CATACLYSM } from './glacialCataclysm';
 import { PETAL_TEMPEST, TEMPEST_DR, PETAL_WOUND_ASPD } from './petalTempest';
+import { bodyRadius, NORMAL_BODY_RADIUS } from './bodyRadius';
+export { bodyRadius };
 import { CATASTROPHIC_REACTION, REACTION_BURN, REACTION_MDEF } from './catastrophicReaction';
 import { SWORD_SLASH, SWORD_SLASH_AXES, SWORD_SLASH_COMBAT, type SwordSlashWave } from './swordSlash';
 import { AEGIS_SAGE_ANIM, AEGIS_SAGE_CLIPS, AEGIS_SAGE_SOCKETS } from './class/aegisSage';
@@ -2742,7 +2744,7 @@ export function warnEnemyArea(enc: Encounter, source: Combatant, skillId: string
   if (!AREA_SKILLS.has(skillId)) return;
   const threatened = enemiesOf(enc, source).filter((actor) => covers(actor.pos));
   const config = SKILL_COMBAT_BY_ID[SAGE.barrier];
-  if (threatened.length < config.trigger.minTargets!) return;
+  if (!config?.trigger || threatened.length < (config.trigger.minTargets ?? 2)) return;
   const sages = enc.actors.filter((actor) => actor.team !== source.team && living(actor)
     && (actor.stunUntilMs ?? 0) <= enc.timeMs && (actor.freezeUntilMs ?? 0) <= enc.timeMs && skillReady(actor, SAGE.barrier));
   for (const sage of sages) {
@@ -5603,23 +5605,12 @@ function kill(enc: Encounter, actor: Combatant, attacker?: Combatant): void {
 }
 
 /** Body radius in grid tiles used for separation and edge-to-edge melee reach. */
-const NORMAL_BODY_RADIUS = 0.25;
-const SUMMON_BODY_RADIUS = 0.175;
-const BOSS_BODY_RADIUS = 0.35;
 /** Center-to-center spacing for two allies in a wild encounter. */
 const FIELD_ALLY_SPACING = 0.25;
 const MELEE_REACH_BUFFER = 0.22;
 const CROWD_BLOCKED_MS = 350;
 const CROWD_COMPRESS_FACTOR = 0.62;
 const SEPARATION_STIFFNESS = 14;
-
-export function bodyRadius(actor: Combatant): number {
-  const fp = actor.anim.footprintTiles;
-  if (fp !== undefined && fp > 1) return Math.max(NORMAL_BODY_RADIUS, fp * 0.42);
-  if (actor.summon) return SUMMON_BODY_RADIUS;
-  if (actor.boss) return BOSS_BODY_RADIUS;
-  return NORMAL_BODY_RADIUS;
-}
 
 function areFieldAllies(enc: Encounter, a: Combatant, b: Combatant): boolean {
   return enc.fieldTargets !== undefined && a.team === 'hero' && b.team === 'hero';

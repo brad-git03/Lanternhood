@@ -1,7 +1,7 @@
 export const PETAL_TEMPEST = 'samurai-thousand-petal-tempest';
 export const LEGACY_SAMURAI_WILL = 'samurai-samurai-will';
 export const TEMPEST_RADIUS = 4;
-export const TEMPEST_HITS = [0, 320, 640, 960, 1250, 1510, 1750, 1980, 3000] as const;
+export const TEMPEST_HITS = [0, 350, 700, 1050, 1400, 1750, 2100, 2500, 3000] as const;
 export const TEMPEST_DURATION = TEMPEST_HITS[8];
 export const TEMPEST_FINISH_MS = 400;
 export const TEMPEST_RECOVERY_MS = 300;
