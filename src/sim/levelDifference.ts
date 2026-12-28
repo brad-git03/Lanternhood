@@ -14,12 +14,16 @@ export const DROP_LEVEL_FACTOR_TOOLTIP = [
   'Uses the hero who dealt the most damage to each monster (0.001% floor).',
 ].join('\n');
 
-/** Percentages for [troop to monster, monster to troop]. */
+/** Percentages for [troop to monster, monster to troop] at `gap = monsterLevel - troopLevel`. */
 export function levelGapDamagePct(gap: number): readonly [number, number] {
   if (gap >= 30) return [40, 300];
   if (gap >= 15) return [60, 200];
   if (gap >= 10) return [75, 125];
   if (gap >= 6) return [90, 110];
+  if (gap <= -30) return [100, 40];
+  if (gap <= -15) return [100, 60];
+  if (gap <= -10) return [100, 75];
+  if (gap <= -6) return [100, 90];
   return [100, 100];
 }
 
@@ -113,14 +117,21 @@ export function monsterDropFactorPct(enc: Encounter, monster: Combatant): number
 }
 
 export function combatLevelGapPct(
-  enc: Encounter, attacker: Combatant | undefined, target: Combatant, releasedMonsterLevel?: number,
+  enc: Encounter,
+  attacker: Combatant | undefined,
+  target: Combatant,
+  releasedMonsterLevel?: number,
+  releasedMonsterBoss?: boolean,
 ): number {
   if (attacker?.team === 'hero' && target.monsterLevel !== undefined) {
     return levelGapDamagePct(target.monsterLevel - troopLevel(enc, attacker))[0];
   }
   const monsterLevel = attacker?.monsterLevel ?? releasedMonsterLevel;
   if (target.team === 'hero' && monsterLevel !== undefined) {
-    return levelGapDamagePct(monsterLevel - troopLevel(enc, target))[1];
+    const gap = monsterLevel - troopLevel(enc, target);
+    const isBoss = attacker ? attacker.boss !== null : Boolean(releasedMonsterBoss);
+    if (gap < 0 && isBoss) return 100;
+    return levelGapDamagePct(gap)[1];
   }
   return 100;
 }

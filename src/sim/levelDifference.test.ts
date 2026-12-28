@@ -40,7 +40,9 @@ function hit(enc: Encounter, attacker: Combatant, target: Combatant, damage = 10
 
 describe('monster level differences', () => {
   it.each([
-    [-1, 100, 100], [0, 100, 100], [1, 100, 100], [5, 100, 100],
+    [-100, 100, 40], [-30, 100, 40], [-29, 100, 60], [-15, 100, 60],
+    [-14, 100, 75], [-10, 100, 75], [-9, 100, 90], [-6, 100, 90],
+    [-5, 100, 100], [-1, 100, 100], [0, 100, 100], [1, 100, 100], [5, 100, 100],
     [6, 90, 110], [9, 90, 110], [10, 75, 125], [14, 75, 125],
     [15, 60, 200], [29, 60, 200], [30, 40, 300], [100, 40, 300],
   ])('uses the correct percentages at gap %i', (gap, outgoing, incoming) => {
@@ -49,6 +51,54 @@ describe('monster level differences', () => {
     monster.monsterLevel = 110 + gap;
     expect(hit(enc, warden, monster)).toBe(outgoing);
     expect(hit(enc, monster, warden)).toBe(incoming);
+  });
+
+  it('exempts bosses (field, mini, mvp) from over-leveling damage reduction while keeping under-leveling boosts', () => {
+    const { enc, warden, monster } = fight();
+    warden.stats.troopLevel = 110;
+    for (const bossKind of ['field', 'mini', 'mvp'] as const) {
+      monster.boss = bossKind;
+      // Hero is 30 levels above boss -> boss still deals 100%, hero deals 100%
+      monster.monsterLevel = 80;
+      expect(hit(enc, monster, warden)).toBe(100);
+      expect(hit(enc, warden, monster)).toBe(100);
+      // Boss is 15 levels above hero -> boss still gets 200% boost, hero deals 60%
+      monster.monsterLevel = 125;
+      expect(hit(enc, monster, warden)).toBe(200);
+      expect(hit(enc, warden, monster)).toBe(60);
+    }
+  });
+
+  it('floors positive post-armor hits at 1 damage before shields when reduced by level gap', () => {
+    const { enc, warden, monster } = fight();
+    warden.stats.troopLevel = 110;
+    warden.stats.def = 99;
+    monster.monsterLevel = 50; // gap -60 -> 40%
+    // 100 - 99 = 1 after armor; 1 * 40% = 0.4 -> floored to 1
+    expect(hit(enc, monster, warden, 100)).toBe(1);
+    // Shield still absorbs that floored 1 damage
+    warden.shield = { amount: 5, untilMs: 1000, skillId: 'priest-sanctuary' };
+    expect(hit(enc, monster, warden, 100)).toBe(0);
+    expect(warden.shield?.amount).toBe(4);
+  });
+
+  it('preserves boss exemption for a despawned boss projectile when outleveled', () => {
+    const { enc, warden, monster } = fight();
+    warden.stats.troopLevel = 110;
+    monster.monsterLevel = 80; // gap -30 -> 40% for normal, 100% for boss
+    enc.projectiles.push(
+      { id: enc.nextProjectileId++, attackId: enc.nextAttackId++, source: monster.id,
+        releasedMonsterLevel: monster.monsterLevel, releasedMonsterBoss: false, target: warden.id,
+        kind: 'cryowisp', visual: 'ice-lance', skillId: 'cryowisp-ice-lance', speed: 6, undeadMul: 1,
+        pos: { ...warden.pos }, travelled: 0, lifetimeMs: 3000, damage: 100, critChancePct: 0, critDamagePct: 100 },
+      { id: enc.nextProjectileId++, attackId: enc.nextAttackId++, source: monster.id,
+        releasedMonsterLevel: monster.monsterLevel, releasedMonsterBoss: true, target: warden.id,
+        kind: 'cryowisp', visual: 'ice-lance', skillId: 'cryowisp-ice-lance', speed: 6, undeadMul: 1,
+        pos: { ...warden.pos }, travelled: 0, lifetimeMs: 3000, damage: 100, critChancePct: 0, critDamagePct: 100 },
+    );
+    enc.actors = enc.actors.filter((actor) => actor !== monster);
+    stepEncounter(enc);
+    expect(warden.hp).toBe(1000 - 40 - 100);
   });
 
   it('compares the same monster against each troop and gives an unlevelled enemy normal damage', () => {

@@ -378,8 +378,9 @@ export interface Projectile {
   id: number;
   attackId: number;
   source: string;
-  /** Keep a wild monster's level if it despawns before contact. */
+  /** Keep a wild monster's level and boss status if it despawns before contact. */
   releasedMonsterLevel?: number;
+  releasedMonsterBoss?: boolean;
   target: string;
   kind: CasterId | 'bard' | 'ninja' | 'gunner' | 'archer' | 'alchemist' | 'aegis-sage' | 'dustwisp' | 'gloomspore-puffball' | 'cryowisp' | 'lanternshade' | 'samurai';
   /** Which sprite flies. */
@@ -1650,7 +1651,7 @@ const DIRECT_RANGED_SKILLS: ReadonlySet<string> = new Set([
 /** Resolve one hit: physical Hit vs Flee roll, seeded crit roll, damage, clamp, event, death. */
 function applyHit(
   enc: Encounter, attackerId: string, attackId: number, target: Combatant,
-  offense: { damage: number; critChancePct: number; critDamagePct: number; ignoreDefense?: boolean; ultimateProcs?: UltimateProcs; shot?: boolean; projectile?: boolean; guaranteedHit?: boolean; releasedMonsterLevel?: number; soul?: { magic: boolean; critical: boolean; bypass: number; magicShare?: number; element?: Element } }, projectileId?: number,
+  offense: { damage: number; critChancePct: number; critDamagePct: number; ignoreDefense?: boolean; ultimateProcs?: UltimateProcs; shot?: boolean; projectile?: boolean; guaranteedHit?: boolean; releasedMonsterLevel?: number; releasedMonsterBoss?: boolean; soul?: { magic: boolean; critical: boolean; bypass: number; magicShare?: number; element?: Element } }, projectileId?: number,
   skillId?: string, secondary = false, secondaryCanCrit = false, periodic = false,
 ): { immune: boolean; hpLost: number } | undefined {
   if (!living(target)) return;
@@ -1779,7 +1780,7 @@ function applyHit(
     : primaryBase;
   const bonus = opposingHit && !offense.soul ? applyGrimBonus(enc, attacker, attackId, target) : 0;
   const damage = Math.round(primaryDamage + bonus);
-  const gapPct = combatLevelGapPct(enc, attacker, target, offense.releasedMonsterLevel);
+  const gapPct = combatLevelGapPct(enc, attacker, target, offense.releasedMonsterLevel, offense.releasedMonsterBoss);
   // Lantern Guard / Evasion / Crusader DR cut incoming damage; a shield then absorbs what it can.
   let taken = damage;
   const barrier = enemyArea ? barrierAt(enc, target) : undefined;
@@ -1851,7 +1852,7 @@ function applyHit(
     const minimumTaken = Math.ceil(taken * (100 - SKILL_CAPS.totalDrPct) / 100);
     taken = barrier && attacker?.boss === null ? 0 : Math.max(minimumTaken, Math.round(taken * remaining));
   }
-  if (gapPct !== 100) taken = Math.round(taken * gapPct / 100);
+  if (gapPct !== 100 && taken > 0) taken = Math.max(1, Math.round(taken * gapPct / 100));
   if (!offense.ignoreDefense) {
     const shield = activeShield(enc, target);
     if (shield) {
@@ -5221,6 +5222,7 @@ function releaseProjectile(
     attackId: atk.id,
     source: caster.id,
     releasedMonsterLevel: caster.monsterLevel,
+    releasedMonsterBoss: caster.boss !== null,
     target: target.id,
     kind,
     visual: shot.visual,
