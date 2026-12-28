@@ -418,7 +418,7 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
   switch (id) {
     case 'rogue-thousand-cuts': return [
       ['Neutral physical damage', amount(d) + ' total across 8 rapid slashes (65% ATK) and circular finisher (280% ATK)'],
-      ['Area & Return', '5-tile range · 3.5-tile radius · returns to origin after finisher'],
+      ['Area', 'Self · 3.5-tile radius around Rogue'],
       ['Deep Wound', '30% ATK/s bleed and −25% incoming healing for 5 s'],
       ['Protection', '30% damage reduction during execution'],
     ];

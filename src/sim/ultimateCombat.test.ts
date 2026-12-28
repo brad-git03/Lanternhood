@@ -105,18 +105,18 @@ describe('live Ultimates', () => {
     expect(distant.mp).toBe(16);
   });
 
-  it('delivers eight Thousand Cuts slashes plus circular finisher, applies Deep Wound, and returns to origin', () => {
+  it('delivers eight self-centered Thousand Cuts slashes plus circular finisher around the Rogue and applies Deep Wound', () => {
     const id = 'rogue-thousand-cuts';
     const d = demo('rogue', id);
     d.e.room = { ...room, bounds: { minGx: -12, maxGx: 12, minGy: -12, maxGy: 12 } };
     const [rogue, target, other] = d.e.actors;
-    const origin = { gx: -2, gy: 0 };
+    const origin = { gx: 0, gy: 0 };
     rogue.pos = { ...origin };
     rogue.stats.damage = 100;
     rogue.stats.hit = 1000;
     rogue.stats.critChancePct = 0;
     target.pos = { gx: 2, gy: 0 };
-    other.pos = { gx: 3.5, gy: 1.5 };
+    other.pos = { gx: -2, gy: 1.5 };
     for (const foe of [target, other]) {
       foe.stats.def = 0;
       foe.stats.flee = 0;
@@ -126,7 +126,7 @@ describe('live Ultimates', () => {
     d.play();
     run(d.e, 1000);
     expect(rogue.thousandCutsUntilMs).toBe(2800);
-    expect(Math.hypot(rogue.pos.gx - 2, rogue.pos.gy)).toBeLessThan(0.6);
+    expect(rogue.pos).toEqual(origin);
     run(d.e, 3150);
     expect(rogue.pos).toEqual(origin);
     expect(rogue.thousandCutsUntilMs).toBeUndefined();
@@ -137,6 +137,24 @@ describe('live Ultimates', () => {
     expect(target.ultimateBleed?.damage).toBe(30);
     run(d.e, 7500);
     expect(d.e.events.filter(e => e.type === 'bleed-tick' && e.skillId === id && e.target === target.id).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('does not cast Thousand Cuts when all enemies are outside the 3.5-tile self radius', () => {
+    const id = 'rogue-thousand-cuts';
+    const d = demo('rogue', id);
+    d.e.room = { ...room, bounds: { minGx: -12, maxGx: 12, minGy: -12, maxGy: 12 } };
+    d.e.skillMode = 'auto';
+    const [rogue, target, other] = d.e.actors;
+    rogue.pos = { gx: 0, gy: 0 };
+    rogue.mp = 100;
+    rogue.stats.moveSpeed = 0;
+    rogue.skillStates = [{ skillId: id, cooldownMs: 45_000, remainingMs: 0, lastActivationMs: null }];
+    target.pos = { gx: 4.5, gy: 0 };
+    other.pos = { gx: 5.0, gy: 1.0 };
+    for (const foe of [target, other]) foe.stats.moveSpeed = 0;
+    run(d.e, 1000);
+    expect(rogue.thousandCutsUntilMs).toBeUndefined();
+    expect(hits(d.e, id)).toHaveLength(0);
   });
 
   it('expands Catastrophic Reaction in three fixed bursts, with one MDEF penalty and four Burn ticks', () => {

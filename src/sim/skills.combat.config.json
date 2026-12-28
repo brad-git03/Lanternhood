@@ -3532,7 +3532,7 @@
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": 5,
+    "range": 0,
     "critical": true,
     "damageType": "physical",
     "element": "neutral",

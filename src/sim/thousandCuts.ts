@@ -2,7 +2,7 @@ export const THOUSAND_CUTS = 'rogue-thousand-cuts';
 export const LEGACY_SONIC_SLASH = 'rogue-sonic-slash';
 
 export const CUTS = {
-  range: 5,
+  range: 0,
   radius: 3.5,
   castMs: 400,
   vanishMs: 800,

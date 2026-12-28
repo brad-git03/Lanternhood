@@ -3228,7 +3228,7 @@
       "skillId": "rogue-backstab",
       "level": 5
     },
-    "description": "Vanish after a 0.4s windup to deliver 8 rapid dagger slash waves (65% ATK each) and a circular finishing slash (280% ATK, up to 800% ATK total) across a 3.5-tile radius up to 5 tiles away, then return to origin. Applies Deep Wound (30% ATK/s bleed and -25% incoming healing for 5s). Gains 30% damage reduction during execution.",
+    "description": "Vanish after a 0.4s windup to deliver 8 rapid dagger slash waves (65% ATK each) and a circular finishing slash (280% ATK, up to 800% ATK total) across a 3.5-tile radius around the Rogue. Applies Deep Wound (30% ATK/s bleed and -25% incoming healing for 5s). Gains 30% damage reduction during execution.",
     "effectPerLevel": "+10% slash and bleed damage per level. Area, anti-heal, and DR stay fixed.",
     "element": "neutral"
   },

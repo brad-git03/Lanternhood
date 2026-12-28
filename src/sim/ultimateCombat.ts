@@ -217,8 +217,8 @@ export function ultimateTarget(enc: Encounter, actor: Combatant, focus: Combatan
     return { target: focus, center: { ...focus.pos } };
   }
   if (id === THOUSAND_CUTS) {
-    if (!enemy(actor, focus) || dist(actor.pos, focus.pos) > CUTS.range + EPS) return;
-    return { target: focus, center: { ...focus.pos } };
+    if (!enc.actors.some(a => enemy(actor, a) && dist(actor.pos, a.pos) <= CUTS.radius + EPS)) return;
+    return { target: focus, center: { ...actor.pos } };
   }
   if (id === RUNAWAY_FORTUNE) {
     if (!enemy(actor, focus) || dist(actor.pos, focus.pos) > FORTUNE.range + EPS) return;
