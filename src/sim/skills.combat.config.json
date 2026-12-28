@@ -2,7 +2,7 @@
   "warden-tempered-strike": {
     "damage": {
       "base": 0,
-      "atkMul": 1.8,
+      "atkMul": 2,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -29,7 +29,7 @@
   "warden-sweeping-cut": {
     "damage": {
       "base": 0,
-      "atkMul": 1,
+      "atkMul": 1.15,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -91,9 +91,9 @@
   },
   "wizard-firebolt": {
     "damage": {
-      "base": 6,
+      "base": 8,
       "atkMul": 0,
-      "matkMul": 1.5,
+      "matkMul": 1.25,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -699,7 +699,7 @@
   "brawler-spinning-kick": {
     "damage": {
       "base": 0,
-      "atkMul": 1,
+      "atkMul": 0.85,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -877,7 +877,7 @@
   "gunner-armor-piercing-round": {
     "damage": {
       "base": 0,
-      "atkMul": 1.55,
+      "atkMul": 1.35,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -963,7 +963,7 @@
   "warden-moon-slice": {
     "damage": {
       "base": 0,
-      "atkMul": 1.15,
+      "atkMul": 1.25,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1064,7 +1064,7 @@
   "gunner-bullet-rain": {
     "damage": {
       "base": 0,
-      "atkMul": 1.2,
+      "atkMul": 0.95,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1098,7 +1098,7 @@
   "brawler-charging-wave": {
     "damage": {
       "base": 0,
-      "atkMul": 1,
+      "atkMul": 0.85,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1198,7 +1198,7 @@
   "rogue-fan-of-knives": {
     "damage": {
       "base": 0,
-      "atkMul": 0.75,
+      "atkMul": 0.85,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1220,7 +1220,8 @@
     "critical": true,
     "damageType": "physical",
     "scaling": {
-      "str": 3
+      "str": 3,
+      "agi": 1.5
     },
     "spread": {
       "shape": "circle",
@@ -1264,7 +1265,7 @@
   "archer-volley": {
     "damage": {
       "base": 0,
-      "atkMul": 0.55,
+      "atkMul": 0.45,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1923,7 +1924,7 @@
   "rogue-venom-coating": {
     "damage": {
       "base": 0,
-      "atkMul": 0.65,
+      "atkMul": 0.7,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1943,7 +1944,8 @@
     "critical": true,
     "damageType": "physical",
     "scaling": {
-      "str": 3
+      "str": 3,
+      "agi": 1.5
     }
   },
   "rogue-shadow-step": {
@@ -2148,7 +2150,7 @@
   "brawler-combo-rhythm": {
     "damage": {
       "base": 0,
-      "atkMul": 0.35,
+      "atkMul": 0.25,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2167,7 +2169,7 @@
       "warningMs": 0
     },
     "extra": {
-      "cooldownReductionMs": 600
+      "cooldownReductionMs": 400
     },
     "critical": true,
     "damageType": "physical",
@@ -2409,7 +2411,7 @@
   "archer-piercing-shot": {
     "damage": {
       "base": 0,
-      "atkMul": 1.25,
+      "atkMul": 1.1,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -5034,7 +5036,9 @@
     "range": 4.5,
     "critical": true,
     "damageType": "magic",
-    "scaling": {},
+    "scaling": {
+      "magicAttack": 1.5
+    },
     "speed": {
       "projectileSpeed": 8,
       "baseCastMs": 1400,
@@ -5289,7 +5293,9 @@
     "range": 5,
     "critical": true,
     "damageType": "magic",
-    "scaling": {},
+    "scaling": {
+      "magicAttack": 2
+    },
     "speed": {
       "projectileSpeed": 8,
       "baseCastMs": 1700,
@@ -5318,7 +5324,9 @@
     "range": 5,
     "critical": true,
     "damageType": "magic",
-    "scaling": {},
+    "scaling": {
+      "magicAttack": 2
+    },
     "speed": {
       "projectileSpeed": 8,
       "baseCastMs": 0,
@@ -5342,7 +5350,9 @@
     "range": 4.5,
     "critical": true,
     "damageType": "magic",
-    "scaling": {},
+    "scaling": {
+      "magicAttack": 2
+    },
     "speed": {
       "projectileSpeed": 8,
       "baseCastMs": 1400,
@@ -5431,7 +5441,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 8.0,
+      "matkMul": 8,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5520,7 +5530,9 @@
     "range": 5,
     "critical": true,
     "damageType": "magic",
-    "scaling": {},
+    "scaling": {
+      "magicAttack": 1.2
+    },
     "speed": {
       "projectileSpeed": 8,
       "baseCastMs": 1200,
@@ -5544,7 +5556,9 @@
     "range": 5,
     "critical": false,
     "damageType": "magic",
-    "scaling": {},
+    "scaling": {
+      "magicAttack": 1.2
+    },
     "speed": {
       "projectileSpeed": 8,
       "baseCastMs": 1800,
@@ -5573,7 +5587,9 @@
     "range": 4.5,
     "critical": true,
     "damageType": "magic",
-    "scaling": {},
+    "scaling": {
+      "magicAttack": 1.2
+    },
     "speed": {
       "projectileSpeed": 8,
       "baseCastMs": 1400,
@@ -5597,7 +5613,9 @@
     "range": 5,
     "critical": true,
     "damageType": "magic",
-    "scaling": {},
+    "scaling": {
+      "magicAttack": 1.2
+    },
     "speed": {
       "projectileSpeed": 8,
       "baseCastMs": 1600,
@@ -5686,7 +5704,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 8.0,
+      "matkMul": 8,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -6074,7 +6092,9 @@
     "extra": {},
     "critical": true,
     "damageType": "magic",
-    "scaling": {}
+    "scaling": {
+      "magicAttack": 2
+    }
   },
   "cryomancer-frostbite-chain": {
     "damage": {
@@ -6098,6 +6118,8 @@
     "extra": {},
     "critical": true,
     "damageType": "magic",
-    "scaling": {}
+    "scaling": {
+      "magicAttack": 1.2
+    }
   }
 }

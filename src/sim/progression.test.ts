@@ -143,8 +143,8 @@ describe('troop attributes by role', () => {
 
   it('unmodified Warden matches the base combat stats', () => {
     const s = d(WARDEN_TROOP, {});
-    expect(s).toMatchObject({ maxHp: 40, damage: 7, critChancePct: 0, critDamagePct: 175, attackSpeedPct: -50 });
-    expect(troopCycleMs(WARDEN_TROOP, s)).toBeCloseTo(1250 / 0.5);
+    expect(s).toMatchObject({ maxHp: 40, damage: 7, critChancePct: 0, critDamagePct: 175, attackSpeedPct: -45 });
+    expect(troopCycleMs(WARDEN_TROOP, s)).toBeCloseTo(1250 / 0.55);
   });
 
   it('STR boosts physical damage universally (+1 melee, +0.5 ranged/mage)', () => {
@@ -245,12 +245,12 @@ describe('critical hits and attack speed in the encounter', () => {
   it('AGI scales windup, impact and recovery in the simulation and the visuals', () => {
     const heroStats = deriveStats(WARDEN_TROOP, withAttr({ agi: 25 }));
     const enc = createEncounter(setup('vein-guard'), { heroStats });
-    expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.53);
+    expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.58);
     while (!enc.events.some((e) => e.type === 'hit' && e.attacker === 'warden')) stepEncounter(enc);
     const hit = wardenHits(enc)[0];
     const start = enc.events.find((e) => e.type === 'attack-start' && e.attackId === hit.attackId)!;
-    expect(hit.t - start.t).toBeGreaterThanOrEqual(200 / 0.53);
-    expect(hit.t - start.t).toBeLessThan(200 / 0.53 + 17);
+    expect(hit.t - start.t).toBeGreaterThanOrEqual(200 / 0.58);
+    expect(hit.t - start.t).toBeLessThan(200 / 0.58 + 17);
     // The impact frame (index 2) shows when the scaled impact lands.
     expect(resolvePose(enc.actors[0])).toMatchObject({ action: 'attack', index: 2 });
   });

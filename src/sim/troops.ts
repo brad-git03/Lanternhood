@@ -211,7 +211,7 @@ const LEVEL_GROWTH: Record<Role, {
   castSpeedPct: number;
 }> = {
   melee: { damage: 1.2, magicAttack: 0, def: 0.3, attackSpeedPct: 1, castSpeedPct: 0 },
-  mage: { damage: 0, magicAttack: 1.2, def: 0.2, attackSpeedPct: 0, castSpeedPct: 1 },
+  mage: { damage: 0, magicAttack: 1.2, def: 0.2, attackSpeedPct: 0.5, castSpeedPct: 1 },
   ranged: { damage: 1.2, magicAttack: 0, def: 0.25, attackSpeedPct: 1, castSpeedPct: 0 },
 };
 

@@ -85,3 +85,18 @@ Still high, by design or for a later pass: Wizard against groups (its whole kit 
 - Defensive balance in real fights, such as boss raids with a full 5-troop party, still needs a playtest pass.
 - The active party is not capped at 5 yet: new saves still default to all 14 troops.
 - Wizard Ignite and Frost Nova rarely fire, because Storm Rain and Meteor take the Wizard's casting time first.
+
+## Class ASPD & scaling rebalance pass (Dec 28)
+
+After negative base `attackSpeedPct` values were introduced (`-25` for fast melee vs. `-75` for mages), mages operated at `0.25×` recovery speed and gained `0%` ASPD per level, causing Rogue/Brawler to dominate Lv 1 (3–4× over other starters) and all mages (especially Cryomancer, Necromancer, Alchemist, Wizard, and Bard) to fall behind physical classes by Lv 20. Additionally, Cryomancer and Necromancer active skills had empty `scaling: {}` objects.
+
+### Key changes
+- **Tightened base `attackSpeedPct` bands** (`char_status.config.json`): Rogue/Brawler `-38`, medium/ranged DPS `-40` (Fencer `-42`), heavy melee/tanks `-45`, all mages `-50`.
+- **Mage level scaling** (`src/sim/troops.ts`): `LEVEL_GROWTH.mage.attackSpeedPct` set to `0.5`/level so mages don't stagnate relative to physical classes at Lv 20–50.
+- **Early outlier smoothing**: Rogue `critChancePct 16 → 10`, `flee 14 → 12`, `venom-coating 0.7` + `str 3, agi 1.5` scaling, `fan-of-knives 0.85` + `str 3, agi 1.5` scaling; Brawler `critChancePct 10 → 6`, `combo-rhythm 0.25` (400 ms CDR), `charging-wave 0.85`, `spinning-kick 0.85`; Ninja `critChancePct 14 → 10`, `flee 14 → 12`; Archer `volley 0.45`, `piercing-shot 1.1`; Gunner `bullet-rain 0.95`, `armor-piercing-round 1.35`.
+- **Underwhelming class lifts**: Added MATK scaling to Cryomancer (`magicAttack: 1.2`), Necromancer (`magicAttack: 2`), and Druid `entangling-roots` (`magicAttack: 1.5`); tuned Druid Lv 1 (`magicAttack 8 → 6`, `recoveryMs 620 → 750`); buffed Wizard (`magicAttack 8 → 9`, `firebolt` base `8`, `matkMul 1.25`) and Warden (`tempered-strike 2.0`, `sweeping-cut 1.15`, `moon-slice 1.25`).
+
+### Sweep summary (1-target neutral dummy, 60 s)
+- **Lv 1 / Skill Lv 1 / Attr 0**: mean `6.24` (range `2.20` Bard – `9.58` Rogue; starters: Rogue `9.58`, Priest `5.93`, Warden `4.77`, Wizard `4.62`).
+- **Lv 20 / Skill Lv 5 / Attr 15**: mean `217.5` (Pure DPS `254–336`, AoE Mages `232–244`, Bruisers `189–270`, Tanks `131–169`, Supports `92–224` with Bard adding `+328.0` marginal 5th-troop DPS).
+- **Lv 50 / Skill Lv 10 / Attr 35**: mean `1316.6` (DPS/Mages `1332–2273`, Bruisers/Hybrids `1123–1514`, Tanks/Supports `591–1275`).
