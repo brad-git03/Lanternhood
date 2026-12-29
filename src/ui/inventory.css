@@ -197,6 +197,21 @@
 
 .inventory-slot img { width: min(86%, 36px); aspect-ratio: 1; object-fit: contain; }
 
+.inventory-new-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 2;
+  padding: 1px 3px;
+  border: 1px solid #3c2208;
+  background: linear-gradient(180deg, #ffe27a 0%, #e7a436 100%);
+  box-shadow: 0 1px 0 #26160f, inset 0 1px 0 #fff5c4;
+  color: #261408;
+  font: 700 8px/1 'Pixelify Sans', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
 .inventory-quantity {
   position: absolute;
   right: 3px;

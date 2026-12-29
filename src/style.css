@@ -7542,6 +7542,22 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; color: #fff0d5; }
   z-index: 4;
 }
 .equip-upgrade-dot[hidden] { display: none; }
+
+/* ---- Newly Acquired Bag Item Gold Dot Indicator ---- */
+.bag-new-dot {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe582 0%, #e59e2d 100%);
+  border: 1.5px solid #18111c;
+  box-shadow: 0 0 6px rgba(247, 198, 84, 0.9);
+  pointer-events: none;
+  z-index: 4;
+}
+.bag-new-dot[hidden] { display: none; }
 .equip-upgrade-dot.inline {
   position: static;
   display: inline-block;

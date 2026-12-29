@@ -2,7 +2,7 @@
 // browser blocks storage (private windows, file URLs). Commits run one at a time and are
 // validated against the saved state, so a retry or a double click can't double-credit.
 import {
-  createProgression, normalizeProgression, type Progression, type Rejection,
+  createProgression, normalizeProgression, trackNewlyAcquiredItems, type Progression, type Rejection,
 } from '../sim/progression';
 
 const DB_NAME = 'last-lantern';
@@ -120,9 +120,13 @@ export class ProgressionStore {
     const next = this.queue.then(async () => {
       const previous = this.state;
       const { result, saved } = await this.backend.change((state) => {
-        const result = op(state.worldSeed === null && this.state.worldSeed !== null
+        const base = state.worldSeed === null && this.state.worldSeed !== null
           ? { ...state, worldSeed: this.state.worldSeed }
-          : state);
+          : state;
+        const raw = op(base);
+        const result = raw.ok
+          ? { ...raw, state: trackNewlyAcquiredItems(base, raw.state) }
+          : raw;
         if (result.ok && this.failNextWrites > 0) {
           this.failNextWrites--;
           throw new Error('Simulated save failure');

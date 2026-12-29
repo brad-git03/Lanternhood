@@ -37,6 +37,7 @@ import { AEGIS_REPRISAL, GUARDIANS_COVENANT, LEGACY_CONSECRATED_GROUND, LEGACY_D
 import { DEADEYE_CANNON, LEGACY_ARMOR_PIERCING_ROUND, LEGACY_BULLET_RAIN, TRIGGER_RUSH } from './gunnerSkills';
 import { GRAVEBIND_FIELD, LEGACY_GRAVE_ERUPTION, LEGACY_SOUL_CURSE, LEGACY_UNDEAD_EMPOWERMENT, SOULBOUND_LEGION, WITHERING_BRAND } from './necromancerSkills';
 import { HORIZON_PIERCER, LEGACY_PIERCING_SHOT, LEGACY_PINNING_SHOT, LEGACY_VOLLEY, PREDATORS_TETHER, SKYFALL_ARROWSTORM } from './archerSkills';
+import { LANTERN_BULWARK, LEGACY_LANTERN_FLARE, LEGACY_SWEEPING_CUT, OATHBLADE_FLURRY } from './wardenSkills';
 import { GLACIAL_CATACLYSM, LEGACY_ABSOLUTE_ZERO, LEGACY_ETERNAL_GLACIER } from './glacialCataclysm';
 import { TRINITY_SEVERANCE, LEGACY_SWORD_SPIN } from './trinitySeverance';
 import { HEAVENS_WRATH, LEGACY_THUNDERSTORM } from './heavensWrath';
@@ -214,6 +215,10 @@ export interface Progression {
   equipped: Record<string, Partial<Record<EquipSlot, string>>>;
   /** Newly acquired equipment item IDs that have not yet been viewed or equipped in Troops > Equipment. */
   unseenEquipUpgrades: string[];
+  /** Newly acquired item IDs (or `inst:<n>` refs) not yet inspected, equipped, or used. */
+  newItems: string[];
+  /** Monotonic acquisition timestamp/sequence per owned item ID or `inst:<n>` ref for newest-first bag sorting. */
+  itemAcquiredAt: Record<string, number>;
   /** Custom player/QA stat overrides per equipment item ID. */
   customEquipStats: Record<string, EquipStats>;
   /** Items marked as favorites (protected from selling in Tool Shop). */
@@ -711,6 +716,8 @@ function canonicalSavedSkillId(id: string): string {
   if (id === LEGACY_PIERCING_SHOT) return HORIZON_PIERCER;
   if (id === LEGACY_VOLLEY) return SKYFALL_ARROWSTORM;
   if (id === LEGACY_PINNING_SHOT) return PREDATORS_TETHER;
+  if (id === LEGACY_LANTERN_FLARE) return LANTERN_BULWARK;
+  if (id === LEGACY_SWEEPING_CUT) return OATHBLADE_FLURRY;
   return id;
 }
 
@@ -821,6 +828,8 @@ export function createProgression(): Progression {
     equipInstances: {},
     equipped: {},
     unseenEquipUpgrades: [],
+    newItems: [],
+    itemAcquiredAt: {},
     customEquipStats: {},
     favoriteItems: {},
     itemTemper: {},
@@ -2027,6 +2036,18 @@ export function normalizeProgression(raw: unknown): Progression {
 
       const equipped = normalizeEquipped(rawEquipped, equipInstances);
       const items = seedStarterEquipmentIfEmpty(migratedItems, equipped, equipInstances);
+      const ownsRef = (id: string) => (items[id] ?? 0) > 0 || Boolean(equipInstances[id]);
+      const newItems = [...new Set(strings(r.newItems).map((id) => migrateLegacyWeaponId(id)))].filter(ownsRef);
+      const rawAcquiredAt = r.itemAcquiredAt && typeof r.itemAcquiredAt === 'object'
+        ? (r.itemAcquiredAt as Record<string, unknown>)
+        : {};
+      const itemAcquiredAt: Record<string, number> = {};
+      for (const [rawId, val] of Object.entries(rawAcquiredAt)) {
+        if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) continue;
+        const id = migrateLegacyWeaponId(rawId);
+        if (!ownsRef(id)) continue;
+        itemAcquiredAt[id] = Math.max(itemAcquiredAt[id] ?? 0, Math.floor(val));
+      }
       return {
         items,
         equipInstances,
@@ -2034,6 +2055,8 @@ export function normalizeProgression(raw: unknown): Progression {
         unseenEquipUpgrades: [...new Set(strings(r.unseenEquipUpgrades).map((id) => migrateLegacyWeaponId(id)))].filter(
           (id) => Boolean(EQUIPMENT_BY_ID[id] || equipInstances[id]),
         ),
+        newItems,
+        itemAcquiredAt,
         customEquipStats: normalizeCustomEquipStats(remapObjRecord(r.customEquipStats)),
         favoriteItems: normalizeFavoriteItems(
           Array.isArray(r.favoriteItems)
@@ -2734,11 +2757,13 @@ export function equipItem(
   if (!adminWeapon && availableEquipCount(p, itemRef) <= 0) return { ok: false, reason: 'none-available' };
 
   const nextUnseen = (p.unseenEquipUpgrades ?? []).filter((id) => id !== itemRef);
+  const nextNewItems = (p.newItems ?? []).filter((id) => id !== itemRef);
   return {
     ok: true,
     state: {
       ...p,
       unseenEquipUpgrades: nextUnseen,
+      newItems: nextNewItems,
       equipped: {
         ...p.equipped,
         [troopId]: {
@@ -2748,6 +2773,100 @@ export function equipItem(
       },
     },
   };
+}
+
+/**
+ * Reconcile `newItems` and `itemAcquiredAt` between `previous` and `next`.
+ * Marks brand-new stackable items (`0 → 1+`) and newly created rolled gear instances
+ * (`equipInstances`) as NEW with strictly increasing acquisition order, and prunes
+ * entries that are no longer owned.
+ */
+export function trackNewlyAcquiredItems(
+  previous: Progression,
+  next: Progression,
+  now = Date.now(),
+): Progression {
+  const prevItems = previous.items ?? {};
+  const nextItems = next.items ?? {};
+  const prevInstances = previous.equipInstances ?? {};
+  const nextInstances = next.equipInstances ?? {};
+
+  const ownsNext = (id: string) => (nextItems[id] ?? 0) > 0 || id in nextInstances;
+  const acquired: string[] = [];
+
+  for (const [id, qty] of Object.entries(nextItems)) {
+    if (qty > 0 && (prevItems[id] ?? 0) <= 0) {
+      acquired.push(id);
+    }
+  }
+  for (const instId of Object.keys(nextInstances)) {
+    if (!(instId in prevInstances)) {
+      acquired.push(instId);
+    }
+  }
+
+  const baseNew = next.newItems ?? [];
+  const prunedNew = baseNew.filter(ownsNext);
+  const baseAcquiredAt = next.itemAcquiredAt ?? {};
+  let prunedAcquired = false;
+  let maxSeq = 0;
+  for (const val of Object.values(previous.itemAcquiredAt ?? {})) {
+    if (val > maxSeq) maxSeq = val;
+  }
+  const nextAcquiredAt: Record<string, number> = {};
+  for (const [id, val] of Object.entries(baseAcquiredAt)) {
+    if (!ownsNext(id)) {
+      prunedAcquired = true;
+      continue;
+    }
+    nextAcquiredAt[id] = val;
+    if (val > maxSeq) maxSeq = val;
+  }
+
+  const prunedNewChanged = prunedNew.length !== baseNew.length;
+  if (acquired.length === 0 && !prunedNewChanged && !prunedAcquired) {
+    return next;
+  }
+
+  const nextNewSet = new Set(prunedNew);
+  let seq = Math.max(Math.floor(now) - 1, maxSeq);
+  for (const id of acquired) {
+    seq += 1;
+    nextAcquiredAt[id] = seq;
+    nextNewSet.add(id);
+  }
+
+  return {
+    ...next,
+    newItems: [...nextNewSet],
+    itemAcquiredAt: nextAcquiredAt,
+  };
+}
+
+/** Clear one or more item IDs / instance refs from the NEW badge list. */
+export function clearNewItems(p: Progression, itemIds: readonly string[]): Applied | Rejection {
+  const cur = p.newItems ?? [];
+  if (cur.length === 0 || itemIds.length === 0) return { ok: false, reason: 'nothing-to-clear' };
+  const drop = new Set(itemIds);
+  const next = cur.filter((id) => !drop.has(id));
+  if (next.length === cur.length) return { ok: false, reason: 'nothing-to-clear' };
+  return { ok: true, state: { ...p, newItems: next } };
+}
+
+/** Stable-sort bag entries newest-acquired first using `itemAcquiredAt`. */
+export function sortNewestFirst<T>(
+  entries: readonly T[],
+  getRef: (entry: T) => string | null,
+  itemAcquiredAt: Readonly<Record<string, number>> = {},
+): T[] {
+  return entries
+    .map((entry, index) => {
+      const ref = getRef(entry);
+      const seq = ref ? (itemAcquiredAt[ref] ?? 0) : 0;
+      return { entry, index, seq };
+    })
+    .sort((a, b) => (b.seq - a.seq) || (a.index - b.index))
+    .map((x) => x.entry);
 }
 
 /** Register newly acquired equipment IDs or instance refs as unseen upgrades (one-time red dot). */

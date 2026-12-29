@@ -2178,7 +2178,10 @@
   color: var(--tp-up);
   font-weight: 700;
 }
-.equip-inspector-pane > .equip-custom-box { padding: 0; }
+.equip-inspector-pane > .equip-custom-box {
+  padding: 0;
+  flex: none;
+}
 .equip-custom-box[hidden] { display: none; }
 .equip-custom-box summary {
   padding: 10px;
@@ -2193,7 +2196,42 @@
 }
 #equip-custom-body { padding: 0 10px 10px; }
 #equip-custom-body .equip-custom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#equip-custom-body .equip-custom-actions { flex-wrap: wrap; }
+#equip-custom-body .equip-custom-actions {
+  position: sticky;
+  bottom: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 0 4px;
+  margin-top: 10px;
+  background: var(--tp-card-2, #191721);
+  border-top: 1px solid var(--tp-line);
+}
+#equip-save-custom,
+#equip-reset-custom {
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid #57382b;
+  font: 700 12px/1 'Pixelify Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+#equip-save-custom {
+  flex: 1 1 auto;
+  background: var(--tp-btn);
+  color: var(--tp-btn-ink);
+  border-color: #ffe1ad;
+}
+#equip-save-custom:hover:not(:disabled) { background: #e5bb8a; }
+#equip-reset-custom {
+  background: #352725;
+  color: #f4dcc0;
+}
+#equip-reset-custom:hover:not(:disabled) { background: #4c3733; border-color: #d5a676; }
+#equip-reset-custom:disabled { opacity: 0.45; cursor: not-allowed; }
+.equip-custom-status {
+  width: 100%;
+  font-size: 11px;
+  color: var(--tp-up);
+}
 
 /* Gear bag and skins */
 .equip-armory-grid .equip-bag-pane {
@@ -2286,12 +2324,28 @@
   image-rendering: pixelated;
 }
 .equip-armory-grid .equip-bag-icon svg { width: 65%; height: 65%; }
+.equip-armory-grid .equip-new-badge {
+  position: absolute;
+  inset: 2px auto auto 2px;
+  z-index: 5;
+  padding: 1px 3px;
+  border: 1px solid #3c2208;
+  background: linear-gradient(180deg, #ffe27a 0%, #e7a436 100%);
+  box-shadow: 0 1px 0 #141019, inset 0 1px 0 #fff5c4;
+  color: #261408;
+  font: 700 8px/1 'Pixelify Sans', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
 .equip-armory-grid .equip-verdict-mark {
   position: absolute;
   inset: 2px auto auto 3px;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
+}
+.equip-armory-grid .equip-bag-tile.is-new .equip-verdict-mark {
+  inset: auto 3px 2px auto;
 }
 .equip-armory-grid .equip-verdict-mark.up { color: var(--tp-up); }
 .equip-armory-grid .equip-verdict-mark.down { color: var(--tp-down); }
@@ -2454,6 +2508,20 @@
     overflow: hidden;
     padding: 8px 10px;
     gap: 6px;
+  }
+  .equip-armory-grid > .equip-inspector-pane:has(> .equip-custom-box[open]:not([hidden])) {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #6b5340 #121117;
+  }
+  .equip-armory-grid > .equip-inspector-pane:has(> .equip-custom-box[open]:not([hidden])) > .equip-inspector-body {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+  .equip-armory-grid > .equip-inspector-pane:has(> .equip-custom-box[open]:not([hidden])) .equip-insp-scroll {
+    flex: 0 0 auto;
+    overflow-y: visible;
+    padding-right: 0;
   }
   .equip-paperdoll-body {
     flex: 1 1 0;

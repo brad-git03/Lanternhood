@@ -1,3 +1,9 @@
+import randomClassBoxIcon from '../../assets/ui/items/random-class-box.png';
+import randomExclusiveClassBoxIcon from '../../assets/ui/items/random-exclusive-class-box.png';
+import { rollRandomClassBox } from '../auth/mailService';
+import { CHARACTERS, type CharacterId } from '../sim/characters';
+import { classBoxCharacterId, classBoxItemName, isRandomClassBox } from '../sim/classBoxCatalog';
+import { classBoxTier, creditRandomClassBox, openNamedClassBox } from '../sim/classBoxes';
 import cyanIcon from '../../assets/ui/cyan-crystal-icon.png';
 import purpleIcon from '../../assets/ui/purple-crystal-icon.png';
 import { getItemIconUrl, GOLD_COIN_URL, GRAVE_MARK_URL, MENU_ICON_URLS } from '../game/assets';
@@ -6,7 +12,7 @@ import { activatePotion, POTION_BY_ID } from '../sim/alchemy';
 import { formatEquipClassRestriction, getEquipmentDef, type EquipKind } from '../sim/equipment';
 import { formatRandomOption, type RandomOption } from '../sim/randomOptions';
 import { getItemMeta } from '../sim/monsters';
-import { setRaidsDisabled, toggleFavoriteItem } from '../sim/progression';
+import { clearNewItems, setRaidsDisabled, sortNewestFirst, toggleFavoriteItem } from '../sim/progression';
 import { raidSafeRemainingMs } from '../sim/raids';
 import { activePartyLimit } from '../sim/shop';
 import { UI_ICONS } from './icons';
@@ -119,6 +125,8 @@ export function mountBagAndLogs(
               <p id="bag-item-description"></p>
               <p id="bag-item-quantity" class="inventory-owned"></p>
               <button id="bag-favorite-btn" type="button" class="equip-mini-btn" hidden>★ Favorite</button>
+              <button id="bag-open-class-box-btn" type="button" class="equip-mini-btn" hidden>Use</button>
+              <p id="bag-box-status" role="status" hidden></p>
               <button id="bag-use-potion-btn" type="button" class="equip-mini-btn" hidden>Drink Potion</button>
             </div>
           </section>
@@ -143,6 +151,7 @@ export function mountBagAndLogs(
   const troopsBadge = $('floating-troops-badge');
   const bagBtn = $<HTMLButtonElement>('floating-bag-btn');
   const bagBadge = $('floating-bag-badge');
+  const bagNewDot = document.getElementById('floating-bag-new-dot');
 
   const raidLogsModal = $<HTMLDialogElement>('raid-logs-modal');
   const raidLogsList = $('raid-logs-list');
@@ -161,6 +170,10 @@ export function mountBagAndLogs(
   const bagItemDescription = $('bag-item-description');
   const bagItemQuantity = $('bag-item-quantity');
   const bagFavoriteBtn = $<HTMLButtonElement>('bag-favorite-btn');
+  const openBoxButton = $<HTMLButtonElement>('bag-open-class-box-btn');
+  const boxStatus = $('bag-box-status');
+  let openingBox = false;
+  let classBoxRitual: ReturnType<typeof import('./classBoxRitual')['mountClassBoxRitual']> | undefined;
   const bagUsePotionBtn = $<HTMLButtonElement>('bag-use-potion-btn');
   const bagFilterBtns = [...bagModal.querySelectorAll<HTMLButtonElement>('[data-bag-filter]')];
 
@@ -171,7 +184,11 @@ export function mountBagAndLogs(
   let visibleBagItems: BagItem[] = [];
 
   function inspectBagItem(item: BagItem | undefined): void {
+    if (selectedBagId !== item?.id) boxStatus.hidden = true;
     selectedBagId = item?.id;
+    const rawBoxId = item?.id.startsWith('loot:') ? item.id.slice(5) : '';
+    openBoxButton.hidden = !classBoxItemName(rawBoxId);
+    openBoxButton.disabled = openingBox;
     for (const button of bagGrid.querySelectorAll<HTMLButtonElement>('[data-bag-index]')) {
       button.setAttribute('aria-pressed', String(visibleBagItems[Number(button.dataset.bagIndex)] === item));
     }
@@ -210,15 +227,80 @@ export function mountBagAndLogs(
     }
   }
 
+  function markBagItemSeen(rawId: string): void {
+    if (!rawId || !(store.state.newItems ?? []).includes(rawId)) return;
+    void store.commit((cur) => clearNewItems(cur, [rawId]));
+  }
+
   bagUsePotionBtn.addEventListener('click', async () => {
     if (!selectedBagId || !selectedBagId.startsWith('loot:')) return;
-    await store.commit((cur) => activatePotion(cur, selectedBagId!.slice(5)));
+    const rawId = selectedBagId.slice(5);
+    markBagItemSeen(rawId);
+    await store.commit((cur) => activatePotion(cur, rawId));
     renderBag();
+  });
+
+  openBoxButton.addEventListener('click', async () => {
+    const boxId = selectedBagId?.slice(5) ?? '';
+    if (openingBox || !classBoxItemName(boxId) || !store.state.items[boxId]) return;
+    markBagItemSeen(boxId);
+    openingBox = openBoxButton.disabled = true;
+    boxStatus.hidden = true;
+    function status(message: string) {
+      boxStatus.textContent = message;
+      boxStatus.hidden = false;
+    }
+
+    try {
+      if (!isRandomClassBox(boxId)) {
+        const result = await store.commit((p) => openNamedClassBox(p, boxId, !isPartyLocked()));
+        if (!result.ok) status('This class is already owned or your roster is full.');
+        else status('Class added to your roster.');
+        return;
+      }
+      if (!classBoxRitual) {
+        const { mountClassBoxRitual } = await import('./classBoxRitual');
+        classBoxRitual = mountClassBoxRitual();
+      }
+      const opening = (store.state.classBoxOpenings[boxId] ?? 0) + 1;
+      const roll = await rollRandomClassBox(boxId, opening);
+      if (!roll.ok) {
+        status(roll.error);
+        return;
+      }
+      let outcome: 'recruited' | 'shards' = 'recruited';
+      let shards = 0;
+      const result = await store.commit((p) => {
+        const applied = creditRandomClassBox(p, boxId, opening, roll.data, !isPartyLocked());
+        if (applied.ok) {
+          outcome = applied.outcome;
+          shards = applied.shards;
+        }
+        return applied;
+      });
+      if (!result.ok) {
+        if (result.reason !== 'box-already-opened') status('The box reward could not be saved. Try opening again.');
+        return;
+      }
+      const className = CHARACTERS[roll.data as CharacterId]?.name ?? roll.data;
+      await classBoxRitual.show({
+        classId: roll.data,
+        className,
+        tier: classBoxTier(roll.data),
+        outcome,
+        shards,
+      });
+    } catch {
+      status('The box could not be opened. Try again.');
+    } finally {
+      openingBox = openBoxButton.disabled = false;
+    }
   });
 
   bagFavoriteBtn.addEventListener('click', async () => {
     if (!selectedBagId || !selectedBagId.startsWith('loot:')) return;
     const rawId = selectedBagId.slice(5);
+    markBagItemSeen(rawId);
     await store.commit((cur) => toggleFavoriteItem(cur, rawId));
     renderBag();
   });
@@ -240,6 +322,25 @@ export function mountBagAndLogs(
 
     for (const [itemId, quantity] of Object.entries(p.items)) {
       if (quantity < 1) continue;
+      const boxName = classBoxItemName(itemId);
+      if (boxName) {
+        const isExclusiveBox =
+          itemId === 'random-exclusive-class-box' ||
+          classBoxTier(classBoxCharacterId(itemId) ?? '') === 'mythic';
+        const boxIcon = isExclusiveBox ? randomExclusiveClassBoxIcon : randomClassBoxIcon;
+        items.push({
+          id: `loot:${itemId}`, category: 'materials', name: boxName, quantity,
+          label: isExclusiveBox ? 'Exclusive Class Box' : 'Class Box',
+          description: itemId === 'random-exclusive-class-box'
+            ? 'Use to summon one random exclusive class.'
+            : itemId === 'random-class-box'
+              ? 'Use to summon one random class (5% exclusive).'
+              : 'Use to recruit this class.',
+          tone: isExclusiveBox ? 'rare' : 'uncommon',
+          art: `<img src="${boxIcon}" alt="">`,
+        });
+        continue;
+      }
       const equip = getEquipmentDef(itemId);
       const pot = POTION_BY_ID[itemId];
       const meta = getItemMeta(itemId);
@@ -271,7 +372,14 @@ export function mountBagAndLogs(
       });
     }
 
-    const total = items.reduce((sum, item) => sum + item.quantity, 0);
+    const sortedItems = sortNewestFirst(
+      items,
+      (item) => (item.id.startsWith('loot:') ? item.id.slice(5) : null),
+      p.itemAcquiredAt,
+    );
+    const newItemSet = new Set(p.newItems ?? []);
+
+    const total = sortedItems.reduce((sum, item) => sum + item.quantity, 0);
     $('bag-gold').textContent = p.gold.toLocaleString();
     $('bag-marks').textContent = String(p.marks);
     $('bag-cyan').textContent = String(p.materials.cyanCrystal);
@@ -285,18 +393,21 @@ export function mountBagAndLogs(
     const focused = bagGrid.contains(document.activeElement) ? document.activeElement as HTMLButtonElement : null;
     const focusedId = focused && visibleBagItems[Number(focused.dataset.bagIndex)]?.id;
     const scrollTop = bagGrid.scrollTop;
-    visibleBagItems = items.filter((item) => item.quantity > 0 && (bagFilter === 'all' || item.category === bagFilter));
+    visibleBagItems = sortedItems.filter((item) => item.quantity > 0 && (bagFilter === 'all' || item.category === bagFilter));
 
     const cells = visibleBagItems.map((item, index) => {
       const cell = document.createElement('li');
       const button = document.createElement('button');
+      const rawId = item.id.startsWith('loot:') ? item.id.slice(5) : '';
+      const isNew = Boolean(rawId && newItemSet.has(rawId));
       button.type = 'button';
-      button.className = 'inventory-slot';
+      button.className = isNew ? 'inventory-slot is-new' : 'inventory-slot';
       button.dataset.bagIndex = String(index);
       button.dataset.tone = item.tone;
-      button.setAttribute('aria-label', `${item.name} (×${item.quantity})`);
+      button.setAttribute('aria-label', `${isNew ? 'New · ' : ''}${item.name} (×${item.quantity})`);
       button.setAttribute('aria-controls', 'bag-inspector');
-      button.innerHTML = `${item.art}<span class="inventory-quantity">${item.quantity.toLocaleString()}</span>`;
+      const newBadge = isNew ? '<span class="inventory-new-badge" aria-hidden="true">NEW</span>' : '';
+      button.innerHTML = `${item.art}${newBadge}<span class="inventory-quantity">${item.quantity.toLocaleString()}</span>`;
       cell.append(button);
       return cell;
     });
@@ -406,10 +517,11 @@ export function mountBagAndLogs(
     troopsBadge.textContent = `${p.activeParty.length}/${limit}`;
     troopsBadge.classList.toggle('warn', p.activeParty.length >= limit);
 
-    const lootTotal = Object.values(p.items).reduce((s, n) => s + n, 0);
+    const lootTotal = Object.values(p.items).reduce((s, n) => s + n, 0) + Object.keys(p.equipInstances ?? {}).length;
     const totalInv = p.materials.cyanCrystal + p.materials.purpleCrystal + lootTotal;
     bagBadge.textContent = String(totalInv);
     bagBadge.hidden = totalInv < 1;
+    if (bagNewDot) bagNewDot.hidden = (p.newItems ?? []).length === 0;
 
     if (raidLogsModal.open) renderRaidLogs();
     if (troopsModal.open) renderTroops();
@@ -429,6 +541,8 @@ export function mountBagAndLogs(
   }
 
   bagBtn.addEventListener('click', () => {
+    selectedBagId = undefined;
+    bagGrid.scrollTop = 0;
     renderBag();
     if (!bagModal.open) bagModal.showModal();
   });
@@ -443,7 +557,12 @@ export function mountBagAndLogs(
 
   bagGrid.addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-bag-index]');
-    if (button) inspectBagItem(visibleBagItems[Number(button.dataset.bagIndex)]);
+    if (!button) return;
+    const clicked = visibleBagItems[Number(button.dataset.bagIndex)];
+    inspectBagItem(clicked);
+    if (clicked?.id.startsWith('loot:')) {
+      markBagItemSeen(clicked.id.slice(5));
+    }
   });
 
   const wireClose = (modal: HTMLDialogElement, closeId: string, opener: HTMLButtonElement, doneId?: string) => {

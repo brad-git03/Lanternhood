@@ -173,6 +173,7 @@ export function mountFloatingHud({
           <button id="floating-bag-btn" class="dock-icon-btn" type="button" aria-label="Bag" data-tooltip="Bag" aria-haspopup="dialog">
             <img src="${MENU_ICON_URLS.bag}" width="28" height="28" alt="">
             <span id="floating-bag-badge" class="floating-badge" hidden>0</span>
+            <span id="floating-bag-new-dot" class="bag-new-dot" aria-label="New items in bag" hidden></span>
           </button>
         </div>
       </section>

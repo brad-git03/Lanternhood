@@ -50,12 +50,14 @@ import {
 } from '../sim/equipment';
 import {
   availableEquipCount,
+  clearNewItems,
   clearUnseenEquipUpgrades,
   equipItem,
   equipSkin,
   getTroopProgress,
   resetCustomEquipStats,
   setCustomEquipStats,
+  sortNewestFirst,
   unequipAllItems,
   unequipItem,
   type Progression,
@@ -748,7 +750,12 @@ export function mountEquipmentPane(
     const plainEntries: BagEntry[] = compatibleDefs
       .filter((item) => adminUnlockedSlot || item.id === currentEquippedId || availableEquipCount(p, item.id) > 0)
       .map((item) => ({ ref: item.id, item, options: [] as readonly RandomOption[] }));
-    const compatible: BagEntry[] = [...rolledEntries, ...plainEntries];
+    const compatible: BagEntry[] = sortNewestFirst(
+      [...rolledEntries, ...plainEntries],
+      (entry) => entry.ref,
+      p.itemAcquiredAt,
+    );
+    const newItemSet = new Set(p.newItems ?? []);
 
     armoryGridEl.classList.toggle('is-skins', bagView === 'skins');
     if (bagView === 'skins') {
@@ -786,8 +793,10 @@ export function mountEquipmentPane(
       const isEquippedHere = currentEquippedId === ref;
       const isInspected = inspectedItemId === ref;
       const color = ITEM_COLORS[item.kind];
+      const isNew = newItemSet.has(ref);
+      const newBadge = isNew ? '<span class="equip-new-badge" aria-hidden="true">NEW</span>' : '';
       const customDot = p.customEquipStats[item.id] ? '<span class="equip-custom-dot"></span>' : '';
-      const upgradeDot = slotUnseenItems.includes(ref)
+      const upgradeDot = !isNew && slotUnseenItems.includes(ref)
         ? '<span class="equip-upgrade-dot" title="New stronger equipment"></span>'
         : '';
       const bestTier = entryOptions.reduce<string>(
@@ -804,11 +813,12 @@ export function mountEquipmentPane(
       const badge = isEquippedHere ? 'EQ' : (adminUnlocked && entryOptions.length === 0) ? '∞' : (entryOptions.length > 0 ? '' : `x${spare}`);
       const badgeHtml = badge ? `<span class="equip-qty-badge${isEquippedHere ? ' eq' : ''}">${badge}</span>` : '';
       return `<button type="button" aria-pressed="${isInspected}"
-        class="equip-bag-tile rarity-${item.rarity}${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${entryOptions.length > 0 ? ' is-rolled' : ''}"
+        class="equip-bag-tile rarity-${item.rarity}${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${entryOptions.length > 0 ? ' is-rolled' : ''}${isNew ? ' is-new' : ''}"
         data-bag-item="${ref}"
         title="${esc(item.name)} · Click to inspect, double-click to equip"
-        aria-label="${esc(item.name)}${verdict && verdict.icon ? ` (${verdict.label})` : ''}">
+        aria-label="${isNew ? 'New · ' : ''}${esc(item.name)}${verdict && verdict.icon ? ` (${verdict.label})` : ''}">
         <span class="equip-bag-icon" style="color:${color}">${iconHtml}</span>
+        ${newBadge}
         ${customDot}
         ${upgradeDot}
         ${verdictMark}
@@ -830,6 +840,9 @@ export function mountEquipmentPane(
       const isEquippedHere = currentEquippedId === itemRef;
 
       btn.addEventListener('click', () => {
+        if ((store.state.newItems ?? []).includes(itemRef)) {
+          void store.commit((cur) => clearNewItems(cur, [itemRef]));
+        }
         if (inspectedItemId === itemRef) return;
         inspectedItemId = itemRef;
         const previous = bagGridEl.querySelector('.inspected');
@@ -853,15 +866,25 @@ export function mountEquipmentPane(
     return compatible;
   }
 
-  function renderCustomEditor(p: Progression, troop: TroopDef): void {
+  let customEditorItemId: string | null = null;
+  let customEditorDirty = false;
+  let customStatusText = '';
+
+  function renderCustomEditor(p: Progression, troop: TroopDef, force = false): void {
     customBoxEl.hidden = !isAdminMode() || bagView === 'skins';
     if (customBoxEl.hidden) {
+      customEditorItemId = null;
+      customEditorDirty = false;
+      customStatusText = '';
       customBodyEl.innerHTML = '';
       return;
     }
     const targetId = inspectedItemId ?? p.equipped[troop.id]?.[selectedSlot] ?? null;
     const item = targetId ? resolveEquipDef(targetId, p.equipInstances) : undefined;
     if (!item) {
+      customEditorItemId = null;
+      customEditorDirty = false;
+      customStatusText = '';
       customBodyEl.innerHTML = `
         <div class="equip-custom-empty">
           <span>Click any item in the bag to edit custom stats.</span>
@@ -869,6 +892,17 @@ export function mountEquipmentPane(
       `;
       return;
     }
+
+    // Preserve active edits and input focus across background store updates (e.g. worker/combat ticks).
+    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    if (!force && item.id === customEditorItemId && (customEditorDirty || (activeEl && customBodyEl.contains(activeEl)))) {
+      return;
+    }
+    if (item.id !== customEditorItemId) {
+      customStatusText = '';
+    }
+    customEditorItemId = item.id;
+    customEditorDirty = false;
 
     const stats = effectiveItemStats(item, p.customEquipStats);
     const hasCustom = Boolean(p.customEquipStats[item.id]);
@@ -892,24 +926,48 @@ export function mountEquipmentPane(
       <div class="equip-custom-actions">
         <button type="button" id="equip-save-custom">Save Custom Stats</button>
         <button type="button" id="equip-reset-custom" ${hasCustom ? '' : 'disabled'}>Reset</button>
+        ${customStatusText ? `<span class="equip-custom-status" role="status">${esc(customStatusText)}</span>` : ''}
       </div>
     `;
 
-    customBodyEl.querySelector('#equip-save-custom')?.addEventListener('click', async () => {
+    const saveCustomStats = async () => {
       const next: EquipStats = {};
       for (const input of customBodyEl.querySelectorAll<HTMLInputElement>('[data-custom-stat]')) {
         const key = input.dataset.customStat as keyof EquipStats;
         const parsed = Number(input.value);
         if (Number.isFinite(parsed)) next[key] = parsed;
       }
-      await store.commit((cur) => setCustomEquipStats(cur, item.id, next));
+      customEditorDirty = false;
+      const res = await store.commit((cur) => setCustomEquipStats(cur, item.id, next));
+      customStatusText = res.ok ? 'Custom stats saved.' : res.reason;
       options.onChanged?.();
+      renderCustomEditor(store.state, selectedTroop(), true);
       render();
+    };
+
+    for (const input of customBodyEl.querySelectorAll<HTMLInputElement>('[data-custom-stat]')) {
+      input.addEventListener('input', () => {
+        customEditorDirty = true;
+        customStatusText = '';
+      });
+      input.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          void saveCustomStats();
+        }
+      });
+    }
+
+    customBodyEl.querySelector('#equip-save-custom')?.addEventListener('click', () => {
+      void saveCustomStats();
     });
 
     customBodyEl.querySelector('#equip-reset-custom')?.addEventListener('click', async () => {
-      await store.commit((cur) => resetCustomEquipStats(cur, item.id));
+      customEditorDirty = false;
+      const res = await store.commit((cur) => resetCustomEquipStats(cur, item.id));
+      customStatusText = res.ok ? 'Reset to default stats.' : res.reason;
       options.onChanged?.();
+      renderCustomEditor(store.state, selectedTroop(), true);
       render();
     });
   }
