@@ -1476,9 +1476,10 @@ const MONSTER_FRAME_SIZES = new Map(Object.values(MONSTERS).map(({ anim }) => [a
 import { preloadWeaponAssets } from './weaponAssets';
 
 /** Both scenes share Phaser's texture cache, so slice their actor sheets identically. */
-export function preloadActorSheets(scene: Phaser.Scene): void {
-  preloadWeaponAssets(scene);
+export function preloadActorSheets(scene: Phaser.Scene, sheetIds?: ReadonlySet<string>): void {
+  if (!sheetIds) preloadWeaponAssets(scene);
   for (const [id, sheets] of Object.entries(SHEETS)) {
+    if (sheetIds && !sheetIds.has(id)) continue;
     const size = id === 'rogue-cuff' ? ROGUE_ANIM.frameSize : (MONSTER_FRAME_SIZES.get(id) ?? { width: 48, height: 48 });
     for (const [action, url] of Object.entries(sheets)) {
       const key = sheetKey(id, action as Action | 'cast');

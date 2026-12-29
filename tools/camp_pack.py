@@ -9,7 +9,7 @@ root=Path(__file__).resolve().parents[1]
 src=root/'.camp-render'
 dst=root/'assets/ui/char-select'
 (dst/'heroes').mkdir(exist_ok=True,parents=True)
-spots=dict(warden=(.34,.66),wizard=(.46,.59),priest=(.56,.60),rogue=(.68,.67))
+spots=dict(warden=(.34,.66),wizard=(.46,.59),archer=(.56,.60),rogue=(.68,.67))
 size=(1920,1080)
 blank=lambda:I.new('RGBA',(384,384))
 def layer(mask,color):
@@ -20,9 +20,11 @@ def pack(h,clip,i):
     a=blank()
     if clip=='select' and i in [0,9]: return pack(h,'idle',0)
     raw=I.open(src/f'{h}-{clip}{i}.png').convert('RGBA')
-    scale=dict(warden=1,wizard=1.06,priest=1,rogue=.98)[h]
+    scale=dict(warden=1,wizard=1.06,archer=1.08,rogue=.98)[h]
+    if h=='archer':
+        raw=raw.transpose(I.Transpose.FLIP_LEFT_RIGHT)
     x0=192-round(256*scale)+(23 if h=='rogue' else 0)
-    y0=330-round(dict(warden=412,wizard=404,priest=409,rogue=430)[h]*scale)
+    y0=330-round(dict(warden=412,wizard=404,archer=405,rogue=430)[h]*scale)
     a.alpha_composite(raw.resize((round(512*scale),)*2,I.Resampling.LANCZOS),(x0,y0))
     mask=a.getchannel('A').point(lambda p:0 if p<5 else p)
     a.putalpha(mask)
@@ -33,18 +35,13 @@ def pack(h,clip,i):
     rim=Ch.subtract(mask,Ch.offset(mask,-4 if h in ['warden','wizard'] else 4,4))
     a.alpha_composite(layer(rim.point(lambda p:int(.78*p)),'#ffbb60'))
     out.alpha_composite(a)
-    c=dict(warden='#ffb43a',wizard='#53ceff',priest='#89ffa9',rogue='#cf75ff')[h]
+    c=dict(warden='#ffb43a',wizard='#53ceff',archer='#89ffa9',rogue='#cf75ff')[h]
     fx=blank()
     d=ImageDraw.Draw(fx)
     p=sin(pi*i/9) if clip=='select' else 0
     u=i/9 if p else i/8
     if p:
-        if h=='priest':
-            for rad in [120,132]:
-                rx=rad*(.65+.35*p)
-                y=309-69*p
-                d.ellipse((192-rx,y-36,192+rx,y+36),outline=c,width=3)
-        elif h=='rogue':
+        if h=='rogue':
             for j in [-1,1]:
                 pts=[(192+j*(k-64)*1.82,159+k*1.17) for k in range(max(0,int(195*u)-65),min(128,int(195*u)))]
                 d.line(pts,fill=c,width=4)
@@ -53,7 +50,21 @@ def pack(h,clip,i):
             angle=tau*j/9+u
             x,y=192+147*cos(angle),187+133*sin(angle)
             d.ellipse((x-3,y-3,x+3,y+3),fill=c)
-    x,y=dict(warden=(108-2*p,199-90*p),wizard=(105,151),priest=(126,109),rogue=(96,261))[h]
+    x,y=dict(warden=(108-2*p,199-90*p),wizard=(105,151),archer=(126,109),rogue=(96,261))[h]
+    if h=='archer':
+        sockets=json.loads((src/f'{h}-{clip}{i}.json').read_text())
+        def socket(k):
+            sx,sy=sockets[k]
+            return x0+scale*sx,y0+scale*sy
+        x,y=socket('DrawTip')
+        if p and 3<=i<=6:
+            nx,ny=socket('Nock')
+            if i==6:
+                nx,ny=x,y
+                x,y=43,280
+            d.line((nx,ny,x,y),fill=c,width=6)
+            d.line((nx,ny,x,y),fill='white',width=2)
+            d.polygon([(x-9,y+4),(x+7,y-10),(x+10,y+6)],fill='#fffacb')
     if h=='wizard':
         red,green,blue,_=np.array(a).transpose(2,0,1)
         py,px=np.where((red<150)&(green>175)&(blue>230))

@@ -1293,13 +1293,18 @@ function lanternFxFrame(art: LanternFxArt, elapsed: number, lifetime: number): n
   return range[1];
 }
 
-export function preloadSkillFx(scene: Phaser.Scene): void {
-  for (const fx of Object.values(lanternFxArt)) {
-    if (!scene.textures.exists(fx.key)) scene.load.spritesheet(fx.key, fx.url,
-      { frameWidth: fx.frameSize.width, frameHeight: fx.frameSize.height });
-  }
-  preloadUltimateFx(scene);
-  for (const f of [...Object.values(newSkillSheets), ...Object.values(FX), ...Object.values(samuraiFx), ...Object.values(samuraiActiveSheets), ...Object.values(ALCHEMIST_FX_SHEETS), ...Object.values(alchemistActiveSheets), ...Object.values(FENCER_FX_SHEETS), ...Object.values(feintSheets), ...Object.values(supportSheets), ...Object.values(retreatSheets).flatMap((fx) => Object.values(fx)), ...Object.values(reaperActiveSheets), ...Object.values(dragoonActiveSheets), ...Object.values(sageSheets)]) {
+export function preloadSkillFx(scene: Phaser.Scene, campSkills?: readonly string[]): void {
+  preloadUltimateFx(scene, campSkills);
+  const sheets = campSkills ? [
+    // Lantern Flare and Frost Nova reuse these two combat events.
+    FX.shieldSlam, FX.resonantChord,
+    FX.wardenSwing, FX.firebolt, FX.fireboltImpact, FX.stormCircle, FX.stormHail, FX.stormImpact,
+    FX.frozenStatus, FX.meteorTelegraph, FX.meteorImpact, FX.rogueThrust, FX.rogueBackstab,
+    FX.rogueEvasion, FX.rogueBasicHitSpark, FX.fanOfKnives, FX.archerArrow, FX.pinningArrow,
+    FX.piercingArrow, FX.pinningImpact, FX.piercingImpact, FX.pinningSlow, FX.archerVolley,
+    ...Object.entries(newSkillSheets).filter(([id]) => id.startsWith('double-strafing/')).map(([, fx]) => fx),
+  ] : [...Object.values(lanternFxArt), ...Object.values(newSkillSheets), ...Object.values(FX), ...Object.values(samuraiFx), ...Object.values(samuraiActiveSheets), ...Object.values(ALCHEMIST_FX_SHEETS), ...Object.values(alchemistActiveSheets), ...Object.values(FENCER_FX_SHEETS), ...Object.values(feintSheets), ...Object.values(supportSheets), ...Object.values(retreatSheets).flatMap((fx) => Object.values(fx)), ...Object.values(reaperActiveSheets), ...Object.values(dragoonActiveSheets), ...Object.values(sageSheets)];
+  for (const f of sheets) {
     if (!scene.textures.exists(f.key)) {
       scene.load.spritesheet(f.key, f.url, { frameWidth: f.frameSize.width, frameHeight: f.frameSize.height });
     }

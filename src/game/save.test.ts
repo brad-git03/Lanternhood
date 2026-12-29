@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ProgressionStore } from './save';
+import { starterWeaponForHero } from '../sim/adventurerRank';
+import { offerStock } from '../sim/shop';
 import { completeGuestOnboarding, normalizeProgression, setPlayerName } from '../sim/progression';
 
 describe('ProgressionStore save export/import', () => {
@@ -57,6 +59,29 @@ describe('ProgressionStore save export/import', () => {
     expect(store.state.starterHeroId).toBe('wizard');
     expect(store.state.playerName).toBe('Merlin');
     expect(store.state.activeParty).toEqual(['wizard']);
+  });
+
+  it('keeps an Archer starter and its bow after a save round trip', async () => {
+    const store = new ProgressionStore();
+    await store.load();
+    await store.commit(p => completeGuestOnboarding(p, 'archer', '  Fern  '));
+    const saved = new ProgressionStore();
+    await saved.load();
+    await saved.importJson(store.exportJson());
+    expect(saved.state).toMatchObject({
+      playerName: 'Fern', starterHeroId: 'archer', activeParty: ['archer'], onboarded: true,
+    });
+    expect(offerStock(saved.state, 'archer')).toBe(0);
+    expect(starterWeaponForHero(saved.state.starterHeroId)).toBe('yew-shortbow');
+  });
+
+  it('preserves the original Priest starter on existing saves', () => {
+    const saved = normalizeProgression({
+      onboarded: true, rosterOwnershipV2: true, starterHeroId: 'priest', activeParty: ['priest'],
+    });
+    expect(saved.starterHeroId).toBe('priest');
+    expect(saved.activeParty).toEqual(['priest']);
+    expect(starterWeaponForHero(saved.starterHeroId)).toBe('birch-prayer-staff');
   });
 
   it('treats legacy saves with progress as already onboarded', () => {

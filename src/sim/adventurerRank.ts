@@ -244,6 +244,7 @@ export interface AdventurerRankDef {
 }
 
 export function starterWeaponForHero(heroId: StarterHeroId | null): string {
+  if (heroId === 'archer') return 'yew-shortbow';
   if (heroId === 'wizard') return 'ashwood-wand';
   if (heroId === 'priest') return 'birch-prayer-staff';
   if (heroId === 'rogue') return 'iron-parrying-dagger';

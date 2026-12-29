@@ -108,8 +108,10 @@ export interface TroopProgress {
 }
 
 export const DEFAULT_TROOP_ID = 'warden';
-export const STARTER_HERO_IDS = ['warden', 'wizard', 'priest', 'rogue'] as const;
-export type StarterHeroId = (typeof STARTER_HERO_IDS)[number];
+export const STARTER_HERO_IDS = ['warden', 'wizard', 'archer', 'rogue'] as const;
+export type CampHeroId = (typeof STARTER_HERO_IDS)[number];
+// Priest remains a valid owner and party leader in pre-Archer saves.
+export type StarterHeroId = CampHeroId | 'priest';
 
 export interface Progression {
   monsterAlbum: MonsterAlbumSave;
@@ -1673,7 +1675,7 @@ export function setPlayerName(p: Progression, rawName: string): Applied | Reject
 
 export function completeGuestOnboarding(
   p: Progression,
-  heroId: StarterHeroId,
+  heroId: CampHeroId,
   rawName: string,
 ): Applied | Rejection {
   if (!STARTER_HERO_IDS.includes(heroId)) {
@@ -1754,7 +1756,7 @@ export function normalizeProgression(raw: unknown): Progression {
   const name = typeof r.playerName === 'string' ? r.playerName.trim().slice(0, 24) : '';
   const uid = typeof r.playerUid === 'string' && /^\d{6}$/.test(r.playerUid.trim()) ? r.playerUid.trim() : base.playerUid;
   const starterHeroId = typeof r.starterHeroId === 'string'
-    && (STARTER_HERO_IDS as readonly string[]).includes(r.starterHeroId)
+    && (r.starterHeroId === 'priest' || (STARTER_HERO_IDS as readonly string[]).includes(r.starterHeroId))
     ? (r.starterHeroId as StarterHeroId)
     : null;
   const rosterOwnershipV2 = Boolean(r.rosterOwnershipV2);

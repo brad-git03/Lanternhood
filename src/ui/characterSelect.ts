@@ -1,3 +1,4 @@
+import { playLoopingBackdrop } from './loopingBackdrop';
 import './characterSelect.css';
 import campManifest from '../../assets/ui/char-select/camp-manifest.json';
 import CAMP_BG_URL from '../../assets/ui/char-select/camp-bg.webp';
@@ -6,8 +7,8 @@ import WARDEN_IDLE_SHEET from '../../assets/ui/char-select/heroes/warden-idle.pn
 import WARDEN_SELECT_SHEET from '../../assets/ui/char-select/heroes/warden-select.png';
 import WIZARD_IDLE_SHEET from '../../assets/ui/char-select/heroes/wizard-idle.png';
 import WIZARD_SELECT_SHEET from '../../assets/ui/char-select/heroes/wizard-select.png';
-import PRIEST_IDLE_SHEET from '../../assets/ui/char-select/heroes/priest-idle.png';
-import PRIEST_SELECT_SHEET from '../../assets/ui/char-select/heroes/priest-select.png';
+import ARCHER_IDLE_SHEET from '../../assets/ui/char-select/heroes/archer-idle.png';
+import ARCHER_SELECT_SHEET from '../../assets/ui/char-select/heroes/archer-select.png';
 import ROGUE_IDLE_SHEET from '../../assets/ui/char-select/heroes/rogue-idle.png';
 import ROGUE_SELECT_SHEET from '../../assets/ui/char-select/heroes/rogue-select.png';
 import type { ProgressionStore } from '../game/save';
@@ -15,7 +16,7 @@ import type { SkillDemoView } from '../game/SkillDemoView';
 import {
   completeGuestOnboarding,
   STARTER_HERO_IDS,
-  type StarterHeroId,
+  type CampHeroId,
 } from '../sim/progression';
 import { SKILL_BY_ID } from '../sim/skills';
 
@@ -25,7 +26,7 @@ const RANDOM_NAMES = [
 ];
 
 interface HeroProfile {
-  id: StarterHeroId;
+  id: CampHeroId;
   name: string;
   shortName: string;
   roleLabel: string;
@@ -73,21 +74,21 @@ const HERO_PROFILES: readonly HeroProfile[] = [
     selectSheet: WIZARD_SELECT_SHEET,
   },
   {
-    id: 'priest',
-    name: 'Priest',
-    shortName: 'Priest',
-    roleLabel: 'Mage · Healer',
+    id: 'archer',
+    name: 'Archer',
+    shortName: 'Archer',
+    roleLabel: 'Ranged · Marksman',
     accent: '#9cf0a4',
-    hook: 'Keep your squad standing with clutch heals and searing holy light.',
-    stats: { offense: 2, defense: 3, support: 5 },
+    hook: 'Pin enemies in place and pierce their ranks from a safe distance.',
+    stats: { offense: 4, defense: 2, support: 3 },
     showcaseSkills: [
-      'priest-mend',
-      'priest-purifying-light',
-      'priest-consecrated-nova',
-      'priest-seraphim-sanctuary',
+      'archer-pinning-shot',
+      'archer-piercing-shot',
+      'archer-volley',
+      'archer-double-strafing',
     ],
-    idleSheet: PRIEST_IDLE_SHEET,
-    selectSheet: PRIEST_SELECT_SHEET,
+    idleSheet: ARCHER_IDLE_SHEET,
+    selectSheet: ARCHER_SELECT_SHEET,
   },
   {
     id: 'rogue',
@@ -108,9 +109,9 @@ const HERO_PROFILES: readonly HeroProfile[] = [
   },
 ];
 
-const HERO_BY_ID: Record<StarterHeroId, HeroProfile> = Object.fromEntries(
+const HERO_BY_ID: Record<CampHeroId, HeroProfile> = Object.fromEntries(
   HERO_PROFILES.map((h) => [h.id, h]),
-) as Record<StarterHeroId, HeroProfile>;
+) as Record<CampHeroId, HeroProfile>;
 
 const AUTO_CYCLE_MS = 3800;
 const MANUAL_HOLD_MS = 9000;
@@ -148,7 +149,6 @@ export function openCharacterSelect(
 ): void {
   document.getElementById('char-select-overlay')?.remove();
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobileQuery = window.matchMedia('(max-width: 780px)');
 
   const initialName = (options?.defaultName ?? '').trim().slice(0, 24);
@@ -156,7 +156,7 @@ export function openCharacterSelect(
   const stageW = campManifest.stage.width;
   const stageH = campManifest.stage.height;
 
-  let selectedId: StarterHeroId | null = null;
+  let selectedId: CampHeroId | null = null;
   let activeSkillIdx = 0;
   let mobileTab: 'hero' | 'skills' = 'hero';
   let disposed = false;
@@ -168,7 +168,7 @@ export function openCharacterSelect(
   let rafId = 0;
 
   // Per-hero sprite animation state
-  const heroAnim = new Map<StarterHeroId, { mode: 'idle' | 'select'; startMs: number; lastFrame: number }>();
+  const heroAnim = new Map<CampHeroId, { mode: 'idle' | 'select'; startMs: number; lastFrame: number }>();
   for (const id of STARTER_HERO_IDS) {
     heroAnim.set(id, { mode: 'idle', startMs: performance.now() + Math.random() * 600, lastFrame: -1 });
   }
@@ -307,6 +307,7 @@ export function openCharacterSelect(
 
   const $ = <T extends HTMLElement>(id: string) => overlay.querySelector<T>(`#${id}`)!;
   const viewportEl = $('cs-stage-viewport');
+  viewportEl.style.setProperty('--camp-poster', `url('${CAMP_BG_URL}')`);
   const rigEl = $('cs-camera-rig');
   const videoEl = $<HTMLVideoElement>('cs-backdrop-video');
   const leftPanel = $('cs-panel-left');
@@ -326,8 +327,8 @@ export function openCharacterSelect(
   const activeSkillDescEl = $('cs-active-skill-desc');
   const skillPillsEl = $('cs-skill-pills');
 
-  const hotspotEls = new Map<StarterHeroId, HTMLButtonElement>();
-  const spriteEls = new Map<StarterHeroId, HTMLElement>();
+  const hotspotEls = new Map<CampHeroId, HTMLButtonElement>();
+  const spriteEls = new Map<CampHeroId, HTMLElement>();
   for (const hero of HERO_PROFILES) {
     const btn = overlay.querySelector<HTMLButtonElement>(`[data-hero-id="${hero.id}"]`);
     const sp = overlay.querySelector<HTMLElement>(`[data-hero-sprite="${hero.id}"]`);
@@ -337,13 +338,9 @@ export function openCharacterSelect(
   const switchDots = [...overlay.querySelectorAll<HTMLButtonElement>('[data-switch-id]')];
   const mobileTabBtns = [...overlay.querySelectorAll<HTMLButtonElement>('[data-mobile-tab-btn]')];
 
-  // Start looping backdrop video unless reduced motion is preferred.
-  if (!reducedMotion.matches) {
-    videoEl.addEventListener('playing', () => videoEl.classList.add('is-playing'), { once: true });
-    videoEl.src = CAMP_BG_VIDEO_URL;
-    videoEl.load();
-    void videoEl.play().catch(() => {});
-  }
+  const stopBackdrop = playLoopingBackdrop(videoEl, CAMP_BG_VIDEO_URL);
+  // Warm the one-shot strips before a first tap can consume the animation.
+  for (const hero of HERO_PROFILES) new Image().src = hero.selectSheet;
 
   // Eagerly warm up SkillDemoView in the background while the player views the wide camp.
   window.setTimeout(() => {
@@ -355,10 +352,13 @@ export function openCharacterSelect(
     const rect = viewportEl.getBoundingClientRect();
     const vpW = Math.max(1, rect.width);
     const vpH = Math.max(1, rect.height);
-    const coverScale = Math.max(vpW / stageW, vpH / stageH);
+    // In portrait, full-height cover would crop both outside starters.
+    const stageHeight = selectedId && mobileQuery.matches ? vpH * 0.4 : vpH;
+    const coverScale = Math.max(vpW / stageW, stageHeight / stageH);
 
     if (!selectedId) {
-      rigEl.style.transform = `translate(-50%, -50%) scale(${coverScale.toFixed(5)})`;
+      const overview = Math.min(coverScale, vpW / 930);
+      rigEl.style.transform = `translate(-50%, -50%) scale(${overview.toFixed(5)})`;
       return;
     }
 
@@ -370,7 +370,7 @@ export function openCharacterSelect(
     const targetX = spec.zoomTarget.x;
     const targetY = spec.zoomTarget.y;
     const desiredScreenX = isMobile ? 0.5 : spec.zoomTarget.screenX;
-    const desiredScreenY = isMobile ? 0.21 : spec.zoomTarget.screenY;
+    const desiredScreenY = isMobile ? 0.18 : spec.zoomTarget.screenY;
 
     let offsetX = (desiredScreenX - 0.5) * vpW - (targetX - 0.5) * stageW * finalScale;
     let offsetY = (desiredScreenY - 0.5) * vpH - (targetY - 0.5) * stageH * finalScale;
@@ -379,7 +379,7 @@ export function openCharacterSelect(
     const maxOffsetX = Math.max(0, (stageW * finalScale - vpW) / 2);
     const maxOffsetY = Math.max(0, (stageH * finalScale - vpH) / 2);
     offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, offsetX));
-    offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, offsetY));
+    if (!isMobile) offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, offsetY));
 
     rigEl.style.transform =
       `translate(calc(-50% + ${offsetX.toFixed(1)}px), calc(-50% + ${offsetY.toFixed(1)}px)) scale(${finalScale.toFixed(5)})`;
@@ -399,7 +399,7 @@ export function openCharacterSelect(
       const spec = campManifest.heroes[hero.id];
       const clip = state.mode === 'select' ? spec.select : spec.idle;
       const elapsed = Math.max(0, now - state.startMs);
-      const rawFrame = reducedMotion.matches ? 0 : Math.floor((elapsed / 1000) * clip.fps);
+      const rawFrame = Math.floor((elapsed / 1000) * clip.fps);
 
       if (state.mode === 'select' && rawFrame >= clip.frames) {
         state.mode = 'idle';
@@ -443,7 +443,8 @@ export function openCharacterSelect(
         if (disposed) return;
         demoLoadingEl.classList.add('is-hidden');
         syncSkillDemo(false);
-      });
+        scheduleAutoCycle();
+      }, HERO_PROFILES.flatMap(hero => hero.showcaseSkills));
     });
     return demoInitPromise;
   };
@@ -499,7 +500,7 @@ export function openCharacterSelect(
       const isActive = Number(btn.dataset.skillIdx) === activeSkillIdx;
       btn.classList.toggle('is-active', isActive);
       btn.classList.remove('is-cycling');
-      if (isActive && !manualTrigger && !reducedMotion.matches) {
+      if (isActive && !manualTrigger) {
         // Force reflow so the progress bar restarts cleanly.
         void btn.offsetWidth;
         btn.classList.add('is-cycling');
@@ -514,13 +515,13 @@ export function openCharacterSelect(
         skillLevel: 1,
         guardSkin: false,
       },
-      manualTrigger,
+      true, // Camp previews always play, including on reduced-motion devices.
     );
   };
 
   const scheduleAutoCycle = (delayMs = AUTO_CYCLE_MS) => {
     clearCycleTimer();
-    if (!selectedId || reducedMotion.matches) return;
+    if (!selectedId || !demoLoadingEl.classList.contains('is-hidden')) return;
     cycleTimer = window.setTimeout(() => {
       if (disposed || !selectedId) return;
       const hero = HERO_BY_ID[selectedId];
@@ -531,8 +532,8 @@ export function openCharacterSelect(
   };
 
   // ---- Selection & State Transitions ----
-  const selectHero = (id: StarterHeroId) => {
-    const changed = selectedId !== id;
+  const selectHero = (id: CampHeroId) => {
+    clearCycleTimer();
     selectedId = id;
     activeSkillIdx = 0;
 
@@ -544,19 +545,12 @@ export function openCharacterSelect(
     // Update hero hotspot visual states + trigger select flourish
     for (const h of HERO_PROFILES) {
       const btn = hotspotEls.get(h.id);
-      const sp = spriteEls.get(h.id);
-      const spec = campManifest.heroes[h.id];
       const isChosen = h.id === id;
       btn?.classList.toggle('is-selected', isChosen);
       btn?.classList.toggle('is-dimmed', !isChosen);
       btn?.setAttribute('aria-pressed', String(isChosen));
 
-      if (isChosen && changed && sp && !reducedMotion.matches) {
-        heroAnim.set(h.id, { mode: 'select', startMs: performance.now(), lastFrame: -1 });
-        sp.style.backgroundImage = `url('${h.selectSheet}')`;
-        sp.style.backgroundSize = `${spec.select.frames * 100}% 100%`;
-        sp.style.backgroundPosition = '0% 0%';
-      }
+      if (isChosen) triggerSelectFlourish(id);
     }
 
     switchDots.forEach((dot) => {
@@ -611,7 +605,7 @@ export function openCharacterSelect(
     cancelAnimationFrame(rafId);
     resizeObserver.disconnect();
     window.removeEventListener('keydown', onKeyDown);
-    videoEl.pause();
+    stopBackdrop();
     demoView?.dispose();
     demoView = null;
     overlay.classList.add('is-leaving');
@@ -619,13 +613,11 @@ export function openCharacterSelect(
   };
 
   // ---- Event Wiring ----
-  const triggerSelectFlourish = (id: StarterHeroId) => {
-    if (reducedMotion.matches) return;
+  const triggerSelectFlourish = (id: CampHeroId) => {
     const hero = HERO_BY_ID[id];
     const sp = spriteEls.get(id);
     const spec = campManifest.heroes[id];
-    const cur = heroAnim.get(id);
-    if (!sp || cur?.mode === 'select') return;
+    if (!sp) return;
     heroAnim.set(id, { mode: 'select', startMs: performance.now(), lastFrame: -1 });
     sp.style.backgroundImage = `url('${hero.selectSheet}')`;
     sp.style.backgroundSize = `${spec.select.frames * 100}% 100%`;
@@ -636,17 +628,11 @@ export function openCharacterSelect(
     const btn = hotspotEls.get(hero.id);
     if (!btn) continue;
     btn.addEventListener('click', () => selectHero(hero.id));
-    btn.addEventListener('mouseenter', () => {
-      if (!selectedId) triggerSelectFlourish(hero.id);
-    });
-    btn.addEventListener('focus', () => {
-      if (!selectedId) triggerSelectFlourish(hero.id);
-    });
   }
 
   switchDots.forEach((dot) => {
     dot.addEventListener('click', () => {
-      const id = dot.dataset.switchId as StarterHeroId | undefined;
+      const id = dot.dataset.switchId as CampHeroId | undefined;
       if (id) selectHero(id);
     });
   });

@@ -263,7 +263,7 @@ for a in bpy.context.screen.areas:
         a.spaces.active.region_3d.view_perspective='CAMERA'
         a.spaces.active.overlay.show_overlays=False
         a.spaces.active.shading.type='MATERIAL'
-for h in ('warden','wizard','priest','rogue'):
+for h in ('warden','wizard','archer','rogue'):
     src=next(root.glob('assets/characters/*/source/blender/'+h+'-rig.blend'))
     with bpy.data.libraries.load(str(src),link=False) as (lib,loaded):
         loaded.scenes=lib.scenes[:1]

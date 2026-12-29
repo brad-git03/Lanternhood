@@ -23,10 +23,26 @@ import {
 } from './assets';
 
 /** Actor, equipment and skill textures shared by the crypt and the standalone skill preview. */
-export function preloadCombatActors(scene: Phaser.Scene): void {
+export function preloadCombatActors(scene: Phaser.Scene, campSkills?: readonly string[]): void {
   scene.load.image(COPPER_SWORD.textureKey, SWORD_URL);
   scene.load.image(CRIMSON_SWORD.textureKey, CRIMSON_SWORD_URL);
-  preloadSkillFx(scene);
+  preloadSkillFx(scene, campSkills);
+  for (const [clip, url] of Object.entries(ROGUE_SKILL_CUFF_SHEETS) as [RogueSkillClip, string][]) {
+    scene.load.spritesheet(rogueSkillCuffKey(clip), url, { frameWidth: 96, frameHeight: 96 });
+  }
+  for (const [action, url] of Object.entries(ROGUE_HAND_GEAR_SHEETS) as [Action | RogueSkillClip, string][]) {
+    scene.load.spritesheet(rogueHandGearKey(action), url, { frameWidth: 96, frameHeight: 96 });
+  }
+  if (campSkills) {
+    // Camp actors use their default gear and a skeleton target. Skip the
+    // equipment catalog, class skins and the rest of the world's actors.
+    preloadActorSheets(scene, new Set(['crypt-skeleton', 'lantern-warden', 'wizard-cuff',
+      'wizard-wand', 'rogue-cuff', 'archer-cuff', 'archer-bow', 'archer-ironwood']));
+    scene.load.image(WANDS.wizard.textureKey, WAND_URLS.wizard);
+    const { frameWidth, frameHeight } = CASTER_KITS.wizard.projectile;
+    scene.load.spritesheet(fireballKey('wizard'), FIREBALL_URLS.wizard, { frameWidth, frameHeight });
+    return;
+  }
   preloadLevelUpFx(scene);
   preloadSamurai(scene);
   preloadAlchemist(scene);
@@ -53,12 +69,6 @@ export function preloadCombatActors(scene: Phaser.Scene): void {
   }
   scene.load.spritesheet(MERCHANT_APPRAISAL_TAG_KEY, MERCHANT_APPRAISAL_TAG_URL, { frameWidth: 64, frameHeight: 64 });
   scene.load.spritesheet(MERCHANT_AXE_GOLD_GLOW_KEY, MERCHANT_AXE_GOLD_GLOW_URL, { frameWidth: 64, frameHeight: 64 });
-  for (const [clip, url] of Object.entries(ROGUE_SKILL_CUFF_SHEETS) as [RogueSkillClip, string][]) {
-    scene.load.spritesheet(rogueSkillCuffKey(clip), url, { frameWidth: 96, frameHeight: 96 });
-  }
-  for (const [action, url] of Object.entries(ROGUE_HAND_GEAR_SHEETS) as [Action | RogueSkillClip, string][]) {
-    scene.load.spritesheet(rogueHandGearKey(action), url, { frameWidth: 96, frameHeight: 96 });
-  }
   for (const [action, url] of Object.entries(NINJA_CUFF_SHEETS) as [Action | NinjaSkillClip, string][]) {
     scene.load.spritesheet(ninjaCuffKey(action), url, { frameWidth: 48, frameHeight: 48 });
   }

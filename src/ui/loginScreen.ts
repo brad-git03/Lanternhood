@@ -1,3 +1,5 @@
+import { playLoopingBackdrop } from './loopingBackdrop';
+import ARCHER_IDLE_URL from '../../assets/characters/archer/source/blender/out/archer-preview-idle-4dir.png';
 import { isNativeApp } from '../platform';
 import { LATEST_APK_DOWNLOAD_URL } from './apkUpdate';
 import './loginScreen.css';
@@ -30,7 +32,6 @@ import {
 import type { ProgressionStore } from '../game/save';
 import { DIRECTIONS } from '../sim/clips';
 import {
-  STARTER_HERO_IDS,
   type StarterHeroId,
 } from '../sim/progression';
 import { openAuthModal, openSaveConflictModal } from './authModals';
@@ -63,6 +64,14 @@ const STARTER_CARDS: readonly StarterCardDef[] = [
     idleSheet: WIZARD_IDLE_URL,
   },
   {
+    id: 'archer',
+    name: 'Archer',
+    roleLabel: 'Ranged · Marksman',
+    accent: '#9cf0a4',
+    blurb: 'Pins enemies and pierces their ranks with a longbow.',
+    idleSheet: ARCHER_IDLE_URL,
+  },
+  {
     id: 'priest',
     name: 'Priest',
     roleLabel: 'Mage Â· Healer',
@@ -91,8 +100,7 @@ function escapeHtml(text: string): string {
 }
 
 function spriteSpanMarkup(sheetUrl: string, extraClass = ''): string {
-  const cols = sheetUrl === WIZARD_IDLE_URL || sheetUrl === PRIEST_IDLE_URL ? 6 : 4;
-  return `<span class="starter-idle-sprite ${extraClass}" aria-hidden="true" style="--sheet:url('${sheetUrl}');--frames:${cols};--row:${IDLE_ROW_SW};--duration:720ms"></span>`;
+  return `<span class="starter-idle-sprite ${extraClass}" aria-hidden="true" style="--sheet:url('${sheetUrl}');--row:${IDLE_ROW_SW};--duration:720ms"></span>`;
 }
 
 /**
@@ -112,6 +120,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
     let activeAccount: AuthAccount | null = null;
     let topBanner: { text: string; tone: 'ok' | 'error' } | null = null;
     let mounted = false;
+    let stopLoginVideo: (() => void) | undefined;
 
     const finishToHome = (account: AuthAccount | null, enableCloudSync = true) => {
       if (account && enableCloudSync) {
@@ -119,10 +128,9 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
       } else {
         cloudSync.stop();
       }
-      const video = root.querySelector<HTMLVideoElement>('.login-bg-video');
       root.classList.add('is-leaving');
       window.setTimeout(() => {
-        video?.pause();
+        stopLoginVideo?.();
         root.remove();
         resolve(account);
       }, 280);
@@ -187,8 +195,10 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
         } else {
           await store.commit(() => ({ ok: true, state: cloudRecord.data }));
         }
-        finishToHome(account);
-        return;
+        if (store.state.onboarded) {
+          finishToHome(account);
+          return;
+        }
       }
 
       // No cloud save exists yet for this account.
@@ -226,13 +236,9 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
       const state = store.state;
       const isReturningGuest = Boolean(state.onboarded);
       const authReady = isSupabaseConfigured();
-      const leadId = (STARTER_HERO_IDS as readonly string[]).includes(state.starterHeroId ?? '')
-        ? (state.starterHeroId as StarterHeroId)
-        : (STARTER_HERO_IDS as readonly string[]).includes(state.activeParty[0] ?? '')
-          ? (state.activeParty[0] as StarterHeroId)
-          : 'warden';
-      const leadCard = STARTER_CARDS.find((c) => c.id === leadId) ?? STARTER_CARDS[0];
-
+      const leadCard = STARTER_CARDS.find(c => c.id === state.starterHeroId)
+        ?? STARTER_CARDS.find(c => c.id === state.activeParty[0]) ?? STARTER_CARDS[0];
+      stopLoginVideo?.();
       root.innerHTML = `
         <div class="login-bg-stage" aria-hidden="true" style="background-image:url('${LOGIN_BG_URL}')">
           <video class="login-bg-video" autoplay muted loop playsinline preload="none" disablepictureinpicture></video>
@@ -344,26 +350,6 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
       const statusEl = root.querySelector<HTMLElement>('#login-status')!;
       const importFile = root.querySelector<HTMLInputElement>('#login-import-file')!;
       const video = root.querySelector<HTMLVideoElement>('.login-bg-video')!;
-      video.muted = true;
-      const playBackgroundVideo = () => {
-        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-        if (reducedMotion || saveData) return;
-        const start = () => {
-          if (!root.isConnected || root.classList.contains('is-leaving')) return;
-          if (!video.getAttribute('src')) {
-            video.src = LOGIN_BG_VIDEO_URL;
-            video.load();
-          }
-          void video.play().catch(() => video.classList.remove('is-playing'));
-        };
-        window.requestAnimationFrame(() => window.setTimeout(start, 120));
-      };
-      video.addEventListener('playing', () => {
-        video.classList.toggle('is-playing', !video.paused);
-      });
-      video.addEventListener('error', () => video.classList.remove('is-playing'));
-
       root.querySelector<HTMLButtonElement>('#login-account-continue-btn')?.addEventListener('click', () => {
         if (!activeAccount) return;
         void enterWithAccount(activeAccount, statusEl);
@@ -458,7 +444,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
         document.body.appendChild(root);
         mounted = true;
       }
-      playBackgroundVideo();
+      stopLoginVideo = playLoopingBackdrop(video, LOGIN_BG_VIDEO_URL);
     };
 
     const boot = async () => {

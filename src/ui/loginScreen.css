@@ -594,10 +594,10 @@
   height: calc(48px * var(--scale));
   background-image: var(--sheet);
   background-repeat: no-repeat;
-  background-size: calc(192px * var(--scale)) calc(192px * var(--scale));
+  background-size: 600% 400%;
   background-position: 0 calc(-48px * var(--scale) * var(--row));
   image-rendering: pixelated;
-  animation: starterIdleCycle var(--duration, 720ms) steps(4) infinite;
+  animation: starterIdleCycle var(--duration, 720ms) steps(6) infinite;
   animation-play-state: paused;
 }
 
@@ -617,7 +617,7 @@
     background-position-x: 0;
   }
   to {
-    background-position-x: calc(-192px * var(--scale));
+    background-position-x: calc(-288px * var(--scale));
   }
 }
 

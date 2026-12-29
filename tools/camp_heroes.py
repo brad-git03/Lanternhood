@@ -4,10 +4,10 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 out=root/'.camp-render'
 out.mkdir(exist_ok=True)
-for h,act in zip(('warden','wizard','priest','rogue'),('tempered-strike','cast','cast','twin-strike')):
+for h,act in zip(('warden','wizard','archer','rogue'),('tempered-strike','cast','attack','twin-strike')):
     bpy.ops.wm.open_mainfile(filepath=str(next(root.glob('assets/characters/*/source/blender/'+h+'-rig.blend'))))
     s=bpy.context.scene
-    s.camera=bpy.data.objects['se' if h in ('warden','wizard') else 'sw']
+    s.camera=bpy.data.objects['se' if h in ('warden','wizard','archer') else 'sw']
     bpy.data.objects['Key'].parent=s.camera
     print(h,[(c.name,c.hide_render) for c in bpy.data.collections],flush=True)
     rig=next(o for o in s.objects if o.type=='ARMATURE')
@@ -28,6 +28,8 @@ for h,act in zip(('warden','wizard','priest','rogue'),('tempered-strike','cast',
             if clip=='select' and i in (0,9): continue
             if h=='warden' and clip=='select':
                 t=1+2*math.sin(math.pi*i/9)**1.6
+            if h=='archer' and clip=='select':
+                t=(0, .6, 1.4, 2.2, 2.9, 3, 3.5, 4, 5, 5)[i]
             s.frame_set(int(t),subframe=t%1)
             if h=='warden':
                 from mathutils import Matrix
@@ -45,6 +47,14 @@ for h,act in zip(('warden','wizard','priest','rogue'),('tempered-strike','cast',
                     angle=direction*math.tau*min(1,i/5)
                     hand.matrix=pivot @ Matrix.Rotation(angle,4,axis) @ pivot.inverted() @ hand.matrix
                     hand.keyframe_insert(data_path='rotation_quaternion',frame=t)
+            if h=='archer':
+                import json
+                sockets={}
+                from bpy_extras.object_utils import world_to_camera_view
+                for name in ('Bow','Nock','DrawTip'):
+                    v=world_to_camera_view(s,s.camera,bpy.data.objects['Socket_'+name].matrix_world.translation)
+                    sockets[name]=[round(512*(1-v.x)),round(512*(1-v.y))]
+                (out/f'{h}-{clip}{i}.json').write_text(json.dumps(sockets))
             s.render.filepath=str(out/f'{h}-{clip}{i}.png')
             bpy.ops.render.render(write_still=True)
 

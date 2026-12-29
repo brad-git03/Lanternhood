@@ -23,13 +23,13 @@
    - New Guest or new Account (`onboarded: false`) cross-fades cleanly into the **Wayside Lantern Camp**.
 2. **State A · Wide Camp Overview (No Hero Selected Yet)**
    - Full-bleed **Wayside Lantern Camp at Dusk** (`1920×1080`, `object-fit: cover` / responsive stage).
-   - All 4 starter heroes (**Lantern Warden**, **Wizard**, **Priest**, **Rogue**) stand in living idle loops around the glowing Wayside Lantern Shrine overlooking Lanternhold's distant walls and the misty Emberstead road.
+   - All 4 starter heroes (**Lantern Warden**, **Wizard**, **Archer**, **Rogue**) stand in living idle loops around the glowing Wayside Lantern Shrine overlooking Lanternhold's distant walls and the misty Emberstead road.
    - Subtle floating prompt at top-center: **"Choose Your First Hero"** with subtitle *"Tap a hero by the lantern to preview their skills — you can recruit the rest as you play."*
    - Hovering/focusing a hero illuminates a soft amber ground ring under their feet and displays a crisp nameplate (`Lantern Warden · Tank`, etc.).
 3. **State B · Zoomed Hero Focus (Hero Clicked)**
    - The 2.5D camera stage smoothly scales (`~2.0×–2.25×`) and translates (`550ms cubic-bezier(0.22, 1, 0.36, 1)`) so the clicked hero lands in the **center visual focal lane (38%–62% X, 54% Y)**.
    - The other 3 heroes subtly dim (`opacity: 0.35`, slight desaturation) and the background gains a soft vignette so the chosen hero pops off the screen.
-   - The selected hero plays a **1-shot "Select Flourish"** animation (weapon raise / arcane spark / blessing glow / dagger twirl) before settling into a confident **Ready Idle** loop.
+   - The selected hero plays a **1-shot "Select Flourish"** animation (weapon raise / arcane spark / bow draw / dagger twirl) before settling into a confident **Ready Idle** loop.
    - **Left Panel** slides in from the left (`240ms` staggered).
    - **Right Panel** slides in from the right (`240ms` staggered) and immediately starts auto-cycling the hero's live combat skills.
    - Bottom-center shows a compact **Hero Switcher Bar** (`<` · 4 mini portraits · `>`) + **"Back to Camp"** button so players can smoothly pan from hero to hero without zooming out first.
@@ -53,7 +53,7 @@ Staggered in a shallow horseshoe facing slightly inward/front-three-quarter (`SW
 | :--- | :---: | :--- | :--- | :---: |
 | `warden` | `(0.34, 0.66)` | Front-left of the lantern shrine, broadsword resting upright / shield braced, warm amber visor glow | Raises sword & flashes Lantern Guard golden aura | `#f0b84c` |
 | `wizard` | `(0.46, 0.59)` | Back-left near the shrine flame, pointed hat bobbing, arcane orb hovering above staff tip | Spins staff & ignites a bright cyan-blue arcane spark | `#59b8ff` |
-| `priest` | `(0.56, 0.60)` | Back-right beside the shrine, veiled silhouette, gentle radiant halo floating near hands | Lifts wand & blooms a warm emerald-gold blessing ring | `#9cf0a4` |
+| `archer` | `(0.56, 0.60)` | Back-right beside the shrine, hooded ranger with a longbow and quiver | Draws the bow and releases an emerald spark | `#9cf0a4` |
 | `rogue` | `(0.68, 0.67)` | Front-right perched near a mossy camp boulder, crouched agile stance, twin daggers glinting | Quick twin-dagger cross-twirl with violet shadow wisps | `#e07aff` |
 
 ---
@@ -66,12 +66,12 @@ Designed to hook beginners immediately and eliminate choice paralysis:
 - **1-Line Playstyle Hook:**
   - Warden: *"Lead from the front — soak heavy hits and cleave packs with lantern steel."*
   - Wizard: *"Melt enemy waves from afar with crackling firebolts and storm rain."*
-  - Priest: *"Keep your squad standing with clutch heals and searing holy light."*
+  - Archer: *"Pin enemies in place and pierce their ranks from a safe distance."*
   - Rogue: *"Dart through shadows to land rapid, high-crit dagger finishers."*
 - **3 Clean Visual Stat Bars (0–5 pips or smooth bars):** `Offense`, `Defense`, `Support` (no intimidating spreadsheet numbers on first screen).
   - Warden: Offense 3 · Defense 5 · Support 2
   - Wizard: Offense 5 · Defense 2 · Support 2
-  - Priest: Offense 2 · Defense 3 · Support 5
+  - Archer: Offense 4 · Defense 2 · Support 3
   - Rogue: Offense 5 · Defense 2 · Support 1 *(+ "High Crit" tag)*
 - **Adventurer Name Field:** Clean fantasy-framed text input + **Dice Randomize** button (reusing `RANDOM_NAMES` in `loginScreen.ts`, pre-filled with account username if signed in).
 - **Primary CTA:** Glowing amber **"Begin Adventure"** button.
@@ -84,14 +84,14 @@ Reuses our real in-engine `src/game/SkillDemoView.ts` (zero video bloat, 100% fa
 - **Clickable Skill Pills (4 curated showcase skills per starter):**
   - **Warden:** `warden-sweeping-cut` (Sweeping Cut), `warden-tempered-strike` (Tempered Strike), `warden-lantern-flare` (Lantern Flare), `warden-sword-spin` (Golden Verdict)
   - **Wizard:** `wizard-firebolt` (Firebolt), `wizard-storm-rain` (Storm Rain), `wizard-frost-nova` (Frost Nova), `wizard-meteor-storm` (Meteor Storm)
-  - **Priest:** `priest-mend` (Mend), `priest-purifying-light` (Purifying Light), `priest-consecrated-nova` (Consecrated Nova), `priest-seraphim-sanctuary` (Seraphim Sanctuary)
+  - **Archer:** `archer-pinning-shot` (Pinning Shot), `archer-piercing-shot` (Piercing Shot), `archer-volley` (Volley), `archer-double-strafing` (Double Strafing)
   - **Rogue:** `rogue-backstab` (Backstab), `rogue-fan-of-knives` (Fan of Knives), `rogue-shadow-step` (Shadow Step), `rogue-thousand-cuts` (Thousand Cuts)
 - **Skill Caption:** Crisp 1-line description of the currently playing skill from `skills.config.json`.
 - **Preload Detail:** `main.ts` already starts `import('./gameBoot')` in the background during login. We will ensure `SkillDemoView` can mount cleanly with its own lightweight `preloadCombatActors` fallback if textures aren't shared yet.
 
 ### Mobile (375 px Portrait) & Reduced Motion
 - **375 px Portrait Layout:** Top 40% shows the zoomed camp stage focused on the selected hero (with `<` / `>` swipe/tap switcher); bottom 60% uses a clean compact 2-tab sheet (**Hero & Name** | **Skill Preview**) so both the live combat preview and name input fit comfortably without scrolling traps.
-- **Reduced Motion (`prefers-reduced-motion: reduce`):** Instant cut/fade instead of zoom pan, static `camp-bg.webp` poster instead of looping video, and single-step play button on `SkillDemoView`.
+- **Motion override for login and character selection** keeps muted video, idle loops, flourishes, camera moves and automatic skill demos running even with `prefers-reduced-motion: reduce`. If the browser blocks autoplay, show the poster and retry video on interaction or return to the app. Hero animations run independently of video playback.
 
 ---
 
@@ -111,8 +111,8 @@ assets/ui/char-select/
 │   ├── warden-select.png             # Horizontal strip: 10 frames × 384×384 (3840×384), 1-shot flourish
 │   ├── wizard-idle.png               # 8 frames × 384×384
 │   ├── wizard-select.png             # 10 frames × 384×384
-│   ├── priest-idle.png               # 8 frames × 384×384
-│   ├── priest-select.png             # 10 frames × 384×384
+│   ├── archer-idle.png               # 8 frames × 384×384
+│   ├── archer-select.png             # 10 frames × 384×384
 │   ├── rogue-idle.png                # 8 frames × 384×384
 │   └── rogue-select.png              # 10 frames × 384×384
 ├── preview-wide.png                  # 1920×1080 composite check showing all 4 heroes in camp
@@ -141,7 +141,7 @@ assets/ui/char-select/
   }
 }
 ```
-*(Same structure for `wizard`, `priest`, and `rogue`.)*
+*(Same structure for `wizard`, `archer`, and `rogue`.)*
 
 ---
 
@@ -156,7 +156,7 @@ You are building the **Character Selection Diorama & Hero Assets** for **The Las
 Create a marketable, atmospheric **Wayside Lantern Camp at Dusk** 2.5D layered diorama (`1920×1080`) plus **4 separate high-res cel-shaded chibi hero animation strips** (`384×384` per frame, transparent RGBA) for our 4 starter classes:
 1. **Lantern Warden** (`warden`) — rig at `assets/characters/lantern-warden/source/blender/warden-rig.blend`
 2. **Wizard** (`wizard`) — rig at `assets/characters/wizard/source/blender/wizard-rig.blend`
-3. **Priest** (`priest`) — rig at `assets/characters/priest/source/blender/priest-rig.blend`
+3. **Archer** (`archer`) — rig at `assets/characters/archer/source/blender/archer-rig.blend`
 4. **Rogue** (`rogue`) — rig at `assets/characters/rogue/source/blender/rogue-rig.blend`
 
 ### Art Style & Consistency Rules
@@ -172,7 +172,7 @@ Build `assets/ui/char-select/source/wayside-camp.blend` with a cinematic slightl
 - **Camp Clearing (Mid-Foreground):** Semi-circular weathered cobblestone overlook with 4 clear flat standing pads for the heroes at roughly these normalized screen positions:
   - `warden`: `(0.34, 0.66)` — front-left of shrine
   - `wizard`: `(0.46, 0.59)` — back-left near lantern glow
-  - `priest`: `(0.56, 0.60)` — back-right near lantern glow
+  - `archer`: `(0.56, 0.60)` — back-right near lantern glow
   - `rogue`: `(0.68, 0.67)` — front-right beside a low mossy camp boulder
 - **Camp Props (Edges only — keep center & hero pads uncluttered):** Wooden crate & rolled camp pack on far-left, mossy boulder & lantern post on far-right, low stone parapet along the back cliff edge overlooking misty pine silhouettes and distant Lanternhold.
 - **Backdrop Exports (render with hero collections hidden):**
@@ -182,7 +182,7 @@ Build `assets/ui/char-select/source/wayside-camp.blend` with a cinematic slightl
 
 ### Part 2 · 4 Separate High-Res Hero Animation Strips (`384×384` per frame)
 Append each of the 4 existing production `.blend` rigs listed above so every hero has their exact canonical headwear, outfit, and weapon. Light each hero with the **same warm amber lantern rim light from center-back + soft cool twilight fill** so they sit naturally inside the camp!
-- Render each hero on a **transparent background** (`film_transparent = True`) with a subtle soft grounded contact shadow ellipse beneath their feet, facing camera-friendly front-three-quarter (`SE` for left-side heroes `warden`/`wizard`, `SW` for right-side heroes `priest`/`rogue`).
+- Render each hero on a **transparent background** (`film_transparent = True`) with a subtle soft grounded contact shadow ellipse beneath their feet, facing camera-friendly front-three-quarter (`SE` for left-side heroes `warden`/`wizard`, `SW` for right-side heroes `archer`/`rogue`).
 - Apply a clean, consistent **2–3 px `#140d10` silhouette outline** (via Freestyle/Grease Pencil or Pillow post-process) so they look razor-sharp when zoomed 2.15× on desktop and mobile.
 - **Bounds Rule:** Hero + weapon + VFX must stay strictly inside the `384×384` frame with at least `16 px` padding on all sides (zero clipping) and consistent foot baseline at `y = 330 px` (`feetOffsetY = 0.86`).
 - **Export 2 horizontal sprite strips per hero into `assets/ui/char-select/heroes/`:**
@@ -190,7 +190,7 @@ Append each of the 4 existing production `.blend` rigs listed above so every her
   2. `<id>-select.png` — **10 frames** (`3840×384`), expressive 1-shot "chosen hero" flourish at 14 fps that starts from and blends back into the idle stance:
      - `warden`: Raises broadsword & braces shield with a golden lantern glint.
      - `wizard`: Twirls wand/staff & sparks a bright cyan-blue arcane flare.
-     - `priest`: Lifts staff/hand & blooms a soft emerald-gold radiant ring.
+     - `archer`: Draws the bow and releases an emerald spark.
      - `rogue`: Snappy twin-dagger cross-twirl with a brief violet shadow glint.
 
 ### Part 3 · Manifest & Visual QA Composite

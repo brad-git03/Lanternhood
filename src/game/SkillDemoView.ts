@@ -62,7 +62,7 @@ export class SkillDemoView extends Phaser.Scene {
   private draftTexture?: Phaser.Textures.CanvasTexture;
 
   constructor(host: HTMLElement, private readonly gameTextures?: Phaser.Textures.TextureManager,
-    private readonly onReady?: () => void) {
+    private readonly onReady?: () => void, private readonly campSkills?: readonly string[]) {
     super('skill-demo');
     new Phaser.Game({
       type: Phaser.CANVAS, width: WIDTH, height: HEIGHT, parent: host, scene: this,
@@ -72,7 +72,7 @@ export class SkillDemoView extends Phaser.Scene {
   }
 
   preload(): void {
-    if (!this.gameTextures) preloadCombatActors(this);
+    if (!this.gameTextures) preloadCombatActors(this, this.campSkills);
   }
 
   create(): void {
