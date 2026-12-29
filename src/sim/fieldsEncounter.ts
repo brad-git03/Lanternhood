@@ -196,7 +196,7 @@ export function fieldStageMonsterLevelRange(mapId: WildMapId, stage: FieldStage)
   let min = Infinity;
   let max = -Infinity;
   for (const m of cfg.monsters) {
-    const lvl = (m.level ?? 1) + bonus;
+    const lvl = (MONSTERS[m.kind]?.level ?? 1) + bonus;
     if (lvl < min) min = lvl;
     if (lvl > max) max = lvl;
   }
@@ -215,10 +215,9 @@ function makeFieldMonster(
   storyTrail = false,
 ): Combatant {
   const def = MONSTERS[kind];
-  const mapConfig = getMapConfig(mapId);
   const monsterLevel = boss
-    ? mapConfig.bosses.find((spawn) => spawn.kind === kind)?.level
-    : (mapConfig.monsters.find((spawn) => spawn.kind === kind)?.level ?? 1) + (stage ? STAGE_LEVEL_BONUS[stage] : 0);
+    ? def.level
+    : def.level + (stage ? STAGE_LEVEL_BONUS[stage] : 0);
   const scale = stage ? getFieldStageDef(stage) : null;
   // The first story clear uses the expected chapter party size. Later deployments use the farming preset.
   const hpScale = storyLair ? 1.4 : scale && scale.hpScale * (storyTrail ? 0.90 : 1);

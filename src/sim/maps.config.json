@@ -6,16 +6,14 @@
     "respawnMinMs": 2500,
     "respawnMaxMs": 4500,
     "heroRespawnMs": 8000,
-    "heroAggroRange": 7.0,
+    "heroAggroRange": 7,
     "monsters": [
       {
         "kind": "tutorial-earthlime",
-        "level": 1,
         "weight": 2
       },
       {
         "kind": "tutorial-earthliar",
-        "level": 2,
         "weight": 1
       }
     ],
@@ -28,49 +26,41 @@
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 20000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": [
       {
         "kind": "earthliar",
-        "level": 2,
         "weight": 1
       },
       {
         "kind": "earthlime",
-        "level": 2,
         "weight": 1
       },
       {
         "kind": "treant",
-        "level": 3,
         "weight": 1
       },
       {
         "kind": "skeleton",
-        "level": 4,
         "weight": 1
       },
       {
         "kind": "field-boar",
-        "level": 3,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "bramble-hare",
-        "level": 3,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "moss-beetle",
-        "level": 4,
         "weight": 1,
         "minStage": 4
       },
       {
         "kind": "cinder-crow",
-        "level": 5,
         "weight": 1,
         "minStage": 5
       }
@@ -78,7 +68,6 @@
     "bosses": [
       {
         "kind": "two-headed-serpent",
-        "level": 8,
         "count": 1,
         "respawnMinMs": 30000,
         "respawnMaxMs": 45000
@@ -92,44 +81,37 @@
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 20000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": [
       {
         "kind": "dune-stalker",
-        "level": 9,
         "weight": 2
       },
       {
         "kind": "sunscale-scorpion",
-        "level": 10,
         "weight": 2
       },
       {
         "kind": "dustwisp",
-        "level": 11,
         "weight": 2
       },
       {
         "kind": "sand-viper",
-        "level": 10,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "mirage-jackal",
-        "level": 10,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "cactus-golem",
-        "level": 11,
         "weight": 1,
         "minStage": 4
       },
       {
         "kind": "sun-scarab",
-        "level": 12,
         "weight": 1,
         "minStage": 5
       }
@@ -137,7 +119,6 @@
     "bosses": [
       {
         "kind": "kharok",
-        "level": 14,
         "count": 1,
         "respawnMinMs": 35000,
         "respawnMaxMs": 50000
@@ -151,7 +132,7 @@
     "respawnMinMs": 0,
     "respawnMaxMs": 0,
     "heroRespawnMs": 5000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": []
   },
   "mirewood": {
@@ -161,44 +142,37 @@
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 20000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": [
       {
         "kind": "sporeling-dasher",
-        "level": 12,
         "weight": 2
       },
       {
         "kind": "blightcap-brute",
-        "level": 14,
         "weight": 2
       },
       {
         "kind": "gloomspore-puffball",
-        "level": 13,
         "weight": 2
       },
       {
         "kind": "bog-toad",
-        "level": 13,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "leech-crawler",
-        "level": 13,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "fen-wraith",
-        "level": 14,
         "weight": 1,
         "minStage": 4
       },
       {
         "kind": "mire-snapper",
-        "level": 15,
         "weight": 1,
         "minStage": 5
       }
@@ -206,7 +180,6 @@
     "bosses": [
       {
         "kind": "mycelion",
-        "level": 17,
         "count": 1,
         "respawnMinMs": 35000,
         "respawnMaxMs": 50000
@@ -220,44 +193,37 @@
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 20000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": [
       {
         "kind": "rimefang-wolf",
-        "level": 15,
         "weight": 2
       },
       {
         "kind": "frostback-brute",
-        "level": 17,
         "weight": 1
       },
       {
         "kind": "cryowisp",
-        "level": 16,
         "weight": 2
       },
       {
         "kind": "icicle-bat",
-        "level": 16,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "frost-fox",
-        "level": 16,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "glacier-beetle",
-        "level": 17,
         "weight": 1,
         "minStage": 4
       },
       {
         "kind": "frost-yeti",
-        "level": 18,
         "weight": 1,
         "minStage": 5
       }
@@ -265,7 +231,6 @@
     "bosses": [
       {
         "kind": "skarr",
-        "level": 20,
         "count": 1,
         "respawnMinMs": 35000,
         "respawnMaxMs": 50000
@@ -279,7 +244,7 @@
     "respawnMinMs": 0,
     "respawnMaxMs": 0,
     "heroRespawnMs": 5000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": []
   },
   "forest": {
@@ -289,44 +254,37 @@
     "respawnMinMs": 3000,
     "respawnMaxMs": 6000,
     "heroRespawnMs": 15000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": [
       {
         "kind": "briarstalker",
-        "level": 5,
         "weight": 2
       },
       {
         "kind": "gnarlroot-sentinel",
-        "level": 7,
         "weight": 1
       },
       {
         "kind": "lanternshade",
-        "level": 6,
         "weight": 2
       },
       {
         "kind": "spore-moth",
-        "level": 6,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "hollow-hound",
-        "level": 6,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "root-creeper",
-        "level": 7,
         "weight": 1,
         "minStage": 4
       },
       {
         "kind": "wisp-owl",
-        "level": 8,
         "weight": 1,
         "minStage": 5
       }
@@ -334,7 +292,6 @@
     "bosses": [
       {
         "kind": "vaelthorn",
-        "level": 10,
         "count": 1,
         "respawnMinMs": 35000,
         "respawnMaxMs": 50000
@@ -348,7 +305,7 @@
     "respawnMinMs": 0,
     "respawnMaxMs": 0,
     "heroRespawnMs": 5000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": []
   },
   "miningsite": {
@@ -358,7 +315,7 @@
     "respawnMinMs": 0,
     "respawnMaxMs": 0,
     "heroRespawnMs": 5000,
-    "heroAggroRange": 6.0,
+    "heroAggroRange": 6,
     "monsters": []
   }
 }

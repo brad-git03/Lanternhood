@@ -128,6 +128,8 @@ export interface RolledDrop {
 export interface MonsterConfigEntry {
   id: MonsterKind;
   name: string;
+  /** Base monster level (used on wild maps + stage bonus, Adventure Guide, and fallback). */
+  level: number;
   isBoss?: boolean;
   element?: Element;
   attackElement?: Element;
@@ -216,6 +218,7 @@ const ANIM_KITS: Record<MonsterKind, ActorAnimDef> = {
 export interface MonsterDef {
   kind: MonsterKind;
   name: string;
+  level: number;
   isBoss: boolean;
   exp: number;
   equipDropClass?: CharacterId;
@@ -234,6 +237,7 @@ function buildMonsterDef(kind: MonsterKind): MonsterDef {
   return {
     kind,
     name: entry.name,
+    level: Math.max(1, Math.round(entry.level)),
     isBoss: Boolean(entry.isBoss),
     exp: Math.max(0, Math.round(entry.exp)),
     ...(entry.equipDropClass ? { equipDropClass: entry.equipDropClass } : {}),

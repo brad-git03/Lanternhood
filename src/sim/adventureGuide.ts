@@ -507,7 +507,7 @@ export function getGuideMonsters(): readonly GuideMonsterEntry[] {
         locations.push({
           mapId: mapCfg.id,
           mapName: MAP_NAMES[mapCfg.id] ?? mapCfg.name,
-          detail: `Base Lv. ${normalSpawn.level}`,
+          detail: `Base Lv. ${entry.level}`,
         });
       }
       const bossSpawn = mapCfg.bosses.find((b) => b.kind === rawId);
@@ -516,7 +516,7 @@ export function getGuideMonsters(): readonly GuideMonsterEntry[] {
         locations.push({
           mapId: mapCfg.id,
           mapName: MAP_NAMES[mapCfg.id] ?? mapCfg.name,
-          detail: `Field Boss · Lv. ${bossSpawn.level}`,
+          detail: `Field Boss · Lv. ${entry.level}`,
         });
       }
     }
@@ -949,13 +949,13 @@ export function getGuideMaps(): readonly GuideMapEntry[] {
         ...cfg.monsters.map((m) => ({
           id: m.kind,
           name: MONSTERS[m.kind].name,
-          level: m.level,
+          level: MONSTERS[m.kind].level,
           isBoss: false,
         })),
         ...cfg.bosses.map((b) => ({
           id: b.kind,
           name: MONSTERS[b.kind].name,
-          level: b.level,
+          level: MONSTERS[b.kind].level,
           isBoss: true,
         })),
       ];

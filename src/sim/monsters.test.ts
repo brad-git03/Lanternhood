@@ -63,6 +63,7 @@ describe('monster DB config', () => {
       const def = getMonsterConfig(kind);
       expect(def.kind).toBe(kind);
       expect(def.name.length).toBeGreaterThan(0);
+      expect(def.level).toBeGreaterThanOrEqual(1);
       expect(def.base.maxHp).toBeGreaterThan(0);
       expect(def.base.damage).toBeGreaterThan(0);
       expect(def.anim.clips.idle).toBeDefined();

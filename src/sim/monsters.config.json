@@ -2,6 +2,7 @@
   "skeleton": {
     "id": "skeleton",
     "name": "Crypt Skeleton",
+    "level": 4,
     "element": "undead",
     "exp": 14,
     "stats": {
@@ -48,6 +49,7 @@
   "zombie": {
     "id": "zombie",
     "name": "Zombie",
+    "level": 4,
     "element": "undead",
     "exp": 18,
     "stats": {
@@ -85,6 +87,7 @@
   "slime": {
     "id": "slime",
     "name": "Slime",
+    "level": 3,
     "element": "water",
     "exp": 12,
     "stats": {
@@ -122,6 +125,7 @@
   "bat": {
     "id": "bat",
     "name": "Bat Familiar",
+    "level": 5,
     "element": "shadow",
     "exp": 15,
     "stats": {
@@ -159,6 +163,7 @@
   "earthlime": {
     "id": "earthlime",
     "name": "Earthlime",
+    "level": 2,
     "element": "earth",
     "exp": 14,
     "stats": {
@@ -237,6 +242,7 @@
   "treant": {
     "id": "treant",
     "name": "Treant",
+    "level": 3,
     "element": "earth",
     "exp": 28,
     "stats": {
@@ -315,6 +321,7 @@
   "earthliar": {
     "id": "earthliar",
     "name": "Earthliar",
+    "level": 2,
     "element": "earth",
     "exp": 20,
     "stats": {
@@ -393,6 +400,7 @@
   "two-headed-serpent": {
     "id": "two-headed-serpent",
     "name": "Basilisk",
+    "level": 8,
     "element": "fire",
     "isBoss": true,
     "exp": 120,
@@ -464,6 +472,7 @@
   "dune-stalker": {
     "id": "dune-stalker",
     "name": "Dune Stalker",
+    "level": 9,
     "element": "earth",
     "exp": 38,
     "stats": {
@@ -518,6 +527,7 @@
   "sunscale-scorpion": {
     "id": "sunscale-scorpion",
     "name": "Sunscale Scorpion",
+    "level": 10,
     "element": "poison",
     "exp": 60,
     "stats": {
@@ -572,6 +582,7 @@
   "dustwisp": {
     "id": "dustwisp",
     "name": "Dustwisp",
+    "level": 11,
     "element": "wind",
     "exp": 30,
     "stats": {
@@ -626,6 +637,7 @@
   "kharok": {
     "id": "kharok",
     "name": "Kharok, the Sunscarred Colossus",
+    "level": 14,
     "element": "fire",
     "isBoss": true,
     "exp": 240,
@@ -697,6 +709,7 @@
   "sporeling-dasher": {
     "id": "sporeling-dasher",
     "name": "Sporeling Dasher",
+    "level": 12,
     "element": "poison",
     "exp": 90,
     "stats": {
@@ -751,6 +764,7 @@
   "blightcap-brute": {
     "id": "blightcap-brute",
     "name": "Blightcap Brute",
+    "level": 14,
     "element": "poison",
     "exp": 160,
     "stats": {
@@ -805,6 +819,7 @@
   "gloomspore-puffball": {
     "id": "gloomspore-puffball",
     "name": "Gloomspore Puffball",
+    "level": 13,
     "element": "poison",
     "exp": 125,
     "stats": {
@@ -859,6 +874,7 @@
   "mycelion": {
     "id": "mycelion",
     "name": "Mycelion, the Bog Sovereign",
+    "level": 17,
     "element": "earth",
     "isBoss": true,
     "exp": 450,
@@ -930,6 +946,7 @@
   "rimefang-wolf": {
     "id": "rimefang-wolf",
     "name": "Rimefang Wolf",
+    "level": 15,
     "element": "water",
     "exp": 70,
     "stats": {
@@ -984,6 +1001,7 @@
   "frostback-brute": {
     "id": "frostback-brute",
     "name": "Frostback Brute",
+    "level": 17,
     "element": "water",
     "exp": 105,
     "stats": {
@@ -1038,6 +1056,7 @@
   "cryowisp": {
     "id": "cryowisp",
     "name": "Cryowisp",
+    "level": 16,
     "element": "water",
     "exp": 55,
     "stats": {
@@ -1092,6 +1111,7 @@
   "skarr": {
     "id": "skarr",
     "name": "Skarr, the Glacial Monarch",
+    "level": 20,
     "element": "water",
     "isBoss": true,
     "exp": 340,
@@ -1163,6 +1183,7 @@
   "hollow-regent": {
     "id": "hollow-regent",
     "name": "Hollow Regent",
+    "level": 15,
     "element": "ghost",
     "isBoss": true,
     "exp": 650,
@@ -1225,6 +1246,7 @@
   "abyssal-reaper": {
     "id": "abyssal-reaper",
     "name": "Vharok, the Abyssal Reaper",
+    "level": 25,
     "element": "shadow",
     "attackElement": "shadow",
     "isBoss": true,
@@ -1280,6 +1302,7 @@
   "briarstalker": {
     "id": "briarstalker",
     "name": "Briarstalker",
+    "level": 5,
     "element": "shadow",
     "exp": 32,
     "stats": {
@@ -1334,6 +1357,7 @@
   "gnarlroot-sentinel": {
     "id": "gnarlroot-sentinel",
     "name": "Gnarlroot Sentinel",
+    "level": 7,
     "element": "earth",
     "exp": 48,
     "stats": {
@@ -1388,6 +1412,7 @@
   "lanternshade": {
     "id": "lanternshade",
     "name": "Lanternshade",
+    "level": 6,
     "element": "ghost",
     "exp": 24,
     "stats": {
@@ -1442,6 +1467,7 @@
   "vaelthorn": {
     "id": "vaelthorn",
     "name": "Vaelthorn, the Antlered Gloam",
+    "level": 10,
     "element": "shadow",
     "isBoss": true,
     "exp": 180,
@@ -1513,6 +1539,7 @@
   "tutorial-earthlime": {
     "id": "tutorial-earthlime",
     "name": "Young Earthlime",
+    "level": 1,
     "element": "earth",
     "exp": 21,
     "stats": {
@@ -1550,6 +1577,7 @@
   "tutorial-earthliar": {
     "id": "tutorial-earthliar",
     "name": "Young Earthliar",
+    "level": 2,
     "element": "earth",
     "exp": 30,
     "stats": {
@@ -1587,6 +1615,7 @@
   "field-boar": {
     "id": "field-boar",
     "name": "Field Boar",
+    "level": 3,
     "element": "earth",
     "equipDropClass": "warden",
     "exp": 24,
@@ -1595,7 +1624,7 @@
       "damage": 9,
       "range": 1.35,
       "moveSpeed": 1.45,
-      "aggroRange": 6.0,
+      "aggroRange": 6,
       "recoveryMs": 680,
       "attackSpeedPct": 0,
       "critChancePct": 0,
@@ -1642,6 +1671,7 @@
   "bramble-hare": {
     "id": "bramble-hare",
     "name": "Bramble Hare",
+    "level": 3,
     "element": "earth",
     "equipDropClass": "archer",
     "exp": 22,
@@ -1650,7 +1680,7 @@
       "damage": 10,
       "range": 1.3,
       "moveSpeed": 1.85,
-      "aggroRange": 6.0,
+      "aggroRange": 6,
       "recoveryMs": 600,
       "attackSpeedPct": 0,
       "critChancePct": 0,
@@ -1697,6 +1727,7 @@
   "moss-beetle": {
     "id": "moss-beetle",
     "name": "Moss Beetle",
+    "level": 4,
     "element": "earth",
     "equipDropClass": "crusader",
     "exp": 30,
@@ -1704,7 +1735,7 @@
       "maxHp": 170,
       "damage": 11,
       "range": 1.35,
-      "moveSpeed": 1.0,
+      "moveSpeed": 1,
       "aggroRange": 5.5,
       "recoveryMs": 760,
       "attackSpeedPct": 0,
@@ -1752,6 +1783,7 @@
   "cinder-crow": {
     "id": "cinder-crow",
     "name": "Cinder Crow",
+    "level": 5,
     "element": "fire",
     "equipDropClass": "wizard",
     "exp": 34,
@@ -1807,6 +1839,7 @@
   "spore-moth": {
     "id": "spore-moth",
     "name": "Spore Moth",
+    "level": 6,
     "element": "shadow",
     "equipDropClass": "priest",
     "exp": 30,
@@ -1862,6 +1895,7 @@
   "hollow-hound": {
     "id": "hollow-hound",
     "name": "Hollow Hound",
+    "level": 6,
     "element": "shadow",
     "equipDropClass": "rogue",
     "exp": 34,
@@ -1869,7 +1903,7 @@
       "maxHp": 540,
       "damage": 88,
       "range": 1.35,
-      "moveSpeed": 2.0,
+      "moveSpeed": 2,
       "aggroRange": 6.5,
       "recoveryMs": 600,
       "attackSpeedPct": 0,
@@ -1917,6 +1951,7 @@
   "root-creeper": {
     "id": "root-creeper",
     "name": "Root Creeper",
+    "level": 7,
     "element": "earth",
     "equipDropClass": "druid",
     "exp": 46,
@@ -1972,6 +2007,7 @@
   "wisp-owl": {
     "id": "wisp-owl",
     "name": "Wisp Owl",
+    "level": 8,
     "element": "ghost",
     "equipDropClass": "bard",
     "exp": 52,
@@ -2027,6 +2063,7 @@
   "sand-viper": {
     "id": "sand-viper",
     "name": "Sand Viper",
+    "level": 10,
     "element": "earth",
     "equipDropClass": "ninja",
     "exp": 42,
@@ -2082,6 +2119,7 @@
   "mirage-jackal": {
     "id": "mirage-jackal",
     "name": "Mirage Jackal",
+    "level": 10,
     "element": "fire",
     "equipDropClass": "gunner",
     "exp": 44,
@@ -2137,6 +2175,7 @@
   "cactus-golem": {
     "id": "cactus-golem",
     "name": "Cactus Golem",
+    "level": 11,
     "element": "earth",
     "equipDropClass": "brawler",
     "exp": 62,
@@ -2192,6 +2231,7 @@
   "sun-scarab": {
     "id": "sun-scarab",
     "name": "Sun Scarab",
+    "level": 12,
     "element": "fire",
     "equipDropClass": "merchant",
     "exp": 68,
@@ -2200,7 +2240,7 @@
       "damage": 74,
       "range": 1.4,
       "moveSpeed": 1.2,
-      "aggroRange": 6.0,
+      "aggroRange": 6,
       "recoveryMs": 700,
       "attackSpeedPct": 0,
       "critChancePct": 0,
@@ -2247,6 +2287,7 @@
   "bog-toad": {
     "id": "bog-toad",
     "name": "Bog Toad",
+    "level": 13,
     "element": "water",
     "equipDropClass": "alchemist",
     "exp": 100,
@@ -2255,7 +2296,7 @@
       "damage": 102,
       "range": 1.4,
       "moveSpeed": 1.45,
-      "aggroRange": 6.0,
+      "aggroRange": 6,
       "recoveryMs": 680,
       "attackSpeedPct": 0,
       "critChancePct": 0,
@@ -2302,6 +2343,7 @@
   "leech-crawler": {
     "id": "leech-crawler",
     "name": "Leech Crawler",
+    "level": 13,
     "element": "water",
     "equipDropClass": "fencer",
     "exp": 98,
@@ -2357,6 +2399,7 @@
   "fen-wraith": {
     "id": "fen-wraith",
     "name": "Fen Wraith",
+    "level": 14,
     "element": "shadow",
     "equipDropClass": "necromancer",
     "exp": 135,
@@ -2412,6 +2455,7 @@
   "mire-snapper": {
     "id": "mire-snapper",
     "name": "Mire Snapper",
+    "level": 15,
     "element": "water",
     "equipDropClass": "reaper",
     "exp": 165,
@@ -2467,6 +2511,7 @@
   "icicle-bat": {
     "id": "icicle-bat",
     "name": "Icicle Bat",
+    "level": 16,
     "element": "water",
     "equipDropClass": "cryomancer",
     "exp": 72,
@@ -2522,6 +2567,7 @@
   "frost-fox": {
     "id": "frost-fox",
     "name": "Frost Fox",
+    "level": 16,
     "element": "water",
     "equipDropClass": "samurai",
     "exp": 76,
@@ -2577,6 +2623,7 @@
   "glacier-beetle": {
     "id": "glacier-beetle",
     "name": "Glacier Beetle",
+    "level": 17,
     "element": "water",
     "equipDropClass": "aegis-sage",
     "exp": 102,
@@ -2632,6 +2679,7 @@
   "frost-yeti": {
     "id": "frost-yeti",
     "name": "Frost Yeti",
+    "level": 18,
     "element": "water",
     "equipDropClass": "dragoon",
     "exp": 120,
@@ -2639,7 +2687,7 @@
       "maxHp": 21500,
       "damage": 490,
       "range": 1.45,
-      "moveSpeed": 1.0,
+      "moveSpeed": 1,
       "aggroRange": 5.5,
       "recoveryMs": 760,
       "attackSpeedPct": 0,
