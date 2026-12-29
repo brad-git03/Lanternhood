@@ -5,7 +5,7 @@ import { applyStageToMapConfig, getFieldStageDef, hasFieldStages, type FieldStag
 // Phaser-independent fixed-step simulation for the wild maps (Emberstead Fields, Sunscar Steppe):
 // - Spawns the map's configured monsters (maps.config.json) on eligible spawnCells
 // - Monsters use local detection (5-6 tiles) and respawn randomly after defeat
-// - Active party roams together as a group and engages monsters within 6 tiles
+// - Active party marches in formation toward the nearest reachable monster and engages within 6 tiles
 // - Fallen party members respawn after 20 seconds unless the whole party is defeated
 import { clipLengthMs } from './clips';
 import {
@@ -446,6 +446,46 @@ function partyCentroid(heroes: Combatant[], entrance: Cell): GridPoint {
   return { gx: sx / heroes.length, gy: sy / heroes.length };
 }
 
+function planMarchRoute(fe: FieldsEncounter, center: GridPoint): { route: GridPoint[]; seeking: boolean } {
+  const start = cellOf(center);
+  if (fe.storyLair && fe.storyField) {
+    const boss = fe.encounter.actors.find((actor) => fe.bossConfigs.has(actor.id) && actor.hp > 0);
+    if (boss) {
+      const approach = cellCenter(fe.storyField.bossApproach.gx, fe.storyField.bossApproach.gy);
+      const goal = Math.hypot(approach.gx - center.gx, approach.gy - center.gy) <= 4 ? boss.pos : approach;
+      const route = findPath(fe.encounter.room, start, cellOf(goal));
+      if (route?.length) return { route, seeking: true };
+    }
+  }
+
+  // Whole-map nearest reachable living enemy (regular or field boss, equal priority).
+  const enemyCells = new Set<string>();
+  for (const actor of fe.encounter.actors) {
+    if (actor.team === 'crypt' && actor.hp > 0 && actor.state !== 'dead') {
+      enemyCells.add(cellKey(cellOf(actor.pos)));
+    }
+  }
+  if (enemyCells.size > 0) {
+    const startKey = cellKey(start);
+    const route = findPath(
+      fe.encounter.room,
+      start,
+      (cell) => {
+        const key = cellKey(cell);
+        return key !== startKey && enemyCells.has(key);
+      },
+    );
+    if (route?.length) return { route, seeking: true };
+  }
+
+  // Fallback to random roam when no reachable living monster exists on the map.
+  const target = pickRoamTarget(fe, center);
+  const route = findPath(fe.encounter.room, start, cellOf(target))
+    ?? findPath(fe.encounter.room, start, (cell) => Math.hypot(cell.gx - start.gx, cell.gy - start.gy) >= 5)
+    ?? [];
+  return { route, seeking: false };
+}
+
 function pickRoamTarget(fe: FieldsEncounter, center: GridPoint): GridPoint {
   if (fe.storyLair && fe.storyField) {
     const boss = fe.encounter.actors.find((actor) => fe.bossConfigs.has(actor.id) && actor.hp > 0);
@@ -747,12 +787,11 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
   if (!walker.route.length) {
     fe.roamPauseMs -= stepMs;
     if (fe.roamPauseMs <= 0) {
-      const target = pickRoamTarget(fe, leader.pos);
-      const start = cellOf(walker.pos);
-      walker.route = findPath(enc.room, start, cellOf(target))
-        ?? findPath(enc.room, start, (cell) => Math.hypot(cell.gx - start.gx, cell.gy - start.gy) >= 5)
-        ?? [];
-      fe.roamPauseMs = 1000 + Math.floor(rand(fe) * 1400);
+      const { route, seeking } = planMarchRoute(fe, leader.pos);
+      walker.route = route;
+      // Seeking chains directly into the next retarget if a far target drifts;
+      // random roam fallback keeps a brief idle pause.
+      fe.roamPauseMs = seeking ? 0 : 1000 + Math.floor(rand(fe) * 1400);
     }
   }
   if (walker.route.length && canMarch(fe, leader)) {

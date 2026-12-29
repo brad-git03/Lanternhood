@@ -374,8 +374,11 @@ describe('fieldsEncounter', () => {
     );
     expect(anyMonsterRoamed).toBe(true);
 
-    // Place a monster 3 tiles from warden and verify engagement
+    // Place a single monster 3 tiles from warden and verify engagement
     const target = fe.encounter.actors.find((a) => a.team === 'crypt')!;
+    const heroes = fe.encounter.actors.filter((a) => a.team === 'hero');
+    fe.encounter.actors = [...heroes, target];
+    fe.encounter.fieldTargets?.clear();
     target.pos = cellCenter(Math.round(warden.pos.gx) + 3, Math.round(warden.pos.gy));
     const initialHp = target.hp;
     for (let t = 0; t < 3500; t += FIELDS_STEP_MS) {
@@ -681,5 +684,107 @@ describe('fieldsEncounter', () => {
     expect(fe.defeated).toBe(true);
     expect(fe.pendingXp).toBe(0);
     expect(fe.pendingXpByTroop).toEqual({});
+  });
+
+  it('marches in formation toward the nearest living monster anywhere on the map and breaks into combat within aggro range', () => {
+    const p = createProgression();
+    p.activeParty = ['warden', 'wizard'];
+    const map = generateFields(42);
+    map.grid.walls = [];
+    map.props = new Set();
+    const fe = createFieldsEncounter(p, map, 42);
+    const enc = fe.encounter;
+    const heroes = enc.actors.filter((a) => a.team === 'hero');
+    const [nearMob, farMob] = enc.actors.filter((a) => a.team === 'crypt' && !fe.bossConfigs.has(a.id));
+    enc.actors = [...heroes, nearMob, farMob];
+    enc.room = { ...enc.room, walls: [] };
+
+    const [warden, wizard] = heroes;
+    warden.pos = cellCenter(10, 10);
+    wizard.pos = cellCenter(9, 10);
+    // Place nearMob 18 tiles east (well beyond 6-tile combat aggro) and farMob 40 tiles south.
+    nearMob.pos = cellCenter(28, 10);
+    farMob.pos = cellCenter(10, 50);
+    for (const m of [nearMob, farMob]) {
+      m.stats.moveSpeed = 0;
+      m.stats.aggroRange = 0;
+      m.cooldownMs = 60_000;
+      m.hp = 500;
+    }
+
+    // Step past the initial 400ms pause so the march route is planned toward nearMob.
+    for (let t = 0; t < 1500; t += FIELDS_STEP_MS) stepFieldsEncounter(fe, FIELDS_STEP_MS);
+    expect(fe.march).not.toBeNull();
+    expect(fe.roamPauseMs).toBe(0);
+    expect(warden.pos.gx).toBeGreaterThan(11);
+    expect(Math.abs(warden.pos.gy - 10.5)).toBeLessThan(1.5);
+    // Still marching in formation outside 6-tile aggro range.
+    expect(enc.fieldTargets?.get(warden)).toBeUndefined();
+
+    // Continue marching until they reach aggro range and damage nearMob, not farMob.
+    for (let t = 0; t < 12_000 && nearMob.hp === 500; t += FIELDS_STEP_MS) {
+      stepFieldsEncounter(fe, FIELDS_STEP_MS);
+    }
+    expect(nearMob.hp).toBeLessThan(500);
+    expect(farMob.hp).toBe(500);
+  });
+
+  it('treats field bosses and regular monsters with equal priority based on distance', () => {
+    const p = createProgression();
+    p.activeParty = ['warden'];
+    const map = generateFields(42);
+    map.grid.walls = [];
+    map.props = new Set();
+    const fe = createFieldsEncounter(p, map, 42);
+    const enc = fe.encounter;
+    const warden = enc.actors.find((a) => a.id === 'warden')!;
+    const regular = enc.actors.find((a) => a.team === 'crypt' && !fe.bossConfigs.has(a.id))!;
+    const boss = enc.actors.find((a) => fe.bossConfigs.has(a.id))!;
+    enc.actors = [warden, regular, boss];
+    enc.room = { ...enc.room, walls: [] };
+
+    warden.pos = cellCenter(30, 30);
+    // Boss is closer (12 tiles west) than regular monster (20 tiles east).
+    boss.pos = cellCenter(18, 30);
+    regular.pos = cellCenter(50, 30);
+    for (const m of [regular, boss]) {
+      m.stats.moveSpeed = 0;
+      m.stats.aggroRange = 0;
+      m.cooldownMs = 60_000;
+    }
+
+    for (let t = 0; t < 1500; t += FIELDS_STEP_MS) stepFieldsEncounter(fe, FIELDS_STEP_MS);
+    expect(warden.pos.gx).toBeLessThan(29);
+  });
+
+  it('keeps the 400ms post-combat breather and retargets immediately if a marched target drifts away', () => {
+    const p = createProgression();
+    p.activeParty = ['warden'];
+    const map = generateFields(42);
+    map.grid.walls = [];
+    map.props = new Set();
+    const fe = createFieldsEncounter(p, map, 42);
+    const enc = fe.encounter;
+    const warden = enc.actors.find((a) => a.id === 'warden')!;
+    const mob = enc.actors.find((a) => a.team === 'crypt' && !fe.bossConfigs.has(a.id))!;
+    enc.actors = [warden, mob];
+    enc.room = { ...enc.room, walls: [] };
+
+    warden.pos = cellCenter(10, 10);
+    mob.pos = cellCenter(18, 10);
+    mob.stats.moveSpeed = 0;
+    mob.stats.aggroRange = 0;
+    mob.cooldownMs = 60_000;
+
+    // Plan the initial seek route to (18, 10).
+    for (let t = 0; t < 600; t += FIELDS_STEP_MS) stepFieldsEncounter(fe, FIELDS_STEP_MS);
+    expect(fe.march?.walker.route.length).toBeGreaterThan(0);
+    expect(fe.roamPauseMs).toBe(0);
+
+    // Move the monster far south before the warden arrives at (18, 10).
+    mob.pos = cellCenter(18, 30);
+    for (let t = 0; t < 6000; t += FIELDS_STEP_MS) stepFieldsEncounter(fe, FIELDS_STEP_MS);
+    // Warden should have reached (18, 10) and immediately turned south toward (18, 30) with no 1-2.4s stall.
+    expect(warden.pos.gy).toBeGreaterThan(12);
   });
 });
