@@ -13,9 +13,12 @@ export const TWIN_BREATH = {
   totalMs: 2550,
   pulseAtk: 1.6,
   totalAtk: 8.0,
+  finalMaxHpPct: 0.06,
+  finalAtkCapMul: 1.2,
+  drPct: 30,
   pushbackTiles: 1.5,
   pushbackPerPulse: 0.3,
-  scorchedDefPct: 20,
+  scorchedDefPct: 25,
   scorchedMs: 5000,
 } as const;
 

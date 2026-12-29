@@ -14,15 +14,18 @@ import { BRIAR_MAELSTROM, BRIAR_THORN_MAELSTROM } from './briarThornMaelstrom';
 import { GRAND_CROSS, GRAND_CROSS_CATHEDRAL } from './grandCrossCathedral';
 import { CONVERGENCE, RUNIC_CONVERGENCE } from './runicConvergence';
 import { ABYSSAL, ABYSSAL_DAMNATION, NECROMANCER_MYTHIC_WEAPONS } from './abyssalDamnation';
+import { applyBossPrisonSlow, applyChill, applyDecay } from './lanternhoodCombat';
+import { NECROMANCER_REWORK } from './necromancerSkills';
 import { GLACIAL, GLACIAL_CATACLYSM, glacialSnowflakeCells, SNOWFLAKE_CRYSTAL_OFFSETS } from './glacialCataclysm';
 import { TRINITY, TRINITY_SEVERANCE, relativeSweepAngle, slash1AngleAt, slash2AngleAt, trinityBodyFacing } from './trinitySeverance';
+import { WARDEN_REWORK } from './wardenSkills';
 import { HEAVENS_WRATH, WIZARD_MYTHIC_WEAPON, WRATH } from './heavensWrath';
 import { PETAL_TEMPEST, PETAL_WOUND_MS, TEMPEST_DURATION, TEMPEST_FINAL_ATK, TEMPEST_FINISH_MS, TEMPEST_HITS,
   TEMPEST_NORMAL_ATK, TEMPEST_RADIUS, TEMPEST_TOTAL_ATK } from './petalTempest';
 import { DIRECTIONS } from './clips';
 import { CATASTROPHIC_REACTION, REACTION_BLASTS, REACTION_BURST_MATK_MUL, REACTION_BURN,
   REACTION_FINALE_MS, REACTION_MDEF, REACTION_RESIDUE_MS } from './catastrophicReaction';
-import { SKILL_COMBAT_BY_ID, UNDEAD, skillCastMs } from './combatSkills';
+import { SKILL_COMBAT_BY_ID, UNDEAD, fencerExploitWeaknessScaling, skillCastMs } from './combatSkills';
 import type { Combatant, Encounter } from './encounter';
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
@@ -109,6 +112,8 @@ export interface UltimateCast {
   level: number;
   power: number;
   damage: number;
+  adaptiveMagic?: boolean;
+  empoweredHeavenFist?: boolean;
   procs: UltimateProcs;
   links: Set<string>;
   touched: Set<string>;
@@ -116,7 +121,8 @@ export interface UltimateCast {
 }
 
 export interface UltimateHooks {
-  hit(cast: UltimateCast, source: Combatant, target: Combatant, damage: number, projectile?: boolean): { immune: boolean; hpLost: number } | undefined;
+  hit(cast: UltimateCast, source: Combatant, target: Combatant, damage: number, projectile?: boolean,
+    extra?: { skipExposed?: boolean; exposedBonusDamage?: number }): { immune: boolean; hpLost: number } | undefined;
   stun(actor: Combatant, duration: number, skillId: string): boolean;
   chance(pct: number): boolean;
   stand(actor: Combatant, at: GridPoint): boolean;
@@ -273,11 +279,19 @@ export function makeUltimate(enc: Encounter, actor: Combatant, target: Combatant
     : id === 'bard-grand-symphony' ? clipLengthMs(SYMPHONY_CLIP)
     : 360;
   const now = enc.timeMs;
+  const adaptiveMagic = id === PHANTOM_CLONE_AMBUSH || id === GRAND_CROSS_CATHEDRAL
+    ? actor.stats.magicAttack > actor.stats.damage : undefined;
+  const baseDamage = id === PHANTOM_CLONE_AMBUSH
+    ? Math.max(actor.stats.damage, actor.stats.magicAttack) * PHANTOM_AMBUSH.totalAtk * power
+    : id === GRAND_CROSS_CATHEDRAL
+      ? Math.max(actor.stats.damage, actor.stats.magicAttack) * GRAND_CROSS.totalAtk * power
+      : (c.damage.base + c.damage.atkMul*actor.stats.damage + (c.damage.maxHpPct ?? 0)/100*actor.stats.maxHp + c.damage.matkMul*actor.stats.magicAttack*(1 + (activeExperimentalElixir(actor, now)?.value ?? 0)/100)) * power;
   return {
     id:enc.nextAttackId++,skillId:id,source:actor.id,target:target.id,origin:from,center:{ ...center },aim,
     started:now,released:false,releaseAt:now+release,lockUntil:now+lock,
     ends:now+Math.max(end,lock), next:now + next,count:0,previewed:-1,level,power,
-    damage:(c.damage.base + c.damage.atkMul*actor.stats.damage + c.damage.matkMul*actor.stats.magicAttack*(1 + (activeExperimentalElixir(actor, now)?.value ?? 0)/100)) * power,
+    damage:baseDamage,
+    ...(adaptiveMagic !== undefined ? { adaptiveMagic } : {}),
     procs:{hit:false,crit:false,countered:new Set()},links:new Set(),touched:new Set(),lastTravel:0,
   };
 }
@@ -319,6 +333,7 @@ export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Comb
       fx(enc, cast, 'reaction-mix', cast.origin, { follow: actor.id, untilMs: cast.releaseAt });
       break;
     case LAST_REAPING:
+      actor.lastReapingDrUntilMs = cast.started + REAPING.lockMs;
       fx(enc, cast, 'reaping-sigil', cast.center, { untilMs: cast.started + REAPING.dissolveMs });
       break;
     case HEAVEN_SHATTERING_FIST:
@@ -424,6 +439,7 @@ function finish(enc: Encounter, cast: UltimateCast, actor: Combatant | undefined
         actor.thousandCutsHiddenUntilMs = undefined;
         break;
       case HEAVEN_SHATTERING_FIST: actor.heavenFistUntilMs = undefined; break;
+      case LAST_REAPING: actor.lastReapingDrUntilMs = undefined; break;
       case TWIN_BREATH_CATACLYSM: actor.twinBreathUntilMs = undefined; break;
       case PETAL_TEMPEST: actor.petalTempestUntilMs = undefined; break;
       case STARPOINT_CONSTELLATION:
@@ -606,7 +622,7 @@ function stepLastReaping(enc: Encounter, cast: UltimateCast, actor: Combatant, h
   }
   if (cast.count === 0 && elapsed + EPS >= REAPING.soulStrikeMs) {
     fx(enc, cast, 'reaping-soul-strike', cast.center);
-    const initDamage = cast.damage * REAPING.initialAtk / REAPING.baseTotalAtk;
+    const initDamage = Math.max(1, Math.round(cast.damage * REAPING.initialMaxHpPct / REAPING.baseTotalMaxHpPct));
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, REAPING.radius))) {
       const wasAlive = living(foe);
       hooks.hit(cast, actor, foe, initDamage);
@@ -625,10 +641,10 @@ function stepLastReaping(enc: Encounter, cast: UltimateCast, actor: Combatant, h
   }
   if (cast.count === 1 && elapsed + EPS >= REAPING.executeMs) {
     fx(enc, cast, 'reaping-slash', cast.center);
-    const baseExec = cast.damage * REAPING.finalAtk / REAPING.baseTotalAtk;
+    const baseExec = cast.damage * REAPING.finalMaxHpPct / REAPING.baseTotalMaxHpPct;
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, REAPING.radius))) {
       const execute = foe.hp / foe.stats.maxHp < REAPING.executeThreshold + EPS;
-      const dmg = execute ? baseExec * REAPING.executeBonusMul : baseExec;
+      const dmg = Math.max(1, Math.round(execute ? baseExec * REAPING.executeBonusMul : baseExec));
       const wasAlive = living(foe);
       const res = hooks.hit(cast, actor, foe, dmg);
       if (wasAlive && !living(foe)) {
@@ -644,6 +660,7 @@ function stepLastReaping(enc: Encounter, cast: UltimateCast, actor: Combatant, h
   }
   if (cast.count === 2 && elapsed + EPS >= REAPING.shockwaveMs) {
     fx(enc, cast, 'reaping-shockwave', cast.center);
+    actor.lastReapingDrUntilMs = undefined;
     hooks.endPose(actor, cast.id);
     if (cast.touched.size > 0 && living(actor)) {
       const healPct = Math.min(REAPING.healCapPct, cast.touched.size * REAPING.healPerKillPct);
@@ -688,7 +705,11 @@ function stepHeavenShatteringFist(enc: Encounter, cast: UltimateCast, actor: Com
       fx(enc, cast, 'fist-cracks', cast.center, { untilMs: cast.started + HEAVEN_FIST.totalMs });
     }
     fx(enc, cast, wave.effect, cast.center);
-    const dmg = cast.damage * wave.atk / HEAVEN_FIST.totalAtk;
+    const baseDmg = cast.damage * wave.atk / HEAVEN_FIST.totalAtk;
+    const bonusDmg = cast.empoweredHeavenFist && cast.count === 2
+      ? actor.stats.damage * HEAVEN_FIST.empoweredFinalBonusAtk
+      : 0;
+    const dmg = Math.round(baseDmg + bonusDmg);
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, wave.radius))) {
       const res = hooks.hit(cast, actor, foe, dmg);
       if (!res || res.immune || !living(foe)) continue;
@@ -704,6 +725,8 @@ function stepHeavenShatteringFist(enc: Encounter, cast: UltimateCast, actor: Com
 }
 
 function applyDeepWound(actor: Combatant, cast: UltimateCast, foe: Combatant, now: number) {
+  if (cast.links.has(foe.id)) return;
+  cast.links.add(foe.id);
   const dmg = Math.max(1, Math.round(actor.stats.damage * CUTS.bleedAtkPerSec * cast.power));
   foe.ultimateBleed = {
     source: actor.id,
@@ -948,10 +971,11 @@ function stepStarpointConstellation(enc: Encounter, cast: UltimateCast, actor: C
     fx(enc, cast, 'star-phantom', from, { to, travelMs: 190, facing });
     fx(enc, cast, 'star-phantom', from, { to, travelMs: 170, facing, t: now + 45 });
     const dmg = cast.damage * STARPOINT.lungeAtk / STARPOINT.totalAtk;
+    const exp = fencerExploitWeaknessScaling(Math.max(1, actor.fencerSkillLevels?.exploit ?? 1));
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, STARPOINT.radius))) {
-      const res = hooks.hit(cast, actor, foe, dmg);
+      const res = hooks.hit(cast, actor, foe, dmg, false, { skipExposed: true });
       if (res && !res.immune && living(foe)) {
-        foe.exposed = { sourceId: actor.id, untilMs: Math.max(foe.exposed?.untilMs ?? 0, now + STARPOINT.exposedMs), bonusPct: STARPOINT.exposedBonusPct };
+        foe.exposed = { sourceId: actor.id, untilMs: Math.max(foe.exposed?.untilMs ?? 0, now + STARPOINT.exposedMs), ...exp };
       }
     }
     cast.count++;
@@ -960,12 +984,15 @@ function stepStarpointConstellation(enc: Encounter, cast: UltimateCast, actor: C
     actor.starpointHiddenUntilMs = undefined;
     fx(enc, cast, 'star-detonation', cast.center);
     const baseDet = cast.damage * STARPOINT.detonationAtk / STARPOINT.totalAtk;
+    const exp = fencerExploitWeaknessScaling(Math.max(1, actor.fencerSkillLevels?.exploit ?? 1));
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, STARPOINT.radius))) {
-      const alreadyExposed = !!(foe.exposed && foe.exposed.untilMs > now);
-      const dmg = alreadyExposed ? baseDet * STARPOINT.exposedFinisherMul : baseDet;
-      const res = hooks.hit(cast, actor, foe, dmg);
+      const alreadyExposed = !!(foe.exposed && foe.exposed.sourceId === actor.id && foe.exposed.untilMs > now);
+      const exposedBonusDamage = alreadyExposed
+        ? Math.round(Math.min(foe.stats.maxHp * STARPOINT.exposedMaxHpPct, actor.stats.damage * STARPOINT.exposedAtkCapMul))
+        : 0;
+      const res = hooks.hit(cast, actor, foe, baseDet, false, { skipExposed: true, exposedBonusDamage });
       if (res && !res.immune && living(foe)) {
-        foe.exposed = { sourceId: actor.id, untilMs: Math.max(foe.exposed?.untilMs ?? 0, now + STARPOINT.exposedMs), bonusPct: STARPOINT.exposedBonusPct };
+        foe.exposed = { sourceId: actor.id, untilMs: Math.max(foe.exposed?.untilMs ?? 0, now + STARPOINT.exposedMs), ...exp };
       }
     }
     cast.count++;
@@ -1059,7 +1086,12 @@ function stepTwinBreathCataclysm(enc: Encounter, cast: UltimateCast, actor: Comb
       fx(enc, cast, 'cataclysm-wyvern', wyvPos, { facing, untilMs: cast.started + TWIN_BREATH.totalMs - 150 });
     }
     fx(enc, cast, 'cataclysm-breath', cast.origin, { facing });
-    const pulseDmg = cast.damage * TWIN_BREATH.pulseAtk / TWIN_BREATH.totalAtk;
+    const basePulseDmg = cast.damage * TWIN_BREATH.pulseAtk / TWIN_BREATH.totalAtk;
+    const isFinalPulse = cast.count === TWIN_BREATH.pulseCount - 1;
+    const finalHpBonus = isFinalPulse
+      ? Math.round(Math.min(actor.stats.maxHp * TWIN_BREATH.finalMaxHpPct, actor.stats.damage * TWIN_BREATH.finalAtkCapMul))
+      : 0;
+    const pulseDmg = Math.round(basePulseDmg) + finalHpBonus;
     for (const foe of enc.actors) {
       if (!enemy(actor, foe)) continue;
       const rx = foe.pos.gx - cast.origin.gx, ry = foe.pos.gy - cast.origin.gy;
@@ -1227,11 +1259,28 @@ function stepGrandCrossCathedral(enc: Encounter, cast: UltimateCast, actor: Comb
     if (elapsed + EPS < GRAND_CROSS.castMs) return true;
     cast.released = true;
     hooks.endPose(actor, cast.id);
-    // Grant Crusader 25% Max HP Radiant Shield + 30% DR for 5 s
+    // Grant Crusader 25% Max HP Radiant Shield + 30% DR, and nearby allies 8% caster Max HP shield (cap 15% ally Max HP) + 10% DR for 5 s (once per cast)
     const shieldAmt = Math.max(1, Math.round(actor.stats.maxHp * GRAND_CROSS.shieldMaxHpPct / 100));
-    actor.shield = { amount: Math.max(actor.shield?.amount ?? 0, shieldAmt), untilMs: now + GRAND_CROSS.buffMs, skillId: GRAND_CROSS_CATHEDRAL };
-    actor.grandCrossDrUntilMs = Math.max(actor.grandCrossDrUntilMs ?? 0, now + GRAND_CROSS.buffMs);
-    fx(enc, cast, 'grand-cross-shield', actor.pos, { follow: actor.id, untilMs: now + GRAND_CROSS.buffMs });
+    const untilMs = now + GRAND_CROSS.buffMs;
+    if (!actor.shield || actor.shield.untilMs <= now || shieldAmt > actor.shield.amount || (shieldAmt === actor.shield.amount && untilMs > actor.shield.untilMs)) {
+      actor.shield = { amount: shieldAmt, untilMs, skillId: GRAND_CROSS_CATHEDRAL };
+      enc.events.push({ t: now, type: 'shield', source: actor.id, target: actor.id, skillId: GRAND_CROSS_CATHEDRAL, amount: shieldAmt, untilMs });
+    }
+    actor.grandCrossDrUntilMs = Math.max(actor.grandCrossDrUntilMs ?? 0, untilMs);
+    fx(enc, cast, 'grand-cross-shield', actor.pos, { follow: actor.id, untilMs });
+    for (const ally of enc.actors) {
+      if (!living(ally) || ally.team !== actor.team || ally.id === actor.id || ally.summon) continue;
+      if (dist(cast.center, ally.pos) <= GRAND_CROSS.radius + EPS) {
+        const allyRaw = Math.round(actor.stats.maxHp * GRAND_CROSS.allyShieldCrusaderPct / 100);
+        const allyCap = Math.round(ally.stats.maxHp * GRAND_CROSS.allyShieldRecipientCapPct / 100);
+        const allyShieldAmt = Math.max(1, Math.min(allyRaw, allyCap));
+        if (!ally.shield || ally.shield.untilMs <= now || allyShieldAmt > ally.shield.amount || (allyShieldAmt === ally.shield.amount && untilMs > ally.shield.untilMs)) {
+          ally.shield = { amount: allyShieldAmt, untilMs, skillId: GRAND_CROSS_CATHEDRAL };
+          enc.events.push({ t: now, type: 'shield', source: actor.id, target: ally.id, skillId: GRAND_CROSS_CATHEDRAL, amount: allyShieldAmt, untilMs });
+        }
+        ally.grandCrossAllyDrUntilMs = Math.max(ally.grandCrossAllyDrUntilMs ?? 0, untilMs);
+      }
+    }
   }
   // 4 rhythmic Holy Cross shockwaves (4 x 180% ATK = 720% ATK, +40% vs Undead/Shadow)
   while (cast.count < GRAND_CROSS.waveCount && elapsed + EPS >= GRAND_CROSS.waveStartMs + cast.count * GRAND_CROSS.waveIntervalMs) {
@@ -1338,7 +1387,10 @@ function stepAbyssalDamnation(enc: Encounter, cast: UltimateCast, actor: Combata
     if (caster) {
       const initDmg = cast.damage * ABYSSAL.initialMatkMul / ABYSSAL.baseTotalMatkMul;
       for (const foe of enc.actors.filter(a => enemy(caster, a) && inRadius(a, cast.center, ABYSSAL.radius))) {
-        hooks.hit(cast, caster, foe, initDmg);
+        const res = hooks.hit(cast, caster, foe, initDmg);
+        if (res && !res.immune && living(foe)) {
+          applyDecay(enc, caster, foe, NECROMANCER_REWORK.abyssalInitialDecayStacks);
+        }
       }
     }
   }
@@ -1450,9 +1502,11 @@ function stepGlacialCataclysm(enc: Encounter, cast: UltimateCast, actor: Combata
     for (const foe of enc.actors.filter(a => enemy(actor, a) && affected.has(cellKey(cellOf(a.pos))))) {
       const res = hooks.hit(cast, actor, foe, eruptDmg);
       if (res && !res.immune && living(foe)) {
+        applyChill(enc, actor, foe, GLACIAL.eruptChillStacks);
         foe.runicMdefShredUntilMs = Math.max(foe.runicMdefShredUntilMs ?? 0, now + GLACIAL.fractureMs);
-        if (!foe.boss) {
-          hooks.stun(foe, GLACIAL.freezeMs, GLACIAL_CATACLYSM);
+        if (foe.boss) {
+          applyBossPrisonSlow(foe, now + GLACIAL.bossSlowMs);
+        } else if (hooks.stun(foe, GLACIAL.freezeMs, GLACIAL_CATACLYSM)) {
           foe.freezeUntilMs = Math.max(foe.freezeUntilMs ?? 0, now + GLACIAL.freezeMs);
         }
       }
@@ -1569,7 +1623,8 @@ function stepTrinitySeverance(enc: Encounter, cast: UltimateCast, actor: Combata
     if (elapsed <= TRINITY.finalEndMs + 40) {
       const u3 = Math.min(1, (elapsed - TRINITY.finalStartMs) / TRINITY.finalWaveMs);
       const waveR = TRINITY.finalRange * u3;
-      const dmg3 = cast.damage * TRINITY.finalAtkMul / TRINITY.totalAtkMul;
+      const defBonus = Math.min((actor.stats.def ?? 0) * WARDEN_REWORK.trinityFinalDefMul, actor.stats.damage * WARDEN_REWORK.trinityFinalDefCapAtkMul);
+      const dmg3 = (cast.damage * TRINITY.finalAtkMul / TRINITY.totalAtkMul) + defBonus;
       for (const foe of enc.actors) {
         const d = dist(actor.pos, foe.pos);
         if (!enemy(actor, foe) || d > TRINITY.finalRange + EPS || d > waveR + 0.35) continue;

@@ -13,8 +13,8 @@ import { SKILL_BY_ID, skillHitCount, skillPowerPct } from './skills';
 import { effectiveCastMs } from './troops';
 
 export type LiveSkillId =
-  | 'warden-tempered-strike' | 'warden-lantern-guard' | 'warden-sweeping-cut' | 'warden-moon-slice' | 'warden-sword-slash'
-  | 'warden-lantern-flare' | 'warden-shielded-lunge' | 'warden-ember-resolve'
+  | 'warden-tempered-strike' | 'warden-lantern-guard' | 'warden-oathblade-flurry' | 'warden-moon-slice' | 'warden-sword-slash'
+  | 'warden-lantern-bulwark' | 'warden-shielded-lunge' | 'warden-ember-resolve'
   | 'wizard-firebolt' | 'wizard-storm-rain' | 'wizard-meteor-storm' | 'wizard-arcane-ward'
   | 'wizard-ignite' | 'wizard-frost-nova' | 'wizard-arcane-conduit'
   | 'priest-guardian-angel' | 'priest-mend' | 'priest-sanctuary' | 'priest-blessing'
@@ -50,7 +50,7 @@ const lanternSkills = Object.fromEntries(LANTERN_CLASSES.map(id => [id, CHARACTE
 
 export const LIVE_SKILLS: Record<'warden' | 'wizard' | 'priest' | 'bard' | 'merchant' | 'rogue' | 'ninja' | 'brawler' | 'crusader' | 'gunner' | 'reaper' | 'dragoon' | 'samurai' | 'alchemist' | 'aegis-sage' | 'archer' | 'fencer' | LanternClass, string[]> = {
   ...lanternSkills,
-  warden: ['warden-sweeping-cut', 'warden-sword-slash', 'warden-moon-slice', 'warden-lantern-flare', 'warden-shielded-lunge', 'warden-tempered-strike', 'warden-lantern-guard', 'warden-ember-resolve'],
+  warden: ['warden-oathblade-flurry', 'warden-sword-slash', 'warden-moon-slice', 'warden-lantern-bulwark', 'warden-shielded-lunge', 'warden-tempered-strike', 'warden-lantern-guard', 'warden-ember-resolve'],
   wizard: ['wizard-storm-rain', 'wizard-meteor-storm', 'wizard-frost-nova', 'wizard-ignite', 'wizard-firebolt', 'wizard-arcane-ward', 'wizard-arcane-conduit'],
   priest: ['priest-guardian-angel', 'priest-mend', 'priest-purifying-light', 'priest-consecrated-nova', 'priest-blessing', 'priest-sanctuary', 'priest-devotion'],
   bard: ['bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord', 'bard-lullaby', 'bard-discord', 'bard-inspiring-aura', 'bard-encore'],
@@ -219,9 +219,9 @@ export const SKILL_TUNING = {
     damageMul: cfg('warden-tempered-strike').damage.atkMul,
   },
   sweepingCut: {
-    damageMul: cfg('warden-sweeping-cut').damage.atkMul,
-    minTargets: cfg('warden-sweeping-cut').trigger.minTargets ?? 2,
-    reachBonus: cfg('warden-sweeping-cut').trigger.reachBonus ?? 0.3,
+    damageMul: cfg('warden-oathblade-flurry').damage.atkMul,
+    minTargets: cfg('warden-oathblade-flurry').trigger.minTargets ?? 1,
+    reachBonus: cfg('warden-oathblade-flurry').trigger.reachBonus ?? 0.3,
   },
   lanternGuard: {
     reduction: cfg('warden-lantern-guard').statusEffect.value,
@@ -447,10 +447,10 @@ export const SKILL_TUNING = {
     physWeakenMs: cfg('crusader-aegis-reprisal').extra.physWeakenMs ?? 4000,
   },
   lanternFlare: {
-    damageMul: cfg('warden-lantern-flare').damage.atkMul,
-    radiusTiles: cfg('warden-lantern-flare').aoeRange,
-    minTargets: cfg('warden-lantern-flare').trigger.minTargets ?? 2,
-    durationMs: cfg('warden-lantern-flare').durationMs,
+    damageMul: cfg('warden-lantern-bulwark').damage.atkMul,
+    radiusTiles: cfg('warden-lantern-bulwark').aoeRange,
+    minTargets: cfg('warden-lantern-bulwark').trigger.minTargets ?? 1,
+    durationMs: cfg('warden-lantern-bulwark').durationMs,
   },
   shieldedLunge: {
     damageMul: cfg('warden-shielded-lunge').damage.atkMul,

@@ -70,24 +70,24 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% ward resilience per level",
-    "description": "Raises the lantern ward to brace against incoming strikes.",
-    "manaCost": 10,
+    "effectPerLevel": "Shield scales with DEF (capped at 15% Max HP).",
+    "description": "On incoming heavy hit (CD 8s; MP 6), grant a personal shield equal to min(200% DEF, 15% Max HP) for 4s.",
+    "manaCost": 6,
     "prereq": {
       "skillId": "warden-sword-swing",
       "level": 1
     }
   },
-  "warden-sweeping-cut": {
-    "id": "warden-sweeping-cut",
-    "hitCount": 1,
+  "warden-oathblade-flurry": {
+    "id": "warden-oathblade-flurry",
+    "hitCount": 3,
     "troopId": "warden",
-    "name": "Sweeping Cut",
+    "name": "Oathblade Flurry",
     "kind": "active",
     "category": "aoe",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 7500,
+    "cooldownMs": 7000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -98,9 +98,9 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% cleave damage per level",
-    "description": "Wide arc slash that cleaves nearby enemies in reach.",
-    "manaCost": 16,
+    "effectPerLevel": "+15% flurry damage per level",
+    "description": "Unleash 3 rapid frontal slashes (3 × 60% ATK = 180% ATK, 2t range) rolling crits independently. If at least one strike crits, reduces Sword Slash cooldown by 2s (once per cast).",
+    "manaCost": 12,
     "prereq": {
       "skillId": "warden-tempered-strike",
       "level": 2
@@ -115,8 +115,8 @@
     "category": "buff",
     "element": "forcedNeutral",
     "enabled": true,
-    "cooldownMs": 24000,
-    "manaCost": 12,
+    "cooldownMs": 20000,
+    "manaCost": 10,
     "maxLevel": 5,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -128,9 +128,9 @@
       "purple": 1
     },
     "effectPerLevel": "+15% of the secondary wave's base damage per rank",
-    "description": "For 5 seconds, basic swings send a Forced Neutral wave 2.5 tiles forward. It hits secondary enemies in a narrow line for 60% ATK at rank 1.",
+    "description": "For 5s, gain +15% ASPD and +10% crit chance while basic swings send a Forced Neutral wave 2.5 tiles forward (60% ATK at rank 1).",
     "prereq": {
-      "skillId": "warden-sweeping-cut",
+      "skillId": "warden-oathblade-flurry",
       "level": 2
     }
   },
@@ -143,7 +143,7 @@
     "category": "aoe",
     "element": "shadow",
     "enabled": true,
-    "cooldownMs": 8500,
+    "cooldownMs": 7500,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -155,10 +155,10 @@
       "purple": 2
     },
     "effectPerLevel": "+15% crescent wave damage per level",
-    "description": "Sends a crescent moonlight wave in a forward cone.",
-    "manaCost": 16,
+    "description": "Sends a crescent moonlight wave in a forward cone for 160% ATK Shadow physical damage (CD 7.5s; MP 12).",
+    "manaCost": 12,
     "prereq": {
-      "skillId": "warden-sweeping-cut",
+      "skillId": "warden-oathblade-flurry",
       "level": 3
     }
   },
@@ -842,9 +842,9 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% evasion reduction per level",
-    "description": "Landing a critical hit cuts incoming damage by 20% for 2 s.",
-    "manaCost": 10,
+    "effectPerLevel": "Fixed at 20% DR for 2s (4s global ICD).",
+    "description": "Eligible direct critical hits grant 20% DR for 2s (4s global ICD, max once per attack cycle/cast, 0 MP).",
+    "manaCost": 0,
     "prereq": {
       "skillId": "rogue-dagger-slash",
       "level": 1
@@ -1482,7 +1482,7 @@
     "kind": "passive",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 9000,
+    "cooldownMs": 8000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1493,9 +1493,9 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% agility poise per level",
-    "description": "Nimble backstep that steadies the next draw.",
-    "manaCost": 10,
+    "effectPerLevel": "+15% agility poise per level. Retreat distance and basic bonus stay fixed.",
+    "description": "Retreat 1.75 tiles when an enemy closes in (CD 8s; MP 6). Next successful basic attack within 4s deals +20% damage once.",
+    "manaCost": 6,
     "prereq": {
       "skillId": "archer-longbow-shot",
       "level": 1
@@ -1535,7 +1535,7 @@
     "category": "aoe",
     "element": "shadow",
     "enabled": true,
-    "cooldownMs": 16000,
+    "cooldownMs": 4500,
     "manaCost": 0,
     "hpCostPct": 3,
     "maxLevel": 10,
@@ -1610,7 +1610,7 @@
     "category": "aoe",
     "element": "shadow",
     "enabled": true,
-    "cooldownMs": 9000,
+    "cooldownMs": 3500,
     "maxLevel": 10,
     "powerPerLevelPct": 5,
     "baseCost": {
@@ -1674,16 +1674,16 @@
     "description": "Permanently gain 25% spell lifesteal from actual HP damage dealt by Reaper skills (excludes basic attacks, overkill, and secondary procs). Healing is capped at 6% Max HP per cast (10% for ultimate casts). Blood Harvest overrides this rate to 35% and does not stack.",
     "manaCost": 0
   },
-  "warden-lantern-flare": {
-    "id": "warden-lantern-flare",
+  "warden-lantern-bulwark": {
+    "id": "warden-lantern-bulwark",
     "hitCount": 1,
     "troopId": "warden",
-    "name": "Lantern Flare",
+    "name": "Lantern Bulwark",
     "kind": "active",
-    "category": "debuff",
+    "category": "aoe",
     "element": "fire",
     "enabled": true,
-    "cooldownMs": 8500,
+    "cooldownMs": 9000,
     "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -1695,8 +1695,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% flare damage per level",
-    "description": "Flashes the lantern to damage and blind nearby enemies.",
+    "effectPerLevel": "+15% bulwark pulse damage per level",
+    "description": "Release a 2t Fire shockwave dealing 100% ATK + min(80% DEF, 60% ATK), taunting regular foes for 1.5s, and granting 15% personal DR for 3s.",
     "prereq": {
       "skillId": "warden-lantern-guard",
       "level": 2
@@ -1711,8 +1711,8 @@
     "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 9000,
-    "manaCost": 12,
+    "cooldownMs": 7500,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1723,8 +1723,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% lunge damage per level",
-    "description": "Lunges into melee range and strikes for 1.25x damage.",
+    "effectPerLevel": "+15% base ATK lunge damage per level. DEF bonus and DR stay fixed.",
+    "description": "Lunges into melee range and strikes for 150% ATK + min(100% DEF, 75% ATK), granting 15% personal DR for 3s (CD 7.5s; MP 10).",
     "prereq": {
       "skillId": "warden-lantern-guard",
       "level": 2
@@ -1750,10 +1750,10 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% resolve heal per level",
-    "description": "Restores 4% max HP and 3 MP on kill.",
+    "effectPerLevel": "+15% on-kill resolve heal per level. Guard recovery stays fixed.",
+    "description": "Restores 4% Max HP and 3 MP on kill. Also restores 2% Max HP and 3 MP upon actual damage absorption by Lantern Guard (once per activation).",
     "prereq": {
-      "skillId": "warden-lantern-flare",
+      "skillId": "warden-lantern-bulwark",
       "level": 3
     }
   },
@@ -2109,7 +2109,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% poison damage per level",
-    "description": "Alternating twin dagger thrusts for 0.65x damage each that inflict 4 s Poison.",
+    "description": "Alternating twin dagger thrusts for 2 × 70% ATK that inflict 4s Poison (refreshes without stacking; CD 8.5s; MP 10).",
     "prereq": {
       "skillId": "rogue-dagger-slash",
       "level": 1
@@ -2119,15 +2119,15 @@
     "id": "rogue-shadow-step",
     "hitCount": 1,
     "troopId": "rogue",
-    "name": "Shadow Step",
+    "name": "Death's Feint",
     "kind": "active",
     "category": "buff",
     "element": "shadow",
     "enabled": true,
-    "cooldownMs": 10000,
-    "manaCost": 12,
+    "cooldownMs": 12000,
+    "manaCost": 10,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -2136,8 +2136,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% step damage per level",
-    "description": "Blinks behind a foe for 1.0x damage and +20% evasion for 2.5 s.",
+    "effectPerLevel": "Fixed across levels.",
+    "description": "Perform a safe 1.25-tile evasive sidestep away from melee threats, gaining +20% evasion for 2.5s and empowering the next successful Backstab within 4s by +25% ATK (CD 12s; MP 10).",
     "prereq": {
       "skillId": "rogue-evasion",
       "level": 2
@@ -2154,7 +2154,7 @@
     "cooldownMs": 0,
     "manaCost": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -2163,8 +2163,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% lethality MP per level",
-    "description": "Critical hits restore 2 MP and trim active cooldowns by 0.5 s.",
+    "effectPerLevel": "Fixed at 2 MP and 0.3s CD refund (1s global ICD).",
+    "description": "Eligible direct critical hits restore 2 MP and reduce Backstab, Fan of Knives, and Venom Coating cooldowns by 0.3s (1s global ICD, max once per attack cycle/cast).",
     "prereq": {
       "skillId": "rogue-shadow-step",
       "level": 3
@@ -2564,8 +2564,8 @@
     "category": "debuff",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 8500,
-    "manaCost": 12,
+    "cooldownMs": 8000,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2576,8 +2576,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% mark damage per level",
-    "description": "Marks a target so hits deal +15% bonus damage for 4 s.",
+    "effectPerLevel": "+15% shot damage per level. Mark amplification stays fixed at 15%.",
+    "description": "120% ATK shot (CD 8s; MP 10) that marks the target for 6s, increasing damage from the owning Archer by 15% (refreshes without stacking).",
     "prereq": {
       "skillId": "archer-predators-tether",
       "level": 2
@@ -2603,8 +2603,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% long-range bonus per level",
-    "description": "Deals +15% bonus damage to foes 3+ tiles away.",
+    "effectPerLevel": "Scales distance brackets linearly from half values at Lv.1 to full values at Lv.10.",
+    "description": "Distance damage brackets (<2t: 0%, 2–3t: 5%, 3–4t: 10%, 4–5t: 15%, 5+t: 20% at Lv.10; half at Lv.1; excludes ultimate). Every 4th successful basic attack from 3+ tiles restores 3 MP (2s ICD).",
     "prereq": {
       "skillId": "archer-skyfall-arrowstorm",
       "level": 3
@@ -3573,7 +3573,7 @@
     "cooldownMs": 50000,
     "manaCost": 35,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
       "purple": 3
@@ -3583,11 +3583,11 @@
       "purple": 1
     },
     "prereq": {
-      "skillId": "warden-sweeping-cut",
+      "skillId": "warden-oathblade-flurry",
       "level": 5
     },
-    "description": "Unleashes a three-stage sword combo with locked facing and 25% damage reduction: a clockwise 270° sweep (3t, 200% ATK, -20% move speed 4s), a faster reverse 270° sweep (3.5t, 250% ATK, -15% DEF 5s), and a massive forward 120° crescent wave (5t, 400% ATK, 1.5s stun). Up to 850% ATK Neutral physical damage.",
-    "effectPerLevel": "+15% ultimate damage per level.",
+    "description": "Unleashes a three-stage sword combo with locked facing and 25% damage reduction: a clockwise 270° sweep (3t, 200% ATK, -20% move speed 4s), a faster reverse 270° sweep (3.5t, 250% ATK, -15% DEF 5s), and a massive forward 120° crescent wave (5t, 400% ATK + min(120% DEF, 100% ATK), 1.5s stun). Neutral physical damage.",
+    "effectPerLevel": "+10% base ultimate ATK damage per level. DEF bonus stays fixed.",
     "element": "neutral"
   },
   "archer-gale-prism-barrage": {
@@ -5379,7 +5379,7 @@
     "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 1500,
+    "cooldownMs": 2000,
     "manaCost": 5,
     "maxLevel": 10,
     "powerPerLevelPct": 15,

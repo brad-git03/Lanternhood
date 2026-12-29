@@ -9,15 +9,17 @@ export const GLACIAL = {
   range: 7,
   patternRadius: 5,
   castMs: 1500,
-  /** 1500 ms: simultaneous crystal eruption (450% MATK) + 3 s Freeze + -20% MDEF (5 s). */
+  /** 1500 ms: simultaneous crystal eruption (450% MATK) + 2 Chill + 3 s Freeze (-15% ASPD/cast vs bosses 3s) + -20% MDEF (5 s). */
   eruptMs: 1500,
-  /** 4500 ms (3 s later): simultaneous ice shatter (350% MATK). */
+  /** 4500 ms (3 s later): simultaneous ice shatter (400% MATK). */
   shatterMs: 4500,
   totalMs: 5400,
   eruptMatkMul: 4.5,
-  shatterMatkMul: 3.5,
-  totalMatkMul: 8.0,
+  shatterMatkMul: 4.0,
+  totalMatkMul: 8.5,
+  eruptChillStacks: 2,
   freezeMs: 3000,
+  bossSlowMs: 3000,
   mdefShredPct: 20,
   fractureMs: 5000,
 } as const;

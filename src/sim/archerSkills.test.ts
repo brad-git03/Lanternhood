@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   ARCHER_REWORK, HORIZON_PIERCER, LEGACY_PIERCING_SHOT, LEGACY_PINNING_SHOT, LEGACY_VOLLEY,
-  PREDATORS_TETHER, SKYFALL_ARROWSTORM,
+  PREDATORS_TETHER, SKYFALL_ARROWSTORM, eagleEyeBonusPct,
 } from './archerSkills';
 import { createEncounter, stepEncounter, type Encounter } from './encounter';
+import { GALE_PRISM_BARRAGE } from './galePrismBarrage';
 import { createProgression, createTroopProgress, normalizeProgression } from './progression';
+import { SKILL_BY_ID } from './skills';
 
 const cellCenter = (gx: number, gy: number) => ({ gx: gx + 0.5, gy: gy + 0.5 });
 
@@ -40,6 +42,7 @@ function makeArcherEncounter(opts: {
         [HORIZON_PIERCER]: 1,
         [SKYFALL_ARROWSTORM]: 1,
         [PREDATORS_TETHER]: 1,
+        [GALE_PRISM_BARRAGE]: 1,
       },
       equippedActiveSkills: {
         archer: opts.equipped,
@@ -121,7 +124,10 @@ describe('Archer skill rework', () => {
     const hits = enc.events.filter((e) => e.type === 'hit' && e.skillId === HORIZON_PIERCER);
     expect(hits.length).toBe(4);
     expect(hits.map((h) => h.type === 'hit' && h.target)).toEqual(['e1', 'e2', 'e3', 'e4']);
-    expect(hits.map((h) => h.type === 'hit' && h.hpLost)).toEqual([80, 65, 85, 85]);
+    // At Lv.1 brackets: e1 (2t -> +2.5%): 180*1.025 - 100 = 84;
+    // e2 (3t -> +5%): 150*1.05 - 100 = 58;
+    // e3/e4 (5t/6t -> +10%): 150*1.10 - 80 = 85
+    expect(hits.map((h) => h.type === 'hit' && h.hpLost)).toEqual([84, 58, 85, 85]);
     const pierces = enc.events.filter((e) => e.type === 'horizon-piercer-hit');
     expect(pierces.map((p) => p.type === 'horizon-piercer-hit' && p.longshot)).toEqual([false, false, true, true]);
   });
@@ -198,5 +204,113 @@ describe('Archer skill rework', () => {
     expect(bossEv && bossEv.type === 'predators-tether' && bossEv.rooted).toBe(false);
     expect(boss1.rootUntilMs ?? 0).toBe(0);
     expect(boss1.archerSlow?.factor).toBeCloseTo(1 - 0.15, 3);
+  });
+
+  it('validates Eagle Eye distance brackets, MP recovery every 4th basic from >=3t, ultimate exclusion, Marked Prey ownership, Quickstep +20% basic, and updated CDs/MP', () => {
+    expect(SKILL_BY_ID['archer-double-strafing']).toMatchObject({ cooldownMs: 2000, manaCost: 5 });
+    expect(SKILL_BY_ID['archer-marked-prey']).toMatchObject({ cooldownMs: 8000, manaCost: 10 });
+    expect(SKILL_BY_ID['archer-quickstep']).toMatchObject({ cooldownMs: 8000, manaCost: 6 });
+
+    // Distance brackets Lv.1 and Lv.10
+    expect(eagleEyeBonusPct(1.5, 10)).toBe(0);
+    expect(eagleEyeBonusPct(2.0, 10)).toBe(5);
+    expect(eagleEyeBonusPct(3.0, 10)).toBe(10);
+    expect(eagleEyeBonusPct(4.0, 10)).toBe(15);
+    expect(eagleEyeBonusPct(5.5, 10)).toBe(20);
+    expect(eagleEyeBonusPct(2.5, 1)).toBeCloseTo(2.5, 4);
+    expect(eagleEyeBonusPct(5.5, 1)).toBeCloseTo(10, 4);
+
+    // Eagle Eye MP recovery: every 4th successful basic attack from >=3t restores 3 MP (2s ICD)
+    const mpRun = makeArcherEncounter({
+      equipped: [],
+      archerGx: -3,
+      archerGy: 2,
+      eagleEye: true,
+      enemies: [{ id: 'e1', gx: 1, gy: 2 }], // 4t away
+    });
+    mpRun.archer.stats.mpRegenPerSec = 0;
+    mpRun.archer.mp = 50;
+    let basicHits = 0;
+    let mpBefore4th = mpRun.archer.mp;
+    for (let i = 0; i < 600; i++) {
+      const prevHits = mpRun.enc.events.filter((e) => e.type === 'hit' && e.attacker === 'archer').length;
+      const prevMp = mpRun.archer.mp;
+      stepEncounter(mpRun.enc);
+      const curHits = mpRun.enc.events.filter((e) => e.type === 'hit' && e.attacker === 'archer').length;
+      if (curHits > prevHits) {
+        basicHits = curHits;
+        if (basicHits === 4) {
+          mpBefore4th = prevMp;
+          break;
+        }
+      }
+    }
+    expect(basicHits).toBe(4);
+    // On the 4th basic hit step, Eagle Eye restores +3 MP (total 50 + 8 release MP + 3 Eagle Eye = 61)
+    expect(mpRun.archer.mp - mpBefore4th).toBe(3);
+    expect(mpRun.archer.mp).toBe(61);
+
+    // Horizon Piercer single-target casting allowed
+    const singlePierce = makeArcherEncounter({
+      equipped: [HORIZON_PIERCER],
+      archerGx: -3,
+      archerGy: 2,
+      enemies: [{ id: 'solo', gx: 2, gy: 2 }],
+    });
+    advance(singlePierce.enc, 1200);
+    expect(singlePierce.enc.events.some((e) => e.type === 'hit' && e.skillId === HORIZON_PIERCER)).toBe(true);
+
+    // Marked Prey: 120% ATK, 6s duration, +15% only for owning Archer
+    const markRun = makeArcherEncounter({
+      equipped: ['archer-marked-prey'],
+      archerGx: -1,
+      archerGy: 2,
+      enemies: [{ id: 'e1', gx: 0.5, gy: 2 }], // 1.5t away -> outside Quickstep (1.35t), 0% Eagle Eye (<2t)
+    });
+    for (let i = 0; i < 120; i++) {
+      stepEncounter(markRun.enc);
+      if (markRun.enc.events.some((e) => e.type === 'archer-marked')) break;
+    }
+    const markHit = markRun.enc.events.find((e) => e.type === 'hit' && e.skillId === 'archer-marked-prey');
+    expect(markHit && markHit.type === 'hit' ? markHit.damage : 0).toBe(120);
+    const e1 = markRun.enc.actors.find((a) => a.id === 'e1')!;
+    expect(e1.archerMark?.bonusPct).toBe(15);
+    expect(e1.archerMark?.sourceId).toBe('archer');
+    expect((e1.archerMark?.untilMs ?? 0) - markRun.enc.timeMs).toBeCloseTo(6000, -1);
+
+    // Gale-Prism Barrage excludes Eagle Eye distance bonus
+    const ultRun = makeArcherEncounter({
+      equipped: [GALE_PRISM_BARRAGE],
+      archerGx: -3,
+      archerGy: 2,
+      eagleEye: true,
+      enemies: [{ id: 'e1', gx: 2, gy: 2 }], // 5t away (>4t -> +20% ult bonus only, no Eagle Eye)
+    });
+    ultRun.archer.skillPower[GALE_PRISM_BARRAGE] = 1;
+    ultRun.enc.skillLevels[GALE_PRISM_BARRAGE] = 1;
+    ultRun.enc.skillLevels['archer-eagle-eye'] = 10;
+    advance(ultRun.enc, 1500);
+    const ultHit = ultRun.enc.events.find((e) => e.type === 'hit' && e.skillId === GALE_PRISM_BARRAGE);
+    // 260 * 1.20 = 312 (without Eagle Eye's +20%)
+    expect(ultHit && ultHit.type === 'hit' ? ultHit.damage : 0).toBe(312);
+
+    // Quickstep: 1.75t retreat, 6 MP, next basic within 4s gets +20% damage once
+    const qsRun = makeArcherEncounter({
+      equipped: [],
+      archerGx: 0,
+      archerGy: 2,
+      enemies: [{ id: 'e1', gx: 1, gy: 2 }], // 1t away (<=1.35t trigger)
+    });
+    qsRun.archer.skillPower['archer-quickstep'] = 1;
+    qsRun.archer.mp = 50;
+    qsRun.archer.stats.mpRegenPerSec = 0;
+    for (let i = 0; i < 30; i++) {
+      stepEncounter(qsRun.enc);
+      if (qsRun.enc.events.some((e) => e.type === 'archer-quickstep')) break;
+    }
+    expect(qsRun.enc.events.some((e) => e.type === 'archer-quickstep')).toBe(true);
+    expect(qsRun.archer.mp).toBe(44); // 6 MP spent
+    expect((qsRun.archer.archerQuickstepBonusUntilMs ?? 0) - qsRun.enc.timeMs).toBeCloseTo(4000, -1);
+    expect(qsRun.archer.archerRetreat?.to.gx).toBeCloseTo(-1.25, 2); // 0.5 - 1.75 = -1.25
   });
 });

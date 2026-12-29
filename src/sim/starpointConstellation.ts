@@ -14,9 +14,9 @@ export const STARPOINT = {
   lungeAtk: 1.1,
   detonationAtk: 2.5,
   totalAtk: 8.0,
-  exposedBonusPct: 15,
   exposedMs: 5000,
-  exposedFinisherMul: 1.25,
+  exposedMaxHpPct: 0.04,
+  exposedAtkCapMul: 2.5,
   dr: 0.25,
 } as const;
 

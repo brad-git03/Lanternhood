@@ -32,4 +32,26 @@ export const ARCHER_REWORK = {
   tetherBossMarkedSlowPct: 15,
   tetherSlowDurationMs: 3000,
   tetherMarkedRootMs: 1500,
+  /** Marked Prey: 120% ATK, 6s duration, +15% damage from owning Archer, 8s CD, 10 MP. */
+  markedPreyBonusPct: 15,
+  markedPreyDurationMs: 6000,
+  /** Eagle Eye: distance brackets (Lv.10: <2t 0%, 2-3t 5%, 3-4t 10%, 4-5t 15%, 5+t 20%; Lv.1 is half, linear); every 4th basic from >=3t restores 3 MP (2s ICD). */
+  eagleEyeMpMinDist: 3,
+  eagleEyeMpBasics: 4,
+  eagleEyeMpRestore: 3,
+  eagleEyeMpIcdMs: 2000,
+  /** Quickstep: 1.75t retreat, 8s CD, 6 MP, next successful basic attack within 4s gains +20% damage once. */
+  quickstepBonusDmgPct: 20,
+  quickstepBonusDurationMs: 4000,
 } as const;
+
+export function eagleEyeBonusPct(distance: number, level: number): number {
+  const lv10 = distance < 2 - 1e-6 ? 0
+    : distance < 3 - 1e-6 ? 5
+    : distance < 4 - 1e-6 ? 10
+    : distance < 5 - 1e-6 ? 15
+    : 20;
+  if (lv10 === 0) return 0;
+  const clamped = Math.min(10, Math.max(1, level));
+  return lv10 * (0.5 + 0.5 * (clamped - 1) / 9);
+}

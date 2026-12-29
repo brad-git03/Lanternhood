@@ -7,7 +7,7 @@ import { getSkillCombatConfig, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms
 import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
 import { RETREAT_BY_ID } from './emergencyRetreats';
 import { isUltimate, ultimateDurationMs } from './ultimateCombat';
-import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, isSkillEnabled, SKILL_BY_ID, skillHitCount, skillPowerPct, skillsForTroop, type SkillDef } from './skills';
+import { formatSkillCooldown, formatSkillCost, isEmergencyRetreatSkill, isInnateSkill, isSkillEnabled, SKILL_BY_ID, skillHitCount, skillPowerPct, skillsForTroop, type SkillDef } from './skills';
 
 export interface SkillTreeNode {
   id: string;
@@ -43,6 +43,7 @@ export interface SkillPreviewInfo {
   range: string;
   critical: string;
   cooldown: string;
+  costLabel: 'HP Cost' | 'MP Cost';
   mpCost: string;
   duration: string | null;
   /** Skill element, or null when the skill deals no damage. */
@@ -327,20 +328,25 @@ function skillFormula(input: FormulaInput): [string, string][] {
   const buildTerm = build !== 1 ? ` × ${fmt(build)}` : '';
 
   const d = combat?.damage;
-  if (d && skillId !== SAGE.ward && (d.base > 0 || d.atkMul > 0 || d.matkMul > 0)) {
+  if (d && skillId !== SAGE.ward && (d.base > 0 || d.atkMul > 0 || (d.maxHpPct ?? 0) > 0 || d.matkMul > 0)) {
     const terms: string[] = [];
     if (d.base > 0) terms.push(fmt(d.base));
     if (d.atkMul > 0) terms.push(`ATK ${fmt(stats.damage)} × ${fmt(d.atkMul)}`);
+    if ((d.maxHpPct ?? 0) > 0) terms.push(`Max HP ${fmt(stats.maxHp)} × ${fmt(d.maxHpPct!)}%`);
     if (d.matkMul > 0) terms.push(`MATK ${fmt(stats.magicAttack)} × ${fmt(d.matkMul)}`);
-    const raw = (d.base + stats.damage * d.atkMul + stats.magicAttack * d.matkMul) * powerPct / 100 * build;
+    const raw = (d.base + stats.damage * d.atkMul + stats.maxHp * (d.maxHpPct ?? 0) / 100 + stats.magicAttack * d.matkMul) * powerPct / 100 * build;
     const result = ultimate ? fmt(raw) : String(Math.max(1, Math.round(raw)));
     const hits = ultimate ? '' : damageHitLabel(skillId, level);
     rows.push(['Damage', `(${terms.join(' + ')}) × ${powerTerm}${buildTerm} = ${result}${hits}`]);
   } else if (def.kind === 'basic') {
-    const caster = stats.magicAttack > stats.damage;
-    rows.push(['Damage', caster
-      ? `3 + MATK ${fmt(stats.magicAttack)} × 0.5 = ${Math.round(3 + stats.magicAttack * 0.5)}`
-      : `ATK ${fmt(stats.damage)}`]);
+    if ((d?.maxHpPct ?? 0) > 0) {
+      rows.push(['Damage', `Max HP ${fmt(stats.maxHp)} × ${fmt(d!.maxHpPct!)}% = ${Math.max(1, Math.round(stats.maxHp * d!.maxHpPct! / 100))}`]);
+    } else {
+      const caster = stats.magicAttack > stats.damage;
+      rows.push(['Damage', caster
+        ? `3 + MATK ${fmt(stats.magicAttack)} × 0.5 = ${Math.round(3 + stats.magicAttack * 0.5)}`
+        : `ATK ${fmt(stats.damage)}`]);
+    }
   }
 
   if (statusValue !== null && combat) {
@@ -376,10 +382,11 @@ function computeRawDamage(
   base: number,
   atkMul: number,
   matkMul: number,
+  maxHpPct: number,
   stats: CombatStats,
   powerPct: number,
 ): number {
-  const scaled = (base + stats.damage * atkMul + stats.magicAttack * matkMul) * (powerPct / 100);
+  const scaled = (base + stats.damage * atkMul + stats.magicAttack * matkMul + stats.maxHp * maxHpPct / 100) * (powerPct / 100);
   return Math.max(1, Math.round(scaled));
 }
 
@@ -412,7 +419,7 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
   const power = skillPowerPct(level,id)/100;
   const seconds = (ms: number) => `${Number((ms/1000).toFixed(2))} s`;
   const amount = (n: number) => String(Number(n.toFixed(2)));
-  const d = (c.damage.base + c.damage.atkMul*stats.damage + c.damage.matkMul*stats.magicAttack)*power;
+  const d = (c.damage.base + c.damage.atkMul*stats.damage + (c.damage.maxHpPct ?? 0)/100*stats.maxHp + c.damage.matkMul*stats.magicAttack)*power;
   switch (id) {
     case 'rogue-thousand-cuts': return [
       ['Neutral physical damage', amount(d) + ' total across 8 rapid slashes (65% ATK) and circular finisher (280% ATK)'],
@@ -427,27 +434,32 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['First damaging blast', 'Chemical Burn for 4 s · −15% MDEF for 6 s'],
     ];
     case 'brawler-heaven-shattering-fist': return [
-      ['Earth physical damage', amount(d) + ' max across 3 expanding waves (350% / 250% / 200% ATK)'],
+      ['Earth physical damage', amount(d) + ' base (350% / 250% / 200% ATK) · at 6 Momentum consumes all stacks for 300% final wave (+100% ATK, +6 MP refund)'],
       ['Radii', '1.5, 2.5, and 4 tiles · 1 s fixed windup'],
       ['Crowd control', '2 s stun on Wave 1 (regular enemies) · 35% slow for 4 s on Wave 3'],
       ['Fractured Armor', '−20% DEF for 5 s · Brawler is knockback-immune'],
     ];
     case 'merchant-runaway-fortune': return [
-      ['Neutral physical damage', amount(d) + ' max (350% ATK cart charge + 450% ATK explosion)'],
+      ['Neutral physical damage', amount(d) + ' max (400% ATK cart charge + 550% ATK explosion)'],
       ['Path & Blast', '7-tile range · 2.5-tile cart width · 3-tile explosion · crashes at walls'],
       ['Disruption', '1-tile forward push on cart hit · 1.5 s stun on explosion (regular enemies)'],
-      ['Broken Equipment', '−20% DEF for 6 s · Merchant remains at origin'],
+      ['Broken Equipment', '−25% DEF for 6 s · Merchant remains at origin'],
     ];
     case 'wizard-heavens-wrath': return [
       ['Wind magic damage', `${amount(d)} base (8 × 80% waves + 400% divine strike ignoring 25% MDEF)`],
       ['Cast & Storm', '1.2 s windup (resumes combat after cast) · 8-tile range · 4.5-tile radius'],
       ['Electrocution & Stun', '−25% enemy ASPD (5 s) · 1.0 s Stun on final strike · Mythic: +6 branching bolts (+180% MATK)'],
     ];
-    case 'ninja-phantom-clone-ambush': return [
-      ['Shadow physical damage', `${amount(d)} total (6 × 90% ATK waves + 260% ATK seal burst)`],
-      ['Cast & Area', '0.6 s hand-seal windup · 6-tile range · 4-tile radius · 4 Shadow Clones'],
-      ['Shadow Veil', '−25% enemy accuracy for 5 s · −30% movement speed for 4 s'],
-    ];
+    case 'ninja-phantom-clone-ambush': {
+      const adaptiveStat = Math.max(stats.damage, stats.magicAttack);
+      const adaptiveTotal = adaptiveStat * 9 * power;
+      const mode = stats.magicAttack > stats.damage ? 'magic' : 'physical';
+      return [
+        [`Shadow ${mode} damage`, `${amount(adaptiveTotal)} total (6 × 95% waves + 330% seal burst · adaptive max(ATK, MATK))`],
+        ['Cast & Area', '0.6 s hand-seal windup · 6-tile range · 4-tile radius · 4 Shadow Clones'],
+        ['Shadow Veil', '−25% enemy accuracy for 5 s · −30% movement speed for 4 s'],
+      ];
+    }
     case 'priest-seraphim-sanctuary': return [
       ['Sanctuary Heal', `12% Max HP + ${amount(0.8 * stats.magicAttack * power)} across 5 pulses · cleanses 1 debuff · 15% ally DR`],
       ['Holy Smite', `${amount(d)} Holy magic damage across 5 pulses (+50% vs Undead/Dark)`],
@@ -471,11 +483,15 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Samurai', '20% damage reduction during the tempest'],
       ['Finisher', 'Knocks eligible enemies back 1 tile'],
     ];
-    case 'crusader-grand-cross-cathedral': return [
-      ['Holy physical damage', `${amount(d)} total (4 × 180% ATK · +40% vs Undead/Shadow)`],
-      ['Cast & Cross', '0.7 s windup · 4.5-tile Grand Cross arms · 1.5 s stun on regular enemies (Wave 1)'],
-      ['Radiant Bastion', '25% Max HP Radiant Shield + 30% damage reduction for 5 s'],
-    ];
+    case 'crusader-grand-cross-cathedral': {
+      const adaptive = Math.max(stats.damage, stats.magicAttack) * 7.2 * power;
+      const mode = stats.magicAttack > stats.damage ? 'magic' : 'physical';
+      return [
+        [`Holy ${mode} damage`, `${amount(adaptive)} total (4 × 180% adaptive max(ATK, MATK) · +40% vs Undead/Shadow)`],
+        ['Cast & Cross', '0.7 s windup · 4.5-tile Grand Cross arms · 1.5 s stun on regular enemies (Wave 1)'],
+        ['Radiant Bastion', 'Self: 25% Max HP shield + 30% DR (5 s) · Nearby allies: 8% caster Max HP shield (cap 15% ally Max HP) + 10% DR (5 s)'],
+      ];
+    }
     case 'aegis-sage-runic-convergence': return [
       ['Tri-Elemental magic damage', `${amount(d)} total (Fire, Water, Wind 3 × 180% MATK + 260% MATK Supernova)`],
       ['Cast & Astrolabe', '0.8 s windup · 6-tile range · 4.5-tile golden runic astrolabe'],
@@ -483,31 +499,32 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
     ];
     case 'necromancer-abyssal-damnation': return [
       ['Dark magic damage', `${amount(d)} base (150% eruption + 6 × 50% extraction + 450% implosion)`],
-      ['Cast & Entanglement', '1.0 s windup (resumes combat) · 7-tile range · 4-tile radius · 3.0 s Root · 1.5-tile pull'],
+      ['Cast & Entanglement', '1.0 s windup (resumes combat) · 7-tile range · 4-tile radius · 2 Decay on eruption · 3.0 s Root · 1.5-tile pull'],
       ['Abyssal Implosion', '−20% MDEF for 5 s on implosion'],
       ['Mythic · Eternal Torment', '+800 ms after implosion: 4 spectral tendrils slam for +200% MATK & −25% healing (5 s)'],
     ];
     case 'cryomancer-glacial-cataclysm': return [
-      ['Ice magic damage', `${amount(d)} total (450% crystal eruption + 350% simultaneous shatter)`],
-      ['Snowflake Pattern', '1.5 s windup · 7-tile range · 5-tile snowflake formation · unmarked tiles stay safe'],
-      ['Glacial Fracture', '3.0 s Freeze on eligible targets · −20% MDEF for 5 s'],
+      ['Ice magic damage', `${amount(d)} total (450% crystal eruption + 400% simultaneous shatter)`],
+      ['Snowflake Pattern', '1.5 s windup · 7-tile range · 5-tile snowflake formation · +2 Chill on eruption · unmarked tiles stay safe'],
+      ['Glacial Fracture', '3.0 s Freeze on eligible targets (−15% ASPD/cast vs bosses 3 s) · −20% MDEF for 5 s'],
     ];
     case 'dragoon-twin-breath-cataclysm': return [
-      ['Fire physical damage', `${amount(d)} total (5 × 160% ATK fire-and-gale pulses · Impale excluded)`],
-      ['Cast & Lane', '0.8 s windup · 8 × 3 tile forward corridor · Rooted & knockback-immune'],
-      ['Cataclysm', '1.5-tile pushback on regular enemies · −20% DEF for 5 s'],
+      ['Fire physical damage', `${amount(d)} base (4 × 160% ATK + final 160% ATK + min(6% Max HP, 120% ATK) · Impale excluded)`],
+      ['Cast & Lane', '0.8 s windup · 8 × 3 tile forward corridor · Rooted, knockback-immune & 30% DR'],
+      ['Cataclysm', '1.5-tile pushback on regular enemies · −25% DEF for 5 s'],
     ];
     case 'reaper-last-reaping': return [
-      ['Dark physical damage', amount(d) + ' base (250% + 450% ATK) · up to 925% ATK below 25% HP'],
+      ['Dark physical damage', amount(d) + ' base (8% + 16% Max HP) · up to 32% Max HP below 25% HP'],
       ['Cast & Area', '1.2 s fixed windup · 5-tile range · 4-tile radius'],
-      ['On kill', '+5% Max HP (cap 20%) · −2 s cooldown (cap 8 s)'],
+      ['Protection', '25% damage reduction during execution'],
+      ['On kill', '+2% Max HP (cap 8%) · −2 s cooldown (cap 8 s)'],
       ["Death's Curse", '−40% incoming healing for 5 s on survivors'],
     ];
     case 'gunner-death-carousel': return [
-      ['Neutral physical damage', amount(d) + ' total across 10 bursts and the shockwave'],
+      ['Neutral physical damage', amount(d) + ' total across 10 × 55% bursts and 300% shockwave'],
       ['Barrage', '4-tile moving radius · 300 ms between bursts'],
       ['Accuracy', '−30% for 4 s on damaging gunfire'],
-      ['Channel', '70% movement speed · 25% damage reduction · knockback immunity'],
+      ['Channel', '80% movement speed · 25% damage reduction · knockback immunity'],
       ['Finisher', '1.5-tile knockback on regular enemies'],
     ];
     case 'archer-gale-prism-barrage': return [
@@ -518,10 +535,10 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
     case 'fencer-starpoint-constellation': return [
       ['Neutral physical damage', amount(d) + ' base (5 × 110% star lunges + 250% Starpoint detonation)'],
       ['Area & Return', '5-tile range · 3.5-tile 5-point star · returns to origin'],
-      ['Exposed & DR', 'Applies Exposed (+15% dmg taken, 5 s) · +25% finisher vs Exposed · 25% DR'],
+      ['Exposed & DR', 'Replaces standard Exposed procs with min(4% target Max HP, 2.5× ATK) on final impact · applies Exposed (5 s) · 25% DR'],
     ];
     case 'warden-trinity-severance': return [
-      ['Neutral physical damage', `${amount(d)} total (200% + 250% rotational sweeps + 400% forward crescent)`],
+      ['Neutral physical damage', `${amount(d)} total (200% + 250% rotational sweeps + 400% ATK + min(120% DEF, 100% ATK) forward crescent)`],
       ['Three-stage reach', '3.0 t clockwise · 3.5 t reverse · 5.0 t forward 120° cone · locked facing'],
       ['Combo effects', '−20% move speed (4 s) · −15% DEF (5 s) · 1.5 s Stun · 25% DR during combo'],
     ];
@@ -582,9 +599,9 @@ export function computeSkillPreviewStats(
       const next = blessingAtRank(effectiveLevel + 1);
       statusEffect += ` (Next Lv: +${next.damagePct}% damage, +${next.movePct}% movement speed)`;
     }
-  } else if (skillId === 'crusader-divine-retribution' && combat) {
-    const pct = Math.round(statusPercent(combat.statusEffect.value * powerPct / 100));
-    statusEffect = `${pct}% less ranged damage · moves with the Crusader · 6s`;
+  } else if (skillId === 'crusader-guardians-covenant') {
+    statusEffect = '6% Max HP party shield (cap 15% ally Max HP) · 25% damage interception (cap 25% Max HP, stops at 20% HP) · 6s';
+    statusValue = null;
   } else if (skillId === 'priest-guardian-angel') {
     statusEffect = '20% less damage taken · +15% healing received · 5s';
     statusValue = null;
@@ -593,7 +610,7 @@ export function computeSkillPreviewStats(
     statusValue = null;
   } else if (combat && skillId === 'fencer-feinting-step') {
     const status = combat.statusEffect;
-    statusEffect = `+${status.value} pp evasion · ${formatDurationMs(status.durationMs)} · +${combat.extra.exposedBonusPct}% damage against Exposed enemies`;
+    statusEffect = `+${status.value} pp evasion · ${formatDurationMs(status.durationMs)} · +50% Exposed bonus damage & cap`;
     statusValue = null;
     statusNextDeltaPct = null;
   } else if (combat && skillId === 'alchemist-experimental-elixir') {
@@ -608,6 +625,14 @@ export function computeSkillPreviewStats(
     statusNextDeltaPct = null;
   } else if (combat && skillId === 'samurai-scarlet-crescent') {
     statusEffect = `Bleed · ${combat.extra.bleedAtkPct}% ATK per second · ${formatDurationMs(combat.durationMs)}`;
+  } else if (combat && skillId === 'merchant-heavy-overhead') {
+    statusEffect = `−${combat.extra.defReductionPct}% DEF · ${formatDurationMs(combat.durationMs)} · +${combat.extra.appraisedBonusPct}% vs Appraised`;
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (combat && skillId === 'merchant-greed-is-good') {
+    statusEffect = `+${combat.extra.physicalDamagePct}% physical damage · ${formatDurationMs(combat.extra.coatDurationMs)} · ${combat.extra.stunChancePct}% stun (${formatDurationMs(combat.extra.stunDurationMs)})`;
+    statusValue = null;
+    statusNextDeltaPct = null;
   }
 
   if (combat && def.troopId === 'aegis-sage') {
@@ -631,12 +656,12 @@ export function computeSkillPreviewStats(
   let damage: string | null = null;
   let damageCurrent: string | null = null;
   let damageNextDelta: number | null = null;
-  if (skillId !== SAGE.ward && combat && (combat.damage.base > 0 || combat.damage.atkMul > 0 || combat.damage.matkMul > 0)) {
-    const dmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, stats, powerPct * buildPower);
+  if (skillId !== SAGE.ward && combat && (combat.damage.base > 0 || combat.damage.atkMul > 0 || (combat.damage.maxHpPct ?? 0) > 0 || combat.damage.matkMul > 0)) {
+    const dmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, combat.damage.maxHpPct ?? 0, stats, powerPct * buildPower);
     const hitCount = damageHitLabel(skillId, effectiveLevel);
     damageCurrent = `${dmg}${hitCount}`;
     if (nextPower !== null) {
-      const nextDmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, stats, nextPower * buildPower);
+      const nextDmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, combat.damage.maxHpPct ?? 0, stats, nextPower * buildPower);
       damage = `${dmg}${hitCount} (Next Lv: ${nextDmg}${damageHitLabel(skillId, effectiveLevel + 1)})`;
       damageNextDelta = nextDmg - dmg;
     } else {
@@ -657,9 +682,10 @@ export function computeSkillPreviewStats(
   const range = rangeTiles === 0 ? 'Self' : `${rangeTiles} tiles`;
   const critical = damage === null ? '—' : combat?.critical ? 'Enabled' : 'Disabled';
 
-  // Cooldown & MP Cost
+  // Cooldown & Resource Cost
   const cooldown = formatSkillCooldown(def);
-  const mpCost = `${def.manaCost} MP`;
+  const costLabel = def.hpCostPct && def.hpCostPct > 0 ? 'HP Cost' : 'MP Cost';
+  const mpCost = formatSkillCost(def);
 
   // Duration (shown if Buff or Debuff)
   let duration: string | null = null;
@@ -693,6 +719,7 @@ export function computeSkillPreviewStats(
     range,
     critical,
     cooldown,
+    costLabel,
     mpCost,
     duration,
     element: damage === null ? null : def.element,

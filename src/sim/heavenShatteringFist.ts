@@ -11,6 +11,7 @@ export const HEAVEN_FIST = {
     { atMs: 2100, radius: 4.0, atk: 2.0, effect: 'fist-wave-3' },
   ] as const,
   totalAtk: 8.0,
+  empoweredFinalBonusAtk: 1.0,
   stunMs: 2000,
   slowFactor: 0.65,
   slowMs: 4000,

@@ -11,12 +11,12 @@ export const FORTUNE = {
   explosionMs: 1800,
   dissolveMs: 2200,
   totalMs: 2700,
-  cartAtk: 3.5,
-  explosionAtk: 4.5,
-  totalAtk: 8.0,
+  cartAtk: 4.0,
+  explosionAtk: 5.5,
+  totalAtk: 9.5,
   pushTiles: 1.0,
   stunMs: 1500,
-  defReduction: 0.20,
+  defReduction: 0.25,
   defMs: 6000,
 } as const;
 

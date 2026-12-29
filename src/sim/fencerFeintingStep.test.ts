@@ -29,7 +29,9 @@ describe('Feinting Step', () => {
     expect(enc.events.filter((e) => e.type === 'feint-afterimage')).toHaveLength(3);
     const firstGhost = enc.events.find((e) => e.type === 'feint-afterimage')!;
     expect(hero.feintEvasionUntilMs).toBe(firstGhost.t + 2000);
-    expect(enc.events).toContainEqual(expect.objectContaining({ type: 'hit', skillId: id, damage: 165 }));
+    // Base 125 + Lv.1 Exploit Weakness * 1.5 (min(maxHp * 0.0225, 100 * 1.2))
+    const expectedBonus = Math.round(Math.min(foe.stats.maxHp * 0.015 * 1.5, 100 * 0.8 * 1.5));
+    expect(enc.events).toContainEqual(expect.objectContaining({ type: 'hit', skillId: id, damage: 125 + expectedBonus }));
     expect(hero.skillStates?.find((s) => s.skillId === id)?.cooldownMs).toBe(12000);
   });
 

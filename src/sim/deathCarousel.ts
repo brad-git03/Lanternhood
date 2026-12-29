@@ -4,7 +4,7 @@ export const DEATH_CAROUSEL = 'gunner-death-carousel';
 export const LEGACY_LEAD_HAIL = 'gunner-lead-hail';
 export const CAROUSEL = {
   radius: 4, intervalMs: 300, bursts: 10, durationMs: 3000, recoveryMs: 700,
-  burstAtk: .55, finaleAtk: 2.5, totalAtk: 8, move: .7, reduction: .25,
+  burstAtk: .55, finaleAtk: 3.0, totalAtk: 8.5, move: .8, reduction: .25,
   accuracyFactor: .7, accuracyMs: 4000, knockback: 1.5,
 } as const;
 

@@ -57,6 +57,8 @@ export interface SkillDef {
   cooldownMs: number;
   /** Mana cost to cast or trigger this skill (0 for basic attacks). */
   manaCost: number;
+  /** Optional Max HP percentage cost (e.g. 3 = 3% Max HP). Bypasses shields/DR and never kills the caster. */
+  hpCostPct?: number;
   maxLevel: number;
   powerPerLevelPct: number;
   baseCost: SkillCost;
@@ -148,4 +150,11 @@ export function formatSkillCooldown(skill: SkillDef): string {
   if (skill.kind === 'basic') return 'Basic cycle';
   if (skill.cooldownMs <= 0) return 'Passive';
   return `CD ${(skill.cooldownMs / 1000).toFixed(1)} s`;
+}
+
+/** Human-readable resource cost label (HP% for HP-sacrifice skills, otherwise MP). */
+export function formatSkillCost(skill: SkillDef): string {
+  return skill.hpCostPct && skill.hpCostPct > 0
+    ? `${Number(skill.hpCostPct.toFixed(2))}% Max HP`
+    : `${skill.manaCost} MP`;
 }

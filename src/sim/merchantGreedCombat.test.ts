@@ -27,7 +27,7 @@ describe('Greed is Good combat', () => {
     const unstunned = outcomes.find((outcome) => outcome.spark && outcome.spark.stunUntilMs === undefined)!;
     for (const { merchant, target, spark, enc } of [stunned, unstunned]) {
       expect(merchant.greedCoatUntilMs).toBe(8000);
-      expect(merchant.skillStates?.find((state) => state.skillId === skill)?.cooldownMs).toBe(24000);
+      expect(merchant.skillStates?.find((state) => state.skillId === skill)?.cooldownMs).toBe(18000);
       const hit = enc.events.find((e) => e.type === 'hit' && e.attacker === merchant.id);
       expect(spark).toMatchObject({ t: hit?.t, target: target.id });
       expect(enc.events.some((e) => e.type === 'greed-pop')).toBe(false);
@@ -35,6 +35,18 @@ describe('Greed is Good combat', () => {
     expect(stunned.spark!.stunUntilMs! - stunned.spark!.t).toBeCloseTo(750);
     expect(stunned.target.stunUntilMs).toBe(stunned.spark!.stunUntilMs);
     expect(unstunned.target.stunUntilMs).toBeFalsy();
+
+    // Verify +15% physical damage during the 8s coat and 125% ATK basic swing.
+    const coatDemo = createSkillDemo('merchant', skill, room);
+    const cEnc = coatDemo.encounter;
+    const [m, t] = cEnc.actors;
+    m.stats.damage = 100; m.stats.hit = 1000; m.stats.critChancePct = 0;
+    t.stats.def = 0; t.stats.flee = 0; t.stats.element = 'neutral'; t.hp = t.stats.maxHp = 2000;
+    coatDemo.play();
+    while (cEnc.timeMs < 700) stepEncounter(cEnc);
+    const cHit = cEnc.events.find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.attacker === m.id)!;
+    // 100 * 1.25 (Axe Swing) * 1.15 (Greed coat) = 143.75 -> 144
+    expect(cHit.damage).toBe(144);
   });
 
   it('skips the coin on bosses or lethal hits, and keeps victory payout separate', () => {

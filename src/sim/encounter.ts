@@ -34,7 +34,8 @@ import { BRAWLER_REWORK, COMET_DRIVE, IRON_REVERSAL, METEOR_KNUCKLE } from './br
 import { AEGIS_REPRISAL, CRUSADER_REWORK, GUARDIANS_COVENANT, SANCTIFIED_BASTION } from './crusaderSkills';
 import { DEADEYE_CANNON, GUNNER_REWORK, TRIGGER_RUSH } from './gunnerSkills';
 import { SOULBOUND_LEGION, WITHERING_BRAND } from './necromancerSkills';
-import { ARCHER_REWORK, HORIZON_PIERCER, PREDATORS_TETHER, SKYFALL_ARROWSTORM } from './archerSkills';
+import { ARCHER_REWORK, HORIZON_PIERCER, PREDATORS_TETHER, SKYFALL_ARROWSTORM, eagleEyeBonusPct } from './archerSkills';
+import { LANTERN_BULWARK, OATHBLADE_FLURRY, WARDEN_REWORK } from './wardenSkills';
 import { GLACIAL_CATACLYSM } from './glacialCataclysm';
 import { TRINITY, TRINITY_SEVERANCE, trinityDefMultiplier, trinitySlowFactor } from './trinitySeverance';
 import { HEAVENS_WRATH, WRATH } from './heavensWrath';
@@ -281,7 +282,10 @@ export interface Combatant {
   emergencyRetreat?: EmergencyRetreat;
   retreatAvoidWarnings?: string[];
   archerRetreat?: { from: GridPoint; to: GridPoint; elapsedMs: number };
-  archerMark?: { bonusPct: number; untilMs: number };
+  archerQuickstepBonusUntilMs?: number;
+  archerEagleEyeBasicHits?: number;
+  archerEagleEyeMpReadyAtMs?: number;
+  archerMark?: { bonusPct: number; untilMs: number; sourceId?: string };
   deathMark?: { bonusPct: number; untilMs: number };
   reaper?: boolean;
   dragoon?: boolean;
@@ -356,6 +360,10 @@ export interface Combatant {
   };
   dragonsSpiritUntilMs?: number;
   swordSlashUntilMs?: number;
+  /** Warden Lantern Bulwark / Shielded Lunge: 15% personal DR for 3s. */
+  wardenBulwarkDrUntilMs?: number;
+  /** Warden Ember Resolve: pending 1-time HP/MP restore on Lantern Guard shield absorption. */
+  lanternGuardEmberPending?: boolean;
   divineWard?: DivineWard;
   greedCoatUntilMs?: number;
   blessingRank?: number;
@@ -379,8 +387,16 @@ export interface Combatant {
   /** Freeze status: stops actor movement and attacks until expiry (bosses immune). */
   freezeUntilMs?: number | null;
   freezeSkillId?: string;
-  /** Rogue Evasion: reduces incoming damage after landing a crit. */
+  /** Rogue Evasion: reduces incoming damage after landing a crit (20% for 2s, 4s global ICD). */
   evasion?: { reduction: number; untilMs: number } | null;
+  rogueEvasionReadyAtMs?: number;
+  rogueEvasionAttackId?: number;
+  /** Rogue Lethality: 1s global ICD and max 1 proc per attack cycle/cast. */
+  rogueLethalityReadyAtMs?: number;
+  rogueLethalityAttackId?: number;
+  /** Rogue Death's Feint: +20 pp evasion for 2.5s and +25% ATK on next successful Backstab within 4s. */
+  deathsFeintEvasionUntilMs?: number;
+  deathsFeintEmpowerUntilMs?: number;
   /** Shadow Star bleed DoT. */
   bleed?: DamageOverTime | null;
   /** Shadow Clone Technique: 2 non-colliding clones echoing up to 5 basic/regular skill hits. */
@@ -462,6 +478,7 @@ export interface Projectile {
   healAmount?: number;
   weaponId?: string | null;
   skillId: string | null;
+  origin?: GridPoint;
   /** Tiles per second. */
   speed: number;
   /** Damage multiplier against undead targets (Radiant Bolt). */
@@ -545,6 +562,8 @@ export type EncounterEvent =
   | { t: number; type: 'skyfall-arrowstorm-wave'; source: string; center: GridPoint; waveIndex: number }
   | { t: number; type: 'horizon-piercer-hit'; source: string; target: string; at: GridPoint; longshot: boolean }
   | { t: number; type: 'predators-tether'; source: string; target: string; rooted: boolean; untilMs: number }
+  | { t: number; type: 'lantern-bulwark-cast'; source: string; at: GridPoint; untilMs: number; taunted: string[] }
+  | { t: number; type: 'oathblade-flurry'; source: string; facing: Direction; anyCrit: boolean; refundMs: number }
   | { t: number; type: 'death-arrival-start'; source: string; from: GridPoint; facing: Direction; windupMs: number }
   | { t: number; type: 'death-arrival-slash'; source: string; at: GridPoint; facing: Direction }
   | { t: number; type: 'blood-pact'; source: string; untilMs: number }
@@ -1732,7 +1751,9 @@ function rollPhysicalHit(enc: Encounter, attacker: Combatant | undefined, target
   const hit = attacker?.stats.hit ?? 10;
   const flee = target.stats.flee ?? 0;
   const chancePct = Math.max(5, Math.min(100, 90 + hit - flee));
-  const evade = (target.feintEvasionUntilMs ?? 0) > enc.timeMs ? skillStatusEffect('fencer-feinting-step').value : 0;
+  const feintEvade = (target.feintEvasionUntilMs ?? 0) > enc.timeMs ? skillStatusEffect('fencer-feinting-step').value : 0;
+  const deathsFeintEvade = (target.deathsFeintEvasionUntilMs ?? 0) > enc.timeMs ? 20 : 0;
+  const evade = Math.max(feintEvade, deathsFeintEvade);
   const burst = target.soulBurst?.cast?.classId;
   const soulEvade = burst === 'fencer' ? 30 : burst === 'rogue' ? 25 : 0;
   const accAfterCarousel = carouselAccuracyChance(chancePct - Math.max(evade, soulEvade), attacker?.carouselAccuracyUntilMs, enc.timeMs);
@@ -2009,11 +2030,15 @@ function applyHit(
   if (!attacker?.summon && attacker?.team !== target.team && attacker?.grandSymphony && enc.timeMs < attacker.grandSymphony.untilMs) {
     baseDmg *= 1 + attacker.grandSymphony.damagePct / 100;
   }
-  if (opposingHit && attacker.archer && attacker.skillPower['archer-eagle-eye']) {
-    const eye = SKILL_COMBAT_BY_ID['archer-eagle-eye'].extra;
-    if (dist(offense.eagleEyeOrigin ?? attacker.pos, target.pos) >= eye.minDist) {
-      baseDmg *= 1 + Math.min(eye.maxBonusPct, eye.bonusPct * attacker.skillPower['archer-eagle-eye']) / 100;
-    }
+  if (opposingHit && attacker.archer && attacker.skillPower['archer-eagle-eye'] && !ultimateHit && skillId !== GALE_PRISM_BARRAGE) {
+    const eyeDist = dist(offense.eagleEyeOrigin ?? attacker.pos, target.pos);
+    const eyePct = eagleEyeBonusPct(eyeDist, enc.skillLevels['archer-eagle-eye'] ?? 1);
+    if (eyePct > 0) baseDmg *= 1 + eyePct / 100;
+  }
+  if (opposingHit && attacker.archer && (!skillId || skillId === 'archer-longbow-shot')
+    && (attacker.archerQuickstepBonusUntilMs ?? 0) > enc.timeMs) {
+    baseDmg *= 1 + ARCHER_REWORK.quickstepBonusDmgPct / 100;
+    attacker.archerQuickstepBonusUntilMs = undefined;
   }
   if (!secondary && attacker) {
     const discord = attacker.discordDebuff && enc.timeMs <= attacker.discordDebuff.untilMs
@@ -2030,7 +2055,9 @@ function applyHit(
     }
   }
   const appraisal = !secondary && target.appraiseMark && enc.timeMs <= target.appraiseMark.untilMs ? target.appraiseMark.bonusPct : 0;
-  const preyMark = !secondary && target.archerMark && enc.timeMs <= target.archerMark.untilMs ? target.archerMark.bonusPct : 0;
+  const preyMark = !secondary && target.archerMark && enc.timeMs <= target.archerMark.untilMs
+    && (!target.archerMark.sourceId || target.archerMark.sourceId === attacker?.id)
+    ? target.archerMark.bonusPct : 0;
   const samuraiMark = !secondary && target.deathMark && enc.timeMs <= target.deathMark.untilMs ? target.deathMark.bonusPct : 0;
   const appraised = appraisal > 0;
   const weaknessPct = Math.min(SKILL_CAPS.weaknessPct, Math.max(appraisal, preyMark, samuraiMark));
@@ -2064,12 +2091,13 @@ function applyHit(
     ? Math.min(SKILL_TUNING.steadyAim.maxCritChancePct, SKILL_TUNING.steadyAim.critChancePct * attacker.skillPower['gunner-steady-aim'])
     : 0;
   const focusCritBonus = attacker?.focusBuff && enc.timeMs <= attacker.focusBuff.untilMs ? attacker.focusBuff.critChancePct : 0;
+  const swordSlashCritBonus = attacker && (attacker.swordSlashUntilMs ?? 0) > enc.timeMs ? WARDEN_REWORK.swordSlashCritPct : 0;
   const fencerCritBonus = attacker?.fencer ? fencerCritChance(attacker, enc.timeMs) : 0;
   const killingIntent = attacker && (attacker.killingIntentUntilMs ?? 0) > enc.timeMs
     ? skillStatusEffect('rogue-killing-intent') : undefined;
   const eligible = (!secondary || secondaryCanCrit) && baseDmg > 0 && (offense.soul?.critical ?? config?.critical ?? true);
   const critical = eligible && (Boolean(offense.forceCrit) || rollCritical(enc, { critChancePct: offense.critChancePct
-    + (offense.soul ? 0 : ((attacker?.newSkillStatus?.determinationUntil ?? 0) > enc.timeMs ? 20 : 0) + (killingIntent?.modifiers.critChancePct ?? 0) + (spirit?.modifiers.critChancePct ?? 0) + steadyAimBonus + focusCritBonus + fencerCritBonus) }));
+    + (offense.soul ? 0 : ((attacker?.newSkillStatus?.determinationUntil ?? 0) > enc.timeMs ? 20 : 0) + (killingIntent?.modifiers.critChancePct ?? 0) + (spirit?.modifiers.critChancePct ?? 0) + steadyAimBonus + focusCritBonus + swordSlashCritBonus + fencerCritBonus) }));
   const impaleDist = !secondary && critical && !offense.ultimateProcs?.crit && skillId !== TWIN_BREATH_CATACLYSM && attacker?.dragoon && attacker.skillPower['dragoon-impale']
     ? dist(attacker.pos, target.pos)
     : -1;
@@ -2135,10 +2163,16 @@ function applyHit(
     if (opposingHit) taken = Math.round(taken * cardDefenseMultiplier(enc, target, { ...cardHit, critical, element: hitElement }));
     let remaining = (1 - resistance / 100) * lanternDr(enc, target);
     if ((target.deathCarouselUntilMs ?? 0) > enc.timeMs) remaining *= 1 - CAROUSEL.reduction;
-    if ((target.thousandCutsUntilMs ?? 0) > enc.timeMs) remaining *= 1 - CUTS.dr;
+    const cutsDr = (target.thousandCutsUntilMs ?? 0) > enc.timeMs ? CUTS.dr : 0;
+    const evasionDr = target.evasion && enc.timeMs <= target.evasion.untilMs ? target.evasion.reduction : 0;
+    const roguePersonalDr = Math.max(cutsDr, evasionDr);
+    if (roguePersonalDr > 0) remaining *= 1 - roguePersonalDr;
     if ((target.starpointUntilMs ?? 0) > enc.timeMs) remaining *= 1 - STARPOINT.dr;
     if ((target.seraphimDrUntilMs ?? 0) > enc.timeMs) remaining *= 1 - SERAPHIM.allyDrPct / 100;
-    if ((target.trinityDrUntilMs ?? 0) > enc.timeMs) remaining *= 1 - TRINITY.drPct / 100;
+    const trinityDr = (target.trinityDrUntilMs ?? 0) > enc.timeMs ? TRINITY.drPct / 100 : 0;
+    const bulwarkDr = (target.wardenBulwarkDrUntilMs ?? 0) > enc.timeMs ? WARDEN_REWORK.bulwarkDr : 0;
+    const wardenSkillDr = Math.max(trinityDr, bulwarkDr);
+    if (wardenSkillDr > 0) remaining *= 1 - wardenSkillDr;
     if (target.ironReversal && target.ironReversal.untilMs > enc.timeMs) remaining *= 1 - BRAWLER_REWORK.ironReversalDr;
     const gcSelfDr = (target.grandCrossDrUntilMs ?? 0) > enc.timeMs ? GRAND_CROSS.drPct / 100 : 0;
     const gcAllyDr = (target.grandCrossAllyDrUntilMs ?? 0) > enc.timeMs ? GRAND_CROSS.allyDrPct / 100 : 0;
@@ -2163,7 +2197,6 @@ function applyHit(
       remaining *= 1 - target.guard.reduction;
       target.guard = null;
     }
-    if (target.evasion && enc.timeMs <= target.evasion.untilMs) remaining *= 1 - target.evasion.reduction;
     const arrivalDr = (target.deathArrivalGuardUntilMs ?? 0) > enc.timeMs
       ? skillStatusEffect('reaper-deaths-arrival').modifiers.reductionPct : 0;
     const pactDr = (target.bloodPact?.untilMs ?? 0) > enc.timeMs ? skillStatusEffect('reaper-blood-pact').value : 0;
@@ -2224,6 +2257,18 @@ function applyHit(
       if (absorbed > 0 && target.crusader) {
         addCrusaderRetribution(target, enc.timeMs, absorbed);
         tryCrusaderRetributionMp(target, enc.timeMs);
+      }
+      // Warden Ember Resolve: restore 2% Max HP and 3 MP upon actual damage absorption by Lantern Guard (once per activation)
+      if (absorbed > 0 && 'skillId' in shield && shield.skillId === 'warden-lantern-guard' && target.lanternGuardEmberPending
+        && target.skillPower['warden-ember-resolve'] && living(target)) {
+        target.lanternGuardEmberPending = false;
+        const healAmt = Math.max(1, Math.round(target.stats.maxHp * WARDEN_REWORK.emberGuardHpFrac));
+        const before = target.hp;
+        target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, healAmt));
+        target.mp = Math.min(target.stats.maxMp ?? 35, target.mp + WARDEN_REWORK.emberGuardMp);
+        if (target.hp > before) {
+          enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: target.id, target: target.id, skillId: 'warden-ember-resolve', amount: target.hp - before, hpAfter: target.hp });
+        }
       }
       if (shield.amount === 0) {
         if (shield === target.shield) target.shield = null;
@@ -2467,6 +2512,22 @@ function applyHit(
         }
       }
     }
+    // Eagle Eye: every 4th successful basic attack from >=3 tiles restores 3 MP (2s ICD)
+    if (!periodic && !offense.soul && !ultimateHit && attacker.archer && attacker.skillPower['archer-eagle-eye']
+      && (!skillId || skillId === 'archer-longbow-shot')) {
+      const shotDist = dist(offense.eagleEyeOrigin ?? attacker.pos, target.pos);
+      if (shotDist >= ARCHER_REWORK.eagleEyeMpMinDist - 1e-6) {
+        attacker.archerEagleEyeBasicHits = (attacker.archerEagleEyeBasicHits ?? 0) + 1;
+        if (attacker.archerEagleEyeBasicHits >= ARCHER_REWORK.eagleEyeMpBasics) {
+          attacker.archerEagleEyeBasicHits = 0;
+          if ((attacker.archerEagleEyeMpReadyAtMs ?? 0) <= enc.timeMs) {
+            attacker.archerEagleEyeMpReadyAtMs = enc.timeMs + ARCHER_REWORK.eagleEyeMpIcdMs;
+            const maxMp = attacker.stats.maxMp ?? 35;
+            attacker.mp = Math.min(maxMp, attacker.mp + ARCHER_REWORK.eagleEyeMpRestore);
+          }
+        }
+      }
+    }
     // Incendiary Round: generate 1 cartridge per successful damaging cast (excluding Burn ticks)
     if (!periodic && !offense.soul && !ultimateHit && attacker.gunner && skillId === 'gunner-incendiary-round') {
       const cur = attacker.gunnerCartridges ?? GUNNER_REWORK.startingCartridges;
@@ -2521,11 +2582,15 @@ function applyHit(
   const spendCrit = !offense.soul && !secondary && critical && (!allowances || (!allowances.crit && hpLost > 0));
   if (allowances && spendHit) allowances.hit = true;
   if (allowances && spendCrit) allowances.crit = true;
-  if (spendCrit && attacker?.rogue && attacker.skillPower['rogue-evasion']) {
+  const eligibleRogueCrit = spendCrit && !periodic && !ultimateHit && !secondary && !offense.soul && attacker?.rogue && living(attacker);
+  if (eligibleRogueCrit && attacker.skillPower['rogue-evasion']
+    && attacker.rogueEvasionAttackId !== attackId
+    && enc.timeMs >= (attacker.rogueEvasionReadyAtMs ?? 0)) {
     const ev = SKILL_TUNING.evasion;
-    const reduction = Math.min(ev.maxReduction, ev.reduction * attacker.skillPower['rogue-evasion']);
+    attacker.rogueEvasionAttackId = attackId;
+    attacker.rogueEvasionReadyAtMs = enc.timeMs + 4000;
     const untilMs = enc.timeMs + ev.durationMs;
-    attacker.evasion = { reduction, untilMs };
+    attacker.evasion = { reduction: ev.reduction, untilMs };
     enc.events.push({ t: enc.timeMs, type: 'evasion', actor: attacker.id, untilMs, skillId: 'rogue-evasion' });
   }
   if (impaleProc && attacker) {
@@ -2600,13 +2665,18 @@ function applyHit(
       }
     }
   }
-  // Rogue Lethality: crit restores MP and trims active cooldowns.
-  if (spendCrit && attacker?.rogue && attacker.skillPower['rogue-lethality'] && living(attacker)) {
+  // Rogue Lethality: eligible direct crits restore fixed 2 MP and trim Backstab, Fan of Knives, and Venom Coating by 0.3s (1s global ICD, max 1/cycle).
+  if (eligibleRogueCrit && attacker.skillPower['rogue-lethality']
+    && attacker.rogueLethalityAttackId !== attackId
+    && enc.timeMs >= (attacker.rogueLethalityReadyAtMs ?? 0)) {
     const t = SKILL_TUNING.lethality;
-    const mpGain = Math.round(t.mpRestore * attacker.skillPower['rogue-lethality']);
-    attacker.mp = Math.min(attacker.stats.maxMp ?? 35, attacker.mp + mpGain);
+    attacker.rogueLethalityAttackId = attackId;
+    attacker.rogueLethalityReadyAtMs = enc.timeMs + 1000;
+    attacker.mp = Math.min(attacker.stats.maxMp ?? 35, attacker.mp + t.mpRestore);
     for (const s of attacker.skillStates ?? []) {
-      if (s.remainingMs > 0) s.remainingMs = Math.max(0, s.remainingMs - t.cooldownReductionMs);
+      if (s.remainingMs > 0 && (s.skillId === 'rogue-backstab' || s.skillId === 'rogue-fan-of-knives' || s.skillId === 'rogue-venom-coating')) {
+        s.remainingMs = Math.max(0, s.remainingMs - t.cooldownReductionMs);
+      }
     }
   }
   // Crusader Retribution: Holy physical retaliation on direct melee hits while shielded or taunting (1s ICD, no crit/procs).
@@ -2936,9 +3006,14 @@ function reactToEnemyAttack(enc: Encounter, attacker: Combatant, target: Combata
     || damage >= target.stats.maxHp * SKILL_TUNING.heavyHitShare;
   if (!heavy) return;
   if ((target.id === 'warden' || enc.arenaDuel) && skillReady(target, 'warden-lantern-guard')) {
-    const g = SKILL_TUNING.lanternGuard;
-    const reduction = Math.min(g.maxReduction, g.reduction * (target.skillPower['warden-lantern-guard'] ?? 1));
-    target.guard = { reduction, untilMs: enc.timeMs + g.windowMs };
+    const defShield = Math.round(Math.min(
+      target.stats.maxHp * WARDEN_REWORK.guardShieldMaxHpFrac,
+      (target.stats.def ?? 0) * WARDEN_REWORK.guardShieldDefMul,
+    ));
+    if (defShield > 0) {
+      grantShield(enc, target.id, target, 'warden-lantern-guard', defShield, WARDEN_REWORK.guardShieldMs);
+      target.lanternGuardEmberPending = true;
+    }
     startCooldown(enc, target, 'warden-lantern-guard');
     enc.events.push({ t: enc.timeMs, type: 'skill-cast', actor: target.id, skillId: 'warden-lantern-guard', target: target.id });
     return;
@@ -3571,6 +3646,29 @@ function alchemistMatk(actor: Combatant, now: number): number {
   return actor.stats.magicAttack * (1 + (activeExperimentalElixir(actor, now)?.value ?? 0) / 100);
 }
 
+function findDeathsFeintDest(enc: Encounter, actor: Combatant, threat: Combatant): GridPoint | null {
+  const dx = actor.pos.gx - threat.pos.gx;
+  const dy = actor.pos.gy - threat.pos.gy;
+  const d = Math.hypot(dx, dy);
+  const bx = d > 1e-6 ? dx / d : 1;
+  const by = d > 1e-6 ? dy / d : 0;
+  const distTiles = 1.25;
+  const dirs: Array<[number, number]> = [
+    [bx, by],
+    [-by, bx],
+    [by, -bx],
+    [(bx - by) / Math.SQRT2, (by + bx) / Math.SQRT2],
+    [(bx + by) / Math.SQRT2, (by - bx) / Math.SQRT2],
+  ];
+  for (const [ux, uy] of dirs) {
+    const dest = { gx: actor.pos.gx + ux * distTiles, gy: actor.pos.gy + uy * distTiles };
+    if ((enc.room.walls.length === 0 || isFloor(enc.room, cellOf(dest))) && lineClear(enc.room, actor.pos, dest)) {
+      return dest;
+    }
+  }
+  return null;
+}
+
 function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsideBasic = false): { skillId: string | null; target: Combatant } {
   if (actor.team !== 'hero' && !(actor.skillStates && actor.skillStates.length > 0)) return { skillId: null, target };
   const canReach = (id: string, subject = target) => (
@@ -3622,17 +3720,18 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
   const enoughTargets = (count: number, minimum: number) => count >= (target.trainingDummy ? 1 : minimum);
   const baseClass = actor.id.replace(/^enemy-/, '').replace(/-\d+$/, '');
   if (baseClass === 'warden') {
-    const inReach = enemiesOf(enc, actor).filter((e) => inSweepArc(actor, e)).length;
-    if (enoughTargets(inReach, SKILL_TUNING.sweepingCut.minTargets) && ready('warden-sweeping-cut')) {
-      return { skillId: 'warden-sweeping-cut', target };
+    const foes = enemiesOf(enc, actor);
+    const inFlurry = foes.some((e) => dist(actor.pos, e.pos) <= WARDEN_REWORK.flurryRange + 0.05);
+    if (inFlurry && ready(OATHBLADE_FLURRY)) {
+      return { skillId: OATHBLADE_FLURRY, target };
     }
-    const inConeCount = enemiesOf(enc, actor).filter((e) => inCone(actor, target, e, SKILL_TUNING.moonSlice.rangeTiles, SKILL_TUNING.moonSlice.coneDotMin)).length;
+    const inBulwark = foes.some((e) => dist(actor.pos, e.pos) <= WARDEN_REWORK.bulwarkRadius + 0.05);
+    if (inBulwark && ready(LANTERN_BULWARK)) {
+      return { skillId: LANTERN_BULWARK, target };
+    }
+    const inConeCount = foes.filter((e) => inCone(actor, target, e, SKILL_TUNING.moonSlice.rangeTiles, SKILL_TUNING.moonSlice.coneDotMin)).length;
     if (enoughTargets(inConeCount, SKILL_TUNING.moonSlice.minTargets) && ready('warden-moon-slice')) {
       return { skillId: 'warden-moon-slice', target };
-    }
-    const flareCount = enemiesOf(enc, actor).filter((e) => inSkillArea('warden-lantern-flare', actor.pos, e.pos)).length;
-    if (enoughTargets(flareCount, SKILL_TUNING.lanternFlare.minTargets) && ready('warden-lantern-flare')) {
-      return { skillId: 'warden-lantern-flare', target };
     }
     const dTarget = dist(actor.pos, target.pos);
     if (dTarget >= SKILL_TUNING.shieldedLunge.minRange && dTarget <= SKILL_TUNING.shieldedLunge.maxRange && ready('warden-shielded-lunge')) {
@@ -3691,8 +3790,13 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
     if (ready('merchant-bribe-distract')) return { skillId: 'merchant-bribe-distract', target };
   }
   if (actor.rogue) {
+    const foes = enemiesOf(enc, actor);
+    const meleeThreat = foes.find((e) => dist(actor.pos, e.pos) <= 2.0 && (e.attack?.targetId === actor.id || actor.hp / actor.stats.maxHp < 0.75));
+    if (meleeThreat && ready('rogue-shadow-step') && findDeathsFeintDest(enc, actor, meleeThreat)) {
+      return { skillId: 'rogue-shadow-step', target: meleeThreat };
+    }
     if (ready('rogue-backstab')) {
-      const inReach = enemiesOf(enc, actor).filter((e) => withinSkillRange(actor, e, 'rogue-backstab'));
+      const inReach = foes.filter((e) => withinSkillRange(actor, e, 'rogue-backstab'));
       const pool = inReach.length > 0 ? inReach : [target];
       const lowest = pool.reduce<Combatant>((best, e) => {
         if (e.hp !== best.hp) return e.hp < best.hp ? e : best;
@@ -3700,11 +3804,8 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
       }, pool[0]);
       return { skillId: 'rogue-backstab', target: lowest };
     }
-    if (actor.hp / actor.stats.maxHp < SKILL_TUNING.shadowStep.hpBelow && ready('rogue-shadow-step')) {
-      return { skillId: 'rogue-shadow-step', target };
-    }
     if (ready('rogue-venom-coating')) return { skillId: 'rogue-venom-coating', target };
-    const fanCount = enemiesOf(enc, actor).filter((e) => inSkillArea('rogue-fan-of-knives', actor.pos, e.pos)).length;
+    const fanCount = foes.filter((e) => inSkillArea('rogue-fan-of-knives', actor.pos, e.pos)).length;
     if (enoughTargets(fanCount, SKILL_TUNING.fanOfKnives.minTargets) && ready('rogue-fan-of-knives')) {
       return { skillId: 'rogue-fan-of-knives', target };
     }
@@ -3805,20 +3906,22 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
   }
   if (actor.archer) {
     const enemies = enemiesOf(enc, actor);
-    if (ready('archer-marked-prey') && (target.archerMark?.untilMs ?? 0) <= enc.timeMs) {
+    const isOwnedMark = (e: Combatant) => Boolean(e.archerMark && e.archerMark.untilMs > enc.timeMs
+      && (!e.archerMark.sourceId || e.archerMark.sourceId === actor.id));
+    if (ready('archer-marked-prey') && !isOwnedMark(target)) {
       return { skillId: 'archer-marked-prey', target };
     }
     if (ready(HORIZON_PIERCER)) {
       const end = archerPierceEnd(actor, target);
       const aligned = enemies.filter((e) => segmentDistance(e.pos, actor.pos, end) <= ARCHER_REWORK.horizonHalfWidth);
-      if (enoughTargets(aligned.length, ARCHER_RULES.piercing.minTargets)) {
+      if (aligned.length >= 2) {
         return { skillId: HORIZON_PIERCER, target };
       }
     }
     if (ready(SKYFALL_ARROWSTORM)) {
       // Predator's Focus: prioritize a Marked Prey target if it sits inside a cluster (>=2 enemies within 2.5t)
       const markedCluster = enemies.find((m) =>
-        (m.archerMark?.untilMs ?? 0) > enc.timeMs
+        isOwnedMark(m)
         && dist(actor.pos, m.pos) <= ARCHER_REWORK.arrowstormRange
         && enemies.filter((e) => dist(m.pos, e.pos) <= ARCHER_REWORK.arrowstormRadius + 0.05).length >= 2,
       );
@@ -3827,6 +3930,12 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
       if (dist(actor.pos, target.pos) <= ARCHER_REWORK.arrowstormRange && enoughTargets(clustered.length, 2)) {
         return { skillId: SKYFALL_ARROWSTORM, target };
       }
+    }
+    if (ready(PREDATORS_TETHER) && isOwnedMark(target) && dist(actor.pos, target.pos) <= ARCHER_REWORK.tetherRange) {
+      return { skillId: PREDATORS_TETHER, target };
+    }
+    if (ready(HORIZON_PIERCER)) {
+      return { skillId: HORIZON_PIERCER, target };
     }
     if (ready(PREDATORS_TETHER) && dist(actor.pos, target.pos) <= ARCHER_REWORK.tetherRange) {
       return { skillId: PREDATORS_TETHER, target };
@@ -4068,7 +4177,7 @@ function startAttack(
   }
   if (skillId === 'rogue-backstab') blinkBehindTarget(enc, actor, target);
   const skillClip: WardenSkillClip | null = skillId === 'warden-tempered-strike' ? 'tempered-strike'
-    : (skillId === 'warden-sweeping-cut' || skillId === 'warden-moon-slice') ? 'sweeping-cut' : null;
+    : (skillId === OATHBLADE_FLURRY || skillId === 'warden-moon-slice') ? 'sweeping-cut' : null;
   const bardSkillClip: BardSkillClip | null = skillId === 'bard-battle-song' ? 'battle-song'
     : skillId === 'bard-discord' || skillId === 'bard-lullaby' ? 'discord' : null;
   const merchantSkillClip: MerchantSkillClip | null = skillId === 'merchant-appraise-weakness' ? 'appraise-weakness'
@@ -4488,7 +4597,7 @@ function resolveSerpentCast(
  * Single-target hits, projectiles that home on the target, and moves onto the target are left out.
  */
 const RESOLVES_WITHOUT_TARGET: ReadonlySet<string> = new Set([
-  SWORD_SLASH, 'warden-sweeping-cut', 'warden-moon-slice', 'warden-lantern-flare',
+  SWORD_SLASH, OATHBLADE_FLURRY, 'warden-moon-slice', LANTERN_BULWARK,
   'wizard-frost-nova',
   'priest-consecrated-nova',
   BLESSING_ID, 'bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord',
@@ -4832,12 +4941,39 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       hit(target, { ...actor.stats, damage: dmg });
       return;
     }
-    case 'warden-sweeping-cut': {
-      // Each enemy in the arc once per swing.
-      const dmg = Math.round(actor.stats.damage * SKILL_TUNING.sweepingCut.damageMul * power(atk.skillId));
-      for (const e of enemiesOf(enc, actor)) {
-        if (inSweepArc(actor, e)) hit(e, { ...actor.stats, damage: dmg });
+    case OATHBLADE_FLURRY: {
+      // 3 rapid frontal slashes (3 x 60% ATK) rolling crits independently; >=1 crit reduces Sword Slash CD by 2s (max 1/cast).
+      const dmg = Math.max(1, Math.round(actor.stats.damage * WARDEN_REWORK.flurryStrikeAtkMul * power(atk.skillId)));
+      const targets = enemiesOf(enc, actor).filter((e) =>
+        dist(actor.pos, e.pos) <= WARDEN_REWORK.flurryRange + 0.05
+        && (e.id === target.id || inCone(actor, target, e, WARDEN_REWORK.flurryRange + 0.05, 0.0)),
+      );
+      const evStart = enc.events.length;
+      for (let s = 0; s < WARDEN_REWORK.flurryStrikes; s++) {
+        const strikeAttackId = s === 0 ? atk.id : enc.nextAttackId++;
+        for (const e of targets) {
+          if (!living(e)) continue;
+          applyHit(enc, actor.id, strikeAttackId, e, { ...actor.stats, damage: dmg }, undefined, atk.skillId);
+        }
       }
+      let anyCrit = false;
+      for (let i = evStart; i < enc.events.length; i++) {
+        const ev = enc.events[i];
+        if (ev.type === 'hit' && ev.skillId === OATHBLADE_FLURRY && ev.critical) {
+          anyCrit = true;
+          break;
+        }
+      }
+      let refundMs = 0;
+      if (anyCrit) {
+        const st = actor.skillStates?.find((x) => x.skillId === SWORD_SLASH)
+          ?? actor.unequippedSkillCooldowns?.get(SWORD_SLASH);
+        if (st && st.remainingMs > 0) {
+          refundMs = Math.min(st.remainingMs, WARDEN_REWORK.flurrySwordSlashRefundMs);
+          st.remainingMs = Math.max(0, st.remainingMs - WARDEN_REWORK.flurrySwordSlashRefundMs);
+        }
+      }
+      enc.events.push({ t: enc.timeMs, type: 'oathblade-flurry', source: actor.id, facing: actor.facing, anyCrit, refundMs });
       return;
     }
     case 'warden-moon-slice': {
@@ -4994,10 +5130,13 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case 'rogue-backstab': {
       const t = SKILL_TUNING.backstab;
-      const dmg = Math.round(actor.stats.damage * t.damageMul * power(atk.skillId));
-      hit(target, {
+      const empowered = (actor.deathsFeintEmpowerUntilMs ?? 0) > enc.timeMs;
+      const bonusAtk = empowered ? actor.stats.damage * 0.25 : 0;
+      const dmg = Math.round(actor.stats.damage * t.damageMul * power(atk.skillId) + bonusAtk);
+      const res = hit(target, {
         ...actor.stats, damage: dmg, critDamagePct: actor.stats.critDamagePct + t.critDamageBonusPct,
       });
+      if (empowered && res && !res.immune) actor.deathsFeintEmpowerUntilMs = undefined;
       return;
     }
     case 'rogue-fan-of-knives': {
@@ -5244,20 +5383,23 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       });
       return;
     }
-    case 'warden-lantern-flare': {
-      const t = SKILL_TUNING.lanternFlare;
-      const dmg = Math.round(actor.stats.damage * t.damageMul * power(atk.skillId));
-      enc.events.push({ t: enc.timeMs, type: 'shield-slam', source: actor.id });
+    case LANTERN_BULWARK: {
+      // Fire AoE (2t radius): 100% ATK (rank-scaled) + min(80% DEF, 60% ATK) fixed before crit, 15% personal DR for 3s, 1.5s Taunt vs regular foes.
+      const defBonus = Math.min((actor.stats.def ?? 0) * WARDEN_REWORK.bulwarkDefMul, actor.stats.damage * WARDEN_REWORK.bulwarkDefCapAtkMul);
+      const dmg = Math.max(1, Math.round(actor.stats.damage * WARDEN_REWORK.bulwarkAtkMul * power(atk.skillId) + defBonus));
+      const untilMs = enc.timeMs + WARDEN_REWORK.bulwarkDrMs;
+      actor.wardenBulwarkDrUntilMs = Math.max(actor.wardenBulwarkDrUntilMs ?? 0, untilMs);
+      const taunted: string[] = [];
       for (const e of enemiesOf(enc, actor)) {
-        if (inSkillArea('warden-lantern-flare', actor.pos, e.pos)) {
+        if (dist(actor.pos, e.pos) <= WARDEN_REWORK.bulwarkRadius + 0.05) {
           hit(e, { ...actor.stats, damage: dmg });
-          if (living(e)) {
-            const status = skillStatusEffect('warden-lantern-flare');
-            const reductionPct = Math.min(status.modifiers.maxReductionPct, Math.round(status.value * power(atk.skillId)));
-            e.discordDebuff = { reductionPct, untilMs: enc.timeMs + t.durationMs };
+          if (living(e) && !e.boss && !immovable(e)) {
+            e.taunt = { targetId: actor.id, untilMs: Math.max(e.taunt?.untilMs ?? 0, enc.timeMs + WARDEN_REWORK.bulwarkTauntMs) };
+            taunted.push(e.id);
           }
         }
       }
+      enc.events.push({ t: enc.timeMs, type: 'lantern-bulwark-cast', source: actor.id, at: { ...actor.pos }, untilMs, taunted });
       return;
     }
     case 'warden-shielded-lunge': {
@@ -5267,7 +5409,9 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
         const dest = { gx: target.pos.gx - ((target.pos.gx - actor.pos.gx) / d) * 0.7, gy: target.pos.gy - ((target.pos.gy - actor.pos.gy) / d) * 0.7 };
         if (enc.room.walls.length === 0 || isFloor(enc.room, cellOf(dest))) actor.pos = dest;
       }
-      const dmg = Math.round(actor.stats.damage * t.damageMul * power(atk.skillId));
+      const defBonus = Math.min((actor.stats.def ?? 0) * WARDEN_REWORK.lungeDefMul, actor.stats.damage * WARDEN_REWORK.lungeDefCapAtkMul);
+      const dmg = Math.max(1, Math.round(actor.stats.damage * t.damageMul * power(atk.skillId) + defBonus));
+      actor.wardenBulwarkDrUntilMs = Math.max(actor.wardenBulwarkDrUntilMs ?? 0, enc.timeMs + WARDEN_REWORK.bulwarkDrMs);
       hit(target, { ...actor.stats, damage: dmg });
       return;
     }
@@ -5367,18 +5511,24 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const dmg = Math.round(actor.stats.damage * t.damageMul * p);
       applyHit(enc, actor.id, atk.id, target, { ...actor.stats, damage: dmg }, undefined, atk.skillId);
       if (living(target)) {
-        target.bleed = { source: actor.id, skillId: atk.skillId ?? undefined, damage: Math.round(t.poisonDamage * p), nextTickMs: enc.timeMs + skillStatusEffect('rogue-venom-coating').tickMs, untilMs: enc.timeMs + t.durationMs };
+        const sameOwner = target.bleed?.source === actor.id && target.bleed?.skillId === 'rogue-venom-coating' && target.bleed.untilMs > enc.timeMs;
+        target.bleed = {
+          source: actor.id,
+          skillId: atk.skillId ?? undefined,
+          damage: Math.round(t.poisonDamage * p),
+          nextTickMs: sameOwner ? target.bleed!.nextTickMs : enc.timeMs + skillStatusEffect('rogue-venom-coating').tickMs,
+          untilMs: enc.timeMs + t.durationMs,
+        };
       }
       return;
     }
     case 'rogue-shadow-step': {
-      const t = SKILL_TUNING.shadowStep;
-      const p = power(atk.skillId);
-      blinkBehindTarget(enc, actor, target);
-      const dmg = Math.round(actor.stats.damage * t.damageMul * p);
-      hit(target, { ...actor.stats, damage: dmg });
-      const untilMs = enc.timeMs + t.durationMs;
-      actor.evasion = { reduction: Math.min(t.maxReduction, t.reduction * p), untilMs };
+      // Death's Feint: safe 1.25-tile sidestep away from melee threat, +20 pp evasion for 2.5s, +25% ATK on next successful Backstab within 4s.
+      const dest = findDeathsFeintDest(enc, actor, target);
+      if (dest) actor.pos = dest;
+      const untilMs = enc.timeMs + 2500;
+      actor.deathsFeintEvasionUntilMs = untilMs;
+      actor.deathsFeintEmpowerUntilMs = enc.timeMs + 4000;
       enc.events.push({ t: enc.timeMs, type: 'evasion', actor: actor.id, untilMs, skillId: 'rogue-shadow-step' });
       return;
     }
@@ -6182,6 +6332,7 @@ function releaseProjectile(
     target: target.id,
     kind,
     visual: shot.visual,
+    origin: { ...caster.pos },
     ...(caster.gunner || shot.skillId ? { weaponId: caster.equippedWeaponId } : {}),
     skillId: shot.skillId,
     speed: shot.speed,
@@ -6385,23 +6536,24 @@ function stepProjectiles(enc: Encounter, dt: number): void {
         continue;
       }
       const landed = applyContactHits(p.contactHits ?? 1, enc, p.source, p.attackId, target,
-        { ...p, damage, ignoreDefense: p.ignoreDefense }, p.id, p.skillId ?? undefined);
+        { ...p, damage, ignoreDefense: p.ignoreDefense, ...(p.origin ? { eagleEyeOrigin: p.origin } : {}) }, p.id, p.skillId ?? undefined);
       const dodged = !landed && enc.events.at(-1)?.type === 'dodge';
       const sourceActor = enc.actors.find((actor) => actor.id === p.source);
       if (p.visual === 'gold-dart' && (!p.skillId || p.skillId === SAGE.dart) && landed && !landed.immune && sourceActor && living(target)) {
         tryProcArcaneDownpour(enc, sourceActor, target);
       }
-      const archerPower = sourceActor?.skillPower[p.skillId ?? ''] ?? 1;
       if (p.skillId === PREDATORS_TETHER && !dodged && living(target)) {
-        const isMarked = Boolean(target.archerMark && target.archerMark.untilMs > enc.timeMs);
+        const isMarked = Boolean(target.archerMark && target.archerMark.untilMs > enc.timeMs
+          && (!target.archerMark.sourceId || target.archerMark.sourceId === p.source));
         let rooted = false;
         let slowUntilMs = enc.timeMs + ARCHER_REWORK.tetherSlowDurationMs;
         let slowPct: number = ARCHER_REWORK.tetherSlowPct;
         if (isMarked) {
-          // Refresh Marked Prey duration once per successful cast
-          const markDur = SKILL_COMBAT_BY_ID['archer-marked-prey'].statusEffect.durationMs;
+          // Refresh owning Archer's Marked Prey duration once per successful cast
+          const markDur = ARCHER_REWORK.markedPreyDurationMs;
           target.archerMark!.untilMs = Math.max(target.archerMark!.untilMs, enc.timeMs + markDur);
-          const ccImmune = target.boss !== null || immovable(target) || Boolean(target.soulBurst?.cast);
+          const ccImmune = target.boss !== null || immovable(target) || Boolean(target.soulBurst?.cast)
+            || (target.stunResistUntilMs ?? 0) > enc.timeMs + 1e-6;
           if (!ccImmune) {
             rooted = true;
             const rootUntil = enc.timeMs + ARCHER_REWORK.tetherMarkedRootMs;
@@ -6412,14 +6564,18 @@ function stepProjectiles(enc: Encounter, dt: number): void {
             slowPct = ARCHER_REWORK.tetherBossMarkedSlowPct;
           }
         }
-        target.archerSlow = { factor: 1 - slowPct / 100, untilMs: slowUntilMs };
+        const nextFactor = 1 - slowPct / 100;
+        const prevSlow = target.archerSlow && target.archerSlow.untilMs > enc.timeMs ? target.archerSlow : undefined;
+        target.archerSlow = {
+          factor: prevSlow ? Math.min(prevSlow.factor, nextFactor) : nextFactor,
+          untilMs: Math.max(prevSlow?.untilMs ?? 0, slowUntilMs),
+        };
         enc.events.push({ t: enc.timeMs, type: 'archer-pinned', target: target.id, untilMs: slowUntilMs });
         enc.events.push({ t: enc.timeMs, type: 'predators-tether', source: p.source, target: target.id, rooted, untilMs: slowUntilMs });
       }
       if (p.skillId === 'archer-marked-prey' && !dodged && living(target)) {
-        const status = SKILL_COMBAT_BY_ID[p.skillId].statusEffect;
-        const untilMs = enc.timeMs + status.durationMs;
-        target.archerMark = { bonusPct: status.value * archerPower, untilMs };
+        const untilMs = enc.timeMs + ARCHER_REWORK.markedPreyDurationMs;
+        target.archerMark = { bonusPct: ARCHER_REWORK.markedPreyBonusPct, untilMs, sourceId: p.source };
         enc.events.push({ t: enc.timeMs, type: 'archer-marked', target: target.id, untilMs });
       }
       if (p.debuff && living(target)) {
@@ -6518,12 +6674,6 @@ function rollCritical(enc: Encounter, stats: { critChancePct: number }): boolean
  * attack range (a melee foe trading blows from its standing distance), plus the reach
  * bonus, capped at `maxReach`. The same test triggers the skill and resolves its hits.
  */
-function inSweepArc(actor: Combatant, e: Combatant): boolean {
-  const t = SKILL_TUNING.sweepingCut;
-  const reach = Math.max(actor.stats.range, e.stats.range) + t.reachBonus;
-  return dist(actor.pos, e.pos) <= reach && inSkillArea('warden-sweeping-cut', actor.pos, e.pos);
-}
-
 function inCone(actor: Combatant, aim: Combatant, e: Combatant, rangeTiles: number, coneDotMin: number): boolean {
   const d = dist(actor.pos, e.pos);
   if (d > rangeTiles) return false;
@@ -8099,6 +8249,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
       faceToward(enc, actor, target.pos);
       actor.archerRetreat = { from, to: dest, elapsedMs: 0 };
       actor.archerPoisePct = quickstep.poisePct * actor.skillPower['archer-quickstep'];
+      actor.archerQuickstepBonusUntilMs = enc.timeMs + ARCHER_REWORK.quickstepBonusDurationMs;
       startCooldown(enc, actor, 'archer-quickstep');
       setState(actor, 'idle');
       enc.events.push({ t: enc.timeMs, type: 'archer-quickstep', actor: actor.id, from });
@@ -8338,7 +8489,8 @@ function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride =
   const song = actor.songBuff;
   const intentSpeed = actor.killingIntentUntilMs !== undefined ? skillStatusEffect('rogue-killing-intent').value : 0;
   const triggerRushSpeed = actor.triggerRush && actor.triggerRush.untilMs > now ? GUNNER_REWORK.triggerRushAspdPct : 0;
-  const bonusSpeed = Math.min(SKILL_CAPS.skillHastePct, intentSpeed + triggerRushSpeed + (actor.soulBurstHaste ?? 0) + (song?.attackSpeedPct ?? 0) + (actor.archerPoisePct ?? 0) + (actor.bladeRhythm?.speedPct ?? 0) + (actor.alchemistHaste?.speedPct ?? 0) + (actor.enGarde?.speedPct ?? 0));
+  const swordSlashSpeed = (actor.swordSlashUntilMs ?? 0) > now ? WARDEN_REWORK.swordSlashAspdPct : 0;
+  const bonusSpeed = Math.min(SKILL_CAPS.skillHastePct, intentSpeed + triggerRushSpeed + swordSlashSpeed + (actor.soulBurstHaste ?? 0) + (song?.attackSpeedPct ?? 0) + (actor.archerPoisePct ?? 0) + (actor.bladeRhythm?.speedPct ?? 0) + (actor.alchemistHaste?.speedPct ?? 0) + (actor.enGarde?.speedPct ?? 0));
   const timeScale = attackTimeScale(actor.stats, actor.summon ? minionHaste : bonusSpeed - (lanternPrisonSlow(actor, now) ? 15 : 0))
     * petalWoundFactor(actor, now);
   // Cast Speed scales windup to release for casters. Attack speed scales the rest of the cycle.

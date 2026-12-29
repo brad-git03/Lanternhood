@@ -26,25 +26,26 @@
       "def": 2
     }
   },
-  "warden-sweeping-cut": {
+  "warden-oathblade-flurry": {
     "damage": {
       "base": 0,
-      "atkMul": 1.15,
+      "atkMul": 0.6,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": null,
+    "range": 2,
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 0,
       "castMsPerLevel": 0
     },
     "trigger": {
-      "minTargets": 2,
+      "minTargets": 1,
       "reachBonus": 0.3
     },
     "multiHit": {
+      "count": 3,
       "intervalMs": 0,
       "warningMs": 0
     },
@@ -53,12 +54,12 @@
     "damageType": "physical",
     "scaling": {
       "str": 1.5,
-      "def": 2
+      "agi": 2
     },
     "spread": {
-      "shape": "circle",
-      "width": 4,
-      "length": 4
+      "shape": "cone",
+      "width": 3,
+      "length": 2
     }
   },
   "warden-lantern-guard": {
@@ -972,7 +973,7 @@
   "warden-moon-slice": {
     "damage": {
       "base": 0,
-      "atkMul": 1.25,
+      "atkMul": 1.6,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1488,10 +1489,10 @@
     "damageType": "physical",
     "scaling": {}
   },
-  "warden-lantern-flare": {
+  "warden-lantern-bulwark": {
     "damage": {
       "base": 0,
-      "atkMul": 0.75,
+      "atkMul": 1.0,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1503,7 +1504,7 @@
       "castMsPerLevel": 0
     },
     "trigger": {
-      "minTargets": 2
+      "minTargets": 1
     },
     "multiHit": {
       "intervalMs": 0,
@@ -1513,19 +1514,18 @@
     "critical": true,
     "damageType": "physical",
     "scaling": {
-      "str": 1.5,
-      "def": 2
+      "str": 1.5
     },
     "spread": {
       "shape": "circle",
-      "width": 3.6,
-      "length": 3.6
+      "width": 4,
+      "length": 4
     }
   },
   "warden-shielded-lunge": {
     "damage": {
       "base": 0,
-      "atkMul": 1.25,
+      "atkMul": 1.5,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1547,8 +1547,7 @@
     "critical": true,
     "damageType": "physical",
     "scaling": {
-      "str": 1.5,
-      "def": 2
+      "str": 1.5
     }
   },
   "warden-ember-resolve": {
@@ -1959,7 +1958,7 @@
   "rogue-shadow-step": {
     "damage": {
       "base": 0,
-      "atkMul": 1,
+      "atkMul": 0,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1971,18 +1970,21 @@
       "castMsPerLevel": 0
     },
     "trigger": {
-      "hpBelow": 0.55
+      "hpBelow": 0.75
     },
     "multiHit": {
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
-    "critical": true,
+    "extra": {
+      "sidestepTiles": 1.25,
+      "evasionPct": 20,
+      "empowerMs": 4000,
+      "backstabBonusAtkMul": 0.25
+    },
+    "critical": false,
     "damageType": "physical",
-    "scaling": {
-      "str": 3
-    }
+    "scaling": {}
   },
   "rogue-lethality": {
     "damage": {
@@ -2455,7 +2457,7 @@
       "castMsPerLevel": 0
     },
     "trigger": {
-      "minTargets": 2
+      "minTargets": 1
     },
     "multiHit": {
       "intervalMs": 0,
@@ -2494,7 +2496,7 @@
       "warningMs": 0
     },
     "extra": {
-      "retreatTiles": 1.15
+      "retreatTiles": 1.75
     },
     "critical": false,
     "damageType": "physical",
@@ -2530,7 +2532,7 @@
   "archer-marked-prey": {
     "damage": {
       "base": 0,
-      "atkMul": 1.1,
+      "atkMul": 1.2,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0

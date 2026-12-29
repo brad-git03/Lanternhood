@@ -2,7 +2,9 @@ import type { Direction } from './clips';
 import { SKILL_COMBAT_BY_ID } from './combatSkills';
 import type { AttackInProgress, Combatant, Encounter } from './encounter';
 import type { GridPoint } from './iso';
+import { applyChill, applyLanternSlow, getChillStacks } from './lanternhoodCombat';
 import { artCue, artDuration, newSkillManifests } from './newSkillArt';
+import { skillHitCount } from './skills';
 
 export interface NewSkillFx {
   t: number;
@@ -73,7 +75,7 @@ export const POTION_PITCHER_AUTO_HP = 0.8;
 export const GRAVE_ERUPTION_WIDTH = 3;
 export const THORN_GUARD_MELEE_REDUCTION = 0.10;
 const THORN_GUARD_RETALIATIONS = 3;
-const FROSTBITE_BOUNCE_COEFFICIENTS = [.55, .45, .35] as const;
+const FROSTBITE_BOUNCE_COEFFICIENTS = [.70, .55, .45] as const;
 
 export function inCenteredSquare(center: GridPoint, point: GridPoint, width: number): boolean {
   return Math.abs(center.gx - point.gx) <= width / 2 && Math.abs(center.gy - point.gy) <= width / 2;
@@ -111,14 +113,22 @@ export function stepNewSkills(enc: Encounter): void {
   for (const cue of ready) cue.run();
 }
 
+export function dragonsBloodBonuses(actor: Combatant | undefined): { skillDamageBonus: number; drPct: number } {
+  if (!actor || !actor.skillPower[dragonBlood] || actor.stats.maxHp <= 0 || actor.hp * 2 > actor.stats.maxHp) {
+    return { skillDamageBonus: 0, drPct: 0 };
+  }
+  const ratio = Math.max(0, Math.min(0.5, actor.hp / actor.stats.maxHp));
+  const t = (0.5 - ratio) / 0.5;
+  return { skillDamageBonus: 0.05 + 0.2 * t, drPct: 5 + 10 * t };
+}
+
 function strength(actor: Combatant): number {
-  return actor.skillPower[dragonBlood] && actor.hp * 2 <= actor.stats.maxHp
-    ? Math.max(0, Math.min(1, 1 - (actor.hp - 1) * 2 / actor.stats.maxHp)) : 0;
+  return dragonsBloodBonuses(actor).skillDamageBonus / 0.25;
 }
 
 export function newSkillDamageMultiplier(actor: Combatant | undefined, target: Combatant, now: number,
   skill: string | undefined, melee: boolean): number {
-  const dragoon = actor && skill ? 1 + strength(actor) * .25 : 1;
+  const dragoon = actor && skill ? 1 + dragonsBloodBonuses(actor).skillDamageBonus : 1;
   const marked = melee && (target.newSkillStatus?.exposedUntil ?? 0) > now ? 1.05 : 1;
   return dragoon * marked;
 }
@@ -302,9 +312,17 @@ export function releaseNewSkill(enc: Encounter, hooks: NewSkillHooks, actor: Com
       const launch = socket(newSkillManifests['jupitel-blast'].effects['staff-cast-flash'].reference.sockets, actor);
       const height = launch ? 2 * (actor.anim.groundAnchor.y - launch.y) : chest;
       const duration = Math.max(110, Math.round(dist(atSource, initial) * 55));
+      const hits = skillHitCount(id, enc.skillLevels[id] ?? 1);
       castFx('jupitel-blast/staff-cast-flash', launch);
       flight('jupitel-blast/lightning-orb', atSource, initial, duration, { socket: launch, source: actor.id, height, toHeight: height });
-      newSkillAt(enc, duration, () => shotContact(target, initial, 'jupitel-blast/fork-lightning-contact', atk.id));
+      newSkillAt(enc, duration, () => {
+        if (!lock(target) || dist(initial, target.pos) > .85) return;
+        let landed = false;
+        for (let i = 0; i < hits && lock(target); i++) {
+          if (hit(target, true, atk.id)) landed = true;
+        }
+        if (landed) emitNewSkillFx(enc, 'jupitel-blast/fork-lightning-contact', target.pos, { height: chest, attackId: atk.id });
+      });
       return;
     }
     case 'brawler-grand-slam': {
@@ -402,15 +420,18 @@ export function releaseNewSkill(enc: Encounter, hooks: NewSkillHooks, actor: Com
         newSkillAt(enc, ms, () => {
           if (!lock(foe) || dist(aim, foe.pos) > .85) return;
           const hitId = first ? atk.id : enc.nextAttackId++;
+          const preChill = getChillStacks(foe, actor.id, enc.timeMs);
           if (hooks.hit(actor, hitId, foe, id, contactDamage, true)) {
             cueAt('frostbite-chain/frost-contact-burst', foe.pos, chest);
             if (hooks.alive(foe)) {
-              if (first && hooks.tryFreeze(actor, foe, 1000, id, 40)) {
+              applyChill(enc, actor, foe, 1);
+              const freezeChance = preChill >= 5 ? 100 : preChill >= 3 ? 60 : 40;
+              if (first && hooks.tryFreeze(actor, foe, 1000, id, freezeChance)) {
                 for (const side of ['back', 'front']) emitNewSkillFx(enc, 'frostbite-chain/freeze-shell-' + side, foe.pos,
                   { follow: foe.id, loop: true, untilMs: foe.freezeUntilMs ?? enc.timeMs });
               } else if (!foe.boss) {
                 const untilMs = enc.timeMs + 2000;
-                foe.runicSlow = { factor: .75, untilMs };
+                applyLanternSlow(foe, id, 25, untilMs);
                 emitNewSkillFx(enc, 'frostbite-chain/slow-frost-drift', foe.pos, { follow: foe.id, untilMs, loop: true });
               }
             }

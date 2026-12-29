@@ -133,7 +133,7 @@ describe('live Ultimates', () => {
     const dmgFor = (who: string) => hits(d.e, id).filter(e => e.target === who).map(e => e.damage);
     expect(dmgFor(target.id)).toEqual([...Array(8).fill(65), 280]);
     expect(dmgFor(other.id)).toEqual([...Array(8).fill(65), 280]);
-    expect(target.deepWoundUntilMs).toBeCloseTo(2400 + 5000);
+    expect(target.deepWoundUntilMs).toBeCloseTo(800 + 5000);
     expect(target.ultimateBleed?.damage).toBe(30);
     run(d.e, 7500);
     expect(d.e.events.filter(e => e.type === 'bleed-tick' && e.skillId === id && e.target === target.id).length).toBeGreaterThanOrEqual(5);
@@ -207,7 +207,7 @@ describe('live Ultimates', () => {
     expect(fields).toEqual(Array(4).fill(locked));
   });
 
-  it('charges Runaway Fortune along a 7-tile path, pushes enemies 1 tile, explodes for 450% ATK + stun, and keeps Merchant at origin', () => {
+  it('charges Runaway Fortune along a 7-tile path, pushes enemies 1 tile, explodes for 550% ATK + stun, and keeps Merchant at origin', () => {
     const id = 'merchant-runaway-fortune';
     const d = demo('merchant', id);
     d.e.room = { ...room, bounds: { minGx: -12, maxGx: 12, minGy: -12, maxGy: 12 } };
@@ -229,11 +229,11 @@ describe('live Ultimates', () => {
     run(d.e, 2750);
     expect(merchant.pos).toEqual(origin);
     const dmgFor = (who: string) => hits(d.e, id).filter(e => e.target === who).map(e => e.damage);
-    // midFoe is at gx=2 -> hit by cart (350) and pushed to gx=3 (outside 3-tile explosion at gx=7)
-    expect(dmgFor(midFoe.id)).toEqual([350]);
+    // midFoe is at gx=2 -> hit by cart (400) and pushed to gx=3 (outside 3-tile explosion at gx=7)
+    expect(dmgFor(midFoe.id)).toEqual([400]);
     expect(midFoe.pos.gx).toBeCloseTo(3);
-    // endFoe is at gx=6.5 -> hit by cart (350), pushed to gx=7.5 (inside 3-tile explosion at gx=7) -> hit by explosion (450)
-    expect(dmgFor(endFoe.id)).toEqual([350, 450]);
+    // endFoe is at gx=6.5 -> hit by cart (400), pushed to gx=7.5 (inside 3-tile explosion at gx=7) -> hit by explosion (550)
+    expect(dmgFor(endFoe.id)).toEqual([400, 550]);
     expect(endFoe.stunUntilMs).toBeCloseTo(1800 + 1500);
     expect(endFoe.brokenEquipmentUntilMs).toBeCloseTo(1800 + 6000);
     expect(midFoe.brokenEquipmentUntilMs).toBeGreaterThan(1800);
@@ -291,10 +291,14 @@ describe('live Ultimates', () => {
     run(d.e, 2650);
     expect(fencer.pos).toEqual(origin);
     expect(fencer.starpointUntilMs).toBeUndefined();
-    // 5 lunges (first hit 110, next 4 boosted by +15% Exposed -> 127) + detonation (250 * 1.25 * 1.15 = 359)
-    expect(hits(d.e, id).filter(e => e.target === foe1.id)).toHaveLength(6);
+    // 5 lunges (each 110; standard Exposed proc replaced for entire cast) + detonation (250 + min(20000*0.04, 100*2.5) = 500)
+    const f1Hits = hits(d.e, id).filter(e => e.target === foe1.id);
+    expect(f1Hits).toHaveLength(6);
+    expect(f1Hits.slice(0, 5).map(e => e.damage)).toEqual([110, 110, 110, 110, 110]);
+    expect(f1Hits[5].damage).toBe(500);
     expect(hits(d.e, id).filter(e => e.target === foe2.id)).toHaveLength(6);
-    expect(foe1.exposed?.bonusPct).toBe(15);
+    expect(foe1.exposed?.maxHpPct).toBeCloseTo(0.015);
+    expect(foe1.exposed?.atkCapMul).toBeCloseTo(0.8);
     expect(d.e.events.filter(e => e.type === 'ultimate-fx' && e.effect === 'star-line')).toHaveLength(5);
     expect(d.e.events.some(e => e.type === 'ultimate-fx' && e.effect === 'star-detonation')).toBe(true);
   });
@@ -384,7 +388,7 @@ describe('live Ultimates', () => {
     expect(d.e.events.some(e => e.type === 'ultimate-end' && e.skillId === id && e.cancelled)).toBe(true);
   });
 
-  it('moves Death Carousel at 70% speed and resolves ten bursts before its shockwave', () => {
+  it('moves Death Carousel at 80% speed and resolves ten bursts before its 300% shockwave', () => {
     const id = 'gunner-death-carousel';
     const d = demo('gunner', id);
     d.e.room = { ...room, bounds: { minGx: -12, maxGx: 12, minGy: -12, maxGy: 12 } };
@@ -406,11 +410,11 @@ describe('live Ultimates', () => {
     const cast = d.e.ultimates![0];
     expect(cast.releaseAt - cast.started).toBe(200);
     run(d.e, cast.releaseAt + 1000);
-    expect(gunner.pos.gx).toBeCloseTo(.7, 1);
+    expect(gunner.pos.gx).toBeCloseTo(.8, 1);
     expect(gunner.deathCarouselUntilMs).toBeCloseTo(cast.releaseAt + 3000);
     run(d.e, cast.releaseAt + 3020);
     const attacks = hits(d.e, id);
-    expect(attacks.map(e => [e.target, e.damage])).toEqual([...Array(10).fill([near.id, 55]), [near.id, 250]]);
+    expect(attacks.map(e => [e.target, e.damage])).toEqual([...Array(10).fill([near.id, 55]), [near.id, 300]]);
     expect(attacks.map(e => Math.round(e.t - cast.releaseAt))).toEqual(
       Array.from({ length: 11 }, (_, i) => i * 300));
     expect(near.pos.gx).toBeCloseTo(4.5);
@@ -584,7 +588,7 @@ describe('live Ultimates', () => {
     expect(dm.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'eternal-torment-slam')).toBe(true);
   });
 
-  it('highlights snowflake tiles, erupts for 450% MATK + 3s Freeze + -20% MDEF, shatters for 350% MATK, and keeps unmarked tiles safe on Glacial Cataclysm', () => {
+  it('highlights snowflake tiles, erupts for 450% MATK + 3s Freeze + -20% MDEF, shatters for 400% MATK, and keeps unmarked tiles safe on Glacial Cataclysm', () => {
     const id = 'cryomancer-glacial-cataclysm';
     const d = demo('cryomancer', id);
     const [hero, onTile] = d.e.actors;
@@ -607,7 +611,7 @@ describe('live Ultimates', () => {
     expect(hOn).toHaveLength(2);
     expect(hOn[0].element).toBe('water');
     expect(hOn[0].hpLost).toBe(450);
-    expect(hOn[1].hpLost).toBe(350);
+    expect(hOn[1].hpLost).toBe(400);
     expect(hSafe).toHaveLength(0);
     expect(onTile.runicMdefShredUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
     expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'cataclysm-tile-telegraph')).toBe(true);
@@ -635,18 +639,21 @@ describe('live Ultimates', () => {
     healthy.hp = healthy.stats.maxHp = 10_000;
     weakened.hp = weakened.stats.maxHp = 10_000;
     weakened.hp = 2000; // 20% HP -> qualifies for +50% execution (675% ATK)
-    doomed.stats.maxHp = 400;
-    doomed.hp = 200; // dies on initial 250% ATK strike
+    doomed.stats.maxHp = 100;
+    doomed.hp = 50; // dies on initial 8% Max HP (80) strike
     d.play();
+    expect(reaper.hp).toBe(420); // 8% Max HP cost (80) paid on cast
+    expect(reaper.lastReapingDrUntilMs).toBeCloseTo(2800);
     run(d.e, 3820);
     const dmgFor = (who: string) => hits(d.e, id).filter(e => e.target === who).map(e => e.damage);
-    expect(dmgFor(healthy.id)).toEqual([250, 450]);
-    expect(dmgFor(weakened.id)).toEqual([250, 675]);
-    expect(dmgFor(doomed.id)).toEqual([250]);
+    expect(dmgFor(healthy.id)).toEqual([80, 160]);
+    expect(dmgFor(weakened.id)).toEqual([80, 240]);
+    expect(dmgFor(doomed.id)).toEqual([80]);
     expect(healthy.deathsCurseUntilMs).toBeCloseTo(2200 + 5000);
     expect(weakened.deathsCurseUntilMs).toBeCloseTo(2200 + 5000);
-    // 1 kill -> +5% max HP (+50 HP -> 550) and -2s cooldown refund
-    expect(reaper.hp).toBe(550);
+    expect(reaper.lastReapingDrUntilMs).toBeUndefined();
+    // 1 kill -> +2% max HP (+20) plus Grim Momentum 10% spell lifesteal cap (+100) after 8% cost (-80) => 540
+    expect(reaper.hp).toBe(540);
     const cd = reaper.skillStates!.find(s => s.skillId === id)!;
     expect(cd.remainingMs).toBeLessThan(60_000 - 5000);
     expect(d.e.events.some(e => e.type === 'ultimate-fx' && e.effect === 'reaping-mark' && e.follow === weakened.id)).toBe(true);
@@ -764,39 +771,69 @@ describe('live Ultimates', () => {
     expect(block.cells).toContainEqual({ gx: dx*8-dy, gy: dy*8+dx });
   });
 
-  it('summons 4 Shadow Clones for Phantom Clone Ambush with 6 waves, seal burst, blind and slow', () => {
+  it('summons 4 Shadow Clones for Phantom Clone Ambush with adaptive max(ATK, MATK) 6x95% + 330%, blind, slow, and no Thunder Seal consume', () => {
     const id = 'ninja-phantom-clone-ambush';
     const ninja = demo('ninja', id);
     const foe = ninja.e.actors.find((a) => a.team !== ninja.hero.team)!;
     ninja.hero.stats.damage = 100;
+    ninja.hero.stats.magicAttack = 60;
     ninja.hero.stats.critChancePct = 0;
     ninja.hero.skillPower = {};
     foe.stats.maxHp = 5000;
     foe.hp = 5000;
-    foe.stats.def = 0;
+    foe.stats.def = 10;
+    foe.stats.mdef = 80;
     foe.stats.flee = 0;
     foe.stats.moveSpeed = 0;
+    foe.thunderSeal = { sourceId: ninja.hero.id, untilMs: 10_000, power: 1 };
     const startPos = { ...ninja.hero.pos };
     ninja.play();
     run(ninja.e, 2700);
 
     const h = hits(ninja.e, id).filter((e) => e.target === foe.id);
     expect(h).toHaveLength(7); // 6 waves + 1 seal burst
-    expect(h.slice(0, 6).every((e) => e.hpLost === 90)).toBe(true);
-    expect(h[6].hpLost).toBe(260);
+    // Physical mode (ATK >= MATK): 95 - 10 DEF = 85 per wave, 330 - 10 DEF = 320 burst
+    expect(h.slice(0, 6).every((e) => e.hpLost === 85)).toBe(true);
+    expect(h[6].hpLost).toBe(320);
+    // Ultimate cannot consume Thunder Seal
+    expect(foe.thunderSeal).not.toBeNull();
     expect(foe.phantomAmbushAccuracyUntilMs ?? 0).toBeGreaterThan(ninja.e.timeMs);
     expect(foe.phantomAmbushSlowUntilMs ?? 0).toBeGreaterThan(ninja.e.timeMs);
     expect(ninja.hero.pos).toEqual(startPos);
     const clones = ninja.e.events.filter((e) => e.type === 'ultimate-fx' && e.effect === 'ambush-clone');
     expect(clones).toHaveLength(4);
     expect(ninja.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'ambush-seal-burst')).toBe(true);
+
+    // Magical mode (MATK > ATK): uses MATK and MDEF, determined once per cast
+    const mag = demo('ninja', id);
+    const mFoe = mag.e.actors.find((a) => a.team !== mag.hero.team)!;
+    mag.hero.stats.damage = 60;
+    mag.hero.stats.magicAttack = 100;
+    mag.hero.stats.critChancePct = 0;
+    mag.hero.skillPower = {};
+    mFoe.stats.maxHp = mFoe.hp = 5000;
+    mFoe.stats.def = 80;
+    mFoe.stats.mdef = 10;
+    mFoe.stats.flee = 0;
+    mFoe.stats.moveSpeed = 0;
+    mag.play();
+    // Flip ATK > MATK mid-cast; damage type must stay magical for the cast
+    run(mag.e, 100);
+    mag.hero.stats.damage = 200;
+    run(mag.e, 2700);
+    const mh = hits(mag.e, id).filter((e) => e.target === mFoe.id);
+    expect(mh).toHaveLength(7);
+    expect(mh.slice(0, 6).every((e) => e.hpLost === 85)).toBe(true);
+    expect(mh[6].hpLost).toBe(320);
   });
 
-  it('channels Twin-Breath Cataclysm with 5 fire-gale pulses, pushback, scorched DEF shred, and wyvern FX', () => {
+  it('channels Twin-Breath Cataclysm with 5 fire-gale pulses, capped final HP bonus, pushback, 25% DEF shred, 30% DR, and wyvern FX', () => {
     const id = 'dragoon-twin-breath-cataclysm';
     const dragoon = demo('dragoon', id);
     const foe = dragoon.e.actors.find((a) => a.team !== dragoon.hero.team)!;
     dragoon.hero.stats.damage = 100;
+    dragoon.hero.stats.maxHp = 1000; // 6% = 60 <= 120% ATK (120)
+    dragoon.hero.hp = 1000;
     dragoon.hero.stats.hit = 999;
     dragoon.hero.stats.critChancePct = 0;
     dragoon.hero.skillPower = {};
@@ -811,18 +848,42 @@ describe('live Ultimates', () => {
     const heroStart = { ...dragoon.hero.pos };
     dragoon.play();
     run(dragoon.e, 900);
-    // Knockback-immune during channel
+    // Knockback-immune and 30% DR during channel
     expect(dragoon.hero.twinBreathUntilMs ?? 0).toBeGreaterThan(dragoon.e.timeMs);
     run(dragoon.e, 2700);
 
     const h = hits(dragoon.e, id).filter((e) => e.target === foe.id);
     expect(h).toHaveLength(5);
-    expect(h.every((e) => e.hpLost === 160)).toBe(true);
+    expect(h.slice(0, 4).every((e) => e.hpLost === 160)).toBe(true);
+    expect(h[4].hpLost).toBe(220); // 160 + min(60, 120)
     expect(foe.scorchedArmorUntilMs ?? 0).toBeGreaterThan(dragoon.e.timeMs);
     expect(foe.pos.gx - foeStartGx).toBeGreaterThan(1.0);
     expect(dragoon.hero.pos).toEqual(heroStart);
     expect(dragoon.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'cataclysm-wyvern')).toBe(true);
     expect(dragoon.e.events.filter((e) => e.type === 'ultimate-fx' && e.effect === 'cataclysm-breath')).toHaveLength(5);
+
+    // Final pulse Max HP bonus is capped at 120% ATK and unaffected by skill level power.
+    const d2 = demo('dragoon', id);
+    const f2 = d2.e.actors.find((a) => a.team !== d2.hero.team)!;
+    d2.hero.stats.damage = 100;
+    d2.hero.stats.maxHp = 5000; // 6% = 300, capped at 120% ATK = 120
+    d2.hero.hp = 5000;
+    d2.hero.stats.hit = 999;
+    d2.hero.stats.critChancePct = 0;
+    d2.e.skillLevels[id] = 6; // +50% ATK multiplier (10% per level above 1)
+    d2.hero.skillPower = {};
+    f2.stats.maxHp = f2.hp = 10000;
+    f2.stats.def = 0;
+    f2.stats.flee = 0;
+    f2.stats.moveSpeed = 0;
+    f2.boss = null;
+    f2.trainingDummy = undefined;
+    d2.play();
+    run(d2.e, 2700);
+    const h2 = hits(d2.e, id).filter((e) => e.target === f2.id);
+    expect(h2).toHaveLength(5);
+    expect(h2.slice(0, 4).every((e) => e.hpLost === 240)).toBe(true); // 160 * 1.5
+    expect(h2[4].hpLost).toBe(360); // 240 + 120 cap
   });
 });
 
