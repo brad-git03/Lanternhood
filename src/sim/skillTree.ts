@@ -410,11 +410,9 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
   const c = getSkillCombatConfig(id)!;
   const s = c.statusEffect, m = s.modifiers;
   const power = skillPowerPct(level,id)/100;
-  const count = skillHitCount(id, level);
   const seconds = (ms: number) => `${Number((ms/1000).toFixed(2))} s`;
   const amount = (n: number) => String(Number(n.toFixed(2)));
   const d = (c.damage.base + c.damage.atkMul*stats.damage + c.damage.matkMul*stats.magicAttack)*power;
-  const tick = `${amount(d)} per tick · ${count} ticks · every ${seconds(c.multiHit.intervalMs)}`;
   switch (id) {
     case 'rogue-thousand-cuts': return [
       ['Neutral physical damage', amount(d) + ' total across 8 rapid slashes (65% ATK) and circular finisher (280% ATK)'],
@@ -440,7 +438,11 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Disruption', '1-tile forward push on cart hit · 1.5 s stun on explosion (regular enemies)'],
       ['Broken Equipment', '−20% DEF for 6 s · Merchant remains at origin'],
     ];
-    case 'wizard-thunderstorm': return [['Damage',tick],['Cast',`${seconds(c.speed.baseCastMs)} base, reduced by Cast Speed`],['Shock',`${s.value}% per tick · ${seconds(s.durationMs)} stun on regular enemies`]];
+    case 'wizard-heavens-wrath': return [
+      ['Wind magic damage', `${amount(d)} base (8 × 80% waves + 400% divine strike ignoring 25% MDEF)`],
+      ['Cast & Storm', '1.2 s windup (resumes combat after cast) · 8-tile range · 4.5-tile radius'],
+      ['Electrocution & Stun', '−25% enemy ASPD (5 s) · 1.0 s Stun on final strike · Mythic: +6 branching bolts (+180% MATK)'],
+    ];
     case 'ninja-phantom-clone-ambush': return [
       ['Shadow physical damage', `${amount(d)} total (6 × 90% ATK waves + 260% ATK seal burst)`],
       ['Cast & Area', '0.6 s hand-seal windup · 6-tile range · 4-tile radius · 4 Shadow Clones'],
@@ -479,10 +481,11 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Cast & Astrolabe', '0.8 s windup · 6-tile range · 4.5-tile golden runic astrolabe'],
       ['Runic Aegis', '−25% enemy MDEF for 5 s · 15% Max HP Aegis Ward on nearby allies'],
     ];
-    case 'necromancer-eternal-damnation': return [
-      ['Shadow magic damage', `${amount(d)} total (150% rise + 3 × 100% chains + 350% coffin explosion)`],
-      ['Cast & Chains', '1.0 s windup · 7-tile range · 4-tile radius · pulls 2 tiles & roots 1.5 s'],
-      ['Soul Corruption', '−20% MDEF & −25% incoming healing for 6 s on explosion'],
+    case 'necromancer-abyssal-damnation': return [
+      ['Dark magic damage', `${amount(d)} base (150% eruption + 6 × 50% extraction + 450% implosion)`],
+      ['Cast & Entanglement', '1.0 s windup (resumes combat) · 7-tile range · 4-tile radius · 3.0 s Root · 1.5-tile pull'],
+      ['Abyssal Implosion', '−20% MDEF for 5 s on implosion'],
+      ['Mythic · Eternal Torment', '+800 ms after implosion: 4 spectral tendrils slam for +200% MATK & −25% healing (5 s)'],
     ];
     case 'cryomancer-glacial-cataclysm': return [
       ['Ice magic damage', `${amount(d)} total (450% crystal eruption + 350% simultaneous shatter)`],
@@ -517,8 +520,11 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Area & Return', '5-tile range · 3.5-tile 5-point star · returns to origin'],
       ['Exposed & DR', 'Applies Exposed (+15% dmg taken, 5 s) · +25% finisher vs Exposed · 25% DR'],
     ];
-    case 'warden-sword-spin': return [['Damage', amount(d) + ' per enemy in one impact · Neutral physical'],
-      ['Cast', seconds(c.speed.baseCastMs) + ' fixed'], ['Area', '8 × 2 tiles forward · each lane stops at walls']];
+    case 'warden-trinity-severance': return [
+      ['Neutral physical damage', `${amount(d)} total (200% + 250% rotational sweeps + 400% forward crescent)`],
+      ['Three-stage reach', '3.0 t clockwise · 3.5 t reverse · 5.0 t forward 120° cone · locked facing'],
+      ['Combo effects', '−20% move speed (4 s) · −15% DEF (5 s) · 1.5 s Stun · 25% DR during combo'],
+    ];
   }
 }
 

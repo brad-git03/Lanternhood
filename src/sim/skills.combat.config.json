@@ -100,7 +100,7 @@
     "range": null,
     "speed": {
       "projectileSpeed": 9,
-      "baseCastMs": 2000,
+      "baseCastMs": 250,
       "castMsPerLevel": 0
     },
     "trigger": {},
@@ -3661,37 +3661,38 @@
       "length": 7
     }
   },
-  "wizard-thunderstorm": {
+  "wizard-heavens-wrath": {
     "damage": {
-      "base": 2,
+      "base": 0,
       "atkMul": 0,
-      "matkMul": 0.45,
+      "matkMul": 10.4,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": null,
-    "critical": false,
+    "range": 8,
+    "critical": true,
     "damageType": "magic",
     "element": "wind",
     "scaling": {},
     "speed": {
       "projectileSpeed": 0,
-      "baseCastMs": 1500,
-      "castMsPerLevel": 0
+      "baseCastMs": 1200,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
-      "intervalMs": 500,
-      "warningMs": 500
+      "intervalMs": 425,
+      "warningMs": 0
     },
     "extra": {
       "maxProcHitsPerCast": 1,
       "maxProcCritsPerCast": 1
     },
     "spread": {
-      "shape": "rectangle",
-      "width": 3,
-      "length": 3
+      "shape": "circle",
+      "width": 9,
+      "length": 9
     }
   },
   "ninja-phantom-clone-ambush": {
@@ -3932,28 +3933,28 @@
       "length": 8
     }
   },
-  "warden-sword-spin": {
+  "warden-trinity-severance": {
     "damage": {
       "base": 0,
-      "atkMul": 3,
+      "atkMul": 8.5,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": 8,
+    "range": 5,
     "critical": true,
     "damageType": "physical",
     "element": "neutral",
     "scaling": {},
     "speed": {
       "projectileSpeed": 0,
-      "baseCastMs": 2500,
+      "baseCastMs": 500,
       "castMsPerLevel": 0,
       "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
-      "intervalMs": 0,
+      "intervalMs": 900,
       "warningMs": 0
     },
     "extra": {
@@ -3961,9 +3962,9 @@
       "maxProcCritsPerCast": 1
     },
     "spread": {
-      "shape": "rectangle",
-      "width": 2,
-      "length": 8
+      "shape": "circle",
+      "width": 7,
+      "length": 7
     }
   },
   "archer-gale-prism-barrage": {
@@ -4036,17 +4037,16 @@
     "range": 4,
     "speed": {
       "projectileSpeed": 0,
-      "baseCastMs": 1200,
+      "baseCastMs": 0,
       "castMsPerLevel": 0
     },
-    "trigger": {
-      "minTargets": 2
-    },
+    "trigger": {},
     "multiHit": {
-      "intervalMs": 180,
-      "warningMs": 240
+      "intervalMs": 110,
+      "warningMs": 0
     },
     "extra": {
+      "procChancePct": 25,
       "maxProcHitsPerCast": 1,
       "maxProcCritsPerCast": 1
     },
@@ -4054,11 +4054,6 @@
     "damageType": "magic",
     "scaling": {
       "magicAttack": 2
-    },
-    "spread": {
-      "shape": "rectangle",
-      "width": 3,
-      "length": 3
     }
   },
   "aegis-sage-runic-imprisonment": {
@@ -5437,11 +5432,11 @@
     },
     "extra": {}
   },
-  "necromancer-eternal-damnation": {
+  "necromancer-abyssal-damnation": {
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 8,
+      "matkMul": 9,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5458,7 +5453,7 @@
     },
     "trigger": {},
     "multiHit": {
-      "intervalMs": 1000,
+      "intervalMs": 500,
       "warningMs": 0
     },
     "extra": {

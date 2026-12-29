@@ -46,10 +46,12 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     modifiers: { maxPct: 8 } },
   'aegis-sage-runic-convergence': { type: 'shield', durationMs: 5000, value: 15, tickMs: 450,
     modifiers: { mdefShredPct: 25, mdefShredMs: 5000 } },
-  'necromancer-eternal-damnation': { type: 'weakness', durationMs: 6000, value: 20, tickMs: 1000,
-    modifiers: { rootMs: 1500, healReductionPct: 25, pullTiles: 2 } },
+  'necromancer-abyssal-damnation': { type: 'weakness', durationMs: 5000, value: 20, tickMs: 500,
+    modifiers: { rootMs: 3000, pullTiles: 1.5, mdefShredPct: 20, mythicHealCutPct: 25 } },
   'cryomancer-glacial-cataclysm': { type: 'freeze', durationMs: 5000, value: 20, tickMs: 3000,
     modifiers: { freezeMs: 3000 } },
+  'warden-trinity-severance': { type: 'damageReduction', durationMs: 3400, value: 25, tickMs: 0,
+    modifiers: { slowPct: 20, slowMs: 4000, defShredPct: 15, defShredMs: 5000, stunMs: 1500 } },
   // Fencer. Values scale with skill power (+15% per level) up to their max.
   'fencer-feinting-step': { type: 'evasion', durationMs: 2000, value: 20, tickMs: 0, modifiers: {} },
   'fencer-piercing-lunge': { type: 'weakness', durationMs: 5000, value: 10, tickMs: 0,
@@ -78,9 +80,9 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
     type: 'stun', durationMs: 1500, value: 100, tickMs: 0, activeMs: 0,
     modifiers: { ...ULTIMATE_STUN, defReductionPct: 20, defMs: 6000, pushTiles: 1 },
   },
-  'wizard-thunderstorm': {
-    type: 'stun', durationMs: 500, value: 12, tickMs: 500, activeMs: 2000,
-    modifiers: { ...ULTIMATE_STUN, durationPerLevelMs: 200 },
+  'wizard-heavens-wrath': {
+    type: 'stun', durationMs: 1000, value: 25, tickMs: 425, activeMs: 5100,
+    modifiers: { ...ULTIMATE_STUN, electrocuteAspdPct: 25, electrocuteMs: 5000, mdefIgnorePct: 25 },
   },
   'ninja-phantom-clone-ambush': {
     type: 'blind', durationMs: 5000, value: 25, tickMs: 220, activeMs: 2550,

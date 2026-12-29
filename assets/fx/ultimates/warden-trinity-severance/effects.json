@@ -1,0 +1,228 @@
+{
+  "effects": {
+    "trinity-charge": {
+      "file": "warden-trinity-severance/trinity-charge.png",
+      "frameSize": {
+        "width": 224,
+        "height": 176
+      },
+      "pivot": {
+        "x": 112,
+        "y": 120
+      },
+      "frames": 8,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "trinity-slash-1": {
+      "file": "warden-trinity-severance/trinity-slash-1.png",
+      "frameSize": {
+        "width": 448,
+        "height": 264
+      },
+      "pivot": {
+        "x": 224,
+        "y": 148
+      },
+      "frames": 15,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "trinity-slash-2": {
+      "file": "warden-trinity-severance/trinity-slash-2.png",
+      "frameSize": {
+        "width": 480,
+        "height": 280
+      },
+      "pivot": {
+        "x": 240,
+        "y": 156
+      },
+      "frames": 12,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58,
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "trinity-gather": {
+      "file": "warden-trinity-severance/trinity-gather.png",
+      "frameSize": {
+        "width": 224,
+        "height": 184
+      },
+      "pivot": {
+        "x": 112,
+        "y": 126
+      },
+      "frames": 7,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        57,
+        57,
+        57,
+        57,
+        57,
+        57,
+        57
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "trinity-final-slash": {
+      "file": "warden-trinity-severance/trinity-final-slash.png",
+      "frameSize": {
+        "width": 576,
+        "height": 336
+      },
+      "pivot": {
+        "x": 288,
+        "y": 180
+      },
+      "frames": 12,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "trinity-cracks": {
+      "file": "warden-trinity-severance/trinity-cracks.png",
+      "frameSize": {
+        "width": 576,
+        "height": 336
+      },
+      "pivot": {
+        "x": 288,
+        "y": 180
+      },
+      "frames": 8,
+      "directionOrder": [
+        "se",
+        "sw",
+        "nw",
+        "ne"
+      ],
+      "durationMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "trinity-hit": {
+      "file": "warden-trinity-severance/trinity-hit.png",
+      "frameSize": {
+        "width": 112,
+        "height": 112
+      },
+      "pivot": {
+        "x": 56,
+        "y": 62
+      },
+      "frames": 7,
+      "durationMs": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

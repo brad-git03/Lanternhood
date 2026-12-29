@@ -1,0 +1,192 @@
+{
+  "effects": {
+    "wrath-charge": {
+      "file": "wizard-heavens-wrath/wrath-charge.png",
+      "frameSize": {
+        "width": 144,
+        "height": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 102
+      },
+      "frames": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "wrath-clouds": {
+      "file": "wizard-heavens-wrath/wrath-clouds.png",
+      "frameSize": {
+        "width": 512,
+        "height": 224
+      },
+      "pivot": {
+        "x": 256,
+        "y": 212
+      },
+      "frames": 12,
+      "durationMs": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "wrath-field": {
+      "file": "wizard-heavens-wrath/wrath-field.png",
+      "frameSize": {
+        "width": 560,
+        "height": 296
+      },
+      "pivot": {
+        "x": 280,
+        "y": 148
+      },
+      "frames": 12,
+      "durationMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "wrath-bolt": {
+      "file": "wizard-heavens-wrath/wrath-bolt.png",
+      "frameSize": {
+        "width": 160,
+        "height": 248
+      },
+      "pivot": {
+        "x": 80,
+        "y": 210
+      },
+      "frames": 7,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "wrath-converge": {
+      "file": "wizard-heavens-wrath/wrath-converge.png",
+      "frameSize": {
+        "width": 320,
+        "height": 260
+      },
+      "pivot": {
+        "x": 160,
+        "y": 210
+      },
+      "frames": 8,
+      "durationMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "wrath-divine-strike": {
+      "file": "wizard-heavens-wrath/wrath-divine-strike.png",
+      "frameSize": {
+        "width": 560,
+        "height": 356
+      },
+      "pivot": {
+        "x": 280,
+        "y": 224
+      },
+      "frames": 12,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "wrath-retribution": {
+      "file": "wizard-heavens-wrath/wrath-retribution.png",
+      "frameSize": {
+        "width": 608,
+        "height": 328
+      },
+      "pivot": {
+        "x": 304,
+        "y": 168
+      },
+      "frames": 10,
+      "durationMs": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

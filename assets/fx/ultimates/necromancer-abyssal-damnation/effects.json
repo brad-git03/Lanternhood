@@ -1,0 +1,84 @@
+{
+  "effects": {
+    "abyssal-pool-spawn": {
+      "file": "necromancer-abyssal-damnation/abyssal_pool_spawn.png",
+      "frameSize": { "width": 256, "height": 144 },
+      "pivot": { "x": 128, "y": 76 },
+      "frames": 8,
+      "durationMs": [50, 50, 50, 50, 50, 50, 50, 50],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "abyssal-pool-idle": {
+      "file": "necromancer-abyssal-damnation/abyssal_pool_idle.png",
+      "frameSize": { "width": 256, "height": 144 },
+      "pivot": { "x": 128, "y": 76 },
+      "frames": 10,
+      "durationMs": [85, 85, 85, 85, 85, 85, 85, 85, 85, 85],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "shadow-tendrils-back": {
+      "file": "necromancer-abyssal-damnation/shadow_tendrils_emerge_back.png",
+      "frameSize": { "width": 256, "height": 192 },
+      "pivot": { "x": 128, "y": 126 },
+      "frames": 10,
+      "durationMs": [90, 90, 90, 90, 95, 95, 95, 95, 95, 95],
+      "layer": "below",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "shadow-tendrils-front": {
+      "file": "necromancer-abyssal-damnation/shadow_tendrils_emerge_front.png",
+      "frameSize": { "width": 256, "height": 192 },
+      "pivot": { "x": 128, "y": 126 },
+      "frames": 10,
+      "durationMs": [90, 90, 90, 90, 95, 95, 95, 95, 95, 95],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "shadow-tendril-bind": {
+      "file": "necromancer-abyssal-damnation/shadow_tendril_bind.png",
+      "frameSize": { "width": 72, "height": 72 },
+      "pivot": { "x": 36, "y": 52 },
+      "frames": 8,
+      "durationMs": [85, 85, 85, 85, 85, 85, 85, 85],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "loop"
+    },
+    "shadow-tendrils-retract": {
+      "file": "necromancer-abyssal-damnation/shadow_tendrils_retract.png",
+      "frameSize": { "width": 256, "height": 192 },
+      "pivot": { "x": 128, "y": 126 },
+      "frames": 8,
+      "durationMs": [62, 62, 62, 62, 62, 62, 64, 64],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "abyssal-implosion": {
+      "file": "necromancer-abyssal-damnation/abyssal_implosion.png",
+      "frameSize": { "width": 280, "height": 208 },
+      "pivot": { "x": 140, "y": 134 },
+      "frames": 12,
+      "durationMs": [80, 80, 80, 80, 80, 80, 85, 85, 85, 85, 90, 90],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    },
+    "eternal-torment-slam": {
+      "file": "necromancer-abyssal-damnation/eternal_torment_slam.png",
+      "frameSize": { "width": 256, "height": 192 },
+      "pivot": { "x": 128, "y": 122 },
+      "frames": 10,
+      "durationMs": [85, 85, 85, 85, 90, 90, 95, 95, 100, 100],
+      "layer": "above",
+      "anchor": "ground",
+      "playback": "once"
+    }
+  }
+}

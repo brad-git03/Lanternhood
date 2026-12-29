@@ -7,7 +7,7 @@ import { SWORD_SLASH_AXES } from './swordSlash';
 /** Keep the original ultimate ID for learned levels, unlocks and loadouts. */
 export const GOLDEN_VERDICT = 'warden-sword-spin';
 export const VERDICT_COMBAT = SKILL_COMBAT_BY_ID[GOLDEN_VERDICT];
-export const VERDICT_REACH = VERDICT_COMBAT.spread!.length;
+export const VERDICT_REACH = VERDICT_COMBAT?.spread?.length ?? 8;
 export const VERDICT_CONTACT_HOLD_MS = 100;
 
 export function goldenVerdictPattern(room: RoomDef, origin: GridPoint, aim: GridPoint, fallback: Direction) {

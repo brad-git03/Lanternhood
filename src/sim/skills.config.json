@@ -189,13 +189,14 @@
   "wizard-firebolt": {
     "id": "wizard-firebolt",
     "hitCount": 1,
+    "hitCountPerLevel": 1,
     "troopId": "wizard",
     "name": "Firebolt",
     "kind": "active",
     "category": "single",
     "element": "fire",
     "enabled": true,
-    "cooldownMs": 4500,
+    "cooldownMs": 1500,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -206,7 +207,7 @@
       "cyan": 1,
       "purple": 1
     },
-    "effectPerLevel": "+15% bolt damage per level",
+    "effectPerLevel": "+15% bolt damage and +1 hit per level",
     "description": "Focused lance of flame for rapid single-target burst.",
     "manaCost": 8,
     "prereq": {
@@ -353,7 +354,7 @@
     "kind": "active",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 7000,
+    "cooldownMs": 1500,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -407,7 +408,7 @@
     "kind": "active",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 24000,
+    "cooldownMs": 8500,
     "maxLevel": 5,
     "powerPerLevelPct": 0,
     "baseCost": {
@@ -3319,20 +3320,19 @@
     "effectPerLevel": "+10% cart and explosion damage per level. Area, push, stun, and DEF shred stay fixed.",
     "element": "neutral"
   },
-  "wizard-thunderstorm": {
-    "id": "wizard-thunderstorm",
-    "hitCount": 4,
-    "hitCountPerLevel": 0.4,
+  "wizard-heavens-wrath": {
+    "id": "wizard-heavens-wrath",
+    "hitCount": 9,
     "troopId": "wizard",
-    "name": "Thunderstorm",
+    "name": "Forbidden Magic: Heaven's Wrath",
     "kind": "active",
     "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 18000,
-    "manaCost": 30,
+    "cooldownMs": 55000,
+    "manaCost": 45,
     "maxLevel": 10,
-    "powerPerLevelPct": 5,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 6,
       "purple": 3
@@ -3345,8 +3345,8 @@
       "skillId": "wizard-storm-rain",
       "level": 5
     },
-    "description": "Cast a 3 × 3 lightning field over the densest cluster. Each tick can briefly stun regular enemies.",
-    "effectPerLevel": "+5% damage per tick and +200 ms duration. Base cast time stays at 1.5 s.",
+    "description": "Summons a massive thunderstorm over a 4.5-tile area (8-tile range, 1.2s cast; resumes combat after summoning). Unleashes 8 lightning waves (8 × 80% MATK Wind) applying Electrocution (-25% ASPD for 5s), then a colossal central bolt (400% MATK = 1,040% total) ignoring 25% MDEF and stunning for 1s. Mythic (Astral Sovereign Scepter or Lv.10): 6 branching bolts deal +180% MATK.",
+    "effectPerLevel": "+15% ultimate damage per level.",
     "element": "wind"
   },
   "ninja-phantom-clone-ambush": {
@@ -3552,19 +3552,19 @@
     "effectPerLevel": "+10% damage per level. Timing and effects stay fixed.",
     "element": "neutral"
   },
-  "warden-sword-spin": {
-    "id": "warden-sword-spin",
-    "hitCount": 1,
+  "warden-trinity-severance": {
+    "id": "warden-trinity-severance",
+    "hitCount": 3,
     "troopId": "warden",
-    "name": "Golden Verdict",
+    "name": "Warden's Judgment: Trinity Severance",
     "kind": "active",
     "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 24000,
-    "manaCost": 24,
+    "cooldownMs": 50000,
+    "manaCost": 35,
     "maxLevel": 10,
-    "powerPerLevelPct": 10,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 6,
       "purple": 3
@@ -3577,8 +3577,8 @@
       "skillId": "warden-sweeping-cut",
       "level": 5
     },
-    "description": "Cast for 2.5s to swing a giant golden sword forward through two full lanes, up to eight tiles long. All marked enemies are hit once for 3.0× ATK as Neutral physical damage. Walls shorten each lane.",
-    "effectPerLevel": "+10% damage per level. Cast time and area stay fixed.",
+    "description": "Unleashes a three-stage sword combo with locked facing and 25% damage reduction: a clockwise 270° sweep (3t, 200% ATK, -20% move speed 4s), a faster reverse 270° sweep (3.5t, 250% ATK, -15% DEF 5s), and a massive forward 120° crescent wave (5t, 400% ATK, 1.5s stun). Up to 850% ATK Neutral physical damage.",
+    "effectPerLevel": "+15% ultimate damage per level.",
     "element": "neutral"
   },
   "archer-gale-prism-barrage": {
@@ -3636,14 +3636,14 @@
   },
   "aegis-sage-arcane-downpour": {
     "id": "aegis-sage-arcane-downpour",
-    "hitCount": 6,
+    "hitCount": 1,
     "troopId": "aegis-sage",
     "name": "Arcane Downpour",
-    "kind": "active",
-    "category": "aoe",
+    "kind": "passive",
+    "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 9000,
+    "cooldownMs": 0,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -3654,9 +3654,9 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% power per level, subject to skill caps",
-    "description": "Drops volleys onto a cluster of at least two enemies.",
-    "manaCost": 18
+    "effectPerLevel": "+15% bolt damage per level; scales random hits (2–5 at Lv 5, 3–10 at Lv 10)",
+    "description": "25% chance on normal attack to call single-target Arcane Downpour bolts for 12 MP (1 hit at Lv 1, 2–5 at Lv 5, 3–10 at Lv 10).",
+    "manaCost": 12
   },
   "aegis-sage-runic-imprisonment": {
     "id": "aegis-sage-runic-imprisonment",
@@ -4894,18 +4894,18 @@
       "purple": 1
     }
   },
-  "necromancer-eternal-damnation": {
-    "id": "necromancer-eternal-damnation",
+  "necromancer-abyssal-damnation": {
+    "id": "necromancer-abyssal-damnation",
     "troopId": "necromancer",
-    "name": "Death Ritual: Coffin of Eternal Damnation",
+    "name": "Abyssal Damnation",
     "kind": "active",
     "category": "aoe",
     "element": "shadow",
     "enabled": true,
-    "description": "Summons an enormous cursed coffin at the targeted location (7-tile range, 4-tile radius). Deals 150% MATK as it rises, then shoots spectral chains that pull movable enemies up to 2 tiles inward, root for 1.5s, and deal 3 × 100% MATK. At 4.5s the doors burst open for 350% MATK (800% MATK total) and apply Soul Corruption (-20% MDEF, -25% healing for 6s).",
+    "description": "Opens an underworld gateway (7-tile range, 4-tile radius) after a 1s windup; the Necromancer resumes normal combat while giant shadow tendrils erupt for 150% MATK, Root enemies for 3s, and extract souls for 6 × 50% MATK every 0.5s. At 4.8s the tendrils snap inward, pulling movable enemies up to 1.5 tiles into a collapsing singularity for 450% MATK (900% MATK total) and −20% MDEF for 5s. Mythic (Eternal Torment): +800ms later, 4 spectral tendrils slam the center for +200% MATK and −25% incoming healing for 5s.",
     "effectPerLevel": "+15% ultimate damage per level.",
-    "hitCount": 5,
-    "cooldownMs": 55000,
+    "hitCount": 8,
+    "cooldownMs": 60000,
     "manaCost": 45,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -5369,7 +5369,7 @@
     "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 8000,
+    "cooldownMs": 1500,
     "manaCost": 5,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -5387,6 +5387,7 @@
   "wizard-jupitel-blast": {
     "id": "wizard-jupitel-blast",
     "hitCount": 1,
+    "hitCountPerLevel": 1,
     "troopId": "wizard",
     "name": "Jupitel Blast",
     "kind": "active",
@@ -5406,7 +5407,7 @@
       "purple": 1
     },
     "description": "Launch a lightning orb that strikes one target for 155% MATK as Wind.",
-    "effectPerLevel": "Improves damage or healing by 15% per level."
+    "effectPerLevel": "+15% damage and +1 hit per level."
   },
   "brawler-grand-slam": {
     "id": "brawler-grand-slam",

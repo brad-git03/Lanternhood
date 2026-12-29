@@ -14,7 +14,7 @@
       "warden-lantern-flare",
       "warden-shielded-lunge",
       "warden-ember-resolve",
-      "warden-sword-spin"
+      "warden-trinity-severance"
     ],
     "base": {
       "maxHp": 40,
@@ -49,7 +49,7 @@
       "wizard-ignite",
       "wizard-frost-nova",
       "wizard-arcane-conduit",
-      "wizard-thunderstorm"
+      "wizard-heavens-wrath"
     ],
     "base": {
       "maxHp": 26,
@@ -59,7 +59,7 @@
       "moveSpeed": 1.4,
       "aggroRange": 99,
       "recoveryMs": 750,
-      "attackSpeedPct": -50,
+      "attackSpeedPct": -35,
       "critChancePct": 0,
       "critDamagePct": 175,
       "castSpeedPct": 0,
@@ -94,7 +94,7 @@
       "moveSpeed": 1.4,
       "aggroRange": 99,
       "recoveryMs": 750,
-      "attackSpeedPct": -50,
+      "attackSpeedPct": -35,
       "critChancePct": 0,
       "critDamagePct": 175,
       "castSpeedPct": 0,
@@ -128,7 +128,7 @@
       "moveSpeed": 1.45,
       "aggroRange": 99,
       "recoveryMs": 750,
-      "attackSpeedPct": -50,
+      "attackSpeedPct": -35,
       "critChancePct": 0,
       "critDamagePct": 175,
       "castSpeedPct": 0,
@@ -641,7 +641,7 @@
       "necromancer-undead-empowerment",
       "necromancer-soul-collector",
       "necromancer-deaths-servant",
-      "necromancer-eternal-damnation"
+      "necromancer-abyssal-damnation"
     ],
     "base": {
       "maxHp": 32,

@@ -13,8 +13,10 @@ import { SERAPHIM, SERAPHIM_SANCTUARY } from './seraphimSanctuary';
 import { BRIAR_MAELSTROM, BRIAR_THORN_MAELSTROM } from './briarThornMaelstrom';
 import { GRAND_CROSS, GRAND_CROSS_CATHEDRAL } from './grandCrossCathedral';
 import { CONVERGENCE, RUNIC_CONVERGENCE } from './runicConvergence';
-import { DAMNATION, ETERNAL_DAMNATION } from './eternalDamnation';
+import { ABYSSAL, ABYSSAL_DAMNATION, NECROMANCER_MYTHIC_WEAPONS } from './abyssalDamnation';
 import { GLACIAL, GLACIAL_CATACLYSM, glacialSnowflakeCells, SNOWFLAKE_CRYSTAL_OFFSETS } from './glacialCataclysm';
+import { TRINITY, TRINITY_SEVERANCE, relativeSweepAngle, slash1AngleAt, slash2AngleAt, trinityBodyFacing } from './trinitySeverance';
+import { HEAVENS_WRATH, WIZARD_MYTHIC_WEAPON, WRATH } from './heavensWrath';
 import { PETAL_TEMPEST, PETAL_WOUND_MS, TEMPEST_DURATION, TEMPEST_FINAL_ATK, TEMPEST_FINISH_MS, TEMPEST_HITS,
   TEMPEST_NORMAL_ATK, TEMPEST_RADIUS, TEMPEST_TOTAL_ATK } from './petalTempest';
 import { DIRECTIONS } from './clips';
@@ -25,7 +27,6 @@ import type { Combatant, Encounter } from './encounter';
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
 import { cellCenter, cellKey, cellOf } from './room';
-import { GOLDEN_VERDICT, VERDICT_CONTACT_HOLD_MS, VERDICT_REACH, goldenVerdictPattern } from './goldenVerdict';
 import { SKILL_BY_ID, skillHitCount, skillPowerPct } from './skills';
 import { activeExperimentalElixir } from './statusEffects';
 import { FENCER_SKILL_CLIPS } from './class/fencer';
@@ -34,12 +35,12 @@ import { clipLengthMs, impactTimeMs } from './clips';
 
 const ULTIMATE_RUNTIME_IDS = [
   THOUSAND_CUTS, CATASTROPHIC_REACTION, HEAVEN_SHATTERING_FIST,
-  RUNAWAY_FORTUNE, 'wizard-thunderstorm', PHANTOM_CLONE_AMBUSH,
+  RUNAWAY_FORTUNE, HEAVENS_WRATH, PHANTOM_CLONE_AMBUSH,
   SERAPHIM_SANCTUARY, PETAL_TEMPEST, GRAND_CROSS_CATHEDRAL,
   TWIN_BREATH_CATACLYSM, LAST_REAPING, DEATH_CAROUSEL,
-  'warden-sword-spin', GALE_PRISM_BARRAGE, STARPOINT_CONSTELLATION,
+  TRINITY_SEVERANCE, GALE_PRISM_BARRAGE, STARPOINT_CONSTELLATION,
   'bard-grand-symphony', BRIAR_THORN_MAELSTROM, RUNIC_CONVERGENCE,
-  ETERNAL_DAMNATION, GLACIAL_CATACLYSM,
+  ABYSSAL_DAMNATION, GLACIAL_CATACLYSM,
 ] as const;
 
 export type UltimateId = typeof ULTIMATE_RUNTIME_IDS[number];
@@ -94,8 +95,8 @@ export interface UltimateCast {
   renovatioFacing?: Direction;
   sharpshootFacing?: Direction;
   fencerFacing?: Direction;
-  verdict?: ReturnType<typeof goldenVerdictPattern>;
   carouselFacing?: Direction;
+  trinityFacing?: Direction;
   dashPos?: GridPoint;
   started: number;
   released: boolean;
@@ -131,9 +132,7 @@ const config = (id: UltimateId) => SKILL_COMBAT_BY_ID[id];
 const status = (id: UltimateId) => config(id).statusEffect;
 const enemy = (source: Combatant, target: Combatant) => source.team !== target.team && living(target);
 const EPS = 1e-6;
-const PULSE_ULTIMATES: ReadonlySet<UltimateId> = new Set([
-  'wizard-thunderstorm',
-]);
+const PULSE_ULTIMATES: ReadonlySet<UltimateId> = new Set([]);
 const IMPACT_ULTIMATES: ReadonlySet<UltimateId> = new Set([]);
 export const THOUSANDFOLD_LOCK_MS = clipLengthMs(FENCER_SKILL_CLIPS['thousandfold-thrust']);
 const SYMPHONY_CLIP = BARD_SKILL_CLIPS['battle-song'];
@@ -153,8 +152,10 @@ export function ultimateDurationMs(id: UltimateId, level: number): number {
   if (id === BRIAR_THORN_MAELSTROM) return BRIAR_MAELSTROM.totalMs;
   if (id === GRAND_CROSS_CATHEDRAL) return GRAND_CROSS.totalMs;
   if (id === RUNIC_CONVERGENCE) return CONVERGENCE.totalMs;
-  if (id === ETERNAL_DAMNATION) return DAMNATION.totalMs;
+  if (id === ABYSSAL_DAMNATION) return ABYSSAL.mythicTotalMs;
   if (id === GLACIAL_CATACLYSM) return GLACIAL.totalMs;
+  if (id === TRINITY_SEVERANCE) return TRINITY.totalMs;
+  if (id === HEAVENS_WRATH) return WRATH.totalMs;
   const s = status(id);
   return (s.activeMs ?? s.durationMs) + (s.modifiers.durationPerLevelMs ?? 0) * (level - 1);
 }
@@ -177,30 +178,6 @@ function inside(id: UltimateId, point: GridPoint, center: GridPoint) {
   if (!spread) return false;
   const x = Math.abs(point.gx - center.gx) * 2 / spread.width, y = Math.abs(point.gy - center.gy) * 2 / spread.length;
   return spread.shape === 'circle' ? x*x + y*y <= 1 + EPS : x <= 1 + EPS && y <= 1 + EPS;
-}
-
-function bestCluster(enc: Encounter, source: Combatant, focus: Combatant, range: number): GridPoint | undefined {
-  const foes = enc.actors.filter((a) => enemy(source,a));
-  const spread = config('wizard-thunderstorm').spread!;
-  const tried = new Set<string>();
-  let best: { point: GridPoint; count: number } | undefined;
-  for (const foe of foes) {
-    const cell = cellOf(foe.pos);
-    for (let x = -Math.floor(spread.width/2); x <= Math.floor(spread.width/2); x++) {
-      for (let y = -Math.floor(spread.length/2); y <= Math.floor(spread.length/2); y++) {
-        const point = cellCenter(cell.gx+x,cell.gy+y);
-        const key = `${point.gx},${point.gy}`;
-        if (tried.has(key) || dist(source.pos,point) > range + EPS) continue;
-        tried.add(key);
-        const count = foes.filter((a) => inside('wizard-thunderstorm',a.pos,point)).length;
-        if (!count) continue;
-        const rank = best ? dist(point,focus.pos) - dist(best.point,focus.pos) : 0;
-        if (!best || count > best.count || (count === best.count && (rank < -EPS ||
-          (Math.abs(rank) < EPS && (point.gx < best.point.gx || (point.gx === best.point.gx && point.gy < best.point.gy)))))) best = { point, count };
-      }
-    }
-  }
-  return best?.point;
 }
 
 export function ultimateTarget(enc: Encounter, actor: Combatant, focus: Combatant, id: UltimateId) {
@@ -238,22 +215,19 @@ export function ultimateTarget(enc: Encounter, actor: Combatant, focus: Combatan
     if (!enc.actors.some(a => enemy(actor,a) && inRadius(a, actor.pos, TEMPEST_RADIUS))) return;
     return { target: focus, center: { ...actor.pos } };
   }
-  if (id === GOLDEN_VERDICT) {
-    const { cells } = goldenVerdictPattern(enc.room, actor.pos, focus.pos, actor.facing);
-    const affected = new Set(cells.map(cellKey));
-    if (enc.actors.some(a => enemy(actor, a) && affected.has(cellKey(cellOf(a.pos))))) {
-      return { target: focus, center: { ...actor.pos } };
-    }
-    return;
+  if (id === TRINITY_SEVERANCE) {
+    if (!enemy(actor, focus) || dist(actor.pos, focus.pos) > TRINITY.finalRange + EPS) return;
+    return { target: focus, center: { ...actor.pos } };
+  }
+  if (id === HEAVENS_WRATH) {
+    if (!enemy(actor, focus) || dist(actor.pos, focus.pos) > WRATH.range + EPS) return;
+    return { target: focus, center: { ...focus.pos } };
   }
   const c = config(id);
   const range = c.range ?? actor.stats.range;
   let target = focus;
   let center: GridPoint | undefined;
-  if (id === 'wizard-thunderstorm') {
-    center = bestCluster(enc,actor,focus,range);
-    if (!center) return;
-  } else if (range === 0) {
+  if (range === 0) {
     center = actor.pos;
     if (id === GRAND_CROSS_CATHEDRAL) {
       if (!inRadius(focus, actor.pos, GRAND_CROSS.radius)) return;
@@ -269,7 +243,7 @@ export function makeUltimate(enc: Encounter, actor: Combatant, target: Combatant
   const level = Math.min(SKILL_BY_ID[id].maxLevel,Math.max(1,enc.skillLevels[id] ?? 1));
   const power = skillPowerPct(level,id)/100;
   const from = { ...actor.pos };
-  const angleTarget = id === 'wizard-thunderstorm' ? center : target.pos;
+  const angleTarget = id === HEAVENS_WRATH ? center : target.pos;
   const length = dist(from,angleTarget);
   const aim = length > EPS ? { gx:(angleTarget.gx-from.gx)/length,gy:(angleTarget.gy-from.gy)/length } : { gx:1,gy:0 };
   const castMs = skillCastMs(id,level,actor.stats.castSpeedPct + (actor.songBuff?.castSpeedPct ?? 0));
@@ -286,21 +260,21 @@ export function makeUltimate(enc: Encounter, actor: Combatant, target: Combatant
     : id === BRIAR_THORN_MAELSTROM ? BRIAR_MAELSTROM.castMs
     : id === GRAND_CROSS_CATHEDRAL ? GRAND_CROSS.castMs
     : id === RUNIC_CONVERGENCE ? CONVERGENCE.castMs
-    : id === ETERNAL_DAMNATION ? DAMNATION.castMs
+    : id === ABYSSAL_DAMNATION ? ABYSSAL.castMs
     : id === GLACIAL_CATACLYSM ? GLACIAL.castMs
+    : id === TRINITY_SEVERANCE ? TRINITY.totalMs
+    : id === HEAVENS_WRATH ? WRATH.castMs
     : id === HEAVEN_SHATTERING_FIST ? HEAVEN_FIST.lockMs
     : id === LAST_REAPING ? REAPING.lockMs
     : id === GALE_PRISM_BARRAGE ? GALE_PRISM.lockMs
     : id === STARPOINT_CONSTELLATION ? STARPOINT.returnMs
     : id === PETAL_TEMPEST ? release + TEMPEST_DURATION
     : id === CATASTROPHIC_REACTION ? release + 150
-    : id === GOLDEN_VERDICT ? release + VERDICT_CONTACT_HOLD_MS
     : id === 'bard-grand-symphony' ? clipLengthMs(SYMPHONY_CLIP)
-    : id === 'wizard-thunderstorm' ? release : 360;
+    : 360;
   const now = enc.timeMs;
   return {
     id:enc.nextAttackId++,skillId:id,source:actor.id,target:target.id,origin:from,center:{ ...center },aim,
-    verdict: id === GOLDEN_VERDICT ? goldenVerdictPattern(enc.room, from, target.pos, actor.facing) : undefined,
     started:now,released:false,releaseAt:now+release,lockUntil:now+lock,
     ends:now+Math.max(end,lock), next:now + next,count:0,previewed:-1,level,power,
     damage:(c.damage.base + c.damage.atkMul*actor.stats.damage + c.damage.matkMul*actor.stats.magicAttack*(1 + (activeExperimentalElixir(actor, now)?.value ?? 0)/100)) * power,
@@ -315,7 +289,6 @@ function fx(enc: Encounter, cast: UltimateCast, effect: string, at: GridPoint, e
 }
 
 export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Combatant, _target: Combatant) {
-  const at = cast.center;
   switch (cast.skillId) {
     case THOUSAND_CUTS:
       fx(enc, cast, 'cuts-arena', cast.center, { untilMs: cast.started + CUTS.totalMs });
@@ -327,15 +300,12 @@ export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Comb
         untilMs: cast.started + FORTUNE.launchMs,
       });
       break;
-    case GOLDEN_VERDICT: {
-      const verdict = cast.verdict!;
-      fx(enc, cast, 'verdict-seal', cast.origin, { untilMs: cast.releaseAt });
-      fx(enc, cast, 'verdict-blade', cast.origin, {
-        facing: verdict.facing, reachScale: verdict.bladeReach / VERDICT_REACH, untilMs: cast.ends,
-      });
-      for (const { gx, gy } of verdict.cells) {
-        fx(enc, cast, 'verdict-warning', cellCenter(gx, gy), { untilMs: cast.releaseAt });
-      }
+    case TRINITY_SEVERANCE: {
+      const locked = facingFromGridDelta(cast.aim.gx, cast.aim.gy, actor.facing);
+      cast.trinityFacing = locked;
+      actor.facing = trinityBodyFacing(locked, 0);
+      actor.trinityDrUntilMs = cast.started + TRINITY.totalMs;
+      fx(enc, cast, 'trinity-charge', cast.origin, { facing: locked, follow: actor.id, untilMs: cast.started + TRINITY.slash1StartMs });
       break;
     }
     case DEATH_CAROUSEL:
@@ -373,8 +343,8 @@ export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Comb
     case RUNIC_CONVERGENCE:
       fx(enc, cast, 'runic-astrolabe', cast.center, { untilMs: cast.started + CONVERGENCE.totalMs });
       break;
-    case ETERNAL_DAMNATION:
-      fx(enc, cast, 'coffin-ritual', cast.center, { untilMs: cast.started + DAMNATION.totalMs });
+    case ABYSSAL_DAMNATION:
+      break;
       break;
     case GLACIAL_CATACLYSM: {
       const cells = glacialSnowflakeCells(cast.center);
@@ -383,9 +353,9 @@ export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Comb
       }
       break;
     }
-    case 'wizard-thunderstorm':
-      cast.thunderstormFacing = actor.facing;
-      fx(enc,cast,'ground-runes',at,{untilMs:cast.releaseAt}); break;
+    case HEAVENS_WRATH:
+      fx(enc, cast, 'wrath-charge', cast.origin, { follow: actor.id, untilMs: cast.started + WRATH.castMs });
+      break;
     case PHANTOM_CLONE_AMBUSH:
       fx(enc, cast, 'ambush-ring', cast.center, { untilMs: cast.started + PHANTOM_AMBUSH.totalMs });
       break;
@@ -397,11 +367,8 @@ export function announceUltimate(enc: Encounter, cast: UltimateCast, actor: Comb
 }
 
 function release(enc: Encounter, cast: UltimateCast, actor: Combatant) {
-  const at = cast.center;
   const untilMs = PULSE_ULTIMATES.has(cast.skillId) ? cast.ends : cast.releaseAt + ultimateDurationMs(cast.skillId,cast.level);
   switch (cast.skillId) {
-    case 'wizard-thunderstorm':
-      fx(enc,cast,'ground-runes',at,{untilMs}); fx(enc,cast,'cloud-ring',at,{untilMs,offsetY:-28}); break;
     case 'bard-grand-symphony': {
       const { value, tickMs, modifiers } = status(cast.skillId);
       fx(enc, cast, 'golden-spiral', actor.pos, { follow: actor.id, offsetY: -18 });
@@ -429,40 +396,18 @@ function knock(enc: Encounter, hooks: UltimateHooks, target: Combatant, directio
   }
 }
 
-function thunderstormStrikes(cast: UltimateCast): GridPoint[] {
-  const cell = cellOf(cast.center);
-  return [0, -1, 1].map((dx, i) => cellCenter(cell.gx + dx, cell.gy + (i + cast.count) % 3 - 1));
-}
-
 function hitTick(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
-  const id = cast.skillId, c = config(id), s = c.statusEffect;
+  const id = cast.skillId;
   const center = cast.center;
-  if (id === 'wizard-thunderstorm') {
-    fx(enc, cast, 'field-pulse', center);
-    for (const strike of thunderstormStrikes(cast)) {
-      fx(enc, cast, 'lightning-bolt', strike, { frameOffset: 1, frames: 4 });
-      fx(enc, cast, 'scorch-spark', strike);
-    }
-  }
   for (const foe of enc.actors) {
     if (!enemy(actor,foe) || !inside(id,foe.pos,center)) continue;
-    const result = hooks.hit(cast,actor,foe,cast.damage);
-    if (id === 'wizard-thunderstorm') {
-      fx(enc,cast,'scorch-spark',foe.pos);
-      if (result && !result.immune && !foe.boss && (foe.stunResistUntilMs ?? 0) <= enc.timeMs && hooks.chance(s.value)) hooks.stun(foe,s.durationMs,id);
-    }
+    hooks.hit(cast,actor,foe,cast.damage);
     if (!living(actor)) break;
   }
 }
 
-function preImpactFx(enc: Encounter, cast: UltimateCast) {
-  if (cast.previewed === cast.count || !Number.isFinite(cast.next) || enc.timeMs+EPS < cast.next-40) return;
-  cast.previewed = cast.count;
-  if (cast.skillId === 'wizard-thunderstorm' && cast.next <= cast.ends+EPS) {
-    for (const strike of thunderstormStrikes(cast)) {
-      fx(enc, cast, 'lightning-bolt', strike, { t: cast.next - 40, frames: 1 });
-    }
-  }
+function preImpactFx(_enc: Encounter, _cast: UltimateCast) {
+  // Handled by per-ultimate steppers
 }
 
 export function devotionRedirect(_enc: Encounter, _target: Combatant, _damage: number): { source: Combatant; redirected: number } | undefined {
@@ -473,7 +418,6 @@ function finish(enc: Encounter, cast: UltimateCast, actor: Combatant | undefined
   if (actor) {
     hooks.endPose(actor,cast.id);
     switch (cast.skillId) {
-      case 'wizard-thunderstorm': if (cast.released) fx(enc,cast,'cloud-dissipate',cast.center,{offsetY:-28}); break;
       case DEATH_CAROUSEL: actor.deathCarouselUntilMs = undefined; break;
       case THOUSAND_CUTS:
         actor.thousandCutsUntilMs = undefined;
@@ -485,6 +429,10 @@ function finish(enc: Encounter, cast: UltimateCast, actor: Combatant | undefined
       case STARPOINT_CONSTELLATION:
         actor.starpointUntilMs = undefined;
         actor.starpointHiddenUntilMs = undefined;
+        break;
+      case TRINITY_SEVERANCE:
+        actor.trinityDrUntilMs = undefined;
+        if (cast.trinityFacing) actor.facing = cast.trinityFacing;
         break;
     }
   }
@@ -1357,68 +1305,124 @@ function stepRunicConvergence(enc: Encounter, cast: UltimateCast, actor: Combata
   return false;
 }
 
-function stepEternalDamnation(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+function hasNecroMythic(caster: Combatant | undefined, level: number): boolean {
+  if (!caster) return false;
+  if (level >= 10) return true;
+  return !!caster.equippedWeaponId && (NECROMANCER_MYTHIC_WEAPONS as readonly string[]).includes(caster.equippedWeaponId);
+}
+
+function stepAbyssalDamnation(enc: Encounter, cast: UltimateCast, actor: Combatant | undefined, hooks: UltimateHooks) {
   const now = enc.timeMs;
   const elapsed = now - cast.started;
   if (!cast.released) {
-    if (tempestInterrupted(actor, now)) {
+    if (!actor || tempestInterrupted(actor, now)) {
       finish(enc, cast, actor, hooks, true);
       return false;
     }
-    if (elapsed + EPS < DAMNATION.riseMs) return true;
+    if (elapsed + EPS < ABYSSAL.castMs) return true;
     cast.released = true;
+    // 1,000 ms: Necromancer finishes cast windup and resumes normal combat while shadow pool expands!
     hooks.endPose(actor, cast.id);
-    // 1,000 ms: Enormous obsidian coffin rises vertically (150% MATK initial damage)
-    fx(enc, cast, 'coffin-rise', cast.center, { untilMs: cast.started + DAMNATION.explosionMs });
-    const initDmg = cast.damage * DAMNATION.initialMatkMul / DAMNATION.totalMatkMul;
-    for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, DAMNATION.radius))) {
-      hooks.hit(cast, actor, foe, initDmg);
-    }
+    fx(enc, cast, 'abyssal-pool-spawn', cast.center, { untilMs: cast.started + ABYSSAL.emergeMs });
   }
-  // 1,500 ms: Spectral chains shoot out, pull movable enemies up to 2 tiles inward, and root for 1.5 s
-  if (cast.previewed < 1 && elapsed + EPS >= DAMNATION.chainAttachMs) {
+  const caster = actor;
+  const mythic = hasNecroMythic(caster, cast.level);
+  const totalMs = mythic ? ABYSSAL.mythicTotalMs : ABYSSAL.baseTotalMs;
+
+  // 1,400 ms: Pool settles into bubbling idle + 10 giant tendrils erupt (back behind units, front in front) + 150% MATK
+  if (cast.previewed < 1 && elapsed + EPS >= ABYSSAL.emergeMs) {
     cast.previewed = 1;
-    for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, DAMNATION.radius))) {
-      cast.links.add(foe.id);
-      if (!foe.boss) {
-        // Pull up to 2 tiles toward coffin center
-        const d = dist(foe.pos, cast.center);
-        if (d > 0.6) {
-          const pull = Math.min(DAMNATION.pullTiles, d - 0.5);
-          const nx = foe.pos.gx + ((cast.center.gx - foe.pos.gx) / d) * pull;
-          const ny = foe.pos.gy + ((cast.center.gy - foe.pos.gy) / d) * pull;
-          hooks.stand(foe, { gx: nx, gy: ny });
+    fx(enc, cast, 'abyssal-pool-idle', cast.center, { untilMs: cast.started + ABYSSAL.implosionMs });
+    fx(enc, cast, 'shadow-tendrils-back', cast.center, { untilMs: cast.started + ABYSSAL.retractMs });
+    fx(enc, cast, 'shadow-tendrils-front', cast.center, { untilMs: cast.started + ABYSSAL.retractMs });
+    if (caster) {
+      const initDmg = cast.damage * ABYSSAL.initialMatkMul / ABYSSAL.baseTotalMatkMul;
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && inRadius(a, cast.center, ABYSSAL.radius))) {
+        hooks.hit(cast, caster, foe, initDmg);
+      }
+    }
+  }
+
+  // 1,800 ms: Shadow Entanglement -> Root 3.0 s (can still attack/cast) + dynamic per-enemy bind tendrils
+  if (cast.previewed < 2 && elapsed + EPS >= ABYSSAL.entangleMs) {
+    cast.previewed = 2;
+    if (caster) {
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && inRadius(a, cast.center, ABYSSAL.radius))) {
+        cast.links.add(foe.id);
+        if (!foe.boss) {
+          foe.rootUntilMs = Math.max(foe.rootUntilMs ?? 0, now + ABYSSAL.rootMs);
         }
-        hooks.stun(foe, DAMNATION.rootMs, ETERNAL_DAMNATION);
+        fx(enc, cast, 'shadow-tendril-bind', foe.pos, { untilMs: cast.started + ABYSSAL.retractMs });
       }
-      fx(enc, cast, 'coffin-chain', cast.center, {
-        to: foe.pos, mode: 'link', untilMs: cast.started + DAMNATION.explosionMs,
-      });
     }
   }
-  // 2,000 / 3,000 / 4,000 ms: 3 × 100% MATK periodic spiritual strikes
-  while (cast.count < DAMNATION.chainTicks.length && elapsed + EPS >= DAMNATION.chainTicks[cast.count]) {
-    const tickDmg = cast.damage * DAMNATION.chainMatkMul / DAMNATION.totalMatkMul;
-    for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, DAMNATION.radius))) {
-      const res = hooks.hit(cast, actor, foe, tickDmg);
-      if (res && !res.immune) fx(enc, cast, 'coffin-tick', foe.pos, { offsetY: -18 });
-    }
-    cast.count++;
-  }
-  // 4,500 ms: Coffin doors violently open -> 350% MATK final explosion + Soul Corruption (6 s)
-  if (cast.count === DAMNATION.chainTicks.length && elapsed + EPS >= DAMNATION.explosionMs) {
-    fx(enc, cast, 'coffin-explosion', cast.center);
-    const expDmg = cast.damage * DAMNATION.explosionMatkMul / DAMNATION.totalMatkMul;
-    for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, DAMNATION.radius))) {
-      const res = hooks.hit(cast, actor, foe, expDmg);
-      if (res && !res.immune && living(foe)) {
-        foe.runicMdefShredUntilMs = Math.max(foe.runicMdefShredUntilMs ?? 0, now + DAMNATION.corruptionMs);
-        foe.deathsCurseUntilMs = Math.max(foe.deathsCurseUntilMs ?? 0, now + DAMNATION.corruptionMs);
+
+  // 2,300 .. 4,800 ms: 6 x 50% MATK periodic Soul Extraction every 500 ms
+  while (cast.count < ABYSSAL.extractTicks.length && elapsed + EPS >= ABYSSAL.extractTicks[cast.count]) {
+    if (caster) {
+      const tickDmg = cast.damage * ABYSSAL.extractMatkMul / ABYSSAL.baseTotalMatkMul;
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && inRadius(a, cast.center, ABYSSAL.radius))) {
+        hooks.hit(cast, caster, foe, tickDmg);
       }
     }
     cast.count++;
   }
-  if (elapsed + EPS < DAMNATION.totalMs) return true;
+
+  // 4,800 ms: Violent Retraction & Inward Pull (up to 1.5 tiles toward center) + Singularity Compression
+  if (cast.previewed < 3 && elapsed + EPS >= ABYSSAL.retractMs) {
+    cast.previewed = 3;
+    fx(enc, cast, 'shadow-tendrils-retract', cast.center, { untilMs: cast.started + ABYSSAL.implosionMs });
+    if (caster) {
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && inRadius(a, cast.center, ABYSSAL.radius))) {
+        if (!foe.boss) {
+          const d = dist(foe.pos, cast.center);
+          if (d > 0.5) {
+            const pull = Math.min(ABYSSAL.pullTiles, d - 0.4);
+            const nx = foe.pos.gx + ((cast.center.gx - foe.pos.gx) / d) * pull;
+            const ny = foe.pos.gy + ((cast.center.gy - foe.pos.gy) / d) * pull;
+            hooks.stand(foe, { gx: nx, gy: ny });
+          }
+        }
+      }
+    }
+  }
+
+  // 5,300 ms: Abyssal Implosion -> 450% MATK + MDEF -20% for 5 s
+  if (cast.count === ABYSSAL.extractTicks.length && elapsed + EPS >= ABYSSAL.implosionMs) {
+    fx(enc, cast, 'abyssal-implosion', cast.center);
+    if (caster) {
+      const impDmg = cast.damage * ABYSSAL.implosionMatkMul / ABYSSAL.baseTotalMatkMul;
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && inRadius(a, cast.center, ABYSSAL.radius))) {
+        const res = hooks.hit(cast, caster, foe, impDmg);
+        if (res && !res.immune && living(foe)) {
+          foe.runicMdefShredUntilMs = Math.max(foe.runicMdefShredUntilMs ?? 0, now + ABYSSAL.mdefShredMs);
+        }
+      }
+    }
+    cast.count++;
+  }
+
+  // 5,750 ms: Mythic visual spawn (4 spectral tendrils erupting at 11/1/5/7 o'clock)
+  if (mythic && cast.previewed < 4 && elapsed + EPS >= ABYSSAL.tormentVisualMs) {
+    cast.previewed = 4;
+    fx(enc, cast, 'eternal-torment-slam', cast.center);
+  }
+
+  // 6,100 ms (+800 ms after 5,300 ms impact): Mythic Eternal Torment -> +200% MATK & -25% healing for 5 s (no extra Root)
+  if (cast.count === ABYSSAL.extractTicks.length + 1 && elapsed + EPS >= ABYSSAL.tormentImpactMs) {
+    if (mythic && caster) {
+      const tormentDmg = cast.damage * ABYSSAL.tormentMatkMul / ABYSSAL.baseTotalMatkMul;
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && inRadius(a, cast.center, ABYSSAL.radius))) {
+        const res = hooks.hit(cast, caster, foe, tormentDmg);
+        if (res && !res.immune && living(foe)) {
+          foe.deathsCurseUntilMs = Math.max(foe.deathsCurseUntilMs ?? 0, now + ABYSSAL.tormentHealCutMs);
+        }
+      }
+    }
+    cast.count++;
+  }
+
+  if (elapsed + EPS < totalMs) return true;
   finish(enc, cast, actor, hooks);
   return false;
 }
@@ -1476,13 +1480,203 @@ function stepGlacialCataclysm(enc: Encounter, cast: UltimateCast, actor: Combata
   return false;
 }
 
+function stepTrinitySeverance(enc: Encounter, cast: UltimateCast, actor: Combatant, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  const elapsed = now - cast.started;
+  if (!living(actor)) {
+    finish(enc, cast, actor, hooks, true);
+    return false;
+  }
+  const locked = cast.trinityFacing ?? actor.facing;
+  actor.facing = trinityBodyFacing(locked, elapsed);
+
+  // 0-500 ms: Charge windup (can be interrupted before Stage 1 begins)
+  if (!cast.released) {
+    if (tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (elapsed + EPS < TRINITY.slash1StartMs) return true;
+    cast.released = true;
+    fx(enc, cast, 'trinity-slash-1', cast.origin, { facing: locked, follow: actor.id });
+  }
+
+  // Stage 1 (500-1400 ms): Clockwise 270 deg sweep (Back -PI -> Left -PI/2 -> Front 0 -> Right +PI/2), 3t, 200% ATK, -20% slow 4s
+  if (elapsed + EPS >= TRINITY.slash1StartMs && elapsed <= TRINITY.slash1EndMs + 40) {
+    const u1 = (elapsed - TRINITY.slash1StartMs) / (TRINITY.slash1EndMs - TRINITY.slash1StartMs);
+    const curA = slash1AngleAt(u1);
+    const dmg1 = cast.damage * TRINITY.slash1AtkMul / TRINITY.totalAtkMul;
+    for (const foe of enc.actors) {
+      if (!enemy(actor, foe) || dist(actor.pos, foe.pos) > TRINITY.slash1Radius + EPS) continue;
+      const key = 's1:' + foe.id;
+      if (cast.touched.has(key)) continue;
+      let relA = relativeSweepAngle(actor.pos, foe.pos, locked);
+      if (relA > Math.PI - 0.18) relA = -Math.PI;
+      if (relA > Math.PI / 2 + 0.12) continue; // Outside 270 deg sweep arc
+      if (curA + 0.18 >= relA) {
+        cast.touched.add(key);
+        const res = hooks.hit(cast, actor, foe, dmg1);
+        if (res && !res.immune) {
+          fx(enc, cast, 'trinity-hit', foe.pos, { offsetY: -18 });
+          if (living(foe)) foe.trinitySlowUntilMs = Math.max(foe.trinitySlowUntilMs ?? 0, now + TRINITY.slowMs);
+        }
+      }
+    }
+  }
+
+  // Stage 2 (1400-2100 ms): Reverse 270 deg sweep (Back +PI -> Right +PI/2 -> Front 0 -> Left -PI/2), 3.5t, 250% ATK, -15% DEF 5s
+  if (elapsed + EPS >= TRINITY.slash2StartMs) {
+    if (cast.count < 1) {
+      cast.count = 1;
+      fx(enc, cast, 'trinity-slash-2', cast.origin, { facing: locked, follow: actor.id });
+    }
+    if (elapsed <= TRINITY.slash2EndMs + 40) {
+      const u2 = (elapsed - TRINITY.slash2StartMs) / (TRINITY.slash2EndMs - TRINITY.slash2StartMs);
+      const curA = slash2AngleAt(u2);
+      const dmg2 = cast.damage * TRINITY.slash2AtkMul / TRINITY.totalAtkMul;
+      for (const foe of enc.actors) {
+        if (!enemy(actor, foe) || dist(actor.pos, foe.pos) > TRINITY.slash2Radius + EPS) continue;
+        const key = 's2:' + foe.id;
+        if (cast.touched.has(key)) continue;
+        let relA = relativeSweepAngle(actor.pos, foe.pos, locked);
+        if (relA < -Math.PI + 0.18) relA = Math.PI;
+        if (relA < -Math.PI / 2 - 0.12) continue; // Outside reverse 270 deg sweep arc
+        if (curA - 0.18 <= relA) {
+          cast.touched.add(key);
+          const res = hooks.hit(cast, actor, foe, dmg2);
+          if (res && !res.immune) {
+            fx(enc, cast, 'trinity-hit', foe.pos, { offsetY: -18 });
+            if (living(foe)) foe.trinityDefShredUntilMs = Math.max(foe.trinityDefShredUntilMs ?? 0, now + TRINITY.defShredMs);
+          }
+        }
+      }
+    }
+  }
+
+  // Stage 3 Gather (2100-2500 ms)
+  if (cast.count < 2 && elapsed + EPS >= TRINITY.gatherStartMs) {
+    cast.count = 2;
+    fx(enc, cast, 'trinity-gather', cast.origin, { facing: locked, follow: actor.id, untilMs: cast.started + TRINITY.finalStartMs });
+  }
+
+  // Stage 3 Forward Execution Slash (2500-3100 ms): 120 deg forward cone, 5t traveling crescent, 400% ATK + 1.5s Stun
+  if (elapsed + EPS >= TRINITY.finalStartMs) {
+    if (cast.count < 3) {
+      cast.count = 3;
+      fx(enc, cast, 'trinity-final-slash', cast.origin, { facing: locked });
+      fx(enc, cast, 'trinity-cracks', cast.origin, { facing: locked, untilMs: cast.started + TRINITY.totalMs });
+    }
+    if (elapsed <= TRINITY.finalEndMs + 40) {
+      const u3 = Math.min(1, (elapsed - TRINITY.finalStartMs) / TRINITY.finalWaveMs);
+      const waveR = TRINITY.finalRange * u3;
+      const dmg3 = cast.damage * TRINITY.finalAtkMul / TRINITY.totalAtkMul;
+      for (const foe of enc.actors) {
+        const d = dist(actor.pos, foe.pos);
+        if (!enemy(actor, foe) || d > TRINITY.finalRange + EPS || d > waveR + 0.35) continue;
+        const key = 's3:' + foe.id;
+        if (cast.touched.has(key)) continue;
+        const relA = Math.abs(relativeSweepAngle(actor.pos, foe.pos, locked));
+        if (relA > TRINITY.finalHalfAngleRad + 0.05) continue;
+        cast.touched.add(key);
+        const res = hooks.hit(cast, actor, foe, dmg3);
+        if (res && !res.immune) {
+          fx(enc, cast, 'trinity-hit', foe.pos, { offsetY: -18 });
+          if (living(foe) && !foe.boss) hooks.stun(foe, TRINITY.stunMs, TRINITY_SEVERANCE);
+        }
+      }
+    }
+  }
+
+  if (elapsed + EPS < TRINITY.totalMs) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
+function stepHeavensWrath(enc: Encounter, cast: UltimateCast, actor: Combatant | undefined, hooks: UltimateHooks) {
+  const now = enc.timeMs;
+  const elapsed = now - cast.started;
+  if (!cast.released) {
+    if (!actor || tempestInterrupted(actor, now)) {
+      finish(enc, cast, actor, hooks, true);
+      return false;
+    }
+    if (elapsed + EPS < WRATH.castMs) return true;
+    cast.released = true;
+    // Wizard resumes normal combat immediately after summoning the thunderstorm!
+    hooks.endPose(actor, cast.id);
+    fx(enc, cast, 'wrath-clouds', cast.center, { offsetY: -36, untilMs: cast.started + WRATH.totalMs });
+    fx(enc, cast, 'wrath-field', cast.center, { untilMs: cast.started + WRATH.totalMs });
+  }
+  const caster = actor;
+  // 1800-4800 ms: 8 consecutive lightning waves (8 x 80% MATK) + Electrocution (-25% ASPD, 5 s)
+  while (cast.count < WRATH.waveTimes.length && elapsed + EPS >= WRATH.waveTimes[cast.count]) {
+    const wi = cast.count;
+    const waveDmg = cast.damage * WRATH.waveMatkMul / WRATH.baseTotalMatkMul;
+    for (let b = 0; b < 3; b++) {
+      const ang = ((wi * 3 + b) * 2.399963) % (Math.PI * 2);
+      const rad = 0.8 + ((wi * 7 + b * 3) % 5) * 0.72;
+      fx(enc, cast, 'wrath-bolt', { gx: cast.center.gx + Math.cos(ang) * rad, gy: cast.center.gy + Math.sin(ang) * rad });
+    }
+    if (caster) {
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && dist(a.pos, cast.center) <= WRATH.radius + EPS)) {
+        const res = hooks.hit(cast, caster, foe, waveDmg);
+        if (res && !res.immune && living(foe)) {
+          foe.wrathElectrocuteUntilMs = Math.max(foe.wrathElectrocuteUntilMs ?? 0, now + WRATH.electrocuteMs);
+        }
+      }
+    }
+    cast.count++;
+  }
+  // 4800-5400 ms: Electrical energy converges overhead
+  if (cast.previewed < 1 && elapsed + EPS >= WRATH.convergeStartMs) {
+    cast.previewed = 1;
+    fx(enc, cast, 'wrath-converge', cast.center, { untilMs: cast.started + WRATH.finalStrikeMs });
+  }
+  // 5400 ms: Colossal central divine lightning strike (400% MATK, ignores 25% MDEF, 1.0 s Stun)
+  if (cast.count === WRATH.waveTimes.length && elapsed + EPS >= WRATH.finalStrikeMs) {
+    fx(enc, cast, 'wrath-divine-strike', cast.center);
+    const finalDmg = cast.damage * WRATH.finalMatkMul / WRATH.baseTotalMatkMul;
+    if (caster) {
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && dist(a.pos, cast.center) <= WRATH.radius + EPS)) {
+        foe.wrathMdefIgnoreOnce = true;
+        const res = hooks.hit(cast, caster, foe, finalDmg);
+        foe.wrathMdefIgnoreOnce = false;
+        if (res && !res.immune && living(foe)) {
+          foe.wrathElectrocuteUntilMs = Math.max(foe.wrathElectrocuteUntilMs ?? 0, now + WRATH.electrocuteMs);
+          if (!foe.boss) hooks.stun(foe, WRATH.finalStunMs, HEAVENS_WRATH);
+        }
+      }
+    }
+    cast.count++;
+  }
+  // 5460 ms: Mythic Enhancement (Astral Sovereign Scepter or Lv.10): 6 branching bolts (+180% MATK, max 1 extra hit/enemy)
+  if (cast.count === WRATH.waveTimes.length + 1 && elapsed + EPS >= WRATH.retributionMs) {
+    const mythic = !!(caster && (caster.equippedWeaponId === WIZARD_MYTHIC_WEAPON || cast.level >= 10));
+    if (mythic && caster) {
+      fx(enc, cast, 'wrath-retribution', cast.center);
+      const retDmg = cast.damage * WRATH.retributionMatkMul / WRATH.baseTotalMatkMul;
+      for (const foe of enc.actors.filter(a => enemy(caster, a) && dist(a.pos, cast.center) <= WRATH.retributionRadius + EPS)) {
+        if (cast.touched.has('ret:' + foe.id)) continue;
+        cast.touched.add('ret:' + foe.id);
+        hooks.hit(cast, caster, foe, retDmg);
+      }
+    }
+    cast.count++;
+  }
+  if (elapsed + EPS < WRATH.totalMs) return true;
+  finish(enc, cast, actor, hooks);
+  return false;
+}
+
 export function stepUltimates(enc: Encounter, hooks: UltimateHooks) {
   if (!enc.ultimates?.length) return;
   enc.ultimates = enc.ultimates.filter((cast) => {
     const actor = enc.actors.find((a) => a.id === cast.source);
+    if (cast.skillId === HEAVENS_WRATH) return stepHeavensWrath(enc, cast, actor, hooks);
+    if (actor && cast.skillId === TRINITY_SEVERANCE) return stepTrinitySeverance(enc, cast, actor, hooks);
     if (actor && cast.skillId === GRAND_CROSS_CATHEDRAL) return stepGrandCrossCathedral(enc, cast, actor, hooks);
     if (actor && cast.skillId === RUNIC_CONVERGENCE) return stepRunicConvergence(enc, cast, actor, hooks);
-    if (actor && cast.skillId === ETERNAL_DAMNATION) return stepEternalDamnation(enc, cast, actor, hooks);
+    if (cast.skillId === ABYSSAL_DAMNATION) return stepAbyssalDamnation(enc, cast, actor, hooks);
     if (actor && cast.skillId === GLACIAL_CATACLYSM) return stepGlacialCataclysm(enc, cast, actor, hooks);
     if (actor && cast.skillId === SERAPHIM_SANCTUARY) return stepSeraphimSanctuary(enc, cast, actor, hooks);
     if (actor && cast.skillId === BRIAR_THORN_MAELSTROM) return stepBriarThornMaelstrom(enc, cast, actor, hooks);
@@ -1504,24 +1698,6 @@ export function stepUltimates(enc: Encounter, hooks: UltimateHooks) {
       return false;
     }
     const id = cast.skillId, c = config(id);
-    if (id === GOLDEN_VERDICT) {
-      if (!cast.released && ((actor.stunUntilMs ?? 0) > enc.timeMs || (actor.freezeUntilMs ?? 0) > enc.timeMs)) {
-        finish(enc, cast, actor, hooks, true);
-        return false;
-      }
-      if (!cast.released && enc.timeMs + EPS >= cast.releaseAt) {
-        cast.released = true;
-        const cells = cast.verdict!.cells;
-        const affected = new Set(cells.map(cellKey));
-        for (const { gx, gy } of cells) fx(enc, cast, 'verdict-impact', cellCenter(gx, gy));
-        for (const foe of enc.actors.filter(a => enemy(actor, a) && affected.has(cellKey(cellOf(a.pos))))) {
-          hooks.hit(cast, actor, foe, cast.damage);
-        }
-      }
-      if (enc.timeMs + EPS < cast.ends) return true;
-      finish(enc, cast, actor, hooks);
-      return false;
-    }
     if (!cast.released && enc.timeMs+EPS >= cast.releaseAt) { cast.released = true; release(enc,cast,actor); }
     const usesHit = PULSE_ULTIMATES.has(id) || IMPACT_ULTIMATES.has(id);
     const hitCount = skillHitCount(id, cast.level);

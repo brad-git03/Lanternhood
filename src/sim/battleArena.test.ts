@@ -17,7 +17,7 @@ const setup: ArenaSetup = {
   seed: 42, mapSeed: 19,
   A: [{ ...wizard, activeSkills: ['wizard-firebolt', 'wizard-frost-nova', 'wizard-ignite'] }, fighter('priest', 1)],
   B: [{ ...wizard, weaponId: arenaWeapons('wizard')[1].id, overrides: { maxHp: 300, moveSpeed: 2.1 },
-    activeSkills: ['wizard-storm-rain', 'wizard-thunderstorm', 'wizard-meteor-storm'] }],
+    activeSkills: ['wizard-storm-rain', 'wizard-heavens-wrath', 'wizard-meteor-storm'] }],
 };
 
 describe('Battle Arena', () => {

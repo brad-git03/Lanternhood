@@ -1,7 +1,7 @@
 // Ultimate effect strips by skill: the generated PIXELFX manifest plus ultimates that ship their own
 // authored manifest (Fencer's Thousandfold Thrust, whose kit strips live with the Fencer's skills).
 import manifest from '../../assets/fx/ultimates/effects.json';
-import wardenUltimate from '../../assets/fx/ultimates/warden-golden-verdict/effects.json';
+import wardenTrinityUltimate from '../../assets/fx/ultimates/warden-trinity-severance/effects.json';
 import alchemistUltimate from '../../assets/fx/ultimates/alchemist-catastrophic-reaction/effects.json';
 import carouselUltimate from '../../assets/fx/ultimates/gunner-death-carousel/effects.json';
 import reaperUltimate from '../../assets/fx/ultimates/reaper-last-reaping/effects.json';
@@ -16,8 +16,9 @@ import priestSanctuaryUltimate from '../../assets/fx/ultimates/priest-seraphim-s
 import druidMaelstromUltimate from '../../assets/fx/ultimates/druid-briar-thorn-maelstrom/effects.json';
 import crusaderGrandCrossUltimate from '../../assets/fx/ultimates/crusader-grand-cross-cathedral/effects.json';
 import aegisSageConvergenceUltimate from '../../assets/fx/ultimates/aegis-sage-runic-convergence/effects.json';
-import necromancerDamnationUltimate from '../../assets/fx/ultimates/necromancer-eternal-damnation/effects.json';
+import necromancerAbyssalUltimate from '../../assets/fx/ultimates/necromancer-abyssal-damnation/effects.json';
 import cryomancerCataclysmUltimate from '../../assets/fx/ultimates/cryomancer-glacial-cataclysm/effects.json';
+import wizardWrathUltimate from '../../assets/fx/ultimates/wizard-heavens-wrath/effects.json';
 import samuraiUltimate from '../../assets/fx/ultimates/samurai-thousand-petal-tempest/effects.json';
 import bardUltimate from '../../assets/fx/ultimates/bard-grand-symphony/effects.json';
 import fencerUltimate from '../../assets/fx/ultimates/fencer-thousandfold-thrust/effects.json';
@@ -68,7 +69,7 @@ const ultEffects = fencerUltimate.effects as unknown as Record<string, AuthoredS
 
 export const ULTIMATE_FX_SKILLS: Readonly<Record<string, { effects: Record<string, UltimateStrip> }>> = {
   ...(manifest.skills as Record<string, { effects: Record<string, UltimateStrip> }>),
-  'warden-sword-spin': wardenUltimate as { effects: Record<string, UltimateStrip> },
+  'warden-trinity-severance': wardenTrinityUltimate as { effects: Record<string, UltimateStrip> },
   'alchemist-catastrophic-reaction': alchemistUltimate as { effects: Record<string, UltimateStrip> },
   'gunner-death-carousel': carouselUltimate as { effects: Record<string, UltimateStrip> },
   'reaper-last-reaping': reaperUltimate as { effects: Record<string, UltimateStrip> },
@@ -83,8 +84,9 @@ export const ULTIMATE_FX_SKILLS: Readonly<Record<string, { effects: Record<strin
   'druid-briar-thorn-maelstrom': druidMaelstromUltimate as { effects: Record<string, UltimateStrip> },
   'crusader-grand-cross-cathedral': crusaderGrandCrossUltimate as { effects: Record<string, UltimateStrip> },
   'aegis-sage-runic-convergence': aegisSageConvergenceUltimate as { effects: Record<string, UltimateStrip> },
-  'necromancer-eternal-damnation': necromancerDamnationUltimate as { effects: Record<string, UltimateStrip> },
+  'necromancer-abyssal-damnation': necromancerAbyssalUltimate as { effects: Record<string, UltimateStrip> },
   'cryomancer-glacial-cataclysm': cryomancerCataclysmUltimate as { effects: Record<string, UltimateStrip> },
+  'wizard-heavens-wrath': wizardWrathUltimate as { effects: Record<string, UltimateStrip> },
   'samurai-thousand-petal-tempest': samuraiUltimate as { effects: Record<string, UltimateStrip> },
   'bard-grand-symphony': bardUltimate as { effects: Record<string, UltimateStrip> },
   'fencer-thousandfold-thrust': {

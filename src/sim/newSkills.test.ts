@@ -6,7 +6,7 @@ import { NEW_ACTIVE_IDS } from './newSkillIds';
 import { newSkillArt } from './newSkillArt';
 import { newSkillAfterHit, type NewSkillHooks } from './newSkills';
 import { CRYPT_ROOM } from './room';
-import { SKILL_BY_ID } from './skills';
+import { SKILL_BY_ID, skillHitCount } from './skills';
 
 type ClassId = Parameters<typeof createSkillDemo>[0];
 
@@ -267,7 +267,7 @@ describe('New skill effects', () => {
     expect(isAspdInstantReleaseSkill('priest-mend')).toBe(false);
     expect(isAspdInstantReleaseSkill('bard-battle-song')).toBe(false);
     expect(isAspdInstantReleaseSkill('fencer-en-garde')).toBe(false);
-    expect(isAspdInstantReleaseSkill('wizard-thunderstorm')).toBe(false);
+    expect(isAspdInstantReleaseSkill('wizard-heavens-wrath')).toBe(false);
     expect(isAspdInstantReleaseSkill('archer-longbow-shot')).toBe(false);
 
     // Double Strafing at +50% ASPD: half windup and 50 ms gap between arrows.
@@ -315,5 +315,25 @@ describe('New skill effects', () => {
     buff.play();
     expect(buff.hero.attack).not.toBeNull();
     expect(buff.hero.attack!.impactMs).toBeGreaterThan(0);
+  });
+
+  it('scales Wizard Firebolt and Jupitel Blast hits from 1 at Lv 1 to 10 at Lv 10', () => {
+    for (const id of ['wizard-firebolt', 'wizard-jupitel-blast'] as const) {
+      expect(skillHitCount(id, 1)).toBe(1);
+      expect(skillHitCount(id, 5)).toBe(5);
+      expect(skillHitCount(id, 10)).toBe(10);
+
+      const lv1 = setup(id);
+      lv1.enc.skillLevels[id] = 1;
+      lv1.play();
+      step(lv1.enc, 3200);
+      expect(lv1.enc.events.filter((e) => e.type === 'hit' && e.skillId === id)).toHaveLength(1);
+
+      const lv10 = setup(id);
+      lv10.enc.skillLevels[id] = 10;
+      lv10.play();
+      step(lv10.enc, 3200);
+      expect(lv10.enc.events.filter((e) => e.type === 'hit' && e.skillId === id)).toHaveLength(10);
+    }
   });
 });

@@ -15,7 +15,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'aegis-sage-mystic-resistance': 1,
   'aegis-sage-aether-recovery': 1,
   'aegis-sage-runic-convergence': 1,
-  'necromancer-eternal-damnation': 1,
+  'necromancer-abyssal-damnation': 1,
   'cryomancer-glacial-cataclysm': 1,
 
   'alchemist-flask-toss': 1,
@@ -182,7 +182,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'warden-lantern-flare': 1,
   'warden-shielded-lunge': 1,
   'warden-ember-resolve': 1,
-  'warden-sword-spin': 1,
+  'warden-trinity-severance': 1,
 
   'wizard-fireball': 1,
   'wizard-firebolt': 1,
@@ -192,7 +192,7 @@ export const SKILL_FX_SCALES: Readonly<Partial<Record<keyof typeof skills, numbe
   'wizard-ignite': 1,
   'wizard-frost-nova': 1,
   'wizard-arcane-conduit': 1,
-  'wizard-thunderstorm': 1,
+  'wizard-heavens-wrath': 1,
 };
 
 export function skillFxScale(skillId: string | null | undefined): number {

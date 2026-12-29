@@ -51,7 +51,7 @@ const HERO_PROFILES: readonly HeroProfile[] = [
       'warden-sweeping-cut',
       'warden-tempered-strike',
       'warden-lantern-flare',
-      'warden-sword-spin',
+      'warden-trinity-severance',
     ],
     idleSheet: WARDEN_IDLE_SHEET,
     selectSheet: WARDEN_SELECT_SHEET,

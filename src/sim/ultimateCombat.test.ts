@@ -44,15 +44,15 @@ describe('live Ultimates', () => {
   });
 
   it('gates the live loadout behind unlock and equip, and supports both automatic and queued casts', () => {
-    const id = 'warden-sword-spin';
+    const id = 'warden-trinity-severance';
     const setup = {id:'ultimate-loadout',label:'',warden:{pos:{gx:.5,gy:.5},facing:'se' as const},waves:[[
-      {id:'skeleton',kind:'skeleton' as const,pos:{gx:1.1,gy:.5},facing:'nw' as const,stats:{maxHp:1000,damage:0}},
+      {id:'skeleton',kind:'skeleton' as const,pos:{gx:2.1,gy:.5},facing:'nw' as const,stats:{maxHp:1000,damage:0}},
     ]]};
     for (const mode of ['auto','manual'] as const) {
       const enc = createEncounter(setup,{room,skillMode:mode,requireUnlockedSkills:true,skillLevels:{[id]:1},equippedActiveSkills:{warden:[id]}});
       if (mode==='manual') expect(queueManualSkill(enc,'warden',id)).toBe(true);
-      run(enc,2700);
-      expect(hits(enc,id).length).toBe(1);
+      run(enc,3500);
+      expect(hits(enc,id).length).toBe(3);
       expect(enc.actors[0].mp).toBeLessThan(20);
     }
     const unplaced=createEncounter(setup,{room,requireUnlockedSkills:true,skillLevels:{[id]:1},equippedActiveSkills:{warden:[]}});
@@ -299,31 +299,31 @@ describe('live Ultimates', () => {
     expect(d.e.events.some(e => e.type === 'ultimate-fx' && e.effect === 'star-detonation')).toBe(true);
   });
 
-  it('uses a fixed Thunderstorm windup and seven ticks at Lv 10', () => {
-    const id = 'wizard-thunderstorm';
-    const d = demo('wizard',id);
-    d.e.skillLevels[id]=10;
-    d.hero.stats.castSpeedPct=0;
+  it('summons 8 lightning waves (8x80% MATK) + Electrocution + 400% MDEF-ignoring divine strike + Mythic 6 branching bolts on Heaven’s Wrath', () => {
+    const id = 'wizard-heavens-wrath';
+    const d = demo('wizard', id);
+    d.e.skillLevels[id] = 10; // Lv 10 activates Mythic Divine Retribution (+180% MATK)
+    const foe = d.e.actors.find((a) => a.team !== d.hero.team)!;
+    d.hero.stats.magicAttack = 100;
+    d.hero.stats.critChancePct = 0;
+    d.hero.skillPower = {};
+    foe.stats.maxHp = 20_000;
+    foe.hp = 20_000;
+    foe.stats.mdef = 0;
+    foe.stats.moveSpeed = 0;
     d.play();
-    run(d.e,5550);
-    const strikes = hits(d.e,id).filter((e)=>e.target==='skeleton');
-    expect(strikes).toHaveLength(7);
-    expect(strikes[0].t).toBeCloseTo(2000);
-    expect(strikes[6].t).toBeCloseTo(5000);
-    const cues = d.e.events.filter((e): e is Extract<EncounterEvent, { type: 'ultimate-fx' }> =>
-      e.type === 'ultimate-fx' && e.skillId === id);
-    const pulses = cues.filter((e) => e.effect === 'field-pulse');
-    const leaders = cues.filter((e) => e.effect === 'lightning-bolt' && e.frames === 1);
-    const bolts = cues.filter((e) => e.effect === 'lightning-bolt' && e.frameOffset === 1);
-    expect(pulses.map((e) => e.t)).toEqual(strikes.map((e) => e.t));
-    expect(leaders).toHaveLength(21);
-    expect(bolts).toHaveLength(21);
-    for (const [i, bolt] of bolts.entries()) {
-      expect(bolt.at).toEqual(leaders[i].at);
-      expect(bolt.t).toBe(pulses[Math.floor(i / 3)].t);
-      expect(bolt.facing).toBeDefined();
-      expect(bolt.facing).toEqual(cues[0].facing);
-    }
+    // Wizard resumes normal combat right after 1200 ms cast!
+    run(d.e, 1300);
+    expect(d.hero.ultimatePoseId).toBeUndefined();
+    run(d.e, 6400);
+    const strikes = hits(d.e, id).filter((e) => e.target === foe.id);
+    // 8 waves + 1 divine central strike + 1 Mythic Divine Retribution hit = 10 hits
+    expect(strikes).toHaveLength(10);
+    expect(strikes[0].element).toBe('wind');
+    expect(foe.wrathElectrocuteUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'wrath-clouds')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'wrath-divine-strike')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'wrath-retribution')).toBe(true);
   });
 
   it('expands Heaven-Shattering Fist across 1.5, 2.5, and 4 tiles with Fractured Armor, slow, and boss stun immunity', () => {
@@ -533,8 +533,8 @@ describe('live Ultimates', () => {
     expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'runic-supernova')).toBe(true);
   });
 
-  it('rises cursed coffin, chains & pulls enemies inward, deals 150%+3x100%+350% MATK, and applies Soul Corruption on Eternal Damnation', () => {
-    const id = 'necromancer-eternal-damnation';
+  it('erupts shadow tendrils, roots 3s, extracts 6x50% MATK, pulls inward, and implodes for 450% MATK + -20% MDEF on Abyssal Damnation (+ Mythic Eternal Torment)', () => {
+    const id = 'necromancer-abyssal-damnation';
     const d = demo('necromancer', id);
     const foe = d.e.actors.find((a) => a.team !== d.hero.team)!;
     d.hero.stats.magicAttack = 100;
@@ -545,19 +545,43 @@ describe('live Ultimates', () => {
     foe.stats.mdef = 0;
     foe.stats.moveSpeed = 0;
     d.play();
-    run(d.e, 5600);
+    run(d.e, 2000);
+    // Rooted during entanglement (1.8-4.8s)
+    expect(foe.rootUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    run(d.e, 6400);
 
     const h = hits(d.e, id).filter((e) => e.target === foe.id);
-    expect(h).toHaveLength(5);
+    expect(h).toHaveLength(8);
     expect(h[0].element).toBe('shadow');
     expect(h[0].hpLost).toBe(150);
-    expect(h.slice(1, 4).every((e) => e.hpLost === 100)).toBe(true);
-    expect(h[4].hpLost).toBe(350);
+    expect(h.slice(1, 7).every((e) => e.hpLost === 50)).toBe(true);
+    expect(h[7].hpLost).toBe(450);
     expect(foe.runicMdefShredUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
-    expect(foe.deathsCurseUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
-    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'coffin-rise')).toBe(true);
-    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'coffin-chain')).toBe(true);
-    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'coffin-explosion')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'abyssal-pool-spawn')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'shadow-tendrils-back')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'shadow-tendrils-front')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'shadow-tendril-bind')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'shadow-tendrils-retract')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'abyssal-implosion')).toBe(true);
+
+    // Mythic enhancement (Sovereign Necronomicon): +200% MATK & -25% healing at +800ms
+    const dm = demo('necromancer', id);
+    const foeM = dm.e.actors.find((a) => a.team !== dm.hero.team)!;
+    dm.hero.equippedWeaponId = 'sovereign-necronomicon';
+    dm.hero.stats.magicAttack = 100;
+    dm.hero.stats.critChancePct = 0;
+    dm.hero.skillPower = {};
+    foeM.stats.maxHp = 5000;
+    foeM.hp = 5000;
+    foeM.stats.mdef = 0;
+    foeM.stats.moveSpeed = 0;
+    dm.play();
+    run(dm.e, 7000);
+    const hm = hits(dm.e, id).filter((e) => e.target === foeM.id);
+    expect(hm).toHaveLength(9);
+    expect(hm[8].hpLost).toBe(200);
+    expect(foeM.deathsCurseUntilMs ?? 0).toBeGreaterThan(dm.e.timeMs);
+    expect(dm.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'eternal-torment-slam')).toBe(true);
   });
 
   it('highlights snowflake tiles, erupts for 450% MATK + 3s Freeze + -20% MDEF, shatters for 350% MATK, and keeps unmarked tiles safe on Glacial Cataclysm', () => {
@@ -680,29 +704,46 @@ describe('live Ultimates', () => {
     expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'maelstrom-shatter')).toBe(true);
   });
 
-  it('lands Golden Verdict on its marked tiles together after a fixed cast', () => {
-    const id = 'warden-sword-spin';
+  it('sweeps clockwise then reverse with synced progressive hitboxes and finishes with a 120° forward crescent on Trinity Severance', () => {
+    const id = 'warden-trinity-severance';
     const d = demo('warden', id);
     d.e.room = { ...room, bounds: { minGx: -12, maxGx: 12, minGy: -12, maxGy: 12 } };
-    d.hero.pos = { gx: .5, gy: .5 };
-    d.hero.stats.castSpeedPct = 80;
-    const [, first, second] = d.e.actors;
-    first.pos = { gx: 2.5, gy: 1.5 };
-    second.pos = { gx: 8.5, gy: 1.5 };
+    d.hero.pos = { gx: 0.5, gy: 0.5 };
+    d.hero.facing = 'se';
+    d.hero.stats.damage = 100;
+    d.hero.stats.hit = 1000;
+    d.hero.stats.critChancePct = 0;
+    d.hero.skillPower = {};
+    const [, front, back] = d.e.actors;
+    // Front (+gx for se) and Back (-gx for se): Stage 1 sweeps Back -> Left -> Front -> Right, so Back MUST be hit before Front!
+    front.pos = { gx: 2.5, gy: 0.5 };
+    back.pos = { gx: -1.5, gy: 0.5 };
+    for (const f of [front, back]) {
+      f.stats.maxHp = 5000;
+      f.hp = 5000;
+      f.stats.def = 0;
+      f.stats.flee = 0;
+      f.stats.moveSpeed = 0;
+    }
     d.play();
-    const cast = d.e.ultimates![0];
-    expect(cast.releaseAt - cast.started).toBe(2500);
-    expect(cast.verdict?.cells).toHaveLength(16);
-    expect(cast.verdict?.facing).toBe('se');
-    const warnings = d.e.events.flatMap(e => e.type === 'ultimate-fx' && e.effect === 'verdict-warning' ? [e.at] : []);
-    run(d.e, 2480);
-    expect(d.hero.pos).toEqual({ gx: .5, gy: .5 });
-    expect(hits(d.e, id)).toHaveLength(0);
-    run(d.e, 2600);
-    expect(hits(d.e, id).map(e => e.target).sort()).toEqual([first.id, second.id].sort());
-    for (const hit of hits(d.e, id)) expect(hit.t).toBeCloseTo(cast.releaseAt);
-    const impact = d.e.events.flatMap(e => e.type === 'ultimate-fx' && e.effect === 'verdict-impact' ? [e.at] : []);
-    expect(impact).toEqual(warnings);
+    run(d.e, 3500);
+
+    expect(d.hero.pos).toEqual({ gx: 0.5, gy: 0.5 });
+    const hFront = hits(d.e, id).filter((e) => e.target === front.id);
+    const hBack = hits(d.e, id).filter((e) => e.target === back.id);
+    // Front enemy is hit by all 3 stages: 200 + 250 + 400 = 850% ATK
+    expect(hFront).toHaveLength(3);
+    expect(hFront.map((e) => e.hpLost)).toEqual([200, 250, 400]);
+    // Back enemy is hit by Stage 1 & Stage 2 (200 + 250) but NOT Stage 3 (forward 120° cone only!)
+    expect(hBack).toHaveLength(2);
+    expect(hBack.map((e) => e.hpLost)).toEqual([200, 250]);
+    // Progressive sweep sync: Back is struck BEFORE Front during Stage 1!
+    expect(hBack[0].t).toBeLessThan(hFront[0].t);
+    expect(front.trinitySlowUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(front.trinityDefShredUntilMs ?? 0).toBeGreaterThan(d.e.timeMs);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'trinity-slash-1')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'trinity-slash-2')).toBe(true);
+    expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'trinity-final-slash')).toBe(true);
   });
 
   it.each([

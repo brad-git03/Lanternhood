@@ -28,8 +28,10 @@ import { SERAPHIM, SERAPHIM_SANCTUARY } from './seraphimSanctuary';
 import { BRIAR_MAELSTROM, BRIAR_THORN_MAELSTROM } from './briarThornMaelstrom';
 import { GRAND_CROSS, GRAND_CROSS_CATHEDRAL } from './grandCrossCathedral';
 import { RUNIC_CONVERGENCE, runicMdefMultiplier } from './runicConvergence';
-import { ETERNAL_DAMNATION } from './eternalDamnation';
+import { ABYSSAL_DAMNATION } from './abyssalDamnation';
 import { GLACIAL_CATACLYSM } from './glacialCataclysm';
+import { TRINITY, TRINITY_SEVERANCE, trinityDefMultiplier, trinitySlowFactor } from './trinitySeverance';
+import { HEAVENS_WRATH, WRATH } from './heavensWrath';
 import { PETAL_TEMPEST, TEMPEST_DR, PETAL_WOUND_ASPD } from './petalTempest';
 import { bodyRadius, NORMAL_BODY_RADIUS } from './bodyRadius';
 export { bodyRadius };
@@ -51,7 +53,7 @@ import {
   soulHarvestCells,
   type VharokSkillId,
 } from './abyssalReaper';
-import { AREA_SKILLS, SAGE, sagePower, type SageCast, type ArcaneBarrier } from './aegisSageCombat';
+import { AREA_SKILLS, arcaneDownpourHitRange, DOWNPOUR_PROC_CHANCE, SAGE, sagePower, type SageCast, type ArcaneBarrier } from './aegisSageCombat';
 import {
   announceUltimate, clearUltimates, devotionRedirect, isUltimate, makeUltimate, refreshUltimate, stepUltimates,
   ultimateTarget, petalTempestMoveFactor, type UltimateCast, type UltimateFxCue, type UltimateHooks, type UltimateId, type UltimateProcs,
@@ -90,7 +92,7 @@ import type { ClipDef } from './clips';
 import { WARDEN_ANIM } from './class';
 import { DIRECTIONS, clipLengthMs, frameAt, impactTimeMs, strikeTimings, type ActorAnimDef, type Direction } from './clips';
 import { facingFromGridDelta, facingFromScreenDelta, project, type GridPoint } from './iso';
-import { findPath, findPath8, walkSegmentClear } from './pathing';
+import { findPath, findPath8, smoothPath, walkSegmentClear } from './pathing';
 import { nextRandom } from './rng';
 import { affixBonuses, affixProc, ENCHANT_PROCS, type AffixId } from './enchanting';
 import { SERPENT_COMBAT, SERPENT_KIT, type SerpentElement } from './serpent';
@@ -202,6 +204,11 @@ export interface Combatant {
   seraphimDrUntilMs?: number;
   briarSlowAspdUntilMs?: number;
   grandCrossDrUntilMs?: number;
+  trinityDrUntilMs?: number;
+  trinitySlowUntilMs?: number;
+  trinityDefShredUntilMs?: number;
+  wrathElectrocuteUntilMs?: number;
+  wrathMdefIgnoreOnce?: boolean;
   runicMdefShredUntilMs?: number;
   petalWoundUntilMs?: number;
   grimReaper?: { level: number; untilMs: number; spent: Set<number>; carry: number; castId: number };
@@ -1027,7 +1034,7 @@ function equipSkills(
   if (!liveAll) return;
   const slots = equippedActiveSkills?.[baseId]
     ?? (baseId === 'aegis-sage'
-      ? [SAGE.downpour, SAGE.imprisonment, SAGE.enlightenment]
+      ? [SAGE.imprisonment, SAGE.enlightenment, SAGE.ward]
       : undefined);
   let live = requireUnlocked ? liveAll.filter((id) => Boolean(RETREAT_BY_ID[id]) || (levels[id] ?? 0) >= 1) : liveAll;
   if (slots) {
@@ -1801,6 +1808,7 @@ function applyHit(
     if ((target.starpointUntilMs ?? 0) > enc.timeMs) remaining *= 1 - STARPOINT.dr;
     if ((target.seraphimDrUntilMs ?? 0) > enc.timeMs) remaining *= 1 - SERAPHIM.allyDrPct / 100;
     if ((target.grandCrossDrUntilMs ?? 0) > enc.timeMs) remaining *= 1 - GRAND_CROSS.drPct / 100;
+    if ((target.trinityDrUntilMs ?? 0) > enc.timeMs) remaining *= 1 - TRINITY.drPct / 100;
     if ((target.petalTempestUntilMs ?? 0) > enc.timeMs) remaining *= 1 - TEMPEST_DR;
     const soulDr = target.soulBurst?.cast ? 0.3
       : soulDomain(enc, target, 'crusader', true) || soulDomain(enc, target, 'aegis-sage', true) ? 0.2 : 0;
@@ -1834,12 +1842,13 @@ function applyHit(
     if (opposingHit && target.fencer && attacker) remaining *= 1 - fencerGuardCut(enc, target, attacker, magic) / 100;
     const pierce = !magic && opposingHit ? cardArmorPierce(attacker, cardHit) : 0;
     const chemicalShred = (target.chemicalMdefUntilMs ?? 0) > enc.timeMs ? REACTION_MDEF.pct : 0;
-    const magicArmor = (target.stats.mdef ?? 0) * (1 - Math.max(chemicalShred, lanternCurse(target, enc.timeMs)) / 100) * runicMdefMultiplier(target.runicMdefShredUntilMs, enc.timeMs);
+    const magicArmor = (target.stats.mdef ?? 0) * (1 - Math.max(chemicalShred, lanternCurse(target, enc.timeMs)) / 100) * runicMdefMultiplier(target.runicMdefShredUntilMs, enc.timeMs) * (target.wrathMdefIgnoreOnce ? 1 - WRATH.finalMdefIgnorePct / 100 : 1);
     const magicShare = offense.soul?.magicShare ?? Number(magic);
     const physArmor = (target.stats.def ?? 0) * Math.min(
       fracturedArmorDefMultiplier(target.fracturedArmorUntilMs, enc.timeMs),
       brokenEquipmentDefMultiplier(target.brokenEquipmentUntilMs, enc.timeMs),
       scorchedArmorDefMultiplier(target.scorchedArmorUntilMs, enc.timeMs),
+      trinityDefMultiplier(target.trinityDefShredUntilMs, enc.timeMs),
     );
     const armorBeforeBypass = Math.max(0, magicArmor * magicShare + physArmor * (1 - magicShare) - pierce);
     const domainShred = magic
@@ -2612,13 +2621,27 @@ function moveSupportToward(
   }
   const slow = actor.archerSlow && actor.archerSlow.untilMs > enc.timeMs ? actor.archerSlow.factor : 1;
   const chill = actor.boss ? chillMultiplier(actor, enc.timeMs) : 1;
-  const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs), petalTempestMoveFactor(enc, actor), heavenFistSlowFactor(actor.heavenFistSlowUntilMs, enc.timeMs), phantomAmbushSlowFactor(actor.phantomAmbushSlowUntilMs, enc.timeMs)) * combatDt) / 1000;
+  const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs), petalTempestMoveFactor(enc, actor), heavenFistSlowFactor(actor.heavenFistSlowUntilMs, enc.timeMs), phantomAmbushSlowFactor(actor.phantomAmbushSlowUntilMs, enc.timeMs), trinitySlowFactor(actor.trinitySlowUntilMs, enc.timeMs)) * combatDt) / 1000;
   const step = Math.min(speedStep, Math.max(0, d - stopDist));
   const footprint = actor.anim.footprintTiles;
   let moveGoal: GridPoint = goal;
   if (!lineClear(enc.room, actor.pos, goal, footprint)) {
-    const path = findPath(enc.room, cellOf(actor.pos), cellOf(goal), undefined, CHASE_PATH_NODES);
-    if (path && path.length > 0) moveGoal = path[0];
+    const floor = (cell: ReturnType<typeof cellOf>) => isFloor(enc.room, cell);
+    const blocked = footprint !== undefined
+      ? (cell: ReturnType<typeof cellOf>) => !canStand(enc.room, cellCenter(cell.gx, cell.gy), footprint)
+      : undefined;
+    const startCell = cellOf(actor.pos);
+    const raw = findPath8(enc.room, startCell, cellOf(goal), blocked, CHASE_PATH_NODES);
+    if (raw && raw.length > 0) {
+      const candidates = walkSegmentClear(actor.pos, raw[0], floor, footprint)
+        ? raw
+        : [cellCenter(startCell.gx, startCell.gy), ...raw];
+      const smoothed = smoothPath(actor.pos, candidates, floor, footprint);
+      const first = smoothed[0];
+      moveGoal = first && walkSegmentClear(actor.pos, first, floor, footprint)
+        ? first
+        : cellCenter(startCell.gx, startCell.gy);
+    }
   }
   const gd = dist(actor.pos, moveGoal);
   const ux = gd > 1e-9 ? (moveGoal.gx - actor.pos.gx) / gd : 0;
@@ -2647,23 +2670,67 @@ function moveSupportToward(
 }
 
 function chooseSageSkill(enc: Encounter, actor: Combatant, focus: Combatant): { skillId: string | null; target: Combatant } {
-  const enemy = enemiesOf(enc, actor);
-  const cluster = skillReady(actor, SAGE.downpour) ? enemy.filter((foe) => withinSkillRange(actor, foe, SAGE.downpour))
-    .map((foe) => {
-      const cells = skillAreaCells(SKILL_COMBAT_BY_ID[SAGE.downpour].spread!, foe.pos);
-      return { foe, count: enemy.filter((other) => inMarkedCells(cells, other.pos)).length };
-    }).sort((a, b) => b.count - a.count)[0] : undefined;
   const ward = skillReady(actor, SAGE.ward) ? pickSageWardTarget(enc, actor, true) : undefined;
   const choices: Record<string, Combatant | undefined> = {
     [SAGE.ward]: ward,
     [SAGE.enlightenment]: actor,
-    [SAGE.downpour]: cluster && cluster.count >= SKILL_COMBAT_BY_ID[SAGE.downpour].trigger.minTargets! ? cluster.foe : undefined,
     [SAGE.imprisonment]: withinSkillRange(actor, focus, SAGE.imprisonment) ? focus : undefined,
   };
   const id = actor.team === 'hero' && enc.skillMode === 'manual'
     ? consumeQueuedSkill(enc, actor, undefined, (skill) => Boolean(choices[skill]))
     : Object.keys(choices).find((skill) => choices[skill] && skillReady(actor, skill));
   return id ? { skillId: id, target: choices[id]! } : { skillId: null, target: focus };
+}
+
+function tryProcArcaneDownpour(enc: Encounter, actor: Combatant, target: Combatant): void {
+  if (actor.anim !== AEGIS_SAGE_ANIM || !living(actor) || !living(target)) return;
+  if (!(actor.skillPower[SAGE.downpour] > 0)) return;
+  const cost = skillManaCost(actor, SAGE.downpour, enc.timeMs);
+  if (actor.mp < cost) return;
+  const procRoll = nextRandom(enc.rngState);
+  enc.rngState = procRoll.state;
+  if (procRoll.value >= DOWNPOUR_PROC_CHANCE) return;
+  actor.mp = Math.max(0, actor.mp - cost);
+  const level = enc.skillLevels[SAGE.downpour] ?? 1;
+  const { min, max } = arcaneDownpourHitRange(level);
+  let hitCount = min;
+  if (max > min) {
+    const countRoll = nextRandom(enc.rngState);
+    enc.rngState = countRoll.state;
+    hitCount = min + Math.floor(countRoll.value * (max - min + 1));
+  }
+  let empowered = false;
+  if (actor.skillPower[SAGE.wisdom]) {
+    const charges = skillStatusEffect(SAGE.wisdom).modifiers.charges;
+    actor.arcaneWisdomCharges = ((actor.arcaneWisdomCharges ?? 0) + 1) % charges;
+    empowered = actor.arcaneWisdomCharges === 0;
+  }
+  const rule = SKILL_COMBAT_BY_ID[SAGE.downpour];
+  const center = { ...target.pos };
+  enc.events.push({
+    t: enc.timeMs,
+    type: 'sage-release',
+    source: actor.id,
+    target: target.id,
+    skillId: SAGE.downpour,
+    center,
+    empowered,
+    facing: actor.facing,
+    position: { ...actor.pos },
+  });
+  const baseDamage = (rule.damage.base + rule.damage.matkMul * sageMatk(actor)) * (actor.skillPower[SAGE.downpour] ?? 1);
+  (enc.sageCasts ??= []).push({
+    source: actor,
+    target,
+    center,
+    id: SAGE.downpour,
+    releasedAt: enc.timeMs,
+    attackId: enc.nextAttackId++,
+    damage: baseDamage * (1 + (empowered ? sagePower(actor, SAGE.wisdom) : 0) / 100),
+    hitCount,
+    nextCue: 0,
+    procs: { hit: false, crit: false, countered: new Set() },
+  });
 }
 
 function releaseSageSkill(enc: Encounter, actor: Combatant, atk: AttackInProgress, target: Combatant,
@@ -2712,12 +2779,13 @@ function stepSageCasts(enc: Encounter): void {
       enc.events.push({ t: enc.timeMs, type: 'mana-restore', source: SAGE.recovery, actor: cast.source.id, target: target.id, amount });
     };
     if (downpour) {
-      const cells = skillAreaCells(rule.spread!, cast.center);
-      while (cast.nextCue < count && age >= warningMs + cast.nextCue * intervalMs) {
+      const totalHits = cast.hitCount ?? count;
+      if (!living(cast.target)) return false;
+      while (cast.nextCue < totalHits && age >= warningMs + cast.nextCue * intervalMs && living(cast.target)) {
         cast.nextCue++;
-        for (const target of enemiesOf(enc, cast.source)) if (inMarkedCells(cells, target.pos)) impact(target);
+        impact(cast.target);
       }
-      return cast.nextCue < count;
+      return cast.nextCue < totalHits && living(cast.target);
     }
     if (!living(cast.target)) return false;
     if (cast.nextCue === 0 && age >= rule.extra.bindAtMs) {
@@ -3180,7 +3248,7 @@ function startUltimate(enc: Encounter, actor: Combatant, target: Combatant, id: 
   refreshUltimate(enc, actor, id, ultimateHooks(enc));
   const cast = makeUltimate(enc, actor, target, id, center);
   (enc.ultimates ??= []).push(cast);
-  const castMs = id === 'wizard-thunderstorm' || id === GALE_PRISM_BARRAGE || id === STARPOINT_CONSTELLATION || id === PHANTOM_CLONE_AMBUSH || id === TWIN_BREATH_CATACLYSM || id === SERAPHIM_SANCTUARY || id === BRIAR_THORN_MAELSTROM || id === GRAND_CROSS_CATHEDRAL || id === RUNIC_CONVERGENCE || id === ETERNAL_DAMNATION || id === GLACIAL_CATACLYSM || id === GOLDEN_VERDICT || id === CATASTROPHIC_REACTION || id === PETAL_TEMPEST || id === DEATH_CAROUSEL || id === LAST_REAPING || id === HEAVEN_SHATTERING_FIST || id === THOUSAND_CUTS || id === RUNAWAY_FORTUNE ? cast.releaseAt - cast.started : 0;
+  const castMs = id === HEAVENS_WRATH || id === TRINITY_SEVERANCE || id === GALE_PRISM_BARRAGE || id === STARPOINT_CONSTELLATION || id === PHANTOM_CLONE_AMBUSH || id === TWIN_BREATH_CATACLYSM || id === SERAPHIM_SANCTUARY || id === BRIAR_THORN_MAELSTROM || id === GRAND_CROSS_CATHEDRAL || id === RUNIC_CONVERGENCE || id === ABYSSAL_DAMNATION || id === GLACIAL_CATACLYSM || id === CATASTROPHIC_REACTION || id === PETAL_TEMPEST || id === DEATH_CAROUSEL || id === LAST_REAPING || id === HEAVEN_SHATTERING_FIST || id === THOUSAND_CUTS || id === RUNAWAY_FORTUNE ? cast.releaseAt - cast.started : 0;
   const symphony = id === 'bard-grand-symphony' ? BARD_SKILL_CLIPS['battle-song'] : undefined;
   const fixedClip = symphony;
   const timing = fixedClip
@@ -3193,8 +3261,7 @@ function startUltimate(enc: Encounter, actor: Combatant, target: Combatant, id: 
   };
   actor.ultimatePoseId = cast.id;
   actor.lastAttackActivationMs = enc.timeMs;
-  if (cast.verdict) actor.facing = cast.verdict.facing;
-  else faceToward(enc, actor, id === 'wizard-thunderstorm' ? center : target.pos);
+  faceToward(enc, actor, id === HEAVENS_WRATH ? center : target.pos);
   if (id === DEATH_CAROUSEL) actor.attack.carouselFacing = actor.facing;
   setState(actor, 'attack');
   startCooldown(enc, actor, id);
@@ -5242,7 +5309,7 @@ function releaseProjectile(
     ...(shot.bleed ? { bleed: shot.bleed } : {}),
     ...(shot.pierce ? { pierce: shot.pierce } : {}),
     contactHits: shot.skillId === 'samurai-scarlet-crescent' || shot.skillId === 'ninja-kunai-barrage' || shot.skillId === 'ninja-shuriken-fan'
-      ? 1 : skillHitCount(shot.skillId ?? caster.basicSkillId),
+      ? 1 : skillHitCount(shot.skillId ?? caster.basicSkillId, (shot.skillId ?? caster.basicSkillId) ? enc.skillLevels[(shot.skillId ?? caster.basicSkillId)!] ?? 1 : 1),
     ...(shot.ignoreDefense ? { ignoreDefense: true } : {}),
     ...(shot.healAmount !== undefined ? { healAmount: shot.healAmount } : {}),
     pos: { ...caster.pos },
@@ -5420,7 +5487,11 @@ function stepProjectiles(enc: Encounter, dt: number): void {
       const landed = applyContactHits(p.contactHits ?? 1, enc, p.source, p.attackId, target,
         { ...p, damage, ignoreDefense: p.ignoreDefense }, p.id, p.skillId ?? undefined);
       const dodged = !landed && enc.events.at(-1)?.type === 'dodge';
-      const archerPower = enc.actors.find((actor) => actor.id === p.source)?.skillPower[p.skillId ?? ''] ?? 1;
+      const sourceActor = enc.actors.find((actor) => actor.id === p.source);
+      if (p.visual === 'gold-dart' && (!p.skillId || p.skillId === SAGE.dart) && landed && !landed.immune && sourceActor && living(target)) {
+        tryProcArcaneDownpour(enc, sourceActor, target);
+      }
+      const archerPower = sourceActor?.skillPower[p.skillId ?? ''] ?? 1;
       if (p.skillId === 'archer-pinning-shot' && !dodged && living(target)) {
         const untilMs = enc.timeMs + ARCHER_RULES.pinning.durationMs;
         target.archerSlow = { factor: 1 - Math.min(skillStatusEffect('archer-pinning-shot').modifiers.maxSlowPct, ARCHER_RULES.pinning.slowPct * archerPower) / 100, untilMs };
@@ -5881,7 +5952,7 @@ function fieldChaseGoal(enc: Encounter, actor: Combatant, target: Combatant, gap
     if (cached.waypoints) {
       while (cached.waypoints[0] && dist(actor.pos, cached.waypoints[0]) < 0.04) cached.waypoints.shift();
       const next = cached.waypoints[0];
-      if (next && dist(actor.pos, next) < 1.5 && walkSegmentClear(actor.pos, next, floor, footprint)) {
+      if (next && walkSegmentClear(actor.pos, next, floor, footprint)) {
         return { target, goal: next, routed: true };
       }
     }
@@ -5890,16 +5961,22 @@ function fieldChaseGoal(enc: Encounter, actor: Combatant, target: Combatant, gap
   // Finish at any reachable attack position. The target's own cell may be too
   // narrow for the chaser or on the far side of a tree.
   const center = cellCenter(start.gx, start.gy);
-  const waypoints = findPath(enc.room, start,
+  const targetCell = cellOf(target.pos);
+  const rawWaypoints = findPath8(enc.room, start,
     (cell) => {
       const pos = cellCenter(cell.gx, cell.gy);
       return canStand(enc.room, pos, footprint) && canStrikeFrom(pos);
     },
     (cell) => !canStand(enc.room, cellCenter(cell.gx, cell.gy), footprint),
     CHASE_PATH_NODES,
+    (cell) => Math.max(0, Math.hypot(cell.gx - targetCell.gx, cell.gy - targetCell.gy) - reach - 1.5),
   );
-  if (waypoints && (!waypoints[0] || !walkSegmentClear(actor.pos, waypoints[0], floor, footprint))) {
-    waypoints.unshift(center);
+  let waypoints = rawWaypoints;
+  if (waypoints) {
+    if (!waypoints[0] || !walkSegmentClear(actor.pos, waypoints[0], floor, footprint)) {
+      waypoints.unshift(center);
+    }
+    waypoints = smoothPath(actor.pos, waypoints, floor, footprint);
   }
   const first = waypoints?.[0];
   const route = first && walkSegmentClear(actor.pos, first, floor, footprint) ? waypoints : null;
@@ -6813,7 +6890,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   }
   if (actor.ultimatePoseId !== undefined) {
     if (actor.attack) {
-      const fixed = actor.attack.skillId === GALE_PRISM_BARRAGE || actor.attack.skillId === STARPOINT_CONSTELLATION || actor.attack.skillId === PHANTOM_CLONE_AMBUSH || actor.attack.skillId === TWIN_BREATH_CATACLYSM || actor.attack.skillId === SERAPHIM_SANCTUARY || actor.attack.skillId === BRIAR_THORN_MAELSTROM || actor.attack.skillId === GRAND_CROSS_CATHEDRAL || actor.attack.skillId === RUNIC_CONVERGENCE || actor.attack.skillId === ETERNAL_DAMNATION || actor.attack.skillId === GLACIAL_CATACLYSM || actor.attack.skillId === 'bard-grand-symphony' || actor.attack.skillId === GOLDEN_VERDICT || actor.attack.skillId === CATASTROPHIC_REACTION || actor.attack.skillId === PETAL_TEMPEST || actor.attack.skillId === DEATH_CAROUSEL || actor.attack.skillId === LAST_REAPING || actor.attack.skillId === HEAVEN_SHATTERING_FIST || actor.attack.skillId === THOUSAND_CUTS || actor.attack.skillId === RUNAWAY_FORTUNE;
+      const fixed = actor.attack.skillId === TRINITY_SEVERANCE || actor.attack.skillId === GALE_PRISM_BARRAGE || actor.attack.skillId === STARPOINT_CONSTELLATION || actor.attack.skillId === PHANTOM_CLONE_AMBUSH || actor.attack.skillId === TWIN_BREATH_CATACLYSM || actor.attack.skillId === SERAPHIM_SANCTUARY || actor.attack.skillId === BRIAR_THORN_MAELSTROM || actor.attack.skillId === GRAND_CROSS_CATHEDRAL || actor.attack.skillId === RUNIC_CONVERGENCE || actor.attack.skillId === ABYSSAL_DAMNATION || actor.attack.skillId === GLACIAL_CATACLYSM || actor.attack.skillId === 'bard-grand-symphony' || actor.attack.skillId === GOLDEN_VERDICT || actor.attack.skillId === CATASTROPHIC_REACTION || actor.attack.skillId === PETAL_TEMPEST || actor.attack.skillId === DEATH_CAROUSEL || actor.attack.skillId === LAST_REAPING || actor.attack.skillId === HEAVEN_SHATTERING_FIST || actor.attack.skillId === THOUSAND_CUTS || actor.attack.skillId === RUNAWAY_FORTUNE;
       actor.attack.elapsedMs += fixed ? dt : combatDt;
       if (actor.attack.skillId === DEATH_CAROUSEL && (actor.deathCarouselUntilMs ?? 0) > enc.timeMs) {
         const locked = enc.actors.find(other => other.id === actor.attack?.targetId && living(other));
@@ -7169,7 +7246,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     const slow = actor.archerSlow && actor.archerSlow.untilMs > enc.timeMs ? actor.archerSlow.factor : 1;
     const chill = actor.boss ? chillMultiplier(actor, enc.timeMs) : 1;
     if (lanternRooted(actor, enc.timeMs) || (actor.rootUntilMs && enc.timeMs < actor.rootUntilMs)) { setState(actor, 'idle'); return; }
-    const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs), petalTempestMoveFactor(enc, actor), heavenFistSlowFactor(actor.heavenFistSlowUntilMs, enc.timeMs), phantomAmbushSlowFactor(actor.phantomAmbushSlowUntilMs, enc.timeMs)) * combatDt) / 1000;
+    const speedStep = (blessedMoveSpeed(actor, enc.timeMs) * Math.min(slow * chill, lanternChill(actor, enc.timeMs), petalTempestMoveFactor(enc, actor), heavenFistSlowFactor(actor.heavenFistSlowUntilMs, enc.timeMs), phantomAmbushSlowFactor(actor.phantomAmbushSlowUntilMs, enc.timeMs), trinitySlowFactor(actor.trinitySlowUntilMs, enc.timeMs)) * combatDt) / 1000;
     const step = fieldEngagement ? speedStep : Math.min(speedStep, d - reach * 0.9);
     const footprint = actor.anim.footprintTiles;
     let moveGoal: GridPoint = fieldEngagement?.goal ?? target.pos;
@@ -7180,24 +7257,40 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
         gy: actor.pos.gy + (target.pos.gy - actor.pos.gy) * toward,
       };
       if (!lineClear(enc.room, actor.pos, moveGoal, footprint)) {
-        const path = findPath(
+        const floor = (cell: ReturnType<typeof cellOf>) => isFloor(enc.room, cell);
+        const targetCell = cellOf(target.pos);
+        const startCell = cellOf(actor.pos);
+        const raw = findPath8(
           enc.room,
-          cellOf(actor.pos),
+          startCell,
           (cell) => dist(cellCenter(cell.gx, cell.gy), target.pos) <= reach,
           (cell) => !canStand(enc.room, cellCenter(cell.gx, cell.gy), footprint),
           CHASE_PATH_NODES,
+          (cell) => Math.max(0, Math.hypot(cell.gx - targetCell.gx, cell.gy - targetCell.gy) - reach - 1.5),
         );
-        if (path && path.length > 0) {
-          const currentCell = cellOf(actor.pos);
-          moveGoal = lineClear(enc.room, actor.pos, path[0], footprint)
-            ? path[0]
-            : cellCenter(currentCell.gx, currentCell.gy);
+        if (raw && raw.length > 0) {
+          const candidates = walkSegmentClear(actor.pos, raw[0], floor, footprint)
+            ? raw
+            : [cellCenter(startCell.gx, startCell.gy), ...raw];
+          const smoothed = smoothPath(actor.pos, candidates, floor, footprint);
+          const first = smoothed[0];
+          moveGoal = first && lineClear(enc.room, actor.pos, first, footprint)
+            ? first
+            : cellCenter(startCell.gx, startCell.gy);
         }
       }
     } else if (!fieldEngagement && !lineClear(enc.room, actor.pos, target.pos)) {
       // A* chase pathing scales across large 36x36+ maps without hitting the BFS node cap.
-      const path = findPath8(enc.room, cellOf(actor.pos), cellOf(target.pos), undefined, CHASE_PATH_NODES);
-      if (path && path.length > 0) moveGoal = path[0];
+      const floor = (cell: ReturnType<typeof cellOf>) => isFloor(enc.room, cell);
+      const startCell = cellOf(actor.pos);
+      const raw = findPath8(enc.room, startCell, cellOf(target.pos), undefined, CHASE_PATH_NODES);
+      if (raw && raw.length > 0) {
+        const candidates = walkSegmentClear(actor.pos, raw[0], floor)
+          ? raw
+          : [cellCenter(startCell.gx, startCell.gy), ...raw];
+        const smoothed = smoothPath(actor.pos, candidates, floor);
+        if (smoothed.length > 0) moveGoal = smoothed[0];
+      }
     }
     const gd = dist(actor.pos, moveGoal);
     let ux = gd > 1e-9 ? (moveGoal.gx - actor.pos.gx) / gd : 0;
@@ -7286,7 +7379,8 @@ export function troopHealth(enc: Encounter): { hp: number; maxHp: number; deploy
 function petalWoundFactor(actor: Combatant, now: number) {
   const petal = (actor.petalWoundUntilMs ?? 0) > now ? 1 - PETAL_WOUND_ASPD : 1;
   const briar = (actor.briarSlowAspdUntilMs ?? 0) > now ? 1 - BRIAR_MAELSTROM.aspdSlowPct / 100 : 1;
-  return Math.min(petal, briar);
+  const wrath = (actor.wrathElectrocuteUntilMs ?? 0) > now ? 1 - WRATH.electrocuteAspdPct / 100 : 1;
+  return Math.min(petal, briar, wrath);
 }
 
 /** Effective Attack Speed % at which eligible active skills reach instant (0 ms) release windup. */
@@ -7631,7 +7725,7 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
     }
     if (isUltimate(id)) {
       const foe = target ?? hero;
-      const center = id === GOLDEN_VERDICT
+      const center = id === TRINITY_SEVERANCE
         ? hero.pos : ultimateTarget(enc, hero, foe, id)?.center ?? foe.pos;
       if (id === LAST_REAPING && enc.actors[2]) {
         enc.actors[2].hp = Math.floor(enc.actors[2].stats.maxHp * 0.2);

@@ -93,15 +93,15 @@ it('scales regular skills, ultimates, and Arcane Barrier while keeping tile mark
   const { view, addSprite } = fakeSkillView();
   const multiplier = vi.spyOn(scales, 'skillFxScale').mockImplementation((skillId) => {
     if (skillId === 'dragoon-dragonrend-sweep') return 1.5;
-    if (skillId === 'wizard-thunderstorm') return 2;
+    if (skillId === 'wizard-heavens-wrath') return 2;
     if (skillId === 'aegis-sage-arcane-barrier') return 0.75;
     return skillId === 'wizard-storm-rain' ? 3 : 1;
   });
   try {
     encounter.events.push(
       { t: 0, type: 'dragonrend-sweep', source: dragoon.id, facing: 'se' },
-      { t: 0, type: 'ultimate-fx', castId: 1, skillId: 'wizard-thunderstorm',
-        effect: 'lightning-bolt', source: dragoon.id, at: dragoon.pos },
+      { t: 0, type: 'ultimate-fx', castId: 1, skillId: 'wizard-heavens-wrath',
+        effect: 'wrath-bolt', source: dragoon.id, at: dragoon.pos },
       { t: 0, type: 'storm-mark', stormId: 1, source: dragoon.id, skillId: 'wizard-storm-rain',
         center: dragoon.pos, cells: [] },
     );
@@ -267,27 +267,21 @@ it.each([
 });
 
 it.each([
-  ['se', 0], ['sw', 7], ['nw', 14], ['ne', 21],
-] as const)('keeps Golden Verdict’s %s hilt fixed through its impact frame', (facing, offset) => {
-  const id = 'warden-sword-spin';
+  ['se', 0], ['sw', 15], ['nw', 30], ['ne', 45],
+] as const)('plays Trinity Severance %s 4-direction clockwise sweep frames', (facing, offset) => {
+  const id = 'warden-trinity-severance';
   const { encounter } = createSkillDemo('warden', id, CRYPT_ROOM);
   const [warden] = encounter.actors;
   const { view, addSprite } = fakeSkillView();
   encounter.events.push({ type: 'ultimate-fx', skillId: id, t: 0, source: warden.id, castId: 1,
-    effect: 'verdict-blade', at: { ...warden.pos }, facing, untilMs: 2600, reachScale: 1 });
+    effect: 'trinity-slash-1', at: { ...warden.pos }, facing, follow: warden.id });
   view.sync(encounter, true);
-  expect(addSprite).toHaveBeenCalledWith(0, 0, 'ultimate-fx-warden-golden-verdict/verdict-blade.png');
-  const sword = addSprite.mock.results[0].value;
-  const pivot = sword.setPosition.mock.lastCall;
-  expect(sword.setFrame).toHaveBeenLastCalledWith(offset);
-  encounter.timeMs = 2360;
+  expect(addSprite).toHaveBeenCalledWith(0, 0, 'ultimate-fx-warden-trinity-severance/trinity-slash-1.png');
+  const slash = addSprite.mock.results[0].value;
+  expect(slash.setFrame).toHaveBeenLastCalledWith(offset);
+  encounter.timeMs = 300;
   view.sync(encounter, true);
-  expect(sword.setFrame).toHaveBeenLastCalledWith(offset+4);
-  encounter.timeMs = 2500;
-  view.sync(encounter, true);
-  expect(sword.setFrame).toHaveBeenLastCalledWith(offset+6);
-  expect(sword.setPosition).toHaveBeenLastCalledWith(...pivot!);
-  expect(sword.setScale).toHaveBeenLastCalledWith(CRYPT_ROOM.projection.halfW/32, CRYPT_ROOM.projection.halfH/16);
+  expect(slash.setFrame).toHaveBeenLastCalledWith(offset + 5);
 });
 
 it('tracks the moving Death Carousel ring, rotates the four-way barrage, and clears on cancel', () => {

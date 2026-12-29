@@ -19,7 +19,7 @@ const statKeys = Object.keys(ARENA_STATS) as ArenaStat[];
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const fractionalStats = new Set<ArenaStat>(['range', 'moveSpeed', 'mpRegenPerSec']);
 const defaults: Partial<Record<LiveClassId, string[]>> = {
-  warden: ['warden-shielded-lunge', 'warden-sword-spin', 'warden-sweeping-cut'],
+  warden: ['warden-shielded-lunge', 'warden-trinity-severance', 'warden-sweeping-cut'],
   wizard: ['wizard-firebolt', 'wizard-ignite', 'wizard-frost-nova'],
 };
 

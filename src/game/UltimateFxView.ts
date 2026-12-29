@@ -18,7 +18,7 @@ const OVERSIZED_CIRCLE_EFFECTS = new Set([
   'cuts-arena', 'cuts-finisher',
   'star-ring', 'star-detonation',
   'reaction-warning', 'reaction-rupture', 'reaction-chain', 'reaction-finale', 'reaction-residue',
-  'coffin-ritual', 'coffin-explosion',
+  'abyssal-pool-spawn', 'abyssal-pool-idle', 'shadow-tendrils-back', 'shadow-tendrils-front', 'shadow-tendrils-retract', 'abyssal-implosion', 'eternal-torment-slam',
   'fortune-explosion', 'fortune-coins',
 ]);
 
@@ -87,7 +87,7 @@ export class UltimateFxView {
     for (const entry of this.playing) {
       const { cue } = entry;
       if (cue.castId !== castId || cue.effect === 'ally-emblem') continue;
-      if (cancelled && (cue.skillId === 'warden-sword-spin' || cue.skillId === 'alchemist-catastrophic-reaction' || cue.skillId === 'samurai-thousand-petal-tempest' || cue.skillId === 'gunner-death-carousel' || cue.skillId === 'reaper-last-reaping' || cue.skillId === 'brawler-heaven-shattering-fist' || cue.skillId === 'rogue-thousand-cuts' || cue.skillId === 'merchant-runaway-fortune' || cue.skillId === 'archer-gale-prism-barrage' || cue.skillId === 'fencer-starpoint-constellation' || cue.skillId === 'ninja-phantom-clone-ambush' || cue.skillId === 'dragoon-twin-breath-cataclysm' || cue.skillId === 'priest-seraphim-sanctuary' || cue.skillId === 'druid-briar-thorn-maelstrom' || cue.skillId === 'crusader-grand-cross-cathedral' || cue.skillId === 'aegis-sage-runic-convergence' || cue.skillId === 'necromancer-eternal-damnation' || cue.skillId === 'cryomancer-glacial-cataclysm')) {
+      if (cancelled && (cue.skillId === 'warden-trinity-severance' || cue.skillId === 'alchemist-catastrophic-reaction' || cue.skillId === 'samurai-thousand-petal-tempest' || cue.skillId === 'gunner-death-carousel' || cue.skillId === 'reaper-last-reaping' || cue.skillId === 'brawler-heaven-shattering-fist' || cue.skillId === 'rogue-thousand-cuts' || cue.skillId === 'merchant-runaway-fortune' || cue.skillId === 'archer-gale-prism-barrage' || cue.skillId === 'fencer-starpoint-constellation' || cue.skillId === 'ninja-phantom-clone-ambush' || cue.skillId === 'dragoon-twin-breath-cataclysm' || cue.skillId === 'priest-seraphim-sanctuary' || cue.skillId === 'druid-briar-thorn-maelstrom' || cue.skillId === 'crusader-grand-cross-cathedral' || cue.skillId === 'aegis-sage-runic-convergence' || cue.skillId === 'necromancer-abyssal-damnation' || cue.skillId === 'cryomancer-glacial-cataclysm' || cue.skillId === 'wizard-heavens-wrath')) {
         entry.cue = { ...cue, t: time, untilMs: time };
         continue;
       }
