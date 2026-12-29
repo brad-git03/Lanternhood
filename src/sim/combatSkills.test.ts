@@ -10,6 +10,7 @@ import {
 } from './encounter';
 import { createProgression } from './progression';
 import { cellCenter, CRYPT_ROOM } from './room';
+import { SKILL_BY_ID } from './skills';
 import { deriveStats, DRAGOON_TROOP, WIZARD_TROOP } from './troops';
 
 type Ev<T extends EncounterEvent['type']> = Extract<EncounterEvent, { type: T }>;
@@ -338,7 +339,7 @@ describe('Merchant skills', () => {
       waves: [enemies],
     }, { seed: 7, skillLevels });
 
-  it('Appraise Weakness: marks highest-HP enemy for 4 s and boosts incoming hit damage by 20%', () => {
+  it('Appraise Weakness: marks highest-HP enemy for 5 s and boosts incoming hit damage by 15%', () => {
     const enc = merchantVs([
       skel('low', 2, -1, { maxHp: 80 }),
       skel('high', 2, 0, { maxHp: 300 }),
@@ -347,7 +348,8 @@ describe('Merchant skills', () => {
     const mark = ofType(enc, 'appraise-mark')[0];
     expect(mark.target).toBe('high');
     expect(mark.bonusPct).toBe(SKILL_TUNING.appraiseWeakness.bonusDamagePct);
-    expect(mark.untilMs - mark.t).toBeCloseTo(SKILL_TUNING.appraiseWeakness.durationMs, 6);
+    expect(mark.bonusPct).toBe(15);
+    expect(mark.untilMs - mark.t).toBeCloseTo(5000, 6);
 
     run(enc, (e) => ofType(e, 'hit').some((h) => h.target === 'high' && h.appraised));
     const hit = ofType(enc, 'hit').find((h) => h.target === 'high' && h.appraised)!;
@@ -355,14 +357,62 @@ describe('Merchant skills', () => {
     expect(hit.damage).toBeGreaterThan(7);
   });
 
-  it('Coin Burst: deals 1.35x damage and stuns the target for 1 s', () => {
+  it('Coin Burst: deals 180% ATK damage and stuns the target for 1.5 s', () => {
     const enc = merchantVs([skel('a', 2, -1, { maxHp: 300 })]);
     run(enc, (e) => ofType(e, 'coin-burst').length > 0);
     const burst = ofType(enc, 'coin-burst')[0];
     const hit = ofType(enc, 'hit').find((h) => h.skillId === 'merchant-coin-burst')!;
     expect(hit.damage).toBeGreaterThanOrEqual(Math.round(8 * SKILL_TUNING.coinBurst.damageMul));
-    expect(burst.stunUntilMs - burst.t).toBe(SKILL_TUNING.coinBurst.stunMs);
+    expect(burst.stunUntilMs - burst.t).toBe(1500);
     expect(actor(enc, 'a').stunUntilMs).toBe(burst.stunUntilMs);
+  });
+
+  it('Heavy Overhead, Bribe, Greataxe Cleave, War Chest, and Runaway Fortune DEF shred priority', () => {
+    // Verify skill configs (CD, MP, range, shield)
+    expect(SKILL_BY_ID['merchant-appraise-weakness']).toMatchObject({ cooldownMs: 8000, manaCost: 10 });
+    expect(SKILL_BY_ID['merchant-bribe-distract']).toMatchObject({ cooldownMs: 7000, manaCost: 8 });
+    expect(SKILL_BY_ID['merchant-coin-burst']).toMatchObject({ cooldownMs: 6000, manaCost: 10 });
+    expect(SKILL_BY_ID['merchant-greataxe-cleave']).toMatchObject({ cooldownMs: 5500, manaCost: 12 });
+    expect(SKILL_BY_ID['merchant-heavy-overhead']).toMatchObject({ cooldownMs: 5000, manaCost: 10 });
+    expect(SKILL_BY_ID['merchant-runaway-fortune']).toMatchObject({ cooldownMs: 40000, manaCost: 22 });
+    expect(SKILL_BY_ID['merchant-greed-is-good']).toMatchObject({ cooldownMs: 18000 });
+    expect(SKILL_TUNING.greataxeCleave.rangeTiles).toBe(3);
+    expect(SKILL_TUNING.warChest.shieldFraction).toBe(0.12);
+    expect(SKILL_TUNING.bribeDistract).toMatchObject({ damageMul: 1, reductionPct: 20, durationMs: 4000 });
+
+    // Heavy Overhead deals 275% base vs Appraised (plus Appraise +15% incoming = 316) and applies -15% DEF without stacking with Broken Equipment (-25%).
+    const enc = merchantVs([skel('tank', 2, -1, { maxHp: 5000, def: 100, flee: 0, element: 'neutral' })], {
+      'merchant-heavy-overhead': 1,
+      'merchant-war-chest': 1,
+    });
+    const m = actor(enc, 'merchant');
+    const tank = actor(enc, 'tank');
+    m.stats.damage = 100; m.stats.hit = 1000; m.stats.critChancePct = 0; m.stats.maxMp = m.mp = 100;
+    m.skillPower['merchant-heavy-overhead'] = 1;
+    // War Chest gives 12% Max HP shield at wave start.
+    expect(m.shield?.skillId).toBe('merchant-war-chest');
+    expect(m.shield?.amount).toBe(Math.round(m.stats.maxHp * 0.12));
+    tank.appraiseMark = { bonusPct: 15, untilMs: 10_000 };
+    enc.skillMode = 'manual';
+    queueManualSkill(enc, m.id, 'merchant-heavy-overhead');
+    run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'merchant-heavy-overhead'));
+    const hoHit = ofType(enc, 'hit').find((h) => h.skillId === 'merchant-heavy-overhead')!;
+    // 220% * 1.25 = 275 base, then * 1.15 Appraise mark = 316 (round(316.25)).
+    expect(hoHit.damage).toBe(316);
+    expect(tank.heavyOverheadDefUntilMs).toBeCloseTo(hoHit.t + 5000);
+    // Next basic hit sees -15% DEF (100 -> 85).
+    tank.appraiseMark = null;
+    m.attack = null; m.cooldownMs = 0;
+    run(enc, (e) => ofType(e, 'hit').some((h) => h.attacker === 'merchant' && !h.skillId));
+    const afterHo = ofType(enc, 'hit').find((h) => h.attacker === 'merchant' && !h.skillId)!;
+    expect(afterHo.damage - afterHo.hpLost).toBe(85);
+    // With Broken Equipment (-25%) also active, strongest applies (-25% => 75 DEF, NOT -40%).
+    tank.brokenEquipmentUntilMs = enc.timeMs + 6000;
+    m.attack = null; m.cooldownMs = 0;
+    const beforeBe = ofType(enc, 'hit').filter((h) => h.attacker === 'merchant' && !h.skillId).length;
+    run(enc, (e) => ofType(e, 'hit').filter((h) => h.attacker === 'merchant' && !h.skillId).length > beforeBe);
+    const afterBe = ofType(enc, 'hit').filter((h) => h.attacker === 'merchant' && !h.skillId).at(-1)!;
+    expect(afterBe.damage - afterBe.hpLost).toBe(75);
   });
 
   it('Greed is Good: emits greed-pop on victory when the Merchant survives', () => {
@@ -410,38 +460,37 @@ describe('Ninja, Brawler, Crusader, and Gunner skills', () => {
     expect(smite.damage).toBeGreaterThanOrEqual(Math.round(7 * SKILL_TUNING.judgementSmite.damageMul * SKILL_TUNING.judgementSmite.undeadMul));
   });
 
-  it('Gunner: Armor-Piercing Round hits highest-HP / boss target in range, ignoring out-of-range bosses', () => {
+  it('Gunner: Deadeye Cannon hits highest-HP / boss target in range, ignoring out-of-range bosses', () => {
     const enc = newHeroVs('gunner', [
       skel('a', 2, -1, { maxHp: 80 }),
       { ...skel('boss', 2, 0, { maxHp: 400 }), boss: 'mini' },
       { ...skel('far-mvp', 10, 10, { maxHp: 900 }), boss: 'mvp' },
     ]);
-    run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'gunner-armor-piercing-round'));
-    const hit = ofType(enc, 'hit').find((h) => h.skillId === 'gunner-armor-piercing-round')!;
+    run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'gunner-deadeye-cannon'));
+    const hit = ofType(enc, 'hit').find((h) => h.skillId === 'gunner-deadeye-cannon')!;
     expect(hit.target).toBe('boss');
-    expect(hit.damage).toBeGreaterThanOrEqual(Math.round(7 * SKILL_TUNING.armorPiercing.damageMul));
-    const release = ofType(enc, 'cast-release').find((e) => e.projectileId === hit.projectileId)!;
-    expect(release.gunnerShot?.clip).toBe('armor-piercing');
-    const cue = release.gunnerShot!;
+    expect(hit.damage).toBeGreaterThanOrEqual(Math.round(7 * SKILL_TUNING.deadeyeCannon.damageMul));
+    const fire = ofType(enc, 'deadeye-fire')[0]!;
+    expect(fire.shot.clip).toBe('armor-piercing');
+    const cue = fire.shot;
     const before = gunnerShotSockets(cue, enc.room.projection, 2);
-    const gunner = actor(enc, release.caster);
+    const gunner = actor(enc, fire.source);
     gunner.pos.gx += 1;
     gunner.facing = 'sw';
     expect(gunnerShotSockets(cue, enc.room.projection, 2)).toEqual(before);
     expect(before.muzzle).not.toEqual(before.lock);
   });
 
-  it('keeps the equipped siege musket on the Armor-Piercing projectile from release', () => {
-    const demo = createSkillDemo('gunner', 'gunner-armor-piercing-round', { ...CRYPT_ROOM, walls: [] });
+  it('keeps the equipped siege musket on the Deadeye Cannon shot cue from release', () => {
+    const demo = createSkillDemo('gunner', 'gunner-deadeye-cannon', { ...CRYPT_ROOM, walls: [] });
     const enc = demo.encounter;
     actor(enc, 'gunner').equippedWeaponId = 'sovereign-siege-musket';
     demo.play();
-    run(enc, () => ofType(enc, 'cast-release').length > 0, 1500);
-    expect(ofType(enc, 'cast-release')[0].gunnerShot?.weaponId).toBe('sovereign-siege-musket');
-    expect(enc.projectiles[0]).toMatchObject({ visual: 'armor-piercing-bullet', weaponId: 'sovereign-siege-musket' });
+    run(enc, () => ofType(enc, 'deadeye-fire').length > 0, 1500);
+    expect(ofType(enc, 'deadeye-fire')[0].shot.weaponId).toBe('sovereign-siege-musket');
   });
 
-  it('Reaper: Crimson Eclipse hits 2 tiles around her, Blood Harvest cleaves and heals, Executioner\'s Mark executes, and Grim Momentum refunds cooldown on crit', () => {
+  it('Reaper: Crimson Eclipse hits 2 tiles around her, Blood Harvest cleaves and heals, and Executioner\'s Mark executes', () => {
     const eclipseEnc = newHeroVs('reaper', [
       skel('near', 1, -1, { maxHp: 300 }),
       skel('edge', 2, 0, { maxHp: 300 }),
@@ -454,22 +503,24 @@ describe('Ninja, Brawler, Crusader, and Gunner skills', () => {
 
     const enc = newHeroVs('reaper', [skel('a', 1, -1, { maxHp: 300 }), skel('b', 1, 0, { maxHp: 300 })]);
     const reaper = enc.actors.find((a) => a.id === 'reaper')!;
-    // Reserve enough mana for the skill sequence before the first regen tick.
-    reaper.stats.maxMp = reaper.mp = 100;
-    reaper.hp = 30;
+    reaper.stats.maxHp = 1000;
+    reaper.hp = 500;
     reaper.stats.critChancePct = 100;
     run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'reaper-blood-harvest'));
     expect(ofType(enc, 'hit').filter((h) => h.skillId === 'reaper-blood-harvest')).toHaveLength(2);
     expect(ofType(enc, 'blood-harvest')).toMatchObject([{ source: 'reaper', t: enc.timeMs }]);
     expect(ofType(enc, 'heal').some((h) => h.source === 'reaper' && h.skillId === 'reaper-blood-harvest')).toBe(true);
-    expect(ofType(enc, 'grim-momentum').some((g) => g.actor === 'reaper')).toBe(true);
+    expect(ofType(enc, 'grim-momentum')).toHaveLength(0);
 
-    const execEnc = newHeroVs('reaper', [skel('low', 1, -1, { maxHp: 200 })]);
-    execEnc.actors.find((a) => a.id === 'low')!.hp = 50;
+    const execEnc = newHeroVs('reaper', [skel('low', 1, -1, { maxHp: 2000 })]);
+    const execReaper = execEnc.actors.find((a) => a.id === 'reaper')!;
+    execReaper.stats.maxHp = 1000;
+    execReaper.hp = 1000;
+    execEnc.actors.find((a) => a.id === 'low')!.hp = 500;
     run(execEnc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'reaper-executioners-mark'));
     const execHit = ofType(execEnc, 'hit').find((h) => h.skillId === 'reaper-executioners-mark')!;
     expect(execHit).toMatchObject({
-      damage: Math.round(Math.round(7 * SKILL_TUNING.executionersMark.executeMul) * 0.7),
+      damage: Math.round(Math.round(1000 * SKILL_TUNING.executionersMark.executeMaxHpPct / 100) * 0.7),
       element: 'ghost',
     });
   });

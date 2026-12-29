@@ -16,7 +16,7 @@ import {
   getTroopProgress, respecSkills, setHidePartyCards, SKILL_RESPEC_COST, skillLevel, skillPrereqMet, upgradeSkill, xpToNext, type Progression,
 } from '../sim/progression';
 import { combatPowerBreakdown } from '../sim/combatPower';
-import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, skillPowerPct, skillsForTroop } from '../sim/skills';
+import { formatSkillCooldown, formatSkillCost, isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, skillPowerPct, skillsForTroop } from '../sim/skills';
 import { ENCHANT_PROCS } from '../sim/enchanting';
 import { deriveStats, ROSTER } from '../sim/troops';
 
@@ -83,6 +83,14 @@ export function describeCombatEvent(e: EncounterEvent, nameOf: (id: string) => s
     case 'buckshot-blast': return `${t}s  ${nameOf(e.source)} fires Buckshot Blast`;
     case 'gunner-backstep-fire': return `${t}s  ${nameOf(e.source)} fires Backstep Shot`;
     case 'quick-reload': return `${t}s  ${nameOf(e.actor)} triggers Quick Reload`;
+    case 'trigger-rush-cast': return `${t}s  ${nameOf(e.actor)} activates ${e.empowered ? 'Empowered ' : ''}Trigger Rush`;
+    case 'trigger-rush-followup': return `${t}s  ${nameOf(e.source)} fires rapid Trigger Rush shot at ${nameOf(e.target)}`;
+    case 'deadeye-aim': return `${t}s  ${nameOf(e.source)} locks Deadeye Cannon onto ${nameOf(e.target)}`;
+    case 'deadeye-fire': return `${t}s  ${nameOf(e.source)} fires ${e.empowered ? 'Empowered ' : ''}Deadeye Cannon at ${nameOf(e.target)}`;
+    case 'withering-brand-cast': return `${t}s  ${nameOf(e.source)} brands ${e.targets.length} foes with Withering Brand`;
+    case 'gravebind-field-spawn': return `${t}s  ${nameOf(e.source)} summons Gravebind Field`;
+    case 'soulbound-legion-cast': return `${t}s  ${nameOf(e.actor)} invokes ${e.empowered ? 'Empowered ' : ''}Soulbound Legion`;
+    case 'necromancer-decay-tick': return '';
     case 'grim-momentum': return `${t}s  ${nameOf(e.actor)} triggers Grim Momentum`;
     case 'death-arrival-start':
     case 'death-arrival-slash':
@@ -91,6 +99,19 @@ export function describeCombatEvent(e: EncounterEvent, nameOf: (id: string) => s
     case 'crimson-eclipse': return `${t}s  ${nameOf(e.source)} unleashes Crimson Eclipse`;
     case 'moon-slice': return `${t}s  ${nameOf(e.source)} unleashes Moon Slice`;
     case 'shuriken-sparks-burst': return `${t}s  ${nameOf(e.source)} detonates Shuriken Sparks`;
+    case 'shadow-clone-summon': return `${t}s  ${nameOf(e.actor)} summons 2 Shadow Clones`;
+    case 'shadow-clone-echo': return `${t}s  ${nameOf(e.source)}'s Shadow Clones echo strike on ${nameOf(e.target)}`;
+    case 'thunder-seal-cast': return `${t}s  ${nameOf(e.source)} marks ${nameOf(e.target)} with Thunder Seal`;
+    case 'thunder-seal-reaction': return `${t}s  ${nameOf(e.source)} triggers ${e.kind === 'overload' ? 'Overload' : 'Shadow Discharge'} on ${nameOf(e.target)}`;
+    case 'meteor-knuckle': return `${t}s  ${nameOf(e.source)} unleashes Meteor Knuckle (${e.stacks} Momentum)`;
+    case 'iron-reversal-stance': return `${t}s  ${nameOf(e.actor)} enters Iron Reversal stance`;
+    case 'iron-reversal-counter': return `${t}s  ${nameOf(e.actor)} parries and counters ${nameOf(e.target)} with Iron Reversal`;
+    case 'comet-drive': return `${t}s  ${nameOf(e.source)} lunges with ${e.empowered ? 'Empowered ' : ''}Comet Drive`;
+    case 'covenant-cast': return `${t}s  ${nameOf(e.actor)} raises Guardian's Covenant`;
+    case 'covenant-intercept': return `${t}s  ${nameOf(e.crusader)} intercepts ${e.amount} damage for ${nameOf(e.ally)}`;
+    case 'aegis-reprisal': return `${t}s  ${nameOf(e.source)} slams down with Aegis Reprisal`;
+    case 'sanctified-bastion-zone': return `${t}s  ${nameOf(e.source)} consecrates a Sanctified Bastion`;
+    case 'sanctified-bastion-pulse': return `${t}s  ${nameOf(e.source)}'s Sanctified Bastion pulses (#${e.pulseIndex + 1})`;
     case 'bullet-rain': return `${t}s  ${nameOf(e.source)} fires Bullet Rain`;
     case 'charging-wave': return `${t}s  ${nameOf(e.source)} unleashes Charging Wave`;
     case 'sanctuary-field': return `${t}s  ${nameOf(e.source)} projects Sanctuary healing field`;
@@ -101,6 +122,10 @@ export function describeCombatEvent(e: EncounterEvent, nameOf: (id: string) => s
     case 'wave-cleared': return `${t}s  Wave ${e.wave + 1} cleared`;
     case 'wave-start': return `${t}s  Wave ${e.wave + 1} enters`;
     case 'archer-volley': return `${t}s  ${nameOf(e.source)} fires Volley`;
+    case 'skyfall-arrowstorm-start': return `${t}s  ${nameOf(e.source)} calls down Skyfall Arrowstorm`;
+    case 'skyfall-arrowstorm-wave': return '';
+    case 'horizon-piercer-hit': return `${t}s  ${nameOf(e.source)}'s Horizon Piercer pierces ${nameOf(e.target)}${e.longshot ? ' (Longshot)' : ''}`;
+    case 'predators-tether': return `${t}s  ${nameOf(e.source)} tethers ${nameOf(e.target)}${e.rooted ? ' (Rooted)' : ''}`;
     case 'archer-quickstep': return `${t}s  ${nameOf(e.actor)} retreats with Quickstep`;
     case 'archer-pinned': return `${t}s  ${nameOf(e.target)} is slowed`;
     case 'archer-marked': return `${t}s  ${nameOf(e.target)} is marked`;
@@ -518,7 +543,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
           </div>
           <p class="skill-desc">${s.description}</p>
           ${targeting ? `<small class="skill-targeting">${targeting}</small>` : ''}
-          ${ultimate ? `<ul class="ultimate-details"><li><b>Mana</b> ${s.manaCost} MP${duration ? ` · ${fmt(duration/1000)} s` : ''}</li>
+          ${ultimate ? `<ul class="ultimate-details"><li><b>${s.hpCostPct ? 'Cost' : 'Mana'}</b> ${formatSkillCost(s)}${duration ? ` · ${fmt(duration/1000)} s` : ''}</li>
             ${ultimate.map(([label,value])=>`<li><b>${label}</b> ${value}</li>`).join('')}</ul>` : ''}
           <div class="skill-scaling">
             ${s.ultimate ? '' : `<span>Power <strong>${isLocked ? '0%' : `${curPct}%`}</strong>${nextPct ? ` → <b class="skill-next">${nextPct}%</b>` : ''}</span>`}

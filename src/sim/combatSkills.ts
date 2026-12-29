@@ -25,19 +25,19 @@ export type LiveSkillId =
   | 'merchant-bribe-distract' | 'merchant-heavy-overhead' | 'merchant-war-chest'
   | 'rogue-killing-intent' | 'rogue-backstab' | 'rogue-fan-of-knives' | 'rogue-evasion'
   | 'rogue-venom-coating' | 'rogue-shadow-step' | 'rogue-lethality'
-  | 'ninja-shuriken-fan' | 'ninja-shadow-star' | 'ninja-shuriken-sparks' | 'ninja-smoke-veil'
-  | 'ninja-kunai-barrage' | 'ninja-caltrops' | 'ninja-shadow-reflex'
-  | 'brawler-flurry-of-blows' | 'brawler-spinning-kick' | 'brawler-charging-wave' | 'brawler-counter-stance'
-  | 'brawler-concussive-blow' | 'brawler-iron-guard' | 'brawler-combo-rhythm'
-  | 'crusader-enrage-call' | 'crusader-judgement-smite' | 'crusader-shield-slam' | 'crusader-bastion-of-faith'
-  | 'crusader-consecrated-ground' | 'crusader-divine-intervention' | 'crusader-divine-retribution' | 'crusader-retribution'
-  | 'gunner-buckshot-blast' | 'gunner-armor-piercing-round' | 'gunner-bullet-rain' | 'gunner-quick-reload'
+  | 'ninja-shuriken-fan' | 'ninja-shadow-star' | 'ninja-thunder-seal' | 'ninja-smoke-veil'
+  | 'ninja-shadow-clone-technique' | 'ninja-caltrops' | 'ninja-shadow-reflex'
+  | 'brawler-flurry-of-blows' | 'brawler-spinning-kick' | 'brawler-comet-drive' | 'brawler-counter-stance'
+  | 'brawler-concussive-blow' | 'brawler-iron-reversal' | 'brawler-meteor-knuckle' | 'brawler-combo-rhythm'
+  | 'crusader-enrage-call' | 'crusader-judgement-smite' | 'crusader-aegis-reprisal' | 'crusader-bastion-of-faith'
+  | 'crusader-sanctified-bastion' | 'crusader-divine-intervention' | 'crusader-guardians-covenant' | 'crusader-retribution'
+  | 'gunner-buckshot-blast' | 'gunner-deadeye-cannon' | 'gunner-trigger-rush' | 'gunner-quick-reload'
   | 'gunner-incendiary-round' | 'gunner-backstep-shot' | 'gunner-steady-aim'
   | 'reaper-deaths-arrival' | 'reaper-blood-pact' | 'reaper-blood-harvest' | 'reaper-crimson-eclipse' | 'reaper-executioners-mark' | 'reaper-grim-momentum'
   | 'dragoon-dragon-fang' | 'dragoon-dragons-spirit' | 'dragoon-skyward-leap' | 'dragoon-piercing-skewer' | 'dragoon-dragonrend-sweep' | 'dragoon-tailwind-stride' | 'dragoon-impale'
   | 'samurai-youmuus-strike' | 'samurai-blade-reversal' | 'samurai-scarlet-crescent' | 'samurai-triple-slash' | 'samurai-death-mark' | 'samurai-crimson-iaido' | 'samurai-blade-rhythm' | 'samurai-heartseeker'
   | 'alchemist-catalytic-reaction' | 'alchemist-experimental-elixir' | 'alchemist-miasma-pool' | 'alchemist-tonic-toss' | 'alchemist-volatile-flask' | 'alchemist-volatile-brew' | 'alchemist-alchemical-haste'
-  | 'archer-pinning-shot' | 'archer-piercing-shot' | 'archer-volley' | 'archer-quickstep'
+  | 'archer-predators-tether' | 'archer-horizon-piercer' | 'archer-skyfall-arrowstorm' | 'archer-quickstep'
   | 'aegis-sage-arcane-downpour' | 'aegis-sage-runic-imprisonment' | 'aegis-sage-arcane-enlightenment' | 'aegis-sage-aegis-ward' | 'aegis-sage-arcane-wisdom' | 'aegis-sage-mystic-resistance' | 'aegis-sage-aether-recovery'
   | 'archer-marked-prey' | 'archer-eagle-eye'
   | 'fencer-feinting-step' | 'fencer-piercing-lunge' | 'fencer-riposte' | 'fencer-en-garde' | 'fencer-duelists-precision' | 'fencer-masterful-parry' | 'fencer-exploit-weakness';
@@ -56,11 +56,11 @@ export const LIVE_SKILLS: Record<'warden' | 'wizard' | 'priest' | 'bard' | 'merc
   bard: ['bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord', 'bard-lullaby', 'bard-discord', 'bard-inspiring-aura', 'bard-encore'],
   merchant: ['merchant-appraise-weakness', 'merchant-greataxe-cleave', 'merchant-bribe-distract', 'merchant-heavy-overhead', 'merchant-coin-burst', 'merchant-greed-is-good', 'merchant-war-chest'],
   rogue: ['rogue-killing-intent', 'rogue-backstab', 'rogue-venom-coating', 'rogue-shadow-step', 'rogue-fan-of-knives', 'rogue-evasion', 'rogue-lethality'],
-  ninja: ['ninja-shuriken-sparks', 'ninja-shadow-star', 'ninja-kunai-barrage', 'ninja-caltrops', 'ninja-shuriken-fan', 'ninja-smoke-veil', 'ninja-shadow-reflex'],
-  brawler: ['brawler-spinning-kick', 'brawler-charging-wave', 'brawler-concussive-blow', 'brawler-iron-guard', 'brawler-flurry-of-blows', 'brawler-counter-stance', 'brawler-combo-rhythm'],
-  crusader: ['crusader-enrage-call', 'crusader-divine-intervention', 'crusader-divine-retribution', 'crusader-consecrated-ground', 'crusader-shield-slam', 'crusader-judgement-smite', 'crusader-bastion-of-faith', 'crusader-retribution'],
-  gunner: ['gunner-armor-piercing-round', 'gunner-backstep-shot', 'gunner-bullet-rain', 'gunner-incendiary-round', 'gunner-buckshot-blast', 'gunner-quick-reload', 'gunner-steady-aim'],
-  archer: ['archer-quickstep', 'archer-piercing-shot', 'archer-volley', 'archer-marked-prey', 'archer-pinning-shot', 'archer-eagle-eye'],
+  ninja: ['ninja-shadow-clone-technique', 'ninja-thunder-seal', 'ninja-shadow-star', 'ninja-caltrops', 'ninja-shuriken-fan', 'ninja-smoke-veil', 'ninja-shadow-reflex'],
+  brawler: ['brawler-iron-reversal', 'brawler-meteor-knuckle', 'brawler-comet-drive', 'brawler-spinning-kick', 'brawler-concussive-blow', 'brawler-flurry-of-blows', 'brawler-counter-stance', 'brawler-combo-rhythm'],
+  crusader: ['crusader-enrage-call', 'crusader-divine-intervention', 'crusader-guardians-covenant', 'crusader-sanctified-bastion', 'crusader-aegis-reprisal', 'crusader-judgement-smite', 'crusader-bastion-of-faith', 'crusader-retribution'],
+  gunner: ['gunner-trigger-rush', 'gunner-deadeye-cannon', 'gunner-backstep-shot', 'gunner-incendiary-round', 'gunner-buckshot-blast', 'gunner-quick-reload', 'gunner-steady-aim'],
+  archer: ['archer-quickstep', 'archer-horizon-piercer', 'archer-skyfall-arrowstorm', 'archer-marked-prey', 'archer-predators-tether', 'archer-eagle-eye'],
   reaper: ['reaper-deaths-arrival', 'reaper-blood-pact', 'reaper-crimson-eclipse', 'reaper-blood-harvest', 'reaper-executioners-mark', 'reaper-grim-momentum'],
   dragoon: ['dragoon-dragons-spirit', 'dragoon-dragon-fang', 'dragoon-dragonrend-sweep', 'dragoon-piercing-skewer', 'dragoon-skyward-leap', 'dragoon-tailwind-stride', 'dragoon-impale'],
   samurai: ['samurai-blade-reversal', 'samurai-scarlet-crescent', 'samurai-youmuus-strike', 'samurai-triple-slash', 'samurai-crimson-iaido', 'samurai-death-mark', 'samurai-blade-rhythm', 'samurai-heartseeker'],
@@ -92,6 +92,7 @@ export interface SkillCombatConfig {
     base: number;
     atkMul: number;
     matkMul: number;
+    maxHpPct?: number;
     undeadMul: number;
     critDamageBonusPct: number;
   };
@@ -193,14 +194,14 @@ function coneDotMin(spread: SkillSpread): number {
   return Math.sqrt(1 - halfWidth * halfWidth);
 }
 
-const pinning = cfg('archer-pinning-shot');
-const piercing = cfg('archer-piercing-shot');
+const pinning = cfg('archer-predators-tether');
+const piercing = cfg('archer-horizon-piercer');
 const quickstep = cfg('archer-quickstep');
 
 export const ARCHER_RULES = {
   pinning: {
     damageMul: pinning.damage.atkMul, speed: pinning.speed.projectileSpeed,
-    slowPct: pinning.statusEffect.value, durationMs: pinning.statusEffect.durationMs, range: pinning.range ?? 3.5,
+    slowPct: pinning.statusEffect.value, durationMs: pinning.statusEffect.durationMs, range: pinning.range ?? 6,
   },
   piercing: {
     damageMul: piercing.damage.atkMul, speed: piercing.speed.projectileSpeed,
@@ -303,6 +304,7 @@ export const SKILL_TUNING = {
     coatDurationMs: cfg('merchant-greed-is-good').extra.coatDurationMs,
     stunChancePct: cfg('merchant-greed-is-good').extra.stunChancePct,
     stunDurationMs: cfg('merchant-greed-is-good').extra.stunDurationMs,
+    physicalDamagePct: cfg('merchant-greed-is-good').extra.physicalDamagePct ?? 15,
   },
   backstab: {
     damageMul: cfg('rogue-backstab').damage.atkMul,
@@ -340,6 +342,8 @@ export const SKILL_TUNING = {
   counterStance: {
     hitsPerTrigger: cfg('brawler-counter-stance').trigger.hitsPerTrigger ?? 3,
     damageMul: cfg('brawler-counter-stance').damage.atkMul,
+    mpCost: cfg('brawler-counter-stance').extra.mpCost ?? 4,
+    icdMs: cfg('brawler-counter-stance').extra.icdMs ?? 2000,
   },
   enrageCall: {
     radiusTiles: cfg('crusader-enrage-call').aoeRange,
@@ -347,11 +351,12 @@ export const SKILL_TUNING = {
     damageReduction: cfg('crusader-enrage-call').statusEffect.value,
   },
   judgementSmite: {
-    damageMul: cfg('crusader-judgement-smite').damage.atkMul,
+    damageMul: cfg('crusader-judgement-smite').damage.matkMul || 1.8,
     undeadMul: cfg('crusader-judgement-smite').damage.undeadMul,
   },
   bastionOfFaith: {
     hpBelow: cfg('crusader-bastion-of-faith').trigger.hpBelow ?? 0.4,
+    rearmAbove: cfg('crusader-bastion-of-faith').statusEffect.modifiers.rearmAbove ?? 0.45,
     shieldFraction: cfg('crusader-bastion-of-faith').extra.shieldFraction ?? cfg('crusader-bastion-of-faith').statusEffect.value,
     durationMs: cfg('crusader-bastion-of-faith').durationMs,
   },
@@ -361,13 +366,15 @@ export const SKILL_TUNING = {
     rangeTiles: cfg('gunner-buckshot-blast').range ?? cfg('gunner-buckshot-blast').aoeRange,
     knockbackTiles: cfg('gunner-buckshot-blast').extra.knockbackTiles ?? cfg('gunner-buckshot-blast').statusEffect.value,
   },
-  armorPiercing: {
-    damageMul: cfg('gunner-armor-piercing-round').damage.atkMul,
-    speed: cfg('gunner-armor-piercing-round').speed.projectileSpeed,
+  deadeyeCannon: {
+    damageMul: cfg('gunner-deadeye-cannon').damage.atkMul,
+    empoweredMul: cfg('gunner-deadeye-cannon').extra.empoweredAtkMul ?? 2.8,
+    rangeTiles: cfg('gunner-deadeye-cannon').range ?? 7,
+    aimMs: cfg('gunner-deadeye-cannon').speed.baseCastMs ?? 650,
   },
   quickReload: {
     shotsPerTrigger: cfg('gunner-quick-reload').trigger.shotsPerTrigger ?? 4,
-    cooldownReductionMs: cfg('gunner-quick-reload').extra.cooldownReductionMs ?? 1500,
+    cooldownReductionMs: cfg('gunner-quick-reload').extra.cooldownReductionMs ?? 1000,
   },
   moonSlice: {
     damageMul: cfg('warden-moon-slice').damage.atkMul,
@@ -384,25 +391,33 @@ export const SKILL_TUNING = {
     volleys: cfg('wizard-meteor-storm').multiHit.count,
     spread: cfg('wizard-meteor-storm').spread!,
   },
-  shurikenSparks: {
-    damageMul: cfg('ninja-shuriken-sparks').damage.atkMul,
-    speed: cfg('ninja-shuriken-sparks').speed.projectileSpeed,
-    radiusTiles: cfg('ninja-shuriken-sparks').aoeRange,
-    stunMs: cfg('ninja-shuriken-sparks').statusEffect.durationMs,
-    minTargets: cfg('ninja-shuriken-sparks').trigger.minTargets ?? 2,
+  thunderSeal: {
+    damageMul: cfg('ninja-thunder-seal').damage.matkMul || 1.35,
+    rangeTiles: cfg('ninja-thunder-seal').range ?? 5,
+    sealDurationMs: cfg('ninja-thunder-seal').extra.sealDurationMs ?? 6000,
+    slowPct: cfg('ninja-thunder-seal').extra.slowPct ?? 20,
+    slowMs: cfg('ninja-thunder-seal').extra.slowMs ?? 3000,
   },
-  bulletRain: {
-    damageMul: cfg('gunner-bullet-rain').damage.atkMul,
-    rangeTiles: cfg('gunner-bullet-rain').spread!.length,
-    minTargets: cfg('gunner-bullet-rain').trigger.minTargets ?? 2,
-    coneDotMin: coneDotMin(cfg('gunner-bullet-rain').spread!),
+  triggerRush: {
+    followUpMul: cfg('gunner-trigger-rush').damage.atkMul,
+    durationMs: cfg('gunner-trigger-rush').extra.durationMs ?? 5000,
+    attackSpeedPct: cfg('gunner-trigger-rush').extra.attackSpeedPct ?? 25,
+    empowerCost: cfg('gunner-trigger-rush').extra.empowerCost ?? 2,
+    maxFollowUps: cfg('gunner-trigger-rush').extra.maxFollowUps ?? 5,
   },
-  chargingWave: {
-    damageMul: cfg('brawler-charging-wave').damage.atkMul,
-    rangeTiles: cfg('brawler-charging-wave').spread!.length,
-    halfWidth: cfg('brawler-charging-wave').aoeRange,
-    knockbackTiles: cfg('brawler-charging-wave').extra.knockbackTiles ?? 0.35,
-    minTargets: cfg('brawler-charging-wave').trigger.minTargets ?? 2,
+  cometDrive: {
+    damageMul: cfg('brawler-comet-drive').damage.atkMul,
+    empoweredMul: cfg('brawler-comet-drive').extra.empoweredAtkMul ?? 2.0,
+    maxDashTiles: cfg('brawler-comet-drive').range ?? 3.5,
+    radiusTiles: cfg('brawler-comet-drive').extra.radius ?? 1.5,
+    empowerCost: cfg('brawler-comet-drive').extra.empowerCost ?? 2,
+  },
+  meteorKnuckle: {
+    baseMul: cfg('brawler-meteor-knuckle').damage.atkMul,
+    perStackMul: cfg('brawler-meteor-knuckle').extra.perStackAtkMul ?? 0.25,
+    minStacks: cfg('brawler-meteor-knuckle').extra.minStacks ?? 4,
+    maxStackStunMs: cfg('brawler-meteor-knuckle').extra.maxStackStunMs ?? 1000,
+    radiusTiles: 1.5,
   },
   resonantChord: {
     base: cfg('bard-resonant-chord').damage.base,
@@ -425,11 +440,11 @@ export const SKILL_TUNING = {
     maxTargets: cfg('rogue-fan-of-knives').multiHit.count,
     minTargets: cfg('rogue-fan-of-knives').trigger.minTargets ?? 2,
   },
-  shieldSlam: {
-    damageMul: cfg('crusader-shield-slam').damage.atkMul,
-    radiusTiles: cfg('crusader-shield-slam').aoeRange,
-    knockbackTiles: cfg('crusader-shield-slam').extra.knockbackTiles ?? 0.3,
-    minTargets: cfg('crusader-shield-slam').trigger.minTargets ?? 2,
+  aegisReprisal: {
+    damageMul: cfg('crusader-aegis-reprisal').damage.atkMul,
+    radiusTiles: 2.0,
+    physWeakenPct: cfg('crusader-aegis-reprisal').extra.physWeakenPct ?? 15,
+    physWeakenMs: cfg('crusader-aegis-reprisal').extra.physWeakenMs ?? 4000,
   },
   lanternFlare: {
     damageMul: cfg('warden-lantern-flare').damage.atkMul,
@@ -510,12 +525,12 @@ export const SKILL_TUNING = {
   },
   heavyOverhead: {
     damageMul: cfg('merchant-heavy-overhead').damage.atkMul,
-    bonusPct: cfg('merchant-heavy-overhead').statusEffect.value,
-    maxBonusPct: cfg('merchant-heavy-overhead').extra.maxBonusPct ?? 30,
+    defReductionPct: cfg('merchant-heavy-overhead').extra.defReductionPct ?? 15,
+    appraisedBonusPct: cfg('merchant-heavy-overhead').extra.appraisedBonusPct ?? 25,
     durationMs: cfg('merchant-heavy-overhead').durationMs,
   },
   warChest: {
-    shieldFraction: cfg('merchant-war-chest').extra.shieldFraction ?? 0.08,
+    shieldFraction: cfg('merchant-war-chest').extra.shieldFraction ?? 0.12,
     maxShieldFraction: cfg('merchant-war-chest').extra.maxShieldFraction ?? 0.18,
     durationMs: cfg('merchant-war-chest').durationMs,
   },
@@ -535,51 +550,64 @@ export const SKILL_TUNING = {
     mpRestore: cfg('rogue-lethality').extra.mpRestore ?? 2,
     cooldownReductionMs: cfg('rogue-lethality').extra.cooldownReductionMs ?? 500,
   },
-  kunaiBarrage: {
-    damageMul: cfg('ninja-kunai-barrage').damage.atkMul,
-    speed: cfg('ninja-kunai-barrage').speed.projectileSpeed,
-    count: cfg('ninja-kunai-barrage').multiHit.count,
+  shadowCloneTechnique: {
+    damageMul: cfg('ninja-shadow-clone-technique').damage.atkMul || 0.25,
+    clones: cfg('ninja-shadow-clone-technique').extra.clones ?? 2,
+    durationMs: cfg('ninja-shadow-clone-technique').extra.durationMs ?? 6000,
+    maxReplications: cfg('ninja-shadow-clone-technique').extra.maxReplications ?? 5,
   },
   caltrops: {
     damageMul: cfg('ninja-caltrops').damage.atkMul,
     radiusTiles: cfg('ninja-caltrops').aoeRange,
     triggerRange: cfg('ninja-caltrops').trigger.triggerRange ?? 2.0,
     durationMs: cfg('ninja-caltrops').durationMs,
+    slowPct: Math.round((cfg('ninja-caltrops').statusEffect.value || 0.35) * 100),
   },
   shadowReflex: {
-    speedPct: cfg('ninja-shadow-reflex').statusEffect.value,
-    maxSpeedPct: cfg('ninja-shadow-reflex').extra.maxSpeedPct ?? 30,
-    durationMs: cfg('ninja-shadow-reflex').durationMs,
+    speedPct: cfg('ninja-shadow-reflex').statusEffect.value || 20,
+    castSpeedPct: cfg('ninja-shadow-reflex').statusEffect.modifiers.castSpeedPct ?? 15,
+    durationMs: cfg('ninja-shadow-reflex').durationMs || 3000,
+    mpRestore: cfg('ninja-shadow-reflex').statusEffect.modifiers.mpRestore ?? 3,
+    basicHits: cfg('ninja-shadow-reflex').statusEffect.modifiers.basicHits ?? 4,
+    ninpouCasts: cfg('ninja-shadow-reflex').statusEffect.modifiers.ninpouCasts ?? 3,
+    icdMs: cfg('ninja-shadow-reflex').statusEffect.modifiers.icdMs ?? 2000,
   },
   concussiveBlow: {
     damageMul: cfg('brawler-concussive-blow').damage.atkMul,
     stunMs: cfg('brawler-concussive-blow').durationMs,
   },
-  ironGuard: {
-    hpBelow: cfg('brawler-iron-guard').trigger.hpBelow ?? 0.65,
-    reduction: cfg('brawler-iron-guard').statusEffect.value,
-    maxReduction: cfg('brawler-iron-guard').extra.maxReduction ?? 0.5,
-    attackSpeedPct: cfg('brawler-iron-guard').extra.attackSpeedPct ?? 15,
-    durationMs: cfg('brawler-iron-guard').durationMs,
+  ironReversal: {
+    hpBelow: cfg('brawler-iron-reversal').trigger.hpBelow ?? 0.65,
+    reduction: cfg('brawler-iron-reversal').extra.reduction ?? 0.25,
+    attackSpeedPct: cfg('brawler-iron-reversal').extra.attackSpeedPct ?? 15,
+    counterMul: cfg('brawler-iron-reversal').damage.atkMul,
+    defBypassPct: cfg('brawler-iron-reversal').extra.defBypassPct ?? 20,
+    durationMs: cfg('brawler-iron-reversal').durationMs,
   },
   comboRhythm: {
     damageMul: cfg('brawler-combo-rhythm').damage.atkMul,
     shotsPerTrigger: cfg('brawler-combo-rhythm').trigger.shotsPerTrigger ?? 4,
     cooldownReductionMs: cfg('brawler-combo-rhythm').extra.cooldownReductionMs ?? 1000,
   },
-  consecratedGround: {
-    damageMul: cfg('crusader-consecrated-ground').damage.atkMul,
-    undeadMul: cfg('crusader-consecrated-ground').damage.undeadMul,
-    radiusTiles: cfg('crusader-consecrated-ground').aoeRange,
-    minTargets: cfg('crusader-consecrated-ground').trigger.minTargets ?? 2,
+  sanctifiedBastion: {
+    pulseMul: cfg('crusader-sanctified-bastion').damage.atkMul,
+    radiusTiles: 2.5,
+    durationMs: cfg('crusader-sanctified-bastion').extra.durationMs ?? 4000,
+    allyDrPct: cfg('crusader-sanctified-bastion').extra.allyDrPct ?? 10,
   },
   divineIntervention: {
-    hpBelow: cfg('crusader-divine-intervention').trigger.hpBelow ?? 0.45,
-    shieldFraction: cfg('crusader-divine-intervention').extra.shieldFraction ?? 0.18,
+    hpBelow: cfg('crusader-divine-intervention').trigger.hpBelow ?? 0.6,
+    shieldFraction: cfg('crusader-divine-intervention').extra.shieldFraction ?? cfg('crusader-divine-intervention').statusEffect.value ?? 0.22,
+    recipientCapFraction: cfg('crusader-divine-intervention').statusEffect.modifiers.recipientCapFraction ?? 0.25,
     durationMs: cfg('crusader-divine-intervention').durationMs,
   },
   retribution: {
     damageMul: cfg('crusader-retribution').damage.atkMul,
+    maxHpPct: cfg('crusader-retribution').extra.maxHpPct ?? 0.03,
+    capAtkMul: cfg('crusader-retribution').extra.capAtkMul ?? 0.6,
+    procIcdMs: cfg('crusader-retribution').extra.procIcdMs ?? 1000,
+    mpRestore: cfg('crusader-retribution').extra.mpRestore ?? 3,
+    mpIcdMs: cfg('crusader-retribution').extra.mpIcdMs ?? 3000,
   },
   incendiaryRound: {
     damageMul: cfg('gunner-incendiary-round').damage.atkMul,
@@ -596,29 +624,37 @@ export const SKILL_TUNING = {
   steadyAim: {
     critChancePct: cfg('gunner-steady-aim').extra.critChancePct ?? 8,
     maxCritChancePct: cfg('gunner-steady-aim').extra.maxCritChancePct ?? 16,
+    minRangeTiles: cfg('gunner-steady-aim').extra.minRangeTiles ?? 3,
   },
   bloodHarvest: {
-    damageMul: cfg('reaper-blood-harvest').damage.atkMul,
+    maxHpPct: cfg('reaper-blood-harvest').damage.maxHpPct ?? 9,
     reachBonus: cfg('reaper-blood-harvest').trigger.reachBonus ?? 0.3,
     minTargets: cfg('reaper-blood-harvest').trigger.minTargets ?? 2,
-    healShare: cfg('reaper-blood-harvest').extra.healShare ?? 0.3,
+    healShare: cfg('reaper-blood-harvest').extra.healShare ?? 0.35,
   },
   crimsonEclipse: {
-    damageMul: cfg('reaper-crimson-eclipse').damage.atkMul,
+    maxHpPct: cfg('reaper-crimson-eclipse').damage.maxHpPct ?? 12,
     radiusTiles: cfg('reaper-crimson-eclipse').aoeRange || 2.0,
     minTargets: cfg('reaper-crimson-eclipse').trigger.minTargets ?? 2,
   },
   executionersMark: {
-    damageMul: cfg('reaper-executioners-mark').damage.atkMul,
-    executeMul: cfg('reaper-executioners-mark').extra.executeAtkMul ?? 1.9,
+    maxHpPct: cfg('reaper-executioners-mark').damage.maxHpPct ?? 11,
+    executeMaxHpPct: cfg('reaper-executioners-mark').extra.executeMaxHpPct ?? 17,
     hpBelow: cfg('reaper-executioners-mark').trigger.hpBelow ?? 0.5,
   },
   grimMomentum: {
-    cooldownRefundMs: cfg('reaper-grim-momentum').extra.cooldownRefundMs ?? 1500,
+    spellLifestealPct: cfg('reaper-grim-momentum').extra.spellLifestealPct ?? 25,
+    healCapPct: cfg('reaper-grim-momentum').extra.healCapPct ?? 6,
+    ultimateHealCapPct: cfg('reaper-grim-momentum').extra.ultimateHealCapPct ?? 10,
   },
   skywardLeap: {
     damageMul: cfg('dragoon-skyward-leap').damage.atkMul,
-    aoeRange: cfg('dragoon-skyward-leap').aoeRange || 1.6,
+    maxHpPct: cfg('dragoon-skyward-leap').extra.maxHpPct ?? 0.04,
+    atkCapMul: cfg('dragoon-skyward-leap').extra.atkCapMul ?? 0.75,
+    tauntMs: cfg('dragoon-skyward-leap').extra.tauntMs ?? 1500,
+    drPct: cfg('dragoon-skyward-leap').extra.drPct ?? 25,
+    drMs: cfg('dragoon-skyward-leap').extra.drMs ?? 3000,
+    aoeRange: cfg('dragoon-skyward-leap').aoeRange || 2.0,
     leapRange: cfg('dragoon-skyward-leap').range ?? 3.5,
   },
   piercingSkewer: {
@@ -628,16 +664,21 @@ export const SKILL_TUNING = {
   },
   dragonrendSweep: {
     damageMul: cfg('dragoon-dragonrend-sweep').damage.atkMul,
+    maxHpPct: cfg('dragoon-dragonrend-sweep').extra.maxHpPct ?? 0.03,
+    atkCapMul: cfg('dragoon-dragonrend-sweep').extra.atkCapMul ?? 0.5,
+    weakenPct: cfg('dragoon-dragonrend-sweep').extra.weakenPct ?? 10,
+    weakenMs: cfg('dragoon-dragonrend-sweep').extra.weakenMs ?? 4000,
     radiusTiles: cfg('dragoon-dragonrend-sweep').aoeRange || 2.0,
     minTargets: cfg('dragoon-dragonrend-sweep').trigger.minTargets ?? 2,
   },
   tailwindStride: {
     durationMs: cfg('dragoon-tailwind-stride').statusEffect.durationMs || 2000,
     speedPct: cfg('dragoon-tailwind-stride').statusEffect.value || 25,
+    moveSpeedPct: cfg('dragoon-tailwind-stride').extra.moveSpeedPct ?? 10,
   },
   impale: {
     critBonusPct: cfg('dragoon-impale').damage.critDamageBonusPct || 35,
-    minReachTiles: cfg('dragoon-impale').extra.minReachTiles ?? 1.5,
+    minReachTiles: cfg('dragoon-impale').extra.minReachTiles ?? 1.4,
     maxReachTiles: cfg('dragoon-impale').extra.maxReachTiles ?? 1.8,
   },
   tripleSlash: {
@@ -727,7 +768,9 @@ export const SKILL_TUNING = {
       },
       parry: { reductionPct: parry.value, maxPct: parry.modifiers.maxPct, internalCooldownMs: parry.modifiers.internalCooldownMs },
       exposed: {
-        bonusPct: exploit.value, maxPct: exploit.modifiers.maxPct, durationMs: exploit.durationMs,
+        maxHpPct: exploit.modifiers.maxHpPct, maxMaxHpPct: exploit.modifiers.maxMaxHpPct,
+        atkCapMul: exploit.modifiers.atkCapMul, maxAtkCapMul: exploit.modifiers.maxAtkCapMul,
+        durationMs: exploit.durationMs,
         hitsPerTrigger: exploit.modifiers.hitsPerTrigger,
       },
     };
@@ -788,4 +831,28 @@ export function skillCastMs(skillId: string | null, level: number, castSpeedPct:
   const base = skillBaseCastMs(skillId, level);
   if (base <= 0 || (skillId && SKILL_COMBAT_BY_ID[skillId]?.speed.fixedCastTime)) return base;
   return effectiveCastMs(base, castSpeedPct);
+}
+
+const fencerLerp = (min: number, max: number, level: number) =>
+  min + (max - min) * Math.max(0, Math.min(9, Math.floor(level) - 1)) / 9;
+
+/** Exploit Weakness Lv.1–10 linear scaling for Exposed bonus physical damage and ATK cap. */
+export function fencerExploitWeaknessScaling(level: number): { maxHpPct: number; atkCapMul: number } {
+  const e = SKILL_TUNING.fencer.exposed;
+  return {
+    maxHpPct: fencerLerp(e.maxHpPct, e.maxMaxHpPct, level),
+    atkCapMul: fencerLerp(e.atkCapMul, e.maxAtkCapMul, level),
+  };
+}
+
+/** Duelist's Precision Lv.1–10 linear bonus critical damage (pp) against Exposed targets. */
+export function fencerPrecisionCritDamagePct(level: number): number {
+  const p = SKILL_TUNING.fencer.precision;
+  return fencerLerp(p.exposedCritDamagePct, p.maxExposedCritDamagePct, level);
+}
+
+/** Masterful Parry Lv.1–10 linear damage reduction (%). */
+export function fencerParryReductionPct(level: number): number {
+  const p = SKILL_TUNING.fencer.parry;
+  return fencerLerp(p.reductionPct, p.maxPct, level);
 }

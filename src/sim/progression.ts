@@ -3,6 +3,7 @@
 // Pure functions only. Each operation returns a new state or a rejection, so a caller can
 // validate against the saved state and commit the whole change at once.
 
+import { isRandomClassBox } from './classBoxCatalog';
 import { isFeatureUnlocked } from './featureGates';
 import { cryptFloorStatus, highestCryptClear, LEVEL_COUNT, type Difficulty } from './dungeon';
 import { CRYPT_MARKS_PER_CLEAR, type DungeonLoot } from './dungeonRewards';
@@ -30,6 +31,12 @@ import { BRIAR_THORN_MAELSTROM, LEGACY_GARDEN_OF_EDEN } from './briarThornMaelst
 import { GRAND_CROSS_CATHEDRAL, LEGACY_DEVOTION } from './grandCrossCathedral';
 import { RUNIC_CONVERGENCE, LEGACY_ARCANE_BARRIER } from './runicConvergence';
 import { ABYSSAL_DAMNATION, LEGACY_ARMY_OF_THE_DEAD, LEGACY_ETERNAL_DAMNATION, LEGACY_SOVEREIGN_OSSUARY } from './abyssalDamnation';
+import { LEGACY_KUNAI_BARRAGE, LEGACY_SHURIKEN_SPARKS, SHADOW_CLONE_TECHNIQUE, THUNDER_SEAL } from './ninjaSkills';
+import { COMET_DRIVE, IRON_REVERSAL, LEGACY_CHARGING_WAVE, LEGACY_GRAND_SLAM, LEGACY_IRON_GUARD, METEOR_KNUCKLE } from './brawlerSkills';
+import { AEGIS_REPRISAL, GUARDIANS_COVENANT, LEGACY_CONSECRATED_GROUND, LEGACY_DIVINE_RETRIBUTION, LEGACY_SHIELD_SLAM, SANCTIFIED_BASTION } from './crusaderSkills';
+import { DEADEYE_CANNON, LEGACY_ARMOR_PIERCING_ROUND, LEGACY_BULLET_RAIN, TRIGGER_RUSH } from './gunnerSkills';
+import { GRAVEBIND_FIELD, LEGACY_GRAVE_ERUPTION, LEGACY_SOUL_CURSE, LEGACY_UNDEAD_EMPOWERMENT, SOULBOUND_LEGION, WITHERING_BRAND } from './necromancerSkills';
+import { HORIZON_PIERCER, LEGACY_PIERCING_SHOT, LEGACY_PINNING_SHOT, LEGACY_VOLLEY, PREDATORS_TETHER, SKYFALL_ARROWSTORM } from './archerSkills';
 import { GLACIAL_CATACLYSM, LEGACY_ABSOLUTE_ZERO, LEGACY_ETERNAL_GLACIER } from './glacialCataclysm';
 import { TRINITY_SEVERANCE, LEGACY_SWORD_SPIN } from './trinitySeverance';
 import { HEAVENS_WRATH, LEGACY_THUNDERSTORM } from './heavensWrath';
@@ -143,6 +150,7 @@ export interface Progression {
   claimedRuns: string[];
   /** Mail IDs credited to this save. */
   claimedMail: string[];
+  classBoxOpenings: Record<string, number>;
   /** Material inventory. */
   materials: Materials;
   /** Gameplay run IDs whose mining reward has already been credited. */
@@ -687,6 +695,22 @@ function canonicalSavedSkillId(id: string): string {
   if (id === LEGACY_ABSOLUTE_ZERO || id === LEGACY_ETERNAL_GLACIER) return GLACIAL_CATACLYSM;
   if (id === LEGACY_SWORD_SPIN) return TRINITY_SEVERANCE;
   if (id === LEGACY_THUNDERSTORM) return HEAVENS_WRATH;
+  if (id === LEGACY_KUNAI_BARRAGE) return SHADOW_CLONE_TECHNIQUE;
+  if (id === LEGACY_SHURIKEN_SPARKS) return THUNDER_SEAL;
+  if (id === LEGACY_GRAND_SLAM) return METEOR_KNUCKLE;
+  if (id === LEGACY_IRON_GUARD) return IRON_REVERSAL;
+  if (id === LEGACY_CHARGING_WAVE) return COMET_DRIVE;
+  if (id === LEGACY_DIVINE_RETRIBUTION) return GUARDIANS_COVENANT;
+  if (id === LEGACY_SHIELD_SLAM) return AEGIS_REPRISAL;
+  if (id === LEGACY_CONSECRATED_GROUND) return SANCTIFIED_BASTION;
+  if (id === LEGACY_BULLET_RAIN) return TRIGGER_RUSH;
+  if (id === LEGACY_ARMOR_PIERCING_ROUND) return DEADEYE_CANNON;
+  if (id === LEGACY_SOUL_CURSE) return WITHERING_BRAND;
+  if (id === LEGACY_GRAVE_ERUPTION) return GRAVEBIND_FIELD;
+  if (id === LEGACY_UNDEAD_EMPOWERMENT) return SOULBOUND_LEGION;
+  if (id === LEGACY_PIERCING_SHOT) return HORIZON_PIERCER;
+  if (id === LEGACY_VOLLEY) return SKYFALL_ARROWSTORM;
+  if (id === LEGACY_PINNING_SHOT) return PREDATORS_TETHER;
   return id;
 }
 
@@ -760,6 +784,7 @@ export function createProgression(): Progression {
     troopProgress: createAllTroopProgress(),
     claimedRuns: [],
     claimedMail: [],
+    classBoxOpenings: {},
     materials: { cyanCrystal: 0, purpleCrystal: 0 },
     claimedMiningRuns: [],
     worldSeed: null,
@@ -1866,6 +1891,9 @@ export function normalizeProgression(raw: unknown): Progression {
     troopProgress,
     claimedRuns,
     claimedMail: [...new Set(strings(r.claimedMail))],
+    classBoxOpenings: Object.fromEntries(Object.entries(r.classBoxOpenings ?? {}).filter(
+      ([id, value]) => isRandomClassBox(id) && Number.isInteger(value) && value > 0 && value <= 2_147_483_647,
+    )),
     // Older saves have no materials or mining claims yet.
     materials,
     claimedMiningRuns: strings(r.claimedMiningRuns),

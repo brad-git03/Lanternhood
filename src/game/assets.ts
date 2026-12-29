@@ -83,9 +83,9 @@ import guardianAngelIcon from '../../assets/ui/skills/priest/guardian-angel.png'
 import priestMendIcon from '../../assets/ui/skills/priest/mend.png';
 import priestSanctuaryIcon from '../../assets/ui/skills/priest/sanctuary.png';
 import priestBlessingIcon from '../../assets/ui/skills/priest/blessing.png';
-import archerPinningShotIcon from '../../assets/ui/skills/archer/pinning-shot.png';
-import archerPiercingShotIcon from '../../assets/ui/skills/archer/piercing-shot.png';
-import archerVolleyIcon from '../../assets/ui/skills/archer/volley.png';
+import archerPredatorsTetherIcon from '../../assets/ui/skills/archer-predators-tether.png';
+import archerHorizonPiercerIcon from '../../assets/ui/skills/archer-horizon-piercer.png';
+import archerSkyfallArrowstormIcon from '../../assets/ui/skills/archer-skyfall-arrowstorm.png';
 import archerQuickstepIcon from '../../assets/ui/skills/archer/quickstep.png';
 import bardSoundWaveIcon from '../../assets/ui/skills/bard/sound-wave.png';
 import bardGrandSymphonyIcon from '../../assets/ui/skills/bard/grand-symphony.png';
@@ -106,17 +106,16 @@ import rogueEvasionIcon from '../../assets/ui/skills/rogue/evasion.png';
 import ninjaShurikenThrowIcon from '../../assets/ui/skills/ninja/shuriken-throw.png';
 import ninjaShurikenFanIcon from '../../assets/ui/skills/ninja/shuriken-fan.png';
 import ninjaShadowStarIcon from '../../assets/ui/skills/ninja/shadow-star.png';
-import ninjaShurikenSparksIcon from '../../assets/ui/skills/ninja/shuriken-sparks.png';
+import ninjaThunderSealIcon from '../../assets/ui/skills/ninja-thunder-seal.png';
 import ninjaSmokeVeilIcon from '../../assets/ui/skills/ninja/smoke-veil.png';
 import brawlerJabCrossIcon from '../../assets/ui/skills/brawler/jab-cross.png';
 import brawlerFlurryIcon from '../../assets/ui/skills/brawler/flurry-of-blows.png';
 import brawlerSpinningKickIcon from '../../assets/ui/skills/brawler/spinning-kick.png';
-import brawlerChargingWaveIcon from '../../assets/ui/skills/brawler/charging-wave.png';
 import brawlerCounterIcon from '../../assets/ui/skills/brawler/counter-stance.png';
 import crusaderMaceStrikeIcon from '../../assets/ui/skills/crusader/mace-strike.png';
 import crusaderEnrageCallIcon from '../../assets/ui/skills/crusader/enrage-call.png';
 import crusaderJudgementSmiteIcon from '../../assets/ui/skills/crusader/judgement-smite.png';
-import crusaderShieldSlamIcon from '../../assets/ui/skills/crusader/shield-slam.png';
+import crusaderAegisReprisalIcon from '../../assets/ui/skills/crusader-aegis-reprisal.png';
 import crusaderBastionIcon from '../../assets/ui/skills/crusader/bastion-of-faith.png';
 import deathCarouselIcon from '../../assets/ui/skills/gunner/death-carousel.png';
 import lastReapingIcon from '../../assets/ui/skills/reaper/last-reaping.png';
@@ -137,8 +136,8 @@ import trinitySeveranceIcon from '../../assets/ui/skills/warden-trinity-severanc
 import heavensWrathIcon from '../../assets/ui/skills/wizard-heavens-wrath.png';
 import gunnerCarbineShotIcon from '../../assets/ui/skills/gunner/carbine-shot.png';
 import gunnerBuckshotIcon from '../../assets/ui/skills/gunner/buckshot-blast.png';
-import gunnerApRoundIcon from '../../assets/ui/skills/gunner/armor-piercing-round.png';
-import gunnerBulletRainIcon from '../../assets/ui/skills/gunner/bullet-rain.png';
+import gunnerTriggerRushIcon from '../../assets/ui/skills/gunner-trigger-rush.png';
+import gunnerDeadeyeCannonIcon from '../../assets/ui/skills/gunner-deadeye-cannon.png';
 import gunnerQuickReloadIcon from '../../assets/ui/skills/gunner/quick-reload.png';
 import reaperScytheSweepIcon from '../../assets/ui/skills/reaper/scythe-sweep.png';
 import reaperDeathsArrivalIcon from '../../assets/ui/skills/reaper/deaths-arrival.png';
@@ -165,15 +164,14 @@ import merchantWarChestIcon from '../../assets/ui/skills/merchant/war-chest.png'
 import rogueVenomCoatingIcon from '../../assets/ui/skills/rogue/venom-coating.png';
 import rogueShadowStepIcon from '../../assets/ui/skills/rogue/shadow-step.png';
 import rogueLethalityIcon from '../../assets/ui/skills/rogue/lethality.png';
-import ninjaKunaiBarrageIcon from '../../assets/ui/skills/ninja/kunai-barrage.png';
+import ninjaShadowCloneIcon from '../../assets/ui/skills/ninja-shadow-clone-technique.png';
 import ninjaCaltropsIcon from '../../assets/ui/skills/ninja/caltrops.png';
 import ninjaShadowReflexIcon from '../../assets/ui/skills/ninja/shadow-reflex.png';
 import brawlerConcussiveBlowIcon from '../../assets/ui/skills/brawler/concussive-blow.png';
-import brawlerIronGuardIcon from '../../assets/ui/skills/brawler/iron-guard.png';
 import brawlerComboRhythmIcon from '../../assets/ui/skills/brawler/combo-rhythm.png';
-import crusaderConsecratedGroundIcon from '../../assets/ui/skills/crusader/consecrated-ground.png';
+import crusaderSanctifiedBastionIcon from '../../assets/ui/skills/crusader-sanctified-bastion.png';
 import crusaderDivineInterventionIcon from '../../assets/ui/skills/crusader/divine-intervention.png';
-import crusaderDivineRetributionIcon from '../../assets/ui/skills/crusader/divine-retribution.png';
+import crusaderGuardiansCovenantIcon from '../../assets/ui/skills/crusader-guardians-covenant.png';
 import crusaderRetributionIcon from '../../assets/ui/skills/crusader/retribution.png';
 import gunnerIncendiaryRoundIcon from '../../assets/ui/skills/gunner/incendiary-round.png';
 import gunnerBackstepShotIcon from '../../assets/ui/skills/gunner/backstep-shot.png';
@@ -369,11 +367,15 @@ import generatedSkillIcon5 from '../../assets/ui/skills/generated-combat/aegis-s
 import generatedSkillIcon6 from '../../assets/ui/skills/generated-combat/aegis-sage-gale.png';
 import generatedSkillIcon7 from '../../assets/ui/skills/generated-combat/archer-double-strafing.png';
 import generatedSkillIcon8 from '../../assets/ui/skills/generated-combat/wizard-jupitel-blast.png';
-import generatedSkillIcon9 from '../../assets/ui/skills/generated-combat/brawler-grand-slam.png';
+import brawlerMeteorKnuckleIcon from '../../assets/ui/skills/brawler-meteor-knuckle.png';
+import brawlerIronReversalIcon from '../../assets/ui/skills/brawler-iron-reversal.png';
+import brawlerCometDriveIcon from '../../assets/ui/skills/brawler-comet-drive.png';
 import generatedSkillIcon10 from '../../assets/ui/skills/generated-combat/alchemist-potion-pitcher.png';
 import generatedSkillIcon11 from '../../assets/ui/skills/generated-combat/fencer-disarming-thrust.png';
 import generatedSkillIcon12 from '../../assets/ui/skills/generated-combat/druid-guardian-of-thorns.png';
-import generatedSkillIcon13 from '../../assets/ui/skills/generated-combat/necromancer-grave-eruption.png';
+import necromancerWitheringBrandIcon from '../../assets/ui/skills/necromancer-withering-brand.png';
+import necromancerGravebindFieldIcon from '../../assets/ui/skills/necromancer-gravebind-field.png';
+import necromancerSoulboundLegionIcon from '../../assets/ui/skills/necromancer-soulbound-legion.png';
 import generatedSkillIcon14 from '../../assets/ui/skills/generated-combat/cryomancer-frostbite-chain.png';
 
 export const SKILL_ICONS: Readonly<Record<string, string>> = {
@@ -386,11 +388,13 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'aegis-sage-gale': generatedSkillIcon6,
   'archer-double-strafing': generatedSkillIcon7,
   'wizard-jupitel-blast': generatedSkillIcon8,
-  'brawler-grand-slam': generatedSkillIcon9,
+  'brawler-meteor-knuckle': brawlerMeteorKnuckleIcon,
   'alchemist-potion-pitcher': generatedSkillIcon10,
   'fencer-disarming-thrust': generatedSkillIcon11,
   'druid-guardian-of-thorns': generatedSkillIcon12,
-  'necromancer-grave-eruption': generatedSkillIcon13,
+  'necromancer-withering-brand': necromancerWitheringBrandIcon,
+  'necromancer-gravebind-field': necromancerGravebindFieldIcon,
+  'necromancer-soulbound-legion': necromancerSoulboundLegionIcon,
   'cryomancer-frostbite-chain': generatedSkillIcon14,
   ...retreatIcons,
   ...ultimateIcons,
@@ -410,9 +414,9 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'priest-guardian-angel': guardianAngelIcon,
   'priest-sanctuary': priestSanctuaryIcon,
   'priest-blessing': priestBlessingIcon,
-  'archer-pinning-shot': archerPinningShotIcon,
-  'archer-piercing-shot': archerPiercingShotIcon,
-  'archer-volley': archerVolleyIcon,
+  'archer-predators-tether': archerPredatorsTetherIcon,
+  'archer-horizon-piercer': archerHorizonPiercerIcon,
+  'archer-skyfall-arrowstorm': archerSkyfallArrowstormIcon,
   'archer-quickstep': archerQuickstepIcon,
   'bard-sound-wave': bardSoundWaveIcon,
   'bard-battle-song': bardBattleSongIcon,
@@ -433,17 +437,17 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'ninja-shuriken-throw': ninjaShurikenThrowIcon,
   'ninja-shuriken-fan': ninjaShurikenFanIcon,
   'ninja-shadow-star': ninjaShadowStarIcon,
-  'ninja-shuriken-sparks': ninjaShurikenSparksIcon,
+  'ninja-thunder-seal': ninjaThunderSealIcon,
   'ninja-smoke-veil': ninjaSmokeVeilIcon,
   'brawler-jab-cross': brawlerJabCrossIcon,
   'brawler-flurry-of-blows': brawlerFlurryIcon,
   'brawler-spinning-kick': brawlerSpinningKickIcon,
-  'brawler-charging-wave': brawlerChargingWaveIcon,
+  'brawler-comet-drive': brawlerCometDriveIcon,
   'brawler-counter-stance': brawlerCounterIcon,
   'crusader-mace-strike': crusaderMaceStrikeIcon,
   'crusader-enrage-call': crusaderEnrageCallIcon,
   'crusader-judgement-smite': crusaderJudgementSmiteIcon,
-  'crusader-shield-slam': crusaderShieldSlamIcon,
+  'crusader-aegis-reprisal': crusaderAegisReprisalIcon,
   'crusader-bastion-of-faith': crusaderBastionIcon,
   'gunner-carbine-shot': gunnerCarbineShotIcon,
   'gunner-death-carousel': deathCarouselIcon,
@@ -464,8 +468,8 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'warden-trinity-severance': trinitySeveranceIcon,
   'wizard-heavens-wrath': heavensWrathIcon,
   'gunner-buckshot-blast': gunnerBuckshotIcon,
-  'gunner-armor-piercing-round': gunnerApRoundIcon,
-  'gunner-bullet-rain': gunnerBulletRainIcon,
+  'gunner-trigger-rush': gunnerTriggerRushIcon,
+  'gunner-deadeye-cannon': gunnerDeadeyeCannonIcon,
   'gunner-quick-reload': gunnerQuickReloadIcon,
   'reaper-scythe-sweep': reaperScytheSweepIcon,
   'reaper-blood-harvest': reaperBloodHarvestIcon,
@@ -492,16 +496,16 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'rogue-venom-coating': rogueVenomCoatingIcon,
   'rogue-shadow-step': rogueShadowStepIcon,
   'rogue-lethality': rogueLethalityIcon,
-  'ninja-kunai-barrage': ninjaKunaiBarrageIcon,
+  'ninja-shadow-clone-technique': ninjaShadowCloneIcon,
   'ninja-caltrops': ninjaCaltropsIcon,
   'ninja-shadow-reflex': ninjaShadowReflexIcon,
   'brawler-concussive-blow': brawlerConcussiveBlowIcon,
-  'brawler-iron-guard': brawlerIronGuardIcon,
+  'brawler-iron-reversal': brawlerIronReversalIcon,
   'brawler-combo-rhythm': brawlerComboRhythmIcon,
-  'crusader-consecrated-ground': crusaderConsecratedGroundIcon,
+  'crusader-sanctified-bastion': crusaderSanctifiedBastionIcon,
   'crusader-divine-intervention': crusaderDivineInterventionIcon,
   'crusader-retribution': crusaderRetributionIcon,
-  'crusader-divine-retribution': crusaderDivineRetributionIcon,
+  'crusader-guardians-covenant': crusaderGuardiansCovenantIcon,
   'gunner-incendiary-round': gunnerIncendiaryRoundIcon,
   'gunner-backstep-shot': gunnerBackstepShotIcon,
   'gunner-steady-aim': gunnerSteadyAimIcon,

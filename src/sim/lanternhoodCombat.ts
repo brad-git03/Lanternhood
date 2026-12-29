@@ -6,6 +6,7 @@ import type { CombatStats } from './characters';
 import type { AttackInProgress, Combatant, Encounter } from './encounter';
 import { facingFromGridDelta, type GridPoint } from './iso';
 import { DREAD_SKULL, DREAD_SKULL_COMBAT, dreadSkullContact, dreadSkullDestination } from './dreadSkull';
+import { GRAVEBIND_FIELD, NECROMANCER_REWORK, SOULBOUND_LEGION, WITHERING_BRAND } from './necromancerSkills';
 import { cellCenter, cellOf, isFloor } from './room';
 
 export type LanternFx = {
@@ -44,13 +45,21 @@ const scaledPct = (base: number, power: number | undefined, cap: number) =>
 const scaledFloat = (base: number, power: number | undefined, cap: number) =>
   Math.min(cap, base * (power ?? 1));
 
+export type DecayEntry = { stacks: number; until: number; nextTick: number; sourceId: string; matk: number };
 export type LanternState = {
   growth?: number; heals?: number; healingResources?: number; growthReady?: number; manaReady?: number;
-  fragments?: number; soulReady?: number; summonManaReady?: number; shardHits?: number;
+  fragments?: number; soulReady?: number; summonManaReady?: number; decayManaReady?: number; shardHits?: number;
   blessing?: Timed & { healPct: number; castSpeedPct: number; mpReducePct: number };
   frozenHeart?: Timed & { iceDmgPct: number; castSpeedPct: number; critPct: number };
   bark?: Timed & { drPct: number; healRecvPct: number };
-  curse?: Timed & { pct: number };
+  curse?: Timed & { pct: number; healCutPct?: number };
+  decay?: DecayEntry;
+  decays?: Record<string, DecayEntry>;
+  soulBoltHits?: number;
+  decayFragmentReady?: number;
+  legionSummonHits?: number;
+  legionDecayReady?: number;
+  gravebindWeaken?: Timed;
   rootedUntil?: number; prisonSlow?: Timed; slows?: Record<string, Timed & { pct: number }>;
   chill?: Record<string, Chill>;
   empowerment?: Timed & { dmgPct: number; atkSpeedPct: number; drPct: number };
@@ -64,6 +73,7 @@ type Flight = { actor: Combatant; id: string; attackId: number; start: GridPoint
   from: number; until: number; damage: number; hit: Set<string>; position?: GridPoint };
 type Field = { actor: Combatant; id: string; at: GridPoint; attackId: number; next: number; last: number;
   damage: number; target?: Combatant; inside: Map<string, number>; frozen: Set<string>;
+  decayApplied?: Map<string, number>; radius?: number;
   weaponId?: string | null; noResource?: boolean };
 type Aftershock = { actor: Combatant; id: string; at: GridPoint; attackId: number; atMs: number; damage: number; weaponId: string };
 export type LanternEncounter = {
@@ -77,6 +87,7 @@ type Hooks = {
   canAttack: (a: Combatant, b: Combatant) => boolean;
   clear: (enc: Encounter, a: GridPoint, b: GridPoint) => boolean;
   damage: (enc: Encounter, actor: Combatant, id: string | undefined, attackId: number, target: Combatant, value: number, crit: boolean) => boolean;
+  decayDamage?: (enc: Encounter, sourceId: string, target: Combatant, value: number) => void;
   freeze: (enc: Encounter, source: string, target: Combatant, duration: number, skill: string) => boolean;
   summon: (owner: Combatant, id: string, at: GridPoint, facing: Direction, stats: CombatStats) => Combatant;
 };
@@ -93,12 +104,13 @@ const square = (p: GridPoint, at: GridPoint, size: number) =>
   Math.abs(cellOf(p).gx-cellOf(at).gx)<=Math.floor(size/2) && Math.abs(cellOf(p).gy-cellOf(at).gy)<=Math.floor(size/2);
 const skillsByClass: Record<LanternClass, readonly string[]> = {
   druid: ['natures-blessing','bloom','rejuvenation','barkskin','entangling-roots'],
-  necromancer: ['raise-skeleton','undead-empowerment','corpse-explosion','soul-curse','bone-prison'],
+  necromancer: ['raise-skeleton','soulbound-legion','withering-brand','gravebind-field','corpse-explosion','bone-prison'],
   cryomancer: ['frozen-heart','glacial-burst','frozen-ground','ice-prison','frost-lance'],
 };
 
 export const LANTERN_ULTIMATES = new Set<string>();
 export const LANTERN_AREAS = ['druid-entangling-roots','necromancer-corpse-explosion','necromancer-bone-prison',
+  WITHERING_BRAND, GRAVEBIND_FIELD,
   'cryomancer-frozen-ground','cryomancer-glacial-burst'];
 
 export function chooseLanternSkill(enc: Encounter, caster: Combatant, focus: Combatant,
@@ -127,7 +139,8 @@ export function chooseLanternSkill(enc: Encounter, caster: Combatant, focus: Com
         if (foe.length && (manual || allies.some(a=>a.hp<a.stats.maxHp*.9))) aim=caster;
         break;
       case 'undead-empowerment':
-        if (enc.actors.some(a=>a.summon?.owner===caster.id && live(a))) aim=caster;
+      case 'soulbound-legion':
+        if (enc.actors.some(a=>a.summon?.owner===caster.id && !a.summon.ultimate && live(a))) aim=caster;
         break;
       case 'frozen-heart':
         aim=caster;
@@ -141,15 +154,66 @@ export function chooseLanternSkill(enc: Encounter, caster: Combatant, focus: Com
         })) aim=focus;
         break;
       }
-      case 'raise-skeleton':
-        if (manual || foe.some(a=>dist(caster.pos,a.pos)<6)) aim=caster;
+      case 'raise-skeleton': {
+        const owned = enc.actors.filter(a=>a.summon?.owner===caster.id && !a.summon.ultimate && live(a));
+        const needsSummon = owned.length < 2
+          || owned.some(a => a.hp < a.stats.maxHp * 0.35 || a.summon!.until - enc.timeMs <= 4000);
+        if (manual || (foe.some(a=>dist(caster.pos,a.pos)<6) && needsSummon)) aim=caster;
         break;
+      }
       default:
         if (reachable(focus)) aim=focus;
     }
     if (aim) aims.set(id,aim);
   }
-  const id=manual ? pick(id=>aims.has(id)) : aims.keys().next().value;
+  let id: string | null | undefined;
+  if (manual) {
+    id = pick(k=>aims.has(k));
+  } else if (cls === 'necromancer') {
+    const graveTarget = aims.get(GRAVEBIND_FIELD);
+    const graveCluster = graveTarget
+      ? foe.filter(e => dist(e.pos, graveTarget.pos) <= NECROMANCER_REWORK.gravebindRadius).length >= 2
+      : false;
+    const hasResidualSoul = (enc.lantern?.souls ?? []).some(
+      v => v.team !== caster.team && v.until > enc.timeMs && dist(caster.pos, v.at) <= 5 && h.clear(enc, caster.pos, v.at),
+    );
+    const order: string[] = [
+      'necromancer-raise-skeleton',
+      SOULBOUND_LEGION,
+      WITHERING_BRAND,
+      ...(graveCluster ? [GRAVEBIND_FIELD] : []),
+      ...(hasResidualSoul ? ['necromancer-corpse-explosion'] : []),
+      GRAVEBIND_FIELD,
+      'necromancer-bone-prison',
+      'necromancer-corpse-explosion',
+    ];
+    id = order.find(k => aims.has(k));
+  } else if (cls === 'cryomancer') {
+    const fgTarget = aims.get('cryomancer-frozen-ground');
+    const fgCluster = fgTarget
+      ? foe.filter(e => square(e.pos, fgTarget.pos, 3)).length >= 2
+      : false;
+    const gbTarget = aims.get('cryomancer-glacial-burst');
+    const gbHighChill = gbTarget ? getChillStacks(gbTarget, caster.id, enc.timeMs) >= 3 : false;
+    const ipTarget = aims.get('cryomancer-ice-prison');
+    const ipEligible = ipTarget
+      ? (ipTarget.boss !== null
+        ? !lanternPrisonSlow(ipTarget, enc.timeMs)
+        : (ipTarget.freezeUntilMs ?? 0) <= enc.timeMs && (ipTarget.stunResistUntilMs ?? 0) <= enc.timeMs)
+      : false;
+    const order: string[] = [
+      'cryomancer-frozen-heart',
+      ...(fgCluster ? ['cryomancer-frozen-ground'] : []),
+      ...(gbHighChill ? ['cryomancer-glacial-burst'] : []),
+      ...(ipEligible ? ['cryomancer-ice-prison'] : []),
+      'cryomancer-frost-lance',
+      'cryomancer-frozen-ground',
+      'cryomancer-glacial-burst',
+    ];
+    id = order.find(k => aims.has(k));
+  } else {
+    id = aims.keys().next().value;
+  }
   return id ? {skillId:id,target:aims.get(id)!} : {skillId:null,target:focus};
 }
 
@@ -178,6 +242,46 @@ export const lanternBark = (a: Combatant, now:number) => active(a.lantern?.bark,
 export const lanternBarkDrPct = (a: Combatant, now:number) => active(a.lantern?.bark,now) ? a.lantern!.bark!.drPct : 0;
 export const lanternPrisonSlow = (a: Combatant, now:number) => active(a.lantern?.prisonSlow,now);
 export const lanternCurse = (a: Combatant, now:number) => active(a.lantern?.curse,now) ? a.lantern!.curse!.pct : 0;
+export const lanternWitheringHealCutPct = (a: Combatant, now: number) => active(a.lantern?.curse, now) ? (a.lantern!.curse!.healCutPct ?? 0) : 0;
+export const lanternGravebindWeakenPct = (a: Combatant, now: number) => active(a.lantern?.gravebindWeaken, now) ? NECROMANCER_REWORK.gravebindOutgoingCutPct : 0;
+
+function syncPrimaryDecay(s: LanternState, now: number) {
+  let best: DecayEntry | undefined;
+  if (s.decays) {
+    for (const [ownerId, entry] of Object.entries(s.decays)) {
+      if (entry.until <= now) {
+        delete s.decays[ownerId];
+        continue;
+      }
+      if (!best || entry.stacks > best.stacks || (entry.stacks === best.stacks && entry.until > best.until)) {
+        best = entry;
+      }
+    }
+  }
+  s.decay = best;
+}
+
+export function getDecayStacks(target: Combatant, ownerId: string, now: number): number {
+  const d = target.lantern?.decays?.[ownerId];
+  return d && d.until > now ? d.stacks : 0;
+}
+
+export function applyDecay(enc: Encounter, necro: Combatant, target: Combatant, count: number) {
+  if (!live(target) || count <= 0) return;
+  const now = enc.timeMs;
+  const s = state(target);
+  const map = (s.decays ??= {});
+  const prev = map[necro.id] && map[necro.id].until > now ? map[necro.id] : undefined;
+  const stacks = Math.min(NECROMANCER_REWORK.decayMaxStacks, (prev?.stacks ?? 0) + count);
+  map[necro.id] = {
+    stacks,
+    until: now + NECROMANCER_REWORK.decayDurationMs,
+    nextTick: prev ? prev.nextTick : now + NECROMANCER_REWORK.decayTickMs,
+    sourceId: necro.id,
+    matk: necro.stats.magicAttack,
+  };
+  syncPrimaryDecay(s, now);
+}
 
 function restore(enc: Encounter, actor: Combatant, amount: number, effect: string, at: GridPoint) {
   actor.mp=Math.min(actor.stats.maxMp??35, actor.mp+amount);
@@ -212,8 +316,33 @@ function heal(enc: Encounter, actor: Combatant, target: Combatant, amount: numbe
   }
 }
 
+export function getChillStacks(target: Combatant, ownerId: string, now: number): number {
+  const c = target.lantern?.chill?.[ownerId];
+  return active(c, now) ? c!.count : 0;
+}
+
+export function applyLanternSlow(target: Combatant, id: string, pct: number, until: number) {
+  slow(target, id, pct, until);
+}
+
+export function applyBossPrisonSlow(target: Combatant, until: number) {
+  const s = state(target);
+  s.prisonSlow = { until: Math.max(s.prisonSlow?.until ?? 0, until) };
+}
+
+function triggerColdEfficiency(enc: Encounter, actor: Combatant, at: GridPoint) {
+  if (!actor.skillPower['cryomancer-cold-efficiency']) return;
+  if ((actor.lantern?.manaReady ?? 0) > enc.timeMs) return;
+  state(actor).manaReady = enc.timeMs + 4000;
+  restore(enc, actor, 5, 'cold-efficiency', at);
+}
+
 function slow(target: Combatant, id: string, pct: number, until: number) {
   (state(target).slows ??= {})[id]={pct,until};
+}
+
+export function applyChill(enc: Encounter, actor: Combatant, target: Combatant, n: number) {
+  addChill(enc, actor, target, n);
 }
 
 function addChill(enc: Encounter, actor: Combatant, target: Combatant, n: number) {
@@ -224,18 +353,14 @@ function addChill(enc: Encounter, actor: Combatant, target: Combatant, n: number
   lanternFx(enc,'cryomancer','chill-stack',target.pos,{actor:target.id,duration:5000,replace:'chill:'+actor.id});
   if (old<5 && list[actor.id].count===5) {
     lanternFx(enc,'cryomancer','frostbitten',target.pos,{actor:target.id});
-    if (actor.skillPower['cryomancer-cold-efficiency'] && (actor.lantern?.manaReady??0)<=enc.timeMs) {
-      state(actor).manaReady=enc.timeMs+4000;
-      const mp = scaledPct(4, actor.skillPower['cryomancer-cold-efficiency'], LANTERN_CAPS.coldEfficiencyMp);
-      restore(enc,actor,mp,'cold-efficiency',target.pos);
-    }
+    triggerColdEfficiency(enc, actor, target.pos);
   }
 }
 
 function deal(enc:Encounter,h:Hooks,actor:Combatant,id:string,attackId:number,target:Combatant,value:number) {
   const frost=active(target.lantern?.chill?.[actor.id],enc.timeMs) && target.lantern!.chill![actor.id].count===5;
   const icy=actor.anim.id==='cryomancer';
-  const frostBonus = icy && frost ? scaledFloat(10, actor.skillPower['cryomancer-permafrost'], LANTERN_CAPS.permafrostIceDmgPct) / 100 : 0;
+  const frostBonus = icy && frost ? 0.10 : 0;
   const heartBonus = icy ? lanternFrozenHeartIcePct(actor,enc.timeMs) / 100 : 0;
   return h.damage(enc,actor,id,attackId,target,value*(1+frostBonus)*(1+heartBonus),SKILL_COMBAT_BY_ID[id].critical);
 }
@@ -260,9 +385,8 @@ function finishSummon(enc: Encounter, actor: Combatant, mode: 'expired'|'killed'
     if (info.ultimate) lanternFx(enc,'necromancer','army-skeleton-expire',actor.pos);
     else if (owner && live(owner) && owner.skillPower['necromancer-deaths-servant']
       && (owner.lantern?.summonManaReady??0)<=enc.timeMs) {
-      state(owner).summonManaReady=enc.timeMs+5000;
-      const mp = scaledPct(5, owner.skillPower['necromancer-deaths-servant'], LANTERN_CAPS.deathsServantMp);
-      restore(enc,owner,mp,'deaths-servant',actor.pos);
+      state(owner).summonManaReady=enc.timeMs+NECROMANCER_REWORK.deathsServantSharedIcdMs;
+      restore(enc,owner,NECROMANCER_REWORK.deathsServantSummonMp,'deaths-servant',actor.pos);
     }
   }
 }
@@ -310,7 +434,7 @@ function raise(enc:Encounter,h:Hooks,actor:Combatant,focus:GridPoint) {
     attackSpeedPct:0,castSpeedPct:0,hit:100,magicAttack:0,recoveryMs:1500-clipLengthMs(SKELETON_WARRIOR_ANIM.clips.attack),
     weaponAffixes:undefined,monsterCardPassives:undefined,weaponElement:'neutral',element:'undead'};
   const minion=h.summon(actor,(deathguard?'deathguard-':'skeleton-warrior-')+enc.nextEffectId++,spot,actor.facing,stats);
-  minion.summon={owner:actor.id,ultimate:false,until:enc.timeMs+12000,power:1,deathguard:deathguard || undefined,hits:0};
+  minion.summon={owner:actor.id,ultimate:false,until:enc.timeMs+NECROMANCER_REWORK.raiseSkeletonDurationMs,power:1,deathguard:deathguard || undefined,hits:0};
   enc.actors.push(minion);
   lanternFx(enc,'necromancer','raise-skeleton',spot,{weaponId:deathguard ? actor.equippedWeaponId : undefined});
   if (active(s.empowerment, enc.timeMs)) lanternFx(enc, 'necromancer', 'undead-empowerment', spot,
@@ -322,7 +446,7 @@ export function summonAttack(enc:Encounter,h:Hooks,actor:Combatant,target:Combat
   const owner=enc.actors.find(a=>a.id===info.owner);
   const maxRange = info.commander ? 1.65 : 1.18;
   if (!owner || !live(owner) || dist(actor.pos,target.pos)>maxRange || !h.clear(enc,actor.pos,target.pos)) return;
-  const emp = active(owner.lantern?.empowerment,enc.timeMs) ? owner.lantern!.empowerment! : undefined;
+  const emp = !info.ultimate && active(owner.lantern?.empowerment,enc.timeMs) ? owner.lantern!.empowerment! : undefined;
   const buff=emp ? 1 + emp.dmgPct / 100 : 1;
   const fragPct = scaledFloat(3, owner.skillPower['necromancer-soul-collector'], LANTERN_CAPS.soulCollectorPerFragPct);
   const soul=info.ultimate ? info.power : 1 + (fragPct / 100) * (owner.lantern?.fragments??0);
@@ -340,6 +464,17 @@ export function summonAttack(enc:Encounter,h:Hooks,actor:Combatant,target:Combat
     return;
   }
   const hit = h.damage(enc,actor,undefined,attackId,target,actor.stats.damage*buff*soul,false);
+  // Soulbound Legion: every 3rd successful normal summon attack applies 1 Decay (2s shared ICD)
+  if (hit && !info.ultimate && emp && live(target)) {
+    const os = state(owner);
+    os.legionSummonHits = (os.legionSummonHits ?? 0) + 1;
+    if (os.legionSummonHits >= NECROMANCER_REWORK.legionSummonHitsPerDecay && (os.legionDecayReady ?? 0) <= enc.timeMs) {
+      os.legionSummonHits = 0;
+      os.legionDecayReady = enc.timeMs + NECROMANCER_REWORK.legionSummonDecayIcdMs;
+      applyDecay(enc, owner, target, 1);
+      enc.events.push({ t: enc.timeMs, type: 'necromancer-decay-tick', source: owner.id, target: target.id, stacks: target.lantern?.decay?.stacks ?? 1, at: { ...target.pos } });
+    }
+  }
   // Legendary Deathguard: every 3rd successful basic attack cleaves up to 2 extra enemies within 1 tile
   if (hit && info.deathguard) {
     info.hits = (info.hits ?? 0) + 1;
@@ -359,13 +494,13 @@ export function lanternDr(enc:Encounter,a:Combatant):number {
   const gardenField=enc.lantern?.fields.find(f=>f.id==='druid-garden-of-eden' && f.last>=enc.timeMs
     && f.actor.team===a.team && square(a.pos,f.at,5));
   const gardenMul = gardenField ? (gardenField.weaponId === 'everbloom-root-of-creation' ? .85 : .90) : 1;
-  const empOwner=a.summon ? enc.actors.find(o=>o.id===a.summon!.owner && active(o.lantern?.empowerment,enc.timeMs)) : undefined;
+  const empOwner=a.summon && !a.summon.ultimate ? enc.actors.find(o=>o.id===a.summon!.owner && active(o.lantern?.empowerment,enc.timeMs)) : undefined;
   const barkMul = 1 - lanternBarkDrPct(a,enc.timeMs) / 100;
   const empMul = empOwner ? 1 - empOwner.lantern!.empowerment!.drPct / 100 : 1;
   return barkMul*gardenMul*empMul;
 }
 export function summonHaste(enc:Encounter,a:Combatant):number {
-  const empOwner = a.summon ? enc.actors.find(o=>o.id===a.summon!.owner && active(o.lantern?.empowerment,enc.timeMs)) : undefined;
+  const empOwner = a.summon && !a.summon.ultimate ? enc.actors.find(o=>o.id===a.summon!.owner && active(o.lantern?.empowerment,enc.timeMs)) : undefined;
   return empOwner ? empOwner.lantern!.empowerment!.atkSpeedPct : 0;
 }
 
@@ -414,7 +549,7 @@ export function releaseLantern(enc:Encounter,h:Hooks,actor:Combatant,target:Comb
     }
     at=end;
   }
-  const projectile=PROJECTILES[action];
+  const projectile = id === WITHERING_BRAND ? undefined : PROJECTILES[action];
   if (projectile) {
     const travelsToActor=['nature-bolt','soul-bolt','ice-shard','rejuvenation','soul-curse'].includes(action);
     const duration=Math.max(70,1000*dist(start,at)/(action==='frost-lance'?12:8));
@@ -439,12 +574,66 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
     actor,id,at:gridCenter(at),attackId,next:now+1000,last:now+length,damage,target:followed,inside:new Map(),frozen:new Set(),
   });
   const matk=actor.stats.magicAttack*(actor.skillPower[id]??1);
+  if (id === WITHERING_BRAND) {
+    const center = { ...target.pos };
+    const victims = area(enc, h, actor, center, NECROMANCER_REWORK.brandRadius);
+    const dmg = matk * NECROMANCER_REWORK.brandMatkMul;
+    for (const e of victims) {
+      if (hit(e, dmg) && live(e)) {
+        applyDecay(enc, actor, e, NECROMANCER_REWORK.brandDecayStacks);
+        const pct = e.boss !== null ? NECROMANCER_REWORK.brandBossMdefCutPct : NECROMANCER_REWORK.brandMdefCutPct;
+        state(e).curse = { until: now + NECROMANCER_REWORK.brandDurationMs, pct, healCutPct: NECROMANCER_REWORK.brandHealCutPct };
+      }
+    }
+    enc.events.push({ t: now, type: 'withering-brand-cast', source: actor.id, center, targets: victims.map((v) => v.id) });
+    return;
+  }
+  if (id === GRAVEBIND_FIELD) {
+    const center = gridCenter(at);
+    const dmg = matk * NECROMANCER_REWORK.gravebindMatkMul;
+    for (const e of area(enc, h, actor, center, NECROMANCER_REWORK.gravebindRadius)) {
+      hit(e, dmg);
+    }
+    const untilMs = now + NECROMANCER_REWORK.gravebindDurationMs;
+    world(enc).fields.push({
+      actor, id, at: center, attackId, next: now + 999999, last: untilMs,
+      damage: 0, inside: new Map(), frozen: new Set(), decayApplied: new Map(),
+      radius: NECROMANCER_REWORK.gravebindRadius,
+    });
+    enc.events.push({ t: now, type: 'gravebind-field-spawn', id: enc.nextEffectId++, source: actor.id, center, untilMs });
+    return;
+  }
+  if (id === SOULBOUND_LEGION) {
+    const frags = s.fragments ?? 0;
+    const empowered = frags >= NECROMANCER_REWORK.legionEmpowerCost;
+    if (empowered) s.fragments = frags - NECROMANCER_REWORK.legionEmpowerCost;
+    const untilMs = now + NECROMANCER_REWORK.legionDurationMs;
+    s.empowerment = {
+      until: untilMs,
+      dmgPct: empowered ? NECROMANCER_REWORK.legionEmpoweredDmgPct : NECROMANCER_REWORK.legionNormalDmgPct,
+      atkSpeedPct: empowered ? NECROMANCER_REWORK.legionEmpoweredAspdPct : NECROMANCER_REWORK.legionNormalAspdPct,
+      drPct: NECROMANCER_REWORK.legionDrPct,
+    };
+    enc.events.push({ t: now, type: 'soulbound-legion-cast', actor: actor.id, untilMs, empowered, fragmentsLeft: s.fragments ?? 0 });
+    for (const a of enc.actors) {
+      if (a.summon?.owner === actor.id && live(a)) {
+        fx('undead-empowerment-stream', actor.pos, { destination: a.pos, travelMs: 230 });
+      }
+    }
+    return;
+  }
   switch(action) {
     case 'nature-bolt': case 'soul-bolt': case 'ice-shard':
       if (live(target)) {
         fx(action+'-impact',target.pos,{actor:target.id});
         const landed=hit(target);
-        if (action==='ice-shard' && landed && actor.skillPower['cryomancer-permafrost']) {
+        if (action==='soul-bolt' && landed && live(target)) {
+          s.soulBoltHits = (s.soulBoltHits ?? 0) + 1;
+          if (s.soulBoltHits % NECROMANCER_REWORK.soulBoltsPerDecay === 0) {
+            applyDecay(enc, actor, target, 1);
+          }
+        }
+        if (action==='ice-shard' && landed && live(target)) {
           s.shardHits=(s.shardHits??0)+1;
           if (s.shardHits%2===0) addChill(enc,actor,target,1);
         }
@@ -456,12 +645,18 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
       field(6000,target);
       fx('rejuvenation-flower',target.pos,{actor:target.id,replace:id,duration:6000});
       break;
-    case 'entangling-roots': case 'bone-prison':
-      for (const e of area(enc,h,actor,at,1)) {
-        hit(e);
-        root(enc,actor,e,action==='bone-prison'?2000:1500,action);
+    case 'entangling-roots': case 'bone-prison': {
+      const r = action === 'bone-prison' ? NECROMANCER_REWORK.bonePrisonRadius : 1;
+      const rootMs = action === 'bone-prison' ? NECROMANCER_REWORK.bonePrisonRootMs : 1500;
+      for (const e of area(enc,h,actor,at,r)) {
+        const landed = hit(e);
+        root(enc,actor,e,rootMs,action);
+        if (action === 'bone-prison' && landed && live(e)) {
+          applyDecay(enc, actor, e, NECROMANCER_REWORK.bonePrisonDecayStacks);
+        }
       }
       break;
+    }
     case 'bloom': {
       const stacks=s.growth??0;
       s.growth=0;
@@ -542,7 +737,15 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
       const center=gridCenter(soul?.at??at);
       if(soul) all.splice(all.indexOf(soul),1);
       fx(action,center);
-      for(const e of area(enc,h,actor,center,3,true)) hit(e,damage*(soul?1:.5));
+      const baseDmg = soul ? damage : matk * NECROMANCER_REWORK.corpseExplosionFallbackMatkMul;
+      for(const e of area(enc,h,actor,center,3,true)) {
+        const decayStacks = getDecayStacks(e, actor.id, now);
+        const decayBonus = Math.min(
+          NECROMANCER_REWORK.corpseExplosionDecayBonusCap,
+          decayStacks * NECROMANCER_REWORK.corpseExplosionDecayBonusPerStack,
+        ) * actor.stats.magicAttack;
+        hit(e, baseDmg + decayBonus);
+      }
       break;
     }
     case 'soul-curse':
@@ -570,25 +773,29 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
       }
       break;
     }
-    case 'ice-prison':
+    case 'ice-prison': {
+      const wasFrostbitten = getChillStacks(target, actor.id, now) >= 5;
       if (hit(target) && live(target)) {
         addChill(enc,actor,target,2);
-        if(target.boss!==null) state(target).prisonSlow={until:now+2000};
-        else if(!h.freeze(enc,actor.id,target,1500,id)) break;
-        const length=target.boss!==null?2000:1500;
+        const freezeMs = wasFrostbitten ? 2000 : 1500;
+        const length = target.boss !== null ? 3000 : freezeMs;
+        if (target.boss !== null) applyBossPrisonSlow(target, now + 3000);
+        else if (!h.freeze(enc, actor.id, target, freezeMs, id)) break;
         fx(action,target.pos,{actor:target.id,replace:id,duration:length});
         enc.events.push({type:'lantern-fx',t:now,delayMs:length,classId:'cryomancer',effect:'ice-prison-break',
           at:{...target.pos},actor:target.id});
       }
       break;
+    }
     case 'glacial-burst': {
       const c=target.lantern?.chill?.[actor.id];
       const count=active(c,now)?c!.count:0;
       if(target.lantern?.chill) delete target.lantern.chill[actor.id];
       const rupture = hasWeapon(actor, 'shard-of-permafrost');
       fx(action,at, rupture ? { weaponId: actor.equippedWeaponId } : {});
-      if(live(target)) hit(target,damage+matk*(rupture ? .25 : .22)*count);
-      for (const e of area(enc,h,actor,at,1.5)) if(e!==target && hit(e,matk*.65)) addChill(enc,actor,e,1);
+      const primaryLanded = live(target) && hit(target, damage + actor.stats.magicAttack * 0.25 * count);
+      if (primaryLanded && count >= 3) triggerColdEfficiency(enc, actor, target.pos);
+      for (const e of area(enc,h,actor,at,1.5)) if(e!==target && hit(e,matk*.80)) addChill(enc,actor,e,1);
       if (rupture && count >= 5) {
         (world(enc).aftershocks ??= []).push({
           actor, id, at: { ...at }, attackId, atMs: now + 500, damage: matk * .45, weaponId: actor.equippedWeaponId!,
@@ -610,6 +817,58 @@ export function stepLantern(enc:Encounter,h:Hooks) {
   for (let i = enc.actors.length - 1; i >= 0; i--) {
     const a = enc.actors[i];
     if (a.summon && a.state === 'gone') enc.actors.splice(i, 1);
+  }
+  // Decay DoT ticks per Necromancer owner (Shadow magic, non-crit, no secondary procs)
+  for (const a of enc.actors) {
+    if (!live(a) || !a.lantern?.decays) continue;
+    for (const [ownerId, d] of Object.entries(a.lantern.decays)) {
+      if (now >= d.until) {
+        delete a.lantern.decays[ownerId];
+        continue;
+      }
+      while (now + 1e-6 >= d.nextTick && d.nextTick <= d.until) {
+        const dmg = Math.max(1, Math.round(d.matk * NECROMANCER_REWORK.decayMatkPerStack * d.stacks));
+        h.decayDamage?.(enc, d.sourceId, a, dmg);
+        enc.events.push({ t: now, type: 'necromancer-decay-tick', source: d.sourceId, target: a.id, stacks: d.stacks, at: { ...a.pos } });
+        // Death's Servant: restore 4 MP every 5s when a 5-stack Decay target takes Decay damage (shared 4s ICD)
+        if (d.stacks >= NECROMANCER_REWORK.decayMaxStacks) {
+          const owner = enc.actors.find((o) => o.id === d.sourceId);
+          if (owner && live(owner) && owner.skillPower['necromancer-deaths-servant']) {
+            const os = state(owner);
+            if ((os.decayManaReady ?? 0) <= now && (os.summonManaReady ?? 0) <= now) {
+              os.decayManaReady = now + NECROMANCER_REWORK.deathsServantDecayIntervalMs;
+              os.summonManaReady = now + NECROMANCER_REWORK.deathsServantSharedIcdMs;
+              restore(enc, owner, NECROMANCER_REWORK.deathsServantDecayMp, 'deaths-servant', a.pos);
+            }
+          }
+        }
+        d.nextTick += NECROMANCER_REWORK.decayTickMs;
+        if (!live(a)) break;
+      }
+      if (!live(a)) break;
+    }
+    if (a.lantern) syncPrimaryDecay(a.lantern, now);
+  }
+  // Soul Collector enhancement: +1 Soul Fragment every 6s while >=1 living enemy has 5 owner-applied Decay stacks (global limit 1/interval)
+  for (const necro of enc.actors) {
+    if (necro.anim.id !== 'necromancer' || !live(necro) || !necro.skillPower['necromancer-soul-collector']) continue;
+    const hasFiveStack = enc.actors.some((e) => {
+      if (!live(e) || e.team === necro.team) return false;
+      const d = e.lantern?.decays?.[necro.id];
+      return !!d && d.stacks >= NECROMANCER_REWORK.soulCollectorDecayRequiredStacks && d.until > now;
+    });
+    const ns = state(necro);
+    if (!hasFiveStack) {
+      ns.decayFragmentReady = 0;
+    } else if (!ns.decayFragmentReady) {
+      ns.decayFragmentReady = now + NECROMANCER_REWORK.soulCollectorDecayIntervalMs;
+    } else if (now + 1e-6 >= ns.decayFragmentReady) {
+      ns.decayFragmentReady = now + NECROMANCER_REWORK.soulCollectorDecayIntervalMs;
+      if ((ns.fragments ?? 0) < NECROMANCER_REWORK.soulCollectorMaxFragments) {
+        ns.fragments = (ns.fragments ?? 0) + 1;
+        lanternFx(enc, 'necromancer', 'soul-fragments', necro.pos, { actor: necro.id, replace: 'souls', duration: 1200 });
+      }
+    }
   }
   const w=enc.lantern;
   if (!w) return;
@@ -657,7 +916,7 @@ export function stepLantern(enc:Encounter,h:Hooks) {
         if (!primary && count === 3 && p.primary && !p.hit.has(p.primary) &&
           opponents(enc,p.actor,h).some(candidate => candidate.id === p.primary)) continue;
         p.hit.add(a.id);
-        if(deal(enc,h,p.actor,p.id,p.attackId,a,p.damage*(primary ? 1 : 1.15/1.65))) addChill(enc,p.actor,a,2);
+        if(deal(enc,h,p.actor,p.id,p.attackId,a,p.damage*(primary ? 1 : 1.25/1.80))) addChill(enc,p.actor,a,2);
         lanternFx(enc,'cryomancer','frost-lance-impact',a.pos,{actor:a.id});
       }
       if(now+1e-6>=p.until) lanternFx(enc,'cryomancer','frost-lance-impact',p.end);
@@ -684,6 +943,27 @@ export function stepLantern(enc:Encounter,h:Hooks) {
   }
   w.fields=w.fields.filter(f=>{
     if(!live(f.actor) || (f.target && !live(f.target))) return false;
+    if (f.id === GRAVEBIND_FIELD) {
+      const enemies = area(enc, h, f.actor, f.at, f.radius ?? NECROMANCER_REWORK.gravebindRadius);
+      const was = [...f.inside.keys()];
+      for (const id of was) if (!enemies.some((a) => a.id === id)) f.inside.delete(id);
+      const applied = (f.decayApplied ??= new Map());
+      for (const a of enemies) {
+        if (!f.inside.has(a.id)) f.inside.set(a.id, now);
+        const slowPct = a.boss !== null ? NECROMANCER_REWORK.gravebindBossSlowPct : NECROMANCER_REWORK.gravebindSlowPct;
+        slow(a, f.id, slowPct, Math.min(f.last, now + 45));
+        state(a).gravebindWeaken = { until: Math.min(f.last, now + 45) };
+        const count = applied.get(a.id) ?? 0;
+        if (count === 0) {
+          applyDecay(enc, f.actor, a, 1);
+          applied.set(a.id, 1);
+        } else if (count < NECROMANCER_REWORK.gravebindMaxDecayPerField && now - f.inside.get(a.id)! >= NECROMANCER_REWORK.gravebindSecondDecayMs) {
+          applyDecay(enc, f.actor, a, 1);
+          applied.set(a.id, count + 1);
+        }
+      }
+      return now + 1e-6 < f.last;
+    }
     const size=f.id==='cryomancer-frozen-ground' || f.id==='druid-bloom' ? 3 : 5;
     const isHealField = f.id === 'druid-garden-of-eden' || f.id === 'druid-bloom';
     const fieldTargets=f.target?[f.target]:isHealField?
@@ -697,7 +977,7 @@ export function stepLantern(enc:Encounter,h:Hooks) {
         if(!f.inside.has(a.id)) f.inside.set(a.id,now);
         const pct=f.id==='cryomancer-absolute-zero'
           ? (eternalWinter ? (a.boss!==null?20:40) : (a.boss!==null?15:35))
-          : a.boss!==null?10:25;
+          : a.boss!==null?10:30;
         slow(a,f.id,pct,Math.min(f.last,now+45));
         if(f.id==='cryomancer-absolute-zero' && a.boss===null && now-f.inside.get(a.id)!>=3000 &&
           !f.frozen.has(a.id) && h.freeze(enc,f.actor.id,a,1000,f.id)) {

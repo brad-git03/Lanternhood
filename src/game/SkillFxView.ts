@@ -1,4 +1,5 @@
 import { SoulBurstView } from './SoulBurstView';
+import { ninjaCuffKey } from './assets';
 import blessingArt from '../../assets/characters/priest/modular/skills/blessing.json';
 import blessingCast from '../../assets/characters/priest/modular/skills/blessing-cast.png';
 import blessingAura from '../../assets/characters/priest/modular/skills/blessing-aura.png';
@@ -165,6 +166,36 @@ import shurikenSparksProjPng from '../../assets/characters/ninja/modular/skills/
 import shurikenSparksProjJson from '../../assets/characters/ninja/modular/skills/shuriken-sparks-projectile.json';
 import shurikenSparksBurstPng from '../../assets/characters/ninja/modular/skills/shuriken-sparks-electric-burst.png';
 import shurikenSparksBurstJson from '../../assets/characters/ninja/modular/skills/shuriken-sparks-electric-burst.json';
+import shadowCloneSmokePng from '../../assets/characters/ninja/modular/skills/shadow-clone-smoke.png';
+import shadowCloneStrikePng from '../../assets/characters/ninja/modular/skills/shadow-clone-strike.png';
+import thunderSealStrikePng from '../../assets/characters/ninja/modular/skills/thunder-seal-strike.png';
+import thunderSealMarkPng from '../../assets/characters/ninja/modular/skills/thunder-seal-mark.png';
+import thunderSealOverloadPng from '../../assets/characters/ninja/modular/skills/thunder-seal-overload.png';
+import thunderSealDischargePng from '../../assets/characters/ninja/modular/skills/thunder-seal-discharge.png';
+import meteorKnuckleImpactPng from '../../assets/characters/brawler/modular/skills/meteor-knuckle-impact.png';
+import ironReversalAuraPng from '../../assets/characters/brawler/modular/skills/iron-reversal-aura.png';
+import ironReversalCounterPng from '../../assets/characters/brawler/modular/skills/iron-reversal-counter.png';
+import cometDriveDashPng from '../../assets/characters/brawler/modular/skills/comet-drive-dash.png';
+import cometDriveImpactPng from '../../assets/characters/brawler/modular/skills/comet-drive-impact.png';
+import covenantAuraPng from '../../assets/characters/crusader/modular/skills/guardians-covenant-aura.png';
+import covenantBeamPng from '../../assets/characters/crusader/modular/skills/guardians-covenant-beam.png';
+import aegisReprisalWavePng from '../../assets/characters/crusader/modular/skills/aegis-reprisal-wave.png';
+import sanctifiedBastionZonePng from '../../assets/characters/crusader/modular/skills/sanctified-bastion-zone.png';
+import sanctifiedBastionPulsePng from '../../assets/characters/crusader/modular/skills/sanctified-bastion-pulse.png';
+import triggerRushAuraPng from '../../assets/characters/gunner/modular/skills/trigger-rush-aura.png';
+import triggerRushTracerPng from '../../assets/characters/gunner/modular/skills/trigger-rush-tracer.png';
+import deadeyeCrosshairPng from '../../assets/characters/gunner/modular/skills/deadeye-crosshair.png';
+import deadeyeBeamPng from '../../assets/characters/gunner/modular/skills/deadeye-beam.png';
+import deadeyeImpactPng from '../../assets/characters/gunner/modular/skills/deadeye-impact.png';
+import witheringBrandWavePng from '../../assets/characters/necromancer/modular/skills/withering-brand-wave.png';
+import witheringBrandMarkPng from '../../assets/characters/necromancer/modular/skills/withering-brand-mark.png';
+import gravebindFieldPng from '../../assets/characters/necromancer/modular/skills/gravebind-field.png';
+import soulboundLegionAuraPng from '../../assets/characters/necromancer/modular/skills/soulbound-legion-aura.png';
+import decayTickPng from '../../assets/characters/necromancer/modular/skills/decay-tick.png';
+import horizonPiercerBurstPng from '../../assets/characters/archer/modular/skills/horizon-piercer-burst.png';
+import skyfallTargetPng from '../../assets/characters/archer/modular/skills/skyfall-target.png';
+import skyfallWavePng from '../../assets/characters/archer/modular/skills/skyfall-wave.png';
+import predatorsTetherPng from '../../assets/characters/archer/modular/skills/predators-tether.png';
 import bulletRainPng from '../../assets/characters/gunner/modular/skills/bullet-rain.png';
 import bulletRainJson from '../../assets/characters/gunner/modular/skills/bullet-rain.json';
 import chargingWavePng from '../../assets/characters/brawler/modular/skills/charging-wave.png';
@@ -817,6 +848,96 @@ export const FX = {
     durationMs: shurikenSparksBurstJson.rows[0].frames.map((f) => f.durationMs),
     origin: shurikenSparksBurstJson.rows[0].origin,
   }),
+  shadowCloneSmoke: sheet('fx-ninja-shadow-clone-smoke', shadowCloneSmokePng, {
+    frameSize: { width: 64, height: 56 }, frameCount: 8, frameMs: 55, origin: { x: 32, y: 44 },
+  }),
+  shadowCloneStrike: sheet('fx-ninja-shadow-clone-strike', shadowCloneStrikePng, {
+    frameSize: { width: 64, height: 48 }, frameCount: 6, frameMs: 45, origin: { x: 32, y: 26 },
+  }),
+  thunderSealStrike: sheet('fx-ninja-thunder-seal-strike', thunderSealStrikePng, {
+    frameSize: { width: 72, height: 112 }, frameCount: 8, frameMs: 48, origin: { x: 36, y: 96 },
+  }),
+  thunderSealMark: sheet('fx-ninja-thunder-seal-mark', thunderSealMarkPng, {
+    frameSize: { width: 64, height: 36 }, frameCount: 8, frameMs: 75, origin: { x: 32, y: 18 },
+  }),
+  thunderSealOverload: sheet('fx-ninja-thunder-seal-overload', thunderSealOverloadPng, {
+    frameSize: { width: 128, height: 88 }, frameCount: 8, frameMs: 55, origin: { x: 64, y: 52 },
+  }),
+  thunderSealDischarge: sheet('fx-ninja-thunder-seal-discharge', thunderSealDischargePng, {
+    frameSize: { width: 96, height: 96 }, frameCount: 8, frameMs: 55, origin: { x: 48, y: 56 },
+  }),
+  meteorKnuckleImpact: sheet('fx-brawler-meteor-knuckle', meteorKnuckleImpactPng, {
+    frameSize: { width: 128, height: 96 }, frameCount: 8, frameMs: 55, origin: { x: 64, y: 60 },
+  }),
+  ironReversalAura: sheet('fx-brawler-iron-reversal-aura', ironReversalAuraPng, {
+    frameSize: { width: 64, height: 64 }, frameCount: 8, frameMs: 85, origin: { x: 32, y: 46 },
+  }),
+  ironReversalCounter: sheet('fx-brawler-iron-reversal-counter', ironReversalCounterPng, {
+    frameSize: { width: 96, height: 88 }, frameCount: 8, frameMs: 50, origin: { x: 48, y: 56 },
+  }),
+  cometDriveDash: sheet('fx-brawler-comet-drive-dash', cometDriveDashPng, {
+    frameSize: { width: 96, height: 56 }, frameCount: 6, frameMs: 42, origin: { x: 48, y: 36 },
+  }),
+  cometDriveImpact: sheet('fx-brawler-comet-drive-impact', cometDriveImpactPng, {
+    frameSize: { width: 120, height: 84 }, frameCount: 8, frameMs: 50, origin: { x: 60, y: 50 },
+  }),
+  covenantAura: sheet('fx-crusader-covenant-aura', covenantAuraPng, {
+    frameSize: { width: 160, height: 88 }, frameCount: 8, frameMs: 90, origin: { x: 80, y: 44 },
+  }),
+  covenantBeam: sheet('fx-crusader-covenant-beam', covenantBeamPng, {
+    frameSize: { width: 96, height: 24 }, frameCount: 6, frameMs: 48, origin: { x: 48, y: 12 },
+  }),
+  aegisReprisalWave: sheet('fx-crusader-aegis-reprisal', aegisReprisalWavePng, {
+    frameSize: { width: 144, height: 96 }, frameCount: 8, frameMs: 52, origin: { x: 72, y: 56 },
+  }),
+  sanctifiedBastionZone: sheet('fx-crusader-bastion-zone', sanctifiedBastionZonePng, {
+    frameSize: { width: 160, height: 88 }, frameCount: 8, frameMs: 95, origin: { x: 80, y: 44 },
+  }),
+  sanctifiedBastionPulse: sheet('fx-crusader-bastion-pulse', sanctifiedBastionPulsePng, {
+    frameSize: { width: 160, height: 96 }, frameCount: 6, frameMs: 55, origin: { x: 80, y: 52 },
+  }),
+  triggerRushAura: sheet('fx-gunner-trigger-rush-aura', triggerRushAuraPng, {
+    frameSize: { width: 64, height: 64 }, frameCount: 8, frameMs: 75, origin: { x: 32, y: 46 },
+  }),
+  triggerRushTracer: sheet('fx-gunner-trigger-rush-tracer', triggerRushTracerPng, {
+    frameSize: { width: 96, height: 24 }, frameCount: 6, frameMs: 42, origin: { x: 48, y: 12 },
+  }),
+  deadeyeCrosshair: sheet('fx-gunner-deadeye-crosshair', deadeyeCrosshairPng, {
+    frameSize: { width: 64, height: 64 }, frameCount: 8, frameMs: 75, origin: { x: 32, y: 32 },
+  }),
+  deadeyeBeam: sheet('fx-gunner-deadeye-beam', deadeyeBeamPng, {
+    frameSize: { width: 128, height: 28 }, frameCount: 6, frameMs: 46, origin: { x: 64, y: 14 },
+  }),
+  deadeyeImpact: sheet('fx-gunner-deadeye-impact', deadeyeImpactPng, {
+    frameSize: { width: 96, height: 88 }, frameCount: 8, frameMs: 48, origin: { x: 48, y: 52 },
+  }),
+  witheringBrandWave: sheet('fx-necro-withering-wave', witheringBrandWavePng, {
+    frameSize: { width: 128, height: 76 }, frameCount: 8, frameMs: 55, origin: { x: 64, y: 42 },
+  }),
+  witheringBrandMark: sheet('fx-necro-withering-mark', witheringBrandMarkPng, {
+    frameSize: { width: 56, height: 64 }, frameCount: 8, frameMs: 85, origin: { x: 28, y: 48 },
+  }),
+  gravebindField: sheet('fx-necro-gravebind-field', gravebindFieldPng, {
+    frameSize: { width: 176, height: 100 }, frameCount: 8, frameMs: 95, origin: { x: 88, y: 56 },
+  }),
+  soulboundLegionAura: sheet('fx-necro-legion-aura', soulboundLegionAuraPng, {
+    frameSize: { width: 72, height: 72 }, frameCount: 8, frameMs: 80, origin: { x: 36, y: 52 },
+  }),
+  decayTick: sheet('fx-necro-decay-tick', decayTickPng, {
+    frameSize: { width: 48, height: 56 }, frameCount: 6, frameMs: 52, origin: { x: 24, y: 38 },
+  }),
+  horizonPiercerBurst: sheet('fx-archer-horizon-burst', horizonPiercerBurstPng, {
+    frameSize: { width: 72, height: 64 }, frameCount: 6, frameMs: 48, origin: { x: 36, y: 34 },
+  }),
+  skyfallTarget: sheet('fx-archer-skyfall-target', skyfallTargetPng, {
+    frameSize: { width: 176, height: 96 }, frameCount: 8, frameMs: 90, origin: { x: 88, y: 50 },
+  }),
+  skyfallWave: sheet('fx-archer-skyfall-wave', skyfallWavePng, {
+    frameSize: { width: 160, height: 136 }, frameCount: 8, frameMs: 52, origin: { x: 80, y: 96 },
+  }),
+  predatorsTether: sheet('fx-archer-predators-tether', predatorsTetherPng, {
+    frameSize: { width: 76, height: 76 }, frameCount: 8, frameMs: 85, origin: { x: 38, y: 56 },
+  }),
   bulletRain: sheet('fx-gunner-bullet-rain', bulletRainPng, {
     frameSize: bulletRainJson.frameSize,
     frameCount: bulletRainJson.columns,
@@ -1116,7 +1237,7 @@ export const SKILL_PROJECTILES = {
   'archer-arrow': { fx: FX.archerArrow, scale: 2, impact: FX.pinningImpact },
   'archer-pinning-arrow': { fx: FX.pinningArrow, scale: 2, impact: FX.pinningImpact },
   'archer-piercing-arrow': { fx: FX.piercingArrow, scale: 2, impact: FX.piercingImpact },
-  firebolt: { fx: FX.firebolt, scale: 1.4, impact: FX.fireboltImpact },
+  firebolt: { fx: FX.firebolt, scale: 1.15, impact: FX.fireboltImpact },
   radiant: { fx: FX.radiantBolt, scale: 1.4, impact: FX.radiantImpact },
   'sound-wave': { fx: FX.soundWave, scale: 2, impact: null },
   discord: { fx: FX.discord, scale: 2, impact: null },
@@ -1362,14 +1483,26 @@ const EFFECT_SKILLS: Partial<Record<EncounterEvent['type'], string>> = {
   'alchemical-haste': 'alchemist-alchemical-haste',
   'appraise-mark': 'merchant-appraise-weakness',
   'archer-marked': 'archer-marked-prey',
-  'archer-pinned': 'archer-pinning-shot',
+  'archer-pinned': 'archer-predators-tether',
   'archer-quickstep': 'archer-quickstep',
-  'archer-volley': 'archer-volley',
+  'archer-volley': 'archer-skyfall-arrowstorm',
+  'skyfall-arrowstorm-start': 'archer-skyfall-arrowstorm',
+  'skyfall-arrowstorm-wave': 'archer-skyfall-arrowstorm',
+  'horizon-piercer-hit': 'archer-horizon-piercer',
+  'predators-tether': 'archer-predators-tether',
   'battle-song': 'bard-battle-song',
   'blade-rhythm': 'samurai-blade-rhythm',
   'blood-harvest': 'reaper-blood-harvest',
   'buckshot-blast': 'gunner-buckshot-blast',
-  'bullet-rain': 'gunner-bullet-rain',
+  'bullet-rain': 'gunner-trigger-rush',
+  'trigger-rush-cast': 'gunner-trigger-rush',
+  'trigger-rush-followup': 'gunner-trigger-rush',
+  'deadeye-aim': 'gunner-deadeye-cannon',
+  'deadeye-fire': 'gunner-deadeye-cannon',
+  'withering-brand-cast': 'necromancer-withering-brand',
+  'gravebind-field-spawn': 'necromancer-gravebind-field',
+  'soulbound-legion-cast': 'necromancer-soulbound-legion',
+  'necromancer-decay-tick': 'necromancer-withering-brand',
   'charging-wave': 'brawler-charging-wave',
   'coin-burst': 'merchant-coin-burst',
   'counter-stance': 'brawler-counter-stance',
@@ -2218,8 +2351,9 @@ export class SkillFxView {
         case 'skyward-leap': {
           const src = enc.actors.find((a) => a.id === e.source);
           const toPx = project(enc.room.projection, e.to);
-          this.play(this.equippedEffect(src, 'skyward-landing-ring') ?? FX.dragoonSkywardRing, toPx.x, toPx.y, e.t);
-          this.play(this.equippedEffect(src, 'skyward-landing-dust') ?? FX.dragoonSkywardDust, toPx.x, toPx.y, e.t);
+          const scale = 2 / 1.6;
+          this.play(this.equippedEffect(src, 'skyward-landing-ring') ?? FX.dragoonSkywardRing, toPx.x, toPx.y, e.t, {}, scale);
+          this.play(this.equippedEffect(src, 'skyward-landing-dust') ?? FX.dragoonSkywardDust, toPx.x, toPx.y, e.t, {}, scale);
           break;
         }
         case 'piercing-skewer': {
@@ -2718,6 +2852,133 @@ export class SkillFxView {
           this.play(FX.shurikenSparksBurst, c.x, c.y, e.t);
           break;
         }
+        case 'shadow-clone-summon': {
+          const g = this.ground(enc, e.actor);
+          if (g) {
+            this.play(FX.shadowCloneSmoke, g.x - 24 * this.fxScale, g.y - 4 * this.fxScale, e.t);
+            this.play(FX.shadowCloneSmoke, g.x + 24 * this.fxScale, g.y - 4 * this.fxScale, e.t);
+          }
+          break;
+        }
+        case 'shadow-clone-echo': {
+          const at = project(enc.room.projection, e.at);
+          this.play(FX.shadowCloneStrike, at.x, at.y - CHEST * this.fxScale, e.t);
+          if (e.remainingCharges <= 0) {
+            const g = this.ground(enc, e.source);
+            if (g) {
+              this.play(FX.shadowCloneSmoke, g.x - 22 * this.fxScale, g.y - 4 * this.fxScale, e.t);
+              this.play(FX.shadowCloneSmoke, g.x + 22 * this.fxScale, g.y - 4 * this.fxScale, e.t);
+            }
+          }
+          break;
+        }
+        case 'thunder-seal-cast': {
+          const at = project(enc.room.projection, e.at);
+          this.play(FX.thunderSealStrike, at.x, at.y, e.t);
+          break;
+        }
+        case 'thunder-seal-reaction': {
+          const at = project(enc.room.projection, e.at);
+          const fx = e.kind === 'overload' ? FX.thunderSealOverload : FX.thunderSealDischarge;
+          this.play(fx, at.x, at.y, e.t);
+          break;
+        }
+        case 'meteor-knuckle': {
+          const at = project(enc.room.projection, e.at);
+          const stackScale = e.stacks >= 6 ? 1.32 : e.stacks >= 5 ? 1.16 : 1.0;
+          this.play(FX.meteorKnuckleImpact, at.x, at.y, e.t, undefined, stackScale);
+          break;
+        }
+        case 'iron-reversal-counter': {
+          const at = project(enc.room.projection, e.at);
+          this.play(FX.ironReversalCounter, at.x, at.y, e.t);
+          break;
+        }
+        case 'comet-drive': {
+          const from = project(enc.room.projection, e.from);
+          const to = project(enc.room.projection, e.to);
+          const midX = (from.x + to.x) * 0.5;
+          const midY = (from.y + to.y) * 0.5 - 16 * this.fxScale;
+          const dashScale = e.empowered ? 1.25 : 1.0;
+          const dash = this.play(FX.cometDriveDash, midX, midY, e.t, undefined, dashScale);
+          dash.sprite.setRotation(Math.atan2(to.y - from.y, to.x - from.x));
+          this.play(FX.cometDriveImpact, to.x, to.y, e.t, undefined, e.empowered ? 1.28 : 0.96);
+          break;
+        }
+        case 'covenant-intercept': {
+          const from = project(enc.room.projection, e.from);
+          const to = project(enc.room.projection, e.to);
+          const midX = (from.x + to.x) * 0.5;
+          const midY = (from.y + to.y) * 0.5 - CHEST * 0.65 * this.fxScale;
+          const distPx = Math.max(24, Math.hypot(to.x - from.x, to.y - from.y));
+          const beam = this.play(FX.covenantBeam, midX, midY, e.t);
+          beam.sprite.setRotation(Math.atan2(to.y - from.y, to.x - from.x));
+          beam.sprite.setScale((distPx / 96) * this.fxScale, this.fxScale);
+          break;
+        }
+        case 'aegis-reprisal': {
+          const at = project(enc.room.projection, e.at);
+          const scale = 1.0 + e.storedRatio * 0.35;
+          this.play(FX.aegisReprisalWave, at.x, at.y, e.t, undefined, scale);
+          break;
+        }
+        case 'sanctified-bastion-pulse': {
+          const at = project(enc.room.projection, e.center);
+          this.play(FX.sanctifiedBastionPulse, at.x, at.y, e.t);
+          break;
+        }
+        case 'trigger-rush-followup': {
+          const from = project(enc.room.projection, e.from);
+          const to = project(enc.room.projection, e.to);
+          const midX = (from.x + to.x) * 0.5;
+          const midY = (from.y + to.y) * 0.5 - CHEST * 0.72 * this.fxScale;
+          const distPx = Math.max(24, Math.hypot(to.x - from.x, to.y - from.y));
+          const tracer = this.play(FX.triggerRushTracer, midX, midY, e.t);
+          tracer.sprite.setRotation(Math.atan2(to.y - from.y, to.x - from.x));
+          tracer.sprite.setScale((distPx / 96) * this.fxScale, this.fxScale);
+          break;
+        }
+        case 'deadeye-aim': {
+          const tgt = enc.actors.find((a) => a.id === e.target);
+          if (tgt) {
+            const at = project(enc.room.projection, tgt.pos);
+            this.play(FX.deadeyeCrosshair, at.x, at.y - CHEST * 0.65 * this.fxScale, e.t, undefined, e.empowered ? 1.18 : 1.0);
+          }
+          break;
+        }
+        case 'deadeye-fire': {
+          this.playGunnerFire(enc, e.shot, e.t);
+          const from = project(enc.room.projection, e.from);
+          const to = project(enc.room.projection, e.to);
+          const midX = (from.x + to.x) * 0.5;
+          const midY = (from.y + to.y) * 0.5 - CHEST * 0.72 * this.fxScale;
+          const distPx = Math.max(36, Math.hypot(to.x - from.x, to.y - from.y));
+          const beam = this.play(FX.deadeyeBeam, midX, midY, e.t);
+          beam.sprite.setRotation(Math.atan2(to.y - from.y, to.x - from.x));
+          beam.sprite.setScale((distPx / 128) * this.fxScale, (e.empowered ? 1.32 : 1.0) * this.fxScale);
+          this.play(FX.deadeyeImpact, to.x, to.y - CHEST * 0.4 * this.fxScale, e.t, undefined, e.empowered ? 1.28 : 1.0);
+          break;
+        }
+        case 'withering-brand-cast': {
+          const at = project(enc.room.projection, e.center);
+          this.play(FX.witheringBrandWave, at.x, at.y, e.t);
+          break;
+        }
+        case 'necromancer-decay-tick': {
+          const at = project(enc.room.projection, e.at);
+          this.play(FX.decayTick, at.x, at.y, e.t, undefined, 0.85 + Math.min(5, e.stacks) * 0.08);
+          break;
+        }
+        case 'horizon-piercer-hit': {
+          const at = project(enc.room.projection, e.at);
+          this.play(FX.horizonPiercerBurst, at.x, at.y - CHEST * 0.4 * this.fxScale, e.t, undefined, e.longshot ? 1.25 : 1.0);
+          break;
+        }
+        case 'skyfall-arrowstorm-wave': {
+          const at = project(enc.room.projection, e.center);
+          this.play(FX.skyfallWave, at.x, at.y, e.t);
+          break;
+        }
         case 'bullet-rain': {
           const { muzzle, angle } = this.playGunnerFire(enc, e.shot, e.t);
           const rain = this.playDirectional(FX.bulletRain, bulletRainJson, e.facing, muzzle.x, muzzle.y, e.t);
@@ -2760,10 +3021,11 @@ export class SkillFxView {
           if (g) {
             const merchant = enc.actors.find((actor) => actor.id === e.source);
             const cleave = this.equippedEffect(merchant, 'greataxe-cleave');
+            const cleaveScale = (3 / 2.5) / this.fxScale;
             if (cleave?.directional) {
-              this.playDirectional(cleave, cleave.directional, e.facing, g.x, g.y - CHEST * this.fxScale, e.t, 1 / this.fxScale);
+              this.playDirectional(cleave, cleave.directional, e.facing, g.x, g.y - CHEST * this.fxScale, e.t, cleaveScale);
             } else {
-              this.playDirectional(FX.greataxeCleave, greataxeCleaveJson, e.facing, g.x, g.y - CHEST * this.fxScale, e.t, 1 / this.fxScale);
+              this.playDirectional(FX.greataxeCleave, greataxeCleaveJson, e.facing, g.x, g.y - CHEST * this.fxScale, e.t, cleaveScale);
             }
           }
           break;
@@ -3115,8 +3377,8 @@ export class SkillFxView {
             proj = SKILL_PROJECTILES['scarlet-main'];
           } else if (e.skillId === 'wizard-firebolt') proj = resolveSkillProjectile('firebolt', attacker?.equippedWeaponId, this.scene.textures);
           else if (e.projectileId !== undefined && attacker?.archer) {
-            const arrow = e.skillId === 'archer-piercing-shot' ? 'archer-piercing-arrow'
-              : e.skillId === 'archer-pinning-shot' ? 'archer-pinning-arrow' : 'archer-arrow';
+            const arrow = e.skillId === 'archer-horizon-piercer' ? 'archer-piercing-arrow'
+              : e.skillId === 'archer-predators-tether' ? 'archer-pinning-arrow' : 'archer-arrow';
             proj = resolveSkillProjectile(arrow, attacker.equippedWeaponId, this.scene.textures);
           }
           else if (e.projectileId !== undefined && attacker?.gunner) {
@@ -3514,10 +3776,11 @@ export class SkillFxView {
     if (palm) this.play(sageSheets['cast-release-flash'],
       at.x + (palm.x - 32) * 2 * this.fxScale, at.y + (palm.y - 51) * 2 * this.fxScale, event.t);
     if (event.skillId === SAGE.downpour) {
-      const center = project(enc.room.projection, event.center);
+      const dropAt = target ?? project(enc.room.projection, event.center);
       const fx = sageSheets['arcane-downpour'];
-      this.play(fx, center.x, center.y, event.t,
-        { frameOffset: source.anim.rowOrder.indexOf(event.facing) * fx.frameCount }, this.tileScale(enc));
+      this.play(fx, dropAt.x, dropAt.y, event.t,
+        { ...(target ? { follow: event.target } : {}), frameOffset: source.anim.rowOrder.indexOf(event.facing) * fx.frameCount },
+        this.tileScale(enc) * 0.72);
     }
     if (event.skillId === SAGE.imprisonment && target) {
       const fx = this.equippedEffect(source, 'runic-imprisonment') ?? sageSheets['runic-imprisonment'];
@@ -3595,6 +3858,96 @@ export class SkillFxView {
       const chest = at.y - CHEST * this.fxScale;
       const key = actor.id;
       const shield = actor.shield;
+      if (actor.crusader && actor.guardiansCovenant && now < actor.guardiansCovenant.untilMs) {
+        const fx = FX.covenantAura;
+        overlay(`${key}-covenant-aura`, fx, at.x, at.y, this.options.stormCircleDepth ?? -3950,
+          this.fxScale * skillFxScale('crusader-guardians-covenant'), Math.floor(now / fx.frameMs) % fx.frameCount);
+      }
+      if (actor.lantern?.curse && now < actor.lantern.curse.until && actor.lantern.curse.healCutPct) {
+        const fx = FX.witheringBrandMark;
+        const stacks = actor.lantern.decay && now < actor.lantern.decay.until ? actor.lantern.decay.stacks : 1;
+        overlay(`${key}-withering-brand`, fx, at.x, at.y, Math.max(1, Math.round(at.y) + 4),
+          this.fxScale * (0.95 + stacks * 0.06) * skillFxScale('necromancer-withering-brand'),
+          Math.floor(now / fx.frameMs) % fx.frameCount);
+      }
+      if (actor.summon) {
+        const owner = enc.actors.find((o) => o.id === actor.summon!.owner);
+        if (owner?.lantern?.empowerment && now < owner.lantern.empowerment.until) {
+          const fx = FX.soulboundLegionAura;
+          overlay(`${key}-legion-aura`, fx, at.x, at.y, Math.max(1, Math.round(at.y) + 2),
+            this.fxScale * skillFxScale('necromancer-soulbound-legion'),
+            Math.floor(now / fx.frameMs) % fx.frameCount);
+        }
+      }
+      if (actor.archerSlow && now < actor.archerSlow.untilMs) {
+        const fx = FX.predatorsTether;
+        const rooted = Boolean(actor.rootUntilMs && now < actor.rootUntilMs);
+        overlay(`${key}-predators-tether`, fx, at.x, at.y, Math.max(1, Math.round(at.y) + 2),
+          this.fxScale * (rooted ? 1.15 : 0.95) * skillFxScale('archer-predators-tether'),
+          Math.floor(now / fx.frameMs) % fx.frameCount);
+      }
+      if (actor.gunner && actor.triggerRush && now < actor.triggerRush.untilMs) {
+        const fx = FX.triggerRushAura;
+        overlay(`${key}-trigger-rush`, fx, at.x, at.y, Math.max(1, Math.round(at.y) + 2),
+          this.fxScale * skillFxScale('gunner-trigger-rush'), Math.floor(now / fx.frameMs) % fx.frameCount);
+      }
+      if (actor.brawler && actor.ironReversal && now < actor.ironReversal.untilMs) {
+        const fx = FX.ironReversalAura;
+        overlay(`${key}-iron-reversal`, fx, at.x, at.y, Math.max(1, Math.round(at.y) + 2),
+          this.fxScale * skillFxScale('brawler-iron-reversal'), Math.floor(now / fx.frameMs) % fx.frameCount);
+      }
+      if (actor.thunderSeal && now < actor.thunderSeal.untilMs) {
+        const fx = FX.thunderSealMark;
+        overlay(`${key}-thunder-seal`, fx, at.x, at.y, this.options.stormCircleDepth ?? -3900,
+          this.fxScale * skillFxScale('ninja-thunder-seal'), Math.floor(now / fx.frameMs) % fx.frameCount);
+      }
+      if (actor.ninja && actor.shadowClones && now < actor.shadowClones.untilMs && actor.shadowClones.charges > 0) {
+        const echoAge = now - (actor.shadowClones.lastEchoAt ?? -9999);
+        const lunging = echoAge >= 0 && echoAge < 280;
+        const lungeFrac = lunging ? Math.sin((echoAge / 280) * Math.PI) : 0;
+        const texKey = ninjaCuffKey(lunging ? 'attack' : 'idle');
+        if (this.scene.textures.exists(texKey)) {
+          const pose = resolvePose(actor, now);
+          const row = Math.max(0, actor.anim.rowOrder.indexOf(pose.direction));
+          const clip = lunging ? actor.anim.clips.attack : actor.anim.clips.idle;
+          const count = clip.durationMs.length;
+          const frameIdx = lunging
+            ? Math.min(count - 1, Math.floor((echoAge / 280) * count))
+            : Math.floor(now / Math.max(40, clip.durationMs[0] ?? 120)) % count;
+          const frame = row * count + frameIdx;
+          const flankOffsets = [
+            { dx: -24 * this.fxScale, dy: -6 * this.fxScale },
+            { dx: 24 * this.fxScale, dy: -6 * this.fxScale },
+          ];
+          const targetPx = actor.shadowClones.lastEchoTarget
+            ? project(enc.room.projection, actor.shadowClones.lastEchoTarget) : null;
+          for (let ci = 0; ci < 2; ci++) {
+            const id = `${key}-shadow-clone-${ci}`;
+            marked.add(id);
+            let cx = at.x + flankOffsets[ci].dx;
+            let cy = at.y + flankOffsets[ci].dy;
+            if (lungeFrac > 0 && targetPx) {
+              cx += (targetPx.x - cx) * lungeFrac * 0.38;
+              cy += (targetPx.y - cy) * lungeFrac * 0.38;
+            }
+            let sp = this.sageOverlays.get(id);
+            if (!sp) {
+              sp = this.scene.add.sprite(Math.round(cx), Math.round(cy), texKey, frame);
+              this.sageOverlays.set(id, sp);
+            } else if (sp.texture.key !== texKey) {
+              sp.setTexture(texKey, frame);
+            }
+            sp.setOrigin(actor.anim.groundAnchor.x / actor.anim.frameSize.width,
+              actor.anim.groundAnchor.y / actor.anim.frameSize.height)
+              .setPosition(Math.round(cx), Math.round(cy))
+              .setDepth(Math.max(1, Math.round(cy) - 2))
+              .setScale(2 * this.fxScale)
+              .setTint(0x7c3aed)
+              .setAlpha(0.64)
+              .setFrame(frame);
+          }
+        }
+      }
       if (shield?.skillId === SAGE.ward && now < shield.untilMs) {
         const fx = sageSheets['ward-shield'];
         const age = now - (shield.untilMs - skillStatusEffect(SAGE.ward).durationMs);
@@ -3626,6 +3979,27 @@ export class SkillFxView {
           chest + Math.sin(angle) * 8 * this.fxScale, FX_DEPTH, (0.28 + flare * 0.17) * this.fxScale * skillFxScale(SAGE.wisdom), 3)
           .setTint(lit || flare > 0 ? 0x85e9ff : 0x6279a6).setAlpha(lit ? 1 : 0.25 + flare * 0.75);
       }
+    }
+    for (const z of enc.sanctifiedBastions ?? []) {
+      if (now >= z.untilMs) continue;
+      const at = project(enc.room.projection, z.center);
+      const fx = FX.sanctifiedBastionZone;
+      overlay(`bastion-zone-${z.id}`, fx, at.x, at.y, this.options.stormCircleDepth ?? -3980,
+        this.fxScale * skillFxScale('crusader-sanctified-bastion'), Math.floor(now / fx.frameMs) % fx.frameCount);
+    }
+    for (const f of enc.lantern?.fields ?? []) {
+      if (f.id !== 'necromancer-gravebind-field' || now >= f.last) continue;
+      const at = project(enc.room.projection, f.at);
+      const fx = FX.gravebindField;
+      overlay(`gravebind-field-${f.attackId}`, fx, at.x, at.y, this.options.stormCircleDepth ?? -3970,
+        this.fxScale * skillFxScale('necromancer-gravebind-field'), Math.floor(now / fx.frameMs) % fx.frameCount);
+    }
+    for (const z of enc.skyfallArrowstorms ?? []) {
+      if (now >= z.untilMs) continue;
+      const at = project(enc.room.projection, z.center);
+      const fx = FX.skyfallTarget;
+      overlay(`skyfall-target-${z.id}`, fx, at.x, at.y, this.options.stormCircleDepth ?? -3960,
+        this.fxScale * skillFxScale('archer-skyfall-arrowstorm'), Math.floor(now / fx.frameMs) % fx.frameCount);
     }
     for (const [id, sprite] of this.sageOverlays) {
       if (marked.has(id)) continue;

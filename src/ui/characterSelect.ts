@@ -82,9 +82,9 @@ const HERO_PROFILES: readonly HeroProfile[] = [
     hook: 'Pin enemies in place and pierce their ranks from a safe distance.',
     stats: { offense: 4, defense: 2, support: 3 },
     showcaseSkills: [
-      'archer-pinning-shot',
-      'archer-piercing-shot',
-      'archer-volley',
+      'archer-predators-tether',
+      'archer-horizon-piercer',
+      'archer-skyfall-arrowstorm',
       'archer-double-strafing',
     ],
     idleSheet: ARCHER_IDLE_SHEET,

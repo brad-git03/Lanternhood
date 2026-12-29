@@ -68,16 +68,17 @@ const SKILL_HIT: Record<string, string | null> = {
   'rogue-fan-of-knives': 'hero_rogue_twin-strike',
   'ninja-shuriken-fan': 'hero_ninja_shuriken-hit',
   'ninja-shadow-star': 'hero_ninja_shadow-star-impact',
-  'ninja-shuriken-sparks': 'hero_ninja_shuriken-hit',
+  'ninja-thunder-seal': 'hero_wizard_storm-rain-impact',
   'brawler-flurry-of-blows': 'hero_brawler_punch',
   'brawler-spinning-kick': null,
-  'brawler-charging-wave': 'hero_brawler_punch',
+  'brawler-comet-drive': 'hero_brawler_punch',
+  'brawler-meteor-knuckle': 'hero_brawler_punch',
   'brawler-counter-stance': null,
   'crusader-judgement-smite': 'hero_crusader_smite',
-  'crusader-shield-slam': 'hero_crusader_smite',
+  'crusader-aegis-reprisal': 'hero_crusader_smite',
   'gunner-buckshot-blast': null,
-  'gunner-bullet-rain': null,
-  'gunner-armor-piercing-round': 'hero_gunner_ap-impact',
+  'gunner-trigger-rush': 'hero_gunner_carbine-shot',
+  'gunner-deadeye-cannon': 'hero_gunner_ap-impact',
   'warden-lantern-flare': 'hero_warden_sweeping-cut',
   'warden-shielded-lunge': 'hero_warden_tempered-impact',
   'wizard-ignite': 'hero_wizard_firebolt-impact',
@@ -88,10 +89,11 @@ const SKILL_HIT: Record<string, string | null> = {
   'merchant-heavy-overhead': 'hero_warden_tempered-impact',
   'rogue-venom-coating': 'hero_rogue_twin-strike',
   'rogue-shadow-step': 'hero_rogue_backstab-hit',
-  'ninja-kunai-barrage': 'hero_ninja_shuriken-hit',
+  'ninja-shadow-clone-technique': 'hero_ninja_shuriken-hit',
   'ninja-caltrops': 'hero_ninja_shuriken-hit',
   'brawler-concussive-blow': 'hero_brawler_punch',
-  'crusader-consecrated-ground': 'hero_crusader_smite',
+  'crusader-sanctified-bastion': 'hero_crusader_smite',
+  'crusader-guardians-covenant': 'hero_crusader_smite',
   'gunner-incendiary-round': 'hero_gunner_carbine-shot',
   'gunner-backstep-shot': 'hero_gunner_carbine-shot',
   'reaper-crimson-eclipse': 'hero_warden_sweeping-cut',
@@ -130,7 +132,7 @@ const SKILL_CAST: Record<string, string> = {
   'bard-hymn-of-focus': 'hero_bard_hymn-of-focus',
   'bard-grand-symphony': 'hero_bard_battle-song',
   'reaper-executioners-mark': 'hero_reaper_executioners-mark',
-  'brawler-iron-guard': 'hero_brawler_iron-guard',
+  'brawler-iron-reversal': 'hero_brawler_iron-guard',
   'aegis-sage-arcane-enlightenment': 'hero_sage_enlightenment',
   'aegis-sage-runic-convergence': 'hero_sage_arcane-barrier',
   'necromancer-abyssal-damnation': 'hero_necromancer_corpse-explosion',
@@ -454,7 +456,10 @@ export class CombatSfx {
         case 'catalytic-impact': sound.play('hero_alchemist_flask-shatter'); break;
         case 'experimental-elixir': sound.play('hero_alchemist_tonic-burst'); break;
         case 'tonic-burst': sound.play('hero_alchemist_tonic-burst'); break;
-        case 'archer-volley': sound.play('hero_archer_arrow-release'); break;
+        case 'archer-volley':
+        case 'skyfall-arrowstorm-wave':
+          sound.play('hero_archer_arrow-release'); break;
+        case 'horizon-piercer-hit': sound.play('hero_archer_arrow-release', { rate: 1.2 }); break;
         case 'appraise-mark': sound.play('hero_merchant_appraise'); break;
         case 'coin-burst':
           sound.play('hero_merchant_coin-burst');
@@ -471,6 +476,12 @@ export class CombatSfx {
         case 'enrage-call': sound.play('hero_crusader_enrage-call'); break;
         case 'buckshot-blast': sound.play('hero_gunner_buckshot'); break;
         case 'quick-reload': sound.play('hero_gunner_reload'); break;
+        case 'trigger-rush-cast': sound.play('hero_gunner_reload', { rate: 1.15 }); break;
+        case 'trigger-rush-followup': sound.play('hero_gunner_carbine-shot', { rate: 1.25 }); break;
+        case 'deadeye-fire': sound.play('hero_gunner_ap-impact', { rate: e.empowered ? 0.9 : 1.0 }); break;
+        case 'withering-brand-cast': sound.play('hero_necromancer_soul-curse'); break;
+        case 'gravebind-field-spawn': sound.play('hero_necromancer_bone-prison'); break;
+        case 'soulbound-legion-cast': sound.play('hero_necromancer_undead-empowerment'); break;
         case 'serpent-windup': sound.play('monster_serpent_windup'); break;
         case 'serpent-release': sound.play(e.element === 'fire' ? 'monster_serpent_fire-breath' : 'monster_serpent_ice-cone'); break;
         case 'kharok-rupture-mark': sound.play('monster_regent_sigil', { rate: 0.9 }); break;

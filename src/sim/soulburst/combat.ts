@@ -43,9 +43,12 @@ export function soulDomain(
 export function soulHealing(enc: Encounter, target: Combatant, amount: number, applyHealingBuffs = true): number {
   const healed = applyHealingBuffs ? receivedHealing(target, amount, enc.timeMs) : amount;
   const domainMul = soulDomain(enc, target, 'alchemist', false) ? 0.6 : 1;
+  const brandHealMul = target.lantern?.curse && target.lantern.curse.until > enc.timeMs && target.lantern.curse.healCutPct
+    ? 1 - target.lantern.curse.healCutPct / 100 : 1;
   const antiHealMul = Math.min(
     deathsCurseHealMultiplier(target.deathsCurseUntilMs, enc.timeMs),
     deepWoundHealMultiplier(target.deepWoundUntilMs, enc.timeMs),
+    brandHealMul,
   );
   return domainMul === 1 && antiHealMul === 1 ? healed : Math.round(healed * domainMul * antiHealMul);
 }

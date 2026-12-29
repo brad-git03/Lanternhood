@@ -606,7 +606,7 @@
       "purple": 0
     },
     "effectPerLevel": "+15% cleave power per level",
-    "description": "Heavy overhead greataxe chop into a single crypt foe.",
+    "description": "Heavy overhead greataxe chop dealing 125% ATK to a single crypt foe.",
     "manaCost": 0
   },
   "merchant-appraise-weakness": {
@@ -617,7 +617,7 @@
     "kind": "active",
     "category": "debuff",
     "enabled": true,
-    "cooldownMs": 10000,
+    "cooldownMs": 8000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -629,8 +629,8 @@
       "purple": 1
     },
     "effectPerLevel": "+15% weakness bonus per level",
-    "description": "Marks the toughest enemy so all incoming hits deal bonus damage for 5 s.",
-    "manaCost": 12,
+    "description": "Marks the toughest enemy so all incoming hits deal 15% increased damage from all sources for 5 s. Refreshes without stacking.",
+    "manaCost": 10,
     "prereq": {
       "skillId": "merchant-axe-swing",
       "level": 1
@@ -645,7 +645,7 @@
     "category": "single",
     "element": "forcedNeutral",
     "enabled": true,
-    "cooldownMs": 9000,
+    "cooldownMs": 6000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -657,8 +657,8 @@
       "purple": 2
     },
     "effectPerLevel": "+15% burst damage per level",
-    "description": "Gilded greataxe slam that rains coins and stuns the target for 1 s.",
-    "manaCost": 12,
+    "description": "Gilded greataxe slam for 180% ATK that rains coins and stuns eligible targets for 1.5 s.",
+    "manaCost": 10,
     "prereq": {
       "skillId": "merchant-axe-swing",
       "level": 1
@@ -673,7 +673,7 @@
     "category": "aoe",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 8000,
+    "cooldownMs": 5500,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -685,8 +685,8 @@
       "purple": 2
     },
     "effectPerLevel": "+15% cleave damage per level",
-    "description": "Heavy gilded greataxe sweep that cleaves enemies in a forward cone.",
-    "manaCost": 16,
+    "description": "Heavy gilded greataxe sweep for 160% ATK that cleaves enemies in a 3-tile forward cone.",
+    "manaCost": 12,
     "prereq": {
       "skillId": "merchant-heavy-overhead",
       "level": 3
@@ -700,7 +700,7 @@
     "kind": "passive",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 24000,
+    "cooldownMs": 18000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -712,7 +712,7 @@
       "purple": 2
     },
     "effectPerLevel": "+15% bonus greed yield per level",
-    "description": "Coats the axe for 8 seconds on a basic swing. Empowered hits have a 20% chance to stun for 0.75 seconds. Also grants bonus Grave Marks on crypt victory.",
+    "description": "Coats the axe for 8 seconds on a basic swing, granting +15% physical damage. Empowered hits have a 20% chance to stun for 0.75 seconds. Also grants bonus Grave Marks on crypt victory.",
     "manaCost": 0,
     "prereq": {
       "skillId": "merchant-appraise-weakness",
@@ -871,7 +871,7 @@
       "purple": 0
     },
     "effectPerLevel": "+15% shuriken damage per level",
-    "description": "Hurls a spinning steel shuriken from mid-range.",
+    "description": "Hurls a spinning steel shuriken from mid-range for 100% ATK physical damage.",
     "manaCost": 0
   },
   "ninja-shuriken-fan": {
@@ -895,8 +895,8 @@
       "purple": 1
     },
     "effectPerLevel": "+15% fan damage per level",
-    "description": "Throws shurikens across nearby enemies with independent crit rolls.",
-    "manaCost": 16,
+    "description": "Throws 3 shurikens (80% ATK each) across nearby enemies with independent crit rolls.",
+    "manaCost": 12,
     "prereq": {
       "skillId": "ninja-shuriken-throw",
       "level": 1
@@ -911,7 +911,7 @@
     "category": "single",
     "element": "shadow",
     "enabled": true,
-    "cooldownMs": 8000,
+    "cooldownMs": 7000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -922,24 +922,25 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% shadow star damage per level",
-    "description": "Strikes the lowest-HP enemy for 1.6x damage and inflicts 3 s bleed.",
-    "manaCost": 12,
+    "effectPerLevel": "+15% shadow star damage per level. Shadow Discharge reaction damage stays fixed.",
+    "description": "Strikes the lowest-HP enemy for 190% ATK Shadow physical damage and inflicts 3 s bleed. Against Thunder Seal-marked enemies, consumes the seal to trigger Shadow Discharge for +110% MATK Shadow magic damage.",
+    "manaCost": 10,
     "prereq": {
       "skillId": "ninja-shuriken-fan",
       "level": 2
     }
   },
-  "ninja-shuriken-sparks": {
-    "id": "ninja-shuriken-sparks",
+  "ninja-thunder-seal": {
+    "id": "ninja-thunder-seal",
     "hitCount": 1,
     "troopId": "ninja",
-    "name": "Shuriken Sparks",
+    "name": "Ninpou: Thunder Seal",
     "kind": "active",
-    "category": "aoe",
-    "element": "fire",
+    "category": "single",
+    "element": "wind",
     "enabled": true,
-    "cooldownMs": 9000,
+    "cooldownMs": 10000,
+    "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -950,9 +951,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% shock damage per level",
-    "description": "Hurls a spark-charged shuriken that stuns and shocks foes within 2.5 tiles.",
-    "manaCost": 16,
+    "effectPerLevel": "+15% lightning damage per level. Reaction damage stays fixed.",
+    "description": "Strikes an enemy within 5 tiles for 135% MATK Wind magic damage, slowing movement by 20% for 3 s and applying a 6 s Thunder Seal. Consumed by Ninpou Flame for Overload (+90% MATK Fire magic AoE in 1.5 tiles) or Shadow Star for Shadow Discharge (+110% MATK Shadow magic burst).",
     "prereq": {
       "skillId": "ninja-shadow-star",
       "level": 3
@@ -978,8 +978,8 @@
       "purple": 2
     },
     "effectPerLevel": "+15% veil agility per level",
-    "description": "Vanishes in smoke to retreat 1 tile when enemies close in.",
-    "manaCost": 10,
+    "description": "Vanishes in smoke to retreat 1.5 tiles when enemies close in.",
+    "manaCost": 6,
     "prereq": {
       "skillId": "ninja-shuriken-throw",
       "level": 1
@@ -1006,7 +1006,7 @@
       "purple": 0
     },
     "effectPerLevel": "+15% punch damage per level",
-    "description": "Rapid punch combo into a single crypt foe.",
+    "description": "Rapid 2 × 55% ATK punch combo into a single target (+1 Momentum per cycle).",
     "manaCost": 0
   },
   "brawler-flurry-of-blows": {
@@ -1018,7 +1018,7 @@
     "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 6000,
+    "cooldownMs": 5500,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1030,8 +1030,8 @@
       "purple": 1
     },
     "effectPerLevel": "+15% flurry damage per level",
-    "description": "Unleashes rapid strikes on the current target.",
-    "manaCost": 12,
+    "description": "Unleashes 3 × 60% ATK rapid strikes on the current target (+2 Momentum once per cast).",
+    "manaCost": 10,
     "prereq": {
       "skillId": "brawler-jab-cross",
       "level": 1
@@ -1046,7 +1046,7 @@
     "category": "aoe",
     "element": "wind",
     "enabled": true,
-    "cooldownMs": 7500,
+    "cooldownMs": 6500,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1058,23 +1058,24 @@
       "purple": 2
     },
     "effectPerLevel": "+15% kick damage per level",
-    "description": "Sweeping kick that hits all nearby foes and interrupts their attacks.",
-    "manaCost": 16,
+    "description": "Sweeping kick dealing 125% ATK within 1.8 tiles, interrupting enemies (+2 Momentum once per cast).",
+    "manaCost": 12,
     "prereq": {
       "skillId": "brawler-flurry-of-blows",
       "level": 2
     }
   },
-  "brawler-charging-wave": {
-    "id": "brawler-charging-wave",
+  "brawler-comet-drive": {
+    "id": "brawler-comet-drive",
     "hitCount": 1,
     "troopId": "brawler",
-    "name": "Charging Wave",
+    "name": "Chi Art: Comet Drive",
     "kind": "active",
     "category": "aoe",
     "element": "wind",
     "enabled": true,
     "cooldownMs": 8000,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1085,9 +1086,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% wave damage per level",
-    "description": "Fires a 2-tile-wide horizontal shockwave beam that knocks enemies back.",
-    "manaCost": 16,
+    "effectPerLevel": "+15% base Comet Drive damage per level. Empowered Momentum bonus and MP refund stay fixed.",
+    "description": "Dashes up to 3.5 tiles toward the target and strikes a 1.5-tile area for 140% ATK physical damage (+2 Momentum). When Meteor Knuckle is on cooldown and Brawler has 2+ Momentum, consumes 2 stacks (+2 MP refund) for an Empowered 200% ATK blast that interrupts eligible enemies.",
     "prereq": {
       "skillId": "brawler-spinning-kick",
       "level": 3
@@ -1113,9 +1113,9 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% counter damage per level",
-    "description": "Every 3rd melee hit taken triggers an immediate counter-punch.",
-    "manaCost": 10,
+    "effectPerLevel": "+15% counter damage per level. MP cost, 2 s cooldown, and Momentum gain stay fixed.",
+    "description": "Every 3rd eligible incoming melee hit triggers a 140% ATK counter-punch (4 MP, 2 s internal CD, +2 Momentum). Overridden by Iron Reversal when both trigger simultaneously.",
+    "manaCost": 4,
     "prereq": {
       "skillId": "brawler-jab-cross",
       "level": 1
@@ -1142,7 +1142,7 @@
       "purple": 0
     },
     "effectPerLevel": "+15% mace damage per level",
-    "description": "Heavy flanged mace swing with shield guard.",
+    "description": "Heavy flanged mace swing dealing 100% ATK physical damage.",
     "manaCost": 0
   },
   "crusader-enrage-call": {
@@ -1164,9 +1164,9 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% ward resilience per level",
-    "description": "Taunts nearby enemies for 3.75 s and gains 25% damage reduction.",
-    "manaCost": 12,
+    "effectPerLevel": "4 s taunt and 30% self DR stay fixed across levels.",
+    "description": "Taunts eligible enemies within 3 tiles for 4 s and grants Crusader 30% damage reduction for 4 s.",
+    "manaCost": 10,
     "prereq": {
       "skillId": "crusader-mace-strike",
       "level": 1
@@ -1181,7 +1181,7 @@
     "category": "single",
     "element": "holy",
     "enabled": true,
-    "cooldownMs": 6000,
+    "cooldownMs": 5500,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1192,24 +1192,25 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% smite damage per level",
-    "description": "Holy mace slam dealing 1.5x damage (Holy: 150% vs Undead).",
-    "manaCost": 12,
+    "effectPerLevel": "+15% smite magic damage per level",
+    "description": "Holy strike dealing 180% MATK Holy magic damage (strong vs Undead).",
+    "manaCost": 10,
     "prereq": {
       "skillId": "crusader-mace-strike",
       "level": 1
     }
   },
-  "crusader-shield-slam": {
-    "id": "crusader-shield-slam",
+  "crusader-aegis-reprisal": {
+    "id": "crusader-aegis-reprisal",
     "hitCount": 1,
     "troopId": "crusader",
-    "name": "Shield Slam",
+    "name": "Aegis Reprisal",
     "kind": "active",
     "category": "aoe",
-    "element": "neutral",
+    "element": "holy",
     "enabled": true,
-    "cooldownMs": 8500,
+    "cooldownMs": 7000,
+    "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1220,11 +1221,10 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% slam damage per level",
-    "description": "Slams the heavy shield down, damaging and knocking back nearby foes.",
-    "manaCost": 16,
+    "effectPerLevel": "+15% base ATK damage per level. Max HP bonus, Stored Retribution share, and 90% ATK cap stay fixed.",
+    "description": "Slams the shield down (2-tile radius, no knockback), consuming all Stored Retribution to deal 110% ATK + min(4% Max HP + 35% Stored Retribution, 90% ATK) Holy physical damage and reducing enemies' outgoing physical damage by 15% for 4 s.",
     "prereq": {
-      "skillId": "crusader-consecrated-ground",
+      "skillId": "crusader-sanctified-bastion",
       "level": 3
     }
   },
@@ -1236,7 +1236,7 @@
     "kind": "passive",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 10000,
+    "cooldownMs": 12000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1247,9 +1247,9 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% barrier strength per level",
-    "description": "Grants a 20% max-HP holy barrier when dropping below 40% HP.",
-    "manaCost": 10,
+    "effectPerLevel": "25% Max HP barrier stays fixed across levels.",
+    "description": "Grants a 25% Max HP holy barrier for 5 s when dropping below 40% HP (0 MP, 12 s CD; re-arms above 45% HP).",
+    "manaCost": 0,
     "prereq": {
       "skillId": "crusader-enrage-call",
       "level": 2
@@ -1276,7 +1276,7 @@
       "purple": 0
     },
     "effectPerLevel": "+15% shot damage per level",
-    "description": "Fires a high-velocity round from the flintlock carbine.",
+    "description": "Fires a high-velocity round from the flintlock carbine for 100% ATK physical damage.",
     "manaCost": 0
   },
   "gunner-buckshot-blast": {
@@ -1300,23 +1300,24 @@
       "purple": 1
     },
     "effectPerLevel": "+15% buckshot damage per level",
-    "description": "Blasts nearby enemies in a cone with slight knockback.",
-    "manaCost": 16,
+    "description": "Blasts up to 3 nearby enemies for 115% ATK each with knockback.",
+    "manaCost": 14,
     "prereq": {
       "skillId": "gunner-carbine-shot",
       "level": 1
     }
   },
-  "gunner-armor-piercing-round": {
-    "id": "gunner-armor-piercing-round",
+  "gunner-deadeye-cannon": {
+    "id": "gunner-deadeye-cannon",
     "hitCount": 1,
     "troopId": "gunner",
-    "name": "Armor-Piercing Round",
+    "name": "Deadeye Cannon",
     "kind": "active",
     "category": "single",
     "element": "forcedNeutral",
     "enabled": true,
-    "cooldownMs": 8500,
+    "cooldownMs": 10000,
+    "manaCost": 14,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1327,24 +1328,24 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% piercing damage per level",
-    "description": "Targets the toughest foe for 1.75x damage, ignoring guard and shields.",
-    "manaCost": 12,
+    "effectPerLevel": "+15% base cannon damage per level. Empowered bonus, DEF penetration, and crit damage bonus stay fixed.",
+    "description": "Aims for 0.65 s at the toughest enemy within 7 tiles and fires a Forced Neutral high-caliber round for 200% ATK, bypassing guard and ignoring 25% DEF. With 3+ cartridges, consumes 3 for 280% ATK, 35% DEF penetration, and +25 pp critical damage.",
     "prereq": {
       "skillId": "gunner-buckshot-blast",
       "level": 2
     }
   },
-  "gunner-bullet-rain": {
-    "id": "gunner-bullet-rain",
+  "gunner-trigger-rush": {
+    "id": "gunner-trigger-rush",
     "hitCount": 1,
     "troopId": "gunner",
-    "name": "Bullet Rain",
+    "name": "Trigger Rush",
     "kind": "active",
-    "category": "aoe",
+    "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 8500,
+    "cooldownMs": 12000,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1355,11 +1356,10 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% volley damage per level",
-    "description": "Sprays a horizontal cone of rapid gunfire across enemies ahead.",
-    "manaCost": 16,
+    "effectPerLevel": "ASPD buff and empowered 45% ATK follow-up shots stay fixed across levels.",
+    "description": "Enters an accelerated firing stance for 5 s, gaining +25% Attack Speed. If 2+ cartridges are loaded, consumes 2 cartridges to empower the next 5 basic attack cycles with a 45% ATK rapid-fire follow-up shot (can crit; cannot generate cartridges or trigger procs).",
     "prereq": {
-      "skillId": "gunner-armor-piercing-round",
+      "skillId": "gunner-deadeye-cannon",
       "level": 3
     }
   },
@@ -1382,24 +1382,24 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% reload speed per level",
-    "description": "Every 4th basic shot reduces active skill cooldowns by 1.5 s.",
-    "manaCost": 10,
+    "effectPerLevel": "Cartridge generation, 1 s CD trim, and 3 MP recovery stay fixed across levels.",
+    "description": "Manages Gunner's Cartridges (starts at 2, max 6): gains +1 cartridge every 2 successful basic attack cycles. Every 4th successful basic attack cycle reduces regular active skill cooldowns by 1 s and restores 3 MP (2 s MP recovery ICD; excludes ultimates and retreats).",
+    "manaCost": 0,
     "prereq": {
       "skillId": "gunner-carbine-shot",
       "level": 1
     }
   },
-  "archer-pinning-shot": {
-    "id": "archer-pinning-shot",
+  "archer-predators-tether": {
+    "id": "archer-predators-tether",
     "hitCount": 1,
     "troopId": "archer",
-    "name": "Pinning Shot",
+    "name": "Predator's Tether",
     "kind": "active",
     "category": "debuff",
-    "element": "neutral",
+    "element": "wind",
     "enabled": true,
-    "cooldownMs": 6000,
+    "cooldownMs": 7000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1410,22 +1410,22 @@
       "cyan": 2,
       "purple": 0
     },
-    "effectPerLevel": "+15% shot impact per level",
-    "description": "Aims low to slow an approaching target.",
-    "manaCost": 12,
+    "effectPerLevel": "+15% tether shot damage per level",
+    "description": "Fire a Wind tether arrow (6t, 120% ATK) slowing by 35% for 3s. Against Marked Prey: roots eligible targets for 1.5s before slowing (15% slow vs bosses) and refreshes Marked Prey.",
+    "manaCost": 10,
     "prereq": {
       "skillId": "archer-longbow-shot",
       "level": 1
     }
   },
-  "archer-piercing-shot": {
-    "id": "archer-piercing-shot",
+  "archer-horizon-piercer": {
+    "id": "archer-horizon-piercer",
     "hitCount": 1,
     "troopId": "archer",
-    "name": "Piercing Shot",
+    "name": "Horizon Piercer",
     "kind": "active",
-    "category": "single",
-    "element": "neutral",
+    "category": "aoe",
+    "element": "wind",
     "enabled": true,
     "cooldownMs": 8000,
     "maxLevel": 10,
@@ -1438,24 +1438,24 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% pierce power per level",
-    "description": "High-velocity arrow that punches through bone and iron.",
+    "effectPerLevel": "+15% piercing damage per level",
+    "description": "Charge 0.6s and fire a compressed Wind arrow (7.5t line, 1.1t wide) piercing up to 4 foes (180% ATK primary, 150% ATK additional). Longshot Penetration: foes >=5t away ignore 20% DEF.",
     "manaCost": 12,
     "prereq": {
       "skillId": "archer-marked-prey",
       "level": 3
     }
   },
-  "archer-volley": {
-    "id": "archer-volley",
-    "hitCount": 3,
+  "archer-skyfall-arrowstorm": {
+    "id": "archer-skyfall-arrowstorm",
+    "hitCount": 4,
     "troopId": "archer",
-    "name": "Volley",
+    "name": "Skyfall Arrowstorm",
     "kind": "active",
     "category": "aoe",
-    "element": "neutral",
+    "element": "wind",
     "enabled": true,
-    "cooldownMs": 9000,
+    "cooldownMs": 10000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1466,8 +1466,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% volley damage per level",
-    "description": "Looses a hail of arrows over a 1.5-tile target area.",
+    "effectPerLevel": "+15% arrowstorm wave damage per level",
+    "description": "Charge 0.8s and rain 4 descending Wind arrow waves (55% ATK each, 220% total) over a 2.5t radius (7t range, 450ms interval). Prioritizes Marked Prey clusters and uses cast origin for Eagle Eye.",
     "manaCost": 16,
     "prereq": {
       "skillId": "archer-quickstep",
@@ -1512,7 +1512,7 @@
     "enabled": true,
     "cooldownMs": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 5,
     "baseCost": {
       "cyan": 2,
       "purple": 0
@@ -1521,9 +1521,10 @@
       "cyan": 2,
       "purple": 0
     },
-    "effectPerLevel": "+15% slash damage per level",
-    "description": "Sweeps the Crescent War-Scythe across foes within 1.5 tiles.",
-    "manaCost": 0
+    "effectPerLevel": "Fixed at Level 1.",
+    "description": "Sweeps the Crescent War-Scythe across foes within 1.5 tiles for 2.5% Max HP physical damage. Costs 0.25% Max HP (reduced if needed to prevent self-killing).",
+    "manaCost": 0,
+    "hpCostPct": 0.25
   },
   "reaper-deaths-arrival": {
     "id": "reaper-deaths-arrival",
@@ -1536,8 +1537,9 @@
     "enabled": true,
     "cooldownMs": 16000,
     "manaCost": 0,
+    "hpCostPct": 3,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 5,
     "baseCost": {
       "cyan": 3,
       "purple": 2
@@ -1546,8 +1548,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Dash up to 3.5 tiles toward an enemy cluster. Deal 135% ATK in a 1.8-tile radius, taunt affected enemies for 1.5 s, and take 20% less damage for 3 s.",
-    "effectPerLevel": "+15% slash damage per level. Taunt and protection are fixed."
+    "description": "Dash up to 3.5 tiles toward an enemy cluster. Deal 10% Max HP physical damage in a 1.8-tile radius, taunt affected enemies for 1.5 s, and take 25% less damage for 3 s. Costs 3% Max HP.",
+    "effectPerLevel": "+5% base damage per level. HP cost, taunt, and protection are fixed."
   },
   "reaper-blood-pact": {
     "id": "reaper-blood-pact",
@@ -1560,6 +1562,7 @@
     "enabled": true,
     "cooldownMs": 24000,
     "manaCost": 0,
+    "hpCostPct": 4,
     "maxLevel": 1,
     "powerPerLevelPct": 0,
     "baseCost": {
@@ -1570,7 +1573,7 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Below 65% HP, take 20% less damage for 6 s. Basic attacks heal for 15% of HP damage dealt.",
+    "description": "Below 65% HP, take 25% less damage for 6 s. Successful basic attacks restore 0.75% Max HP. Costs 4% Max HP.",
     "effectPerLevel": "Fixed at Level 1."
   },
   "reaper-blood-harvest": {
@@ -1584,7 +1587,7 @@
     "enabled": true,
     "cooldownMs": 7500,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 5,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -1593,9 +1596,10 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% harvest damage per level",
-    "description": "Cleaves nearby enemies and heals for 30% of the damage dealt.",
-    "manaCost": 14
+    "effectPerLevel": "+5% base damage per level. HP cost and lifesteal are fixed.",
+    "description": "Cleaves nearby enemies for 9% Max HP physical damage and restores 35% of actual HP damage dealt (capped at 6% Max HP per cast; overrides Grim Momentum). Costs 3% Max HP.",
+    "manaCost": 0,
+    "hpCostPct": 3
   },
   "reaper-crimson-eclipse": {
     "id": "reaper-crimson-eclipse",
@@ -1608,7 +1612,7 @@
     "enabled": true,
     "cooldownMs": 9000,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 5,
     "baseCost": {
       "cyan": 3,
       "purple": 2
@@ -1617,9 +1621,10 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% eclipse slash damage per level",
-    "description": "Unleashes a giant crimson circle slash that strikes all enemies within 2 tiles around her.",
-    "manaCost": 16
+    "effectPerLevel": "+5% base damage per level. HP cost is fixed.",
+    "description": "Unleashes a giant crimson circle slash that deals 12% Max HP physical damage to all enemies within 2 tiles around her. Costs 4% Max HP.",
+    "manaCost": 0,
+    "hpCostPct": 4
   },
   "reaper-executioners-mark": {
     "id": "reaper-executioners-mark",
@@ -1632,7 +1637,7 @@
     "enabled": true,
     "cooldownMs": 7000,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 5,
     "baseCost": {
       "cyan": 2,
       "purple": 2
@@ -1641,9 +1646,10 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% execution damage per level",
-    "description": "Strikes for 1.35x damage, or 1.9x against targets below 50% HP.",
-    "manaCost": 12
+    "effectPerLevel": "+5% base damage per level. HP cost is fixed.",
+    "description": "Strikes for 11% Max HP physical damage, increased to 17% Max HP against targets below 50% HP. Costs 3% Max HP.",
+    "manaCost": 0,
+    "hpCostPct": 3
   },
   "reaper-grim-momentum": {
     "id": "reaper-grim-momentum",
@@ -1655,7 +1661,7 @@
     "enabled": true,
     "cooldownMs": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 1,
       "purple": 2
@@ -1664,8 +1670,8 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% cooldown refund per level",
-    "description": "Critical hits refund 1.5 s from active skill cooldowns.",
+    "effectPerLevel": "Fixed at 25% spell lifesteal.",
+    "description": "Permanently gain 25% spell lifesteal from actual HP damage dealt by Reaper skills (excludes basic attacks, overkill, and secondary procs). Healing is capped at 6% Max HP per cast (10% for ultimate casts). Blood Harvest overrides this rate to 35% and does not stack.",
     "manaCost": 0
   },
   "warden-lantern-flare": {
@@ -2007,8 +2013,8 @@
     "category": "debuff",
     "element": "forcedNeutral",
     "enabled": true,
-    "cooldownMs": 10000,
-    "manaCost": 10,
+    "cooldownMs": 7000,
+    "manaCost": 8,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2020,7 +2026,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% bribe damage per level",
-    "description": "Distracts a foe, cutting its damage by 15% for 4 s.",
+    "description": "Strikes for 100% ATK and distracts a foe, cutting its outgoing damage by 20% for 4 s.",
     "prereq": {
       "skillId": "merchant-appraise-weakness",
       "level": 2
@@ -2035,8 +2041,8 @@
     "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 7500,
-    "manaCost": 12,
+    "cooldownMs": 5000,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2048,7 +2054,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% chop damage per level",
-    "description": "Crushing chop for 1.45x damage that cracks armor (+15% dmg taken).",
+    "description": "Crushing chop for 220% ATK (+25% skill damage against Appraised enemies, 275% ATK base) that reduces target DEF by 15% for 5 s.",
     "prereq": {
       "skillId": "merchant-coin-burst",
       "level": 2
@@ -2075,7 +2081,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% chest barrier per level",
-    "description": "Grants an 8% max-HP shield at wave start.",
+    "description": "Grants a 12% max-HP shield at wave start.",
     "prereq": {
       "skillId": "merchant-greed-is-good",
       "level": 3
@@ -2164,17 +2170,17 @@
       "level": 3
     }
   },
-  "ninja-kunai-barrage": {
-    "id": "ninja-kunai-barrage",
+  "ninja-shadow-clone-technique": {
+    "id": "ninja-shadow-clone-technique",
     "hitCount": 2,
     "troopId": "ninja",
-    "name": "Kunai Barrage",
+    "name": "Shadow Clone Technique",
     "kind": "active",
-    "category": "single",
-    "element": "neutral",
+    "category": "buff",
+    "element": "shadow",
     "enabled": true,
-    "cooldownMs": 7500,
-    "manaCost": 12,
+    "cooldownMs": 14000,
+    "manaCost": 14,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2185,8 +2191,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% kunai damage per level",
-    "description": "Fires rapid kunai at one enemy.",
+    "effectPerLevel": "Clone damage (25% ATK or 25% MATK per clone) stays fixed across levels.",
+    "description": "Summons 2 translucent shadow clones for 6 s. Each clone deals 25% ATK on physical attack triggers or 25% MATK on magical skill triggers as Shadow damage matching the triggering damage type (max 5 coordinated follow-ups per summon, once per attack/cast; cannot crit or replicate ultimates/reactions).",
     "prereq": {
       "skillId": "ninja-shuriken-fan",
       "level": 2
@@ -2201,8 +2207,8 @@
     "category": "debuff",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 10000,
-    "manaCost": 12,
+    "cooldownMs": 8000,
+    "manaCost": 8,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2213,8 +2219,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% caltrops damage per level",
-    "description": "Slows approaching enemies by 25% for 3.5 s.",
+    "effectPerLevel": "+15% caltrops damage per level. Movement slow stays fixed at 35%.",
+    "description": "Deals 90% ATK physical damage and slows approaching enemies' movement by 35% for 3.5 s.",
     "prereq": {
       "skillId": "ninja-smoke-veil",
       "level": 2
@@ -2240,8 +2246,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% reflex speed per level",
-    "description": "Smoke Veil grants +15% Attack Speed for 2.5 s.",
+    "effectPerLevel": "MP recovery and Smoke Veil buffs stay fixed.",
+    "description": "Every 4th successful basic attack or 3rd successful offensive Ninpou cast restores 3 MP (shared 2 s cooldown). After Smoke Veil, grants +20% ASPD and +15% cast speed for 3 s.",
     "prereq": {
       "skillId": "ninja-caltrops",
       "level": 3
@@ -2256,8 +2262,8 @@
     "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 8000,
-    "manaCost": 12,
+    "cooldownMs": 6500,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2269,22 +2275,23 @@
       "purple": 1
     },
     "effectPerLevel": "+15% blow damage per level",
-    "description": "Heavy uppercut dealing 1.5x damage and stunning for 1 s.",
+    "description": "Heavy uppercut dealing 180% ATK physical damage and stunning eligible enemies for 1.2 s (+2 Momentum).",
     "prereq": {
       "skillId": "brawler-flurry-of-blows",
       "level": 2
     }
   },
-  "brawler-iron-guard": {
-    "id": "brawler-iron-guard",
+  "brawler-iron-reversal": {
+    "id": "brawler-iron-reversal",
     "hitCount": 1,
     "troopId": "brawler",
-    "name": "Iron Guard",
+    "name": "Iron Reversal",
     "kind": "active",
     "category": "buff",
+    "element": "neutral",
     "enabled": true,
-    "cooldownMs": 9000,
-    "manaCost": 12,
+    "cooldownMs": 12000,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2295,8 +2302,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% guard potency per level",
-    "description": "Braces below 65% HP for 20% DR and +15% Attack Speed for 3 s.",
+    "effectPerLevel": "+15% counter damage per level. DR, ASPD, DEF penetration, and Momentum gain stay fixed.",
+    "description": "Enters a 5 s defensive martial stance, granting 25% damage reduction and +15% Attack Speed. The first eligible incoming melee hit triggers a 180% ATK counter with 20% DEF penetration and +2 Momentum at no extra MP cost (overrides Counter Stance).",
     "prereq": {
       "skillId": "brawler-counter-stance",
       "level": 2
@@ -2323,23 +2330,23 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% bonus hit damage per level",
-    "description": "Every 4th basic attack deals a 0.85x bonus hit and trims CDs by 1 s.",
+    "effectPerLevel": "Momentum caps, generation, and 1 MP refund per consumed stack stay fixed.",
+    "description": "Builds Momentum stacks (max 6, 8 s duration, refreshed on gain): +1 per basic attack cycle and +2 per non-spender offensive skill cast or counterattack (once per cast). Restores 1 MP per consumed Momentum stack.",
     "prereq": {
-      "skillId": "brawler-iron-guard",
+      "skillId": "brawler-iron-reversal",
       "level": 3
     }
   },
-  "crusader-consecrated-ground": {
-    "id": "crusader-consecrated-ground",
-    "hitCount": 1,
+  "crusader-sanctified-bastion": {
+    "id": "crusader-sanctified-bastion",
+    "hitCount": 3,
     "troopId": "crusader",
-    "name": "Consecrated Ground",
+    "name": "Sanctified Bastion",
     "kind": "active",
     "category": "aoe",
     "element": "holy",
     "enabled": true,
-    "cooldownMs": 11000,
+    "cooldownMs": 15000,
     "manaCost": 14,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -2351,8 +2358,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% holy damage per level",
-    "description": "Sears nearby enemies for 0.75x Holy damage (150% vs Undead).",
+    "effectPerLevel": "+15% sacred pulse magic damage per level. 10% ally DR and cleanse stay fixed.",
+    "description": "Consecrates a stationary 2.5-tile sacred zone for 4 s. Pulses 3 times for 40% MATK Holy magic damage (120% MATK total, strong vs Undead). Allies inside gain 10% damage reduction and cleanse 1 eligible debuff per cast.",
     "prereq": {
       "skillId": "crusader-judgement-smite",
       "level": 2
@@ -2366,8 +2373,8 @@
     "kind": "active",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 12000,
-    "manaCost": 14,
+    "cooldownMs": 10000,
+    "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2378,24 +2385,25 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% barrier strength per level",
-    "description": "Shields an ally below 45% HP for 18% of Crusader max HP.",
+    "effectPerLevel": "Shield percentage and recipient cap stay fixed across levels.",
+    "description": "Shields an ally below 60% HP for 22% of Crusader Max HP (capped at 25% recipient Max HP) for 6 s.",
     "prereq": {
       "skillId": "crusader-enrage-call",
       "level": 2
     }
   },
-  "crusader-divine-retribution": {
-    "id": "crusader-divine-retribution",
+  "crusader-guardians-covenant": {
+    "id": "crusader-guardians-covenant",
     "hitCount": 1,
     "troopId": "crusader",
-    "name": "Divine Retribution",
+    "name": "Guardian's Covenant",
     "kind": "active",
     "category": "buff",
+    "element": "holy",
     "enabled": true,
-    "cooldownMs": 24000,
-    "manaCost": 12,
-    "maxLevel": 5,
+    "cooldownMs": 20000,
+    "manaCost": 16,
+    "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 2,
@@ -2405,8 +2413,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% of the base ranged mitigation per level",
-    "description": "For 6 seconds, a 3 × 3 ward follows the Crusader and reduces ranged damage to allies inside by 25% at level 1.",
+    "effectPerLevel": "Party shield, interception rate, and interception cap stay fixed across levels.",
+    "description": "Raises a 6 s golden aura (3.5-tile radius) that follows Crusader. Allies entering receive a shield of 6% Crusader Max HP (capped at 15% recipient Max HP, once per cast). Redirects 25% of post-mitigation HP damage on nearby allies to Crusader (up to 25% Crusader Max HP per cast; stops at 20% HP) and fuels Stored Retribution.",
     "prereq": {
       "skillId": "crusader-divine-intervention",
       "level": 2
@@ -2433,8 +2441,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% reflect damage per level",
-    "description": "Reflects 25% ATK back at melee attackers while shielded or taunting.",
+    "effectPerLevel": "+15% base ATK retaliation per level. Max HP scaling, 60% ATK cap, ICDs, and MP restore stay fixed.",
+    "description": "On eligible direct melee hits while shielded or taunting, retaliates for min(25% ATK + 3% Max HP, 60% ATK) Holy physical damage (1 s ICD; cannot crit or trigger procs). Restores 3 MP on actual shield absorption or damage interception (3 s ICD).",
     "prereq": {
       "skillId": "crusader-bastion-of-faith",
       "level": 3
@@ -2449,8 +2457,8 @@
     "category": "debuff",
     "element": "fire",
     "enabled": true,
-    "cooldownMs": 7500,
-    "manaCost": 12,
+    "cooldownMs": 7000,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2461,8 +2469,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% incendiary damage per level",
-    "description": "Fires an incendiary shot for 1.25x damage and 3 s Burn.",
+    "effectPerLevel": "+15% incendiary damage per level. Cartridge generation stays fixed.",
+    "description": "Fires an incendiary shot for 150% ATK Fire physical damage and 4 s Burn, generating +1 cartridge on hit.",
     "prereq": {
       "skillId": "gunner-buckshot-blast",
       "level": 2
@@ -2477,8 +2485,8 @@
     "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 9500,
-    "manaCost": 12,
+    "cooldownMs": 8000,
+    "manaCost": 8,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2490,7 +2498,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% shot damage per level",
-    "description": "Fires for 0.95x damage with knockback and retreats 0.8 tiles.",
+    "description": "Fires for 130% ATK with knockback and retreats 1.5 tiles.",
     "prereq": {
       "skillId": "gunner-quick-reload",
       "level": 2
@@ -2516,8 +2524,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% aim crit bonus per level",
-    "description": "Grants +8% Crit Chance when firing from range.",
+    "effectPerLevel": "+15% aim crit bonus per level (up to +16%)",
+    "description": "Grants +8% to +16% Crit Chance when firing from 3+ tiles away (excludes ultimates).",
     "prereq": {
       "skillId": "gunner-backstep-shot",
       "level": 3
@@ -2571,7 +2579,7 @@
     "effectPerLevel": "+15% mark damage per level",
     "description": "Marks a target so hits deal +15% bonus damage for 4 s.",
     "prereq": {
-      "skillId": "archer-pinning-shot",
+      "skillId": "archer-predators-tether",
       "level": 2
     }
   },
@@ -2598,7 +2606,7 @@
     "effectPerLevel": "+15% long-range bonus per level",
     "description": "Deals +15% bonus damage to foes 3+ tiles away.",
     "prereq": {
-      "skillId": "archer-volley",
+      "skillId": "archer-skyfall-arrowstorm",
       "level": 3
     }
   },
@@ -2624,7 +2632,7 @@
       "purple": 0
     },
     "effectPerLevel": "+15% thrust damage per level",
-    "description": "Lunges with the Winged Iron Halberd across 1.8 tiles."
+    "description": "Lunges with the Winged Iron Halberd across 1.8 tiles for 115% ATK."
   },
   "dragoon-skyward-leap": {
     "id": "dragoon-skyward-leap",
@@ -2635,7 +2643,7 @@
     "category": "aoe",
     "element": "wind",
     "enabled": true,
-    "cooldownMs": 8500,
+    "cooldownMs": 7000,
     "manaCost": 14,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -2647,8 +2655,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% slam damage per level",
-    "description": "Vaults skyward and crashes down on the target, dealing 1.6x AoE damage and triggering Tailwind Stride."
+    "effectPerLevel": "+15% ATK slam damage per level. Max HP bonus, cap, taunt, and DR stay fixed.",
+    "description": "Vaults skyward and crashes down in a 2-tile radius for 150% ATK + min(4% Max HP, 75% ATK). Taunts eligible regular enemies for 1.5 s, grants 25% damage reduction for 3 s, and triggers Tailwind Stride."
   },
   "dragoon-dragon-fang": {
     "id": "dragoon-dragon-fang",
@@ -2659,7 +2667,7 @@
     "category": "single",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 12000,
+    "cooldownMs": 8000,
     "manaCost": 0,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -2671,8 +2679,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Thrust at the highest maximum HP enemy within 2 tiles, dealing 175% ATK and ignoring 20% of physical defense.",
-    "effectPerLevel": "+15% thrust damage per level. Defense bypass is fixed."
+    "description": "Thrust at the highest maximum HP enemy within 2 tiles, dealing 200% ATK + min(4% Max HP, 75% ATK) and ignoring 30% of physical defense.",
+    "effectPerLevel": "+15% ATK thrust damage per level. Max HP bonus, cap, and defense bypass stay fixed."
   },
   "dragoon-dragons-spirit": {
     "id": "dragoon-dragons-spirit",
@@ -2683,7 +2691,7 @@
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 25000,
+    "cooldownMs": 22000,
     "manaCost": 0,
     "maxLevel": 1,
     "powerPerLevelPct": 0,
@@ -2695,7 +2703,7 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "For 8 s, deal 15% more physical damage and gain 15 percentage points of critical chance. Tailwind Stride lasts 1 s longer.",
+    "description": "For 8 s, deal 15% more physical damage, gain 15 percentage points of critical chance, and gain a non-stacking shield equal to 10% Max HP. Tailwind Stride lasts 1 s longer.",
     "effectPerLevel": "Fixed at Level 1."
   },
   "dragoon-piercing-skewer": {
@@ -2707,7 +2715,7 @@
     "category": "aoe",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 7500,
+    "cooldownMs": 6000,
     "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -2719,8 +2727,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% skewer damage per level",
-    "description": "Drives a 2.5-tile lance thrust through all enemies in a line for 1.45x damage."
+    "effectPerLevel": "+15% skewer damage per level. Defense penetration stays fixed.",
+    "description": "Drives a 2.5-tile lance thrust through all enemies in a line for 160% ATK, ignoring 15% of physical defense."
   },
   "dragoon-dragonrend-sweep": {
     "id": "dragoon-dragonrend-sweep",
@@ -2731,7 +2739,7 @@
     "category": "aoe",
     "element": "fire",
     "enabled": true,
-    "cooldownMs": 7500,
+    "cooldownMs": 6000,
     "manaCost": 13,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -2743,8 +2751,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% sweep damage per level",
-    "description": "Spins the halberd in a full circle, striking all enemies within 2.0 tiles for 1.4x damage."
+    "effectPerLevel": "+15% ATK sweep damage per level. Max HP bonus, cap, and debuff stay fixed.",
+    "description": "Spins the halberd in a full circle, striking all enemies within 2.0 tiles for 140% ATK + min(3% Max HP, 50% ATK) and reducing their outgoing physical damage by 10% for 4 s."
   },
   "dragoon-tailwind-stride": {
     "id": "dragoon-tailwind-stride",
@@ -2767,7 +2775,7 @@
       "purple": 2
     },
     "effectPerLevel": "+15% attack speed buff per level",
-    "description": "Movement skills summon wind ribbons for 2 s, boosting attack speed by 25%."
+    "description": "Movement skills summon wind ribbons for 2 s, boosting attack speed by 25% and movement speed by 10%."
   },
   "dragoon-impale": {
     "id": "dragoon-impale",
@@ -2790,7 +2798,7 @@
       "purple": 2
     },
     "effectPerLevel": "+15% impale bonus per level",
-    "description": "Critical hits at 1.5-1.8 tiles deal +35% bonus damage and flash an Impale glint."
+    "description": "Critical hits at 1.4-1.8 tiles deal +35% bonus damage and flash an Impale glint."
   },
   "samurai-twin-katana": {
     "id": "samurai-twin-katana",
@@ -3287,8 +3295,8 @@
       "skillId": "brawler-concussive-blow",
       "level": 5
     },
-    "description": "Charge for 1s and slam the ground to unleash three expanding Earth shockwaves: 350% ATK within 1.5 tiles (2s stun on regular enemies), 250% ATK within 2.5 tiles, and 200% ATK within 4 tiles (35% slow for 4s), up to 800% ATK total. All waves apply Fractured Armor (-20% DEF for 5s). Knockback-immune during execution.",
-    "effectPerLevel": "+10% shockwave damage per level. Radii and crowd control stay fixed.",
+    "description": "Charge for 1 s and slam the ground to unleash three expanding Earth shockwaves: 350% ATK within 1.5 tiles (2 s stun on regular enemies), 250% ATK within 2.5 tiles, and 200% ATK within 4 tiles (35% slow for 4 s). At 6 Momentum, consumes all stacks (+6 MP refund) to raise the final impact to 300% ATK (900% total). All waves apply Fractured Armor (−20% DEF for 5 s). Knockback-immune during execution.",
+    "effectPerLevel": "+10% base shockwave damage per level. Empowered Momentum bonus, MP refund, radii, and crowd control stay fixed.",
     "element": "earth"
   },
   "merchant-runaway-fortune": {
@@ -3300,7 +3308,7 @@
     "category": "aoe",
     "ultimate": true,
     "enabled": true,
-    "cooldownMs": 45000,
+    "cooldownMs": 40000,
     "manaCost": 22,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
@@ -3316,7 +3324,7 @@
       "skillId": "merchant-heavy-overhead",
       "level": 5
     },
-    "description": "Summon and launch an oversized reinforced merchant cart up to 7 tiles (2.5-tile width) for 350% ATK, pushing regular enemies forward 1 tile. Upon reaching its destination or a wall, it explodes in a 3-tile radius for 450% ATK (up to 800% ATK total) and stuns regular enemies for 1.5s. Applies Broken Equipment (-20% DEF for 6s). Merchant remains at origin.",
+    "description": "Summon and launch an oversized reinforced merchant cart up to 7 tiles (2.5-tile width) for 400% ATK, pushing regular enemies forward 1 tile. Upon reaching its destination or a wall, it explodes in a 3-tile radius for 550% ATK (up to 950% ATK total) and stuns regular enemies for 1.5s. Applies Broken Equipment (-25% DEF for 6s). Merchant remains at origin.",
     "effectPerLevel": "+10% cart and explosion damage per level. Area, push, stun, and DEF shred stay fixed.",
     "element": "neutral"
   },
@@ -3359,7 +3367,7 @@
     "ultimate": true,
     "enabled": true,
     "cooldownMs": 45000,
-    "manaCost": 32,
+    "manaCost": 28,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
     "baseCost": {
@@ -3374,7 +3382,7 @@
       "skillId": "ninja-shadow-star",
       "level": 5
     },
-    "description": "Summon 4 Shadow Clones around a 4-tile area to hurl 6 converging shuriken waves (6 × 90% ATK) and detonate a Shadow Seal Burst (260% ATK), reducing enemy accuracy by 25% for 5 s and slowing them by 30% for 4 s.",
+    "description": "Summon 4 Shadow Clones around a 4-tile area to hurl 6 converging shuriken waves (6 × 95%) and detonate a Shadow Seal Burst (330%) using adaptive max(ATK, MATK) damage (physical when ATK ≥ MATK, magical otherwise), reducing enemy accuracy by 25% for 5 s and slowing movement by 30% for 4 s.",
     "effectPerLevel": "+10% total damage per level. Blindness, slow, and clone count stay fixed.",
     "element": "shadow"
   },
@@ -3461,8 +3469,8 @@
       "skillId": "crusader-divine-intervention",
       "level": 5
     },
-    "description": "Unleash a 4.5-tile blazing Holy Cross around the Crusader for 4 rhythmic shockwaves (4 × 180% ATK = 720% ATK, +40% vs Undead/Shadow), granting a 25% Max HP Radiant Shield + 30% DR for 5 s and stunning regular enemies for 1.5 s on Wave 1.",
-    "effectPerLevel": "+10% Holy Cross damage per level. Radiant Shield, 30% DR, and stun stay fixed.",
+    "description": "Unleash a 4.5-tile blazing Holy Cross around the Crusader for 4 rhythmic shockwaves (4 × 180% = 720% adaptive max(ATK, MATK), physical if ATK ≥ MATK else magical; +40% vs Undead/Shadow). Grants self a 25% Max HP shield + 30% DR and nearby allies an 8% caster Max HP shield (cap 15% ally Max HP) + 10% DR for 5 s, stunning regular enemies for 1.5 s on Wave 1.",
+    "effectPerLevel": "+10% Holy Cross damage per level. Shields, DR, and stun stay fixed.",
     "element": "holy"
   },
   "dragoon-twin-breath-cataclysm": {
@@ -3490,8 +3498,8 @@
       "skillId": "dragoon-dragonrend-sweep",
       "level": 5
     },
-    "description": "Summon a towering spectral Crimson Wyvern behind the Dragoon to exhale 5 fire-and-gale pulses (5 × 160% ATK) down an 8 × 3 lane, pushing regular enemies back 1.5 tiles and shredding DEF by 20% for 5 s while knockback-immune.",
-    "effectPerLevel": "+10% total damage per level. Lane size, pushback, and DEF shred stay fixed.",
+    "description": "Summon a towering spectral Crimson Wyvern behind the Dragoon to exhale 5 fire-and-gale pulses down an 8 × 3 lane: four pulses for 160% ATK each and a final pulse for 160% ATK + min(6% Max HP, 120% ATK). Pushes regular enemies back 1.5 tiles, shreds DEF by 25% for 5 s, and grants 30% damage reduction during execution while knockback-immune.",
+    "effectPerLevel": "+10% ATK damage per level. Max HP bonus, cap, lane size, pushback, DEF shred, and DR stay fixed.",
     "element": "fire"
   },
   "reaper-last-reaping": {
@@ -3504,9 +3512,10 @@
     "ultimate": true,
     "enabled": true,
     "cooldownMs": 60000,
-    "manaCost": 25,
+    "manaCost": 0,
+    "hpCostPct": 8,
     "maxLevel": 10,
-    "powerPerLevelPct": 10,
+    "powerPerLevelPct": 5,
     "baseCost": {
       "cyan": 6,
       "purple": 3
@@ -3519,8 +3528,8 @@
       "skillId": "reaper-grim-momentum",
       "level": 5
     },
-    "description": "Gather dark crimson energy for 1.2s to mark a 4-tile area up to 5 tiles away. A towering spectral Reaper deals 250% ATK, then executes for 450% ATK (+50% against enemies below 25% HP, up to 925% ATK total). Kills restore 5% Max HP (cap 20%) and refund 2s cooldown (cap 8s). Surviving enemies suffer Death's Curse (-40% healing for 5s).",
-    "effectPerLevel": "+10% damage per level. Threshold, healing, refund, and curse stay fixed.",
+    "description": "Gather dark crimson energy for 1.2s to mark a 4-tile area up to 5 tiles away while taking 25% less damage during execution. A towering spectral Reaper deals 8% Max HP physical damage, then executes for 16% Max HP (+50% against enemies below 25% HP). Kills restore 2% Max HP (cap 8%) and refund 2s cooldown (cap 8s). Surviving enemies suffer Death's Curse (-40% healing for 5s). Costs 8% Max HP.",
+    "effectPerLevel": "+5% base damage per level. HP cost, threshold, healing, refund, DR, and curse stay fixed.",
     "element": "dark"
   },
   "gunner-death-carousel": {
@@ -3545,10 +3554,10 @@
       "purple": 1
     },
     "prereq": {
-      "skillId": "gunner-armor-piercing-round",
+      "skillId": "gunner-deadeye-cannon",
       "level": 5
     },
-    "description": "Spin and fire both weapons across a moving 4-tile radius for 3s. Ten bursts deal 55% ATK each and refresh a 30% accuracy penalty for 4s on damaging hits. The final 250% ATK shockwave knocks regular enemies back 1.5 tiles. Move at 70% speed and take 25% less damage during the channel. Knockback cannot displace the Gunner. Stun or Freeze interrupts the channel.",
+    "description": "Spin and fire both weapons across a moving 4-tile radius for 3 s. Ten bursts deal 55% ATK each and refresh a 30% accuracy penalty for 4 s on damaging hits. The final 300% ATK shockwave (850% total) knocks regular enemies back 1.5 tiles. Move at 80% speed and take 25% less damage during the channel. Knockback cannot displace the Gunner. Stun or Freeze interrupts the channel.",
     "effectPerLevel": "+10% damage per level. Timing and effects stay fixed.",
     "element": "neutral"
   },
@@ -3604,7 +3613,7 @@
       "purple": 1
     },
     "prereq": {
-      "skillId": "archer-piercing-shot",
+      "skillId": "archer-horizon-piercer",
       "level": 5
     },
     "description": "Charge a wind-infused bow for 1.1s, then unleash 3 sweeping piercing fan waves across an 8 × 3 tile cone (3 × 260% ATK = 780% ATK Wind damage). Pierces 25% DEF, deals +20% bonus damage to enemies farther than 4 tiles away, and knocks regular enemies back 1 tile on the final wave.",
@@ -3850,7 +3859,7 @@
       "purple": 0
     },
     "effectPerLevel": "+15% thrust damage per level",
-    "description": "A quick, precise rapier thrust at the closest foe.",
+    "description": "A quick, precise rapier thrust at the closest foe. Ignores 10% DEF against Exposed targets.",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -3876,8 +3885,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Sidestep 1.5 tiles around an enemy already in melee reach and thrust for 125% ATK. Gain 20 percentage points of evasion for 2 s and deal 20% more damage if the enemy is Exposed.",
-    "effectPerLevel": "+15% thrust damage per level. Evasion and the Exposed bonus are fixed."
+    "description": "Sidestep 1.5 tiles around an enemy already in melee reach and thrust for 125% ATK. Gain 20 percentage points of evasion for 2 s and increase Exposed bonus damage and its cap by 50%.",
+    "effectPerLevel": "+15% thrust damage per level. Evasion and the Exposed bonus multiplier are fixed."
   },
   "fencer-piercing-lunge": {
     "id": "fencer-piercing-lunge",
@@ -3898,7 +3907,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% lunge damage per level",
-    "description": "Dashes up to 3.5 tiles and runs a foe through for 1.5x damage, leaving it Exposed. A kill refunds half the cooldown (once per 15 s, never from bosses).",
+    "description": "Dashes up to 3.5 tiles, exposes the target, and runs it through for 1.75x damage. A kill refunds half the cooldown (once per 15 s, never from bosses).",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -3921,8 +3930,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% counter damage per level",
-    "description": "When an enemy swing will land within 1.2 s, guards to cut that hit by 70% (50% against bosses), then counters for 2x damage. Refunds half the cooldown if no hit lands.",
+    "effectPerLevel": "+15% counter damage per level. Guaranteed crit and +50 pp crit damage stay fixed.",
+    "description": "When an enemy swing will land within 1.2 s, guards to cut that hit by 70% (50% against bosses), then counters for 2.5x damage as a guaranteed critical hit (+50 pp crit damage). Ignores 35% DEF against already Exposed targets and applies or refreshes Exposed after damage. Refunds half the cooldown if no hit lands.",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -3946,7 +3955,7 @@
       "purple": 2
     },
     "effectPerLevel": "+15% attack speed and crit bonus per level",
-    "description": "Salutes for 8 s of +20% attack speed, +12% crit chance and +10% physical damage. Self only.",
+    "description": "Salutes for 8 s of +25% attack speed, +15% crit chance and +15% physical damage. Self only.",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -3968,8 +3977,8 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% crit bonuses per level",
-    "description": "+8% crit chance (max 12%), and +10% crit damage against Exposed foes (max 15%).",
+    "effectPerLevel": "+15% crit chance per level (max 8%). Exposed crit damage scales 15%–25% (Lv.1–10).",
+    "description": "+5% crit chance (max 8%), and +15%–25% crit damage against Exposed foes (Lv.1–10).",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -3991,8 +4000,8 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% parry reduction per level",
-    "description": "Deflects the next physical hit from the front for 35% less damage (max 45%). Once every 8 s.",
+    "effectPerLevel": "Damage reduction scales 45%–55% (Lv.1–10).",
+    "description": "Deflects the next physical hit from the front for 45%–55% less damage (Lv.1–10). Once every 8 s.",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -4014,8 +4023,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% Exposed bonus per level",
-    "description": "Every 3rd basic thrust in a row on the same foe leaves it Exposed for 5 s: it takes +10% damage from the Fencer (max 15%). Does not stack.",
+    "effectPerLevel": "Bonus physical damage scales linearly from 1.5% Max HP (cap 0.8x ATK) at Lv.1 to 2% Max HP (cap 1.0x ATK) at Lv.10.",
+    "description": "Every 3rd basic thrust in a row on the same foe leaves it Exposed for 5 s: the Fencer deals bonus physical damage of 1.5% Max HP (cap 0.8x ATK) at Lv.1 up to 2% Max HP (cap 1.0x ATK) at Lv.10, once per target per cast. Respects DEF, cannot crit or trigger secondary procs, refreshable and non-stacking.",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -4043,8 +4052,8 @@
       "skillId": "fencer-exploit-weakness",
       "level": 5
     },
-    "effectPerLevel": "+10% lunge and detonation damage per level. Area, Exposed, and DR stay fixed.",
-    "description": "Trace a 5-point celestial rapier star across a 3.5-tile area up to 5 tiles away: 5 rapid vertex lunges (5 × 110% ATK) followed by a blinding central Starpoint detonation (250% ATK, +25% vs Exposed targets; 800% ATK base). Applies Exposed (+15% damage taken for 5s). Gains 25% damage reduction and returns to origin.",
+    "effectPerLevel": "+10% lunge and detonation damage per level. Area, Exposed, bonus cap, and DR stay fixed.",
+    "description": "Trace a 5-point celestial rapier star across a 3.5-tile area up to 5 tiles away: 5 rapid vertex lunges (5 × 110% ATK) followed by a blinding central Starpoint detonation (250% ATK; 800% ATK base). Replaces standard Exposed procs with min(4% target Max HP, 2.5x ATK) physical bonus damage on the final impact against Exposed targets. Applies Exposed for 5s. Gains 25% damage reduction and returns to origin.",
     "troopId": "fencer",
     "enabled": true,
     "maxLevel": 10
@@ -4324,6 +4333,7 @@
     "enabled": true,
     "cooldownMs": 20000,
     "manaCost": 0,
+    "hpCostPct": 1,
     "maxLevel": 1,
     "powerPerLevelPct": 0,
     "baseCost": {
@@ -4334,7 +4344,7 @@
       "cyan": 0,
       "purple": 0
     },
-    "description": "Drift backward through crimson mist with spectral afterimages.",
+    "description": "Drift backward through crimson mist with spectral afterimages. Costs 1% Max HP (clamped to prevent self-killing).",
     "effectPerLevel": "Fixed at Level 1."
   },
   "dragoon-wyvern-vault": {
@@ -4710,7 +4720,7 @@
     "category": "single",
     "element": "shadow",
     "enabled": true,
-    "description": "Damage 1.0x Shadow; range 4 tiles; single enemy; 0 MP.",
+    "description": "Damage 1.0x Shadow; range 4 tiles; single enemy; 0 MP. Every 2nd successful Soul Bolt applies 1 Decay stack (8% MATK/s Shadow DoT, up to 5 stacks for 5s).",
     "effectPerLevel": "Fixed at Level 1.",
     "hitCount": 1,
     "cooldownMs": 0,
@@ -4734,11 +4744,11 @@
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "description": "Summon one Skeleton Warrior for 12s; range 3 tiles; max two normal summons; CD 10s; MP 22; cast 1.4s. Replaces oldest normal summon at limit.",
+    "description": "Summon one Skeleton Warrior for 22s; range 3 tiles; max two normal summons; CD 10s; MP 18; cast 1.4s. Replaces oldest normal summon at limit.",
     "effectPerLevel": "+8% Skeleton Warrior HP and damage per level (cap 1.80x).",
     "hitCount": 1,
     "cooldownMs": 10000,
-    "manaCost": 22,
+    "manaCost": 18,
     "maxLevel": 10,
     "powerPerLevelPct": 8,
     "baseCost": {
@@ -4758,11 +4768,11 @@
     "category": "aoe",
     "element": "shadow",
     "enabled": true,
-    "description": "Damage 1.80x Shadow; range 5 tiles; 3 × 3 AoE; CD 12s; MP ; cast 1.7s. Residual souls last 8s, each usable once; summons excluded. Without a soul, fallback explosion deals 0.90x.",
-    "effectPerLevel": "+9% explosion damage per level.",
+    "description": "Damage 2.00x MATK Shadow with a residual soul (1.30x fallback); +10% MATK per target Decay stack (cap +50% MATK, does not consume Decay); range 5 tiles; 3 × 3 AoE; CD 10s; MP 16; cast 1.7s. Residual souls last 8s, each usable once; summons excluded.",
+    "effectPerLevel": "+9% base explosion damage per level. Decay bonus stays fixed.",
     "hitCount": 1,
-    "cooldownMs": 12000,
-    "manaCost": 18,
+    "cooldownMs": 10000,
+    "manaCost": 16,
     "maxLevel": 10,
     "powerPerLevelPct": 9,
     "baseCost": {
@@ -4774,19 +4784,19 @@
       "purple": 1
     }
   },
-  "necromancer-soul-curse": {
-    "id": "necromancer-soul-curse",
+  "necromancer-withering-brand": {
+    "id": "necromancer-withering-brand",
     "troopId": "necromancer",
-    "name": "Soul Curse",
+    "name": "Withering Brand",
     "kind": "active",
     "category": "debuff",
     "element": "shadow",
     "enabled": true,
-    "description": "Damage 0.85x Shadow; range 5 tiles; CD 14s; MP 16. Reduces MDEF by 15% for 5s (10% against bosses); does not stack with itself.",
-    "effectPerLevel": "+10% curse damage and MDEF shred per level (shred cap 25%, bosses 16%).",
+    "description": "Brand enemies in a 2-tile radius (range 5) for 90% MATK Shadow damage and 2 Decay stacks. Reduces MDEF by 15% (10% vs bosses) and incoming healing by 15% for 6s; CD 10s; MP 14.",
+    "effectPerLevel": "+10% brand damage per level.",
     "hitCount": 1,
-    "cooldownMs": 14000,
-    "manaCost": 16,
+    "cooldownMs": 10000,
+    "manaCost": 14,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
     "baseCost": {
@@ -4806,11 +4816,11 @@
     "category": "aoe",
     "element": "shadow",
     "enabled": true,
-    "description": "Damage 1.10x Shadow; range 4.5 tiles; radius 1 tile; CD 18s; MP ; cast 1.4s. Root 2s; bosses slowed 20% for 2s instead. Targets can attack/cast; does not block allies or projectiles.",
-    "effectPerLevel": "+11% impact damage per level. Root and slow stay fixed.",
+    "description": "Damage 1.30x MATK Shadow and apply 1 Decay stack; range 4.5 tiles; radius 1.5 tiles; CD 14s; MP 16; cast 1.4s. Root 2.5s; bosses slowed 20% for 2s instead. Targets can attack/cast; does not block allies or projectiles.",
+    "effectPerLevel": "+11% impact damage per level. Root, slow, and Decay stay fixed.",
     "hitCount": 1,
-    "cooldownMs": 18000,
-    "manaCost": 20,
+    "cooldownMs": 14000,
+    "manaCost": 16,
     "maxLevel": 10,
     "powerPerLevelPct": 11,
     "baseCost": {
@@ -4822,19 +4832,19 @@
       "purple": 1
     }
   },
-  "necromancer-undead-empowerment": {
-    "id": "necromancer-undead-empowerment",
+  "necromancer-soulbound-legion": {
+    "id": "necromancer-soulbound-legion",
     "troopId": "necromancer",
-    "name": "Undead Empowerment",
+    "name": "Soulbound Legion",
     "kind": "active",
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "description": "All owned current/new summons: +20% damage, +15% attack speed, 10% damage reduction for 6s; CD 24s; MP 20. No owner damage bonus or duration extension.",
-    "effectPerLevel": "+6% buff potency per level (caps: +35% summon dmg, +25% attack speed, 18% DR).",
+    "description": "Empower all owned Skeleton Warriors for 8s (CD 20s; MP 16): +20% damage, +15% ASPD, 10% DR; every 3rd normal summon attack applies 1 Decay (2s shared ICD). Empowered (2 Soul Fragments): +35% damage, +25% ASPD, 10% DR.",
+    "effectPerLevel": "Fixed across levels.",
     "hitCount": 1,
-    "cooldownMs": 24000,
-    "manaCost": 20,
+    "cooldownMs": 20000,
+    "manaCost": 16,
     "maxLevel": 10,
     "powerPerLevelPct": 6,
     "baseCost": {
@@ -4854,7 +4864,7 @@
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "description": "Implements Soul Fragments: one per nearby enemy death, range 5 tiles, max five, +3% summon damage each, internal CD 1s.",
+    "description": "Store up to 5 Soul Fragments (+3% summon damage each). Gain 1 per nearby enemy death (range 5, 1s ICD) or 1 every 6s while any living enemy has 5 Decay stacks.",
     "effectPerLevel": "+6% summon damage per Soul Fragment per level (cap +5%/fragment).",
     "hitCount": 1,
     "cooldownMs": 1000,
@@ -4878,10 +4888,10 @@
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "description": "Normal summon death or natural expiry restores 5 MP; internal CD 5s. Replacement and ultimate summon deaths excluded.",
-    "effectPerLevel": "+8% MP restored per level (cap 9 MP).",
+    "description": "Normal summon death or natural expiry restores 6 MP. Also restores 4 MP every 5s when at least one 5-stack Decay target takes Decay damage. Both share a 4s ICD; replaced summons excluded.",
+    "effectPerLevel": "Fixed across levels.",
     "hitCount": 1,
-    "cooldownMs": 5000,
+    "cooldownMs": 4000,
     "manaCost": 0,
     "maxLevel": 10,
     "powerPerLevelPct": 8,
@@ -4902,11 +4912,11 @@
     "category": "aoe",
     "element": "shadow",
     "enabled": true,
-    "description": "Opens an underworld gateway (7-tile range, 4-tile radius) after a 1s windup; the Necromancer resumes normal combat while giant shadow tendrils erupt for 150% MATK, Root enemies for 3s, and extract souls for 6 × 50% MATK every 0.5s. At 4.8s the tendrils snap inward, pulling movable enemies up to 1.5 tiles into a collapsing singularity for 450% MATK (900% MATK total) and −20% MDEF for 5s. Mythic (Eternal Torment): +800ms later, 4 spectral tendrils slam the center for +200% MATK and −25% incoming healing for 5s.",
+    "description": "Opens an underworld gateway (7-tile range, 4-tile radius) after a 1s windup; the Necromancer resumes normal combat while giant shadow tendrils erupt for 150% MATK and 2 Decay stacks, Root enemies for 3s, and extract souls for 6 × 50% MATK every 0.5s. At 4.8s the tendrils snap inward, pulling movable enemies up to 1.5 tiles into a collapsing singularity for 450% MATK (900% MATK total) and −20% MDEF for 5s. Mythic (Eternal Torment): +800ms later, 4 spectral tendrils slam the center for +200% MATK and −25% incoming healing for 5s. CD 55s; MP 40.",
     "effectPerLevel": "+15% ultimate damage per level.",
     "hitCount": 8,
-    "cooldownMs": 60000,
-    "manaCost": 45,
+    "cooldownMs": 55000,
+    "manaCost": 40,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -4979,11 +4989,11 @@
     "category": "aoe",
     "element": "water",
     "enabled": true,
-    "description": "Primary damage 1.65x, additional targets 1.15x Ice; range 5 tiles; width 0.8 tiles; max four targets; two Chill stacks per hit target; CD 10s; MP ; cast 1.2s.",
+    "description": "Primary damage 1.80x MATK, additional targets 1.25x MATK Ice; range 5 tiles; width 0.8 tiles; max four targets; two Chill stacks per hit target; CD 9s; MP 14; cast 1s.",
     "effectPerLevel": "+11% ice lance damage per level.",
     "hitCount": 4,
-    "cooldownMs": 10000,
-    "manaCost": 16,
+    "cooldownMs": 9000,
+    "manaCost": 14,
     "maxLevel": 10,
     "powerPerLevelPct": 11,
     "baseCost": {
@@ -5003,11 +5013,11 @@
     "category": "aoe",
     "element": "water",
     "enabled": true,
-    "description": "Damage 0.30x Ice per second for 5s (1.50x total); range 5 tiles; 3 × 3 field; CD 16s; MP ; cast 1.8s. Slow 25% (bosses 10%); one Chill stack per enemy per tick. Strongest slow applies, not additive.",
+    "description": "Damage 0.35x MATK Ice per second for 5s (1.75x total, non-crit); range 5 tiles; 3 × 3 field; CD 14s; MP 20; cast 1.5s. Slow 30% (bosses 10%); one Chill stack per enemy per tick. Strongest slow applies, not additive.",
     "effectPerLevel": "+9% field damage per tick per level. Slow stays fixed.",
     "hitCount": 5,
-    "cooldownMs": 16000,
-    "manaCost": 24,
+    "cooldownMs": 14000,
+    "manaCost": 20,
     "maxLevel": 10,
     "powerPerLevelPct": 9,
     "baseCost": {
@@ -5027,11 +5037,11 @@
     "category": "debuff",
     "element": "water",
     "enabled": true,
-    "description": "Damage 1.20x Ice; range 4.5 tiles; two Chill stacks; CD 18s; MP ; cast 1.4s. Freeze regular enemy for 1.5s, preventing movement/attacks/casts; bosses instead receive 15% attack and cast speed reduction for 2s. Ice does not absorb allied damage.",
+    "description": "Damage 1.40x MATK Ice; range 4.5 tiles; two Chill stacks; CD 14s; MP 16; cast 1.2s. Freeze regular enemy for 1.5s (2s if already Frostbitten before impact); bosses instead receive −15% attack and cast speed for 3s.",
     "effectPerLevel": "+10% impact damage per level. Freeze and slow stay fixed.",
     "hitCount": 1,
-    "cooldownMs": 18000,
-    "manaCost": 20,
+    "cooldownMs": 14000,
+    "manaCost": 16,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
     "baseCost": {
@@ -5051,11 +5061,11 @@
     "category": "aoe",
     "element": "water",
     "enabled": true,
-    "description": "Primary damage 1.25x + 0.22x per consumed Chill stack (2.35x maximum); secondary damage 0.65x Ice; range 5 tiles; radius 1.5 tiles; CD 12s; MP ; cast 1.6s. Consumes primary target Chill; secondary targets gain one stack. Frostbitten bonus evaluated after consumption to avoid double scaling.",
-    "effectPerLevel": "+10% primary and splash damage per level.",
+    "description": "Primary damage 1.50x + 0.25x MATK per consumed Chill stack (2.75x maximum); secondary damage 0.80x MATK Ice; range 5 tiles; radius 1.5 tiles; CD 10s; MP 18; cast 1.3s. Consumes primary target Chill; secondary targets gain one stack. Frostbitten bonus evaluated after consumption.",
+    "effectPerLevel": "+10% base primary and splash damage per level. Chill shatter bonus stays fixed.",
     "hitCount": 1,
-    "cooldownMs": 12000,
-    "manaCost": 22,
+    "cooldownMs": 10000,
+    "manaCost": 18,
     "maxLevel": 10,
     "powerPerLevelPct": 10,
     "baseCost": {
@@ -5075,11 +5085,11 @@
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "description": "+15% Ice damage, +20% cast speed, +8% critical chance for 8s; CD 26s; MP 15.",
+    "description": "+15% Ice damage, +20% cast speed, +8% critical chance for 8s; CD 24s; MP 12.",
     "effectPerLevel": "+6% buff potency per level (caps: +25% Ice dmg, +35% cast speed, +14% crit).",
     "hitCount": 1,
-    "cooldownMs": 26000,
-    "manaCost": 15,
+    "cooldownMs": 24000,
+    "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 6,
     "baseCost": {
@@ -5099,8 +5109,8 @@
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "description": "Implements Chill: every second basic attack applies one stack; max five; 4% slow per stack; 5s duration; Frostbitten grants +10% Cryomancer Ice damage against target.",
-    "effectPerLevel": "+6% Frostbitten Ice damage bonus per level (cap +18%).",
+    "description": "Implements Chill: every second basic attack applies one stack; max five; 4% slow per stack (2% vs bosses); 5s duration; Frostbitten at 5 stacks grants +10% Cryomancer Ice damage against target.",
+    "effectPerLevel": "Fixed across levels.",
     "hitCount": 1,
     "cooldownMs": 0,
     "manaCost": 0,
@@ -5123,8 +5133,8 @@
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "description": "Restore 4 MP when an enemy newly reaches five Chill stacks; internal CD 4s. Refreshing five stacks does not count; no cooldown reduction.",
-    "effectPerLevel": "+8% MP restored per level (cap 8 MP).",
+    "description": "Restore 5 MP when an enemy newly reaches five Chill stacks or Glacial Burst consumes at least 3 stacks; global 4s ICD. Refreshing five stacks does not count.",
+    "effectPerLevel": "Fixed across levels.",
     "hitCount": 1,
     "cooldownMs": 4000,
     "manaCost": 0,
@@ -5147,11 +5157,11 @@
     "category": "aoe",
     "element": "water",
     "enabled": true,
-    "description": "Creates a 5-tile snowflake-shaped frost formation (7-tile range). After 1.5s, massive ice crystals erupt from every highlighted tile for 450% MATK Ice, applying Freeze for 3s to eligible enemies and Glacial Fracture (-20% MDEF for 5s). After 3s, all crystals shatter for 350% MATK (800% MATK total). Unmarked tiles stay safe.",
+    "description": "Creates a 5-tile snowflake-shaped frost formation (7-tile range). After 1.5s, massive ice crystals erupt from every highlighted tile for 450% MATK Ice, applying 2 Chill stacks, Freeze for 3s to eligible enemies (−15% ASPD/cast vs bosses for 3s), and Glacial Fracture (−20% MDEF for 5s). After 3s, all crystals shatter for 400% MATK (850% MATK total). CD 55s; MP 40. Unmarked tiles stay safe.",
     "effectPerLevel": "+15% ultimate damage per level.",
     "hitCount": 2,
-    "cooldownMs": 60000,
-    "manaCost": 45,
+    "cooldownMs": 55000,
+    "manaCost": 40,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -5201,7 +5211,7 @@
     "category": "aoe",
     "element": "fire",
     "enabled": true,
-    "cooldownMs": 12000,
+    "cooldownMs": 9000,
     "manaCost": 8,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -5213,8 +5223,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Warn the target area for 350 ms, then erupt once for 120% ATK as Fire.",
-    "effectPerLevel": "Improves damage or healing by 15% per level."
+    "description": "Warn the target area for 350 ms, then erupt for 165% MATK Fire magic damage. Against Thunder Seal-marked enemies, consumes the seal to trigger Overload for +90% MATK Fire magic damage within 1.5 tiles.",
+    "effectPerLevel": "+15% Ninpou Flame damage per level. Overload reaction damage stays fixed."
   },
   "gunner-gunners-determination": {
     "id": "gunner-gunners-determination",
@@ -5225,7 +5235,7 @@
     "category": "buff",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 18000,
+    "cooldownMs": 16000,
     "manaCost": 6,
     "maxLevel": 10,
     "powerPerLevelPct": 0,
@@ -5237,7 +5247,7 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Charge your weapon and gain 20 percentage points of critical chance for 6 seconds.",
+    "description": "Charge your weapon to gain +20 percentage points of critical chance and +15 percentage points of critical damage for 6 s.",
     "effectPerLevel": "Fixed effect."
   },
   "dragoon-dragons-blood": {
@@ -5261,7 +5271,7 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "At 50% HP or below, skill damage rises as HP falls, up to 25% at 1 HP.",
+    "description": "Above 50% HP, no bonus. From 50% HP down to near 0% HP, skill damage rises linearly from +5% to +25% and damage reduction rises from 5% to 15%.",
     "effectPerLevel": "Fixed effect."
   },
   "priest-silenctum": {
@@ -5409,17 +5419,17 @@
     "description": "Launch a lightning orb that strikes one target for 155% MATK as Wind.",
     "effectPerLevel": "+15% damage and +1 hit per level."
   },
-  "brawler-grand-slam": {
-    "id": "brawler-grand-slam",
+  "brawler-meteor-knuckle": {
+    "id": "brawler-meteor-knuckle",
     "hitCount": 1,
     "troopId": "brawler",
-    "name": "Grand Slam",
+    "name": "Meteor Knuckle",
     "kind": "active",
     "category": "aoe",
     "element": "neutral",
     "enabled": true,
-    "cooldownMs": 13000,
-    "manaCost": 7,
+    "cooldownMs": 8000,
+    "manaCost": 10,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -5430,8 +5440,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Slam the ground for 115% ATK and mark affected enemies to take 5% more melee damage for 5 seconds.",
-    "effectPerLevel": "Improves damage or healing by 15% per level."
+    "description": "Requires 4–6 Momentum stacks and consumes all stacks (+1 MP refund per stack) to slam a 1.5-tile area for 160% ATK + 25% ATK per consumed stack (260% / 285% / 310% ATK). At 6 stacks, stuns eligible enemies for 1 s.",
+    "effectPerLevel": "+15% base Meteor Knuckle damage per level. Per-stack Momentum bonus, stun, and MP refund stay fixed."
   },
   "alchemist-potion-pitcher": {
     "id": "alchemist-potion-pitcher",
@@ -5478,7 +5488,7 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Thrust for 135% ATK. Affected targets deal 15% less physical damage for 4 seconds.",
+    "description": "Thrust for 135% ATK. Affected targets deal 15% less physical damage and lose 15% DEF for 4 seconds.",
     "effectPerLevel": "Improves damage or healing by 15% per level."
   },
   "druid-guardian-of-thorns": {
@@ -5505,19 +5515,19 @@
     "description": "Guard an ally for 5 seconds. They take 10% less melee damage and retaliate for 45% MATK up to three times per cast.",
     "effectPerLevel": "Improves damage or healing by 15% per level."
   },
-  "necromancer-grave-eruption": {
-    "id": "necromancer-grave-eruption",
+  "necromancer-gravebind-field": {
+    "id": "necromancer-gravebind-field",
     "hitCount": 1,
     "troopId": "necromancer",
-    "name": "Grave Eruption",
+    "name": "Gravebind Field",
     "kind": "active",
     "category": "aoe",
-    "element": "earth",
+    "element": "shadow",
     "enabled": true,
-    "cooldownMs": 14000,
-    "manaCost": 9,
+    "cooldownMs": 12000,
+    "manaCost": 14,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 3,
       "purple": 1
@@ -5526,8 +5536,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Erupt in a 3 × 3 tile area for 120% MATK. Interrupt and launch eligible regular enemies for 0.3 seconds, then grant them 6 seconds of hard-control immunity.",
-    "effectPerLevel": "Improves damage or healing by 15% per level."
+    "description": "Desecrate a 2.5-tile radius (range 5) for 90% MATK Shadow damage and 5s persistent field. Enemies inside suffer 35% slow (10% vs bosses), deal 10% less damage, and gain 1 Decay on entry + 1 after 2s (max 2/field).",
+    "effectPerLevel": "+10% initial damage per level."
   },
   "cryomancer-frostbite-chain": {
     "id": "cryomancer-frostbite-chain",
@@ -5538,7 +5548,7 @@
     "category": "aoe",
     "element": "water",
     "enabled": true,
-    "cooldownMs": 14000,
+    "cooldownMs": 11000,
     "manaCost": 9,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
@@ -5550,7 +5560,7 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Strike for 70% MATK, then bounce to up to three different enemies for 55%, 45%, and 35% MATK. The eligible first target has a 40% chance to Freeze for 1 second. Regular enemies hit without freezing are slowed by 25% for 2 seconds.",
+    "description": "Strike for 90% MATK, then bounce to up to three distinct enemies for 70%, 55%, and 45% MATK, applying 1 Chill stack per target. Primary target Freeze chance (1s) scales with pre-impact Chill: 40% (0–2), 60% (3–4), 100% (5). Regular enemies not frozen are slowed 25% for 2s. CD 11s; MP 9.",
     "effectPerLevel": "Improves damage or healing by 15% per level."
   }
 }

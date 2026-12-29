@@ -2,6 +2,7 @@
 // and pure purchase & party operations.
 
 import { partySlotsForRank } from './adventurerRank';
+import { isExclusiveClass } from './classBoxCatalog';
 import { CHARACTERS, type Role } from './characters';
 import { getDevConfig, type DevConfig } from './devConfig';
 import { fitFormationPattern, formationTemplate, isSingleFile } from './formationPattern';
@@ -100,10 +101,10 @@ export const SHOP_TROOPS: readonly ShopTroopOffer[] = [
     id: 'archer',
     name: CHARACTERS.archer.name,
     role: CHARACTERS.archer.role,
-    description: 'Pins approaching enemies, pierces lined-up targets, and calls down a volley.',
+    description: 'Tethers marked targets, pierces lined-up ranks, and rains down arrowstorms.',
     price: 50,
     initialStock: 1,
-    iconId: 'archer-pinning-shot',
+    iconId: 'archer-predators-tether',
     statsSummary: `${CHARACTERS.archer.base.maxHp} HP · ${CHARACTERS.archer.base.damage} ATK · Ranged`,
     unlockRank: 3,
     tier: 'common',
@@ -465,6 +466,10 @@ export function currentTroopRoster(p: Progression): CurrentTroopEntry[] {
   return entries;
 }
 
+export function isShopClassListed(id: string, config = getDevConfig()): boolean {
+  return config.exclusiveClassShopOpen || !isExclusiveClass(id);
+}
+
 /** Purchase one troop from the Shop, respecting Rank gate, stock, troop limit, and Grave Marks. */
 export function buyShopTroop(
   p: Progression,
@@ -473,7 +478,7 @@ export function buyShopTroop(
   devConfig: DevConfig = getDevConfig(),
 ): Applied<{ offerId: string; stockLeft: number; troopCount: number }> | Rejection {
   const offer = SHOP_OFFER_BY_ID[offerId];
-  if (!offer) return { ok: false, reason: 'unknown-offer' };
+  if (!offer || !isShopClassListed(offerId, devConfig)) return { ok: false, reason: 'unknown-offer' };
 
   if (!isShopHeroUnlocked(p, offerId, devConfig)) {
     return { ok: false, reason: 'rank-locked' };
@@ -507,6 +512,39 @@ export function buyShopTroop(
       activeParty: nextActive,
       formationPattern: fitFormationPattern(p.formationPattern, nextActive.length - 1),
     },
+  };
+}
+
+/** Grant every unowned hero class from SHOP_TROOPS into the player's roster (local dev Admin Mode). */
+export function unlockAllCharacters(
+  p: Progression,
+): Applied<{ unlockedIds: string[]; troopCount: number }> | Rejection {
+  const owned = ownedTroopCounts(p);
+  const hiredTroops = { ...p.hiredTroops };
+  const shopStock = { ...p.shopStock };
+  const unlockedIds: string[] = [];
+
+  for (const offer of SHOP_TROOPS) {
+    if ((owned[offer.id] ?? 0) > 0) continue;
+    hiredTroops[offer.id] = 1;
+    shopStock[offer.id] = 0;
+    unlockedIds.push(offer.id);
+  }
+
+  if (unlockedIds.length === 0) {
+    return { ok: false, reason: 'All characters are already unlocked.' };
+  }
+
+  const nextState: Progression = {
+    ...p,
+    hiredTroops,
+    shopStock,
+  };
+  return {
+    ok: true,
+    unlockedIds,
+    troopCount: currentTroopCount(nextState),
+    state: nextState,
   };
 }
 

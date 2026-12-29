@@ -41,11 +41,11 @@ export const CHATTER = {
 /** Skills that move the performer around; the town demo keeps them on their tile. */
 const MOVING_SKILLS = new Set([
   'archer-quickstep', 'ninja-smoke-veil', 'rogue-shadow-step', 'gunner-backstep-shot', 'warden-shielded-lunge',
-  'brawler-charging-wave', 'rogue-backstab', 'samurai-crimson-iaido', 'fencer-piercing-lunge',
+  'brawler-comet-drive', 'rogue-backstab', 'samurai-crimson-iaido', 'fencer-piercing-lunge',
   // Riposte only fires in answer to an enemy swing.
   'fencer-riposte',
 ]);
-const LONG_SKILLS = new Set(['wizard-storm-rain', 'wizard-meteor-storm', 'gunner-bullet-rain', 'archer-volley', 'reaper-crimson-eclipse']);
+const LONG_SKILLS = new Set(['wizard-storm-rain', 'wizard-meteor-storm', 'archer-skyfall-arrowstorm', 'reaper-crimson-eclipse']);
 /** Characters who chat but never show off a combat skill. */
 const NON_COMBATANTS = new Set(['merchant']);
 
@@ -206,15 +206,19 @@ const SKILL_TEASE: Record<string, readonly string[]> = {
   'rogue-fan-of-knives': ['Fan of Knives. Do not blink.'],
   'rogue-venom-coating': ['Two daggers, one venomous finish.'],
   'ninja-shuriken-fan': ['Shuriken Fan!'],
-  'ninja-kunai-barrage': ['Kunai Barrage. Count them.'],
+  'ninja-shadow-clone-technique': ['Two shadows. One strike.'],
+  'ninja-thunder-seal': ['Thunder Seal set. Watch the spark.'],
   'brawler-spinning-kick': ['Spinning Kick! Hiyah!'],
   'brawler-flurry-of-blows': ['Flurry of Blows, watch my fists!'],
   'crusader-judgement-smite': ['Judgement Smite!'],
-  'crusader-consecrated-ground': ['This ground is holy now.'],
+  'crusader-sanctified-bastion': ['Stand within the light.'],
+  'crusader-guardians-covenant': ['Stay close. My shield takes the blow.'],
   'gunner-buckshot-blast': ['Buckshot Blast! Stand back!'],
-  'gunner-bullet-rain': ['Bullet Rain incoming!'],
-  'archer-volley': ['A Volley over the rooftops!'],
-  'archer-piercing-shot': ['Piercing Shot. Through two targets.'],
+  'gunner-trigger-rush': ['Trigger Rush! Watch the barrel glow!'],
+  'gunner-deadeye-cannon': ['Locked on. Deadeye Cannon!'],
+  'archer-skyfall-arrowstorm': ['Skyfall Arrowstorm over the rooftops!'],
+  'archer-horizon-piercer': ['Horizon Piercer. Through four targets!'],
+  'archer-predators-tether': ['Predator\'s Tether — nowhere to run.'],
   'reaper-blood-harvest': ['Blood Harvest... just a taste.'],
   'reaper-crimson-eclipse': ['Behold, Crimson Eclipse.'],
   'dragoon-skyward-leap': ['Watch the skies! Skyward Leap!'],

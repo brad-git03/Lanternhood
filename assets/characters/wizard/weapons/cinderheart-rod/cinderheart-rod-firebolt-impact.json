@@ -1,53 +1,26 @@
 {
   "image": "cinderheart-rod-firebolt-impact.png",
   "frameSize": {
-    "width": 32,
-    "height": 25
+    "width": 56,
+    "height": 48
   },
-  "columns": 5,
+  "columns": 8,
   "playback": "once",
   "rows": [
     {
       "origin": {
-        "x": 16,
-        "y": 12
+        "x": 28,
+        "y": 28
       },
       "frames": [
-        {
-          "x": 0,
-          "y": 0,
-          "durationMs": 55,
-          "w": 32,
-          "h": 25
-        },
-        {
-          "x": 32,
-          "y": 0,
-          "durationMs": 55,
-          "w": 32,
-          "h": 25
-        },
-        {
-          "x": 64,
-          "y": 0,
-          "durationMs": 55,
-          "w": 32,
-          "h": 25
-        },
-        {
-          "x": 96,
-          "y": 0,
-          "durationMs": 55,
-          "w": 32,
-          "h": 25
-        },
-        {
-          "x": 128,
-          "y": 0,
-          "durationMs": 55,
-          "w": 32,
-          "h": 25
-        }
+        { "x": 0,   "y": 0, "durationMs": 50, "w": 56, "h": 48 },
+        { "x": 56,  "y": 0, "durationMs": 50, "w": 56, "h": 48 },
+        { "x": 112, "y": 0, "durationMs": 50, "w": 56, "h": 48 },
+        { "x": 168, "y": 0, "durationMs": 50, "w": 56, "h": 48 },
+        { "x": 224, "y": 0, "durationMs": 50, "w": 56, "h": 48 },
+        { "x": 280, "y": 0, "durationMs": 50, "w": 56, "h": 48 },
+        { "x": 336, "y": 0, "durationMs": 50, "w": 56, "h": 48 },
+        { "x": 392, "y": 0, "durationMs": 50, "w": 56, "h": 48 }
       ]
     }
   ]

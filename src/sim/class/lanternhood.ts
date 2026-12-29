@@ -42,5 +42,7 @@ export const SKELETON_WARRIOR_ANIM = animation('skeleton-warrior', skeleton);
 export const lanternAction = (classId: LanternClass, skillId?: string | null) =>
   skillId === 'cryomancer-frostbite-chain' ? 'frost-lance'
     : skillId === 'druid-guardian-of-thorns' ? 'barkskin'
-    : skillId === 'necromancer-grave-eruption' ? 'bone-prison'
+    : skillId === 'necromancer-grave-eruption' || skillId === 'necromancer-gravebind-field' ? 'bone-prison'
+    : skillId === 'necromancer-withering-brand' ? 'soul-curse'
+    : skillId === 'necromancer-soulbound-legion' ? 'undead-empowerment'
     : skillId?.startsWith(classId + '-') ? skillId.slice(classId.length + 1) : 'attack';

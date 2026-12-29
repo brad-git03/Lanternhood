@@ -449,7 +449,7 @@
   "merchant-coin-burst": {
     "damage": {
       "base": 0,
-      "atkMul": 1.35,
+      "atkMul": 1.8,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -496,7 +496,8 @@
       "bonusMarks": 2,
       "coatDurationMs": 8000,
       "stunChancePct": 20,
-      "stunDurationMs": 750
+      "stunDurationMs": 750,
+      "physicalDamagePct": 15
     },
     "critical": false,
     "damageType": "physical",
@@ -617,7 +618,7 @@
   "ninja-shadow-star": {
     "damage": {
       "base": 0,
-      "atkMul": 1.6,
+      "atkMul": 1.9,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -661,7 +662,7 @@
       "warningMs": 0
     },
     "extra": {
-      "retreatTiles": 1
+      "retreatTiles": 1.5
     },
     "critical": false,
     "damageType": "physical",
@@ -673,7 +674,7 @@
   "brawler-flurry-of-blows": {
     "damage": {
       "base": 0,
-      "atkMul": 0.45,
+      "atkMul": 0.6,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -699,7 +700,7 @@
   "brawler-spinning-kick": {
     "damage": {
       "base": 0,
-      "atkMul": 0.85,
+      "atkMul": 1.25,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -725,14 +726,14 @@
     },
     "spread": {
       "shape": "circle",
-      "width": 3.2,
-      "length": 3.2
+      "width": 3.6,
+      "length": 3.6
     }
   },
   "brawler-counter-stance": {
     "damage": {
       "base": 0,
-      "atkMul": 1.1,
+      "atkMul": 1.4,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -750,7 +751,10 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "mpCost": 4,
+      "icdMs": 2000
+    },
     "critical": true,
     "damageType": "physical",
     "scaling": {
@@ -784,19 +788,19 @@
     },
     "spread": {
       "shape": "circle",
-      "width": 5.5,
-      "length": 5.5
+      "width": 6,
+      "length": 6
     }
   },
   "crusader-judgement-smite": {
     "damage": {
       "base": 0,
-      "atkMul": 1.5,
-      "matkMul": 0,
+      "atkMul": 0,
+      "matkMul": 1.8,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": null,
+    "range": 1.5,
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 0,
@@ -874,32 +878,37 @@
       "length": 5.2
     }
   },
-  "gunner-armor-piercing-round": {
+  "gunner-deadeye-cannon": {
     "damage": {
       "base": 0,
-      "atkMul": 1.35,
+      "atkMul": 2.0,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": null,
+    "range": 7,
     "speed": {
-      "projectileSpeed": 12,
-      "baseCastMs": 0,
-      "castMsPerLevel": 0
+      "projectileSpeed": 0,
+      "baseCastMs": 650,
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "defBypassPct": 25,
+      "empoweredAtkMul": 2.8,
+      "empoweredDefBypassPct": 35,
+      "empoweredCritDmgBonusPct": 25,
+      "empowerCost": 3
+    },
     "critical": true,
     "damageType": "physical",
-    "scaling": {
-      "dex": 1.5,
-      "luk": 1.5
-    }
+    "element": "forcedNeutral",
+    "scaling": {}
   },
   "gunner-quick-reload": {
     "damage": {
@@ -1027,105 +1036,103 @@
       "length": 3
     }
   },
-  "ninja-shuriken-sparks": {
+  "ninja-thunder-seal": {
     "damage": {
       "base": 0,
-      "atkMul": 0.85,
-      "matkMul": 0,
+      "atkMul": 0,
+      "matkMul": 1.35,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": null,
+    "range": 5,
     "speed": {
-      "projectileSpeed": 10,
+      "projectileSpeed": 0,
       "baseCastMs": 0,
       "castMsPerLevel": 0
     },
-    "trigger": {
-      "minTargets": 2
-    },
+    "trigger": {},
     "multiHit": {
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "sealDurationMs": 6000,
+      "slowPct": 20,
+      "slowMs": 3000,
+      "overloadMatkMul": 0.9,
+      "overloadRadius": 1.5,
+      "dischargeMatkMul": 1.1
+    },
+    "critical": true,
+    "damageType": "magic",
+    "element": "wind",
+    "scaling": {
+      "int": 1.5,
+      "dex": 1.5
+    }
+  },
+  "gunner-trigger-rush": {
+    "damage": {
+      "base": 0,
+      "atkMul": 0.45,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
+    },
+    "range": 0,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "durationMs": 5000,
+      "attackSpeedPct": 25,
+      "empowerCost": 2,
+      "maxFollowUps": 5
+    },
     "critical": true,
     "damageType": "physical",
-    "scaling": {
-      "dex": 1.5,
-      "luk": 1.5
+    "element": "neutral",
+    "scaling": {}
+  },
+  "brawler-comet-drive": {
+    "damage": {
+      "base": 0,
+      "atkMul": 1.4,
+      "matkMul": 0,
+      "undeadMul": 1,
+      "critDamageBonusPct": 0
     },
+    "range": 3.5,
+    "speed": {
+      "projectileSpeed": 0,
+      "baseCastMs": 0,
+      "castMsPerLevel": 0
+    },
+    "trigger": {},
+    "multiHit": {
+      "intervalMs": 0,
+      "warningMs": 0
+    },
+    "extra": {
+      "empoweredAtkMul": 2.0,
+      "empowerCost": 2,
+      "radius": 1.5
+    },
+    "critical": true,
+    "damageType": "physical",
+    "element": "wind",
+    "scaling": {},
     "spread": {
       "shape": "circle",
-      "width": 5,
-      "length": 5
-    }
-  },
-  "gunner-bullet-rain": {
-    "damage": {
-      "base": 0,
-      "atkMul": 0.95,
-      "matkMul": 0,
-      "undeadMul": 1,
-      "critDamageBonusPct": 0
-    },
-    "range": 3.5,
-    "speed": {
-      "projectileSpeed": 0,
-      "baseCastMs": 0,
-      "castMsPerLevel": 0
-    },
-    "trigger": {
-      "minTargets": 2
-    },
-    "multiHit": {
-      "intervalMs": 0,
-      "warningMs": 0
-    },
-    "extra": {},
-    "critical": true,
-    "damageType": "physical",
-    "scaling": {
-      "dex": 1.5,
-      "luk": 1.5
-    },
-    "spread": {
-      "shape": "cone",
-      "width": 6.251199884822113,
-      "length": 3.5
-    }
-  },
-  "brawler-charging-wave": {
-    "damage": {
-      "base": 0,
-      "atkMul": 0.85,
-      "matkMul": 0,
-      "undeadMul": 1,
-      "critDamageBonusPct": 0
-    },
-    "range": 3.5,
-    "speed": {
-      "projectileSpeed": 0,
-      "baseCastMs": 0,
-      "castMsPerLevel": 0
-    },
-    "trigger": {
-      "minTargets": 2
-    },
-    "multiHit": {
-      "intervalMs": 0,
-      "warningMs": 0
-    },
-    "extra": {},
-    "critical": true,
-    "damageType": "physical",
-    "scaling": {
-      "str": 3
-    },
-    "spread": {
-      "shape": "line",
-      "width": 2,
-      "length": 3.5
+      "width": 3,
+      "length": 3
     }
   },
   "bard-resonant-chord": {
@@ -1164,12 +1171,12 @@
   "merchant-greataxe-cleave": {
     "damage": {
       "base": 0,
-      "atkMul": 0.95,
+      "atkMul": 1.6,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": 2.5,
+    "range": 3,
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 0,
@@ -1191,8 +1198,8 @@
     },
     "spread": {
       "shape": "cone",
-      "width": 4.4651427748729375,
-      "length": 2.5
+      "width": 5.358171329847525,
+      "length": 3
     }
   },
   "rogue-fan-of-knives": {
@@ -1229,10 +1236,10 @@
       "length": 3.6
     }
   },
-  "crusader-shield-slam": {
+  "crusader-aegis-reprisal": {
     "damage": {
       "base": 0,
-      "atkMul": 0.85,
+      "atkMul": 1.1,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1244,43 +1251,46 @@
       "castMsPerLevel": 0
     },
     "trigger": {
-      "minTargets": 2
+      "minTargets": 1
     },
     "multiHit": {
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "physWeakenPct": 15,
+      "physWeakenMs": 4000
+    },
     "critical": true,
     "damageType": "physical",
-    "scaling": {
-      "vit": 4
-    },
+    "element": "holy",
+    "scaling": {},
     "spread": {
       "shape": "circle",
-      "width": 3.6,
-      "length": 3.6
+      "width": 4,
+      "length": 4
     }
   },
-  "archer-volley": {
+  "archer-skyfall-arrowstorm": {
     "damage": {
       "base": 0,
-      "atkMul": 0.45,
+      "atkMul": 0.55,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": null,
+    "range": 7,
     "speed": {
       "projectileSpeed": 0,
-      "baseCastMs": 0,
+      "baseCastMs": 800,
       "castMsPerLevel": 0
     },
     "trigger": {
       "minTargets": 2
     },
     "multiHit": {
-      "intervalMs": 0,
+      "count": 4,
+      "intervalMs": 450,
       "warningMs": 0
     },
     "extra": {},
@@ -1292,14 +1302,15 @@
     },
     "spread": {
       "shape": "circle",
-      "width": 3,
-      "length": 3
+      "width": 5,
+      "length": 5
     }
   },
   "reaper-deaths-arrival": {
     "damage": {
       "base": 0,
-      "atkMul": 1.35,
+      "atkMul": 0,
+      "maxHpPct": 10,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1356,7 +1367,8 @@
   "reaper-blood-harvest": {
     "damage": {
       "base": 0,
-      "atkMul": 1.25,
+      "atkMul": 0,
+      "maxHpPct": 9,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1376,13 +1388,11 @@
       "warningMs": 0
     },
     "extra": {
-      "healShare": 0.3
+      "healShare": 0.35
     },
     "critical": true,
     "damageType": "physical",
-    "scaling": {
-      "vit": 3
-    },
+    "scaling": {},
     "spread": {
       "shape": "circle",
       "width": 3.6,
@@ -1392,7 +1402,8 @@
   "reaper-crimson-eclipse": {
     "damage": {
       "base": 0,
-      "atkMul": 1.55,
+      "atkMul": 0,
+      "maxHpPct": 12,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1413,9 +1424,7 @@
     "extra": {},
     "critical": true,
     "damageType": "physical",
-    "scaling": {
-      "vit": 3
-    },
+    "scaling": {},
     "spread": {
       "shape": "circle",
       "width": 4,
@@ -1425,7 +1434,8 @@
   "reaper-executioners-mark": {
     "damage": {
       "base": 0,
-      "atkMul": 1.35,
+      "atkMul": 0,
+      "maxHpPct": 11,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1444,13 +1454,11 @@
       "warningMs": 0
     },
     "extra": {
-      "executeAtkMul": 1.9
+      "executeMaxHpPct": 17
     },
     "critical": true,
     "damageType": "physical",
-    "scaling": {
-      "vit": 3
-    }
+    "scaling": {}
   },
   "reaper-grim-momentum": {
     "damage": {
@@ -1472,13 +1480,13 @@
       "warningMs": 0
     },
     "extra": {
-      "cooldownRefundMs": 700
+      "spellLifestealPct": 25,
+      "healCapPct": 6,
+      "ultimateHealCapPct": 10
     },
     "critical": false,
     "damageType": "physical",
-    "scaling": {
-      "vit": 3
-    }
+    "scaling": {}
   },
   "warden-lantern-flare": {
     "damage": {
@@ -1843,7 +1851,7 @@
   "merchant-bribe-distract": {
     "damage": {
       "base": 0,
-      "atkMul": 0.75,
+      "atkMul": 1,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1870,7 +1878,7 @@
   "merchant-heavy-overhead": {
     "damage": {
       "base": 0,
-      "atkMul": 1.45,
+      "atkMul": 2.2,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2005,17 +2013,17 @@
       "str": 3
     }
   },
-  "ninja-kunai-barrage": {
+  "ninja-shadow-clone-technique": {
     "damage": {
       "base": 0,
-      "atkMul": 0.75,
+      "atkMul": 0.25,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
     "range": null,
     "speed": {
-      "projectileSpeed": 11,
+      "projectileSpeed": 0,
       "baseCastMs": 0,
       "castMsPerLevel": 0
     },
@@ -2024,18 +2032,20 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
-    "critical": true,
+    "extra": {
+      "clones": 2,
+      "durationMs": 6000,
+      "maxReplications": 5
+    },
+    "critical": false,
     "damageType": "physical",
-    "scaling": {
-      "dex": 1.5,
-      "luk": 1.5
-    }
+    "element": "shadow",
+    "scaling": {}
   },
   "ninja-caltrops": {
     "damage": {
       "base": 0,
-      "atkMul": 0.6,
+      "atkMul": 0.9,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2096,7 +2106,7 @@
   "brawler-concussive-blow": {
     "damage": {
       "base": 0,
-      "atkMul": 1.5,
+      "atkMul": 1.8,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2119,10 +2129,10 @@
       "str": 3
     }
   },
-  "brawler-iron-guard": {
+  "brawler-iron-reversal": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
+      "atkMul": 1.8,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2140,12 +2150,15 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
-    "critical": false,
+    "extra": {
+      "defBypassPct": 20,
+      "attackSpeedPct": 15,
+      "reduction": 0.25
+    },
+    "critical": true,
     "damageType": "physical",
-    "scaling": {
-      "str": 3
-    }
+    "element": "neutral",
+    "scaling": {}
   },
   "brawler-combo-rhythm": {
     "damage": {
@@ -2177,11 +2190,11 @@
       "str": 3
     }
   },
-  "crusader-consecrated-ground": {
+  "crusader-sanctified-bastion": {
     "damage": {
       "base": 0,
-      "atkMul": 0.75,
-      "matkMul": 0,
+      "atkMul": 0,
+      "matkMul": 0.4,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -2192,22 +2205,26 @@
       "castMsPerLevel": 0
     },
     "trigger": {
-      "minTargets": 2
+      "minTargets": 1
     },
     "multiHit": {
-      "intervalMs": 0,
+      "intervalMs": 1500,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "durationMs": 4000,
+      "allyDrPct": 10
+    },
     "critical": true,
     "damageType": "magic",
+    "element": "holy",
     "scaling": {
       "vit": 4
     },
     "spread": {
       "shape": "circle",
-      "width": 4,
-      "length": 4
+      "width": 5,
+      "length": 5
     }
   },
   "crusader-divine-intervention": {
@@ -2225,20 +2242,23 @@
       "castMsPerLevel": 0
     },
     "trigger": {
-      "hpBelow": 0.45
+      "hpBelow": 0.6
     },
     "multiHit": {
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "shieldFraction": 0.22,
+      "recipientCapFraction": 0.25
+    },
     "critical": false,
     "damageType": "physical",
     "scaling": {
       "vit": 4
     }
   },
-  "crusader-divine-retribution": {
+  "crusader-guardians-covenant": {
     "damage": {
       "base": 0,
       "atkMul": 0,
@@ -2248,9 +2268,9 @@
     },
     "range": 0,
     "spread": {
-      "shape": "rectangle",
-      "width": 3,
-      "length": 3
+      "shape": "circle",
+      "width": 7,
+      "length": 7
     },
     "speed": {
       "projectileSpeed": 0,
@@ -2262,9 +2282,14 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "radius": 3.5,
+      "durationMs": 6000,
+      "interceptPct": 25
+    },
     "critical": false,
-    "damageType": "physical",
+    "damageType": "magic",
+    "element": "holy",
     "scaling": {}
   },
   "crusader-retribution": {
@@ -2286,8 +2311,14 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
-    "critical": true,
+    "extra": {
+      "maxHpPct": 0.03,
+      "capAtkMul": 0.6,
+      "procIcdMs": 1000,
+      "mpRestore": 3,
+      "mpIcdMs": 3000
+    },
+    "critical": false,
     "damageType": "physical",
     "scaling": {
       "vit": 4
@@ -2296,7 +2327,7 @@
   "gunner-incendiary-round": {
     "damage": {
       "base": 0,
-      "atkMul": 1.25,
+      "atkMul": 1.5,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2323,7 +2354,7 @@
   "gunner-backstep-shot": {
     "damage": {
       "base": 0,
-      "atkMul": 0.95,
+      "atkMul": 1.3,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2342,7 +2373,7 @@
       "warningMs": 0
     },
     "extra": {
-      "retreatTiles": 0.8
+      "retreatTiles": 1.5
     },
     "critical": true,
     "damageType": "physical",
@@ -2372,7 +2403,8 @@
     },
     "extra": {
       "critChancePct": 8,
-      "maxCritChancePct": 16
+      "maxCritChancePct": 16,
+      "minRangeTiles": 3
     },
     "critical": false,
     "damageType": "physical",
@@ -2381,17 +2413,17 @@
       "luk": 1.5
     }
   },
-  "archer-pinning-shot": {
+  "archer-predators-tether": {
     "damage": {
       "base": 0,
-      "atkMul": 0.9,
+      "atkMul": 1.2,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": 3.5,
+    "range": 6,
     "speed": {
-      "projectileSpeed": 10,
+      "projectileSpeed": 12,
       "baseCastMs": 0,
       "castMsPerLevel": 0
     },
@@ -2408,18 +2440,18 @@
       "luk": 1.5
     }
   },
-  "archer-piercing-shot": {
+  "archer-horizon-piercer": {
     "damage": {
       "base": 0,
-      "atkMul": 1.1,
+      "atkMul": 1.8,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
-    "range": null,
+    "range": 7.5,
     "speed": {
-      "projectileSpeed": 12,
-      "baseCastMs": 0,
+      "projectileSpeed": 15,
+      "baseCastMs": 600,
       "castMsPerLevel": 0
     },
     "trigger": {
@@ -2438,8 +2470,8 @@
     },
     "spread": {
       "shape": "line",
-      "width": 0.8,
-      "length": 4.75
+      "width": 1.1,
+      "length": 7.5
     }
   },
   "archer-quickstep": {
@@ -2556,7 +2588,7 @@
   "dragoon-skyward-leap": {
     "damage": {
       "base": 0,
-      "atkMul": 1.25,
+      "atkMul": 1.5,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2574,7 +2606,13 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "maxHpPct": 0.04,
+      "atkCapMul": 0.75,
+      "tauntMs": 1500,
+      "drPct": 25,
+      "drMs": 3000
+    },
     "critical": true,
     "damageType": "physical",
     "scaling": {
@@ -2583,14 +2621,14 @@
     },
     "spread": {
       "shape": "circle",
-      "width": 3.2,
-      "length": 3.2
+      "width": 4,
+      "length": 4
     }
   },
   "dragoon-dragon-fang": {
     "damage": {
       "base": 0,
-      "atkMul": 1.75,
+      "atkMul": 2,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2611,7 +2649,9 @@
       "warningMs": 0
     },
     "extra": {
-      "physicalDefenseBypassPct": 20
+      "physicalDefenseBypassPct": 30,
+      "maxHpPct": 0.04,
+      "atkCapMul": 0.75
     }
   },
   "dragoon-dragons-spirit": {
@@ -2642,7 +2682,7 @@
   "dragoon-piercing-skewer": {
     "damage": {
       "base": 0,
-      "atkMul": 1,
+      "atkMul": 1.6,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2660,7 +2700,9 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "physicalDefenseBypassPct": 15
+    },
     "critical": true,
     "damageType": "physical",
     "scaling": {
@@ -2676,7 +2718,7 @@
   "dragoon-dragonrend-sweep": {
     "damage": {
       "base": 0,
-      "atkMul": 1.05,
+      "atkMul": 1.4,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -2695,7 +2737,12 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "maxHpPct": 0.03,
+      "atkCapMul": 0.5,
+      "weakenPct": 10,
+      "weakenMs": 4000
+    },
     "critical": true,
     "damageType": "physical",
     "scaling": {
@@ -2727,7 +2774,9 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "moveSpeedPct": 10
+    },
     "critical": false,
     "damageType": "physical",
     "scaling": {
@@ -2755,7 +2804,7 @@
       "warningMs": 0
     },
     "extra": {
-      "minReachTiles": 1.5,
+      "minReachTiles": 1.4,
       "maxReachTiles": 1.8
     },
     "critical": false,
@@ -3313,7 +3362,7 @@
   "merchant-axe-swing": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
+      "atkMul": 1.25,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3385,7 +3434,7 @@
   "brawler-jab-cross": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
+      "atkMul": 0.55,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3458,6 +3507,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
+      "maxHpPct": 2.5,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3481,7 +3531,7 @@
   "dragoon-halberd-thrust": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
+      "atkMul": 1.15,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3630,7 +3680,7 @@
   "merchant-runaway-fortune": {
     "damage": {
       "base": 0,
-      "atkMul": 8,
+      "atkMul": 9.5,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3698,7 +3748,7 @@
   "ninja-phantom-clone-ambush": {
     "damage": {
       "base": 0,
-      "atkMul": 8,
+      "atkMul": 9,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3867,7 +3917,8 @@
   "reaper-last-reaping": {
     "damage": {
       "base": 0,
-      "atkMul": 7,
+      "atkMul": 0,
+      "maxHpPct": 24,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3901,7 +3952,7 @@
   "gunner-death-carousel": {
     "damage": {
       "base": 0,
-      "atkMul": 8,
+      "atkMul": 8.5,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -4290,13 +4341,13 @@
     },
     "extra": {
       "stepTiles": 1.5,
-      "exposedBonusPct": 20
+      "exposedBonusMul": 1.5
     }
   },
   "fencer-piercing-lunge": {
     "damage": {
       "base": 0,
-      "atkMul": 1.5,
+      "atkMul": 1.75,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -4325,7 +4376,7 @@
   "fencer-riposte": {
     "damage": {
       "base": 0,
-      "atkMul": 2,
+      "atkMul": 2.5,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -5281,7 +5332,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 1.8,
+      "matkMul": 2,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5308,11 +5359,11 @@
       "length": 3
     }
   },
-  "necromancer-soul-curse": {
+  "necromancer-withering-brand": {
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 0.85,
+      "matkMul": 0.9,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5323,7 +5374,7 @@
       "magicAttack": 2
     },
     "speed": {
-      "projectileSpeed": 8,
+      "projectileSpeed": 0,
       "baseCastMs": 0,
       "castMsPerLevel": 0
     },
@@ -5338,7 +5389,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 1.1,
+      "matkMul": 1.3,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5360,7 +5411,7 @@
     },
     "extra": {}
   },
-  "necromancer-undead-empowerment": {
+  "necromancer-soulbound-legion": {
     "damage": {
       "base": 0,
       "atkMul": 0,
@@ -5373,7 +5424,7 @@
     "damageType": "magic",
     "scaling": {},
     "speed": {
-      "projectileSpeed": 8,
+      "projectileSpeed": 0,
       "baseCastMs": 0,
       "castMsPerLevel": 0
     },
@@ -5518,7 +5569,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 1.65,
+      "matkMul": 1.8,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5530,7 +5581,7 @@
     },
     "speed": {
       "projectileSpeed": 8,
-      "baseCastMs": 1200,
+      "baseCastMs": 1000,
       "castMsPerLevel": 0
     },
     "trigger": {},
@@ -5544,7 +5595,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 0.3,
+      "matkMul": 0.35,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5556,7 +5607,7 @@
     },
     "speed": {
       "projectileSpeed": 8,
-      "baseCastMs": 1800,
+      "baseCastMs": 1500,
       "castMsPerLevel": 0
     },
     "trigger": {},
@@ -5575,7 +5626,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 1.2,
+      "matkMul": 1.4,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5587,7 +5638,7 @@
     },
     "speed": {
       "projectileSpeed": 8,
-      "baseCastMs": 1400,
+      "baseCastMs": 1200,
       "castMsPerLevel": 0
     },
     "trigger": {},
@@ -5601,7 +5652,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 1.25,
+      "matkMul": 1.5,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5613,7 +5664,7 @@
     },
     "speed": {
       "projectileSpeed": 8,
-      "baseCastMs": 1600,
+      "baseCastMs": 1300,
       "castMsPerLevel": 0
     },
     "trigger": {},
@@ -5699,7 +5750,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 8,
+      "matkMul": 8.5,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5756,8 +5807,8 @@
   "ninja-ninpou-flame": {
     "damage": {
       "base": 0,
-      "atkMul": 1.2,
-      "matkMul": 0,
+      "atkMul": 0,
+      "matkMul": 1.65,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -5774,8 +5825,11 @@
     },
     "extra": {},
     "critical": true,
-    "damageType": "physical",
-    "scaling": {}
+    "damageType": "magic",
+    "scaling": {
+      "int": 1.5,
+      "dex": 1.5
+    }
   },
   "gunner-gunners-determination": {
     "damage": {
@@ -5969,10 +6023,10 @@
     "damageType": "magic",
     "scaling": {}
   },
-  "brawler-grand-slam": {
+  "brawler-meteor-knuckle": {
     "damage": {
       "base": 0,
-      "atkMul": 1.15,
+      "atkMul": 1.6,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -5988,10 +6042,20 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "minStacks": 4,
+      "perStackAtkMul": 0.25,
+      "maxStackStunMs": 1000
+    },
     "critical": true,
     "damageType": "physical",
-    "scaling": {}
+    "element": "neutral",
+    "scaling": {},
+    "spread": {
+      "shape": "circle",
+      "width": 3,
+      "length": 3
+    }
   },
   "alchemist-potion-pitcher": {
     "damage": {
@@ -6065,11 +6129,11 @@
     "damageType": "magic",
     "scaling": {}
   },
-  "necromancer-grave-eruption": {
+  "necromancer-gravebind-field": {
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 1.2,
+      "matkMul": 0.9,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },
@@ -6095,7 +6159,7 @@
     "damage": {
       "base": 0,
       "atkMul": 0,
-      "matkMul": 0.7,
+      "matkMul": 0.9,
       "undeadMul": 1,
       "critDamageBonusPct": 0
     },

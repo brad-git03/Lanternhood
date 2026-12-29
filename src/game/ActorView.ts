@@ -395,7 +395,7 @@ export class ActorView {
     }
     if (this.handGear && this.nockedArrow && actor.archer) {
       const skill = actor.attack?.skillId;
-      const layer = skill === 'archer-piercing-shot' ? 'archer-ironwood' : 'archer-bow';
+      const layer = skill === 'archer-horizon-piercer' ? 'archer-ironwood' : 'archer-bow';
       const gear = resolveWeaponOverlayKey(actor.equippedWeaponId, troopClass, pose.action)
         ?? sheetKey(layer, pose.action);
       this.handGear.setVisible(!(actor.state === 'idle' && actor.archerRetreat)).setTexture(gear, pose.frame);
@@ -403,10 +403,10 @@ export class ActorView {
       this.nockedArrow.setVisible(draw);
       if (draw) {
         const { nock, drawTip } = ARCHER_PROJECTILE.sockets[actor.facing];
-        const effect = skill === 'archer-piercing-shot' ? ARCHER_FX['piercing-shot']
-          : skill === 'archer-pinning-shot' ? ARCHER_FX['pinning-shot'] : null;
-        const key = skill === 'archer-piercing-shot' ? 'archer-piercing-arrow'
-          : skill === 'archer-pinning-shot' ? 'archer-pinning-arrow' : 'archer-arrow';
+        const effect = skill === 'archer-horizon-piercer' ? ARCHER_FX['piercing-shot']
+          : skill === 'archer-predators-tether' ? ARCHER_FX['pinning-shot'] : null;
+        const key = skill === 'archer-horizon-piercer' ? 'archer-piercing-arrow'
+          : skill === 'archer-predators-tether' ? 'archer-pinning-arrow' : 'archer-arrow';
         const frostArrow = key === 'archer-piercing-arrow' ? getWeaponEffect(actor.equippedWeaponId, 'piercing-arrow') : undefined;
         const fx = frostArrow && this.scene.textures.exists(frostArrow.key) ? frostArrow : SKILL_PROJECTILES[key].fx;
         const pivot = effect?.nockPivot ?? ARCHER_PROJECTILE.nockPivot;
