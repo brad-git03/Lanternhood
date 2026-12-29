@@ -174,14 +174,14 @@ describe('troop attributes by role', () => {
     });
   });
 
-  it('AGI adds Flee per point and attack speed at each 10-point milestone', () => {
+  it('AGI adds Flee and +0.5% ASPD per point plus attack speed at each 10-point milestone', () => {
     for (const t of [WARDEN_TROOP, ranged, mage]) {
       expect(d(t, { agi: 9 })).toMatchObject({
-        attackSpeedPct: t.base.attackSpeedPct,
+        attackSpeedPct: t.base.attackSpeedPct + 4.5,
         flee: (t.base.flee ?? 6) + 9,
       });
-      expect(d(t, { agi: 10 }).attackSpeedPct).toBe(t.base.attackSpeedPct + 1.5);
-      expect(d(t, { agi: 25 }).attackSpeedPct).toBe(t.base.attackSpeedPct + 3);
+      expect(d(t, { agi: 10 }).attackSpeedPct).toBe(t.base.attackSpeedPct + 6.5);
+      expect(d(t, { agi: 25 }).attackSpeedPct).toBe(t.base.attackSpeedPct + 15.5);
     }
   });
 
@@ -245,12 +245,12 @@ describe('critical hits and attack speed in the encounter', () => {
   it('AGI scales windup, impact and recovery in the simulation and the visuals', () => {
     const heroStats = deriveStats(WARDEN_TROOP, withAttr({ agi: 25 }));
     const enc = createEncounter(setup('vein-guard'), { heroStats });
-    expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.58);
+    expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.705);
     while (!enc.events.some((e) => e.type === 'hit' && e.attacker === 'warden')) stepEncounter(enc);
     const hit = wardenHits(enc)[0];
     const start = enc.events.find((e) => e.type === 'attack-start' && e.attackId === hit.attackId)!;
-    expect(hit.t - start.t).toBeGreaterThanOrEqual(200 / 0.58);
-    expect(hit.t - start.t).toBeLessThan(200 / 0.58 + 17);
+    expect(hit.t - start.t).toBeGreaterThanOrEqual(200 / 0.705);
+    expect(hit.t - start.t).toBeLessThan(200 / 0.705 + 17);
     // The impact frame (index 2) shows when the scaled impact lands.
     expect(resolvePose(enc.actors[0])).toMatchObject({ action: 'attack', index: 2 });
   });

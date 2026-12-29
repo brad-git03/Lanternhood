@@ -45,6 +45,7 @@ export interface TroopDef {
 export const PER_POINT = {
   str: 1, // melee damage (+0.5 for ranged/mage)
   agi: 1, // Flee
+  aspdPerAgi: 0.5, // % Attack Speed per AGI
   vit: 2, // flat max HP (+1% base table HP)
   hpPctPerVit: 1, // % of base table HP per VIT
   dex: 1, // ranged damage, % cast speed, and +1 Hit
@@ -58,7 +59,7 @@ export const PER_POINT = {
 
 export const ATTRIBUTE_INFO: Record<Attribute, { short: string; name: string; effect: string }> = {
   str: { short: 'STR', name: 'Strength', effect: 'Physical damage (+1 melee, +0.5 other)' },
-  agi: { short: 'AGI', name: 'Agility', effect: '+1 Flee per point' },
+  agi: { short: 'AGI', name: 'Agility', effect: '+1 Flee · +0.5% ASPD per point' },
   vit: { short: 'VIT', name: 'Vitality', effect: '+1% & +2 Max HP · DEF' },
   dex: { short: 'DEX', name: 'Dexterity', effect: 'Hit (accuracy) · Cast speed · Ranged dmg' },
   int: { short: 'INT', name: 'Intelligence', effect: 'Magic attack · MDEF · +1% & +2 Max MP · MP regen' },
@@ -370,7 +371,7 @@ export function deriveStats(
     troopLevel: level,
     maxHp: tableHp * (1 + vitHpPct / 100) + totalAttrs.vit * PER_POINT.vit,
     damage,
-    attackSpeedPct: b.attackSpeedPct + lvls * growth.attackSpeedPct + milestone('agi'),
+    attackSpeedPct: b.attackSpeedPct + lvls * growth.attackSpeedPct + totalAttrs.agi * PER_POINT.aspdPerAgi + milestone('agi'),
     critChancePct: b.critChancePct + milestone('luk'),
     critDamagePct: b.critDamagePct,
     attributes: { ...totalAttrs },

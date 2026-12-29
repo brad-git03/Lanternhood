@@ -1527,10 +1527,12 @@ export function attackClipTime(atk: AttackInProgress): number {
       ? Math.min(atk.elapsedMs * atk.windupScale, Math.max(0, atk.impactClipMs - 1))
       : atk.impactClipMs + (atk.elapsedMs - atk.castMs) * atk.timeScale;
   }
-  const releaseMs = atk.impactClipMs / atk.windupScale;
-  return atk.elapsedMs < releaseMs
-    ? atk.elapsedMs * atk.windupScale
-    : atk.impactClipMs + (atk.elapsedMs - releaseMs) * atk.timeScale;
+  if (atk.impactMs <= 0) {
+    return atk.impactClipMs + atk.elapsedMs * atk.timeScale;
+  }
+  return atk.elapsedMs < atk.impactMs
+    ? atk.elapsedMs * (atk.impactClipMs / atk.impactMs)
+    : atk.impactClipMs + (atk.elapsedMs - atk.impactMs) * atk.timeScale;
 }
 
 export function skywardLandingPoint(room: RoomDef, from: GridPoint, target: GridPoint): GridPoint {
@@ -3322,7 +3324,7 @@ function startAttack(
   const releaseMs = SERPENT_KIT.castRelease.delayMs;
   const rawTiming = serpentCast
     ? { impactMs: releaseMs, lengthMs: releaseMs, timeScale: 1, windupScale: 1, impactClipMs: releaseMs, castMs: releaseMs }
-    : attackTiming(actor, castClipOverride, castMs, enc.timeMs, summonHaste(enc, actor));
+    : attackTiming(actor, castClipOverride, castMs, enc.timeMs, summonHaste(enc, actor), skillId);
   const BOSS_AOE_MIN_CAST_MS = 1400;
   if (actor.archer) actor.archerPoisePct = undefined;
   const chargeMs = samuraiSkillClip === 'crimson-iaido'
@@ -7287,20 +7289,49 @@ function petalWoundFactor(actor: Combatant, now: number) {
   return Math.min(petal, briar);
 }
 
-function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride = 0, now = 0, minionHaste = 0) {
+/** Effective Attack Speed % at which eligible active skills reach instant (0 ms) release windup. */
+export const INSTANT_RELEASE_ASPD_PCT = 100;
+
+/**
+ * Active physical/ranged skills and non-buff offensive/debuff magic spells (excluding ultimates)
+ * have their release windup linearly shortened by Attack Speed down to 0 ms at 100% ASPD.
+ */
+export function isAspdInstantReleaseSkill(skillId: string | null | undefined): boolean {
+  if (!skillId) return false;
+  const def = SKILL_BY_ID[skillId];
+  return Boolean(def && def.kind === 'active' && !def.ultimate && def.category !== 'buff');
+}
+
+/**
+ * Linear release-delay factor for ASPD-scaled skills: 1 at 0% ASPD, down to 0 (instant) at 100% ASPD.
+ */
+export function aspdReleaseFactor(effectiveAttackSpeedPct: number): number {
+  return Math.max(0, 1 - Math.max(0, effectiveAttackSpeedPct) / INSTANT_RELEASE_ASPD_PCT);
+}
+
+function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride = 0, now = 0, minionHaste = 0, skillId?: string | null) {
   const clip = clipOverride ?? actor.anim.clips.attack;
   const song = actor.songBuff;
   const intentSpeed = actor.killingIntentUntilMs !== undefined ? skillStatusEffect('rogue-killing-intent').value : 0;
   const bonusSpeed = Math.min(SKILL_CAPS.skillHastePct, intentSpeed + (actor.soulBurstHaste ?? 0) + (song?.attackSpeedPct ?? 0) + (actor.archerPoisePct ?? 0) + (actor.bladeRhythm?.speedPct ?? 0) + (actor.alchemistHaste?.speedPct ?? 0) + (actor.enGarde?.speedPct ?? 0));
   const timeScale = attackTimeScale(actor.stats, actor.summon ? minionHaste : bonusSpeed - (lanternPrisonSlow(actor, now) ? 15 : 0))
     * petalWoundFactor(actor, now);
-  // Cast Speed scales windup to release. Attack speed scales the rest of the cycle.
-  const windupScale = (actor.caster || actor.bard || actor.anim === AEGIS_SAGE_ANIM || (isLanternClass(actor.anim.id) && clipOverride))
+  // Cast Speed scales windup to release for casters. Attack speed scales the rest of the cycle.
+  const isCasterWindup = Boolean(actor.caster || actor.bard || actor.anim === AEGIS_SAGE_ANIM || (isLanternClass(actor.anim.id) && clipOverride));
+  const windupScale = isCasterWindup
     ? Math.max(.05, 1 + (Math.max(0, actor.stats.castSpeedPct + (song?.castSpeedPct ?? 0)) + lanternCastSpeedBonusPct(actor, now) - (lanternPrisonSlow(actor, now) ? 15 : 0)) / 100)
     : timeScale;
   const impactClipMs = impactTimeMs(clip);
   const castMs = castMsOverride > 0 ? castMsOverride : 0;
-  const impactMs = castMs > 0 ? castMs : impactClipMs / windupScale;
+  let impactMs: number;
+  if (castMs > 0) {
+    impactMs = castMs;
+  } else if (isAspdInstantReleaseSkill(skillId) && timeScale > 1) {
+    const baseWindupMs = isCasterWindup ? impactClipMs / windupScale : impactClipMs;
+    impactMs = baseWindupMs * aspdReleaseFactor((timeScale - 1) * 100);
+  } else {
+    impactMs = impactClipMs / windupScale;
+  }
   const lengthMs = impactMs + (clipLengthMs(clip) - impactClipMs) / timeScale;
   return { impactMs, lengthMs, timeScale, windupScale, impactClipMs, castMs };
 }

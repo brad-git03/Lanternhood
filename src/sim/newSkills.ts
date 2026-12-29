@@ -275,14 +275,17 @@ export function releaseNewSkill(enc: Encounter, hooks: NewSkillHooks, actor: Com
     case 'archer-double-strafing': {
       const bow = newSkillManifests['double-strafing'].effects['bow-socket-glint'].reference;
       if (!lock(target) || !hooks.clear(actor.pos, target.pos)) return;
-      for (const delay of [0, shotInterval]) {
+      const secondDelay = atk.timeScale > 1
+        ? Math.round(shotInterval * Math.max(0, 1 - (atk.timeScale - 1)))
+        : shotInterval;
+      for (const delay of [0, secondDelay]) {
         newSkillAt(enc, delay, () => {
           if (!hooks.alive(actor)) return;
           const from = { ...actor.pos };
           const aim = lock(target) && hooks.clear(from, target.pos) ? { ...target.pos } : initial;
           const launch = bow.sockets[actor.facing].launch;
           // Commit both releases before a point-blank lethal hit can end the encounter.
-          const duration = Math.max(shotInterval + 10, Math.round(dist(from, aim) * 55));
+          const duration = Math.max(secondDelay + 10, Math.round(dist(from, aim) * 55));
           const shotId = delay === 0 ? atk.id : enc.nextAttackId++;
           castFx('double-strafing/bow-socket-glint', launch);
           flight('double-strafing/aimed-arrow', from, aim, duration, { source: actor.id, socket: launch, attackId: shotId });

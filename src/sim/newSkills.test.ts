@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createSkillDemo, queueManualSkill, stepEncounter, type Encounter } from './encounter';
+import {
+  attackClipTime, createSkillDemo, isAspdInstantReleaseSkill, queueManualSkill, stepEncounter, type Encounter,
+} from './encounter';
 import { NEW_ACTIVE_IDS } from './newSkillIds';
 import { newSkillArt } from './newSkillArt';
 import { newSkillAfterHit, type NewSkillHooks } from './newSkills';
@@ -254,5 +256,64 @@ describe('New skill effects', () => {
     play();
     step(enc, 1000);
     expect(effects(enc, 'dragons-blood/scarlet-scale-flare')).toHaveLength(1);
+  });
+
+  it('scales non-buff active physical/magic skill release linearly to 0 ms at 100% ASPD, excluding buffs and ultimates', () => {
+    expect(isAspdInstantReleaseSkill('archer-double-strafing')).toBe(true);
+    expect(isAspdInstantReleaseSkill('warden-tempered-strike')).toBe(true);
+    expect(isAspdInstantReleaseSkill('wizard-jupitel-blast')).toBe(true);
+    expect(isAspdInstantReleaseSkill('wizard-firebolt')).toBe(true);
+    expect(isAspdInstantReleaseSkill('bard-discord')).toBe(true);
+    expect(isAspdInstantReleaseSkill('priest-mend')).toBe(false);
+    expect(isAspdInstantReleaseSkill('bard-battle-song')).toBe(false);
+    expect(isAspdInstantReleaseSkill('fencer-en-garde')).toBe(false);
+    expect(isAspdInstantReleaseSkill('wizard-thunderstorm')).toBe(false);
+    expect(isAspdInstantReleaseSkill('archer-longbow-shot')).toBe(false);
+
+    // Double Strafing at +50% ASPD: half windup and 50 ms gap between arrows.
+    const half = setup('archer-double-strafing');
+    half.hero.stats.attackSpeedPct = 50;
+    half.play();
+    expect(half.hero.attack).not.toBeNull();
+    expect(half.hero.attack!.impactMs).toBeCloseTo(half.hero.attack!.impactClipMs * 0.5);
+    step(half.enc, 1200);
+    const halfArrows = effects(half.enc, 'double-strafing/aimed-arrow');
+    expect(halfArrows).toHaveLength(2);
+    expect(halfArrows[1].t - halfArrows[0].t).toBeCloseTo(50);
+
+    // Double Strafing at +100% ASPD: instant (0 ms) windup and 0 ms gap between arrows.
+    const instant = setup('archer-double-strafing');
+    instant.hero.stats.attackSpeedPct = 100;
+    instant.play();
+    expect(instant.hero.attack).not.toBeNull();
+    expect(instant.hero.attack!.impactMs).toBe(0);
+    expect(attackClipTime(instant.hero.attack!)).toBe(instant.hero.attack!.impactClipMs);
+    step(instant.enc, 1200);
+    const instantArrows = effects(instant.enc, 'double-strafing/aimed-arrow');
+    expect(instantArrows).toHaveLength(2);
+    expect(instantArrows[1].t - instantArrows[0].t).toBeCloseTo(0);
+
+    // Offensive non-cast-bar magic spell (Jupitel Blast) also reaches 0 ms release at 100% ASPD.
+    const jupitel = setup('wizard-jupitel-blast');
+    jupitel.hero.stats.attackSpeedPct = 100;
+    jupitel.play();
+    expect(jupitel.hero.attack).not.toBeNull();
+    expect(jupitel.hero.attack!.impactMs).toBe(0);
+
+    // Cast-bar magic spell (Firebolt) keeps Cast Speed controlling its cast bar.
+    const firebolt = setup('wizard-firebolt');
+    firebolt.hero.stats.attackSpeedPct = 100;
+    firebolt.hero.stats.castSpeedPct = 0;
+    firebolt.play();
+    expect(firebolt.hero.attack).not.toBeNull();
+    expect(firebolt.hero.attack!.castMs).toBeGreaterThan(0);
+    expect(firebolt.hero.attack!.impactMs).toBe(firebolt.hero.attack!.castMs);
+
+    // Buff skills are not given instant 0 ms release from ASPD.
+    const buff = setup('bard-battle-song');
+    buff.hero.stats.attackSpeedPct = 100;
+    buff.play();
+    expect(buff.hero.attack).not.toBeNull();
+    expect(buff.hero.attack!.impactMs).toBeGreaterThan(0);
   });
 });
