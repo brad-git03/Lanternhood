@@ -84,6 +84,8 @@ export class ActorView {
   private previewWeapon: Phaser.GameObjects.Image | null = null;
   private samuraiGuard?: Phaser.GameObjects.Sprite;
   private samuraiOutline: Phaser.GameObjects.Sprite[] = [];
+  private raijinOutline: Phaser.GameObjects.Sprite[] = [];
+  private raijinSparks?: Phaser.GameObjects.Graphics;
   private retreatPoseRestores: (() => void)[] = [];
   private guardianWings?: Phaser.GameObjects.Sprite;
   private intentDaggers?: Phaser.GameObjects.Sprite;
@@ -861,7 +863,18 @@ export class ActorView {
       this.handGear?.setAlpha(alpha);
       this.shadow.setAlpha(alpha);
     }
-    if ((actor.petalTempestUntilMs ?? 0) > now && actor.hp > 0) {
+    const isRaijin = actor.samurai && this.body.texture.key.startsWith('raijin-samurai-');
+    const petalActive = (actor.petalTempestUntilMs ?? 0) > now && actor.hp > 0;
+    const raijinVisible = isRaijin && actor.hp > 0 && this.body.alpha > 0;
+    if (raijinVisible) {
+      this.updateRaijinAura(actor, actor.facing, now, petalActive);
+    } else if (this.raijinOutline.length || this.raijinSparks) {
+      for (const sprite of this.raijinOutline) sprite.destroy();
+      this.raijinOutline = [];
+      this.raijinSparks?.destroy();
+      this.raijinSparks = undefined;
+    }
+    if (petalActive && !isRaijin) {
       if (!this.samuraiOutline.length) {
         this.samuraiOutline = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([x, y]) => {
           const sprite = this.scene.add.sprite(x, y, this.body.texture.key, this.body.frame.name)
@@ -1170,6 +1183,115 @@ export class ActorView {
       g.fillStyle(0x160205, 1).fillRect(0.5, 2.7, 0.7, 1.5);
       this.grimCountText.setText(String(maxStacks));
       this.grimCountText.setColor(maxed ? '#ff9eb0' : '#ffe8ec');
+    }
+  }
+
+  /** Live 60 FPS flowing neon-blue electric outline and crackling pixel sparks for Raijin Samurai. */
+  private updateRaijinAura(actor: Combatant, direction: Combatant['facing'], now: number, stormOverdrive: boolean): void {
+    const surge = !!actor.attack || stormOverdrive;
+    const s = this.scale;
+    const cardinals: readonly [number, number][] = [[-1, 0], [0, -1], [1, 0], [0, 1]];
+
+    if (!this.raijinOutline.length) {
+      const insertAt = this.container.getIndex(this.body);
+      for (let i = 0; i < 6; i++) {
+        const sprite = this.scene.add.sprite(0, 0, this.body.texture.key, this.body.frame.name)
+          .setBlendMode(Phaser.BlendModes.ADD);
+        this.container.addAt(sprite, insertAt);
+        this.raijinOutline.push(sprite);
+      }
+    }
+
+    const flowRate = surge ? 0.014 : 0.0055;
+    const lowColor = stormOverdrive ? 0x8d6bff : 0x0080ff;
+    const highColor = stormOverdrive ? 0xd8fcff : 0x5cf4ff;
+
+    for (let i = 0; i < 4; i++) {
+      const sprite = this.raijinOutline[i];
+      const [ox, oy] = cardinals[i];
+      const wave = 0.5 + 0.5 * Math.sin(now * flowRate - i * (Math.PI / 2));
+      const tint = wave > 0.62 ? highColor : lowColor;
+      const alpha = (surge ? 0.45 : 0.28) + wave * (surge ? 0.5 : 0.42);
+      sprite.setTexture(this.body.texture.key, this.body.frame.name)
+        .setPosition(ox * s, oy * s)
+        .setScale(this.body.scaleX, this.body.scaleY)
+        .setOrigin(this.body.originX, this.body.originY)
+        .setFlip(this.body.flipX, this.body.flipY)
+        .setTintFill(tint)
+        .setAlpha(alpha);
+    }
+
+    // Two rising plasma wisps flowing upward off the silhouette.
+    for (let w = 0; w < 2; w++) {
+      const sprite = this.raijinOutline[4 + w];
+      const period = surge ? 420 : 780;
+      const frac = ((now + w * (period / 2)) % period) / period;
+      const riseY = -(1 + frac * (surge ? 2.6 : 1.8)) * s;
+      const driftX = Math.sin(now * 0.012 + w * 3.1) * 0.6 * s;
+      const alpha = Math.sin(frac * Math.PI) * (surge ? 0.42 : 0.22);
+      sprite.setTexture(this.body.texture.key, this.body.frame.name)
+        .setPosition(driftX, riseY)
+        .setScale(this.body.scaleX, this.body.scaleY)
+        .setOrigin(this.body.originX, this.body.originY)
+        .setFlip(this.body.flipX, this.body.flipY)
+        .setTintFill(highColor)
+        .setAlpha(alpha);
+    }
+
+    // Crisp 1px crackling pixel lightning arcs & sparks.
+    if (!this.raijinSparks) {
+      this.raijinSparks = this.scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+      this.container.add(this.raijinSparks);
+    }
+    this.container.moveAbove<Phaser.GameObjects.GameObject>(this.raijinSparks, this.offHandGear ?? this.handGear ?? this.body);
+    const g = this.raijinSparks;
+    g.clear();
+
+    const tickMs = surge ? 60 : 115;
+    const tick = Math.floor(now / tickMs);
+    const rand = (salt: number) => {
+      const n = Math.sin((tick * 127.1 + salt * 311.7) * 1.37) * 43758.5453;
+      return n - Math.floor(n);
+    };
+
+    const faceX = direction === 'se' || direction === 'ne' ? 1 : -1;
+    const arcCount = surge ? 3 : (rand(1) > 0.35 ? 1 : 0);
+    const sparkCount = surge ? 5 : 2;
+    const arcOuter = stormOverdrive ? 0x9b82ff : 0x22c8ff;
+    const arcCore = 0xe6fdff;
+
+    for (let a = 0; a < arcCount; a++) {
+      // During combat surge, bias one arc forward toward the katana blades.
+      const onBlade = surge && a === 0;
+      let px = (onBlade ? faceX * (10 + rand(a * 13 + 2) * 12) : (rand(a * 13 + 2) - 0.5) * 20) * s;
+      let py = (onBlade ? -(10 + rand(a * 13 + 3) * 16) : -(6 + rand(a * 13 + 3) * 26)) * s;
+      const segs = surge ? 4 : 3;
+      const pts: [number, number][] = [[Math.round(px), Math.round(py)]];
+      for (let k = 0; k < segs; k++) {
+        px += ((rand(a * 31 + k * 7 + 4) - 0.5) * 7 + (onBlade ? faceX * 2.5 : 0)) * s;
+        py += (rand(a * 31 + k * 7 + 5) - 0.6) * 6 * s;
+        pts.push([Math.round(px), Math.round(py)]);
+      }
+      g.lineStyle(Math.max(1, Math.round(s)), arcOuter, surge ? 0.9 : 0.72);
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0], pts[k][1]);
+      g.strokePath();
+
+      // White-hot inner flash on the first two segments.
+      g.lineStyle(Math.max(1, Math.round(s * 0.65)), arcCore, surge ? 0.85 : 0.6);
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      g.lineTo(pts[1][0], pts[1][1]);
+      g.strokePath();
+    }
+
+    const dot = Math.max(1, Math.round(s));
+    for (let p = 0; p < sparkCount; p++) {
+      const sx = Math.round(((rand(p * 19 + 41) - 0.5) * (surge ? 34 : 24) + (surge ? faceX * 4 : 0)) * s);
+      const sy = Math.round(-(4 + rand(p * 19 + 43) * 32) * s);
+      g.fillStyle(p % 2 === 0 ? arcCore : highColor, surge ? 0.92 : 0.7);
+      g.fillRect(sx, sy, dot, dot);
     }
   }
 
