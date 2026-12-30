@@ -519,8 +519,14 @@ describe('Ninja, Brawler, Crusader, and Gunner skills', () => {
     execEnc.actors.find((a) => a.id === 'low')!.hp = 500;
     run(execEnc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'reaper-executioners-mark'));
     const execHit = ofType(execEnc, 'hit').find((h) => h.skillId === 'reaper-executioners-mark')!;
+    const t = SKILL_TUNING.executionersMark;
+    const expectedExecRaw = Math.round(
+      execReaper.stats.damage * t.executeDamageMul
+      + Math.min(1000 * t.executeMaxHpPct / 100, execReaper.stats.damage * t.executeAtkCapMul),
+    );
+    const stacksBefore = Math.max(0, (execEnc.actors.find((a) => a.id === 'low')?.grimDebuffs?.get(execReaper.id)?.stacks ?? 1) - 1);
     expect(execHit).toMatchObject({
-      damage: Math.round(Math.round(1000 * SKILL_TUNING.executionersMark.executeMaxHpPct / 100) * 0.7),
+      damage: Math.round(expectedExecRaw * (1 + stacksBefore * 0.02) * 0.7),
       element: 'ghost',
     });
   });

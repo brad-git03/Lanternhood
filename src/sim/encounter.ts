@@ -91,7 +91,7 @@ import { CHARACTERS, type CombatStats } from './characters';
 import { MONSTERS, type MonsterKind } from './monsters';
 import {
   ARCHER_RULES, BASIC_SKILL, LIVE_SKILLS, SKILL_COMBAT_BY_ID, SKILL_TUNING, skillCastMs, skillCooldownMs, skillPower, skillBuildMultiplier,
-  fencerExploitWeaknessScaling, fencerParryReductionPct, fencerPrecisionCritDamagePct,
+  fencerExploitWeaknessScaling, fencerParryReductionPct, fencerPrecisionCritDamagePct, grimMomentumScaling,
   type SkillSpread, UNDEAD, SKILL_CAPS,
 } from './combatSkills';
 import { WARDEN_SKILL_CLIPS, type WardenSkillClip } from './class';
@@ -351,6 +351,14 @@ export interface Combatant {
   lastReapingDrUntilMs?: number;
   bloodPact?: { untilMs: number; remainder: number };
   spellLifestealByCast?: Map<number, { rawHeal: number; healed: number }>;
+  /** Saved Grim Momentum skill level (0–5) for Reaper. */
+  reaperGrimLevel?: number;
+  /** Grim debuff stacks applied by Reaper owners, keyed by owning Reaper actor id. */
+  grimDebuffs?: Map<string, { stacks: number; untilMs: number }>;
+  /** Pre-impact Grim stack snapshot per skill cast (attackId -> targetId -> stacks). */
+  grimSnapshotByCast?: Map<number, Map<string, number>>;
+  /** Targets that already received a Grim stack from a given skill cast (attackId -> Set<targetId>). */
+  grimAppliedByCast?: Map<number, Set<string>>;
   /** Lantern Guard: reduces the next hit. */
   guard: { reduction: number; untilMs: number } | null;
   /** Battle Song: temporary Attack Speed and Cast Speed bonus. */
@@ -1196,6 +1204,12 @@ function equipSkills(
       precision: levels['fencer-duelists-precision'] ?? 0,
       parry: levels['fencer-masterful-parry'] ?? 0,
     };
+  }
+  if (troop === 'reaper') {
+    const saved = levels['reaper-grim-momentum'];
+    actor.reaperGrimLevel = requireUnlocked
+      ? Math.max(0, Math.min(5, saved ?? 0))
+      : (saved !== undefined ? Math.max(0, Math.min(5, saved)) : (live.includes('reaper-grim-momentum') ? 1 : 0));
   }
   for (const id of [actor.basicSkillId, ...live]) {
     actor.skillPower[id] = skillPower(levels, id) * skillBuildMultiplier(id, actor.stats);
@@ -2069,6 +2083,14 @@ function applyHit(
   if (!secondary && !magic && opposingHit && attacker.merchant && (attacker.greedCoatUntilMs ?? 0) > enc.timeMs) {
     baseDmg *= 1 + SKILL_TUNING.greedIsGood.physicalDamagePct / 100;
   }
+  // Reaper Grim Momentum: evaluate pre-impact Grim stacks (snapshotted per cast for multi-hit skills).
+  const reaperGrimLevel = opposingHit && !secondary && !periodic && !offense.soul && attacker?.reaper
+    ? getReaperGrimLevel(attacker) : 0;
+  const grimStacks = reaperGrimLevel > 0
+    ? snapshotGrimStacks(attacker!, target, attackId, skillId, enc.timeMs) : 0;
+  if (grimStacks > 0 && reaperGrimLevel > 0) {
+    baseDmg *= 1 + grimStacks * grimMomentumScaling(reaperGrimLevel).damagePerStack;
+  }
   const affixes = !offense.soul && !secondary && attacker?.team !== target.team ? attacker?.stats.weaponAffixes : undefined;
   let bonusPct = 0;
   let execute = false;
@@ -2621,8 +2643,9 @@ function applyHit(
         source: attacker.id, target: attacker.id, skillId: 'reaper-blood-pact', amount, hpAfter: attacker.hp });
     }
   }
-  if (opposingHit && skillId && !periodic && !offense.soul && hpLost > 0 && living(attacker)) {
-    applyReaperSpellLifesteal(enc, attacker, attackId, skillId, hpLost);
+  if (opposingHit && skillId && skillId !== attacker.basicSkillId && !secondary && !periodic && !offense.soul && hpLost > 0) {
+    if (living(attacker)) applyReaperSpellLifesteal(enc, attacker, attackId, skillId, hpLost, grimStacks);
+    if (reaperGrimLevel > 0 && living(target)) applyGrimDebuff(attacker, target, attackId, enc.timeMs);
   }
   if (!living(target)) return { immune, hpLost };
   // Arcane Ward / Bastion of Faith: shield below HP threshold.
@@ -2904,15 +2927,76 @@ function payHpCost(enc: Encounter, actor: Combatant, id: string): number {
   return paid;
 }
 
+function getReaperGrimLevel(actor: Combatant): number {
+  if (!actor.reaper) return 0;
+  if ((actor.reaperGrimLevel ?? 0) > 0) return Math.min(5, actor.reaperGrimLevel!);
+  return actor.skillPower['reaper-grim-momentum'] ? 1 : 0;
+}
+
+function getActiveGrimStacks(target: Combatant, ownerId: string, now: number): number {
+  const entry = target.grimDebuffs?.get(ownerId);
+  if (!entry || now >= entry.untilMs) return 0;
+  return entry.stacks;
+}
+
+function snapshotGrimStacks(
+  attacker: Combatant, target: Combatant, attackId: number, skillId: string | undefined, now: number,
+): number {
+  const isSkill = Boolean(skillId && skillId !== attacker.basicSkillId);
+  if (!isSkill) return getActiveGrimStacks(target, attacker.id, now);
+  const casts = (attacker.grimSnapshotByCast ??= new Map());
+  let byTarget = casts.get(attackId);
+  if (!byTarget) {
+    if (casts.size >= 8) {
+      const oldest = casts.keys().next().value;
+      if (oldest !== undefined) casts.delete(oldest);
+    }
+    byTarget = new Map();
+    casts.set(attackId, byTarget);
+  }
+  let stacks = byTarget.get(target.id);
+  if (stacks === undefined) {
+    stacks = getActiveGrimStacks(target, attacker.id, now);
+    byTarget.set(target.id, stacks);
+  }
+  return stacks;
+}
+
+function applyGrimDebuff(attacker: Combatant, target: Combatant, attackId: number, now: number): void {
+  const level = getReaperGrimLevel(attacker);
+  if (level <= 0 || !living(target)) return;
+  const casts = (attacker.grimAppliedByCast ??= new Map());
+  let applied = casts.get(attackId);
+  if (!applied) {
+    if (casts.size >= 8) {
+      const oldest = casts.keys().next().value;
+      if (oldest !== undefined) casts.delete(oldest);
+    }
+    applied = new Set();
+    casts.set(attackId, applied);
+  }
+  if (applied.has(target.id)) return;
+  applied.add(target.id);
+  const { maxStacks, durationMs } = grimMomentumScaling(level);
+  const debuffs = (target.grimDebuffs ??= new Map());
+  const cur = debuffs.get(attacker.id);
+  const nextStacks = cur && now < cur.untilMs ? Math.min(maxStacks, cur.stacks + 1) : 1;
+  debuffs.set(attacker.id, { stacks: nextStacks, untilMs: now + durationMs });
+}
+
 function applyReaperSpellLifesteal(
-  enc: Encounter, attacker: Combatant, attackId: number, skillId: string, hpLost: number,
+  enc: Encounter, attacker: Combatant, attackId: number, skillId: string, hpLost: number, grimStacks: number,
 ): void {
   if (!attacker.reaper || !living(attacker) || hpLost <= 0 || skillId === attacker.basicSkillId) return;
-  const rate = skillId === 'reaper-blood-harvest'
-    ? SKILL_TUNING.bloodHarvest.healShare
-    : attacker.skillPower['reaper-grim-momentum']
-      ? SKILL_TUNING.grimMomentum.spellLifestealPct / 100
-      : 0;
+  const grimLevel = getReaperGrimLevel(attacker);
+  const isHarvest = skillId === 'reaper-blood-harvest';
+  let rate = 0;
+  if (grimLevel > 0) {
+    const s = grimMomentumScaling(grimLevel);
+    rate = s.baseLifesteal + grimStacks * s.lifestealPerStack + (isHarvest ? s.bloodHarvestBonus : 0);
+  } else if (isHarvest) {
+    rate = SKILL_TUNING.bloodHarvest.healShare;
+  }
   if (rate <= 0) return;
   const capPct = SKILL_BY_ID[skillId]?.ultimate
     ? SKILL_TUNING.grimMomentum.ultimateHealCapPct
@@ -5652,7 +5736,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case 'reaper-deaths-arrival': {
       const rule = SKILL_COMBAT_BY_ID[atk.skillId];
-      const dmg = Math.max(1, Math.round(actor.stats.maxHp * (rule.damage.maxHpPct ?? 0) / 100 * power(atk.skillId)));
+      const hpBonus = Math.min(actor.stats.maxHp * (rule.damage.maxHpPct ?? 3) / 100, actor.stats.damage * (rule.extra.atkCapMul ?? 0.6));
+      const dmg = Math.max(1, Math.round(actor.stats.damage * (rule.damage.atkMul || 1.35) * power(atk.skillId) + hpBonus));
       actor.deathArrivalGuardUntilMs = enc.timeMs + rule.statusEffect.modifiers.reductionMs;
       const facing = atk.deathArrival?.facing ?? actor.facing;
       enc.events.push({ t: enc.timeMs, type: 'death-arrival-slash', source: actor.id, at: { ...actor.pos }, facing });
@@ -5674,7 +5759,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     case 'reaper-blood-harvest': {
       const t = SKILL_TUNING.bloodHarvest;
       const reach = actor.stats.range + t.reachBonus;
-      const dmg = Math.max(1, Math.round(actor.stats.maxHp * t.maxHpPct / 100 * power(atk.skillId)));
+      const hpBonus = Math.min(actor.stats.maxHp * t.maxHpPct / 100, actor.stats.damage * t.atkCapMul);
+      const dmg = Math.max(1, Math.round(actor.stats.damage * t.damageMul * power(atk.skillId) + hpBonus));
       enc.events.push({ t: enc.timeMs, type: 'blood-harvest', source: actor.id });
       for (const e of enemiesOf(enc, actor)) {
         if (dist(actor.pos, e.pos) <= reach) {
@@ -5731,7 +5817,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case 'reaper-crimson-eclipse': {
       const t = SKILL_TUNING.crimsonEclipse;
-      const dmg = Math.max(1, Math.round(actor.stats.maxHp * t.maxHpPct / 100 * power(atk.skillId)));
+      const hpBonus = Math.min(actor.stats.maxHp * t.maxHpPct / 100, actor.stats.damage * t.atkCapMul);
+      const dmg = Math.max(1, Math.round(actor.stats.damage * t.damageMul * power(atk.skillId) + hpBonus));
       enc.events.push({ t: enc.timeMs, type: 'crimson-eclipse', source: actor.id });
       for (const e of enemiesOf(enc, actor)) {
         if (inSkillArea('reaper-crimson-eclipse', actor.pos, e.pos)) {
@@ -5743,8 +5830,11 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     case 'reaper-executioners-mark': {
       const t = SKILL_TUNING.executionersMark;
       const lowHp = target.hp < target.stats.maxHp * t.hpBelow;
-      const pct = lowHp ? t.executeMaxHpPct : t.maxHpPct;
-      const dmg = Math.max(1, Math.round(actor.stats.maxHp * pct / 100 * power(atk.skillId)));
+      const atkMul = lowHp ? t.executeDamageMul : t.damageMul;
+      const hpPct = lowHp ? t.executeMaxHpPct : t.maxHpPct;
+      const capMul = lowHp ? t.executeAtkCapMul : t.atkCapMul;
+      const hpBonus = Math.min(actor.stats.maxHp * hpPct / 100, actor.stats.damage * capMul);
+      const dmg = Math.max(1, Math.round(actor.stats.damage * atkMul * power(atk.skillId) + hpBonus));
       hit(target, { ...actor.stats, damage: dmg });
       return;
     }
@@ -6095,7 +6185,11 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       } else {
         if (atk.samuraiBasicClip) actor.samuraiNextHand = atk.samuraiBasicClip === 'attack-main' ? 'attack-off' : 'attack-main';
         const dmg = actor.basicSkillId === 'reaper-scythe-sweep'
-          ? Math.max(1, Math.round(actor.stats.maxHp * (SKILL_COMBAT_BY_ID['reaper-scythe-sweep'].damage.maxHpPct ?? 0) / 100 * basicPower))
+          ? (() => {
+            const c = SKILL_COMBAT_BY_ID['reaper-scythe-sweep'];
+            const hpBonus = Math.min(actor.stats.maxHp * (c.damage.maxHpPct ?? 1) / 100, actor.stats.damage * (c.extra.atkCapMul ?? 0.25));
+            return Math.max(1, Math.round(actor.stats.damage * (c.damage.atkMul || 1) * basicPower + hpBonus));
+          })()
           : actor.basicSkillId === 'merchant-axe-swing'
             ? Math.round(actor.stats.damage * (SKILL_COMBAT_BY_ID['merchant-axe-swing'].damage.atkMul || 1.25) * basicPower)
             : actor.basicSkillId === 'dragoon-halberd-thrust'
@@ -6720,7 +6814,8 @@ function setState(actor: Combatant, state: ActorState): void {
 }
 
 function kill(enc: Encounter, actor: Combatant, attacker?: Combatant): void {
-  const wasDebuffed = Boolean(actor.poison || actor.miasmaDebuff || actor.discordDebuff || actor.bleed || actor.archerSlow || actor.archerMark || actor.deathMark);
+  const wasDebuffed = Boolean(actor.poison || actor.miasmaDebuff || actor.discordDebuff || actor.bleed || actor.archerSlow || actor.archerMark || actor.deathMark || (actor.grimDebuffs && actor.grimDebuffs.size > 0));
+  actor.grimDebuffs?.clear();
   actor.hp = 0;
   actor.attack = null; // death cancels any pending hit
   if (actor.soulBurst) {

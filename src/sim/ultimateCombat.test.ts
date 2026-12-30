@@ -646,9 +646,10 @@ describe('live Ultimates', () => {
     expect(reaper.lastReapingDrUntilMs).toBeCloseTo(2800);
     run(d.e, 3820);
     const dmgFor = (who: string) => hits(d.e, id).filter(e => e.target === who).map(e => e.damage);
-    expect(dmgFor(healthy.id)).toEqual([80, 160]);
-    expect(dmgFor(weakened.id)).toEqual([80, 240]);
-    expect(dmgFor(doomed.id)).toEqual([80]);
+    // First: 2.50*100 + min(0.02*1000, 0.50*100) = 270; Final: 4.50*100 + 50 = 500 (6.75*100 + 50 = 725 <25% HP)
+    expect(dmgFor(healthy.id)).toEqual([270, 500]);
+    expect(dmgFor(weakened.id)).toEqual([270, 725]);
+    expect(dmgFor(doomed.id)).toEqual([270]);
     expect(healthy.deathsCurseUntilMs).toBeCloseTo(2200 + 5000);
     expect(weakened.deathsCurseUntilMs).toBeCloseTo(2200 + 5000);
     expect(reaper.lastReapingDrUntilMs).toBeUndefined();

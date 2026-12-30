@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createEncounter, createSkillDemo, queueManualSkill, stepEncounter, type Encounter } from './encounter';
+import { grimMomentumScaling } from './combatSkills';
+import { createProgression, normalizeProgression } from './progression';
 import { cellCenter, CRYPT_ROOM } from './room';
-import { skillPowerPct } from './skills';
+import { SKILL_BY_ID, skillPowerPct } from './skills';
 import { computeSkillPreviewStats } from './skillTree';
 
 const room = { ...CRYPT_ROOM, walls: [] };
@@ -15,14 +17,14 @@ const wraithDrift = 'reaper-wraith-drift';
 const run = (enc: Encounter, ms: number) => { while (enc.timeMs < ms) stepEncounter(enc); };
 
 describe('Reaper active skills', () => {
-  it("moves during Death's Arrival, pays 3% Max HP, deals 10% Max HP, taunts, and grants 25% DR", () => {
+  it("moves during Death's Arrival, pays 3% Max HP, deals hybrid ATK + capped Max HP damage, taunts, and grants 25% DR", () => {
     const demo = createSkillDemo('reaper', arrival, room);
     const enc = demo.encounter;
     const [hero, ...foes] = enc.actors;
     const start = { ...hero.pos };
     hero.stats.maxHp = 1000;
     hero.hp = 1000;
-    hero.stats.damage = 500; // ignored: damage scales with Max HP
+    hero.stats.damage = 100;
     hero.stats.hit = 1000;
     hero.stats.critChancePct = 0;
     hero.shield = { amount: 500, untilMs: 10000, skillId: 'test-shield' };
@@ -39,23 +41,16 @@ describe('Reaper active skills', () => {
     expect(Math.hypot(slash.at.gx - start.gx, slash.at.gy - start.gy)).toBeLessThanOrEqual(3.5);
     const hits = enc.events.filter((event) => event.type === 'hit' && event.skillId === arrival);
     expect(hits).toHaveLength(2);
-    expect(hits[0]).toMatchObject({ t: slash.t, damage: 100 });
+    // 1.35 * 100 + min(0.03 * 1000, 0.60 * 100) = 135 + 30 = 165
+    expect(hits[0]).toMatchObject({ t: slash.t, damage: 165 });
     for (const foe of foes) expect(foe.taunt).toMatchObject({ targetId: hero.id, untilMs: slash.t + 1500 });
     expect(hero.deathArrivalGuardUntilMs).toBe(slash.t + 3000);
-    expect(hero.skillStates?.find((s) => s.skillId === arrival)?.cooldownMs).toBe(16000);
-    // Verify 25% DR reduces incoming hit while active
-    foes[0].stats.damage = 100;
-    foes[0].stats.hit = 1000;
-    foes[0].stats.critChancePct = 0;
-    foes[0].stats.element = 'neutral';
-    hero.shield = null;
-    hero.hp = 500;
-    // Wait until taunt causes an enemy swing or verify preview/status DR = 25%
+    expect(hero.skillStates?.find((s) => s.skillId === arrival)?.cooldownMs).toBe(4500);
     expect(computeSkillPreviewStats(arrival, 1, hero.stats)!.costLabel).toBe('HP Cost');
     expect(computeSkillPreviewStats(arrival, 1, hero.stats)!.mpCost).toBe('3% Max HP');
   });
 
-  it('waits for the Blood Pact threshold, sacrifices 4% Max HP, heals 0.75% Max HP on basic attacks, and scales Scythe Sweep from Max HP', () => {
+  it('waits for the Blood Pact threshold, sacrifices 4% Max HP, heals 0.75% Max HP on basic attacks, and scales Scythe Sweep with hybrid ATK + capped Max HP', () => {
     const enc = createSkillDemo('reaper', pact, room).encounter;
     const hero = enc.actors[0];
     const foe = createSkillDemo('reaper', arrival, room).encounter.actors[1];
@@ -64,7 +59,7 @@ describe('Reaper active skills', () => {
     foe.stats.def = 0;
     enc.actors.push(foe);
     hero.stats.maxHp = 1000;
-    hero.stats.damage = 500;
+    hero.stats.damage = 100;
     hero.stats.hit = 1000;
     hero.stats.critChancePct = 0;
     hero.hp = 650;
@@ -79,8 +74,8 @@ describe('Reaper active skills', () => {
     // Blood Pact costs 4% Max HP (40 HP), basic attack costs 0.25% Max HP (3 HP)
     expect(enc.events).toContainEqual(expect.objectContaining({ type: 'ultimate-cost', actor: hero.id, amount: 40, cost: 'drain' }));
     expect(enc.events).toContainEqual(expect.objectContaining({ type: 'ultimate-cost', actor: hero.id, amount: 3, cost: 'drain' }));
-    // Scythe Sweep deals 2.5% Max HP (25) physical damage
-    expect(enc.events).toContainEqual(expect.objectContaining({ type: 'hit', attacker: hero.id, damage: 25 }));
+    // Scythe Sweep deals 1.0 * 100 + min(0.01 * 1000, 0.25 * 100) = 110 physical damage
+    expect(enc.events).toContainEqual(expect.objectContaining({ type: 'hit', attacker: hero.id, damage: 110 }));
     // Blood Pact heals 0.75% Max HP (8) on successful basic attack
     expect(enc.events).toContainEqual(expect.objectContaining({ type: 'heal', skillId: pact, amount: 8 }));
     expect(hero.skillStates?.find((s) => s.skillId === pact)?.cooldownMs).toBe(24000);
@@ -158,6 +153,7 @@ describe('Reaper active skills', () => {
     const full = enc.actors.find((a) => a.id === 'full')!;
     const extra = enc.actors.find((a) => a.id === 'extra')!;
     hero.stats.maxHp = 1000;
+    hero.stats.damage = 100;
     hero.hp = 500;
     hero.stats.hit = 1000;
     hero.stats.critChancePct = 0;
@@ -167,22 +163,23 @@ describe('Reaper active skills', () => {
     queueManualSkill(enc, hero.id, harvest);
     enc.skillMode = 'manual';
     run(enc, 800);
-    // Paid 30 HP cost, dealt 10 (overkill!) + 90 = 100 actual HP damage. 35% of 100 = 35 (NOT 60!).
+    // Paid 30 HP cost, dealt 10 (overkill!) + (1.25*100 + min(30, 50) = 155) = 165 actual HP damage. 35% of 165 = 58 (under 60 cap).
     const bhHeals = enc.events
       .filter((e): e is Extract<typeof e, { type: 'heal' }> => e.type === 'heal' && e.skillId === harvest)
       .reduce((s, e) => s + e.amount, 0);
-    expect(bhHeals).toBe(35);
-    expect(hero.hp).toBe(500 - 30 + 35);
+    expect(bhHeals).toBe(58);
+    expect(hero.hp).toBe(500 - 30 + 58);
     // Grim Momentum passive never grants crit cooldown refund anymore.
     expect(enc.events.some((e) => e.type === 'grim-momentum')).toBe(false);
 
-    // +5% base damage per skill level with fixed HP cost.
+    // Restored ATK rank progression (+15% regular, +10% ultimate) with fixed HP bonus and fixed HP cost.
     expect(skillPowerPct(1, harvest)).toBe(100);
-    expect(skillPowerPct(2, harvest)).toBe(105);
-    expect(skillPowerPct(2, lastReaping)).toBe(105);
+    expect(skillPowerPct(2, harvest)).toBe(115);
+    expect(skillPowerPct(2, lastReaping)).toBe(110);
     expect(computeSkillPreviewStats(harvest, 2, hero.stats)!.mpCost).toBe('3% Max HP');
     expect(computeSkillPreviewStats(lastReaping, 2, hero.stats)!.mpCost).toBe('8% Max HP');
-    expect(computeSkillPreviewStats(harvest, 2, hero.stats)!.damageCurrent).toBe(String(Math.round(90 * 1.05)));
+    // Lv.2 Blood Harvest: 1.25 * 100 * 1.15 + min(30, 50) = 143.75 + 30 = 174
+    expect(computeSkillPreviewStats(harvest, 2, hero.stats)!.damageCurrent).toBe(String(Math.round(125 * 1.15 + 30)));
   });
 
   it('caps Crimson Eclipse spell lifesteal at 6% Max HP across all hit enemies', () => {
@@ -202,11 +199,12 @@ describe('Reaper active skills', () => {
     });
     const hero = enc.actors.find((a) => a.id === 'reaper')!;
     hero.stats.maxHp = 1000;
+    hero.stats.damage = 100;
     hero.hp = 500;
     hero.stats.hit = 1000;
     hero.stats.critChancePct = 0;
     run(enc, 800);
-    // 3 * 120 = 360 damage * 25% = 90 raw heal -> capped at 6% Max HP (60).
+    // 3 * (1.55*100 + min(40, 75) = 195) = 585 damage * 25% = 146 raw heal -> capped at 6% Max HP (60).
     const heals = enc.events
       .filter((e): e is Extract<typeof e, { type: 'heal' }> => e.type === 'heal' && e.skillId === eclipse)
       .reduce((s, e) => s + e.amount, 0);
@@ -221,6 +219,7 @@ describe('Reaper active skills', () => {
     const f3 = { ...f2, id: 'f3', pos: { gx: f2.pos.gx + 0.4, gy: f2.pos.gy }, stats: { ...f2.stats } };
     enc.actors = [reaper, f1, f2, f3];
     reaper.stats.maxHp = 1000;
+    reaper.stats.damage = 100;
     reaper.hp = 500;
     reaper.stats.hit = 1000;
     reaper.stats.critChancePct = 0;
@@ -234,11 +233,167 @@ describe('Reaper active skills', () => {
     }
     demo.play();
     run(enc, 3820);
-    // 3 * (80 + 160) = 720 damage * 25% = 180 raw heal -> capped at 10% Max HP (100).
+    // 3 * (270 + 500) = 2310 damage * 25% = 578 raw heal -> capped at 10% Max HP (100).
     const lsHeals = enc.events
       .filter((e): e is Extract<typeof e, { type: 'heal' }> => e.type === 'heal' && e.skillId === lastReaping)
       .reduce((s, e) => s + e.amount, 0);
     expect(lsHeals).toBe(100);
     expect(reaper.hp).toBe(500 - 80 + 100);
+  });
+
+  it('enforces ATK-based Max HP bonus caps, Executioner’s Mark <50% execute, rank-only ATK scaling, and crits after capping', () => {
+    const makeEnc = (skillLevel = 1) => createEncounter({
+      id: 'test-reaper-hybrid',
+      label: 'Reaper hybrid caps',
+      warden: { pos: cellCenter(-5, 5), facing: 'ne' },
+      troops: [{ id: 'reaper', pos: cellCenter(0, 0), facing: 'ne' }],
+      waves: [[
+        { id: 'f1', kind: 'skeleton', pos: cellCenter(1, 0), facing: 'sw', stats: { maxHp: 10000, damage: 0, def: 0, flee: 0, element: 'neutral' } },
+      ]],
+    }, {
+      seed: 1,
+      skillLevels: { [execMark]: skillLevel },
+      equippedActiveSkills: { reaper: [execMark] },
+    });
+
+    // 1. High Max HP (5000) vs low ATK (100): normal Executioner's Mark caps HP bonus at 0.60 * ATK (60) instead of 0.03 * 5000 (150).
+    const e1 = makeEnc(1);
+    const h1 = e1.actors.find((a) => a.id === 'reaper')!;
+    const f1 = e1.actors.find((a) => a.id === 'f1')!;
+    h1.stats.maxHp = 5000; h1.hp = 5000; h1.stats.damage = 100; h1.stats.hit = 1000; h1.stats.critChancePct = 0;
+    f1.stats.element = 'fire'; // Ghost vs Fire = 1.0x (Ghost vs Neutral is 0.7x)
+    f1.hp = 10000;
+    e1.skillMode = 'manual';
+    queueManualSkill(e1, h1.id, execMark);
+    run(e1, 900);
+    const hit1 = e1.events.find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.skillId === execMark)!;
+    // 1.35 * 100 + min(150, 60) = 195
+    expect(hit1.damage).toBe(195);
+
+    // 2. Below 50% HP at Lv.2 with 100% crit: ATK scales +15% (1.90 * 100 * 1.15 = 218.5), HP bonus stays fixed & capped at 0.80 * 100 = 80.
+    const e2 = makeEnc(2);
+    const h2 = e2.actors.find((a) => a.id === 'reaper')!;
+    const f2 = e2.actors.find((a) => a.id === 'f1')!;
+    h2.stats.maxHp = 5000; h2.hp = 5000; h2.stats.damage = 100; h2.stats.hit = 1000; h2.stats.critChancePct = 100; h2.stats.critDamagePct = 150;
+    f2.stats.element = 'fire';
+    f2.hp = 4000; // 40% HP (< 50%)
+    e2.skillMode = 'manual';
+    queueManualSkill(e2, h2.id, execMark);
+    run(e2, 900);
+    const hit2 = e2.events.find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.skillId === execMark)!;
+    expect(hit2.critical).toBe(true);
+    // base = Math.round(100 * 1.90 * 1.15 + 80) = 299 -> * 1.5 = 449
+    expect(hit2.damage).toBe(Math.round(Math.round(100 * 1.90 * 1.15 + 80) * 1.5));
+  });
+
+  it('tracks Grim stacks (max 5, 10s, per-owner), snapshots multi-hit casts, scales Lv.1-5 damage & lifesteal, and excludes basic attacks from stack generation', () => {
+    // 1. Scaling math Lv.1 vs Lv.5
+    expect(SKILL_BY_ID['reaper-grim-momentum'].maxLevel).toBe(5);
+    const lv1 = grimMomentumScaling(1);
+    const lv5 = grimMomentumScaling(5);
+    expect(lv1.damagePerStack).toBeCloseTo(0.02);
+    expect(lv1.baseLifesteal).toBeCloseTo(0.25);
+    expect(lv5.damagePerStack).toBeCloseTo(0.03);
+    expect(lv5.baseLifesteal).toBeCloseTo(0.30);
+    expect(lv5.damagePerStack * 5).toBeCloseTo(0.15);
+    expect(lv5.baseLifesteal + lv5.lifestealPerStack * 5).toBeCloseTo(0.35);
+    expect(lv5.baseLifesteal + lv5.lifestealPerStack * 5 + lv5.bloodHarvestBonus).toBeCloseTo(0.45);
+
+    // 2. Multi-hit Last Reaping snapshots 0 pre-impact stacks for BOTH hits and applies only 1 Grim stack per target.
+    const demo = createSkillDemo('reaper', lastReaping, room);
+    const dEnc = demo.encounter;
+    const [dReaper, dFoe] = dEnc.actors;
+    dReaper.stats.maxHp = 1000;
+    dReaper.stats.damage = 100;
+    dReaper.hp = 500;
+    dReaper.stats.hit = 1000;
+    dReaper.stats.critChancePct = 0;
+    dReaper.reaperGrimLevel = 5;
+    dFoe.stats.def = 0; dFoe.stats.flee = 0; dFoe.stats.element = 'neutral';
+    dFoe.stats.maxHp = dFoe.hp = 10_000;
+    demo.play();
+    run(dEnc, 3820);
+    const ultHits = dEnc.events.filter((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.skillId === lastReaping && e.target === dFoe.id);
+    // Both hits used 0 pre-impact stacks: 270 and 500 (NOT 500 * 1.03 = 515 on impact 2)
+    expect(ultHits.map((h) => h.damage)).toEqual([270, 500]);
+    expect(dFoe.grimDebuffs?.get(dReaper.id)?.stacks).toBe(1);
+
+    // 3. Lv.5 with 5 Grim stacks: Blood Harvest deals +15% damage and heals for 45% of actual HP damage (capped at 6% Max HP).
+    //    Basic attacks benefit from +15% Grim damage without generating stacks; another Reaper does NOT benefit.
+    const enc = createEncounter({
+      id: 'test-reaper-grim-lv5',
+      label: 'Reaper Grim Lv.5',
+      warden: { pos: cellCenter(-5, 5), facing: 'ne' },
+      troops: [{ id: 'reaper', pos: cellCenter(0, 0), facing: 'ne' }],
+      waves: [[
+        { id: 'f1', kind: 'skeleton', pos: cellCenter(1, 0), facing: 'sw', stats: { maxHp: 10000, damage: 0, def: 0, flee: 0, element: 'neutral' } },
+      ]],
+    }, {
+      seed: 1,
+      skillLevels: { 'reaper-grim-momentum': 5, [harvest]: 1, 'reaper-scythe-sweep': 1 },
+      equippedActiveSkills: { reaper: [harvest] },
+    });
+    const r1 = enc.actors.find((a) => a.id === 'reaper')!;
+    const foe = enc.actors.find((a) => a.id === 'f1')!;
+    r1.stats.maxHp = 2000; r1.stats.damage = 100; r1.hp = 1000; r1.stats.hit = 1000; r1.stats.critChancePct = 0;
+    foe.stats.element = 'neutral';
+    // Seed 5 Grim stacks owned by r1 (and verify another owner's stacks don't affect r1).
+    foe.grimDebuffs = new Map([['other-reaper', { stacks: 5, untilMs: 10000 }]]);
+    enc.skillMode = 'manual';
+    // Basic attack while only other-reaper has stacks: base Scythe Sweep = 100 + min(20, 25) = 120 (no Grim amp, no stack generated).
+    run(enc, 900);
+    const basicOther = enc.events.find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.attacker === r1.id && !e.skillId)!;
+    expect(basicOther.damage).toBe(120);
+    expect(foe.grimDebuffs.get(r1.id)).toBeUndefined();
+
+    // Now seed 5 Grim stacks owned by r1: basic attack deals 120 * 1.15 = 138, still does not refresh/generate.
+    foe.grimDebuffs.set(r1.id, { stacks: 5, untilMs: enc.timeMs + 10000 });
+    const prevCount = enc.events.length;
+    run(enc, enc.timeMs + 1200);
+    const basicOwned = enc.events.slice(prevCount).find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.attacker === r1.id && !e.skillId)!;
+    expect(basicOwned.damage).toBe(Math.round(120 * 1.15));
+
+    // Cast Blood Harvest at 5 stacks: raw = 125 + min(60, 50) = 175 -> * 1.15 = 201; lifesteal = 45% of 201 = 90 (under 6% cap = 120).
+    r1.hp = 1000;
+    const beforeHarvest = enc.events.length;
+    queueManualSkill(enc, r1.id, harvest);
+    run(enc, enc.timeMs + 900);
+    const bhHit = enc.events.slice(beforeHarvest).find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.skillId === harvest)!;
+    const bhHeal = enc.events.slice(beforeHarvest).find((e): e is Extract<typeof e, { type: 'heal' }> => e.type === 'heal' && e.skillId === harvest)!;
+    expect(bhHit.damage).toBe(Math.round(175 * 1.15));
+    expect(bhHeal.amount).toBe(Math.round(bhHit.hpLost * 0.45));
+    // Stack cap stays at 5 and duration refreshed to hit.t + 10000
+    expect(foe.grimDebuffs.get(r1.id)).toEqual({ stacks: 5, untilMs: bhHit.t + 10000 });
+  });
+
+  it('migrates Grim Momentum levels above 5 and refunds excess skill points once', () => {
+    const base = createProgression();
+    const saved = {
+      ...base,
+      skillSystemMigrated: true,
+      troopProgress: {
+        ...base.troopProgress,
+        reaper: { ...base.troopProgress.reaper, unspentSkillPoints: 2 },
+      },
+      skillLevels: { 'reaper-grim-momentum': 8 },
+    };
+    const migrated = normalizeProgression(saved);
+    expect(migrated.skillLevels['reaper-grim-momentum']).toBe(5);
+    expect(migrated.troopProgress.reaper.unspentSkillPoints).toBe(5); // 2 + (8 - 5)
+
+    // Re-normalizing does not double-refund.
+    const again = normalizeProgression(migrated);
+    expect(again.skillLevels['reaper-grim-momentum']).toBe(5);
+    expect(again.troopProgress.reaper.unspentSkillPoints).toBe(5);
+
+    // Free admin ranks do not refund skill points.
+    const adminSaved = {
+      ...saved,
+      adminSkillRanks: { 'reaper-grim-momentum': 8 },
+    };
+    const adminMigrated = normalizeProgression(adminSaved);
+    expect(adminMigrated.skillLevels['reaper-grim-momentum']).toBe(5);
+    expect(adminMigrated.adminSkillRanks?.['reaper-grim-momentum']).toBe(5);
+    expect(adminMigrated.troopProgress.reaper.unspentSkillPoints).toBe(2);
   });
 });

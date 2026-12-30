@@ -627,23 +627,38 @@ export const SKILL_TUNING = {
     minRangeTiles: cfg('gunner-steady-aim').extra.minRangeTiles ?? 3,
   },
   bloodHarvest: {
-    maxHpPct: cfg('reaper-blood-harvest').damage.maxHpPct ?? 9,
+    damageMul: cfg('reaper-blood-harvest').damage.atkMul || 1.25,
+    maxHpPct: cfg('reaper-blood-harvest').damage.maxHpPct ?? 3,
+    atkCapMul: cfg('reaper-blood-harvest').extra.atkCapMul ?? 0.5,
     reachBonus: cfg('reaper-blood-harvest').trigger.reachBonus ?? 0.3,
     minTargets: cfg('reaper-blood-harvest').trigger.minTargets ?? 2,
     healShare: cfg('reaper-blood-harvest').extra.healShare ?? 0.35,
   },
   crimsonEclipse: {
-    maxHpPct: cfg('reaper-crimson-eclipse').damage.maxHpPct ?? 12,
+    damageMul: cfg('reaper-crimson-eclipse').damage.atkMul || 1.55,
+    maxHpPct: cfg('reaper-crimson-eclipse').damage.maxHpPct ?? 4,
+    atkCapMul: cfg('reaper-crimson-eclipse').extra.atkCapMul ?? 0.75,
     radiusTiles: cfg('reaper-crimson-eclipse').aoeRange || 2.0,
     minTargets: cfg('reaper-crimson-eclipse').trigger.minTargets ?? 2,
   },
   executionersMark: {
-    maxHpPct: cfg('reaper-executioners-mark').damage.maxHpPct ?? 11,
-    executeMaxHpPct: cfg('reaper-executioners-mark').extra.executeMaxHpPct ?? 17,
+    damageMul: cfg('reaper-executioners-mark').damage.atkMul || 1.35,
+    maxHpPct: cfg('reaper-executioners-mark').damage.maxHpPct ?? 3,
+    atkCapMul: cfg('reaper-executioners-mark').extra.atkCapMul ?? 0.6,
+    executeDamageMul: cfg('reaper-executioners-mark').extra.executeAtkMul ?? 1.9,
+    executeMaxHpPct: cfg('reaper-executioners-mark').extra.executeMaxHpPct ?? 4,
+    executeAtkCapMul: cfg('reaper-executioners-mark').extra.executeAtkCapMul ?? 0.8,
     hpBelow: cfg('reaper-executioners-mark').trigger.hpBelow ?? 0.5,
   },
   grimMomentum: {
     spellLifestealPct: cfg('reaper-grim-momentum').extra.spellLifestealPct ?? 25,
+    spellLifestealPerLevelPct: cfg('reaper-grim-momentum').extra.spellLifestealPerLevelPct ?? 1.25,
+    grimDamagePerStackPct: cfg('reaper-grim-momentum').extra.grimDamagePerStackPct ?? 2,
+    grimDamagePerLevelPct: cfg('reaper-grim-momentum').extra.grimDamagePerLevelPct ?? 0.25,
+    grimLifestealPerStackPct: cfg('reaper-grim-momentum').extra.grimLifestealPerStackPct ?? 1,
+    grimMaxStacks: cfg('reaper-grim-momentum').extra.grimMaxStacks ?? 5,
+    grimDurationMs: cfg('reaper-grim-momentum').extra.grimDurationMs ?? 10000,
+    bloodHarvestBonusPct: cfg('reaper-grim-momentum').extra.bloodHarvestBonusPct ?? 10,
     healCapPct: cfg('reaper-grim-momentum').extra.healCapPct ?? 6,
     ultimateHealCapPct: cfg('reaper-grim-momentum').extra.ultimateHealCapPct ?? 10,
   },
@@ -855,4 +870,25 @@ export function fencerPrecisionCritDamagePct(level: number): number {
 export function fencerParryReductionPct(level: number): number {
   const p = SKILL_TUNING.fencer.parry;
   return fencerLerp(p.reductionPct, p.maxPct, level);
+}
+
+/** Grim Momentum Lv.1–5 scaling for Grim debuff damage amplification and spell lifesteal. */
+export function grimMomentumScaling(level: number): {
+  damagePerStack: number;
+  baseLifesteal: number;
+  lifestealPerStack: number;
+  bloodHarvestBonus: number;
+  maxStacks: number;
+  durationMs: number;
+} {
+  const g = SKILL_TUNING.grimMomentum;
+  const lv = Math.max(1, Math.min(5, Math.floor(level)));
+  return {
+    damagePerStack: (g.grimDamagePerStackPct + (lv - 1) * g.grimDamagePerLevelPct) / 100,
+    baseLifesteal: (g.spellLifestealPct + (lv - 1) * g.spellLifestealPerLevelPct) / 100,
+    lifestealPerStack: g.grimLifestealPerStackPct / 100,
+    bloodHarvestBonus: g.bloodHarvestBonusPct / 100,
+    maxStacks: g.grimMaxStacks,
+    durationMs: g.grimDurationMs,
+  };
 }

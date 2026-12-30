@@ -1310,8 +1310,8 @@
   "reaper-deaths-arrival": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
-      "maxHpPct": 10,
+      "atkMul": 1.35,
+      "maxHpPct": 3,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1331,7 +1331,9 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "atkCapMul": 0.6
+    },
     "spread": {
       "shape": "circle",
       "width": 3.6,
@@ -1368,8 +1370,8 @@
   "reaper-blood-harvest": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
-      "maxHpPct": 9,
+      "atkMul": 1.25,
+      "maxHpPct": 3,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1389,7 +1391,8 @@
       "warningMs": 0
     },
     "extra": {
-      "healShare": 0.35
+      "healShare": 0.35,
+      "atkCapMul": 0.5
     },
     "critical": true,
     "damageType": "physical",
@@ -1403,8 +1406,8 @@
   "reaper-crimson-eclipse": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
-      "maxHpPct": 12,
+      "atkMul": 1.55,
+      "maxHpPct": 4,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1422,7 +1425,9 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "atkCapMul": 0.75
+    },
     "critical": true,
     "damageType": "physical",
     "scaling": {},
@@ -1435,8 +1440,8 @@
   "reaper-executioners-mark": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
-      "maxHpPct": 11,
+      "atkMul": 1.35,
+      "maxHpPct": 3,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -1455,7 +1460,10 @@
       "warningMs": 0
     },
     "extra": {
-      "executeMaxHpPct": 17
+      "atkCapMul": 0.6,
+      "executeAtkMul": 1.9,
+      "executeMaxHpPct": 4,
+      "executeAtkCapMul": 0.8
     },
     "critical": true,
     "damageType": "physical",
@@ -1482,6 +1490,13 @@
     },
     "extra": {
       "spellLifestealPct": 25,
+      "spellLifestealPerLevelPct": 1.25,
+      "grimDamagePerStackPct": 2,
+      "grimDamagePerLevelPct": 0.25,
+      "grimLifestealPerStackPct": 1,
+      "grimMaxStacks": 5,
+      "grimDurationMs": 10000,
+      "bloodHarvestBonusPct": 10,
       "healCapPct": 6,
       "ultimateHealCapPct": 10
     },
@@ -3508,8 +3523,8 @@
   "reaper-scythe-sweep": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
-      "maxHpPct": 2.5,
+      "atkMul": 1,
+      "maxHpPct": 1,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0
@@ -3525,7 +3540,9 @@
       "intervalMs": 0,
       "warningMs": 0
     },
-    "extra": {},
+    "extra": {
+      "atkCapMul": 0.25
+    },
     "critical": true,
     "damageType": "physical",
     "scaling": {}
@@ -3919,8 +3936,8 @@
   "reaper-last-reaping": {
     "damage": {
       "base": 0,
-      "atkMul": 0,
-      "maxHpPct": 24,
+      "atkMul": 7,
+      "maxHpPct": 0,
       "matkMul": 0,
       "undeadMul": 1,
       "critDamageBonusPct": 0

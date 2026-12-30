@@ -622,7 +622,9 @@ function stepLastReaping(enc: Encounter, cast: UltimateCast, actor: Combatant, h
   }
   if (cast.count === 0 && elapsed + EPS >= REAPING.soulStrikeMs) {
     fx(enc, cast, 'reaping-soul-strike', cast.center);
-    const initDamage = Math.max(1, Math.round(cast.damage * REAPING.initialMaxHpPct / REAPING.baseTotalMaxHpPct));
+    const initAtk = cast.damage * REAPING.initialAtkMul / REAPING.baseTotalAtkMul;
+    const initHpBonus = Math.min(actor.stats.maxHp * REAPING.initialMaxHpFrac, actor.stats.damage * REAPING.initialAtkCapMul);
+    const initDamage = Math.max(1, Math.round(initAtk + initHpBonus));
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, REAPING.radius))) {
       const wasAlive = living(foe);
       hooks.hit(cast, actor, foe, initDamage);
@@ -641,10 +643,11 @@ function stepLastReaping(enc: Encounter, cast: UltimateCast, actor: Combatant, h
   }
   if (cast.count === 1 && elapsed + EPS >= REAPING.executeMs) {
     fx(enc, cast, 'reaping-slash', cast.center);
-    const baseExec = cast.damage * REAPING.finalMaxHpPct / REAPING.baseTotalMaxHpPct;
+    const finalHpBonus = Math.min(actor.stats.maxHp * REAPING.finalMaxHpFrac, actor.stats.damage * REAPING.finalAtkCapMul);
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, REAPING.radius))) {
       const execute = foe.hp / foe.stats.maxHp < REAPING.executeThreshold + EPS;
-      const dmg = Math.max(1, Math.round(execute ? baseExec * REAPING.executeBonusMul : baseExec));
+      const finalAtk = cast.damage * (execute ? REAPING.executeAtkMul : REAPING.finalAtkMul) / REAPING.baseTotalAtkMul;
+      const dmg = Math.max(1, Math.round(finalAtk + finalHpBonus));
       const wasAlive = living(foe);
       const res = hooks.hit(cast, actor, foe, dmg);
       if (wasAlive && !living(foe)) {

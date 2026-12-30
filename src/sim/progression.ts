@@ -1834,6 +1834,17 @@ export function normalizeProgression(raw: unknown): Progression {
           const refund = Math.max(0, Math.min(10, val) - Math.max(cap, admin));
           if (refund > 0) troopProgress.priest.unspentSkillPoints += refund;
         }
+        if (sid === 'reaper-grim-momentum' && typeof val === 'number' && Number.isInteger(val)) {
+          const cap = SKILL_BY_ID[sid].maxLevel;
+          const admin = nonNegInt(rawAdmin[sid], 0);
+          const refund = Math.max(0, Math.min(10, val) - Math.max(cap, admin));
+          if (refund > 0 && troopProgress.reaper) {
+            troopProgress.reaper = {
+              ...troopProgress.reaper,
+              unspentSkillPoints: troopProgress.reaper.unspentSkillPoints + refund,
+            };
+          }
+        }
         if (!isEmergencyRetreatSkill(sid)) continue;
         const def = SKILL_BY_ID[sid];
         if (!def || typeof val !== 'number' || !Number.isInteger(val) || val < 1) continue;

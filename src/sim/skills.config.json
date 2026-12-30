@@ -1512,7 +1512,7 @@
     "enabled": true,
     "cooldownMs": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 5,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 2,
       "purple": 0
@@ -1521,8 +1521,8 @@
       "cyan": 2,
       "purple": 0
     },
-    "effectPerLevel": "Fixed at Level 1.",
-    "description": "Sweeps the Crescent War-Scythe across foes within 1.5 tiles for 2.5% Max HP physical damage. Costs 0.25% Max HP (reduced if needed to prevent self-killing).",
+    "effectPerLevel": "+15% base ATK damage per level. HP bonus and HP cost stay fixed.",
+    "description": "Sweeps the Crescent War-Scythe across foes within 1.5 tiles for 100% ATK + min(1% Max HP, 25% ATK) physical damage. Costs 0.25% Max HP (reduced if needed to prevent self-killing).",
     "manaCost": 0,
     "hpCostPct": 0.25
   },
@@ -1539,7 +1539,7 @@
     "manaCost": 0,
     "hpCostPct": 3,
     "maxLevel": 10,
-    "powerPerLevelPct": 5,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 3,
       "purple": 2
@@ -1548,8 +1548,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Dash up to 3.5 tiles toward an enemy cluster. Deal 10% Max HP physical damage in a 1.8-tile radius, taunt affected enemies for 1.5 s, and take 25% less damage for 3 s. Costs 3% Max HP.",
-    "effectPerLevel": "+5% base damage per level. HP cost, taunt, and protection are fixed."
+    "description": "Dash up to 3.5 tiles toward an enemy cluster. Deal 135% ATK + min(3% Max HP, 60% ATK) physical damage in a 1.8-tile radius, taunt affected enemies for 1.5 s, and take 25% less damage for 3 s. Costs 3% Max HP.",
+    "effectPerLevel": "+15% base ATK damage per level. HP bonus, HP cost, taunt, and protection are fixed."
   },
   "reaper-blood-pact": {
     "id": "reaper-blood-pact",
@@ -1587,7 +1587,7 @@
     "enabled": true,
     "cooldownMs": 7500,
     "maxLevel": 10,
-    "powerPerLevelPct": 5,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -1596,8 +1596,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+5% base damage per level. HP cost and lifesteal are fixed.",
-    "description": "Cleaves nearby enemies for 9% Max HP physical damage and restores 35% of actual HP damage dealt (capped at 6% Max HP per cast; overrides Grim Momentum). Costs 3% Max HP.",
+    "effectPerLevel": "+15% base ATK damage per level. HP bonus, HP cost, and lifesteal bonus are fixed.",
+    "description": "Cleaves nearby enemies for 125% ATK + min(3% Max HP, 50% ATK) physical damage and gains +10 percentage points of spell lifesteal above Grim Momentum (capped at 6% Max HP per cast). Costs 3% Max HP.",
     "manaCost": 0,
     "hpCostPct": 3
   },
@@ -1612,7 +1612,7 @@
     "enabled": true,
     "cooldownMs": 3500,
     "maxLevel": 10,
-    "powerPerLevelPct": 5,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 3,
       "purple": 2
@@ -1621,8 +1621,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+5% base damage per level. HP cost is fixed.",
-    "description": "Unleashes a giant crimson circle slash that deals 12% Max HP physical damage to all enemies within 2 tiles around her. Costs 4% Max HP.",
+    "effectPerLevel": "+15% base ATK damage per level. HP bonus and HP cost are fixed.",
+    "description": "Unleashes a giant crimson circle slash that deals 155% ATK + min(4% Max HP, 75% ATK) physical damage to all enemies within 2 tiles around her. Costs 4% Max HP.",
     "manaCost": 0,
     "hpCostPct": 4
   },
@@ -1637,7 +1637,7 @@
     "enabled": true,
     "cooldownMs": 7000,
     "maxLevel": 10,
-    "powerPerLevelPct": 5,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 2,
       "purple": 2
@@ -1646,8 +1646,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+5% base damage per level. HP cost is fixed.",
-    "description": "Strikes for 11% Max HP physical damage, increased to 17% Max HP against targets below 50% HP. Costs 3% Max HP.",
+    "effectPerLevel": "+15% base ATK damage per level. HP bonus and HP cost are fixed.",
+    "description": "Strikes for 135% ATK + min(3% Max HP, 60% ATK) physical damage, increased to 190% ATK + min(4% Max HP, 80% ATK) against targets below 50% HP. Costs 3% Max HP.",
     "manaCost": 0,
     "hpCostPct": 3
   },
@@ -1660,7 +1660,7 @@
     "category": "buff",
     "enabled": true,
     "cooldownMs": 0,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 1,
@@ -1670,8 +1670,8 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "Fixed at 25% spell lifesteal.",
-    "description": "Permanently gain 25% spell lifesteal from actual HP damage dealt by Reaper skills (excludes basic attacks, overkill, and secondary procs). Healing is capped at 6% Max HP per cast (10% for ultimate casts). Blood Harvest overrides this rate to 35% and does not stack.",
+    "effectPerLevel": "+0.25% damage per Grim stack and +1.25% base spell lifesteal per level (max Lv.5).",
+    "description": "Damaging enemies with offensive skills applies Grim for 10 seconds, stacking up to five times. Each stack increases Reaper's damage and spell lifesteal against the affected enemy. Higher skill levels strengthen damage amplification and base spell lifesteal.",
     "manaCost": 0
   },
   "warden-lantern-bulwark": {
@@ -3515,7 +3515,7 @@
     "manaCost": 0,
     "hpCostPct": 8,
     "maxLevel": 10,
-    "powerPerLevelPct": 5,
+    "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
       "purple": 3
@@ -3528,8 +3528,8 @@
       "skillId": "reaper-grim-momentum",
       "level": 5
     },
-    "description": "Gather dark crimson energy for 1.2s to mark a 4-tile area up to 5 tiles away while taking 25% less damage during execution. A towering spectral Reaper deals 8% Max HP physical damage, then executes for 16% Max HP (+50% against enemies below 25% HP). Kills restore 2% Max HP (cap 8%) and refund 2s cooldown (cap 8s). Surviving enemies suffer Death's Curse (-40% healing for 5s). Costs 8% Max HP.",
-    "effectPerLevel": "+5% base damage per level. HP cost, threshold, healing, refund, DR, and curse stay fixed.",
+    "description": "Gather dark crimson energy for 1.2s to mark a 4-tile area up to 5 tiles away while taking 25% less damage during execution. First impact deals 250% ATK + min(2% Max HP, 50% ATK); final impact deals 450% ATK (675% ATK below 25% HP) + min(5% Max HP, 100% ATK). Kills restore 2% Max HP (cap 8%) and refund 2s cooldown (cap 8s). Survivors suffer Death's Curse (-40% healing for 5s). Costs 8% Max HP.",
+    "effectPerLevel": "+10% base ATK damage per level. HP bonuses, HP cost, threshold, healing, refund, DR, and curse stay fixed.",
     "element": "dark"
   },
   "gunner-death-carousel": {

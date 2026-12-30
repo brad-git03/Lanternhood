@@ -94,6 +94,10 @@ export class ActorView {
   private legacyVharok?: LegacyVharok;
   private readonly levelUp = new LevelUpEffect();
   private readonly monsterLabel?: Phaser.GameObjects.Text;
+  private grimBadge?: Phaser.GameObjects.Container;
+  private grimSkull?: Phaser.GameObjects.Graphics;
+  private grimCountText?: Phaser.GameObjects.Text;
+  private grimLastStacks = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -672,6 +676,8 @@ export class ActorView {
       now,
       fighting,
     );
+    const grimY = barY - castBarOffset - (this.monsterLabel?.visible ? (isBoss ? 19 : 16) : (isBoss ? 10 : 8));
+    this.syncGrimBadge(actor, now, grimY, uiScale);
 
     this.debug.clear();
     if (showDebug) {
@@ -1112,10 +1118,66 @@ export class ActorView {
     });
   }
 
+  private syncGrimBadge(actor: Combatant, now: number, y: number, uiScale: number): void {
+    let maxStacks = 0;
+    if (actor.state !== 'dead' && actor.state !== 'gone' && actor.hp > 0 && actor.grimDebuffs) {
+      for (const entry of actor.grimDebuffs.values()) {
+        if (now < entry.untilMs && entry.stacks > maxStacks) maxStacks = entry.stacks;
+      }
+    }
+    if (maxStacks <= 0) {
+      this.grimBadge?.setVisible(false);
+      this.grimLastStacks = 0;
+      return;
+    }
+    if (!this.grimBadge) {
+      this.grimSkull = this.scene.add.graphics();
+      this.grimCountText = this.scene.add.text(5, 2, '', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '9px',
+        fontStyle: 'bold',
+        color: '#ffe8ec',
+        stroke: '#1a0408',
+        strokeThickness: 3,
+      }).setOrigin(0, 0.5).setResolution(2);
+      this.grimBadge = this.scene.add.container(0, y, [this.grimSkull, this.grimCountText]);
+      this.container.add(this.grimBadge);
+    }
+    this.grimBadge.setVisible(true).setPosition(-3, Math.round(y)).setScale(Math.max(0.75, uiScale));
+    if (maxStacks !== this.grimLastStacks && this.grimSkull && this.grimCountText) {
+      this.grimLastStacks = maxStacks;
+      const g = this.grimSkull;
+      g.clear();
+      const maxed = maxStacks >= 5;
+      if (maxed) {
+        // Subtle glowing crimson outline at max stacks (5).
+        g.fillStyle(0xff2e52, 0.28).fillCircle(0, 0, 7.5);
+        g.lineStyle(1.4, 0xff4d6d, 0.92).strokeCircle(0, 0, 5.8);
+      } else {
+        g.lineStyle(1, 0x2a050b, 0.9).strokeCircle(0, 0, 5.2);
+      }
+      // Dark crimson skull cranium & jaw.
+      g.fillStyle(0x7c0b1e, 1).fillCircle(0, -1, 4.4);
+      g.fillStyle(0x7c0b1e, 1).fillRect(-2.6, 1.5, 5.2, 2.8);
+      // Subtle top highlight.
+      g.fillStyle(0xc82844, 0.65).fillRect(-2, -4, 4, 1.2);
+      // Eye sockets & nose cavity.
+      g.fillStyle(0x160205, 1).fillRect(-2.4, -1.6, 1.7, 1.7);
+      g.fillStyle(0x160205, 1).fillRect(0.7, -1.6, 1.7, 1.7);
+      g.fillStyle(0x160205, 1).fillRect(-0.5, 0.6, 1, 1);
+      // Jaw teeth dividers.
+      g.fillStyle(0x160205, 1).fillRect(-1.2, 2.7, 0.7, 1.5);
+      g.fillStyle(0x160205, 1).fillRect(0.5, 2.7, 0.7, 1.5);
+      this.grimCountText.setText(String(maxStacks));
+      this.grimCountText.setColor(maxed ? '#ff9eb0' : '#ffe8ec');
+    }
+  }
+
   destroy(): void {
     this.castShadow.destroy();
     this.levelUp.destroy();
     this.skillIcon?.destroy();
+    this.grimBadge?.destroy();
     this.container.destroy();
   }
 }

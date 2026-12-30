@@ -3,7 +3,7 @@ import { SAGE } from './aegisSageCombat';
 // Node-based skill tree layout and progressive preview stat formatting.
 // Pure simulation module (no Phaser or DOM).
 import type { CombatStats } from './characters';
-import { getSkillCombatConfig, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, type SkillScalingStat, type StatusEffectType } from './combatSkills';
+import { getSkillCombatConfig, grimMomentumScaling, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, type SkillScalingStat, type StatusEffectType } from './combatSkills';
 import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
 import { RETREAT_BY_ID } from './emergencyRetreats';
 import { isUltimate, ultimateDurationMs } from './ultimateCombat';
@@ -330,14 +330,20 @@ function skillFormula(input: FormulaInput): [string, string][] {
   const d = combat?.damage;
   if (d && skillId !== SAGE.ward && (d.base > 0 || d.atkMul > 0 || (d.maxHpPct ?? 0) > 0 || d.matkMul > 0)) {
     const terms: string[] = [];
+    const capMul = combat?.extra?.atkCapMul;
+    const cappedHpBonus = (d.maxHpPct ?? 0) > 0 && capMul !== undefined
+      ? Math.min(stats.maxHp * d.maxHpPct! / 100, stats.damage * capMul)
+      : 0;
     if (d.base > 0) terms.push(fmt(d.base));
     if (d.atkMul > 0) terms.push(`ATK ${fmt(stats.damage)} × ${fmt(d.atkMul)}`);
-    if ((d.maxHpPct ?? 0) > 0) terms.push(`Max HP ${fmt(stats.maxHp)} × ${fmt(d.maxHpPct!)}%`);
+    if ((d.maxHpPct ?? 0) > 0 && capMul === undefined) terms.push(`Max HP ${fmt(stats.maxHp)} × ${fmt(d.maxHpPct!)}%`);
     if (d.matkMul > 0) terms.push(`MATK ${fmt(stats.magicAttack)} × ${fmt(d.matkMul)}`);
-    const raw = (d.base + stats.damage * d.atkMul + stats.maxHp * (d.maxHpPct ?? 0) / 100 + stats.magicAttack * d.matkMul) * powerPct / 100 * build;
+    const scaledPart = (d.base + stats.damage * d.atkMul + (capMul === undefined ? stats.maxHp * (d.maxHpPct ?? 0) / 100 : 0) + stats.magicAttack * d.matkMul) * powerPct / 100 * build;
+    const raw = scaledPart + cappedHpBonus;
     const result = ultimate ? fmt(raw) : String(Math.max(1, Math.round(raw)));
     const hits = ultimate ? '' : damageHitLabel(skillId, level);
-    rows.push(['Damage', `(${terms.join(' + ')}) × ${powerTerm}${buildTerm} = ${result}${hits}`]);
+    const bonusStr = cappedHpBonus > 0 ? ` + min(${fmt(d.maxHpPct!)}% Max HP, ${fmt(capMul! * 100)}% ATK) [${fmt(cappedHpBonus)}]` : '';
+    rows.push(['Damage', `(${terms.join(' + ')}) × ${powerTerm}${buildTerm}${bonusStr} = ${result}${hits}`]);
   } else if (def.kind === 'basic') {
     if ((d?.maxHpPct ?? 0) > 0) {
       rows.push(['Damage', `Max HP ${fmt(stats.maxHp)} × ${fmt(d!.maxHpPct!)}% = ${Math.max(1, Math.round(stats.maxHp * d!.maxHpPct! / 100))}`]);
@@ -385,9 +391,13 @@ function computeRawDamage(
   maxHpPct: number,
   stats: CombatStats,
   powerPct: number,
+  atkCapMul?: number,
 ): number {
-  const scaled = (base + stats.damage * atkMul + stats.magicAttack * matkMul + stats.maxHp * maxHpPct / 100) * (powerPct / 100);
-  return Math.max(1, Math.round(scaled));
+  const hpBonus = atkCapMul !== undefined && maxHpPct > 0
+    ? Math.min(stats.maxHp * maxHpPct / 100, stats.damage * atkCapMul)
+    : 0;
+  const scaled = (base + stats.damage * atkMul + stats.magicAttack * matkMul + (atkCapMul === undefined ? stats.maxHp * maxHpPct / 100 : 0)) * (powerPct / 100);
+  return Math.max(1, Math.round(scaled + hpBonus));
 }
 
 export function ultimateDetails(id: string, level: number, stats: CombatStats): SkillPreviewInfo['ultimate'] {
@@ -514,7 +524,7 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
       ['Cataclysm', '1.5-tile pushback on regular enemies · −25% DEF for 5 s'],
     ];
     case 'reaper-last-reaping': return [
-      ['Dark physical damage', amount(d) + ' base (8% + 16% Max HP) · up to 32% Max HP below 25% HP'],
+      ['Dark physical damage', `${amount(d)} base ATK (250% + 450% ATK, or 675% below 25% HP) + capped Max HP bonuses (2%/5% Max HP, capped at 50%/100% ATK)`],
       ['Cast & Area', '1.2 s fixed windup · 5-tile range · 4-tile radius'],
       ['Protection', '25% damage reduction during execution'],
       ['On kill', '+2% Max HP (cap 8%) · −2 s cooldown (cap 8 s)'],
@@ -633,6 +643,15 @@ export function computeSkillPreviewStats(
     statusEffect = `+${combat.extra.physicalDamagePct}% physical damage · ${formatDurationMs(combat.extra.coatDurationMs)} · ${combat.extra.stunChancePct}% stun (${formatDurationMs(combat.extra.stunDurationMs)})`;
     statusValue = null;
     statusNextDeltaPct = null;
+  } else if (skillId === 'reaper-grim-momentum') {
+    const cur = grimMomentumScaling(effectiveLevel);
+    const dmgPct = Number((cur.damagePerStack * 100).toFixed(2));
+    const maxDmgPct = Number((cur.damagePerStack * cur.maxStacks * 100).toFixed(2));
+    const baseLsPct = Number((cur.baseLifesteal * 100).toFixed(2));
+    const maxLsPct = Number(((cur.baseLifesteal + cur.lifestealPerStack * cur.maxStacks) * 100).toFixed(2));
+    statusEffect = `+${dmgPct}% dmg/stack (max +${maxDmgPct}%) · ${baseLsPct}%–${maxLsPct}% lifesteal (+10% Blood Harvest) · ${formatDurationMs(cur.durationMs)}`;
+    statusValue = null;
+    statusNextDeltaPct = null;
   }
 
   if (combat && def.troopId === 'aegis-sage') {
@@ -657,11 +676,11 @@ export function computeSkillPreviewStats(
   let damageCurrent: string | null = null;
   let damageNextDelta: number | null = null;
   if (skillId !== SAGE.ward && combat && (combat.damage.base > 0 || combat.damage.atkMul > 0 || (combat.damage.maxHpPct ?? 0) > 0 || combat.damage.matkMul > 0)) {
-    const dmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, combat.damage.maxHpPct ?? 0, stats, powerPct * buildPower);
+    const dmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, combat.damage.maxHpPct ?? 0, stats, powerPct * buildPower, combat.extra.atkCapMul);
     const hitCount = damageHitLabel(skillId, effectiveLevel);
     damageCurrent = `${dmg}${hitCount}`;
     if (nextPower !== null) {
-      const nextDmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, combat.damage.maxHpPct ?? 0, stats, nextPower * buildPower);
+      const nextDmg = computeRawDamage(combat.damage.base, combat.damage.atkMul, combat.damage.matkMul, combat.damage.maxHpPct ?? 0, stats, nextPower * buildPower, combat.extra.atkCapMul);
       damage = `${dmg}${hitCount} (Next Lv: ${nextDmg}${damageHitLabel(skillId, effectiveLevel + 1)})`;
       damageNextDelta = nextDmg - dmg;
     } else {
