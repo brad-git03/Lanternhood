@@ -3,7 +3,7 @@ import { SAGE } from './aegisSageCombat';
 // Node-based skill tree layout and progressive preview stat formatting.
 // Pure simulation module (no Phaser or DOM).
 import type { CombatStats } from './characters';
-import { getSkillCombatConfig, grimMomentumScaling, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, type SkillScalingStat, type StatusEffectType } from './combatSkills';
+import { getSkillCombatConfig, grimMomentumScaling, priestDevotionMp, samuraiHeartseekerCritDamagePct, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, wizardArcaneConduitMp, type SkillScalingStat, type StatusEffectType } from './combatSkills';
 import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
 import { RETREAT_BY_ID } from './emergencyRetreats';
 import { isUltimate, ultimateDurationMs } from './ultimateCombat';
@@ -630,17 +630,102 @@ export function computeSkillPreviewStats(
   } else if (combat && skillId === 'alchemist-catalytic-reaction') {
     statusEffect = `+${combat.extra.poisonedDamagePct}% damage against poisoned targets · refreshes Poison`;
   } else if (combat && skillId === 'samurai-blade-reversal') {
-    statusEffect = `Reduces the triggering melee hit by ${combat.statusEffect.value}%`;
+    statusEffect = `0.6 s counter window · reduces triggering melee hit by ${combat.statusEffect.value}%`;
     statusValue = null;
     statusNextDeltaPct = null;
   } else if (combat && skillId === 'samurai-scarlet-crescent') {
     statusEffect = `Bleed · ${combat.extra.bleedAtkPct}% ATK per second · ${formatDurationMs(combat.durationMs)}`;
+  } else if (skillId === 'samurai-death-mark') {
+    statusEffect = '+20% damage from owning Samurai · +10% from other allies · 5s (non-stacking)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'samurai-stillwater-draw') {
+    statusEffect = 'Next Crimson Iaido within 5s charges in 0.8s and gains +40% ATK across 5 strikes';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'samurai-blade-rhythm') {
+    statusEffect = '+20% attack speed for 3s on active skill use (refreshes without stacking)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'samurai-heartseeker') {
+    const pp = Number(samuraiHeartseekerCritDamagePct(effectiveLevel).toFixed(1));
+    statusEffect = `+${pp} pp critical damage (Lv.1–10: +25 to +35 pp)`;
+    statusValue = null;
+    statusNextDeltaPct = null;
   } else if (combat && skillId === 'merchant-heavy-overhead') {
     statusEffect = `−${combat.extra.defReductionPct}% DEF · ${formatDurationMs(combat.durationMs)} · +${combat.extra.appraisedBonusPct}% vs Appraised`;
     statusValue = null;
     statusNextDeltaPct = null;
   } else if (combat && skillId === 'merchant-greed-is-good') {
     statusEffect = `+${combat.extra.physicalDamagePct}% physical damage · ${formatDurationMs(combat.extra.coatDurationMs)} · ${combat.extra.stunChancePct}% stun (${formatDurationMs(combat.extra.stunDurationMs)})`;
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'bard-battle-song') {
+    statusEffect = '+20% Attack Speed & Cast Speed · 6s (refreshes without stacking)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'bard-hymn-of-focus') {
+    statusEffect = '+15 pp Crit Chance · 4s (refreshes without stacking)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'bard-discord') {
+    statusEffect = '−10% enemy outgoing damage · 4s (fixed)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'bard-resonant-chord') {
+    statusEffect = '+20% bonus damage vs targets affected by this Bard’s Discord';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'bard-inspiring-aura') {
+    statusEffect = 'Battle Song & Hymn of Focus shield allies for min(60% Bard MATK, 8% ally Max HP) · 5s (15s per-ally ICD)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'bard-encore') {
+    statusEffect = 'Every 3 regular active casts: +5 MP to Bard, −1s regular active CD to other allies (4s ICD)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'priest-purifying-light') {
+    statusEffect = 'Cleanses up to 2 debuffs · 15% DR for 4 s (strongest Priest DR applies)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'priest-silenctum') {
+    statusEffect = 'Interrupts spell casts · 2 s silence · Sacred Mark (+15% Holy dmg from this Priest, 6 s)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'priest-devotion') {
+    statusEffect = `Restores ${priestDevotionMp(effectiveLevel)} MP once per successful healing cast (2 s ICD)`;
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'priest-sanctuary') {
+    statusEffect = 'Triggers below 50% ally HP · 2.5-tile field · 15% MATK/s + 10% DR for 5 s (max 1 field)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'wizard-frost-nova') {
+    statusEffect = '25% movement slow (10% vs bosses) · 3 s (fixed)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'wizard-ignite') {
+    statusEffect = 'Burn · 25% MATK/s for 4 s (refreshes without stacking)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'wizard-jupitel-blast') {
+    statusEffect = 'Fixed 3 hits · ignores 15% target MDEF';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'wizard-meteor-storm') {
+    statusEffect = '+15% damage vs targets affected by this Wizard’s Ignite · min 0.9 s cast';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'wizard-storm-rain') {
+    statusEffect = '20% freeze chance for 1 s (rolled once per target per cast)';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'wizard-arcane-conduit') {
+    statusEffect = `Every 4 regular active casts: +${wizardArcaneConduitMp(effectiveLevel)} MP (Lv.1–10: 6–12 MP; 4 s ICD)`;
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'wizard-arcane-ward') {
+    statusEffect = 'Triggers below 50% HP · shield min(5 + 70% MATK, 20% Max HP) · 4 s';
     statusValue = null;
     statusNextDeltaPct = null;
   } else if (skillId === 'reaper-grim-momentum') {

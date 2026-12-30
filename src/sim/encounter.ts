@@ -36,6 +36,8 @@ import { DEADEYE_CANNON, GUNNER_REWORK, TRIGGER_RUSH } from './gunnerSkills';
 import { SOULBOUND_LEGION, WITHERING_BRAND } from './necromancerSkills';
 import { ARCHER_REWORK, HORIZON_PIERCER, PREDATORS_TETHER, SKYFALL_ARROWSTORM, eagleEyeBonusPct } from './archerSkills';
 import { LANTERN_BULWARK, OATHBLADE_FLURRY, WARDEN_REWORK } from './wardenSkills';
+import { SAMURAI_REWORK, STILLWATER_DRAW } from './samuraiSkills';
+import { BARD_REWORK, TEMPO_BREAK } from './bardSkills';
 import { GLACIAL_CATACLYSM } from './glacialCataclysm';
 import { TRINITY, TRINITY_SEVERANCE, trinityDefMultiplier, trinitySlowFactor } from './trinitySeverance';
 import { HEAVENS_WRATH, WRATH } from './heavensWrath';
@@ -84,18 +86,18 @@ import { ROGUE_ANIM, ROGUE_SKILL_CLIPS, type RogueBasicClip, type RogueSkillClip
 import { FENCER_ANIM, FENCER_SKILL_CLIPS, lungeProgress, type FencerSkillClip } from './class/fencer';
 import {
   ALCHEMIST_ANIM, ALCHEMIST_SKILL_CLIPS, BRAWLER_ANIM, BRAWLER_ATTACK_INDICES, BRAWLER_FLURRY_INDICES, BRAWLER_SKILL_CLIPS,
-  CRUSADER_ANIM, CRUSADER_SKILL_CLIPS, DRAGOON_ANIM, DRAGOON_SKILL_CLIPS, SKYWARD_LEAP_CUES, GUNNER_ANIM, GUNNER_SKILL_CLIPS, NINJA_ANIM, NINJA_SKILL_CLIPS, REAPER_ANIM, REAPER_SKILL_CLIPS, SAMURAI_ANIM, SAMURAI_BASIC_CLIPS, SAMURAI_DOUBLE_SLASH, SAMURAI_CHARGE_CLIP, SAMURAI_CLIP_META, SAMURAI_SKILL_CLIPS,
+  CRUSADER_ANIM, CRUSADER_SKILL_CLIPS, DRAGOON_ANIM, DRAGOON_SKILL_CLIPS, SKYWARD_LEAP_CUES, GUNNER_ANIM, GUNNER_SKILL_CLIPS, NINJA_ANIM, NINJA_SKILL_CLIPS, REAPER_ANIM, REAPER_SKILL_CLIPS, SAMURAI_ANIM, SAMURAI_BASIC_CLIPS, SAMURAI_DOUBLE_SLASH, SAMURAI_CLIP_META, SAMURAI_SKILL_CLIPS,
   type AlchemistSkillClip, type BrawlerSkillClip, type CrusaderSkillClip, type DragoonSkillClip, type GunnerSkillClip, type NinjaSkillClip, type ReaperSkillClip, type SamuraiBasicClip, type SamuraiSkillClip,
 } from './class';
 import { CHARACTERS, type CombatStats } from './characters';
 import { MONSTERS, type MonsterKind } from './monsters';
 import {
   ARCHER_RULES, BASIC_SKILL, LIVE_SKILLS, SKILL_COMBAT_BY_ID, SKILL_TUNING, skillCastMs, skillCooldownMs, skillPower, skillBuildMultiplier,
-  fencerExploitWeaknessScaling, fencerParryReductionPct, fencerPrecisionCritDamagePct, grimMomentumScaling,
-  type SkillSpread, UNDEAD, SKILL_CAPS,
+  fencerExploitWeaknessScaling, fencerParryReductionPct, fencerPrecisionCritDamagePct, grimMomentumScaling, samuraiHeartseekerCritDamagePct,
+  priestDevotionMp, wizardArcaneConduitMp, type SkillSpread, UNDEAD, SKILL_CAPS,
 } from './combatSkills';
 import { WARDEN_SKILL_CLIPS, type WardenSkillClip } from './class';
-import { isSkillEnabled, SKILL_BY_ID, skillElement, skillHitCount } from './skills';
+import { isEmergencyRetreatSkill, isSkillEnabled, SKILL_BY_ID, skillElement, skillHitCount } from './skills';
 import { elementPct, MONSTER_SKILL_ELEMENTS, resolveAttackElement, type Element } from './elements';
 import type { ClipDef } from './clips';
 import { WARDEN_ANIM } from './class';
@@ -162,7 +164,7 @@ export interface AttackInProgress {
   /** Piercing Lunge root motion along the locked facing. */
   feint?: { center: GridPoint; radius: number; angle: number; sweep: number; progress: number; ghosts: number; blocked: boolean };
   lunge?: { from: GridPoint; dir: GridPoint; length: number };
-  iaido?: { chargeMs: number; dashMs: number; from: GridPoint; aim: GridPoint; dashed: boolean; hits: Map<string, GridPoint> };
+  iaido?: { chargeMs: number; dashMs: number; from: GridPoint; aim: GridPoint; dashed: boolean; hits: Map<string, GridPoint>; stillwater?: boolean; stillwaterPower?: number };
   /** Element and aim chosen when the serpent starts its cast. */
   serpentCast?: { element: SerpentElement; aim: GridPoint };
   /** Locked target area for boss AoE casts (Solar Rupture / Sporefall Bloom / Glacial Shatter / Amber-Pyre Rupture), marked on cast start. */
@@ -286,12 +288,32 @@ export interface Combatant {
   archerEagleEyeBasicHits?: number;
   archerEagleEyeMpReadyAtMs?: number;
   archerMark?: { bonusPct: number; untilMs: number; sourceId?: string };
-  deathMark?: { bonusPct: number; untilMs: number };
+  deathMark?: { bonusPct: number; allyBonusPct: number; sourceId: string; untilMs: number };
+  /** Active Death Mark owners (ownerId -> untilMs) so multiple Samurais never stack marks. */
+  deathMarks?: Map<string, number>;
+  /** Saved Heartseeker skill level (1–10) for Samurai. */
+  samuraiHeartseekerLevel?: number;
   reaper?: boolean;
   dragoon?: boolean;
   samurai?: boolean;
   samuraiNextHand?: SamuraiBasicClip;
   rogueNextHand?: RogueBasicClip;
+  /** Sacred Mark (Silenctum): per-Priest expiry (priestId -> untilMs) granting +15% Holy damage from that Priest. */
+  sacredMarks?: Map<string, number>;
+  /** Purifying Light: fixed 15% DR for 4s (combined via strongest-wins Priest DR). */
+  purifyingDrUntilMs?: number;
+  /** Priest Devotion passive level (0–10), 2s ICD, and triggered cast IDs. */
+  priestDevotionLevel?: number;
+  devotionReadyAtMs?: number;
+  devotionTriggeredCasts?: Set<number>;
+  /** Wizard Ignite per-caster expiry (wizardId -> untilMs) for Meteor Storm's +15% bonus. */
+  ignitedBy?: Map<string, number>;
+  /** Wizard Arcane Conduit level (0–10), regular active cast counter, and 4s ICD. */
+  wizardConduitLevel?: number;
+  wizardConduitCasts?: number;
+  wizardConduitReadyAtMs?: number;
+  /** Storm Rain: once-per-target-per-cast freeze roll tracking (attackId -> Set<targetId>). */
+  stormFreezeRolledByAttack?: Map<number, Set<string>>;
   guardianAngelUntilMs?: number;
   killingIntentUntilMs?: number;
   bladeRhythm?: { speedPct: number; untilMs: number };
@@ -368,6 +390,8 @@ export interface Combatant {
   };
   dragonsSpiritUntilMs?: number;
   swordSlashUntilMs?: number;
+  /** Samurai Stillwater Draw self-buff: next Crimson Iaido within 5s charges in 0.8s and gains +40% ATK. */
+  stillwaterDraw?: { untilMs: number; power: number } | null;
   /** Warden Lantern Bulwark / Shielded Lunge: 15% personal DR for 3s. */
   wardenBulwarkDrUntilMs?: number;
   /** Warden Ember Resolve: pending 1-time HP/MP restore on Lantern Guard shield absorption. */
@@ -382,6 +406,15 @@ export interface Combatant {
   focusBuff?: { critChancePct: number; untilMs: number } | null;
   /** Discord: reduces outgoing damage. */
   discordDebuff?: { reductionPct: number; untilMs: number } | null;
+  /** Per-Bard Discord expiry (bardId -> untilMs) for Resonant Chord's +20% bonus damage. */
+  bardDiscordBy?: Map<string, number>;
+  /** Encore: completed regular active cast counter and 4s ICD timestamp. */
+  bardEncoreCasts?: number;
+  bardEncoreReadyAtMs?: number;
+  /** Inspiring Aura: per-recipient 15s internal cooldown timestamp. */
+  inspiringAuraReadyAtMs?: number;
+  /** Tempo Break: reduces ASPD and Cast Speed (15% normal, 8% bosses) for 4s; persists through damage. */
+  tempoBreak?: { untilMs: number; aspdCutPct: number; castCutPct: number } | null;
   /** Appraise Weakness: target takes bonus damage until expiry. */
   appraiseMark?: { bonusPct: number; untilMs: number } | null;
   /** Coin Burst: freezes actor movement and attacks until expiry. */
@@ -599,6 +632,7 @@ export type EncounterEvent =
   | { t: number; type: 'priest-blessing'; source: string; targets: string[]; untilMs: number }
   | { t: number; type: 'battle-song'; source: string; targets: string[]; untilMs: number }
   | { t: number; type: 'discord-debuff'; source: string; target: string; untilMs: number }
+  | { t: number; type: 'tempo-break-cast'; source: string; center: GridPoint; targets: string[]; untilMs: number }
   | { t: number; type: 'appraise-mark'; source: string; target: string; bonusPct: number; untilMs: number }
   | { t: number; type: 'coin-burst'; source: string; target: string; stunUntilMs: number }
   | { t: number; type: 'freeze'; source: string; target: string; skillId?: string; freezeUntilMs: number }
@@ -658,7 +692,8 @@ export type EncounterEvent =
   | { t: number; type: 'triple-slash'; source: string; facing: Direction; timeScale: number }
   | { t: number; type: 'death-mark'; source: string; target: string; untilMs: number }
   | { t: number; type: 'iaido-charge'; source: string; attackId: number; aim: GridPoint; chargeMs: number }
-  | { t: number; type: 'iaido-slashes'; source: string; target: GridPoint; facing: Direction; timeScale: number }
+  | { t: number; type: 'iaido-slashes'; source: string; target: GridPoint; facing: Direction; timeScale: number; stillwater?: boolean }
+  | { t: number; type: 'stillwater-draw-cast'; actor: string; untilMs: number }
   | { t: number; type: 'iaido-dash'; source: string; facing: Direction; from: GridPoint; to: GridPoint }
   | { t: number; type: 'youmuu-wake'; source: string; attackId: number; facing: Direction; from: GridPoint; to: GridPoint }
   | { t: number; type: 'youmuu-spin'; source: string; attackId: number; at: GridPoint }
@@ -1196,7 +1231,19 @@ function equipSkills(
     });
   }
   actor.basicSkillId = BASIC_SKILL[troop];
-  if (troop === 'priest') actor.blessingRank = levels[BLESSING_ID] ?? 1;
+  if (troop === 'priest') {
+    actor.blessingRank = levels[BLESSING_ID] ?? 1;
+    const savedDev = levels['priest-devotion'];
+    actor.priestDevotionLevel = requireUnlocked
+      ? Math.max(0, Math.min(10, savedDev ?? 0))
+      : (savedDev !== undefined ? Math.max(0, Math.min(10, savedDev)) : (live.includes('priest-devotion') ? 1 : 0));
+  }
+  if (troop === 'wizard') {
+    const savedCond = levels['wizard-arcane-conduit'];
+    actor.wizardConduitLevel = requireUnlocked
+      ? Math.max(0, Math.min(10, savedCond ?? 0))
+      : (savedCond !== undefined ? Math.max(0, Math.min(10, savedCond)) : (live.includes('wizard-arcane-conduit') ? 1 : 0));
+  }
   if (troop === 'aegis-sage') actor.arcaneWisdomCharges = 0;
   if (troop === 'fencer') {
     actor.fencerSkillLevels = {
@@ -1210,6 +1257,12 @@ function equipSkills(
     actor.reaperGrimLevel = requireUnlocked
       ? Math.max(0, Math.min(5, saved ?? 0))
       : (saved !== undefined ? Math.max(0, Math.min(5, saved)) : (live.includes('reaper-grim-momentum') ? 1 : 0));
+  }
+  if (troop === 'samurai') {
+    const saved = levels['samurai-heartseeker'];
+    actor.samuraiHeartseekerLevel = requireUnlocked
+      ? Math.max(0, Math.min(10, saved ?? 0))
+      : (saved !== undefined ? Math.max(0, Math.min(10, saved)) : (live.includes('samurai-heartseeker') ? 1 : 0));
   }
   for (const id of [actor.basicSkillId, ...live]) {
     actor.skillPower[id] = skillPower(levels, id) * skillBuildMultiplier(id, actor.stats);
@@ -1854,6 +1907,40 @@ function tryCrusaderRetributionMp(crusader: Combatant, now: number): void {
   if (maxMp > 0) crusader.mp = Math.min(maxMp, crusader.mp + t.mpRestore);
 }
 
+function hasRemovableDebuff(ally: Combatant, now: number): boolean {
+  return Boolean(
+    (ally.bleed && ally.bleed.untilMs > now)
+    || (ally.scarletBleed && ally.scarletBleed.untilMs > now)
+    || (ally.poison && ally.poison.untilMs > now)
+    || (ally.discordDebuff && ally.discordDebuff.untilMs > now)
+    || (ally.enchantFrost && ally.enchantFrost.untilMs > now)
+    || (ally.archerSlow && ally.archerSlow.untilMs > now)
+    || (ally.miasmaDebuff && ally.miasmaDebuff.untilMs > now)
+    || (ally.aegisPhysWeakenUntilMs ?? 0) > now
+    || (ally.deathsCurseUntilMs ?? 0) > now,
+  );
+}
+
+/** Priest Devotion: restore MP once per successful active healing cast (2s ICD, no overhealing/passive ticks). */
+export function triggerPriestDevotion(enc: Encounter, priest: Combatant | undefined, castId: number, actualHealed: number): void {
+  if (!priest || !living(priest) || priest.caster !== 'priest' || actualHealed <= 0) return;
+  const devLevel = (priest.priestDevotionLevel ?? 0) > 0
+    ? priest.priestDevotionLevel!
+    : (priest.skillPower['priest-devotion'] ? 1 : 0);
+  if (devLevel <= 0) return;
+  if (enc.timeMs < (priest.devotionReadyAtMs ?? 0)) return;
+  const seen = (priest.devotionTriggeredCasts ??= new Set());
+  if (seen.has(castId)) return;
+  if (seen.size >= 16) {
+    const oldest = seen.values().next().value;
+    if (oldest !== undefined) seen.delete(oldest);
+  }
+  seen.add(castId);
+  priest.devotionReadyAtMs = enc.timeMs + SKILL_TUNING.devotion.icdMs;
+  const mpGain = priestDevotionMp(devLevel);
+  priest.mp = Math.min(priest.stats.maxMp ?? 60, priest.mp + mpGain);
+}
+
 function cleanseOneDebuff(ally: Combatant, now: number): boolean {
   if (ally.bleed && ally.bleed.untilMs > now) { ally.bleed = null; return true; }
   if (ally.scarletBleed && ally.scarletBleed.untilMs > now) { ally.scarletBleed = null; return true; }
@@ -2012,7 +2099,7 @@ function applyHit(
     return;
   }
   const blessing = attacker?.blessing;
-  let baseDmg = !magic && !secondary && blessing && blessing.untilMs > enc.timeMs
+  let baseDmg = !secondary && blessing && blessing.untilMs > enc.timeMs
     ? offense.damage * (1 + blessing.damagePct / 100) : offense.damage;
   const cardHit = {
     magic,
@@ -2072,7 +2159,11 @@ function applyHit(
   const preyMark = !secondary && target.archerMark && enc.timeMs <= target.archerMark.untilMs
     && (!target.archerMark.sourceId || target.archerMark.sourceId === attacker?.id)
     ? target.archerMark.bonusPct : 0;
-  const samuraiMark = !secondary && target.deathMark && enc.timeMs <= target.deathMark.untilMs ? target.deathMark.bonusPct : 0;
+  const samuraiMark = !secondary && target.deathMark && enc.timeMs <= target.deathMark.untilMs
+    ? ((attacker && (target.deathMarks?.get(attacker.id) ?? 0) >= enc.timeMs) || target.deathMark.sourceId === attacker?.id
+      ? target.deathMark.bonusPct
+      : target.deathMark.allyBonusPct)
+    : 0;
   const appraised = appraisal > 0;
   const weaknessPct = Math.min(SKILL_CAPS.weaknessPct, Math.max(appraisal, preyMark, samuraiMark));
   if (weaknessPct > 0) baseDmg = Math.round(baseDmg * (1 + weaknessPct / 100));
@@ -2107,6 +2198,11 @@ function applyHit(
   const hitElement = attacker && attacker.team !== target.team ? offense.forcedElement ?? offense.soul?.element ?? attackElement(attacker, skillId) : undefined;
   const hitElementPct = hitElement ? elementPct(hitElement, defenseElement(target)) : 100;
   if (hitElementPct !== 100) baseDmg *= hitElementPct / 100;
+  // Priest Silenctum Sacred Mark: +15% Holy damage from the applying Priest only.
+  if (opposingHit && hitElement === 'holy' && attacker && (target.sacredMarks?.get(attacker.id) ?? 0) > enc.timeMs) {
+    const bonusPct = SKILL_COMBAT_BY_ID['priest-silenctum']?.extra.sacredMarkBonusPct ?? 15;
+    baseDmg *= 1 + bonusPct / 100;
+  }
   const immune = hitElementPct === 0;
   const steadyAimBonus = !secondary && offense.shot !== false && attacker?.gunner && attacker.skillPower['gunner-steady-aim']
     && dist(attacker.pos, target.pos) >= SKILL_TUNING.steadyAim.minRangeTiles - 1e-6
@@ -2129,9 +2225,12 @@ function applyHit(
   const precisionCritBonus = precisionPower > 0
     ? Math.round(fencerPrecisionCritDamagePct(Math.max(1, attacker!.fencerSkillLevels?.precision ?? 1)))
     : 0;
+  const heartseekerLevel = heartseekerProc
+    ? ((attacker!.samuraiHeartseekerLevel ?? 0) > 0 ? attacker!.samuraiHeartseekerLevel! : 1)
+    : 0;
   const procCritBonus = impaleProc
     ? Math.round(SKILL_TUNING.impale.critBonusPct * attacker!.skillPower['dragoon-impale'])
-    : heartseekerProc ? Math.round(SKILL_TUNING.heartseeker.critBonusPct * attacker!.skillPower['samurai-heartseeker'])
+    : heartseekerProc ? Math.round(samuraiHeartseekerCritDamagePct(heartseekerLevel))
       : precisionCritBonus;
   const determinationCritDmg = !offense.soul && (attacker?.newSkillStatus?.determinationUntil ?? 0) > enc.timeMs ? 15 : 0;
   const critDamagePct = offense.critDamagePct + (offense.bonusCritDamagePct ?? 0) + determinationCritDmg + (killingIntent?.modifiers.critDamagePct ?? 0) + Math.min(SKILL_CAPS.critDamageBonusPct,
@@ -2190,7 +2289,17 @@ function applyHit(
     const roguePersonalDr = Math.max(cutsDr, evasionDr);
     if (roguePersonalDr > 0) remaining *= 1 - roguePersonalDr;
     if ((target.starpointUntilMs ?? 0) > enc.timeMs) remaining *= 1 - STARPOINT.dr;
-    if ((target.seraphimDrUntilMs ?? 0) > enc.timeMs) remaining *= 1 - SERAPHIM.allyDrPct / 100;
+    const gaDr = (target.guardianAngelUntilMs ?? 0) > enc.timeMs ? skillStatusEffect('priest-guardian-angel').value : 0;
+    const purifyDr = (target.purifyingDrUntilMs ?? 0) > enc.timeMs ? Math.round(skillStatusEffect('priest-purifying-light').value * 100) : 0;
+    const seraphimDr = (target.seraphimDrUntilMs ?? 0) > enc.timeMs ? SERAPHIM.allyDrPct : 0;
+    const sanctuaryDr = enc.sanctuaryFields.some((f) => {
+      if (enc.timeMs >= f.untilMs) return false;
+      const owner = enc.actors.find((a) => a.id === f.source);
+      return Boolean(owner && living(owner) && owner.team === target.team
+        && skillAreaContains(SKILL_TUNING.sanctuary.spread, owner.pos, target.pos));
+    }) ? (SKILL_COMBAT_BY_ID['priest-sanctuary']?.extra.drPct ?? 10) : 0;
+    const priestDr = Math.max(gaDr, purifyDr, seraphimDr, sanctuaryDr);
+    if (priestDr > 0) remaining *= 1 - priestDr / 100;
     const trinityDr = (target.trinityDrUntilMs ?? 0) > enc.timeMs ? TRINITY.drPct / 100 : 0;
     const bulwarkDr = (target.wardenBulwarkDrUntilMs ?? 0) > enc.timeMs ? WARDEN_REWORK.bulwarkDr : 0;
     const wardenSkillDr = Math.max(trinityDr, bulwarkDr);
@@ -2210,7 +2319,6 @@ function applyHit(
     if (target.grandSymphony && enc.timeMs < target.grandSymphony.untilMs) {
       remaining *= 1 - target.grandSymphony.reductionPct / 100;
     }
-    if ((target.guardianAngelUntilMs ?? 0) > enc.timeMs) remaining *= 1 - skillStatusEffect('priest-guardian-angel').value / 100;
     if (opposingHit && cardHit.melee && (target.newSkillStatus?.thorns?.until ?? 0) > enc.timeMs) {
       remaining *= 1 - THORN_GUARD_MELEE_REDUCTION;
     }
@@ -2241,7 +2349,11 @@ function applyHit(
     const pierce = !magic && opposingHit ? cardArmorPierce(attacker, cardHit) : 0;
     const chemicalShred = (target.chemicalMdefUntilMs ?? 0) > enc.timeMs ? REACTION_MDEF.pct : 0;
     const runicMdefPct = Math.round((1 - runicMdefMultiplier(target.runicMdefShredUntilMs, enc.timeMs)) * 100);
-    const magicArmor = (target.stats.mdef ?? 0) * (1 - Math.max(chemicalShred, lanternCurse(target, enc.timeMs), runicMdefPct) / 100) * (target.wrathMdefIgnoreOnce ? 1 - WRATH.finalMdefIgnorePct / 100 : 1);
+    const skillMdefBypass = magic && !secondary ? (config?.extra.mdefBypassPct ?? 0) : 0;
+    const magicArmor = (target.stats.mdef ?? 0)
+      * (1 - Math.max(chemicalShred, lanternCurse(target, enc.timeMs), runicMdefPct) / 100)
+      * (target.wrathMdefIgnoreOnce ? 1 - WRATH.finalMdefIgnorePct / 100 : 1)
+      * (skillMdefBypass > 0 ? 1 - skillMdefBypass / 100 : 1);
     const magicShare = offense.soul?.magicShare ?? Number(magic);
     const disarmDef = (target.newSkillStatus?.disarmUntil ?? 0) > enc.timeMs ? 0.85 : 1;
     const heavyOverheadDef = (target.heavyOverheadDefUntilMs ?? 0) > enc.timeMs
@@ -2648,9 +2760,10 @@ function applyHit(
     if (reaperGrimLevel > 0 && living(target)) applyGrimDebuff(attacker, target, attackId, enc.timeMs);
   }
   if (!living(target)) return { immune, hpLost };
-  // Arcane Ward / Bastion of Faith: shield below HP threshold.
+  // Arcane Ward / Bastion of Faith / Priest Sanctuary: defensive passive triggers on HP thresholds.
   if (!target.soulBurst?.cast && (target.id === 'wizard' || (enc.arenaDuel && target.caster === 'wizard' && target.hp > 0))) tryArcaneWard(enc, target);
   if (target.crusader && !target.soulBurst?.cast) tryBastionOfFaith(enc, target);
+  if (hpLost > 0 && living(target)) tryPriestSanctuary(enc, target);
   // Brawler Combo Rhythm: build shared Momentum (+1 basic attack cycle, +2 offensive active skill; once per cast).
   if (!secondary && !periodic && !offense.soul && hpLost > 0 && attacker?.brawler && attacker.team !== target.team) {
     if (!skillId || skillId === attacker.basicSkillId) {
@@ -2739,7 +2852,7 @@ function applyHit(
     }
   }
   if (!secondary && skillId && living(target)) {
-    maybeApplySkillFreeze(enc, attackerId, target, skillId, attacker);
+    maybeApplySkillFreeze(enc, attackerId, target, skillId, attacker, attackId);
   }
   return { immune, hpLost };
 }
@@ -2842,9 +2955,32 @@ function maybeApplySkillFreeze(
   target: Combatant,
   skillId: string,
   attacker: Combatant | undefined,
+  attackId?: number,
 ): void {
   const status = SKILL_COMBAT_BY_ID[skillId]?.statusEffect;
   if (!status || status.type !== 'freeze' || status.durationMs <= 0 || target.boss !== null) return;
+  if (skillId === 'wizard-storm-rain') {
+    // Fixed 20% freeze chance, rolled at most once per target per cast.
+    if (attacker && attackId !== undefined) {
+      const map = (attacker.stormFreezeRolledByAttack ??= new Map());
+      let rolled = map.get(attackId);
+      if (!rolled) {
+        if (map.size >= 8) {
+          const oldest = map.keys().next().value;
+          if (oldest !== undefined) map.delete(oldest);
+        }
+        rolled = new Set();
+        map.set(attackId, rolled);
+      }
+      if (rolled.has(target.id)) return;
+      rolled.add(target.id);
+    }
+    const chancePct = status.value > 0 ? status.value : 20;
+    if (rollCombatChance(enc, chancePct)) {
+      applyFreeze(enc, sourceId, target, status.durationMs, skillId);
+    }
+    return;
+  }
   const power = attacker?.skillPower[skillId] ?? 1;
   const chancePct = status.value > 0 ? Math.min(SKILL_CAPS.freezeChancePct, status.value * power) : 100;
   if (chancePct >= 100 || rollCombatChance(enc, chancePct)) {
@@ -3051,21 +3187,17 @@ function tryArcaneWard(enc: Encounter, wizard: Combatant): void {
   const id = 'wizard-arcane-ward';
   const t = SKILL_TUNING.arcaneWard;
   if (!skillReady(wizard, id) || wizard.hp >= wizard.stats.maxHp * t.hpBelow) return;
-  const amount = Math.round((t.base + wizard.stats.magicAttack * t.matk) * (wizard.skillPower[id] ?? 1));
+  const raw = Math.round((t.base + wizard.stats.magicAttack * t.matk) * (wizard.skillPower[id] ?? 1));
+  const capFrac = SKILL_COMBAT_BY_ID[id]?.extra.maxHpCapFrac ?? 0.2;
+  const cap = Math.max(1, Math.round(wizard.stats.maxHp * capFrac));
+  const amount = Math.min(raw, cap);
   grantShield(enc, wizard.id, wizard, id, amount, t.durationMs);
   startCooldown(enc, wizard, id);
 }
 
-/** Inspiring Aura & War Chest: wave-start shields. */
+/** War Chest: wave-start shield & MP. (Bard Inspiring Aura now triggers on Battle Song / Hymn of Focus.) */
 export function applyInspiringAura(enc: Encounter, team: Team = 'hero'): void {
   const allies = skillAllies(enc, team);
-  const bard = allies.find((a) => a.bard && a.skillStates?.some((s) => s.skillId === 'bard-inspiring-aura'));
-  if (bard) {
-    const id = 'bard-inspiring-aura';
-    const t = SKILL_TUNING.inspiringAura;
-    const amount = Math.round(t.shieldHp * (bard.skillPower[id] ?? 1));
-    for (const ally of allies) grantShield(enc, bard.id, ally, id, amount, t.durationMs);
-  }
   const merchant = allies.find((a) => a.merchant && a.skillPower['merchant-war-chest']);
   if (merchant) {
     const id = 'merchant-war-chest';
@@ -3074,6 +3206,21 @@ export function applyInspiringAura(enc: Encounter, team: Team = 'hero'): void {
     const amount = Math.max(1, Math.round(merchant.stats.maxHp * frac));
     grantShield(enc, merchant.id, merchant, id, amount, t.durationMs);
     merchant.mp = Math.min(merchant.stats.maxMp ?? 35, merchant.mp + allies.length * 3);
+  }
+}
+
+/** Inspiring Aura: Battle Song / Hymn of Focus shield each affected ally for min(60% Bard MATK, 8% ally Max HP) for 5s (15s per-ally ICD). */
+function triggerInspiringAura(enc: Encounter, bard: Combatant, allies: readonly Combatant[]): void {
+  const id = 'bard-inspiring-aura';
+  if (!bard.bard || (!bard.skillPower[id] && !bard.skillStates?.some((s) => s.skillId === id))) return;
+  for (const ally of allies) {
+    if (!living(ally) || enc.timeMs < (ally.inspiringAuraReadyAtMs ?? 0)) continue;
+    const amount = Math.max(1, Math.round(Math.min(
+      bard.stats.magicAttack * BARD_REWORK.inspiringAuraMatkMul,
+      ally.stats.maxHp * BARD_REWORK.inspiringAuraMaxHpFrac,
+    )));
+    grantShield(enc, bard.id, ally, id, amount, BARD_REWORK.inspiringAuraDurationMs);
+    ally.inspiringAuraReadyAtMs = enc.timeMs + BARD_REWORK.inspiringAuraRecipientIcdMs;
   }
 }
 
@@ -3102,17 +3249,24 @@ function reactToEnemyAttack(enc: Encounter, attacker: Combatant, target: Combata
     enc.events.push({ t: enc.timeMs, type: 'skill-cast', actor: target.id, skillId: 'warden-lantern-guard', target: target.id });
     return;
   }
-  const priest = skillAllies(enc, target.team).find((a) => (enc.arenaDuel ? a.caster === 'priest' : a.id === 'priest')
-    && skillReady(a, 'priest-sanctuary'));
-  if (priest) {
-    const sTune = SKILL_TUNING.sanctuary;
-    const amount = Math.round((sTune.base + priest.stats.magicAttack * sTune.matk) * (priest.skillPower['priest-sanctuary'] ?? 1));
-    grantShield(enc, priest.id, target, 'priest-sanctuary', amount, sTune.durationMs);
-    activateSanctuaryField(enc, priest);
-  }
+}
+
+/** Priest Sanctuary passive: when a nearby living ally falls below 50% HP, project a 2.5-tile healing field for 5s (max 1 active field per Priest). */
+function tryPriestSanctuary(enc: Encounter, injuredAlly: Combatant): void {
+  const below = SKILL_COMBAT_BY_ID['priest-sanctuary']?.trigger.hpBelow ?? 0.5;
+  if (injuredAlly.hp >= injuredAlly.stats.maxHp * below) return;
+  const spread = SKILL_TUNING.sanctuary.spread;
+  const priest = skillAllies(enc, injuredAlly.team).find((a) =>
+    a.caster === 'priest'
+    && skillReady(a, 'priest-sanctuary')
+    && skillAreaContains(spread, a.pos, injuredAlly.pos)
+    && !enc.sanctuaryFields.some((f) => f.source === a.id && enc.timeMs < f.untilMs),
+  );
+  if (priest) activateSanctuaryField(enc, priest);
 }
 
 function activateSanctuaryField(enc: Encounter, priest: Combatant): void {
+  if (enc.sanctuaryFields.some((f) => f.source === priest.id && enc.timeMs < f.untilMs)) return;
   const sTune = SKILL_TUNING.sanctuary;
   const p = priest.skillPower['priest-sanctuary'] ?? 1;
   const untilMs = enc.timeMs + sTune.healDurationMs;
@@ -3121,7 +3275,7 @@ function activateSanctuaryField(enc: Encounter, priest: Combatant): void {
     source: priest.id,
     nextTickMs: enc.timeMs,
     untilMs,
-    amount: Math.round((sTune.healBase + priest.stats.magicAttack * sTune.healMatk) * p),
+    amount: Math.max(1, Math.round((sTune.healBase + priest.stats.magicAttack * sTune.healMatk) * p)),
   };
   enc.sanctuaryFields.push(field);
   startCooldown(enc, priest, 'priest-sanctuary');
@@ -3369,8 +3523,8 @@ function pickSupportAction(enc: Encounter, actor: Combatant, inCombat: boolean):
     }
     if (hasSkill('priest-purifying-light')) {
       const hurt = allies
-        .filter((a) => manual || a.bleed || a.scarletBleed || a.discordDebuff || a.hp / a.stats.maxHp < SKILL_TUNING.purifyingLight.hpBelow)
-        .sort(byHpRatio)[0];
+        .filter((a) => manual || hasRemovableDebuff(a, enc.timeMs) || a.hp / a.stats.maxHp < SKILL_TUNING.purifyingLight.hpBelow)
+        .sort((a, b) => Number(hasRemovableDebuff(b, enc.timeMs)) - Number(hasRemovableDebuff(a, enc.timeMs)) || byHpRatio(a, b))[0];
       if (hurt) return targeted('priest-purifying-light', hurt);
     }
   }
@@ -3771,7 +3925,7 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
   if (actor.team === 'hero' && enc.skillMode === 'manual') {
     const ally = lowestHpHero(enc) ?? actor;
     const queued = consumeQueuedSkill(enc, actor, undefined, (id) => {
-      if (RETREAT_BY_ID[id] || (id !== 'bard-lullaby' && NEW_ACTIVE_IDS.has(id))) return false;
+      if (RETREAT_BY_ID[id] || NEW_ACTIVE_IDS.has(id)) return false;
       if (id === fang) return !!fangTarget;
       if (id === 'priest-guardian-angel') return false;
       if (id === 'rogue-killing-intent') return false;
@@ -3826,22 +3980,30 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
   if (actor.caster === 'wizard') {
     const clustered = (spread: SkillSpread) => enemiesOf(enc, actor)
       .filter((enemy) => skillAreaContains(spread, target.pos, enemy.pos)).length;
+    const meteorCluster = enoughTargets(clustered(SKILL_TUNING.meteorStorm.spread), SKILL_TUNING.meteorStorm.minTargets);
+    const hasOwnIgnite = (target.ignitedBy?.get(actor.id) ?? 0) > enc.timeMs;
+    if (meteorCluster && ready('wizard-meteor-storm') && !hasOwnIgnite && ready('wizard-ignite')) {
+      return { skillId: 'wizard-ignite', target };
+    }
     if (enoughTargets(clustered(SKILL_TUNING.stormRain.spread), SKILL_TUNING.stormRain.minTargets) && ready('wizard-storm-rain')) {
       return { skillId: 'wizard-storm-rain', target };
     }
-    if (enoughTargets(clustered(SKILL_TUNING.meteorStorm.spread), SKILL_TUNING.meteorStorm.minTargets) && ready('wizard-meteor-storm')) {
+    if (meteorCluster && ready('wizard-meteor-storm')) {
       return { skillId: 'wizard-meteor-storm', target };
     }
     const nearWizard = enemiesOf(enc, actor).some((e) => dist(actor.pos, e.pos) <= SKILL_TUNING.frostNova.triggerRange);
     if (nearWizard && ready('wizard-frost-nova')) return { skillId: 'wizard-frost-nova', target };
+    if (!hasOwnIgnite && ready('wizard-ignite')) return { skillId: 'wizard-ignite', target };
     if (ready('wizard-firebolt')) return { skillId: 'wizard-firebolt', target };
     if (ready('wizard-ignite')) return { skillId: 'wizard-ignite', target };
   }
   if (actor.caster === 'priest') {
     const ally = mendTarget(enc, actor.team);
     if (ally && ready('priest-mend', ally)) return { skillId: 'priest-mend', target: ally };
-    const hurtAlly = skillAllies(enc, actor.team).find((a) => a.team === actor.team && (a.bleed || a.scarletBleed || a.discordDebuff || a.hp / a.stats.maxHp < SKILL_TUNING.purifyingLight.hpBelow));
+    const hurtAlly = skillAllies(enc, actor.team).find((a) => a.team === actor.team
+      && (hasRemovableDebuff(a, enc.timeMs) || a.hp / a.stats.maxHp < SKILL_TUNING.purifyingLight.hpBelow));
     if (hurtAlly && ready('priest-purifying-light', hurtAlly)) return { skillId: 'priest-purifying-light', target: hurtAlly };
+    if (ready('priest-silenctum', target)) return { skillId: 'priest-silenctum', target };
     const novaCount = enemiesOf(enc, actor).filter((e) => inSkillArea('priest-consecrated-nova', target.pos, e.pos)).length;
     if (!ally && enoughTargets(novaCount, SKILL_TUNING.consecratedNova.minTargets) && ready('priest-consecrated-nova')) {
       return { skillId: 'priest-consecrated-nova', target };
@@ -3850,12 +4012,14 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
   if (actor.bard) {
     if (ready('bard-battle-song')) return { skillId: 'bard-battle-song', target };
     if (ready('bard-hymn-of-focus')) return { skillId: 'bard-hymn-of-focus', target };
+    const hasOwnDiscord = (target.bardDiscordBy?.get(actor.id) ?? 0) > enc.timeMs;
+    if (!hasOwnDiscord && ready('bard-discord')) return { skillId: 'bard-discord', target };
     const chordCluster = enemiesOf(enc, actor).filter((e) => inSkillArea('bard-resonant-chord', target.pos, e.pos)).length;
     if (enoughTargets(chordCluster, SKILL_TUNING.resonantChord.minTargets) && ready('bard-resonant-chord')) {
       return { skillId: 'bard-resonant-chord', target };
     }
     if (ready('bard-discord')) return { skillId: 'bard-discord', target };
-    if (ready('bard-lullaby')) return { skillId: 'bard-lullaby', target };
+    if (ready(TEMPO_BREAK)) return { skillId: TEMPO_BREAK, target };
   }
   if (actor.merchant) {
     if (ready('merchant-appraise-weakness')) {
@@ -4080,18 +4244,24 @@ function chooseSkill(enc: Encounter, actor: Combatant, target: Combatant, outsid
     }
   }
   if (actor.samurai) {
+    const ownerMarkUntil = target.deathMarks?.get(actor.id) ?? (target.deathMark?.sourceId === actor.id ? target.deathMark.untilMs : 0);
+    if (ready('samurai-death-mark') && ownerMarkUntil <= enc.timeMs) {
+      return { skillId: 'samurai-death-mark', target };
+    }
+    const hasStillwater = Boolean(actor.stillwaterDraw && actor.stillwaterDraw.untilMs > enc.timeMs);
+    const iaidoState = actor.skillStates?.find((s) => s.skillId === 'samurai-crimson-iaido');
+    if (!hasStillwater && ready(STILLWATER_DRAW) && iaidoState && iaidoState.remainingMs <= SAMURAI_REWORK.stillwaterDurationMs) {
+      return { skillId: STILLWATER_DRAW, target: actor };
+    }
+    if (ready('samurai-crimson-iaido') && lineClear(enc.room, actor.pos, target.pos)) {
+      return { skillId: 'samurai-crimson-iaido', target };
+    }
     if (ready('samurai-scarlet-crescent') && lineClear(enc.room, actor.pos, target.pos)) {
       return { skillId: 'samurai-scarlet-crescent', target };
     }
     const slashCount = enemiesOf(enc, actor).filter((e) => inSkillArea('samurai-triple-slash', actor.pos, e.pos)).length;
     if (enoughTargets(slashCount, SKILL_TUNING.tripleSlash.minTargets) && ready('samurai-triple-slash')) {
       return { skillId: 'samurai-triple-slash', target };
-    }
-    if (ready('samurai-crimson-iaido') && lineClear(enc.room, actor.pos, target.pos)) {
-      return { skillId: 'samurai-crimson-iaido', target };
-    }
-    if (ready('samurai-death-mark') && (target.deathMark?.untilMs ?? 0) <= enc.timeMs) {
-      return { skillId: 'samurai-death-mark', target };
     }
   }
   if (actor.fencer) {
@@ -4263,7 +4433,7 @@ function startAttack(
   const skillClip: WardenSkillClip | null = skillId === 'warden-tempered-strike' ? 'tempered-strike'
     : (skillId === OATHBLADE_FLURRY || skillId === 'warden-moon-slice') ? 'sweeping-cut' : null;
   const bardSkillClip: BardSkillClip | null = skillId === 'bard-battle-song' ? 'battle-song'
-    : skillId === 'bard-discord' || skillId === 'bard-lullaby' ? 'discord' : null;
+    : skillId === 'bard-discord' || skillId === TEMPO_BREAK ? 'discord' : null;
   const merchantSkillClip: MerchantSkillClip | null = skillId === 'merchant-appraise-weakness' ? 'appraise-weakness'
     : skillId === 'merchant-coin-burst' ? 'coin-burst' : null;
   const rogueSkillClip: RogueSkillClip | null = skillId === 'rogue-backstab' ? 'backstab'
@@ -4299,8 +4469,9 @@ function startAttack(
     : skillId === 'fencer-riposte' ? 'riposte'
       : skillId === 'fencer-en-garde' ? 'en-garde' : null;
   const samuraiBasicClip = actor.samurai && !skillId ? actor.samuraiNextHand ?? 'attack-main' : undefined;
+  const tempoCastMul = actor.tempoBreak && actor.tempoBreak.untilMs > enc.timeMs ? 1 - actor.tempoBreak.castCutPct / 100 : 1;
   const castSpeedPct = actor.stats.castSpeedPct + lanternCastSpeedBonusPct(actor, enc.timeMs) - (lanternPrisonSlow(actor, enc.timeMs) ? 15 : 0);
-  const castMs = skillId ? skillCastMs(skillId, enc.skillLevels[skillId] ?? 1, Math.max(0, castSpeedPct)) : 0;
+  const castMs = skillId ? Math.round(skillCastMs(skillId, enc.skillLevels[skillId] ?? 1, Math.max(0, castSpeedPct)) / tempoCastMul) : 0;
   const clipOverride = skillClip ? WARDEN_SKILL_CLIPS[skillClip]
     : bardSkillClip ? BARD_SKILL_CLIPS[bardSkillClip]
       : merchantSkillClip ? MERCHANT_SKILL_CLIPS[merchantSkillClip]
@@ -4330,13 +4501,18 @@ function startAttack(
     : attackTiming(actor, castClipOverride, castMs, enc.timeMs, summonHaste(enc, actor), skillId);
   const BOSS_AOE_MIN_CAST_MS = 1400;
   if (actor.archer) actor.archerPoisePct = undefined;
+  const stillwaterBuff = samuraiSkillClip === 'crimson-iaido' && actor.stillwaterDraw && actor.stillwaterDraw.untilMs > enc.timeMs
+    ? actor.stillwaterDraw : null;
+  if (stillwaterBuff) actor.stillwaterDraw = null;
+  const baseIaidoChargeMs = stillwaterBuff ? SAMURAI_REWORK.stillwaterIaidoChargeMs : SAMURAI_REWORK.iaidoBaseChargeMs;
   const chargeMs = samuraiSkillClip === 'crimson-iaido'
-    ? clipLengthMs(SAMURAI_CHARGE_CLIP) / (1 + Math.max(0, actor.stats.castSpeedPct) / 100) : 0;
+    ? baseIaidoChargeMs / (1 + Math.max(0, actor.stats.castSpeedPct) / 100) : 0;
   const iaido = chargeMs > 0 ? {
     chargeMs,
     dashMs: chargeMs + SAMURAI_CLIP_META['crimson-iaido'].durationMs
       .slice(0, SAMURAI_CLIP_META['crimson-iaido'].dashIndex).reduce((sum, ms) => sum + ms, 0) / rawTiming.timeScale,
     from: { ...actor.pos }, aim: { ...target.pos }, dashed: false, hits: new Map<string, GridPoint>(),
+    ...(stillwaterBuff ? { stillwater: true, stillwaterPower: stillwaterBuff.power } : {}),
   } : undefined;
   const youmuu = skillId === YOUMUU_STRIKE ? planYoumuu(enc, actor, target) : undefined;
   if (skillId === YOUMUU_STRIKE && !youmuu) return;
@@ -4455,7 +4631,7 @@ function startAttack(
     if (actor.samurai && actor.skillPower['samurai-blade-rhythm']) {
       const rhythm = SKILL_TUNING.bladeRhythm;
       const untilMs = enc.timeMs + rhythm.durationMs;
-      actor.bladeRhythm = { speedPct: Math.round(rhythm.speedPct * actor.skillPower['samurai-blade-rhythm']), untilMs };
+      actor.bladeRhythm = { speedPct: rhythm.speedPct, untilMs };
       enc.events.push({ t: enc.timeMs, type: 'blade-rhythm', actor: actor.id, untilMs });
     }
     if (actor.alchemist && actor.skillPower['alchemist-alchemical-haste']) {
@@ -4486,15 +4662,37 @@ function startAttack(
       enc.events.push({ t: enc.timeMs, type: 'dragon-fang-charge', actor: actor.id,
         attackId: actor.attack.id, windupMs: actor.attack.impactMs });
     }
-    if (actor.bard && actor.skillPower['bard-encore']) {
-      actor.basicShotsFired = (actor.basicShotsFired ?? 0) + 1;
-      if (actor.basicShotsFired >= SKILL_TUNING.encore.shotsPerTrigger) {
-        actor.basicShotsFired = 0;
-        actor.mp = Math.min(actor.stats.maxMp ?? 60, actor.mp + SKILL_TUNING.encore.mpRestore);
+    const castDef = SKILL_BY_ID[skillId];
+    if (actor.caster === 'wizard' && castDef?.kind === 'active' && !castDef.ultimate && !isEmergencyRetreatSkill(skillId)) {
+      const condLevel = (actor.wizardConduitLevel ?? 0) > 0
+        ? actor.wizardConduitLevel!
+        : (actor.skillPower['wizard-arcane-conduit'] ? 1 : 0);
+      if (condLevel > 0) {
+        actor.wizardConduitCasts = (actor.wizardConduitCasts ?? 0) + 1;
+        if (actor.wizardConduitCasts >= SKILL_TUNING.arcaneConduit.shotsPerTrigger
+          && enc.timeMs >= (actor.wizardConduitReadyAtMs ?? 0)) {
+          actor.wizardConduitCasts = 0;
+          actor.wizardConduitReadyAtMs = enc.timeMs + SKILL_TUNING.arcaneConduit.icdMs;
+          const mpGain = wizardArcaneConduitMp(condLevel);
+          actor.mp = Math.min(actor.stats.maxMp ?? 60, actor.mp + mpGain);
+        }
+      }
+    }
+    if (actor.bard && actor.skillPower['bard-encore']
+      && castDef?.kind === 'active' && !castDef.ultimate && !isEmergencyRetreatSkill(skillId)) {
+      actor.bardEncoreCasts = (actor.bardEncoreCasts ?? 0) + 1;
+      if (actor.bardEncoreCasts >= BARD_REWORK.encoreCastsPerTrigger
+        && enc.timeMs >= (actor.bardEncoreReadyAtMs ?? 0)) {
+        actor.bardEncoreCasts = 0;
+        actor.bardEncoreReadyAtMs = enc.timeMs + BARD_REWORK.encoreIcdMs;
+        actor.mp = Math.min(actor.stats.maxMp ?? 60, actor.mp + BARD_REWORK.encoreMpRestore);
         for (const ally of skillAllies(enc, actor.team)) {
+          if (ally.id === actor.id) continue;
           for (const st of ally.skillStates ?? []) {
-            if (st.remainingMs > 0 && !LANTERN_ULTIMATES.has(st.skillId)) {
-              st.remainingMs = Math.max(0, st.remainingMs - SKILL_TUNING.encore.cooldownReductionMs);
+            const stDef = SKILL_BY_ID[st.skillId];
+            if (st.remainingMs > 0 && stDef?.kind === 'active' && !stDef.ultimate
+              && !LANTERN_ULTIMATES.has(st.skillId) && !isEmergencyRetreatSkill(st.skillId)) {
+              st.remainingMs = Math.max(0, st.remainingMs - BARD_REWORK.encoreAllyCdReductionMs);
             }
           }
         }
@@ -4684,7 +4882,7 @@ const RESOLVES_WITHOUT_TARGET: ReadonlySet<string> = new Set([
   SWORD_SLASH, OATHBLADE_FLURRY, 'warden-moon-slice', LANTERN_BULWARK,
   'wizard-frost-nova',
   'priest-consecrated-nova',
-  BLESSING_ID, 'bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord',
+  BLESSING_ID, 'bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord', TEMPO_BREAK,
   'merchant-greataxe-cleave',
   'rogue-fan-of-knives',
   'ninja-shuriken-fan', 'ninja-caltrops',
@@ -4695,6 +4893,7 @@ const RESOLVES_WITHOUT_TARGET: ReadonlySet<string> = new Set([
   SKYFALL_ARROWSTORM,
   'dragoon-piercing-skewer', 'dragoon-dragonrend-sweep',
   'fencer-en-garde',
+  STILLWATER_DRAW,
 ]);
 
 /** Exploit Weakness: every 3rd basic thrust in a row on one target leaves it Exposed. */
@@ -5140,18 +5339,38 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case 'bard-battle-song': {
       const t = SKILL_TUNING.battleSong;
-      const p = power(atk.skillId);
       const untilMs = enc.timeMs + t.durationMs;
+      const allies = skillAllies(enc, actor.team);
       const targets: string[] = [];
-      for (const ally of skillAllies(enc, actor.team)) {
+      for (const ally of allies) {
         ally.songBuff = {
-          attackSpeedPct: Math.min(SKILL_CAPS.partyHastePct, Math.round(t.attackSpeedPct * p)),
-          castSpeedPct: Math.min(SKILL_CAPS.partyHastePct, Math.round(t.castSpeedPct * p)),
+          attackSpeedPct: t.attackSpeedPct,
+          castSpeedPct: t.castSpeedPct,
           untilMs,
         };
         targets.push(ally.id);
       }
+      triggerInspiringAura(enc, actor, allies);
       enc.events.push({ t: enc.timeMs, type: 'battle-song', source: actor.id, targets, untilMs });
+      return;
+    }
+    case TEMPO_BREAK: {
+      const p = power(atk.skillId);
+      const dmg = Math.round(actor.stats.magicAttack * BARD_REWORK.tempoBreakMatkMul * p);
+      const untilMs = enc.timeMs + BARD_REWORK.tempoBreakDurationMs;
+      const center = target ? { ...target.pos } : { ...actor.pos };
+      const hitIds: string[] = [];
+      for (const e of enemiesOf(enc, actor)) {
+        if (dist(center, e.pos) > BARD_REWORK.tempoBreakRadius + 0.05) continue;
+        applyHit(enc, actor.id, atk.id, e, { ...actor.stats, damage: dmg }, undefined, atk.skillId);
+        if (living(e)) {
+          const aspdCutPct = e.boss ? BARD_REWORK.tempoBreakBossAspdCutPct : BARD_REWORK.tempoBreakAspdCutPct;
+          const castCutPct = e.boss ? BARD_REWORK.tempoBreakBossCastCutPct : BARD_REWORK.tempoBreakCastCutPct;
+          e.tempoBreak = { untilMs, aspdCutPct, castCutPct };
+          hitIds.push(e.id);
+        }
+      }
+      enc.events.push({ t: enc.timeMs, type: 'tempo-break-cast', source: actor.id, center, targets: hitIds, untilMs });
       return;
     }
     case 'bard-discord': {
@@ -5160,7 +5379,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       releaseProjectile(enc, actor, atk, target, {
         visual: 'discord', skillId: atk.skillId, speed: t.speed, undeadMul: 1,
         damage: Math.round((t.base + actor.stats.magicAttack * t.matk) * p),
-        debuff: { reductionPct: Math.round(t.outgoingDamageReductionPct * p), durationMs: t.durationMs },
+        debuff: { reductionPct: t.outgoingDamageReductionPct, durationMs: t.durationMs },
       });
       return;
     }
@@ -5176,9 +5395,12 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
         .sort((a, b) => dist(center, a.pos) - dist(center, b.pos))
         .slice(0, t.maxTargets);
       for (const e of hits) {
-        applyHit(enc, actor.id, atk.id, e, { ...actor.stats, damage: dmg }, undefined, atk.skillId);
+        const hasOwnDiscord = (e.bardDiscordBy?.get(actor.id) ?? 0) > enc.timeMs;
+        const hitDmg = hasOwnDiscord ? Math.round(dmg * (1 + BARD_REWORK.resonantDiscordBonusFrac)) : dmg;
+        applyHit(enc, actor.id, atk.id, e, { ...actor.stats, damage: hitDmg }, undefined, atk.skillId);
         if (living(e)) {
-          e.discordDebuff = { reductionPct: Math.round(t.outgoingDamageReductionPct * p), untilMs };
+          const curPct = e.discordDebuff && enc.timeMs <= e.discordDebuff.untilMs ? e.discordDebuff.reductionPct : 0;
+          e.discordDebuff = { reductionPct: Math.max(curPct, t.outgoingDamageReductionPct), untilMs: Math.max(e.discordDebuff?.untilMs ?? 0, untilMs) };
           enc.events.push({ t: enc.timeMs, type: 'discord-debuff', source: actor.id, target: e.id, untilMs });
         }
       }
@@ -5505,7 +5727,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       releaseProjectile(enc, actor, atk, target, {
         visual: 'firebolt', skillId: atk.skillId, speed: t.speed, undeadMul: 1,
         damage: Math.round((t.base + actor.stats.magicAttack * t.matk) * p),
-        bleed: { damage: Math.round(t.burnDamage * p), durationMs: t.burnDurationMs },
+        bleed: { damage: Math.max(1, Math.round(actor.stats.magicAttack * t.burnMatkMul * p)), durationMs: t.burnDurationMs },
       });
       return;
     }
@@ -5518,7 +5740,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
           hit(e, { ...actor.stats, damage: dmg });
           if (living(e)) {
             const status = skillStatusEffect('wizard-frost-nova');
-            const slowPct = Math.round(100 * Math.min(status.modifiers.maxSlow, status.value * power(atk.skillId)));
+            const slowPct = e.boss ? t.bossSlowPct : Math.round(100 * status.value);
             e.enchantFrost = { slowPct, untilMs: enc.timeMs + t.durationMs };
           }
         }
@@ -5531,12 +5753,14 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const healAmt = Math.round((t.base + actor.stats.magicAttack * t.matk) * p);
       const before = target.hp;
       target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, healAmt));
-      target.bleed = null;
-      target.scarletBleed = null;
-      target.discordDebuff = null;
-      const red = Math.min(t.maxReduction, t.reduction * p);
-      target.guard = { reduction: red, untilMs: enc.timeMs + t.durationMs };
-      enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: actor.id, target: target.id, skillId: atk.skillId!, amount: target.hp - before, hpAfter: target.hp });
+      const cleanseMax = SKILL_COMBAT_BY_ID['priest-purifying-light']?.extra.cleanseCount ?? 2;
+      for (let i = 0; i < cleanseMax; i++) {
+        if (!cleanseOneDebuff(target, enc.timeMs)) break;
+      }
+      target.purifyingDrUntilMs = Math.max(target.purifyingDrUntilMs ?? 0, enc.timeMs + t.durationMs);
+      const healed = target.hp - before;
+      triggerPriestDevotion(enc, actor, atk.id, healed);
+      enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: actor.id, target: target.id, skillId: atk.skillId!, amount: healed, hpAfter: target.hp });
       return;
     }
     case 'priest-consecrated-nova': {
@@ -5555,13 +5779,14 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case 'bard-hymn-of-focus': {
       const t = SKILL_TUNING.hymnOfFocus;
-      const p = power(atk.skillId);
       const untilMs = enc.timeMs + t.durationMs;
+      const allies = skillAllies(enc, actor.team);
       const targets: string[] = [];
-      for (const ally of skillAllies(enc, actor.team)) {
-        ally.focusBuff = { critChancePct: Math.min(t.maxCritChancePct, Math.round(t.critChancePct * p)), untilMs };
+      for (const ally of allies) {
+        ally.focusBuff = { critChancePct: t.critChancePct, untilMs };
         targets.push(ally.id);
       }
+      triggerInspiringAura(enc, actor, allies);
       enc.events.push({ t: enc.timeMs, type: 'battle-song', source: actor.id, targets, untilMs });
       return;
     }
@@ -5952,7 +6177,10 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const p = power(atk.skillId);
       const dmg = Math.round(actor.stats.damage * t.damageMul * p);
       const untilMs = enc.timeMs + t.durationMs;
-      target.deathMark = { bonusPct: Math.round(t.bonusPct * p), untilMs };
+      const marks = (target.deathMarks ??= new Map());
+      marks.set(actor.id, untilMs);
+      const maxUntil = Math.max(untilMs, target.deathMark?.untilMs ?? 0);
+      target.deathMark = { bonusPct: t.bonusPct, allyBonusPct: t.allyBonusPct, sourceId: actor.id, untilMs: maxUntil };
       enc.events.push({ t: enc.timeMs, type: 'death-mark', source: actor.id, target: target.id, untilMs });
       hit(target, { ...actor.stats, damage: dmg });
       return;
@@ -5975,13 +6203,21 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       enc.events.push({ t: enc.timeMs, type: 'youmuu-impact', at: center, confirmed });
       return;
     }
+    case STILLWATER_DRAW: {
+      const untilMs = enc.timeMs + SAMURAI_REWORK.stillwaterDurationMs;
+      actor.stillwaterDraw = { untilMs, power: power(atk.skillId) };
+      enc.events.push({ t: enc.timeMs, type: 'stillwater-draw-cast', actor: actor.id, untilMs });
+      return;
+    }
     case 'samurai-crimson-iaido': {
       const iaido = atk.iaido!;
       const t = SKILL_TUNING.crimsonIaido;
       const { index, times } = atk.strikes!;
       const strike = index + 1;
       const hitCount = times.length;
-      const total = actor.stats.damage * t.damageMul * power(atk.skillId);
+      // Stillwater Draw's +40% ATK bonus is fixed across skill levels.
+      const bonusMul = iaido.stillwater ? SAMURAI_REWORK.stillwaterBonusAtkMul : 0;
+      const total = actor.stats.damage * (t.damageMul * power(atk.skillId) + bonusMul);
       const damage = Math.round(total * strike / hitCount) - Math.round(total * (strike - 1) / hitCount);
       for (const enemy of enemiesOf(enc, actor)) {
         if (!pointInBeam(iaido.from, iaido.aim, enemy.pos, t.lineReachTiles, t.halfWidth)
@@ -5989,6 +6225,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
         const point = { ...enemy.pos };
         if (!iaido.hits.has(enemy.id)) enc.events.push({
           t: enc.timeMs, type: 'iaido-slashes', source: actor.id, target: point, facing: actor.facing, timeScale: atk.timeScale,
+          ...(iaido.stillwater ? { stillwater: true } : {}),
         });
         iaido.hits.set(enemy.id, point);
         applyHit(enc, actor.id, atk.id, enemy, { ...actor.stats, damage }, undefined, atk.skillId);
@@ -6166,14 +6403,6 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
           visual: actor.caster, skillId: null, speed: PROJECTILE.speed, undeadMul: 1,
           damage: Math.round((spell.baseDamage + actor.stats.magicAttack * spell.matkCoefficient) * basicPower),
         });
-        if (actor.caster === 'wizard' && actor.skillPower['wizard-arcane-conduit']) {
-          actor.basicShotsFired = (actor.basicShotsFired ?? 0) + 1;
-          if (actor.basicShotsFired >= SKILL_TUNING.arcaneConduit.shotsPerTrigger) {
-            actor.basicShotsFired = 0;
-            const mpGain = Math.min(SKILL_TUNING.arcaneConduit.maxMpRestore, Math.round(SKILL_TUNING.arcaneConduit.mpRestore * actor.skillPower['wizard-arcane-conduit']));
-            actor.mp = Math.min(actor.stats.maxMp ?? 60, actor.mp + mpGain);
-          }
-        }
       } else if (actor.fencer) {
         const dmg = Math.round(actor.stats.damage * basicPower);
         const alreadyExposed = isExposedBy(target, actor, enc.timeMs);
@@ -6275,7 +6504,10 @@ function stepSkillEffects(enc: Encounter): void {
         if (!living(e) || !(caster ? canAttack(caster, e) : e.team === 'crypt')) continue;
         const cell = { gx: Math.floor(e.pos.gx), gy: Math.floor(e.pos.gy) };
         if (st.cells.some((c) => c.gx === cell.gx && c.gy === cell.gy)) {
-          applyHit(enc, st.source, st.attackId, e, st, undefined, st.skillId);
+          const ignitedBonus = st.skillId === 'wizard-meteor-storm' && (e.ignitedBy?.get(st.source) ?? 0) > enc.timeMs
+            ? (SKILL_COMBAT_BY_ID['wizard-meteor-storm']?.extra.ignitedBonusPct ?? 15) : 0;
+          const volleyOffense = ignitedBonus > 0 ? { ...st, damage: Math.round(st.damage * (1 + ignitedBonus / 100)) } : st;
+          applyHit(enc, st.source, st.attackId, e, volleyOffense, undefined, st.skillId);
         }
       }
       st.volley++;
@@ -6292,12 +6524,10 @@ function stepSkillEffects(enc: Encounter): void {
     if (!target || !living(target)) continue;
     const before = target.hp;
     target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, h.amount));
+    const healed = target.hp - before;
     const priestSrc = enc.actors.find((a) => a.id === h.source);
-    if (priestSrc && living(priestSrc) && priestSrc.skillPower['priest-devotion']) {
-      const mpGain = Math.min(SKILL_TUNING.devotion.maxMpRestore, Math.round(SKILL_TUNING.devotion.mpRestore * priestSrc.skillPower['priest-devotion']));
-      priestSrc.mp = Math.min(priestSrc.stats.maxMp ?? 60, priestSrc.mp + mpGain);
-    }
-    enc.events.push({ t: enc.timeMs, type: 'heal', healId: h.id, source: h.source, target: target.id, skillId: 'priest-mend', amount: target.hp - before, hpAfter: target.hp });
+    triggerPriestDevotion(enc, priestSrc, h.id, healed);
+    enc.events.push({ t: enc.timeMs, type: 'heal', healId: h.id, source: h.source, target: target.id, skillId: 'priest-mend', amount: healed, hpAfter: target.hp });
   }
   enc.pendingHeals = keptHeals;
   const keptPools: MiasmaPool[] = [];
@@ -6674,20 +6904,30 @@ function stepProjectiles(enc: Encounter, dt: number): void {
       }
       if (p.debuff && living(target)) {
         const untilMs = enc.timeMs + p.debuff.durationMs;
-        target.discordDebuff = { reductionPct: p.debuff.reductionPct, untilMs };
+        const curPct = target.discordDebuff && enc.timeMs <= target.discordDebuff.untilMs ? target.discordDebuff.reductionPct : 0;
+        target.discordDebuff = { reductionPct: Math.max(curPct, p.debuff.reductionPct), untilMs };
+        if (p.skillId === 'bard-discord') {
+          (target.bardDiscordBy ??= new Map()).set(p.source, untilMs);
+        }
         enc.events.push({ t: enc.timeMs, type: 'discord-debuff', source: p.source, target: target.id, untilMs });
       }
       const scarlet = p.skillId === 'samurai-scarlet-crescent';
       if (p.bleed && living(target) && (!scarlet || (landed && !landed.immune))) {
+        const sameIgnite = p.skillId === 'wizard-ignite' && target.bleed?.skillId === 'wizard-ignite'
+          && target.bleed.source === p.source && target.bleed.untilMs > enc.timeMs;
+        const untilMs = enc.timeMs + p.bleed.durationMs;
         const bleed = {
           source: p.source,
           skillId: p.skillId ?? undefined,
           damage: p.bleed.damage,
-          nextTickMs: enc.timeMs + (skillStatusEffect(p.skillId ?? '').tickMs || SKILL_TUNING.shadowStar.bleedTickMs),
-          untilMs: enc.timeMs + p.bleed.durationMs,
+          nextTickMs: sameIgnite ? target.bleed!.nextTickMs : enc.timeMs + (skillStatusEffect(p.skillId ?? '').tickMs || SKILL_TUNING.shadowStar.bleedTickMs),
+          untilMs,
         };
         if (scarlet) target.scarletBleed = bleed;
         else target.bleed = bleed;
+        if (p.skillId === 'wizard-ignite') {
+          (target.ignitedBy ??= new Map()).set(p.source, untilMs);
+        }
       }
       continue;
     }
@@ -7928,8 +8168,8 @@ function tryNewActive(enc: Encounter, actor: Combatant, target: Combatant | null
     return true;
   }
   for (const state of actor.skillStates ?? []) {
-    // Keep the established auto-selection order for Lullaby and Ninpou Flame (prioritized after Shadow Clone / Thunder Seal).
-    if (state.skillId === 'bard-lullaby' || state.skillId === 'ninja-ninpou-flame') continue;
+    // Keep the established auto-selection order for Tempo Break and Ninpou Flame (prioritized after Shadow Clone / Thunder Seal).
+    if (state.skillId === TEMPO_BREAK || state.skillId === 'ninja-ninpou-flame') continue;
     const aim = candidate(state.skillId);
     if (!aim) continue;
     if (aim !== actor) faceToward(enc, actor, aim.pos);
@@ -8003,6 +8243,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   if (actor.songBuff && enc.timeMs > actor.songBuff.untilMs) actor.songBuff = null;
   if (actor.triggerRush && enc.timeMs > actor.triggerRush.untilMs) actor.triggerRush = null;
   if (actor.bladeRhythm && enc.timeMs >= actor.bladeRhythm.untilMs) actor.bladeRhythm = undefined;
+  if (actor.stillwaterDraw && enc.timeMs >= actor.stillwaterDraw.untilMs) actor.stillwaterDraw = null;
   if (actor.experimentalElixirUntilMs !== undefined && actor.experimentalElixirUntilMs <= enc.timeMs) {
     actor.experimentalElixirUntilMs = undefined;
   }
@@ -8027,6 +8268,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   actor.poison = stepDamageOverTime(enc, actor, actor.poison, SKILL_TUNING.miasmaPool.poisonTickMs);
   if (actor.hp <= 0) return;
   if (actor.discordDebuff && enc.timeMs > actor.discordDebuff.untilMs) actor.discordDebuff = null;
+  if (actor.tempoBreak && enc.timeMs >= actor.tempoBreak.untilMs) actor.tempoBreak = null;
   if (actor.appraiseMark && enc.timeMs > actor.appraiseMark.untilMs) actor.appraiseMark = null;
   if (actor.heavyOverheadDefUntilMs !== undefined && enc.timeMs > actor.heavyOverheadDefUntilMs) actor.heavyOverheadDefUntilMs = undefined;
   if (actor.dragonrendWeakenUntilMs !== undefined && enc.timeMs > actor.dragonrendWeakenUntilMs) actor.dragonrendWeakenUntilMs = undefined;
@@ -8406,6 +8648,12 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
       && skillReady(actor, iaido) && lineClear(enc.room, actor.pos, target.pos)
       && (enc.skillMode === 'auto' || actor.team !== 'hero' || consumeQueuedSkill(enc, actor, iaido))) {
       faceToward(enc, actor, target.pos);
+      if ((enc.skillMode === 'auto' || actor.team !== 'hero')
+        && !(actor.stillwaterDraw && actor.stillwaterDraw.untilMs > enc.timeMs)
+        && skillReady(actor, STILLWATER_DRAW)) {
+        startAttack(enc, actor, actor, STILLWATER_DRAW);
+        return;
+      }
       startAttack(enc, actor, target, iaido);
       return;
     }
@@ -8556,7 +8804,8 @@ function petalWoundFactor(actor: Combatant, now: number) {
   const petal = (actor.petalWoundUntilMs ?? 0) > now ? 1 - PETAL_WOUND_ASPD : 1;
   const briar = (actor.briarSlowAspdUntilMs ?? 0) > now ? 1 - BRIAR_MAELSTROM.aspdSlowPct / 100 : 1;
   const wrath = (actor.wrathElectrocuteUntilMs ?? 0) > now ? 1 - WRATH.electrocuteAspdPct / 100 : 1;
-  return Math.min(petal, briar, wrath);
+  const tempo = actor.tempoBreak && actor.tempoBreak.untilMs > now ? 1 - actor.tempoBreak.aspdCutPct / 100 : 1;
+  return Math.min(petal, briar, wrath, tempo);
 }
 
 /** Effective Attack Speed % at which eligible active skills reach instant (0 ms) release windup. */
@@ -8590,8 +8839,9 @@ function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride =
     * petalWoundFactor(actor, now);
   // Cast Speed scales windup to release for casters. Attack speed scales the rest of the cycle.
   const isCasterWindup = Boolean(actor.caster || actor.bard || actor.anim === AEGIS_SAGE_ANIM || (isLanternClass(actor.anim.id) && clipOverride));
+  const tempoCastMul = actor.tempoBreak && actor.tempoBreak.untilMs > now ? 1 - actor.tempoBreak.castCutPct / 100 : 1;
   const windupScale = isCasterWindup
-    ? Math.max(.05, 1 + (Math.max(0, actor.stats.castSpeedPct + (song?.castSpeedPct ?? 0)) + lanternCastSpeedBonusPct(actor, now) - (lanternPrisonSlow(actor, now) ? 15 : 0)) / 100)
+    ? Math.max(.05, 1 + (Math.max(0, actor.stats.castSpeedPct + (song?.castSpeedPct ?? 0)) + lanternCastSpeedBonusPct(actor, now) - (lanternPrisonSlow(actor, now) ? 15 : 0)) / 100) * tempoCastMul
     : timeScale;
   const impactClipMs = impactTimeMs(clip);
   const castMs = castMsOverride > 0 ? castMsOverride : 0;
@@ -8738,12 +8988,12 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
   const canPlay = Boolean(id);
   const greedy = id === 'merchant-greed-is-good';
   const thornDemo = id === 'druid-guardian-of-thorns';
-  const lullabyDemo = id === 'bard-lullaby';
+  const lullabyDemo = id === TEMPO_BREAK;
   const heal = ['druid-rejuvenation', 'druid-bloom', 'druid-garden-of-eden', 'alchemist-potion-pitcher'].includes(id) || id === 'priest-mend' || id === 'priest-purifying-light' || id === 'alchemist-tonic-toss';
   const allySkill = heal || id === DIVINE_RETRIBUTION || id === GUARDIANS_COVENANT || id === BLESSING_ID || id === 'druid-barkskin' || id === 'priest-guardian-angel' || id === SAGE.ward || ['bard-inspiring-aura', 'bard-battle-song', 'bard-hymn-of-focus', 'crusader-divine-intervention', 'bard-grand-symphony'].includes(id);
   const ranged = isLanternClass(classId) || ['wizard', 'priest', 'bard', 'ninja', 'gunner', 'alchemist', 'aegis-sage', 'archer'].includes(classId);
   const incoming = ['warden-lantern-guard', 'priest-sanctuary', 'brawler-counter-stance', 'fencer-masterful-parry'].includes(id);
-  const self = ['druid-natures-blessing', 'cryomancer-frozen-heart', 'alchemist-experimental-elixir', 'dragoon-dragons-spirit', 'reaper-blood-pact', SAGE.enlightenment, SAGE.barrier, 'wizard-arcane-ward', 'crusader-bastion-of-faith', 'crusader-enrage-call', IRON_REVERSAL, TRIGGER_RUSH, 'fencer-en-garde'].includes(id);
+  const self = ['druid-natures-blessing', 'cryomancer-frozen-heart', 'alchemist-experimental-elixir', 'dragoon-dragons-spirit', 'reaper-blood-pact', SAGE.enlightenment, SAGE.barrier, 'wizard-arcane-ward', 'crusader-bastion-of-faith', 'crusader-enrage-call', IRON_REVERSAL, TRIGGER_RUSH, STILLWATER_DRAW, 'fencer-en-garde'].includes(id);
   const closeRange = id === 'wizard-frost-nova' || incoming;
   const distance = id === YOUMUU_STRIKE ? 3.15 : id === SWORD_SLASH ? 0.65 : id === GOLDEN_VERDICT ? 3.5 : id === RUNAWAY_FORTUNE ? 4.0 : id === 'priest-renovatio' ? 1.8
     : id === 'fencer-feinting-step' ? 1.2 : id === 'samurai-scarlet-crescent' ? 3.3 : id === 'dragoon-dragon-fang' ? 1.85 : id === 'reaper-deaths-arrival' ? 3.4 : id === 'archer-quickstep' ? 1.15 : id === 'fencer-piercing-lunge' ? 3.2 : ranged && !closeRange ? 3 : 1.55;
@@ -8973,7 +9223,7 @@ export function createSkillDemo(classId: LiveClassId, skillId: string | null, ro
         tryBastionOfFaith(enc, hero);
         break;
       case 'bard-inspiring-aura':
-        applyInspiringAura(enc);
+        triggerInspiringAura(enc, hero, skillAllies(enc, hero.team));
         break;
       case 'samurai-blade-reversal':
         hero.stats.flee = 0;

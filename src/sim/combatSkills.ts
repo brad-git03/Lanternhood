@@ -20,7 +20,7 @@ export type LiveSkillId =
   | 'priest-guardian-angel' | 'priest-mend' | 'priest-sanctuary' | 'priest-blessing'
   | 'priest-purifying-light' | 'priest-consecrated-nova' | 'priest-devotion'
   | 'bard-battle-song' | 'bard-discord' | 'bard-resonant-chord' | 'bard-inspiring-aura'
-  | 'bard-hymn-of-focus' | 'bard-lullaby' | 'bard-encore'
+  | 'bard-hymn-of-focus' | 'bard-tempo-break' | 'bard-encore'
   | 'merchant-appraise-weakness' | 'merchant-coin-burst' | 'merchant-greataxe-cleave' | 'merchant-greed-is-good'
   | 'merchant-bribe-distract' | 'merchant-heavy-overhead' | 'merchant-war-chest'
   | 'rogue-killing-intent' | 'rogue-backstab' | 'rogue-fan-of-knives' | 'rogue-evasion'
@@ -35,7 +35,7 @@ export type LiveSkillId =
   | 'gunner-incendiary-round' | 'gunner-backstep-shot' | 'gunner-steady-aim'
   | 'reaper-deaths-arrival' | 'reaper-blood-pact' | 'reaper-blood-harvest' | 'reaper-crimson-eclipse' | 'reaper-executioners-mark' | 'reaper-grim-momentum'
   | 'dragoon-dragon-fang' | 'dragoon-dragons-spirit' | 'dragoon-skyward-leap' | 'dragoon-piercing-skewer' | 'dragoon-dragonrend-sweep' | 'dragoon-tailwind-stride' | 'dragoon-impale'
-  | 'samurai-youmuus-strike' | 'samurai-blade-reversal' | 'samurai-scarlet-crescent' | 'samurai-triple-slash' | 'samurai-death-mark' | 'samurai-crimson-iaido' | 'samurai-blade-rhythm' | 'samurai-heartseeker'
+  | 'samurai-stillwater-draw' | 'samurai-youmuus-strike' | 'samurai-blade-reversal' | 'samurai-scarlet-crescent' | 'samurai-triple-slash' | 'samurai-death-mark' | 'samurai-crimson-iaido' | 'samurai-blade-rhythm' | 'samurai-heartseeker'
   | 'alchemist-catalytic-reaction' | 'alchemist-experimental-elixir' | 'alchemist-miasma-pool' | 'alchemist-tonic-toss' | 'alchemist-volatile-flask' | 'alchemist-volatile-brew' | 'alchemist-alchemical-haste'
   | 'archer-predators-tether' | 'archer-horizon-piercer' | 'archer-skyfall-arrowstorm' | 'archer-quickstep'
   | 'aegis-sage-arcane-downpour' | 'aegis-sage-runic-imprisonment' | 'aegis-sage-arcane-enlightenment' | 'aegis-sage-aegis-ward' | 'aegis-sage-arcane-wisdom' | 'aegis-sage-mystic-resistance' | 'aegis-sage-aether-recovery'
@@ -53,7 +53,7 @@ export const LIVE_SKILLS: Record<'warden' | 'wizard' | 'priest' | 'bard' | 'merc
   warden: ['warden-oathblade-flurry', 'warden-sword-slash', 'warden-moon-slice', 'warden-lantern-bulwark', 'warden-shielded-lunge', 'warden-tempered-strike', 'warden-lantern-guard', 'warden-ember-resolve'],
   wizard: ['wizard-storm-rain', 'wizard-meteor-storm', 'wizard-frost-nova', 'wizard-ignite', 'wizard-firebolt', 'wizard-arcane-ward', 'wizard-arcane-conduit'],
   priest: ['priest-guardian-angel', 'priest-mend', 'priest-purifying-light', 'priest-consecrated-nova', 'priest-blessing', 'priest-sanctuary', 'priest-devotion'],
-  bard: ['bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord', 'bard-lullaby', 'bard-discord', 'bard-inspiring-aura', 'bard-encore'],
+  bard: ['bard-battle-song', 'bard-hymn-of-focus', 'bard-resonant-chord', 'bard-tempo-break', 'bard-discord', 'bard-inspiring-aura', 'bard-encore'],
   merchant: ['merchant-appraise-weakness', 'merchant-greataxe-cleave', 'merchant-bribe-distract', 'merchant-heavy-overhead', 'merchant-coin-burst', 'merchant-greed-is-good', 'merchant-war-chest'],
   rogue: ['rogue-killing-intent', 'rogue-backstab', 'rogue-venom-coating', 'rogue-shadow-step', 'rogue-fan-of-knives', 'rogue-evasion', 'rogue-lethality'],
   ninja: ['ninja-shadow-clone-technique', 'ninja-thunder-seal', 'ninja-shadow-star', 'ninja-caltrops', 'ninja-shuriken-fan', 'ninja-smoke-veil', 'ninja-shadow-reflex'],
@@ -63,7 +63,7 @@ export const LIVE_SKILLS: Record<'warden' | 'wizard' | 'priest' | 'bard' | 'merc
   archer: ['archer-quickstep', 'archer-horizon-piercer', 'archer-skyfall-arrowstorm', 'archer-marked-prey', 'archer-predators-tether', 'archer-eagle-eye'],
   reaper: ['reaper-deaths-arrival', 'reaper-blood-pact', 'reaper-crimson-eclipse', 'reaper-blood-harvest', 'reaper-executioners-mark', 'reaper-grim-momentum'],
   dragoon: ['dragoon-dragons-spirit', 'dragoon-dragon-fang', 'dragoon-dragonrend-sweep', 'dragoon-piercing-skewer', 'dragoon-skyward-leap', 'dragoon-tailwind-stride', 'dragoon-impale'],
-  samurai: ['samurai-blade-reversal', 'samurai-scarlet-crescent', 'samurai-youmuus-strike', 'samurai-triple-slash', 'samurai-crimson-iaido', 'samurai-death-mark', 'samurai-blade-rhythm', 'samurai-heartseeker'],
+  samurai: ['samurai-blade-reversal', 'samurai-scarlet-crescent', 'samurai-stillwater-draw', 'samurai-triple-slash', 'samurai-crimson-iaido', 'samurai-death-mark', 'samurai-blade-rhythm', 'samurai-heartseeker'],
   'aegis-sage': ['aegis-sage-arcane-downpour', 'aegis-sage-runic-imprisonment', 'aegis-sage-arcane-enlightenment', 'aegis-sage-aegis-ward', 'aegis-sage-arcane-wisdom', 'aegis-sage-mystic-resistance', 'aegis-sage-aether-recovery'],
   fencer: ['fencer-en-garde', 'fencer-feinting-step', 'fencer-piercing-lunge', 'fencer-riposte', 'fencer-duelists-precision', 'fencer-masterful-parry', 'fencer-exploit-weakness'],
   alchemist: ['alchemist-tonic-toss', 'alchemist-experimental-elixir', 'alchemist-catalytic-reaction', 'alchemist-miasma-pool', 'alchemist-volatile-flask', 'alchemist-volatile-brew', 'alchemist-alchemical-haste'],
@@ -468,19 +468,22 @@ export const SKILL_TUNING = {
     matk: cfg('wizard-ignite').damage.matkMul,
     speed: cfg('wizard-ignite').speed.projectileSpeed,
     burnDamage: cfg('wizard-ignite').statusEffect.value,
+    burnMatkMul: cfg('wizard-ignite').extra.burnMatkMul ?? 0.25,
     burnDurationMs: cfg('wizard-ignite').durationMs,
   },
   frostNova: {
     base: cfg('wizard-frost-nova').damage.base,
     matk: cfg('wizard-frost-nova').damage.matkMul,
     radiusTiles: cfg('wizard-frost-nova').aoeRange,
-    triggerRange: cfg('wizard-frost-nova').trigger.triggerRange ?? 1.6,
+    triggerRange: cfg('wizard-frost-nova').trigger.triggerRange ?? 2,
     durationMs: cfg('wizard-frost-nova').durationMs,
+    bossSlowPct: cfg('wizard-frost-nova').extra.bossSlowPct ?? 10,
   },
   arcaneConduit: {
     shotsPerTrigger: cfg('wizard-arcane-conduit').trigger.shotsPerTrigger ?? 4,
     mpRestore: cfg('wizard-arcane-conduit').extra.mpRestore ?? 6,
     maxMpRestore: cfg('wizard-arcane-conduit').extra.maxMpRestore ?? 12,
+    icdMs: cfg('wizard-arcane-conduit').extra.icdMs ?? 4000,
   },
   purifyingLight: {
     base: cfg('priest-purifying-light').damage.base,
@@ -499,7 +502,8 @@ export const SKILL_TUNING = {
   },
   devotion: {
     mpRestore: cfg('priest-devotion').extra.mpRestore ?? 2,
-    maxMpRestore: cfg('priest-devotion').extra.maxMpRestore ?? 5,
+    maxMpRestore: cfg('priest-devotion').extra.maxMpRestore ?? 6,
+    icdMs: cfg('priest-devotion').extra.icdMs ?? 2000,
   },
   hymnOfFocus: {
     critChancePct: cfg('bard-hymn-of-focus').extra.critChancePct ?? 15,
@@ -507,10 +511,10 @@ export const SKILL_TUNING = {
     durationMs: cfg('bard-hymn-of-focus').durationMs,
   },
   lullaby: {
-    base: cfg('bard-lullaby').damage.base,
-    matk: cfg('bard-lullaby').damage.matkMul,
-    speed: cfg('bard-lullaby').speed.projectileSpeed,
-    durationMs: cfg('bard-lullaby').durationMs,
+    base: cfg('bard-tempo-break').damage.base,
+    matk: cfg('bard-tempo-break').damage.matkMul,
+    speed: cfg('bard-tempo-break').speed.projectileSpeed,
+    durationMs: cfg('bard-tempo-break').durationMs,
   },
   encore: {
     shotsPerTrigger: cfg('bard-encore').trigger.shotsPerTrigger ?? 3,
@@ -703,7 +707,8 @@ export const SKILL_TUNING = {
   },
   deathMark: {
     damageMul: cfg('samurai-death-mark').damage.atkMul,
-    bonusPct: cfg('samurai-death-mark').statusEffect.value || 30,
+    bonusPct: cfg('samurai-death-mark').statusEffect.value || 20,
+    allyBonusPct: cfg('samurai-death-mark').statusEffect.modifiers.allyBonusPct ?? 10,
     durationMs: cfg('samurai-death-mark').statusEffect.durationMs || 5000,
   },
   crimsonIaido: {
@@ -716,7 +721,8 @@ export const SKILL_TUNING = {
     speedPct: cfg('samurai-blade-rhythm').statusEffect.value || 20,
   },
   heartseeker: {
-    critBonusPct: cfg('samurai-heartseeker').damage.critDamageBonusPct || 35,
+    critBonusPct: cfg('samurai-heartseeker').damage.critDamageBonusPct || 25,
+    maxCritBonusPct: cfg('samurai-heartseeker').extra.maxCritDamageBonusPct ?? 35,
   },
   flaskToss: {
     base: cfg('alchemist-flask-toss').damage.base,
@@ -845,7 +851,9 @@ export function skillBaseCastMs(skillId: string | null, level = 1): number {
 export function skillCastMs(skillId: string | null, level: number, castSpeedPct: number): number {
   const base = skillBaseCastMs(skillId, level);
   if (base <= 0 || (skillId && SKILL_COMBAT_BY_ID[skillId]?.speed.fixedCastTime)) return base;
-  return effectiveCastMs(base, castSpeedPct);
+  const eff = effectiveCastMs(base, castSpeedPct);
+  const minCastMs = skillId ? (SKILL_COMBAT_BY_ID[skillId]?.extra.minCastMs ?? 0) : 0;
+  return minCastMs > 0 ? Math.max(minCastMs, eff) : eff;
 }
 
 const fencerLerp = (min: number, max: number, level: number) =>
@@ -891,4 +899,22 @@ export function grimMomentumScaling(level: number): {
     maxStacks: g.grimMaxStacks,
     durationMs: g.grimDurationMs,
   };
+}
+
+/** Samurai Heartseeker Lv.1–10 linear bonus critical damage (+25 pp to +35 pp). */
+export function samuraiHeartseekerCritDamagePct(level: number): number {
+  const h = SKILL_TUNING.heartseeker;
+  return fencerLerp(h.critBonusPct, h.maxCritBonusPct, level);
+}
+
+/** Priest Devotion MP restored per successful healing cast: 2 + floor((level - 1) / 2). */
+export function priestDevotionMp(level: number): number {
+  const lv = Math.max(1, Math.min(10, Math.floor(level)));
+  return SKILL_TUNING.devotion.mpRestore + Math.floor((lv - 1) / 2);
+}
+
+/** Wizard Arcane Conduit MP restored per 4 regular active spell casts (6 at Lv.1 -> 12 at Lv.10). */
+export function wizardArcaneConduitMp(level: number): number {
+  const t = SKILL_TUNING.arcaneConduit;
+  return Math.round(fencerLerp(t.mpRestore, t.maxMpRestore, level));
 }

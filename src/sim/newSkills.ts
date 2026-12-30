@@ -241,9 +241,15 @@ export function releaseNewSkill(enc: Encounter, hooks: NewSkillHooks, actor: Com
     }
     case 'priest-silenctum': {
       const seal = 'silenctum/ivory-blue-seal';
+      const dmg = Math.max(1, Math.round(actor.stats.magicAttack * (rule?.damage.matkMul ?? 1.3) * power));
+      const markMs = rule?.extra.sacredMarkDurationMs ?? 6000;
       cueAt(seal, initial);
       newSkillAt(enc, artCue(seal, 'interruptCheck'), () => {
         for (const foe of inField(initial, 1.55)) {
+          hooks.hit(actor, atk.id, foe, id, dmg);
+          if (!hooks.alive(foe)) continue;
+          // Apply Sacred Mark (+15% Holy damage from this Priest for 6s; refreshes without stacking), including bosses.
+          (foe.sacredMarks ??= new Map()).set(actor.id, enc.timeMs + markMs);
           if (foe.boss) continue;
           if (foe.attack && !foe.attack.hitApplied && hooks.isSpell(foe, foe.attack.skillId)) {
             emitNewSkillFx(enc, 'silenctum/snapped-rune', foe.pos,

@@ -683,7 +683,8 @@ describe('live Ultimates', () => {
     expect(ally.seraphimDrUntilMs ?? 0).toBeGreaterThan(4000);
     const h = hits(d.e, id).filter((e) => e.target === foe.id);
     expect(h).toHaveLength(5);
-    expect(h.every((e) => e.element === 'holy' && e.hpLost >= 210)).toBe(true);
+    // 140% MATK * 1.25 (Holy vs Shadow element table, no double Undead/Shadow multiplier) = 175
+    expect(h.every((e) => e.element === 'holy' && e.hpLost === 175)).toBe(true);
     expect(d.e.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'sanctuary-wings')).toBe(true);
     expect(d.e.events.filter((e) => e.type === 'ultimate-fx' && e.effect === 'sanctuary-pulse')).toHaveLength(5);
   });

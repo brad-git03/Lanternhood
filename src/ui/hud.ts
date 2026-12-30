@@ -116,6 +116,7 @@ export function describeCombatEvent(e: EncounterEvent, nameOf: (id: string) => s
     case 'charging-wave': return `${t}s  ${nameOf(e.source)} unleashes Charging Wave`;
     case 'sanctuary-field': return `${t}s  ${nameOf(e.source)} projects Sanctuary healing field`;
     case 'resonant-chord': return `${t}s  ${nameOf(e.source)} strums Resonant Chord`;
+    case 'tempo-break-cast': return `${t}s  ${nameOf(e.source)} disrupts enemy tempo with Tempo Break`;
     case 'greataxe-cleave': return `${t}s  ${nameOf(e.source)} swings Greataxe Cleave`;
     case 'fan-of-knives': return `${t}s  ${nameOf(e.source)} throws Fan of Knives`;
     case 'shield-slam': return `${t}s  ${nameOf(e.source)} slams with Shield Slam`;
@@ -126,6 +127,9 @@ export function describeCombatEvent(e: EncounterEvent, nameOf: (id: string) => s
     case 'skyfall-arrowstorm-wave': return '';
     case 'horizon-piercer-hit': return `${t}s  ${nameOf(e.source)}'s Horizon Piercer pierces ${nameOf(e.target)}${e.longshot ? ' (Longshot)' : ''}`;
     case 'predators-tether': return `${t}s  ${nameOf(e.source)} tethers ${nameOf(e.target)}${e.rooted ? ' (Rooted)' : ''}`;
+    case 'lantern-bulwark-cast': return `${t}s  ${nameOf(e.source)} unleashes Lantern Bulwark${e.taunted.length ? ` (taunts ${e.taunted.length})` : ''}`;
+    case 'oathblade-flurry': return `${t}s  ${nameOf(e.source)} slashes with Oathblade Flurry${e.refundMs ? ' (-2s Sword Slash CD)' : ''}`;
+    case 'stillwater-draw-cast': return `${t}s  ${nameOf(e.actor)} enters Stillwater Draw stance`;
     case 'archer-quickstep': return `${t}s  ${nameOf(e.actor)} retreats with Quickstep`;
     case 'archer-pinned': return `${t}s  ${nameOf(e.target)} is slowed`;
     case 'archer-marked': return `${t}s  ${nameOf(e.target)} is marked`;

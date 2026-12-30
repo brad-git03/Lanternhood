@@ -70,7 +70,7 @@ import archerCuffIdle from '../../assets/characters/archer/archer-cuff-idle-4dir
 import swordSwingIcon from '../../assets/ui/skills/lantern-warden/sword-swing.png';
 import temperedStrikeIcon from '../../assets/ui/skills/lantern-warden/tempered-strike.png';
 import lanternGuardIcon from '../../assets/ui/skills/lantern-warden/lantern-guard.png';
-import sweepingCutIcon from '../../assets/ui/skills/lantern-warden/sweeping-cut.png';
+import oathbladeFlurryIcon from '../../assets/ui/skills/warden-oathblade-flurry.png';
 import swordSlashIcon from '../../assets/ui/skills/lantern-warden/sword-slash.png';
 import moonSliceIcon from '../../assets/ui/skills/lantern-warden/moon-slice.png';
 import wizardFireballIcon from '../../assets/ui/skills/wizard/fireball.png';
@@ -146,7 +146,7 @@ import reaperBloodHarvestIcon from '../../assets/ui/skills/reaper/blood-harvest.
 import reaperCrimsonEclipseIcon from '../../assets/ui/skills/reaper/crimson-eclipse.png';
 import reaperExecutionersMarkIcon from '../../assets/ui/skills/reaper/executioners-mark.png';
 import reaperGrimMomentumIcon from '../../assets/ui/skills/reaper/grim-momentum.png';
-import wardenLanternFlareIcon from '../../assets/ui/skills/lantern-warden/lantern-flare.png';
+import lanternBulwarkIcon from '../../assets/ui/skills/warden-lantern-bulwark.png';
 import wardenShieldedLungeIcon from '../../assets/ui/skills/lantern-warden/shielded-lunge.png';
 import wardenEmberResolveIcon from '../../assets/ui/skills/lantern-warden/ember-resolve.png';
 import wizardIgniteIcon from '../../assets/ui/skills/wizard/ignite.png';
@@ -156,7 +156,7 @@ import priestPurifyingLightIcon from '../../assets/ui/skills/priest/purifying-li
 import priestConsecratedNovaIcon from '../../assets/ui/skills/priest/consecrated-nova.png';
 import priestDevotionIcon from '../../assets/ui/skills/priest/devotion.png';
 import bardHymnOfFocusIcon from '../../assets/ui/skills/bard/hymn-of-focus.png';
-import bardLullabyIcon from '../../assets/ui/skills/bard/lullaby.png';
+import bardTempoBreakIcon from '../../assets/ui/skills/bard-tempo-break.png';
 import bardEncoreIcon from '../../assets/ui/skills/bard/encore.png';
 import merchantBribeDistractIcon from '../../assets/ui/skills/merchant/bribe-distract.png';
 import merchantHeavyOverheadIcon from '../../assets/ui/skills/merchant/heavy-overhead.png';
@@ -189,7 +189,7 @@ import dragoonTailwindStrideIcon from '../../assets/ui/skills/dragoon/tailwind-s
 import dragoonImpaleIcon from '../../assets/ui/skills/dragoon/impale.png';
 import samuraiTwinKatanaIcon from '../../assets/ui/skills/samurai/twin-katana.png';
 import samuraiBladeReversalIcon from '../../assets/ui/skills/samurai/blade-reversal.png';
-import youmuusStrikeIcon from '../../assets/ui/skills/samurai/youmuus-strike.png';
+import samuraiStillwaterDrawIcon from '../../assets/ui/skills/samurai-stillwater-draw.png';
 import samuraiScarletCrescentIcon from '../../assets/ui/skills/samurai/scarlet-crescent.png';
 import samuraiTripleSlashIcon from '../../assets/ui/skills/samurai/triple-slash.png';
 import samuraiDeathMarkIcon from '../../assets/ui/skills/samurai/death-mark.png';
@@ -401,7 +401,7 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'warden-sword-swing': swordSwingIcon,
   'warden-tempered-strike': temperedStrikeIcon,
   'warden-lantern-guard': lanternGuardIcon,
-  'warden-sweeping-cut': sweepingCutIcon,
+  'warden-oathblade-flurry': oathbladeFlurryIcon,
   'warden-moon-slice': moonSliceIcon,
   'warden-sword-slash': swordSlashIcon,
   'wizard-fireball': wizardFireballIcon,
@@ -478,7 +478,7 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'reaper-crimson-eclipse': reaperCrimsonEclipseIcon,
   'reaper-executioners-mark': reaperExecutionersMarkIcon,
   'reaper-grim-momentum': reaperGrimMomentumIcon,
-  'warden-lantern-flare': wardenLanternFlareIcon,
+  'warden-lantern-bulwark': lanternBulwarkIcon,
   'warden-shielded-lunge': wardenShieldedLungeIcon,
   'warden-ember-resolve': wardenEmberResolveIcon,
   'wizard-ignite': wizardIgniteIcon,
@@ -488,7 +488,7 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'priest-consecrated-nova': priestConsecratedNovaIcon,
   'priest-devotion': priestDevotionIcon,
   'bard-hymn-of-focus': bardHymnOfFocusIcon,
-  'bard-lullaby': bardLullabyIcon,
+  'bard-tempo-break': bardTempoBreakIcon,
   'bard-encore': bardEncoreIcon,
   'merchant-bribe-distract': merchantBribeDistractIcon,
   'merchant-heavy-overhead': merchantHeavyOverheadIcon,
@@ -524,7 +524,7 @@ export const SKILL_ICONS: Readonly<Record<string, string>> = {
   'samurai-triple-slash': samuraiTripleSlashIcon,
   'samurai-blade-reversal': samuraiBladeReversalIcon,
   'samurai-scarlet-crescent': samuraiScarletCrescentIcon,
-  'samurai-youmuus-strike': youmuusStrikeIcon,
+  'samurai-stillwater-draw': samuraiStillwaterDrawIcon,
   'samurai-death-mark': samuraiDeathMarkIcon,
   'samurai-crimson-iaido': samuraiCrimsonIaidoIcon,
   'samurai-blade-rhythm': samuraiBladeRhythmIcon,

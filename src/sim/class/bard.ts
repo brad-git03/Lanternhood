@@ -45,7 +45,7 @@ export const BARD_FRAMES = bardKit.frames as unknown as Record<
 export const BARD_SOUND_WAVE: SpellDef = {
   id: 'bard-sound-wave',
   baseDamage: 2,
-  matkCoefficient: 0.5,
+  matkCoefficient: 0.65,
   baseCastMs: 0,
 };
 

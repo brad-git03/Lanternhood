@@ -188,15 +188,14 @@
   },
   "wizard-firebolt": {
     "id": "wizard-firebolt",
-    "hitCount": 1,
-    "hitCountPerLevel": 1,
+    "hitCount": 2,
     "troopId": "wizard",
     "name": "Firebolt",
     "kind": "active",
     "category": "single",
     "element": "fire",
     "enabled": true,
-    "cooldownMs": 1500,
+    "cooldownMs": 2000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -207,8 +206,8 @@
       "cyan": 1,
       "purple": 1
     },
-    "effectPerLevel": "+15% bolt damage and +1 hit per level",
-    "description": "Focused lance of flame for rapid single-target burst.",
+    "effectPerLevel": "+15% bolt damage per level. Fixed 2 hits.",
+    "description": "Focused lance of flame dealing 2 × (4 + 85% MATK) Fire magic damage (0.25 s cast).",
     "manaCost": 8,
     "prereq": {
       "skillId": "wizard-fireball",
@@ -224,7 +223,7 @@
     "category": "aoe",
     "element": "water",
     "enabled": true,
-    "cooldownMs": 9000,
+    "cooldownMs": 8000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -235,8 +234,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% storm intensity per level",
-    "description": "Calls down arcane shards across the enemy line, with a chance to freeze non-boss enemies for 1s.",
+    "effectPerLevel": "+15% storm damage per level. 20% freeze chance (once per target per cast) is fixed.",
+    "description": "Calls down 3 × (2 + 65% MATK) arcane shards (1.5 s cast), with a 20% chance to freeze eligible enemies for 1 s (rolled once per target per cast).",
     "manaCost": 16,
     "prereq": {
       "skillId": "wizard-arcane-ward",
@@ -263,8 +262,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% meteor damage per level",
-    "description": "Calls down molten meteors onto a 3x3 target zone.",
+    "effectPerLevel": "+15% meteor damage per level (min 0.9 s cast). +15% Ignite bonus is fixed.",
+    "description": "Calls down 2 × (3 + 115% MATK) molten meteors onto a 4×4 target zone. Deals +15% additional damage against targets affected by this Wizard’s Ignite.",
     "manaCost": 20,
     "prereq": {
       "skillId": "wizard-ignite",
@@ -279,7 +278,7 @@
     "kind": "passive",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 10000,
+    "cooldownMs": 12000,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -290,8 +289,8 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% ward barrier per level",
-    "description": "Weaves a shimmering sigil around the caster.",
+    "effectPerLevel": "+15% base shield per level (capped at 20% Max HP).",
+    "description": "Below 50% HP, weaves a shield for min(5 + 70% MATK, 20% Max HP) lasting 4 s (does not stack).",
     "manaCost": 10,
     "prereq": {
       "skillId": "wizard-fireball",
@@ -354,7 +353,7 @@
     "kind": "active",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 1500,
+    "cooldownMs": 2500,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -366,7 +365,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% healing potency per level",
-    "description": "Restores vitality to the most injured party member.",
+    "description": "Restores 6 + 100% MATK HP to the ally with the lowest HP percentage.",
     "manaCost": 12,
     "prereq": {
       "skillId": "priest-fireball",
@@ -392,8 +391,8 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% sanctuary aura per level",
-    "description": "Projects a 5 s 3x3 healing ring around the Priest and shelters allies against heavy hits.",
+    "effectPerLevel": "+15% sanctuary healing per level. 10% DR and 5 s duration are fixed.",
+    "description": "When a nearby living ally falls below 50% HP, projects a 2.5-tile healing field for 5 s that restores 15% MATK/s (75% total) and grants 10% DR to allies inside. Max one active field per Priest.",
     "manaCost": 10,
     "prereq": {
       "skillId": "priest-purifying-light",
@@ -408,7 +407,7 @@
     "kind": "active",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 8500,
+    "cooldownMs": 18000,
     "maxLevel": 5,
     "powerPerLevelPct": 0,
     "baseCost": {
@@ -419,8 +418,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+2 percentage points to both bonuses per rank",
-    "description": "Grants the entire party bonus physical damage and movement speed for 15 seconds.",
+    "effectPerLevel": "+1 percentage point damage per rank (6%–10% across Lv.1–5). Movement speed is fixed at 10%.",
+    "description": "Grants the party +6%–10% physical and magic damage (Lv.1–5) and +10% movement speed for 12 s.",
     "manaCost": 12,
     "prereq": {
       "skillId": "priest-fireball",
@@ -448,7 +447,7 @@
       "purple": 0
     },
     "effectPerLevel": "+15% pulse power per level",
-    "description": "Strums a resonant chord that launches a sonic pulse.",
+    "description": "Strums a resonant chord that launches a sonic pulse dealing 2 + 65% MATK Wind magic damage.",
     "manaCost": 0
   },
   "bard-grand-symphony": {
@@ -483,9 +482,9 @@
     "kind": "active",
     "category": "buff",
     "enabled": true,
-    "cooldownMs": 9000,
+    "cooldownMs": 12000,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -494,8 +493,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% song potency per level",
-    "description": "Rallies the living party with +20% Attack Speed and Cast Speed.",
+    "effectPerLevel": "Fixed at +20% Attack Speed and Cast Speed for 6 s.",
+    "description": "Rallies living party members with +20% Attack Speed and Cast Speed for 6 s. Refreshes without stacking.",
     "manaCost": 12,
     "prereq": {
       "skillId": "bard-sound-wave",
@@ -522,8 +521,8 @@
       "cyan": 1,
       "purple": 1
     },
-    "effectPerLevel": "+15% discord power per level",
-    "description": "Fires a jarring note that weakens the target’s outgoing damage.",
+    "effectPerLevel": "+15% discord damage per level. Outgoing damage reduction is fixed at 10% for 4 s.",
+    "description": "Fires a jarring note dealing 2 + 80% MATK Shadow magic damage and reducing the target’s outgoing damage by 10% for 4 s.",
     "manaCost": 12,
     "prereq": {
       "skillId": "bard-sound-wave",
@@ -550,11 +549,11 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% chord power per level",
-    "description": "Emits a 2.5-tile sonic burst that damages and weakens nearby foes.",
+    "effectPerLevel": "+15% chord damage per level. Discord bonus damage (+20%) is fixed.",
+    "description": "Emits a 2.5-tile sonic burst dealing 3 hits of 2 + 45% MATK each, with +20% bonus damage against targets affected by this Bard’s Discord.",
     "manaCost": 16,
     "prereq": {
-      "skillId": "bard-lullaby",
+      "skillId": "bard-tempo-break",
       "level": 3
     }
   },
@@ -568,7 +567,7 @@
     "enabled": true,
     "cooldownMs": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 2
@@ -577,9 +576,9 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% aura shield per level",
-    "description": "Grants a protective barrier to all living allies at wave start.",
-    "manaCost": 10,
+    "effectPerLevel": "Fixed shield formula, 5 s duration, and 15 s per-ally internal cooldown.",
+    "description": "Battle Song and Hymn of Focus shield each affected ally for min(60% Bard MATK, 8% ally Max HP) for 5 s (15 s internal cooldown per ally, no extra MP cost).",
+    "manaCost": 0,
     "prereq": {
       "skillId": "bard-battle-song",
       "level": 2
@@ -1767,7 +1766,7 @@
     "element": "fire",
     "enabled": true,
     "cooldownMs": 7000,
-    "manaCost": 14,
+    "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1778,8 +1777,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% burn damage per level",
-    "description": "Sears a foe and inflicts Burn for 4 s.",
+    "effectPerLevel": "+15% initial and burn damage per level. Burn duration (4 s) is fixed.",
+    "description": "Deals 3 + 90% MATK Fire damage and inflicts Burn for 25% MATK/s over 4 s (3 + 190% MATK total). Refreshes without stacking.",
     "prereq": {
       "skillId": "wizard-firebolt",
       "level": 2
@@ -1794,8 +1793,8 @@
     "category": "aoe",
     "element": "water",
     "enabled": true,
-    "cooldownMs": 11000,
-    "manaCost": 16,
+    "cooldownMs": 9000,
+    "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1806,8 +1805,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% frost damage per level",
-    "description": "Chills nearby enemies when they close in.",
+    "effectPerLevel": "+15% frost damage per level. 25% slow (10% vs bosses) for 3 s is fixed.",
+    "description": "Deals 2 + 90% MATK Water damage in a 2-tile radius and slows enemies by 25% (10% vs bosses) for 3 s.",
     "prereq": {
       "skillId": "wizard-arcane-ward",
       "level": 2
@@ -1824,7 +1823,7 @@
     "cooldownMs": 0,
     "manaCost": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -1833,8 +1832,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% mana restore per level",
-    "description": "Every 4th cast restores 6 MP.",
+    "effectPerLevel": "Scales MP restored linearly from 6 (Lv.1) to 12 (Lv.10). 4 s ICD is fixed.",
+    "description": "Every 4 completed regular active spell casts restore 6–12 MP (Lv.1–10; 4 s ICD). Multi-hit spells count once per cast.",
     "prereq": {
       "skillId": "wizard-storm-rain",
       "level": 3
@@ -1860,8 +1859,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% purify heal per level",
-    "description": "Heals an ally, cleanses debuffs, and grants 15% DR.",
+    "effectPerLevel": "+15% heal potency per level. Cleanse (2 debuffs) and 15% DR for 4 s are fixed.",
+    "description": "Heals an ally for 4 + 85% MATK, cleanses up to 2 removable debuffs, and grants 15% DR for 4 s. Can activate above 75% HP when removable debuffs exist.",
     "prereq": {
       "skillId": "priest-mend",
       "level": 2
@@ -1876,8 +1875,8 @@
     "category": "aoe",
     "element": "holy",
     "enabled": true,
-    "cooldownMs": 9500,
-    "manaCost": 16,
+    "cooldownMs": 7500,
+    "manaCost": 14,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1889,7 +1888,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% nova damage per level",
-    "description": "Holy burst hitting foes in 2 tiles (Holy: 150% vs Undead).",
+    "description": "Holy burst dealing 3 + 120% MATK to foes within a 2.5-tile radius (retains Holy elemental advantages).",
     "prereq": {
       "skillId": "priest-blessing",
       "level": 2
@@ -1906,7 +1905,7 @@
     "cooldownMs": 0,
     "manaCost": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -1915,8 +1914,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% devotion potency per level",
-    "description": "Restores 2 MP whenever Priest heals an ally.",
+    "effectPerLevel": "Restores 2 + floor((Lv - 1) / 2) MP once per successful healing cast (2 s ICD).",
+    "description": "Restores 2–6 MP once per successful active healing cast (2 s ICD). Excludes overhealing and passive ticks.",
     "prereq": {
       "skillId": "priest-consecrated-nova",
       "level": 3
@@ -1931,9 +1930,9 @@
     "category": "buff",
     "enabled": true,
     "cooldownMs": 10000,
-    "manaCost": 15,
+    "manaCost": 12,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -1942,24 +1941,24 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% hymn potency per level",
-    "description": "Grants +15% Crit Chance to living allies for 4 s.",
+    "effectPerLevel": "Fixed at +15 pp Crit Chance for 4 s.",
+    "description": "Grants +15 percentage points Crit Chance to living allies for 4 s. Refreshes without stacking.",
     "prereq": {
       "skillId": "bard-battle-song",
       "level": 2
     }
   },
-  "bard-lullaby": {
-    "id": "bard-lullaby",
+  "bard-tempo-break": {
+    "id": "bard-tempo-break",
     "hitCount": 1,
     "troopId": "bard",
-    "name": "Lullaby",
+    "name": "Tempo Break",
     "kind": "active",
     "category": "debuff",
-    "element": "neutral",
+    "element": "wind",
     "enabled": true,
-    "cooldownMs": 11000,
-    "manaCost": 14,
+    "cooldownMs": 12000,
+    "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -1970,8 +1969,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% lullaby damage per level",
-    "description": "Send out a lullaby ripple that weakens the target and can put nearby enemies to sleep for 2 seconds. Damage wakes sleeping targets.",
+    "effectPerLevel": "+15% tempo break damage per level",
+    "description": "Play a dissonant Wind melody (2.5t radius) dealing 90% MATK and reducing enemy ASPD and Cast Speed by 15% (8% vs bosses) for 4s. Persists through damage.",
     "prereq": {
       "skillId": "bard-discord",
       "level": 2
@@ -1988,7 +1987,7 @@
     "cooldownMs": 0,
     "manaCost": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 1
@@ -1997,8 +1996,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% encore MP per level",
-    "description": "Every 3rd skill restores 5 MP and trims ally cooldowns by 1 s.",
+    "effectPerLevel": "Fixed at 5 MP restore, 1 s ally cooldown reduction, and 4 s internal cooldown.",
+    "description": "Every 3 completed regular active skill casts restore 5 MP to Bard and reduce other party members’ regular active skill cooldowns by 1 s (4 s internal cooldown).",
     "prereq": {
       "skillId": "bard-hymn-of-focus",
       "level": 3
@@ -2845,8 +2844,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Cross both katanas to reduce an imminent melee hit by 40%, then answer with a double slash dealing 160% ATK total.",
-    "effectPerLevel": "+15% strike damage per level."
+    "description": "Cross both katanas within a 0.6 s window to reduce an imminent melee hit by 40%, then answer with a double slash dealing 160% ATK total.",
+    "effectPerLevel": "+15% strike damage per level. Counter window and damage reduction are fixed."
   },
   "samurai-scarlet-crescent": {
     "id": "samurai-scarlet-crescent",
@@ -2872,19 +2871,19 @@
     "description": "Launch two crimson crescents up to 4 tiles, each dealing 70% ATK. Hits inflict Bleed for 3 s.",
     "effectPerLevel": "+15% strike damage per level."
   },
-  "samurai-youmuus-strike": {
-    "id": "samurai-youmuus-strike",
+  "samurai-stillwater-draw": {
+    "id": "samurai-stillwater-draw",
     "hitCount": 1,
     "troopId": "samurai",
-    "name": "Youmuu’s Strike",
+    "name": "Stillwater Draw",
     "kind": "active",
-    "category": "aoe",
+    "category": "buff",
     "element": "neutral",
     "enabled": true,
     "cooldownMs": 16000,
     "manaCost": 8,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 3,
       "purple": 2
@@ -2893,8 +2892,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Dash up to 2.5 tiles, then strike enemies inside a 2 × 2 square at your landing point for 125% ATK at rank 1.",
-    "effectPerLevel": "+15% landing damage per level."
+    "description": "Sheathe your katanas for 5 s. Your next Crimson Iaido charges in 0.8 s (down from 2 s) and gains +40% ATK total damage across its five strikes (260% ATK total at Lv.1). Consumed once.",
+    "effectPerLevel": "Fixed at 0.8 s charge and +40% ATK bonus across skill levels."
   },
   "samurai-triple-slash": {
     "id": "samurai-triple-slash",
@@ -2906,7 +2905,7 @@
     "element": "neutral",
     "enabled": true,
     "cooldownMs": 7500,
-    "manaCost": 14,
+    "manaCost": 12,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -2918,7 +2917,7 @@
       "purple": 1
     },
     "effectPerLevel": "+15% triple slash damage per level",
-    "description": "Spins through a series of rapid slashes against nearby enemies."
+    "description": "Spins through three rapid slashes against nearby enemies for 3 × 60% ATK (180% ATK total)."
   },
   "samurai-death-mark": {
     "id": "samurai-death-mark",
@@ -2941,8 +2940,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "effectPerLevel": "+15% mark amplification per level",
-    "description": "Seals a foe with a Death Mark for 5 s, dealing 1.15x damage and increasing incoming damage by 30%."
+    "effectPerLevel": "+15% strike damage per level. Mark amplification is fixed.",
+    "description": "Seals a foe with a Death Mark for 5 s, dealing 115% ATK damage and increasing damage taken by +20% from the owning Samurai or +10% from other allies (mutually exclusive, non-stacking)."
   },
   "samurai-crimson-iaido": {
     "id": "samurai-crimson-iaido",
@@ -2966,7 +2965,7 @@
       "purple": 2
     },
     "effectPerLevel": "+15% iaido damage per level",
-    "description": "Charges for 2 s, then dashes through foes in a 2.8-tile line. Total damage is split across the strikes."
+    "description": "Charges for 2 s (0.8 s with Stillwater Draw), then dashes through foes in a 2.8-tile line for 220% ATK (260% with Stillwater Draw) split across five strikes."
   },
   "samurai-blade-rhythm": {
     "id": "samurai-blade-rhythm",
@@ -2979,7 +2978,7 @@
     "cooldownMs": 0,
     "manaCost": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 1,
       "purple": 2
@@ -2988,8 +2987,8 @@
       "cyan": 1,
       "purple": 2
     },
-    "effectPerLevel": "+15% attack speed buff per level",
-    "description": "Using active skills grants +20% attack speed for 3 s."
+    "effectPerLevel": "Fixed at +20% attack speed for 3 s (refreshes without stacking).",
+    "description": "Using active skills grants +20% attack speed for 3 s. Refreshes duration without stacking."
   },
   "samurai-heartseeker": {
     "id": "samurai-heartseeker",
@@ -3002,7 +3001,7 @@
     "cooldownMs": 0,
     "manaCost": 0,
     "maxLevel": 10,
-    "powerPerLevelPct": 15,
+    "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 2,
       "purple": 2
@@ -3011,8 +3010,8 @@
       "cyan": 2,
       "purple": 2
     },
-    "effectPerLevel": "+15% critical bonus per level",
-    "description": "Critical hits deal +35% bonus damage with a Heartseeker slash."
+    "effectPerLevel": "Scales linearly from +25 pp critical damage at Lv.1 to +35 pp at Lv.10.",
+    "description": "Critical hits gain +25 to +35 percentage points of critical damage (Lv.1–10) with a Heartseeker slash."
   },
   "alchemist-flask-toss": {
     "id": "alchemist-flask-toss",
@@ -3353,7 +3352,7 @@
       "skillId": "wizard-storm-rain",
       "level": 5
     },
-    "description": "Summons a massive thunderstorm over a 4.5-tile area (8-tile range, 1.2s cast; resumes combat after summoning). Unleashes 8 lightning waves (8 × 80% MATK Wind) applying Electrocution (-25% ASPD for 5s), then a colossal central bolt (400% MATK = 1,040% total) ignoring 25% MDEF and stunning for 1s. Mythic (Astral Sovereign Scepter or Lv.10): 6 branching bolts deal +180% MATK.",
+    "description": "Summons a massive thunderstorm over a 4.5-tile area (8-tile range, 1.2 s cast; resumes combat after summoning). Unleashes 8 lightning waves (8 × 80% MATK Wind) applying Electrocution (-25% ASPD for 5 s), then a colossal central bolt (400% MATK = 1,040% total) ignoring 25% MDEF and stunning for 1 s. Mythic (Astral Sovereign Scepter or Lv.10): 6 branching bolts deal 180% MATK combined (30% MATK per bolt).",
     "effectPerLevel": "+15% ultimate damage per level.",
     "element": "wind"
   },
@@ -5283,10 +5282,10 @@
     "category": "debuff",
     "element": "holy",
     "enabled": true,
-    "cooldownMs": 18000,
+    "cooldownMs": 12000,
     "manaCost": 9,
     "maxLevel": 10,
-    "powerPerLevelPct": 0,
+    "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 3,
       "purple": 1
@@ -5295,8 +5294,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Close a seal around enemies, interrupt active spell casts and silence targets for 2 seconds.",
-    "effectPerLevel": "Fixed effect."
+    "description": "Deals 130% MATK Holy damage, interrupts active spell casts, silences eligible enemies for 2 s, and applies Sacred Mark for 6 s (+15% Holy damage from this Priest).",
+    "effectPerLevel": "+15% Holy damage per level. Silence (2 s) and Sacred Mark (+15% Holy for 6 s) are fixed."
   },
   "aegis-sage-volcano": {
     "id": "aegis-sage-volcano",
@@ -5396,16 +5395,15 @@
   },
   "wizard-jupitel-blast": {
     "id": "wizard-jupitel-blast",
-    "hitCount": 1,
-    "hitCountPerLevel": 1,
+    "hitCount": 3,
     "troopId": "wizard",
     "name": "Jupitel Blast",
     "kind": "active",
     "category": "single",
     "element": "wind",
     "enabled": true,
-    "cooldownMs": 11000,
-    "manaCost": 8,
+    "cooldownMs": 9000,
+    "manaCost": 14,
     "maxLevel": 10,
     "powerPerLevelPct": 15,
     "baseCost": {
@@ -5416,8 +5414,8 @@
       "cyan": 2,
       "purple": 1
     },
-    "description": "Launch a lightning orb that strikes one target for 155% MATK as Wind.",
-    "effectPerLevel": "+15% damage and +1 hit per level."
+    "description": "Launch a lightning orb that strikes one target 3 times for 100% MATK each as Wind, ignoring 15% target MDEF.",
+    "effectPerLevel": "+15% damage per level. Fixed 3 hits and 15% MDEF penetration."
   },
   "brawler-meteor-knuckle": {
     "id": "brawler-meteor-knuckle",

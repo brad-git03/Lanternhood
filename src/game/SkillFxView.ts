@@ -196,6 +196,12 @@ import horizonPiercerBurstPng from '../../assets/characters/archer/modular/skill
 import skyfallTargetPng from '../../assets/characters/archer/modular/skills/skyfall-target.png';
 import skyfallWavePng from '../../assets/characters/archer/modular/skills/skyfall-wave.png';
 import predatorsTetherPng from '../../assets/characters/archer/modular/skills/predators-tether.png';
+import lanternBulwarkPulsePng from '../../assets/characters/warden/modular/skills/lantern-bulwark-pulse.png';
+import lanternBulwarkAuraPng from '../../assets/characters/warden/modular/skills/lantern-bulwark-aura.png';
+import oathbladeFlurrySlashPng from '../../assets/characters/warden/modular/skills/oathblade-flurry-slash.png';
+import oathbladeFlurryCritPng from '../../assets/characters/warden/modular/skills/oathblade-flurry-crit.png';
+import stillwaterStancePng from '../../assets/characters/samurai/modular/skills/stillwater-stance.png';
+import stillwaterIaidoSlashPng from '../../assets/characters/samurai/modular/skills/stillwater-iaido-slash.png';
 import bulletRainPng from '../../assets/characters/gunner/modular/skills/bullet-rain.png';
 import bulletRainJson from '../../assets/characters/gunner/modular/skills/bullet-rain.json';
 import chargingWavePng from '../../assets/characters/brawler/modular/skills/charging-wave.png';
@@ -215,6 +221,8 @@ import volleyPng from '../../assets/characters/archer/skills/volley.png';
 import volleyJson from '../../assets/characters/archer/skills/volley.json';
 import resonantChordPng from '../../assets/characters/bard/modular/skills/resonant-chord.png';
 import resonantChordJson from '../../assets/characters/bard/modular/skills/resonant-chord.json';
+import tempoBreakWavePng from '../../assets/characters/bard/modular/skills/tempo-break-wave.png';
+import tempoBreakDebuffPng from '../../assets/characters/bard/modular/skills/tempo-break-debuff.png';
 import greataxeCleavePng from '../../assets/characters/merchant/modular/skills/greataxe-cleave.png';
 import greataxeCleaveJson from '../../assets/characters/merchant/modular/skills/greataxe-cleave.json';
 import holyHealingFieldPng from '../../assets/characters/priest/modular/skills/holy-healing-field.png';
@@ -938,6 +946,24 @@ export const FX = {
   predatorsTether: sheet('fx-archer-predators-tether', predatorsTetherPng, {
     frameSize: { width: 76, height: 76 }, frameCount: 8, frameMs: 85, origin: { x: 38, y: 56 },
   }),
+  lanternBulwarkPulse: sheet('fx-warden-bulwark-pulse', lanternBulwarkPulsePng, {
+    frameSize: { width: 160, height: 92 }, frameCount: 8, frameMs: 52, origin: { x: 80, y: 52 },
+  }),
+  lanternBulwarkAura: sheet('fx-warden-bulwark-aura', lanternBulwarkAuraPng, {
+    frameSize: { width: 76, height: 76 }, frameCount: 8, frameMs: 85, origin: { x: 38, y: 56 },
+  }),
+  oathbladeFlurrySlash: sheet('fx-warden-oathblade-slash', oathbladeFlurrySlashPng, {
+    frameSize: { width: 160, height: 112 }, frameCount: 12, frameMs: 38, origin: { x: 80, y: 66 },
+  }),
+  oathbladeFlurryCrit: sheet('fx-warden-oathblade-crit', oathbladeFlurryCritPng, {
+    frameSize: { width: 160, height: 112 }, frameCount: 12, frameMs: 38, origin: { x: 80, y: 66 },
+  }),
+  stillwaterStance: sheet('fx-samurai-stillwater-stance', stillwaterStancePng, {
+    frameSize: { width: 84, height: 76 }, frameCount: 8, frameMs: 85, origin: { x: 42, y: 56 },
+  }),
+  stillwaterIaidoSlash: sheet('fx-samurai-stillwater-iaido', stillwaterIaidoSlashPng, {
+    frameSize: { width: 160, height: 104 }, frameCount: 10, frameMs: 42, origin: { x: 80, y: 56 },
+  }),
   bulletRain: sheet('fx-gunner-bullet-rain', bulletRainPng, {
     frameSize: bulletRainJson.frameSize,
     frameCount: bulletRainJson.columns,
@@ -986,6 +1012,12 @@ export const FX = {
     frameMs: resonantChordJson.rows[0].frames[0].durationMs,
     durationMs: resonantChordJson.rows[0].frames.map((f) => f.durationMs),
     origin: resonantChordJson.rows[0].origin,
+  }),
+  tempoBreakWave: sheet('fx-bard-tempo-break-wave', tempoBreakWavePng, {
+    frameSize: { width: 160, height: 96 }, frameCount: 8, frameMs: 52, origin: { x: 80, y: 54 },
+  }),
+  tempoBreakDebuff: sheet('fx-bard-tempo-break-debuff', tempoBreakDebuffPng, {
+    frameSize: { width: 60, height: 64 }, frameCount: 8, frameMs: 85, origin: { x: 30, y: 48 },
   }),
   greataxeCleave: sheet('fx-merchant-greataxe-cleave', greataxeCleavePng, {
     frameSize: greataxeCleaveJson.frameSize,
@@ -1490,6 +1522,9 @@ const EFFECT_SKILLS: Partial<Record<EncounterEvent['type'], string>> = {
   'skyfall-arrowstorm-wave': 'archer-skyfall-arrowstorm',
   'horizon-piercer-hit': 'archer-horizon-piercer',
   'predators-tether': 'archer-predators-tether',
+  'lantern-bulwark-cast': 'warden-lantern-bulwark',
+  'oathblade-flurry': 'warden-oathblade-flurry',
+  'stillwater-draw-cast': 'samurai-stillwater-draw',
   'battle-song': 'bard-battle-song',
   'blade-rhythm': 'samurai-blade-rhythm',
   'blood-harvest': 'reaper-blood-harvest',
@@ -1529,6 +1564,7 @@ const EFFECT_SKILLS: Partial<Record<EncounterEvent['type'], string>> = {
   'piercing-skewer': 'dragoon-piercing-skewer',
   'quick-reload': 'gunner-quick-reload',
   'resonant-chord': 'bard-resonant-chord',
+  'tempo-break-cast': 'bard-tempo-break',
   'sanctuary-field': 'priest-sanctuary',
   'shield-slam': 'crusader-shield-slam',
   'shuriken-sparks-burst': 'ninja-shuriken-sparks',
@@ -2725,7 +2761,10 @@ export class SkillFxView {
           const y = g.y - CHEST * this.fxScale;
           const source = enc.actors.find((actor) => actor.id === e.source);
           const slash = this.equippedEffect(source, 'crimson-iaido');
-          if (slash) {
+          if (e.stillwater) {
+            const enhanced = this.play(FX.stillwaterIaidoSlash, g.x, y, e.t, { playbackRate: e.timeScale });
+            enhanced.sprite.setFlipX(e.facing === 'sw' || e.facing === 'nw');
+          } else if (slash) {
             const effect = this.play(slash, g.x, y, e.t, { playbackRate: e.timeScale });
             effect.sprite.setFlipX(e.facing === 'sw' || e.facing === 'nw');
           } else {
@@ -2979,6 +3018,20 @@ export class SkillFxView {
           this.play(FX.skyfallWave, at.x, at.y, e.t);
           break;
         }
+        case 'lantern-bulwark-cast': {
+          const at = project(enc.room.projection, e.at);
+          this.play(FX.lanternBulwarkPulse, at.x, at.y, e.t);
+          break;
+        }
+        case 'oathblade-flurry': {
+          const src = enc.actors.find((a) => a.id === e.source);
+          if (src) {
+            const at = project(enc.room.projection, src.pos);
+            const anim = this.play(e.anyCrit ? FX.oathbladeFlurryCrit : FX.oathbladeFlurrySlash, at.x, at.y - CHEST * 0.25 * this.fxScale, e.t);
+            if (e.facing === 'sw' || e.facing === 'nw') anim.sprite.setFlipX(true);
+          }
+          break;
+        }
         case 'bullet-rain': {
           const { muzzle, angle } = this.playGunnerFire(enc, e.shot, e.t);
           const rain = this.playDirectional(FX.bulletRain, bulletRainJson, e.facing, muzzle.x, muzzle.y, e.t);
@@ -3014,6 +3067,11 @@ export class SkillFxView {
         case 'resonant-chord': {
           const c = project(enc.room.projection, e.center);
           this.play(FX.resonantChord, c.x, c.y, e.t, {}, 1 / this.fxScale);
+          break;
+        }
+        case 'tempo-break-cast': {
+          const c = project(enc.room.projection, e.center);
+          this.play(FX.tempoBreakWave, c.x, c.y, e.t, {}, skillFxScale('bard-tempo-break'));
           break;
         }
         case 'greataxe-cleave': {
@@ -3878,6 +3936,21 @@ export class SkillFxView {
             this.fxScale * skillFxScale('necromancer-soulbound-legion'),
             Math.floor(now / fx.frameMs) % fx.frameCount);
         }
+      }
+      if (actor.samurai && actor.stillwaterDraw && now < actor.stillwaterDraw.untilMs) {
+        const fx = FX.stillwaterStance;
+        overlay(`${key}-stillwater-stance`, fx, at.x, at.y, Math.max(1, Math.round(at.y) + 2),
+          this.fxScale * skillFxScale('samurai-stillwater-draw'), Math.floor(now / fx.frameMs) % fx.frameCount);
+      }
+      if (actor.tempoBreak && now < actor.tempoBreak.untilMs) {
+        const fx = FX.tempoBreakDebuff;
+        overlay(`${key}-tempo-break`, fx, at.x, at.y, Math.max(1, Math.round(at.y) + 2),
+          this.fxScale * skillFxScale('bard-tempo-break'), Math.floor(now / fx.frameMs) % fx.frameCount);
+      }
+      if ((actor.wardenBulwarkDrUntilMs ?? 0) > now) {
+        const fx = FX.lanternBulwarkAura;
+        overlay(`${key}-bulwark-aura`, fx, at.x, at.y, Math.max(1, Math.round(at.y) + 2),
+          this.fxScale * skillFxScale('warden-lantern-bulwark'), Math.floor(now / fx.frameMs) % fx.frameCount);
       }
       if (actor.archerSlow && now < actor.archerSlow.untilMs) {
         const fx = FX.predatorsTether;

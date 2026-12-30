@@ -1168,15 +1168,28 @@ function stepSeraphimSanctuary(enc: Encounter, cast: UltimateCast, actor: Combat
           t: now, type: 'heal', healId: enc.nextEffectId++, source: actor.id,
           target: ally.id, skillId: SERAPHIM_SANCTUARY, amount: ally.hp - before, hpAfter: ally.hp,
         });
+        // Devotion: at most once per Seraphim Sanctuary cast (respecting 2s ICD, no overhealing).
+        if (actor.caster === 'priest' && now >= (actor.devotionReadyAtMs ?? 0)) {
+          const devLevel = (actor.priestDevotionLevel ?? 0) > 0
+            ? actor.priestDevotionLevel!
+            : (actor.skillPower['priest-devotion'] ? 1 : 0);
+          if (devLevel > 0) {
+            const seen = (actor.devotionTriggeredCasts ??= new Set());
+            if (!seen.has(cast.id)) {
+              seen.add(cast.id);
+              actor.devotionReadyAtMs = now + 2000;
+              const mpGain = 2 + Math.floor((devLevel - 1) / 2);
+              actor.mp = Math.min(actor.stats.maxMp ?? 60, actor.mp + mpGain);
+            }
+          }
+        }
       }
       fx(enc, cast, 'sanctuary-heal', ally.pos, { target: ally.id });
     }
-    // Smite enemies inside for 140% MATK Holy (+50% vs Undead/Dark)
+    // Smite enemies inside for 140% MATK Holy (Holy element table applies the single 1.5x Undead/Shadow advantage; no double application).
     const basePulseDmg = cast.damage * SERAPHIM.pulseMatkMul / SERAPHIM.totalMatkMul;
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, SERAPHIM.radius))) {
-      const isUndeadOrDark = undead(foe) || foe.stats.element === 'shadow';
-      const dmg = isUndeadOrDark ? basePulseDmg * SERAPHIM.undeadDarkMul : basePulseDmg;
-      const res = hooks.hit(cast, actor, foe, dmg);
+      const res = hooks.hit(cast, actor, foe, basePulseDmg);
       if (res && !res.immune) {
         fx(enc, cast, 'sanctuary-smite', foe.pos);
       }
@@ -1707,16 +1720,20 @@ function stepHeavensWrath(enc: Encounter, cast: UltimateCast, actor: Combatant |
     }
     cast.count++;
   }
-  // 5460 ms: Mythic Enhancement (Astral Sovereign Scepter or Lv.10): 6 branching bolts (+180% MATK, max 1 extra hit/enemy)
+  // 5460 ms: Mythic Enhancement (Astral Sovereign Scepter or Lv.10): 6 branching bolts dealing 180% MATK combined (30% MATK per bolt; single activation).
   if (cast.count === WRATH.waveTimes.length + 1 && elapsed + EPS >= WRATH.retributionMs) {
     const mythic = !!(caster && (caster.equippedWeaponId === WIZARD_MYTHIC_WEAPON || cast.level >= 10));
-    if (mythic && caster) {
+    if (mythic && caster && !cast.touched.has('ret:fired')) {
+      cast.touched.add('ret:fired');
       fx(enc, cast, 'wrath-retribution', cast.center);
-      const retDmg = cast.damage * WRATH.retributionMatkMul / WRATH.baseTotalMatkMul;
-      for (const foe of enc.actors.filter(a => enemy(caster, a) && dist(a.pos, cast.center) <= WRATH.retributionRadius + EPS)) {
+      const boltDmg = (cast.damage * WRATH.retributionMatkMul / WRATH.baseTotalMatkMul) / WRATH.retributionBoltCount;
+      const foes = enc.actors
+        .filter(a => enemy(caster, a) && dist(a.pos, cast.center) <= WRATH.retributionRadius + EPS)
+        .slice(0, WRATH.retributionBoltCount);
+      for (const foe of foes) {
         if (cast.touched.has('ret:' + foe.id)) continue;
         cast.touched.add('ret:' + foe.id);
-        hooks.hit(cast, caster, foe, retDmg);
+        hooks.hit(cast, caster, foe, boltDmg);
       }
     }
     cast.count++;

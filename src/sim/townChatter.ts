@@ -202,7 +202,7 @@ const SKILL_TEASE: Record<string, readonly string[]> = {
   'priest-consecrated-nova': ['Hallowed ground, coming up!'],
   'bard-battle-song': ['A Battle Song for you!'],
   'bard-resonant-chord': ['Listen to this chord!'],
-  'bard-lullaby': ['Shh... a Lullaby.'],
+  'bard-tempo-break': ['Out of rhythm, out of time!'],
   'rogue-fan-of-knives': ['Fan of Knives. Do not blink.'],
   'rogue-venom-coating': ['Two daggers, one venomous finish.'],
   'ninja-shuriken-fan': ['Shuriken Fan!'],

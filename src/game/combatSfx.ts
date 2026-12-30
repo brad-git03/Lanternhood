@@ -55,7 +55,7 @@ const BASIC_HIT: Record<HeroKit, string> = {
 /** Skill hits with their own impact. `null` means another event already carries the sound. */
 const SKILL_HIT: Record<string, string | null> = {
   'warden-tempered-strike': 'hero_warden_tempered-impact',
-  'warden-sweeping-cut': 'hero_warden_sweeping-cut',
+  'warden-oathblade-flurry': 'hero_warden_sweeping-cut',
   'warden-moon-slice': 'hero_warden_sweeping-cut',
   'wizard-firebolt': 'hero_wizard_firebolt-impact',
   'wizard-storm-rain': null,
@@ -79,12 +79,12 @@ const SKILL_HIT: Record<string, string | null> = {
   'gunner-buckshot-blast': null,
   'gunner-trigger-rush': 'hero_gunner_carbine-shot',
   'gunner-deadeye-cannon': 'hero_gunner_ap-impact',
-  'warden-lantern-flare': 'hero_warden_sweeping-cut',
+  'warden-lantern-bulwark': 'hero_warden_sweeping-cut',
   'warden-shielded-lunge': 'hero_warden_tempered-impact',
   'wizard-ignite': 'hero_wizard_firebolt-impact',
   'wizard-frost-nova': 'hero_wizard_firebolt-impact',
   'priest-consecrated-nova': 'hero_priest_radiant-impact',
-  'bard-lullaby': 'hero_bard_discord',
+  'bard-tempo-break': 'hero_bard_discord',
   'merchant-bribe-distract': 'hero_merchant_coin-burst',
   'merchant-heavy-overhead': 'hero_warden_tempered-impact',
   'rogue-venom-coating': 'hero_rogue_twin-strike',
@@ -482,6 +482,8 @@ export class CombatSfx {
         case 'withering-brand-cast': sound.play('hero_necromancer_soul-curse'); break;
         case 'gravebind-field-spawn': sound.play('hero_necromancer_bone-prison'); break;
         case 'soulbound-legion-cast': sound.play('hero_necromancer_undead-empowerment'); break;
+        case 'stillwater-draw-cast': sound.play('hero_warden_tempered-windup', { rate: 1.2 }); break;
+        case 'tempo-break-cast': sound.play('hero_bard_discord'); break;
         case 'serpent-windup': sound.play('monster_serpent_windup'); break;
         case 'serpent-release': sound.play(e.element === 'fire' ? 'monster_serpent_fire-breath' : 'monster_serpent_ice-cone'); break;
         case 'kharok-rupture-mark': sound.play('monster_regent_sigil', { rate: 0.9 }); break;

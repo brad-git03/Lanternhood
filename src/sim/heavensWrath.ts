@@ -26,10 +26,11 @@ export const WRATH = {
   /** Electrocution: reduces enemy ASPD by 25% for 5 s. */
   electrocuteAspdPct: 25,
   electrocuteMs: 5000,
-  /** Mythic enhancement (Astral Sovereign Scepter or Lv.10): 6 branching bolts for +180% MATK (1 extra hit/enemy). */
+  /** Mythic enhancement (Astral Sovereign Scepter or Lv.10): 6 branching bolts dealing 180% MATK combined (30% MATK per bolt; max 1 activation). */
   retributionMs: 5460,
   retributionRadius: 5.5,
   retributionMatkMul: 1.8,
+  retributionBoltCount: 6,
   /** 5800-6300 ms: clouds fade. */
   totalMs: 6300,
 } as const;

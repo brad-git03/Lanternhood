@@ -28,7 +28,7 @@ export const AREA_SKILLS: ReadonlySet<string> = new Set([
   'reaper-last-reaping', 'brawler-heaven-shattering-fist', 'archer-gale-prism-barrage', 'fencer-starpoint-constellation',
   'dragoon-twin-breath-cataclysm', 'priest-seraphim-sanctuary', 'druid-briar-thorn-maelstrom',
   'crusader-grand-cross-cathedral', 'aegis-sage-runic-convergence',
-  'necromancer-abyssal-damnation', 'cryomancer-glacial-cataclysm', 'warden-trinity-severance',
+  'necromancer-abyssal-damnation', 'cryomancer-glacial-cataclysm', 'warden-trinity-severance', 'warden-lantern-bulwark', 'warden-oathblade-flurry', 'bard-tempo-break',
 ]);
 
 export const DOWNPOUR_PROC_CHANCE = 0.25;

@@ -5,11 +5,11 @@ export const LEGACY_RADIANT_BOLT = 'priest-radiant-bolt';
 export const BLESSING_DURATION_MS = skillStatusEffect(BLESSING_ID).durationMs;
 
 const ranks = [
+  { damagePct: 6, movePct: 10 },
+  { damagePct: 7, movePct: 10 },
   { damagePct: 8, movePct: 10 },
-  { damagePct: 10, movePct: 12 },
-  { damagePct: 12, movePct: 14 },
-  { damagePct: 14, movePct: 16 },
-  { damagePct: 16, movePct: 18 },
+  { damagePct: 9, movePct: 10 },
+  { damagePct: 10, movePct: 10 },
 ];
 
 export function blessingAtRank(rank: number) {
