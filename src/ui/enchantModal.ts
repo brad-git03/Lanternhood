@@ -8,6 +8,10 @@ import {
 import { sound } from '../game/audio';
 import { EQUIPMENT } from '../sim/equipment';
 import { equippedCountOf } from '../sim/progression';
+import arcaneIcon from '../../assets/ui/skills/wizard/arcane-conduit.png';
+import radianceIcon from '../../assets/ui/skills/priest/radiant-bolt.png';
+import ruptureIcon from '../../assets/ui/items/dusk-purple-shard.png';
+import momentumIcon from '../../assets/ui/skills/dragoon/tailwind-stride.png';
 import './toolShopModal.css';
 import './craftModals.css';
 import './enchantModal.css';
@@ -20,9 +24,17 @@ const vfxDuration = (kind: EnchantVfxKind) =>
 /** Full channeling cycles played before the reveal (one cycle is ~665 ms). */
 const CHANNEL_CYCLES = 2;
 
+const RUNE_ICONS: Partial<Record<Affix['id'], string>> = {
+  arcane: arcaneIcon, radiance: radianceIcon, rupture: ruptureIcon, momentum: momentumIcon,
+};
+
 function affixBadge(affix: Affix) {
   const tier = ENCHANT_RARITIES[enchantRarityIndex(affix.rarity)];
-  return `<span class="enchant-badge" data-tier="${tier.id}">${tier.name} · ${AFFIX_NAMES[affix.id]}</span>`;
+  const icon = RUNE_ICONS[affix.id];
+  return `<span class="enchant-badge" data-tier="${tier.id}" data-affix="${affix.id}"
+    title="${describePassive(affix)} · ${describeProc(affix)}">
+    ${icon ? `<img src="${icon}" width="16" height="16" alt="">` : ''}${tier.name} · ${AFFIX_NAMES[affix.id]}
+  </span>`;
 }
 
 function describeProc(affix: Affix) {
@@ -31,27 +43,37 @@ function describeProc(affix: Affix) {
   const { chance, power, cooldownMs } = proc;
   const cooldown = cooldownMs ? ` · ${cooldownMs / 1000}s cooldown` : '';
   switch (affix.id) {
-    case 'blazing': return `${chance}% chance for Burn · ${power}% of HP lost per tick × ${ENCHANT_PROCS.blazing.ticks}${cooldown}`;
+    case 'blazing': return `${chance}% chance for Burn · ${power}% of HP lost per second for ${ENCHANT_PROCS.blazing.ticks}s${cooldown}`;
     case 'frostbite': return `${chance}% chance to slow attacks and movement by ${power}% for ${ENCHANT_PROCS.frostbite.durationMs / 1000}s${cooldown}`;
     case 'vampiric': return `Heal for ${power}% of HP lost on hit`;
-    case 'tempest': return `${chance}% chance to deal ${power}% of HP lost to a nearby foe or strike again${cooldown}`;
+    case 'tempest': return `${chance}% chance to deal ${power}% of HP lost to another foe within ${ENCHANT_PROCS.tempest.range} tiles or strike again${cooldown}`;
     case 'executioner': return `+${power}% damage against foes at ${ENCHANT_PROCS.executioner.thresholdPct}% HP or lower`;
-    case 'aegis': return `${chance}% chance to shield ${power}% of max HP for ${ENCHANT_PROCS.aegis.durationMs / 1000}s${cooldown}`;
+    case 'aegis': return `${chance}% chance after taking HP damage to shield ${power}% of max HP for ${ENCHANT_PROCS.aegis.durationMs / 1000}s${cooldown}`;
+    case 'arcane': return `Arcane Flow · ${chance}% chance on an active non-ultimate cast to reduce the longest remaining non-ultimate skill cooldown by ${power / 1000}s${cooldown}`;
+    case 'radiance': return `Divine Protection · Healing or shielding an ally grants them ${power}% damage reduction for ${ENCHANT_PROCS.radiance.durationMs / 1000}s${cooldown}`;
+    case 'rupture': return `Fractured Defense · ${chance}% chance to reduce armor on physical hits or magic defense on magic hits by ${power}% for ${ENCHANT_PROCS.rupture.durationMs / 1000}s${cooldown}`;
+    case 'momentum': return `Battle Momentum · ${ENCHANT_PROCS.momentum.stacks} landed basic attacks grant +${power}% basic damage for ${ENCHANT_PROCS.momentum.durationMs / 1000}s${cooldown}`;
   }
 }
 
-function describeAffix(affix: Affix | null) {
-  if (!affix) return '<span class="enchant-empty">Empty rune</span>';
+function describePassive(affix: Affix) {
   const b = affixBonuses(affix);
-  const stats = [
+  return [
     b.damagePct && `+${b.damagePct}% damage`,
     b.speedPct && `+${b.speedPct}% attack and cast speed`,
     b.critChancePct && `+${b.critChancePct} pp crit chance`,
     b.critDamagePct && `+${b.critDamagePct} pp crit damage`,
-    b.armorFlat && `+${b.armorFlat} armor`,
-    b.maxHp && `+${b.maxHp} max HP`,
+    b.armorPct && `+${b.armorPct}% armor`,
+    b.maxHpPct && `+${b.maxHpPct}% max HP`,
+    b.activeDamagePct && `+${b.activeDamagePct}% active-skill damage`,
+    b.supportPct && `+${b.supportPct}% outgoing healing and ally shield strength`,
+    b.basicDamagePct && `+${b.basicDamagePct}% basic attack damage`,
   ].filter(Boolean).join(' · ');
-  return `${affixBadge(affix)}<strong>${stats}</strong><small>${describeProc(affix)}</small>`;
+}
+
+function describeAffix(affix: Affix | null) {
+  if (!affix) return '<span class="enchant-empty">Empty rune</span>';
+  return `${affixBadge(affix)}<strong>${describePassive(affix)}</strong><small>${describeProc(affix)}</small>`;
 }
 
 function revealedTierIndex(draft: EnchantDraft) {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SKILL_BY_ID } from './skills';
 import { PartyInput } from '../game/PartyInput';
 import { createBossRaid, startBossRaidFight, stepBossRaid } from './bossRaid';
@@ -493,10 +493,17 @@ describe('Party controls outside the wild maps', () => {
     input.pick(point);
     expect(enc.queuedSkills).toHaveLength(0);
     input.aimFieldSkill(storm);
+    const outside = { gx: enc.room.bounds.minGx - 2, gy: enc.room.bounds.minGy - 2 };
+    input.pick(project(enc.room.projection, outside));
+    expect(enc.queuedSkills).toHaveLength(0);
+    expect(enc.fieldControl).toMatchObject({ reservedSkill: storm, feedback: 'Invalid aim' });
     input.pick(point);
     expect(enc.queuedSkills[0]?.aim?.point).toEqual(hero.pos);
+    expect(enc.fieldControl?.reservedSkill).toBeNull();
+    expect(input.groundCastFeedback()).toBe('Cast confirmed');
     input.moveFieldLeader(1, 0);
     expect(enc.queuedSkills).toHaveLength(0);
+    expect(input.groundCastFeedback()).toBe('');
     input.moveFieldLeader(0, 0);
     const preview = fieldAimPreview(enc, hero, storm, hero.pos);
     input.aimFieldSkill(storm);
@@ -507,6 +514,7 @@ describe('Party controls outside the wild maps', () => {
     else stepEncounter(enc);
     input.afterStep();
     expect(enc.events.find(e => e.type === 'storm-windup')).toMatchObject({ cells: preview?.cells });
+    expect(input.groundCastFeedback()).toBe('Casting');
     expect(enc.fieldControl?.leaderId).toBe('wizard');
     if (war) expect(war.trailLeaderId).toBe(hero.id);
     hero.hp = 0;
@@ -520,6 +528,106 @@ describe('Party controls outside the wild maps', () => {
     input.afterStep();
     expect(enc.fieldControl).toBeUndefined();
     expect(input.session).toBeUndefined();
+  });
+
+  it('defaults Quick Cast off and saves the Desktop preference', () => {
+    const save = createProgression();
+    expect(save.fieldControls.quickCast).toBe(false);
+    expect(normalizeProgression({ fieldControls: { inputMode: 'desktop' } }).fieldControls.quickCast).toBe(false);
+    save.fieldControls.quickCast = true;
+    expect(normalizeProgression(JSON.parse(JSON.stringify(save))).fieldControls.quickCast).toBe(true);
+  });
+
+  it('quick casts Desktop skills at the live cursor and respects Target Snap', () => {
+    const preferences = { ...fieldPreferences('manual'), inputMode: 'desktop' as const };
+    const { fe, enc, hero, foe, control } = field(['wizard', 'priest'], preferences);
+    const ally = enc.actors.find(actor => actor.id === 'priest')!;
+    const storm = 'wizard-storm-rain';
+    const bolt = 'wizard-firebolt';
+    const nova = 'wizard-frost-nova';
+    const mend = 'priest-mend';
+    hero.skillStates = [storm, bolt, nova].map(skillId => ({ skillId, remainingMs: 0, cooldownMs: 8000, lastActivationMs: 0 }));
+    ally.skillStates = [{ skillId: mend, remainingMs: 0, cooldownMs: 8000, lastActivationMs: 0 }];
+    hero.mp = ally.mp = 100;
+    foe.pos = { gx: hero.pos.gx + 1.5, gy: hero.pos.gy };
+    let overCanvas = true;
+    const size = { width: 8192, height: 8192 };
+    const canvas = {
+      ownerDocument: { elementFromPoint: (): object | null => overCanvas ? canvas : null },
+      getBoundingClientRect: () => ({ ...size, left: 0, top: 0, right: size.width, bottom: size.height }),
+    };
+    const graphics = Object.fromEntries([
+      'clear', 'setDepth', 'fillStyle', 'lineStyle', 'fillEllipse', 'strokeEllipse', 'fillTriangle',
+      'fillPoints', 'strokePoints', 'fillCircle', 'strokeCircle', 'lineBetween',
+    ].map(method => [method, vi.fn().mockReturnThis()]));
+    const scene = {
+      add: { graphics: () => graphics },
+      game: { canvas },
+      scale: { gameSize: size },
+      cameras: { main: { zoom: 1, getWorldPoint: (x: number, y: number) => ({ x, y }) } },
+    } as unknown as ConstructorParameters<typeof PartyInput>[0];
+    const input = new PartyInput(scene, () => false);
+    const hover = (point: typeof hero.pos) => {
+      const { x, y } = project(enc.room.projection, point);
+      input.updateAimPointer(x, y);
+    };
+    input.bind(fe, preferences);
+    hover(hero.pos);
+    input.castFieldHotkey(storm);
+    expect(control.reservedSkill).toBe(storm);
+    expect(enc.queuedSkills).toHaveLength(0);
+
+    const quickCast = { ...preferences, quickCast: true };
+    input.bind(fe, quickCast);
+    hover(hero.pos);
+    input.castFieldHotkey(storm);
+    expect(control.reservedSkill).toBeNull();
+    expect(enc.queuedSkills[0]).toMatchObject({ skillId: storm, aim: { point: hero.pos } });
+
+    input.cancelFieldSkill();
+    const distantGround = { gx: hero.pos.gx + 12, gy: hero.pos.gy };
+    hover(distantGround);
+    input.castFieldHotkey(storm);
+    expect(enc.queuedSkills[0]).toMatchObject({ skillId: storm, aim: { point: distantGround }, route: [] });
+    expect(input.groundCastFeedback()).toBe('Walking to cast');
+    input.draw();
+    expect(graphics.strokePoints).not.toHaveBeenCalled();
+    expect(graphics.strokeCircle).not.toHaveBeenCalled();
+
+    // Manually arming the same skill still draws a range polygon and tile outlines.
+    input.aimFieldSkill(storm);
+    input.draw();
+    expect(graphics.strokePoints.mock.calls.map(([points]) => points.length)).toEqual([48, ...Array(9).fill(4)]);
+    input.aimFieldSkill(null);
+
+    hover(foe.pos);
+    input.castFieldHotkey(bolt);
+    expect(enc.queuedSkills[0]).toMatchObject({ skillId: bolt, aim: { enemyId: foe.id } });
+    input.cancelFieldSkill();
+    input.bind(fe, { ...quickCast, targetSnap: false });
+    input.castFieldHotkey(bolt);
+    expect(control.feedback).toBe('No enemy under cursor');
+    expect(enc.queuedSkills).toHaveLength(0);
+
+    overCanvas = false;
+    input.castFieldHotkey(storm);
+    expect(control.feedback).toBe('Move cursor over the battlefield');
+    expect(enc.queuedSkills).toHaveLength(0);
+    input.castFieldHotkey(nova);
+    expect(enc.queuedSkills[0]).toMatchObject({ skillId: nova });
+
+    input.bind(fe, quickCast);
+    expect(input.switchFieldLeader(ally.id)).toBe(true);
+    overCanvas = true;
+    hover(hero.pos);
+    input.castFieldHotkey(mend);
+    expect(enc.queuedSkills[0]).toMatchObject({ skillId: mend, aim: { allyId: hero.id } });
+
+    input.bind(fe, { ...quickCast, inputMode: 'controller' });
+    expect(input.switchFieldLeader(hero.id)).toBe(true);
+    input.castFieldHotkey(storm);
+    expect(control.reservedSkill).toBe(storm);
+    expect(enc.queuedSkills).toHaveLength(0);
   });
 
   it('supports Desktop basic attack range aim, kiting, persistent target pursuit and targetSnap toggle', () => {

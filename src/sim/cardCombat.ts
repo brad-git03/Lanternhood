@@ -1,7 +1,6 @@
-import { soulHealing } from './soulburst/combat';
 import { CARD_STATUS } from './statusEffects';
 import { elementPct, type Element } from './elements';
-import type { Combatant, Encounter } from './encounter';
+import { applyOutgoingHeal, type Combatant, type Encounter } from './encounter';
 import type { MonsterCardId } from './monsterCards';
 
 export interface CardCombatState {
@@ -126,11 +125,10 @@ export function cardHeavyHitReduction(enc: Encounter, target: Combatant, taken: 
 }
 
 function heal(enc: Encounter, source: Combatant, target: Combatant, amount: number, card: MonsterCardId): void {
-  const before = target.hp;
-  target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, amount));
-  if (before < target.hp) enc.events.push({
+  const healed = applyOutgoingHeal(enc, source, target, amount);
+  if (healed > 0) enc.events.push({
     t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: source.id, target: target.id,
-    amount: target.hp - before, hpAfter: target.hp, skillId: card,
+    amount: healed, hpAfter: target.hp, skillId: card,
   });
 }
 

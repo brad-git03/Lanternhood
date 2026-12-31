@@ -1,12 +1,13 @@
 import type Phaser from 'phaser';
 import { project, screenDeltaToGrid, type GridPoint, type ScreenPoint } from '../sim/iso';
 import { canAimFieldAlly, canBasicHitTarget, cancelFieldCast, canAimFieldSkill, needsFieldEnemy, fieldAimPreview,
-  fieldTargetsForLeader, queueManualSkill, requestFieldBasic, requestFieldMove, type Combatant } from '../sim/encounter';
+  fieldTargetsForLeader, queueManualSkill, requestFieldBasic, requestFieldMove, type Combatant, type Encounter } from '../sim/encounter';
 import { clearFieldInput, FIELD_BASIC_AIM, type FieldControlPreferences, type FieldSkillAim } from '../sim/fieldControls';
 import { configureFieldControls, selectFieldLeader, updateFieldLeader, type PartySession } from '../sim/partySession';
 
 /** Magnetic cursor snap radius (in grid tiles) around unit footprints in Desktop mode. */
 export const TARGET_SNAP_RADIUS_TILES = 1.15;
+const CAST_CONFIRM_MS = 320;
 
 /** Scene-specific projection and actor picking, shared combat commands and aim guides. */
 export class PartyInput {
@@ -16,8 +17,16 @@ export class PartyInput {
   private leaderOverlayGraphics?: Phaser.GameObjects.Graphics;
   private lastLeaderId: string | null = null;
   private leaderSwitchAt = 0;
-  private fieldAimPoint?: GridPoint;
-  private fieldAimWorld?: ScreenPoint;
+  private aimPointer?: ScreenPoint;
+  private quickCastRequest?: Encounter['queuedSkills'][number];
+  private groundCast?: {
+    request: Encounter['queuedSkills'][number];
+    point: GridPoint;
+    walk: boolean;
+    confirmedAt: number;
+    submittedAt: number;
+    firstAttackId: number;
+  };
 
   constructor(private scene: Phaser.Scene, private hitTest: (id: string, x: number, y: number) => boolean | undefined,
     private onSwitch?: () => void) {}
@@ -119,7 +128,7 @@ export class PartyInput {
     const control = enc?.fieldControl;
     if (enc && control) {
       if (control.reservedSkill && canAimFieldSkill(control.reservedSkill)) {
-        if (this.castFieldSkill(control.reservedSkill, { point: rawGrid })) this.aimFieldSkill(null);
+        this.castFieldSkill(control.reservedSkill, { point: rawGrid });
         return;
       }
       const skill = control.reservedSkill;
@@ -140,8 +149,7 @@ export class PartyInput {
       }
       if (!target && this.session?.controlPreferences?.inputMode === 'desktop') {
         if (requestFieldMove(enc, rawGrid)) {
-          this.fieldAimPoint = undefined;
-          this.fieldAimWorld = undefined;
+          this.groundCast = undefined;
         }
         return;
       }
@@ -181,15 +189,20 @@ export class PartyInput {
     if (!enc?.fieldControl) return;
     this.aimFieldSkill(null);
     if (enc.queuedSkills.length) cancelFieldCast(enc);
+    this.groundCast = undefined;
   }
 
   clearFieldControls(): void {
     const enc = this.session?.encounter;
     if (!enc?.fieldControl) return;
+    if (this.groundCast || (enc.fieldControl.reservedSkill && canAimFieldSkill(enc.fieldControl.reservedSkill))) {
+      enc.fieldControl.feedback = '';
+    }
     clearFieldInput(enc.fieldControl);
     enc.queuedSkills = enc.queuedSkills.filter((request) => request.actorId !== enc.fieldControl?.leaderId);
-    this.fieldAimPoint = undefined;
-    this.fieldAimWorld = undefined;
+    this.aimPointer = undefined;
+    this.quickCastRequest = undefined;
+    this.groundCast = undefined;
   }
 
   fieldBasicAttack(): boolean {
@@ -245,25 +258,65 @@ export class PartyInput {
     return this.fieldPointerAt(clientX, clientY)?.grid;
   }
 
-  updateAimPointer(clientX: number, clientY: number): GridPoint | undefined {
-    const hit = this.fieldPointerAt(clientX, clientY);
-    this.fieldAimWorld = hit?.world;
-    if (this.session?.encounter.fieldControl?.reservedSkill) {
-      this.fieldAimPoint = hit?.grid;
-    }
-    return hit?.grid;
+  updateAimPointer(clientX: number, clientY: number): void {
+    this.aimPointer = { x: clientX, y: clientY };
   }
 
-  aimFieldSkill(skillId: string | null, point?: GridPoint): void {
+  clearAimPointer(): void {
+    this.aimPointer = undefined;
+  }
+
+  aimFieldSkill(skillId: string | null): void {
     const control = this.session?.encounter.fieldControl;
     if (!control) return;
-    if (skillId && control.reservedSkill !== skillId) cancelFieldCast(this.session!.encounter);
+    if (skillId && control.reservedSkill !== skillId) {
+      cancelFieldCast(this.session!.encounter);
+      this.groundCast = undefined;
+    }
+    if (skillId === null && control.reservedSkill && canAimFieldSkill(control.reservedSkill)) control.feedback = '';
     if (skillId && skillId !== FIELD_BASIC_AIM) control.moveRoute = undefined;
     control.reservedSkill = skillId;
-    if (point !== undefined || skillId === null) this.fieldAimPoint = point;
   }
 
-  castFieldSkill(skillId: string, aim?: FieldSkillAim): boolean {
+  castFieldHotkey(skillId: string): void {
+    const enc = this.session?.encounter;
+    const control = enc?.fieldControl;
+    if (!enc || !control || enc.waveClearedAt !== null || enc.winner !== null) return;
+    this.aimFieldSkill(null);
+    const groundAim = canAimFieldSkill(skillId);
+    const allyAim = canAimFieldAlly(skillId);
+    const enemyAim = needsFieldEnemy(skillId);
+    const preferences = this.session?.controlPreferences;
+    if (preferences?.inputMode !== 'desktop' || !preferences.quickCast || !(groundAim || allyAim || enemyAim)) {
+      if (groundAim) this.aimFieldSkill(skillId);
+      else this.castFieldSkill(skillId);
+      return;
+    }
+
+    const canvas = this.scene.game.canvas;
+    const cursor = this.aimPointer;
+    const pointer = cursor && canvas.ownerDocument.elementFromPoint(cursor.x, cursor.y) === canvas
+      ? this.fieldPointerAt(cursor.x, cursor.y) : undefined;
+    if (!pointer) {
+      control.feedback = 'Move cursor over the battlefield';
+      return;
+    }
+    if (groundAim) {
+      this.castFieldSkill(skillId, { point: pointer.grid }, { quickCast: true });
+      return;
+    }
+    const target = this.resolveUnitTarget(this.unitCandidates(skillId), pointer.world, pointer.grid, this.snapEnabledFor(skillId));
+    if (!target) {
+      control.feedback = allyAim ? 'No ally under cursor' : 'No enemy under cursor';
+      return;
+    }
+    const aim = allyAim ? { allyId: target.id } : { enemyId: target.id };
+    if (this.castFieldSkill(skillId, aim, { quickCast: true })) {
+      control.targetId = null;
+    }
+  }
+
+  castFieldSkill(skillId: string, aim?: FieldSkillAim, options?: { quickCast: boolean }): boolean {
     const enc = this.session?.encounter;
     const control = enc?.fieldControl;
     const leader = enc?.actors.find((actor) => actor.id === control?.leaderId);
@@ -278,11 +331,47 @@ export class PartyInput {
       return false;
     }
     const queued = queueManualSkill(enc, leader.id, skillId, aim);
+    if (queued) this.quickCastRequest = options?.quickCast ? enc.queuedSkills.at(-1) : undefined;
+    if (queued && preview && aim?.point) {
+      this.aimFieldSkill(null);
+      this.groundCast = {
+        request: enc.queuedSkills.at(-1)!,
+        point: preview.center ?? preview.arrow ?? aim.point,
+        walk: Boolean(preview.walk),
+        confirmedAt: performance.now(),
+        submittedAt: enc.timeMs,
+        firstAttackId: enc.nextAttackId,
+      };
+    } else if (queued) {
+      this.groundCast = undefined;
+    }
     if (queued && aim?.enemyId) {
       this.inspectedMonster = enc.actors.find(actor => actor.id === aim.enemyId && actor.monster);
     }
     control.feedback = queued ? '' : 'Skill unavailable';
     return queued;
+  }
+
+  private groundCastInWindup(enc: Encounter, leader: Combatant): boolean {
+    const cast = this.groundCast;
+    if (!cast || cast.request.actorId !== leader.id || enc.queuedSkills.includes(cast.request)) return false;
+    const attack = leader.attack;
+    return Boolean((attack?.skillId === cast.request.skillId && attack.id >= cast.firstAttackId && !attack.hitApplied)
+      || enc.ultimates?.some(ultimate => ultimate.source === leader.id && ultimate.skillId === cast.request.skillId
+        && ultimate.started >= cast.submittedAt && !ultimate.released));
+  }
+
+  groundCastFeedback(): string {
+    const enc = this.session?.encounter;
+    const cast = this.groundCast;
+    const leader = enc?.actors.find(actor => actor.id === enc.fieldControl?.leaderId);
+    if (!enc || !leader || !cast || cast.request.actorId !== leader.id) return '';
+    if (enc.queuedSkills.includes(cast.request)) {
+      return enc.fieldControl?.feedback || (cast.walk ? 'Walking to cast'
+        : leader.attack || leader.cooldownMs > 0 ? 'Cast queued' : 'Cast confirmed');
+    }
+    if (this.groundCastInWindup(enc, leader)) return 'Casting';
+    return !enc.fieldControl?.feedback && performance.now() - cast.confirmedAt < CAST_CONFIRM_MS ? 'Cast confirmed' : '';
   }
 
   draw(): void {
@@ -300,11 +389,14 @@ export class PartyInput {
       this.lastLeaderId = leader.id;
       this.leaderSwitchAt = now;
     }
-    const queued = enc.queuedSkills.find(q => q.actorId === leader.id && (q.aim?.point || q.aim?.enemyId || q.aim?.allyId));
+    const queued = enc.queuedSkills.find(q => q !== this.quickCastRequest && q.actorId === leader.id
+      && (q.aim?.point || q.aim?.enemyId || q.aim?.allyId));
     const id = control.reservedSkill ?? queued?.skillId;
     const recipient = queued?.aim?.enemyId ?? queued?.aim?.allyId;
     const pursued = recipient ? enc.actors.find(a => a.id === recipient) : undefined;
-    const point = pursued?.pos ?? this.fieldAimPoint ?? queued?.aim?.point ?? leader.pos;
+    const pointer = control.reservedSkill && this.aimPointer
+      ? this.fieldPointerAt(this.aimPointer.x, this.aimPointer.y) : undefined;
+    const point = control.reservedSkill ? pointer?.grid : pursued?.pos ?? queued?.aim?.point;
     const showLeaderMark = leader.hp > 0 && leader.state !== 'gone' && leader.state !== 'dead';
     if (!showLeaderMark && !control.targetId && !id && !control.moveRoute) return;
     const g = this.fieldControlGraphics ??= this.scene.add.graphics().setDepth(-69);
@@ -363,8 +455,22 @@ export class PartyInput {
         : 0xfbc268;
       g.lineStyle(2, ringColor, 0.95).strokeEllipse(p.x, p.y, this.projection.halfW * 1.55, this.projection.halfH * 1.55);
     }
+    const cast = this.groundCast;
+    if (cast?.request.actorId === leader.id && cast.request !== this.quickCastRequest
+        && now - cast.confirmedAt < CAST_CONFIRM_MS
+        && (enc.queuedSkills.includes(cast.request) || !control.feedback)) {
+      const center = project(this.projection, cast.point);
+      const progress = (now - cast.confirmedAt) / CAST_CONFIRM_MS;
+      const zoom = this.scene.cameras.main.zoom;
+      const size = (10 + 12 * progress) / zoom;
+      this.leaderOverlayGraphics?.lineStyle(2 / zoom, cast.walk ? 0xffcf62 : 0x77edac, 1 - progress)
+        .strokeCircle(center.x, center.y, size);
+    } else if (cast && now - cast.confirmedAt >= CAST_CONFIRM_MS
+        && !enc.queuedSkills.includes(cast.request) && !this.groundCastInWindup(enc, leader)) {
+      this.groundCast = undefined;
+    }
     if (!id) return;
-    const preview = fieldAimPreview(enc, leader, id, point);
+    const preview = fieldAimPreview(enc, leader, id, point ?? leader.pos);
     if (!preview) return;
     const color = preview.valid ? 0x77edac : preview.walk ? 0xffcf62 : 0xff746a;
     if (pursued) {
@@ -378,8 +484,8 @@ export class PartyInput {
         return { gx: leader.pos.gx + Math.cos(angle) * range, gy: leader.pos.gy + Math.sin(angle) * range };
       }), 0x92dafa, 0.045);
     }
-    if (control.reservedSkill === id && this.isUnitAim(id) && this.fieldAimWorld && this.fieldAimPoint) {
-      const hovered = this.resolveUnitTarget(this.unitCandidates(id), this.fieldAimWorld, this.fieldAimPoint, this.snapEnabledFor(id));
+    if (control.reservedSkill === id && this.isUnitAim(id) && pointer) {
+      const hovered = this.resolveUnitTarget(this.unitCandidates(id), pointer.world, pointer.grid, this.snapEnabledFor(id));
       if (hovered) {
         const inRange = id === FIELD_BASIC_AIM
           ? canBasicHitTarget(enc, leader, hovered)
@@ -390,13 +496,14 @@ export class PartyInput {
         g.lineStyle(1.5, snapColor, 0.55).strokeEllipse(hp.x, hp.y, this.projection.halfW * 1.35, this.projection.halfH * 1.35);
       }
     }
-    if (preview.cells && preview.center) {
-      const center = preview.center;
-      const radius = Math.sqrt(preview.cells.length) / 2;
-      draw(Array.from({ length: 48 }, (_, i) => ({
-        gx: center.gx + radius * Math.cos(i * Math.PI / 24),
-        gy: center.gy + radius * Math.sin(i * Math.PI / 24),
-      })), color, 0.05);
+    if (!point) return;
+    if (pointer && canAimFieldSkill(id)) {
+      const { x, y } = pointer.world;
+      const zoom = this.scene.cameras.main.zoom;
+      const reticle = this.leaderOverlayGraphics;
+      reticle?.lineStyle(3 / zoom, 0x07131a, 0.9).strokeCircle(x, y, 7 / zoom);
+      reticle?.lineStyle(1.5 / zoom, color, 1).strokeCircle(x, y, 7 / zoom);
+      reticle?.fillStyle(color, 1).fillCircle(x, y, 1.5 / zoom);
     }
     if (preview.arrow) {
       const a = project(this.projection, leader.pos);
@@ -410,7 +517,7 @@ export class PartyInput {
     for (const polygon of preview.polygons ?? []) draw(polygon, color);
     for (const { gx, gy } of preview.cells ?? []) draw([
       { gx, gy }, { gx: gx + 1, gy }, { gx: gx + 1, gy: gy + 1 }, { gx, gy: gy + 1 },
-    ], color);
+    ], color, 0.26);
   }
 
 }

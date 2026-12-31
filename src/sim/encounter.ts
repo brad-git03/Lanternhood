@@ -368,7 +368,10 @@ export interface Combatant {
   shield: { amount: number; untilMs: number; skillId: string; soulBurstSource?: string } | null;
   enchantShield?: { amount: number; untilMs: number };
   enchantFrost?: { slowPct: number; untilMs: number };
-  enchantBurn?: { source: string; damage: number; nextMs: number; ticks: number };
+  enchantBurn?: Map<string, { damage: number; nextMs: number; ticks: number }>;
+  enchantRadiance?: { power: number; untilMs: number };
+  enchantRupture?: Partial<Record<'def' | 'mdef', { power: number; untilMs: number }>>;
+  enchantMomentum?: { attacks: Set<number>; firstAttackId: number; untilMs: number };
   enchantReadyAt?: Partial<Record<AffixId, number>>;
   lifestealRemainder?: number;
   deathArrivalGuardUntilMs?: number;
@@ -2200,12 +2203,24 @@ function applyHit(
   if (grimStacks > 0 && reaperGrimLevel > 0) {
     baseDmg *= 1 + grimStacks * grimMomentumScaling(reaperGrimLevel).damagePerStack;
   }
-  const affixes = !offense.soul && !secondary && attacker?.team !== target.team ? attacker?.stats.weaponAffixes : undefined;
+  const affixes = !offense.soul && !secondary && !attacker?.summon && attacker?.team !== target.team
+    ? attacker?.stats.weaponAffixes : undefined;
+  const skill = skillId ? SKILL_BY_ID[skillId] : undefined;
+  const basicHit = !periodic && (!skillId || skillId === attacker?.basicSkillId || skill?.kind === 'basic');
   let bonusPct = 0;
   let execute = false;
   for (const affix of affixes ?? []) {
     if (!affix) continue;
-    bonusPct += affixBonuses(affix).damagePct ?? 0;
+    const bonuses = affixBonuses(affix);
+    bonusPct += bonuses.damagePct ?? 0;
+    if (skill?.kind === 'active') bonusPct += bonuses.activeDamagePct ?? 0;
+    if (basicHit) {
+      bonusPct += bonuses.basicDamagePct ?? 0;
+      const momentum = attacker?.enchantMomentum;
+      if (affix.id === 'momentum' && momentum && momentum.untilMs > enc.timeMs && attackId >= momentum.firstAttackId) {
+        bonusPct += affixProc(affix)?.power ?? 0;
+      }
+    }
     if (affix.id === 'executioner' && !offense.ultimateProcs?.hit && hpBefore * 100 <= target.stats.maxHp * ENCHANT_PROCS.executioner.thresholdPct) {
       const proc = affixProc(affix);
       if (proc) { bonusPct += proc.power; execute = true; }
@@ -2222,6 +2237,7 @@ function applyHit(
     baseDmg *= 1 + bonusPct / 100;
   }
   const immune = hitElementPct === 0;
+  const canTriggerIncomingEnchant = !offense.soul && attacker && attacker.team !== target.team && !skillId?.startsWith('enchant-');
   const steadyAimBonus = !secondary && offense.shot !== false && attacker?.gunner && attacker.skillPower['gunner-steady-aim']
     && dist(attacker.pos, target.pos) >= SKILL_TUNING.steadyAim.minRangeTiles - 1e-6
     ? Math.min(SKILL_TUNING.steadyAim.maxCritChancePct, SKILL_TUNING.steadyAim.critChancePct * attacker.skillPower['gunner-steady-aim'])
@@ -2301,6 +2317,7 @@ function applyHit(
   if (!offense.ignoreDefense) {
     if (opposingHit) taken = Math.round(taken * cardDefenseMultiplier(enc, target, { ...cardHit, critical, element: hitElement }));
     let remaining = (1 - resistance / 100) * lanternDr(enc, target);
+    remaining *= 1 - activeEnchantPower(target.enchantRadiance, enc.timeMs) / 100;
     if ((target.deathCarouselUntilMs ?? 0) > enc.timeMs) remaining *= 1 - CAROUSEL.reduction;
     const cutsDr = (target.thousandCutsUntilMs ?? 0) > enc.timeMs ? CUTS.dr : 0;
     const evasionDr = target.evasion && enc.timeMs <= target.evasion.untilMs ? target.evasion.reduction : 0;
@@ -2369,7 +2386,8 @@ function applyHit(
     const runicMdefPct = Math.round((1 - runicMdefMultiplier(target.runicMdefShredUntilMs, enc.timeMs)) * 100);
     const skillMdefBypass = magic && !secondary ? (config?.extra.mdefBypassPct ?? 0) : 0;
     const magicArmor = (target.stats.mdef ?? 0)
-      * (1 - Math.max(chemicalShred, lanternCurse(target, enc.timeMs), runicMdefPct) / 100)
+      * (1 - Math.max(chemicalShred, lanternCurse(target, enc.timeMs), runicMdefPct,
+        activeEnchantPower(target.enchantRupture?.mdef, enc.timeMs)) / 100)
       * (target.wrathMdefIgnoreOnce ? 1 - WRATH.finalMdefIgnorePct / 100 : 1)
       * (skillMdefBypass > 0 ? 1 - skillMdefBypass / 100 : 1);
     const magicShare = offense.soul?.magicShare ?? Number(magic);
@@ -2383,6 +2401,7 @@ function applyHit(
       trinityDefMultiplier(target.trinityDefShredUntilMs, enc.timeMs),
       disarmDef,
       heavyOverheadDef,
+      1 - activeEnchantPower(target.enchantRupture?.def, enc.timeMs) / 100,
     );
     const armorBeforeBypass = Math.max(0, magicArmor * magicShare + physArmor * (1 - magicShare) - pierce);
     const domainShred = magic
@@ -2461,6 +2480,7 @@ function applyHit(
         }
         if (rem > 0) {
           guardian.hp = Math.max(minHp, guardian.hp - rem);
+          if (canTriggerIncomingEnchant) tryAegis(enc, guardian);
         }
         enc.events.push({
           t: enc.timeMs, type: 'covenant-intercept',
@@ -2491,6 +2511,7 @@ function applyHit(
     redirect.source.hp = Math.max(0, before - redirect.redirected);
     enc.events.push({ t: enc.timeMs, type: 'ultimate-cost', actor: redirect.source.id, amount: before - redirect.source.hp, cost: 'redirect' });
     if (!redirect.source.hp) kill(enc, redirect.source);
+    else if (canTriggerIncomingEnchant && redirect.source.hp < before) tryAegis(enc, redirect.source);
   }
   if (!target.trainingDummy) target.hp = Math.max(0, hpBefore - taken);
   const hpLost = target.trainingDummy ? taken : hpBefore - target.hp;
@@ -2760,7 +2781,13 @@ function applyHit(
   }
   if (hpLost > 0 && execute) enc.events.push({ t: enc.timeMs, type: 'enchant-proc', affix: 'executioner', target: target.id });
   if (target.hp <= 0) kill(enc, target, attacker);
-  if (spendHit && affixes && attacker && living(attacker) && hpLost > 0) applyEnchantProcs(enc, attacker, target, hpLost);
+  if (hpLost > 0 && canTriggerIncomingEnchant) {
+    if (target.hp > 0 && !target.trainingDummy) tryAegis(enc, target);
+    if (spendHit && !periodic && affixes && living(attacker)) {
+      applyEnchantProcs(enc, attacker, target, hpLost, magic);
+      if (basicHit) buildEnchantMomentum(enc, attacker, attackId);
+    }
+  }
   if (opposingHit && !skillId && hpLost > 0 && living(attacker)) {
     const pact = attacker.bloodPact;
     if (pact && enc.timeMs < pact.untilMs) {
@@ -2891,12 +2918,50 @@ function applyHit(
   return { immune, hpLost };
 }
 
-function applyEnchantProcs(enc: Encounter, attacker: Combatant, target: Combatant, hpLost: number): void {
+function activeEnchantPower(effect: { power: number; untilMs: number } | undefined, now: number): number {
+  return effect && effect.untilMs > now ? effect.power : 0;
+}
+
+function readyEnchant(enc: Encounter, actor: Combatant, id: AffixId) {
+  if (actor.summon || (actor.enchantReadyAt?.[id] ?? 0) > enc.timeMs) return null;
+  const affix = actor.stats.weaponAffixes?.find((rune) => rune?.id === id);
+  return affix ? affixProc(affix) : null;
+}
+
+function activateEnchant(enc: Encounter, actor: Combatant, id: AffixId, target: string): void {
+  (actor.enchantReadyAt ??= {})[id] = enc.timeMs + ENCHANT_PROCS[id].cooldownMs;
+  enc.events.push({ t: enc.timeMs, type: 'enchant-proc', affix: id, target });
+}
+
+function tryAegis(enc: Encounter, actor: Combatant): void {
+  const proc = readyEnchant(enc, actor, 'aegis');
+  if (proc && rollCombatChance(enc, proc.chance) &&
+    grantShield(enc, actor.id, actor, 'enchant-aegis', Math.round(actor.stats.maxHp * proc.power / 100),
+      ENCHANT_PROCS.aegis.durationMs)) {
+    activateEnchant(enc, actor, 'aegis', actor.id);
+  }
+}
+
+function buildEnchantMomentum(enc: Encounter, actor: Combatant, attackId: number): void {
+  if (!readyEnchant(enc, actor, 'momentum')) return;
+  const momentum = actor.enchantMomentum ??= { attacks: new Set(), firstAttackId: 0, untilMs: 0 };
+  if (attackId < momentum.firstAttackId) return;
+  momentum.attacks.add(attackId);
+  if (momentum.attacks.size < ENCHANT_PROCS.momentum.stacks) return;
+  momentum.attacks.clear();
+  momentum.firstAttackId = enc.nextAttackId;
+  momentum.untilMs = enc.timeMs + ENCHANT_PROCS.momentum.durationMs;
+  activateEnchant(enc, actor, 'momentum', actor.id);
+}
+
+function applyEnchantProcs(enc: Encounter, attacker: Combatant, target: Combatant, hpLost: number, magic: boolean): void {
   for (const affix of attacker.stats.weaponAffixes ?? []) {
-    if (!affix || affix.id === 'executioner') continue;
-    const proc = affixProc(affix);
-    if (!proc || (attacker.enchantReadyAt?.[affix.id] ?? 0) > enc.timeMs) continue;
-    if ((affix.id === 'blazing' || affix.id === 'frostbite') && !living(target)) continue;
+    if (!affix) continue;
+    const { id } = affix;
+    if (id !== 'blazing' && id !== 'frostbite' && id !== 'vampiric' && id !== 'tempest' && id !== 'rupture') continue;
+    const proc = readyEnchant(enc, attacker, id);
+    if (!proc) continue;
+    if ((id === 'blazing' || id === 'frostbite' || id === 'rupture') && !living(target)) continue;
     if (proc.chance < 100 && !rollCombatChance(enc, proc.chance)) continue;
 
     let visualTarget = target.id;
@@ -2904,13 +2969,13 @@ function applyEnchantProcs(enc: Encounter, attacker: Combatant, target: Combatan
       case 'blazing': {
         const { tickMs, ticks } = ENCHANT_PROCS.blazing;
         const damage = Math.max(1, Math.round(hpLost * proc.power / 100));
-        if (target.enchantBurn && target.enchantBurn.damage > damage) continue;
-        target.enchantBurn = { source: attacker.id, damage, ticks, nextMs: enc.timeMs + tickMs };
+        (target.enchantBurn ??= new Map()).set(attacker.id, { damage, ticks, nextMs: enc.timeMs + tickMs });
         break;
       }
       case 'frostbite': {
-        if (target.enchantFrost && target.enchantFrost.untilMs > enc.timeMs && target.enchantFrost.slowPct > proc.power) continue;
-        target.enchantFrost = { slowPct: proc.power, untilMs: enc.timeMs + ENCHANT_PROCS.frostbite.durationMs };
+        const slowPct = target.boss ? Math.min(proc.power, SKILL_TUNING.frostNova.bossSlowPct) : proc.power;
+        if (target.enchantFrost && target.enchantFrost.untilMs > enc.timeMs && target.enchantFrost.slowPct > slowPct) continue;
+        target.enchantFrost = { slowPct, untilMs: enc.timeMs + ENCHANT_PROCS.frostbite.durationMs };
         break;
       }
       case 'vampiric': {
@@ -2943,15 +3008,14 @@ function applyEnchantProcs(enc: Encounter, attacker: Combatant, target: Combatan
           undefined, 'enchant-tempest', true);
         break;
       }
-      case 'aegis': {
-        visualTarget = attacker.id;
-        grantShield(enc, attacker.id, attacker, 'enchant-aegis',
-          Math.round(attacker.stats.maxHp * proc.power / 100), ENCHANT_PROCS.aegis.durationMs);
+      case 'rupture': {
+        const defense = magic ? 'mdef' : 'def';
+        if ((target.stats[defense] ?? 0) <= 0 || activeEnchantPower(target.enchantRupture?.[defense], enc.timeMs) > proc.power) continue;
+        (target.enchantRupture ??= {})[defense] = { power: proc.power, untilMs: enc.timeMs + ENCHANT_PROCS.rupture.durationMs };
         break;
       }
     }
-    (attacker.enchantReadyAt ??= {})[affix.id] = enc.timeMs + proc.cooldownMs;
-    enc.events.push({ t: enc.timeMs, type: 'enchant-proc', affix: affix.id, target: visualTarget });
+    activateEnchant(enc, attacker, id, visualTarget);
   }
 }
 
@@ -3029,11 +3093,44 @@ function activeShield(enc: Encounter, target: Combatant) {
   return shield;
 }
 
-function grantShield(enc: Encounter, source: string, target: Combatant, skillId: string, amount: number, durationMs: number): void {
+function radianceSupportPct(source: Combatant | undefined): number {
+  const rune = source?.stats.weaponAffixes?.find((affix) => affix?.id === 'radiance');
+  return rune ? affixBonuses(rune).supportPct ?? 0 : 0;
+}
+
+export function tryRadiance(enc: Encounter, source: Combatant | undefined, target: Combatant): void {
+  if (!source || source === target || source.team !== target.team || !living(source)) return;
+  const proc = readyEnchant(enc, source, 'radiance');
+  if (!proc || activeEnchantPower(target.enchantRadiance, enc.timeMs) > proc.power) return;
+  target.enchantRadiance = { power: proc.power, untilMs: enc.timeMs + ENCHANT_PROCS.radiance.durationMs };
+  activateEnchant(enc, source, 'radiance', target.id);
+}
+
+export function applyOutgoingHeal(enc: Encounter, source: Combatant | undefined, target: Combatant, amount: number): number {
+  const bonus = radianceSupportPct(source);
+  const outgoing = bonus > 0 ? Math.round(amount * (1 + bonus / 100)) : amount;
+  const healed = Math.min(target.stats.maxHp - target.hp, soulHealing(enc, target, outgoing));
+  if (healed > 0) {
+    target.hp += healed;
+    tryRadiance(enc, source, target);
+  }
+  return healed;
+}
+
+export function radianceShieldAmount(source: Combatant, target: Combatant, amount: number): number {
+  if (source === target || source.team !== target.team) return amount;
+  const bonus = radianceSupportPct(source);
+  return bonus > 0 ? Math.round(amount * (1 + bonus / 100)) : amount;
+}
+
+function grantShield(enc: Encounter, source: string, target: Combatant, skillId: string, amount: number, durationMs: number): boolean {
+  const caster = source !== target.id && !skillId.startsWith('enchant-') && skillId !== SOUL_BURST_ACTION
+    ? enc.actors.find((a) => a.id === source && a.team === target.team) : undefined;
+  if (caster) amount = radianceShieldAmount(caster, target, amount);
   amount = Math.min(amount, Math.floor(target.stats.maxHp * SKILL_CAPS.shieldMaxHpPct / 100));
   const untilMs = enc.timeMs + durationMs;
   const current = activeShield(enc, target);
-  if (amount <= 0 || (current && (current.amount > amount || (current.amount === amount && current.untilMs >= untilMs)))) return;
+  if (amount <= 0 || (current && (current.amount > amount || (current.amount === amount && current.untilMs >= untilMs)))) return false;
   target.shield = null;
   target.enchantShield = undefined;
   if (skillId === 'enchant-aegis') target.enchantShield = { amount, untilMs };
@@ -3041,6 +3138,8 @@ function grantShield(enc: Encounter, source: string, target: Combatant, skillId:
     ...(skillId === SOUL_BURST_ACTION ? { soulBurstSource: source } : {}),
   };
   enc.events.push({ t: enc.timeMs, type: 'shield', source, target: target.id, skillId, amount, untilMs });
+  tryRadiance(enc, caster, target);
+  return true;
 }
 
 function tryBastionOfFaith(enc: Encounter, crusader: Combatant): void {
@@ -3259,6 +3358,17 @@ function startCooldown(enc: Encounter, actor: Combatant, id: string): void {
     actor.mp = Math.max(0, actor.mp - cost);
   }
   payHpCost(enc, actor, id);
+  if (SKILL_BY_ID[id]?.kind !== 'active' || isUltimate(id)) return;
+  const arcane = readyEnchant(enc, actor, 'arcane');
+  if (!arcane) return;
+  let longest: SkillCastState | undefined;
+  for (const skill of actor.skillStates ?? []) {
+    if (skill.remainingMs > (longest?.remainingMs ?? 0) &&
+      SKILL_BY_ID[skill.skillId]?.kind === 'active' && !isUltimate(skill.skillId)) longest = skill;
+  }
+  if (!longest || !rollCombatChance(enc, arcane.chance)) return;
+  longest.remainingMs = Math.max(0, longest.remainingMs - arcane.power);
+  activateEnchant(enc, actor, 'arcane', actor.id);
 }
 
 const living = (a: Combatant) => a.state !== 'dead' && a.state !== 'gone';
@@ -5289,10 +5399,8 @@ function newSkillHooks(enc: Encounter): NewSkillHooks {
       return !!result && !result.immune && !barrier;
     },
     heal: (actor, target, amount, skillId) => {
-      const healed = Math.min(target.stats.maxHp - target.hp,
-        soulHealing(enc, target, amount));
+      const healed = applyOutgoingHeal(enc, actor, target, amount);
       if (healed <= 0) return false;
-      target.hp += healed;
       enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: actor.id, target: target.id,
         skillId, amount: healed, hpAfter: target.hp });
       return true;
@@ -5901,14 +6009,12 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const t = SKILL_TUNING.purifyingLight;
       const p = power(atk.skillId);
       const healAmt = Math.round((t.base + actor.stats.magicAttack * t.matk) * p);
-      const before = target.hp;
-      target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, healAmt));
+      const healed = applyOutgoingHeal(enc, actor, target, healAmt);
       const cleanseMax = SKILL_COMBAT_BY_ID['priest-purifying-light']?.extra.cleanseCount ?? 2;
       for (let i = 0; i < cleanseMax; i++) {
         if (!cleanseOneDebuff(target, enc.timeMs)) break;
       }
       target.purifyingDrUntilMs = Math.max(target.purifyingDrUntilMs ?? 0, enc.timeMs + t.durationMs);
-      const healed = target.hp - before;
       triggerPriestDevotion(enc, actor, atk.id, healed);
       enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: actor.id, target: target.id, skillId: atk.skillId!, amount: healed, hpAfter: target.hp });
       return;
@@ -6664,10 +6770,8 @@ function stepSkillEffects(enc: Encounter): void {
     if (enc.timeMs < h.dueMs) { keptHeals.push(h); continue; }
     const target = enc.actors.find((a) => a.id === h.target);
     if (!target || !living(target)) continue;
-    const before = target.hp;
-    target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, h.amount));
-    const healed = target.hp - before;
     const priestSrc = enc.actors.find((a) => a.id === h.source);
+    const healed = applyOutgoingHeal(enc, priestSrc, target, h.amount);
     triggerPriestDevotion(enc, priestSrc, h.id, healed);
     enc.events.push({ t: enc.timeMs, type: 'heal', healId: h.id, source: h.source, target: target.id, skillId: 'priest-mend', amount: healed, hpAfter: target.hp });
   }
@@ -6751,9 +6855,7 @@ function stepSkillEffects(enc: Encounter): void {
       const spread = SKILL_TUNING.sanctuary.spread;
       for (const ally of skillAllies(enc, owner.team)) {
         if (skillAreaContains(spread, owner.pos, ally.pos)) {
-          const before = ally.hp;
-          ally.hp = Math.min(ally.stats.maxHp, ally.hp + soulHealing(enc, ally, f.amount));
-          const healed = ally.hp - before;
+          const healed = applyOutgoingHeal(enc, owner, ally, f.amount);
           if (healed > 0) {
             enc.events.push({
               t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: owner.id, target: ally.id,
@@ -6916,8 +7018,8 @@ function stepProjectiles(enc: Encounter, dt: number): void {
         continue;
       }
       if (p.visual === 'tonic-flask') {
-        const before = target.hp;
-        target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, p.healAmount ?? 0));
+        const source = enc.actors.find((a) => a.id === p.source);
+        const healed = applyOutgoingHeal(enc, source, target, p.healAmount ?? 0);
         target.poison = null;
         target.bleed = null;
         target.discordDebuff = null;
@@ -6928,7 +7030,7 @@ function stepProjectiles(enc: Encounter, dt: number): void {
         // No hit event lands on an ally, so retire the flask sprite explicitly.
         enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'contact' });
         enc.events.push({ t: enc.timeMs, type: 'tonic-burst', source: p.source, target: target.id });
-        enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: p.source, target: target.id, skillId: p.skillId ?? 'alchemist-tonic-toss', amount: target.hp - before, hpAfter: target.hp });
+        enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: p.source, target: target.id, skillId: p.skillId ?? 'alchemist-tonic-toss', amount: healed, hpAfter: target.hp });
         continue;
       }
       if (p.visual === 'catalytic-flask') {
@@ -7217,6 +7319,7 @@ function kill(enc: Encounter, actor: Combatant, attacker?: Combatant): void {
   }
   actor.soulBurstDot = undefined;
   actor.enchantBurn = actor.enchantFrost = actor.enchantShield = undefined;
+  actor.enchantRadiance = actor.enchantRupture = actor.enchantMomentum = undefined;
   actor.lifestealRemainder = 0;
   setState(actor, 'dead');
   enc.events.push({ t: enc.timeMs, type: 'death', actor: actor.id });
@@ -8810,13 +8913,16 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     }
     if (enc.timeMs > dot.untilMs) actor.soulBurstDot?.delete(kind);
   }
-  if (actor.enchantBurn && enc.winner === null && enc.timeMs >= actor.enchantBurn.nextMs) {
-    const burn = actor.enchantBurn;
-    burn.nextMs += ENCHANT_PROCS.blazing.tickMs;
-    if (--burn.ticks === 0) actor.enchantBurn = undefined;
-    applyHit(enc, burn.source, enc.nextAttackId++, actor,
-      { damage: burn.damage, critChancePct: 0, critDamagePct: 100 }, undefined, 'enchant-blazing', true);
-    if (!living(actor)) return;
+  if (actor.enchantBurn && enc.winner === null) {
+    for (const [source, burn] of actor.enchantBurn) {
+      if (enc.timeMs < burn.nextMs) continue;
+      burn.nextMs += ENCHANT_PROCS.blazing.tickMs;
+      if (--burn.ticks === 0) actor.enchantBurn.delete(source);
+      applyHit(enc, source, enc.nextAttackId++, actor,
+        { damage: burn.damage, critChancePct: 0, critDamagePct: 100 }, undefined, 'enchant-blazing', true);
+      if (!living(actor)) return;
+    }
+    if (!actor.enchantBurn.size) actor.enchantBurn = undefined;
   }
   actor.cooldownMs = Math.max(0, actor.cooldownMs - combatDt);
   for (const st of actor.skillStates ?? []) st.remainingMs = Math.max(0, st.remainingMs - dt);

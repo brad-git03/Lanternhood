@@ -26,7 +26,7 @@ import { DIRECTIONS } from './clips';
 import { CATASTROPHIC_REACTION, REACTION_BLASTS, REACTION_BURST_MATK_MUL, REACTION_BURN,
   REACTION_FINALE_MS, REACTION_MDEF, REACTION_RESIDUE_MS } from './catastrophicReaction';
 import { SKILL_COMBAT_BY_ID, UNDEAD, fencerExploitWeaknessScaling, skillCastMs } from './combatSkills';
-import type { Combatant, Encounter } from './encounter';
+import { applyOutgoingHeal, radianceShieldAmount, tryRadiance, type Combatant, type Encounter } from './encounter';
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
 import { cellCenter, cellKey, cellOf } from './room';
@@ -1170,12 +1170,11 @@ function stepSeraphimSanctuary(enc: Encounter, cast: UltimateCast, actor: Combat
       if (cast.count === 0) cleanseOneDebuff(ally, now);
       ally.seraphimDrUntilMs = Math.max(ally.seraphimDrUntilMs ?? 0, now + SERAPHIM.allyDrWindowMs);
       const rawHeal = Math.round(renovatioHeal(ally.stats.maxHp, actor.stats.magicAttack, cast.level));
-      const before = ally.hp;
-      ally.hp = Math.min(ally.stats.maxHp, ally.hp + soulHealing(enc, ally, rawHeal));
-      if (ally.hp > before) {
+      const healed = applyOutgoingHeal(enc, actor, ally, rawHeal);
+      if (healed > 0) {
         enc.events.push({
           t: now, type: 'heal', healId: enc.nextEffectId++, source: actor.id,
-          target: ally.id, skillId: SERAPHIM_SANCTUARY, amount: ally.hp - before, hpAfter: ally.hp,
+          target: ally.id, skillId: SERAPHIM_SANCTUARY, amount: healed, hpAfter: ally.hp,
         });
         // Devotion: at most once per Seraphim Sanctuary cast (respecting 2s ICD, no overhealing).
         if (actor.caster === 'priest' && now >= (actor.devotionReadyAtMs ?? 0)) {
@@ -1298,10 +1297,11 @@ function stepGrandCrossCathedral(enc: Encounter, cast: UltimateCast, actor: Comb
       if (dist(cast.center, ally.pos) <= GRAND_CROSS.radius + EPS) {
         const allyRaw = Math.round(actor.stats.maxHp * GRAND_CROSS.allyShieldCrusaderPct / 100);
         const allyCap = Math.round(ally.stats.maxHp * GRAND_CROSS.allyShieldRecipientCapPct / 100);
-        const allyShieldAmt = Math.max(1, Math.min(allyRaw, allyCap));
+        const allyShieldAmt = Math.max(1, Math.min(radianceShieldAmount(actor, ally, allyRaw), allyCap));
         if (!ally.shield || ally.shield.untilMs <= now || allyShieldAmt > ally.shield.amount || (allyShieldAmt === ally.shield.amount && untilMs > ally.shield.untilMs)) {
           ally.shield = { amount: allyShieldAmt, untilMs, skillId: GRAND_CROSS_CATHEDRAL };
           enc.events.push({ t: now, type: 'shield', source: actor.id, target: ally.id, skillId: GRAND_CROSS_CATHEDRAL, amount: allyShieldAmt, untilMs });
+          tryRadiance(enc, actor, ally);
         }
         ally.grandCrossAllyDrUntilMs = Math.max(ally.grandCrossAllyDrUntilMs ?? 0, untilMs);
       }
@@ -1345,8 +1345,12 @@ function stepRunicConvergence(enc: Encounter, cast: UltimateCast, actor: Combata
     for (const ally of enc.actors) {
       if (ally.team !== actor.team || !living(ally)) continue;
       if (!inRadius(ally, cast.center, CONVERGENCE.radius) && !inRadius(ally, actor.pos, CONVERGENCE.radius)) continue;
-      const ward = Math.max(1, Math.round(ally.stats.maxHp * CONVERGENCE.allyShieldMaxHpPct / 100));
+      const ward = radianceShieldAmount(actor, ally, Math.max(1, Math.round(ally.stats.maxHp * CONVERGENCE.allyShieldMaxHpPct / 100)));
+      const current = ally.shield;
       ally.shield = { amount: Math.max(ally.shield?.amount ?? 0, ward), untilMs: now + CONVERGENCE.allyShieldMs, skillId: RUNIC_CONVERGENCE };
+      if (!current || current.untilMs <= now || ward > current.amount || ally.shield.untilMs > current.untilMs) {
+        tryRadiance(enc, actor, ally);
+      }
     }
   }
   // 3 Tri-Elemental waves (Fire -> Water -> Wind: 3 x 180% MATK)

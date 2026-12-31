@@ -1,9 +1,8 @@
-import { soulHealing } from './soulburst/combat';
 import { SKELETON_WARRIOR_ANIM, lanternAction, type LanternClass } from './class/lanternhood';
 import { clipLengthMs, type Direction } from './clips';
 import { SKILL_COMBAT_BY_ID } from './combatSkills';
 import type { CombatStats } from './characters';
-import type { AttackInProgress, Combatant, Encounter } from './encounter';
+import { applyOutgoingHeal, radianceShieldAmount, tryRadiance, type AttackInProgress, type Combatant, type Encounter } from './encounter';
 import { facingFromGridDelta, type GridPoint } from './iso';
 import { DREAD_SKULL, DREAD_SKULL_COMBAT, dreadSkullContact, dreadSkullDestination } from './dreadSkull';
 import { GRAVEBIND_FIELD, NECROMANCER_REWORK, SOULBOUND_LEGION, WITHERING_BRAND } from './necromancerSkills';
@@ -291,11 +290,10 @@ function heal(enc: Encounter, actor: Combatant, target: Combatant, amount: numbe
   if (!live(target)) return;
   const perStack = scaledFloat(4, actor.skillPower['druid-flourishing-life'], LANTERN_CAPS.flourishingLifePerStackPct);
   const bonus=Math.min(LANTERN_CAPS.druidHealBonusTotalPct,((actor.lantern?.growth??0)*perStack)+lanternBlessedHealPct(actor,enc.timeMs));
-  const before=target.hp;
-  target.hp=Math.min(target.stats.maxHp,before+soulHealing(enc,target,Math.round(amount*(1+bonus/100))));
-  if (target.hp<=before) return;
+  const healed = applyOutgoingHeal(enc, actor, target, Math.round(amount * (1 + bonus / 100)));
+  if (healed <= 0) return;
   enc.events.push({t:enc.timeMs,type:'heal',healId:enc.nextEffectId++,source:actor.id,target:target.id,
-    skillId:id,amount:target.hp-before,hpAfter:target.hp});
+    skillId:id,amount:healed,hpAfter:target.hp});
   if (noResource) return;
   const s=state(actor);
   if (actor.skillPower['druid-flourishing-life']) {
@@ -717,10 +715,14 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
         fx('sanctuary-seed-orbit', actor.pos, { actor: actor.id, duration: 900, weaponId: wId });
         for (const ally of party(enc, actor)) {
           if (!square(ally.pos, at, 5)) continue;
-          const amount = Math.max(1, Math.round(ally.stats.maxHp * .06));
+          const amount = radianceShieldAmount(actor, ally, Math.max(1, Math.round(ally.stats.maxHp * .06)));
           const untilMs = now + 5000;
+          const current = ally.shield;
           ally.shield = { amount: Math.max(ally.shield?.amount ?? 0, amount), untilMs, skillId: id };
           enc.events.push({ t: now, type: 'shield', source: actor.id, target: ally.id, skillId: id, amount, untilMs });
+          if (!current || current.untilMs <= now || amount > current.amount || untilMs > current.untilMs) {
+            tryRadiance(enc, actor, ally);
+          }
         }
       }
       fx(action,gridCenter(at),{duration:length, weaponId: wId});

@@ -445,7 +445,6 @@ export function deriveStats(
 
   const weaponBaseId = equipped?.weapon ? resolveEquipItemId(equipped.weapon, bonuses?.equipInstances) : undefined;
   const enchants = weaponBaseId && bonuses?.weaponEnchants?.[weaponBaseId];
-  if (enchants) stats = applyEnchantStats(stats, enchants);
 
   for (const potionId of [bonuses?.activeElixir, bonuses?.activeTonic]) {
     const pot = potionId ? POTION_BY_ID[potionId] : undefined;
@@ -466,6 +465,7 @@ export function deriveStats(
 
   if (bonuses?.monsterAlbum) applyMonsterAlbumStats(stats, bonuses.monsterAlbum, troop.id, equipped);
   if (bonuses?.monsterCodex) applyMonsterCodexStats(stats, bonuses.monsterCodex);
+  if (enchants) stats = applyEnchantStats(stats, enchants);
 
   stats.maxHp = Math.max(1, Math.round(stats.maxHp));
   stats.damage = Math.max(0, Math.round(stats.damage));

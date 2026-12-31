@@ -207,6 +207,9 @@ export const ENCHANT_STATUS = {
   blazing: { power: [12, 16, 22], ticks: 3, tickMs: 1000 },
   frostbite: { power: [16, 22, 30], durationMs: 2200 },
   aegis: { power: [8, 12, 17], durationMs: 3000 },
+  radiance: { power: [4, 6, 8], durationMs: 3000 },
+  rupture: { power: [5, 8, 12], durationMs: 4000 },
+  momentum: { power: [5, 8, 12], durationMs: 4000 },
 } as const;
 
 export const CARD_STATUS = {

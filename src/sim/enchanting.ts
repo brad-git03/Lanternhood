@@ -17,25 +17,34 @@ export type EnchantRarity = (typeof ENCHANT_RARITIES)[number]['id'];
 type TierValues = readonly [number, number, number, number, number];
 type ProcValues = readonly [number, number, number];
 
-const DAMAGE_PCT: TierValues = [6, 10, 15, 21, 28];
+const BLAZING_DAMAGE: TierValues = [3, 5, 8, 11, 15];
+const FROSTBITE_DAMAGE: TierValues = [2, 4, 6, 9, 12];
+const DAMAGE_PCT: TierValues = [2, 3, 5, 7, 10];
 const SPEED_PCT: TierValues = [4, 7, 10, 14, 19];
 const CRIT_CHANCE: TierValues = [2, 3, 5, 7, 10];
 const CRIT_DAMAGE: TierValues = [5, 8, 12, 17, 24];
-const ARMOR: TierValues = [0, 0, 1, 1, 2];
-const HP: TierValues = [4, 7, 11, 16, 22];
+const ARMOR_PCT: TierValues = [1, 2, 3, 4, 5];
+const HP_PCT: TierValues = [2, 4, 6, 8, 10];
+const RADIANCE_PCT: TierValues = [3, 5, 8, 12, 16];
+const MOMENTUM_PCT: TierValues = [4, 6, 9, 13, 18];
 
 export const ENCHANT_PROCS = {
   blazing: { name: 'Burn', chance: [18, 23, 30], ...ENCHANT_STATUS.blazing, cooldownMs: 4000 },
   frostbite: { name: 'Frost Slow', chance: [20, 26, 33], ...ENCHANT_STATUS.frostbite, cooldownMs: 4000 },
-  vampiric: { name: 'Lifesteal', chance: [100, 100, 100], power: [5, 8, 12], cooldownMs: 0 },
+  vampiric: { name: 'Lifesteal', chance: [100, 100, 100], power: [4, 6, 9], cooldownMs: 0 },
   tempest: { name: 'Chain Lightning', chance: [14, 20, 27], power: [30, 42, 55], range: 2.5, cooldownMs: 3000 },
   executioner: { name: 'Execute', chance: [100, 100, 100], power: [12, 20, 30], thresholdPct: 30, cooldownMs: 0 },
   aegis: { name: 'Protective Shield', chance: [15, 21, 28], ...ENCHANT_STATUS.aegis, cooldownMs: 5000 },
-} satisfies Record<string, { name: string; chance: ProcValues; power: ProcValues; cooldownMs: number } & Record<string, unknown>>;
+  arcane: { name: 'Arcane Flow', chance: [10, 15, 20], power: [1000, 1000, 1000], cooldownMs: 6000 },
+  radiance: { name: 'Divine Protection', chance: [100, 100, 100], ...ENCHANT_STATUS.radiance, cooldownMs: 8000 },
+  rupture: { name: 'Fractured Defense', chance: [15, 20, 25], ...ENCHANT_STATUS.rupture, cooldownMs: 5000 },
+  momentum: { name: 'Battle Momentum', chance: [100, 100, 100], ...ENCHANT_STATUS.momentum, stacks: 5, cooldownMs: 8000 },
+} satisfies Record<AffixId, { name: string; chance: ProcValues; power: ProcValues; cooldownMs: number } & Record<string, unknown>>;
 
 export const AFFIX_NAMES = {
   blazing: 'Blazing', frostbite: 'Frostbite', vampiric: 'Vampiric',
   tempest: 'Tempest', executioner: 'Executioner', aegis: 'Aegis',
+  arcane: 'Arcane', radiance: 'Radiance', rupture: 'Rupture', momentum: 'Momentum',
 } as const;
 
 export type AffixId = keyof typeof AFFIX_NAMES;
@@ -46,10 +55,10 @@ export const EMPTY_AFFIXES: AffixPair = [null, null];
 const AFFIX_IDS = Object.keys(AFFIX_NAMES) as AffixId[];
 
 export const ENCHANT_STONES = [
-  { id: 'verdant-rune-stone', name: 'Verdant Rune Stone', zone: 'Emberstead Fields', focus: ['tempest', 'aegis', 'executioner'] },
-  { id: 'sunscar-ember-stone', name: 'Sunscar Ember Stone', zone: 'Sunscar Steppe', focus: ['blazing', 'executioner', 'tempest'] },
-  { id: 'mirewood-bog-stone', name: 'Mirewood Bog Stone', zone: 'Mirewood Fen', focus: ['vampiric', 'aegis', 'blazing'] },
-  { id: 'frostveil-glacial-stone', name: 'Frostveil Glacial Stone', zone: 'Frostveil Field', focus: ['frostbite', 'aegis', 'tempest'] },
+  { id: 'verdant-rune-stone', name: 'Verdant Rune Stone', zone: 'Emberstead Fields', focus: ['tempest', 'aegis', 'executioner', 'momentum'] },
+  { id: 'sunscar-ember-stone', name: 'Sunscar Ember Stone', zone: 'Sunscar Steppe', focus: ['blazing', 'executioner', 'tempest', 'arcane'] },
+  { id: 'mirewood-bog-stone', name: 'Mirewood Bog Stone', zone: 'Mirewood Fen', focus: ['vampiric', 'aegis', 'blazing', 'rupture'] },
+  { id: 'frostveil-glacial-stone', name: 'Frostveil Glacial Stone', zone: 'Frostveil Field', focus: ['frostbite', 'aegis', 'tempest', 'radiance'] },
 ] as const satisfies readonly { id: string; name: string; zone: string; focus: readonly AffixId[] }[];
 
 export const ENCHANT_CYAN_COST = 3;
@@ -78,12 +87,16 @@ export function rollEnchantRarity(value: number): EnchantRarity {
 export function affixBonuses(affix: Affix) {
   const tier = enchantRarityIndex(affix.rarity);
   switch (affix.id) {
-    case 'blazing':
-    case 'frostbite':
+    case 'blazing': return { damagePct: BLAZING_DAMAGE[tier] };
+    case 'frostbite': return { damagePct: FROSTBITE_DAMAGE[tier] };
+    case 'rupture':
     case 'vampiric': return { damagePct: DAMAGE_PCT[tier] };
     case 'tempest': return { speedPct: SPEED_PCT[tier] };
     case 'executioner': return { critChancePct: CRIT_CHANCE[tier], critDamagePct: CRIT_DAMAGE[tier] };
-    case 'aegis': return { armorFlat: ARMOR[tier], maxHp: HP[tier] };
+    case 'aegis': return { armorPct: ARMOR_PCT[tier], maxHpPct: HP_PCT[tier] };
+    case 'arcane': return { activeDamagePct: BLAZING_DAMAGE[tier] };
+    case 'radiance': return { supportPct: RADIANCE_PCT[tier] };
+    case 'momentum': return { basicDamagePct: MOMENTUM_PCT[tier] };
   }
 }
 
@@ -103,8 +116,8 @@ export function applyEnchantStats(stats: CombatStats, slots: AffixPair): CombatS
     next.castSpeedPct += b.speedPct ?? 0;
     next.critChancePct += b.critChancePct ?? 0;
     next.critDamagePct += b.critDamagePct ?? 0;
-    next.maxHp += b.maxHp ?? 0;
-    next.def = (next.def ?? 0) + (b.armorFlat ?? 0);
+    if (b.maxHpPct) next.maxHp *= 1 + b.maxHpPct / 100;
+    if (b.armorPct) next.def = (next.def ?? 0) * (1 + b.armorPct / 100);
   }
   return next;
 }

@@ -2077,7 +2077,8 @@ export class SkillFxView {
           if (!g) break;
           const color = {
             blazing: '#ffae72', frostbite: '#a5eaff', vampiric: '#ff909c',
-            tempest: '#c4b1ff', executioner: '#ffc480', aegis: '#f4db93'
+            tempest: '#c4b1ff', executioner: '#ffc480', aegis: '#f4db93',
+            arcane: '#c58bff', radiance: '#ffe99b', rupture: '#ad72cc', momentum: '#60eba3',
           }[e.affix];
           this.popup(g.x, g.y - Math.round(68 * this.fxScale), ENCHANT_PROCS[e.affix].name, color, e.t);
           break;

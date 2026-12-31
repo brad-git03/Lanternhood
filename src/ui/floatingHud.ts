@@ -44,6 +44,7 @@ import {
 import { UI_ICONS } from './icons';
 import { mountMailInbox } from './mailInbox';
 import { mountGiftCodePanel } from './giftCodePanel';
+import { enhanceSettingsModal, renderSettingsModalHtml, type SettingsTab } from './settingsModal';
 
 export interface FloatingHudOptions {
   appRoot: HTMLElement;
@@ -284,126 +285,11 @@ export function mountFloatingHud({
 
   const modals = document.createElement('div');
   modals.innerHTML = `
-    <dialog id="settings-modal" class="dungeon-dialog select-dialog" aria-labelledby="settings-title">
-      <div class="scroll-sheet">
-        <h2 id="settings-title">Settings</h2>
-        <p class="select-sub">Player Profile &amp; Display</p>
-        <div class="settings-form">
-          <label class="settings-field">
-            <span>Player Name</span>
-            <input id="settings-name-input" type="text" maxlength="24" placeholder="Enter name">
-          </label>
-          <div class="settings-uid-row">
-            <span>Player UID</span>
-            <strong id="settings-uid-val">UID #000000</strong>
-          </div>
-          <div class="settings-uid-row">
-            <span>Adventurer Rank</span>
-            <strong id="settings-rank-val">Rank 1 · Lantern Initiate</strong>
-          </div>
-          <label class="settings-field">
-            <span>Party controls</span>
-            <select id="settings-field-input">
-              <option value="controller">Controller mode</option>
-              <option value="desktop">Desktop mode</option>
-            </select>
-            <small id="settings-field-help"></small>
-          </label>
-          <label class="settings-toggle-row">
-            <span>Target Snap (Desktop Aim)</span>
-            <input id="settings-target-snap" type="checkbox" checked>
-          </label>
-          <label class="settings-field">
-            <span>Crypt Zoom</span>
-            <select id="settings-zoom-select">
-              <option value="auto">Auto</option>
-              <option value="1">1×</option>
-              <option value="2">2×</option>
-              <option value="3">3×</option>
-            </select>
-          </label>
-          <div class="settings-field">
-            <div class="settings-field-head">
-              <span>HUD Size (Party &amp; Skills)</span>
-              <strong id="settings-hud-scale-val">100%</strong>
-            </div>
-            <div class="settings-range-row">
-              <input id="settings-hud-scale" type="range" min="${Math.round(HUD_SCALE_MIN * 100)}" max="${Math.round(HUD_SCALE_MAX * 100)}" step="5" value="${Math.round(HUD_SCALE_DEFAULT * 100)}" aria-label="HUD Size (Party and Skills)">
-              <button id="settings-hud-scale-reset" type="button" class="settings-mini-btn">Reset</button>
-            </div>
-          </div>
-          <label class="settings-toggle-row">
-            <span>Disable Home Raids</span>
-            <input id="settings-raids-disabled" type="checkbox">
-          </label>
-          <label class="settings-toggle-row">
-            <span>Show FPS &amp; Ping</span>
-            <input id="settings-show-fps" type="checkbox">
-          </label>
-          <label class="settings-toggle-row" title="Renders 125%, 150% and 250% map zoom at the next whole zoom, then shrinks it. Every pixel is the same size, but it draws up to 2.6× more pixels.">
-            <span>Sharp Pixels at 125–250% Zoom (slower)</span>
-            <input id="settings-crisp-zoom" type="checkbox">
-          </label>
-          <fieldset class="settings-sound">
-            <legend>Sound</legend>
-            ${(['master', 'effects', 'music', 'ui'] as const).map((k) => `
-            <div class="settings-field">
-              <div class="settings-field-head">
-                <span>${{ master: 'Master Volume', effects: 'Game Effects', music: 'Music', ui: 'Interface' }[k]}</span>
-                <strong id="settings-sound-${k}-val">0%</strong>
-              </div>
-              <div class="settings-range-row">
-                <input id="settings-sound-${k}" type="range" min="0" max="100" step="5" aria-label="${{ master: 'Master volume', effects: 'Game effects volume', music: 'Music volume', ui: 'Interface volume' }[k]}">
-              </div>
-            </div>`).join('')}
-            <label class="settings-toggle-row">
-              <span>Mute All Sound</span>
-              <input id="settings-sound-muted" type="checkbox">
-            </label>
-          </fieldset>
-          <fieldset class="settings-sound settings-save-data" id="settings-account-section">
-            <legend>Account &amp; Cloud Sync</legend>
-            <p class="settings-save-note" id="settings-account-summary">Local Guest Mode</p>
-            <div class="settings-save-actions" id="settings-account-actions">
-              <button id="settings-sync-now" type="button" class="settings-mini-btn" hidden>Sync Cloud Save</button>
-              <button id="settings-sign-out" type="button" class="settings-mini-btn settings-danger-btn" hidden>Sign Out</button>
-              <button id="settings-sign-out-local" type="button" class="settings-mini-btn settings-danger-btn" hidden>Sign Out Without Syncing</button>
-              <button id="settings-sign-in" type="button" class="settings-mini-btn" hidden>Sign In</button>
-              <button id="settings-sign-up" type="button" class="settings-mini-btn" hidden>Create Account</button>
-            </div>
-          </fieldset>
-          <fieldset class="settings-sound settings-save-data">
-            <legend>Beginner Guide &amp; Save Data</legend>
-            <p class="settings-save-note">Progress is saved locally in this browser. Export a backup to transfer devices or replay the spotlight guide.</p>
-            <div class="settings-save-actions">
-              <button id="settings-replay-tutorial" type="button" class="settings-mini-btn">Replay Tutorial</button>
-              <button id="settings-export-save" type="button" class="settings-mini-btn">Export Save</button>
-              <button id="settings-import-save" type="button" class="settings-mini-btn">Import Save</button>
-              <button id="settings-reset-save" type="button" class="settings-mini-btn settings-danger-btn">Reset Save</button>
-              <input id="settings-import-file" type="file" accept="application/json,.json" hidden>
-            </div>
-          </fieldset>
-          <fieldset class="settings-sound settings-save-data" id="settings-desktop-section" hidden>
-            <legend>Desktop App</legend>
-            <label class="settings-toggle-row">
-              <span>Fullscreen (F11 / Alt+Enter)</span>
-              <input id="settings-desktop-fullscreen" type="checkbox">
-            </label>
-            <p class="settings-save-note" id="settings-desktop-patch-info">Checking patch info…</p>
-            <div class="settings-save-actions">
-              <button id="settings-desktop-update" type="button" class="settings-mini-btn">Check for Updates</button>
-              <button id="settings-desktop-quit" type="button" class="settings-mini-btn settings-danger-btn">Quit Game</button>
-            </div>
-          </fieldset>
-          <p class="settings-version" id="settings-version"></p>
-          <p id="settings-status" class="save-state" role="status"></p>
-        </div>
-        <div class="dungeon-actions">
-          <button id="settings-close" type="button">Close</button>
-          <button id="settings-save-name" class="highlight" type="button">Save Name</button>
-        </div>
-      </div>
-    </dialog>
+    ${renderSettingsModalHtml({
+      hudMinPct: Math.round(HUD_SCALE_MIN * 100),
+      hudMaxPct: Math.round(HUD_SCALE_MAX * 100),
+      hudDefaultPct: Math.round(HUD_SCALE_DEFAULT * 100),
+    })}
 
     <dialog id="cp-breakdown-modal" class="dungeon-modal cp-breakdown-modal" aria-labelledby="cp-breakdown-title">
       <div class="dungeon-shell">
@@ -514,7 +400,10 @@ export function mountFloatingHud({
     mailInbox.refreshAfterDelivery, menuToggle);
   const desktopApi = getDesktopApi();
   const fullscreenBtn = $<HTMLButtonElement>('floating-fullscreen-btn');
+  const settingsModal = $<HTMLDialogElement>('settings-modal');
+  const settingsUi = enhanceSettingsModal(settingsModal);
   const desktopSection = $<HTMLFieldSetElement>('settings-desktop-section');
+  const desktopFullscreenRow = $('settings-desktop-fullscreen-row');
   const desktopFullscreenInput = $<HTMLInputElement>('settings-desktop-fullscreen');
   const desktopPatchInfoEl = $('settings-desktop-patch-info');
   const desktopUpdateBtn = $<HTMLButtonElement>('settings-desktop-update');
@@ -527,6 +416,7 @@ export function mountFloatingHud({
     fullscreenBtn.dataset.tooltip = active ? 'Exit Fullscreen' : 'Fullscreen';
     fullscreenBtn.querySelector('.mobile-dock-label')!.textContent = fullscreenBtn.dataset.tooltip;
     desktopFullscreenInput.checked = active;
+    settingsUi.syncControls();
   };
   const syncFullscreenBtn = () => {
     if (desktopApi) {
@@ -538,6 +428,7 @@ export function mountFloatingHud({
   };
   if (desktopApi) {
     desktopSection.hidden = false;
+    desktopFullscreenRow.hidden = false;
     syncFullscreenBtn();
     desktopApi.onFullscreenChange(applyFullscreenUi);
     desktopFullscreenInput.addEventListener('change', () => {
@@ -623,18 +514,21 @@ export function mountFloatingHud({
   });
   const worldMap = mountWorldMap(appRoot, mapBtn, getLocation, onTravel, store, getActiveFieldStage);
   const minimap = world && mountMinimap(appRoot, world, getLocation, isWorldReady, worldMap);
-  const settingsModal = $<HTMLDialogElement>('settings-modal');
   const nameInput = $<HTMLInputElement>('settings-name-input');
   const uidVal = $('settings-uid-val');
   const settingsRankVal = $('settings-rank-val');
   const fieldInput = $<HTMLSelectElement>('settings-field-input');
   const targetSnapInput = $<HTMLInputElement>('settings-target-snap');
+  const quickCastInput = $<HTMLInputElement>('settings-quick-cast');
   function showFieldInput(): void {
     fieldInput.value = store.state.fieldControls.inputMode;
     targetSnapInput.checked = store.state.fieldControls.targetSnap !== false;
+    quickCastInput.checked = store.state.fieldControls.quickCast;
+    $('settings-quick-cast-row').hidden = fieldInput.value !== 'desktop';
     $('settings-field-help').textContent = fieldInput.value === 'desktop'
       ? 'Click to move. A aims attack, Q/W/R use skills, E dashes, backtick (`) switches troops, move mouse to screen edge to pan wild maps, and F1 recenters.'
       : 'Move with the joystick, WASD or arrows. Use the action buttons or keyboard shortcuts.';
+    settingsUi.syncControls();
   }
   const zoomSelect = $<HTMLSelectElement>('settings-zoom-select');
   const hudScaleInput = $<HTMLInputElement>('settings-hud-scale');
@@ -653,6 +547,7 @@ export function mountFloatingHud({
       soundVals[k].textContent = `${s[k]}%`;
     }
     soundMutedInput.checked = s.muted;
+    settingsUi.syncControls();
   };
   const liveSound = (): SoundSettings => ({
     master: Number(soundInputs.master.value), effects: Number(soundInputs.effects.value), music: Number(soundInputs.music.value),
@@ -683,6 +578,7 @@ export function mountFloatingHud({
       settingsStatus.className = 'save-state credited';
     } else {
       soundMutedInput.checked = store.state.sound.muted;
+      settingsUi.syncControls();
     }
   });
   const settingsStatus = $('settings-status');
@@ -999,7 +895,8 @@ export function mountFloatingHud({
     onTravel('dummytest');
   });
 
-  function openSettingsModal(): void {
+  function openSettingsModal(initialTab?: SettingsTab): void {
+    if (initialTab) settingsUi.setTab(initialTab);
     showFieldInput();
     const p = store.state;
     const tier = getRankTier(p.adventurerRank);
@@ -1014,12 +911,13 @@ export function mountFloatingHud({
     hudScaleInput.value = String(pct);
     hudScaleVal.textContent = `${pct}%`;
     settingsStatus.textContent = '';
+    settingsUi.syncControls();
     settingsModal.showModal();
   }
-  settingsBtn.addEventListener('click', openSettingsModal);
+  settingsBtn.addEventListener('click', () => openSettingsModal());
   avatarBtn.addEventListener('click', () => {
     sound.ui('ui_button-click');
-    openSettingsModal();
+    openSettingsModal('account');
   });
   $('settings-close').addEventListener('click', () => settingsModal.close());
   $('settings-save-name').addEventListener('click', async () => {
@@ -1051,24 +949,29 @@ export function mountFloatingHud({
       showFieldInput();
     }
   });
-  targetSnapInput.addEventListener('change', async () => {
-    const targetSnap = targetSnapInput.checked;
-    targetSnapInput.disabled = true;
-    try {
-      const result = await store.commit(p => ({
-        ok: true, state: { ...p, fieldControls: { ...p.fieldControls, targetSnap } },
-      }));
-      if (!result.ok) throw new Error('Target snap setting rejected');
-      settingsStatus.textContent = 'Target snap saved.';
-      settingsStatus.className = 'save-state credited';
-    } catch {
-      settingsStatus.textContent = 'Could not save target snap.';
-      settingsStatus.className = 'save-state failed';
-    } finally {
-      targetSnapInput.disabled = false;
-      showFieldInput();
-    }
-  });
+  for (const { input, key, label } of [
+    { input: targetSnapInput, key: 'targetSnap', label: 'Target Snap' },
+    { input: quickCastInput, key: 'quickCast', label: 'Quick Cast' },
+  ] as const) {
+    input.addEventListener('change', async () => {
+      const checked = input.checked;
+      input.disabled = true;
+      try {
+        const result = await store.commit(p => ({
+          ok: true, state: { ...p, fieldControls: { ...p.fieldControls, [key]: checked } },
+        }));
+        if (!result.ok) throw new Error(`${label} setting rejected`);
+        settingsStatus.textContent = `${label} saved.`;
+        settingsStatus.className = 'save-state credited';
+      } catch {
+        settingsStatus.textContent = `Could not save ${label}.`;
+        settingsStatus.className = 'save-state failed';
+      } finally {
+        input.disabled = false;
+        showFieldInput();
+      }
+    });
+  }
   raidsDisabledInput.addEventListener('change', async () => {
     const res = await store.commit((p) => setRaidsDisabled(p, raidsDisabledInput.checked));
     if (res.ok) {
@@ -1076,6 +979,7 @@ export function mountFloatingHud({
       settingsStatus.className = 'save-state credited';
     } else {
       raidsDisabledInput.checked = store.state.raidsDisabled;
+      settingsUi.syncControls();
       settingsStatus.textContent = 'Could not update raid setting.';
       settingsStatus.className = 'save-state failed';
     }
@@ -1088,6 +992,7 @@ export function mountFloatingHud({
       refresh();
     } else {
       showFpsInput.checked = store.state.showFps;
+      settingsUi.syncControls();
       settingsStatus.textContent = 'Could not update FPS & ping setting.';
       settingsStatus.className = 'save-state failed';
     }
@@ -1099,6 +1004,7 @@ export function mountFloatingHud({
       settingsStatus.className = 'save-state credited';
     } else {
       crispZoomInput.checked = store.state.crispZoom;
+      settingsUi.syncControls();
       settingsStatus.textContent = 'Could not update zoom setting.';
       settingsStatus.className = 'save-state failed';
     }
@@ -1127,6 +1033,7 @@ export function mountFloatingHud({
     const pct = Math.round(HUD_SCALE_DEFAULT * 100);
     hudScaleInput.value = String(pct);
     hudScaleVal.textContent = `${pct}%`;
+    settingsUi.syncControls();
     applyHudScale(HUD_SCALE_DEFAULT);
     const res = await store.commit((p) => setHudScale(p, HUD_SCALE_DEFAULT));
     if (res.ok) {

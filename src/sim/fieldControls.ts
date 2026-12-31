@@ -18,6 +18,7 @@ export interface FieldAutomation {
 export interface FieldControlPreferences {
   inputMode: 'controller' | 'desktop';
   targetSnap: boolean;
+  quickCast: boolean;
   continuousAttack: boolean;
   preset: FieldPreset;
   leaderId: string | null;
@@ -46,7 +47,7 @@ export interface FieldSkillAim {
 }
 
 export function fieldPreferences(preset: FieldPreset): FieldControlPreferences {
-  return { inputMode: 'controller', targetSnap: true, continuousAttack: true, preset, leaderId: null, overrides: {}, joystick: { deadZone: 16, size: 100, opacity: 90 } };
+  return { inputMode: 'controller', targetSnap: true, quickCast: false, continuousAttack: true, preset, leaderId: null, overrides: {}, joystick: { deadZone: 16, size: 100, opacity: 90 } };
 }
 
 export function normalizeFieldPreferences(raw: Partial<FieldControlPreferences> | undefined): FieldControlPreferences {
@@ -74,6 +75,7 @@ export function normalizeFieldPreferences(raw: Partial<FieldControlPreferences> 
   return {
     inputMode: raw?.inputMode === 'desktop' ? 'desktop' : 'controller',
     targetSnap: typeof raw?.targetSnap === 'boolean' ? raw.targetSnap : true,
+    quickCast: raw?.quickCast === true,
     continuousAttack: typeof raw?.continuousAttack === 'boolean' ? raw.continuousAttack : true,
     preset, leaderId: typeof raw?.leaderId === 'string' ? raw.leaderId : null, overrides,
     joystick: {

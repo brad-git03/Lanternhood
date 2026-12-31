@@ -81,6 +81,21 @@
   background-image: linear-gradient(135deg, #9e34272c, transparent 75%);
 }
 
+.enchant-badge[data-affix="arcane"] { --rune: 197, 139, 255; }
+.enchant-badge[data-affix="radiance"] { --rune: 255, 233, 155; }
+.enchant-badge[data-affix="rupture"] { --rune: 173, 114, 204; }
+.enchant-badge[data-affix="momentum"] { --rune: 96, 235, 163; }
+
+.enchant-badge:has(img) {
+  background-color: rgba(var(--rune), .16);
+}
+
+.enchant-badge img {
+  image-rendering: pixelated;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
 .enchant-stage {
   --tier: #c298ff;
   --tier-rgb: 174, 126, 231;
