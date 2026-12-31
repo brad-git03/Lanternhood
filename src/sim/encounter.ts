@@ -383,8 +383,6 @@ export interface Combatant {
   crimsonAwakeningStacks?: number;
   /** Timestamp until which Crimson Awakening's +30–50% Crimson Eclipse damage buff is active. */
   crimsonAwakeningUntilMs?: number;
-  /** Internal cooldown timestamp for Blood Retribution (4s ICD). */
-  bloodRetributionReadyAtMs?: number;
   /** Grim debuff stacks applied by Reaper owners, keyed by owning Reaper actor id. */
   grimDebuffs?: Map<string, { stacks: number; untilMs: number }>;
   /** Pre-impact Grim stack snapshot per skill cast (attackId -> targetId -> stacks). */
@@ -2858,17 +2856,16 @@ function applyHit(
       );
     }
   }
-  // Reaper Blood Retribution: direct enemy damage has a 15–25% chance (4s ICD) to trigger Crimson Eclipse
-  // if a valid enemy is in range, bypassing its normal cooldown without resetting it.
+  // Reaper Blood Retribution: each direct enemy hit independently rolls a 15–25% chance (no ICD)
+  // to auto-cast Crimson Eclipse if a valid enemy is in range, bypassing its normal cooldown without resetting it.
   if (opposingHit && !secondary && !periodic && !offense.soul && !offense.fromBloodRetribution
     && hpLost > 0 && living(target) && target.reaper && !target.soulBurst?.cast) {
     const eclipseLv = getReaperEclipseLevel(target);
-    if (eclipseLv > 0 && enc.timeMs >= (target.bloodRetributionReadyAtMs ?? 0)) {
+    if (eclipseLv > 0) {
       const hasEnemyInRange = enemiesOf(enc, target).some((e) => inSkillArea('reaper-crimson-eclipse', target.pos, e.pos));
       if (hasEnemyInRange) {
         const s = crimsonEclipseScaling(eclipseLv);
         if (rollCombatChance(enc, s.retributionChancePct)) {
-          target.bloodRetributionReadyAtMs = enc.timeMs + s.retributionIcdMs;
           payHpCost(enc, target, 'reaper-crimson-eclipse');
           resolveCrimsonEclipse(enc, target, enc.nextAttackId++, target.skillPower['reaper-crimson-eclipse'] ?? 1, true);
         }

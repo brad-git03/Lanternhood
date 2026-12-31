@@ -1435,8 +1435,7 @@
     "extra": {
       "atkCapMul": 0.75,
       "awakeningCasts": 3,
-      "awakeningDurationMs": 5000,
-      "retributionIcdMs": 4000
+      "awakeningDurationMs": 5000
     },
     "critical": true,
     "damageType": "physical",

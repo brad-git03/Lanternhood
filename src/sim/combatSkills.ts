@@ -646,7 +646,6 @@ export const SKILL_TUNING = {
     minTargets: cfg('reaper-crimson-eclipse').trigger.minTargets ?? 2,
     awakeningCasts: cfg('reaper-crimson-eclipse').extra.awakeningCasts ?? 3,
     awakeningDurationMs: cfg('reaper-crimson-eclipse').extra.awakeningDurationMs ?? 5000,
-    retributionIcdMs: cfg('reaper-crimson-eclipse').extra.retributionIcdMs ?? 4000,
   },
   executionersMark: {
     damageMul: cfg('reaper-executioners-mark').damage.atkMul || 1.35,
@@ -913,7 +912,6 @@ export function crimsonEclipseScaling(level: number): {
   retributionChancePct: number;
   awakeningCasts: number;
   awakeningDurationMs: number;
-  retributionIcdMs: number;
 } {
   const c = SKILL_TUNING.crimsonEclipse;
   const idx = Math.max(0, Math.min(4, Math.floor(level) - 1));
@@ -922,7 +920,6 @@ export function crimsonEclipseScaling(level: number): {
     retributionChancePct: BLOOD_RETRIBUTION_PCT[idx],
     awakeningCasts: c.awakeningCasts,
     awakeningDurationMs: c.awakeningDurationMs,
-    retributionIcdMs: c.retributionIcdMs,
   };
 }
 

@@ -730,7 +730,7 @@ export function computeSkillPreviewStats(
     statusNextDeltaPct = null;
   } else if (skillId === 'reaper-crimson-eclipse') {
     const s = crimsonEclipseScaling(effectiveLevel);
-    statusEffect = `Crimson Awakening: +${s.awakeningDamagePct}% total dmg (${formatDurationMs(s.awakeningDurationMs)}, every ${s.awakeningCasts} casts) · Blood Retribution: ${s.retributionChancePct}% proc on direct enemy hit (${formatDurationMs(s.retributionIcdMs)} ICD)`;
+    statusEffect = `Crimson Awakening: +${s.awakeningDamagePct}% total dmg (${formatDurationMs(s.awakeningDurationMs)}, every ${s.awakeningCasts} casts) · Blood Retribution: ${s.retributionChancePct}% proc per direct enemy hit (no ICD)`;
     statusValue = null;
     statusNextDeltaPct = null;
   } else if (skillId === 'reaper-grim-momentum') {

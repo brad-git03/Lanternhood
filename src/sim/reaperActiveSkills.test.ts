@@ -476,17 +476,19 @@ describe('Reaper active skills', () => {
     expect(r.crimsonAwakeningStacks).toBe(1);
   });
 
-  it('Blood Retribution triggers Crimson Eclipse on direct enemy damage, bypasses normal CD, respects 4s ICD & range, and integrates Grim Momentum', () => {
-    // 1. Triggers on direct enemy hit, bypasses normal CD without resetting it, pays 4% Max HP, counts toward Awakening, applies Grim & lifesteal.
-    let triggered = false;
-    for (let seed = 1; seed <= 30 && !triggered; seed++) {
+  it('Blood Retribution triggers Crimson Eclipse on direct enemy damage without ICD, bypasses normal CD, respects range, and integrates Grim Momentum', () => {
+    // 1. Triggers on direct enemy hits without ICD (allowing consecutive auto-casts < 4s apart),
+    //    bypasses normal CD without resetting it, pays 4% Max HP, counts toward Awakening, applies Grim & lifesteal.
+    let consecutiveTriggered = false;
+    for (let seed = 1; seed <= 40 && !consecutiveTriggered; seed++) {
       const enc = createEncounter({
         id: `test-blood-ret-${seed}`,
         label: 'Blood Retribution',
         warden: { pos: cellCenter(-5, 5), facing: 'ne' },
         troops: [{ id: 'reaper', pos: cellCenter(0, 0), facing: 'ne' }],
         waves: [[
-          { id: 'f1', kind: 'skeleton', pos: cellCenter(1, 0), facing: 'sw', stats: { maxHp: 10000, damage: 20, def: 0, flee: 0, hit: 1000, critChancePct: 0, element: 'neutral' } },
+          { id: 'f1', kind: 'skeleton', pos: cellCenter(1, 0), facing: 'sw', stats: { maxHp: 10000, damage: 15, def: 0, flee: 0, hit: 1000, critChancePct: 0, element: 'neutral' } },
+          { id: 'f2', kind: 'skeleton', pos: cellCenter(0, 1), facing: 'sw', stats: { maxHp: 10000, damage: 15, def: 0, flee: 0, hit: 1000, critChancePct: 0, element: 'neutral' } },
         ]],
       }, {
         seed,
@@ -494,35 +496,36 @@ describe('Reaper active skills', () => {
         equippedActiveSkills: { reaper: [eclipse] },
       });
       const r = enc.actors.find((a) => a.id === 'reaper')!;
-      const foe = enc.actors.find((a) => a.id === 'f1')!;
+      const f1 = enc.actors.find((a) => a.id === 'f1')!;
       r.stats.maxHp = 1000; r.hp = 900; r.stats.damage = 100; r.stats.hit = 1000; r.stats.critChancePct = 0; r.stats.flee = 0; r.stats.def = 0;
-      foe.stats.element = 'neutral';
+      f1.stats.element = 'neutral';
       enc.skillMode = 'manual';
       // Put Crimson Eclipse on normal cooldown (3000 ms remaining).
       const es = r.skillStates!.find((s) => s.skillId === eclipse)!;
       es.remainingMs = 3000;
 
-      run(enc, 1500);
-      const retHit = enc.events.find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.skillId === eclipse);
-      if (retHit) {
-        triggered = true;
+      run(enc, 2800);
+      const eclipseEvents = enc.events.filter((e) => e.type === 'crimson-eclipse' && e.source === r.id);
+      if (eclipseEvents.length >= 2 && eclipseEvents[1].t - eclipseEvents[0].t < 4000) {
+        consecutiveTriggered = true;
         // Normal cooldown was NOT reset back to 3500 ms (it only ticked down from 3000 ms).
         expect(es.remainingMs).toBeLessThan(3000);
-        // 4s ICD set.
-        expect(r.bloodRetributionReadyAtMs).toBe(retHit.t + 4000);
-        // Paid 4% Max HP cost (40 HP).
-        const drain = enc.events.find((e) => e.type === 'ultimate-cost' && e.actor === r.id && e.t === retHit.t);
+        // Paid 4% Max HP cost (40 HP) on each auto-cast.
+        const drain = enc.events.find((e) => e.type === 'ultimate-cost' && e.actor === r.id && e.t === eclipseEvents[0].t);
         expect(drain).toMatchObject({ amount: 40, cost: 'drain' });
-        // Counted toward Crimson Awakening.
-        expect(r.crimsonAwakeningStacks).toBe(1);
-        // Grim Momentum applied 1 stack & spell lifesteal healed (capped at 6% Max HP = 60).
-        expect(foe.grimDebuffs?.get(r.id)?.stacks).toBe(1);
-        const heal = enc.events.find((e): e is Extract<typeof e, { type: 'heal' }> => e.type === 'heal' && e.skillId === eclipse);
-        expect(heal).toBeDefined();
-        expect(heal!.amount).toBeLessThanOrEqual(60);
+        // Contributed to Crimson Awakening (2 stacks or empowered on 3rd).
+        expect((r.crimsonAwakeningStacks ?? 0) >= 2 || (r.crimsonAwakeningUntilMs ?? 0) > enc.timeMs).toBe(true);
+        // Grim Momentum applied stacks & spell lifesteal healed (capped at 6% Max HP = 60 per cast).
+        expect((f1.grimDebuffs?.get(r.id)?.stacks ?? 0)).toBeGreaterThanOrEqual(2);
+        const sameTickCasts = eclipseEvents.filter((e) => e.t === eclipseEvents[0].t).length;
+        const firstCastHeals = enc.events
+          .filter((e): e is Extract<typeof e, { type: 'heal' }> => e.type === 'heal' && e.skillId === eclipse && e.t === eclipseEvents[0].t)
+          .reduce((sum, e) => sum + e.amount, 0);
+        expect(firstCastHeals).toBeGreaterThan(0);
+        expect(firstCastHeals).toBeLessThanOrEqual(60 * sameTickCasts);
       }
     }
-    expect(triggered).toBe(true);
+    expect(consecutiveTriggered).toBe(true);
 
     // 2. Does NOT trigger when the attacker is outside Crimson Eclipse's 2-tile radius.
     const encFar = createEncounter({

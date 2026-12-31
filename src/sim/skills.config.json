@@ -1621,7 +1621,7 @@
       "purple": 2
     },
     "effectPerLevel": "+33.75% base ATK damage per level (100%–235% across Lv 1–5). Crimson Awakening scales 30/35/40/45/50%; Blood Retribution proc scales 15/17/20/22/25%. HP bonus and HP cost are fixed.",
-    "description": "Unleashes a giant crimson circle slash dealing 155% ATK + min(4% Max HP, 75% ATK) physical damage to all enemies within 2 tiles. Costs 4% Max HP. Crimson Awakening: every 3 successful casts activates a 5 s buff increasing Crimson Eclipse total damage by 30–50% (including the 3rd cast; counting pauses while active). Blood Retribution: direct enemy damage has a 15–25% chance (4 s ICD) to trigger Crimson Eclipse if an enemy is in range, bypassing its normal cooldown.",
+    "description": "Unleashes a giant crimson circle slash dealing 155% ATK + min(4% Max HP, 75% ATK) physical damage to all enemies within 2 tiles. Costs 4% Max HP. Crimson Awakening: every 3 successful casts activates a 5 s buff increasing Crimson Eclipse total damage by 30–50% (including the 3rd cast; counting pauses while active). Blood Retribution: each incoming direct enemy hit has a 15–25% chance to auto-cast Crimson Eclipse if an enemy is in range, bypassing its normal cooldown.",
     "manaCost": 0,
     "hpCostPct": 4
   },
