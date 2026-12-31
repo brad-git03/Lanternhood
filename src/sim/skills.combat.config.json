@@ -1433,7 +1433,10 @@
       "warningMs": 0
     },
     "extra": {
-      "atkCapMul": 0.75
+      "atkCapMul": 0.75,
+      "awakeningCasts": 3,
+      "awakeningDurationMs": 5000,
+      "retributionIcdMs": 4000
     },
     "critical": true,
     "damageType": "physical",

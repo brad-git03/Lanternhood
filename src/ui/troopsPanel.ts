@@ -495,6 +495,7 @@ export function mountTroopsPanel(
 
   const equipmentPane = mountEquipmentPane(get('troops-equipment-pane'), store, {
     getSelectedTroopId: selectedKitId,
+    getAvailableTroopIds: () => [...new Set(rosterIdsForStrip(store.state).map(({ kit }) => kit))],
     onSelectTroop: (kitId) => {
       const idx = store.state.activeParty.findIndex((id) => (RECRUIT_KIT[id] ?? id) === kitId);
       if (idx >= 0) {

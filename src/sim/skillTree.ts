@@ -3,7 +3,7 @@ import { SAGE } from './aegisSageCombat';
 // Node-based skill tree layout and progressive preview stat formatting.
 // Pure simulation module (no Phaser or DOM).
 import type { CombatStats } from './characters';
-import { getSkillCombatConfig, grimMomentumScaling, priestDevotionMp, samuraiHeartseekerCritDamagePct, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, wizardArcaneConduitMp, type SkillScalingStat, type StatusEffectType } from './combatSkills';
+import { crimsonEclipseScaling, getSkillCombatConfig, grimMomentumScaling, priestDevotionMp, samuraiHeartseekerCritDamagePct, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, wizardArcaneConduitMp, type SkillScalingStat, type StatusEffectType } from './combatSkills';
 import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
 import { RETREAT_BY_ID } from './emergencyRetreats';
 import { grandSymphonyDamagePct, isUltimate, ultimateDurationMs } from './ultimateCombat';
@@ -726,6 +726,11 @@ export function computeSkillPreviewStats(
     statusNextDeltaPct = null;
   } else if (skillId === 'wizard-arcane-ward') {
     statusEffect = 'Triggers below 50% HP · shield min(5 + 70% MATK, 20% Max HP) · 4 s';
+    statusValue = null;
+    statusNextDeltaPct = null;
+  } else if (skillId === 'reaper-crimson-eclipse') {
+    const s = crimsonEclipseScaling(effectiveLevel);
+    statusEffect = `Crimson Awakening: +${s.awakeningDamagePct}% total dmg (${formatDurationMs(s.awakeningDurationMs)}, every ${s.awakeningCasts} casts) · Blood Retribution: ${s.retributionChancePct}% proc on direct enemy hit (${formatDurationMs(s.retributionIcdMs)} ICD)`;
     statusValue = null;
     statusNextDeltaPct = null;
   } else if (skillId === 'reaper-grim-momentum') {

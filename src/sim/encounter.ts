@@ -93,7 +93,7 @@ import { CHARACTERS, type CombatStats } from './characters';
 import { MONSTERS, type MonsterKind } from './monsters';
 import {
   ARCHER_RULES, BASIC_SKILL, LIVE_SKILLS, SKILL_COMBAT_BY_ID, SKILL_TUNING, skillCastMs, skillCooldownMs, skillPower, skillBuildMultiplier,
-  fencerExploitWeaknessScaling, fencerParryReductionPct, fencerPrecisionCritDamagePct, grimMomentumScaling, samuraiHeartseekerCritDamagePct,
+  crimsonEclipseScaling, fencerExploitWeaknessScaling, fencerParryReductionPct, fencerPrecisionCritDamagePct, grimMomentumScaling, samuraiHeartseekerCritDamagePct,
   priestDevotionMp, wizardArcaneConduitMp, type SkillSpread, UNDEAD, SKILL_CAPS,
 } from './combatSkills';
 import { WARDEN_SKILL_CLIPS, type WardenSkillClip } from './class';
@@ -377,6 +377,14 @@ export interface Combatant {
   spellLifestealByCast?: Map<number, { rawHeal: number; healed: number }>;
   /** Saved Grim Momentum skill level (0–5) for Reaper. */
   reaperGrimLevel?: number;
+  /** Saved Crimson Eclipse skill level (0–5) for Reaper. */
+  reaperEclipseLevel?: number;
+  /** Crimson Awakening cast counter (0–2); resets to 0 and activates a 5s buff on the 3rd cast. */
+  crimsonAwakeningStacks?: number;
+  /** Timestamp until which Crimson Awakening's +30–50% Crimson Eclipse damage buff is active. */
+  crimsonAwakeningUntilMs?: number;
+  /** Internal cooldown timestamp for Blood Retribution (4s ICD). */
+  bloodRetributionReadyAtMs?: number;
   /** Grim debuff stacks applied by Reaper owners, keyed by owning Reaper actor id. */
   grimDebuffs?: Map<string, { stacks: number; untilMs: number }>;
   /** Pre-impact Grim stack snapshot per skill cast (attackId -> targetId -> stacks). */
@@ -1264,6 +1272,10 @@ function equipSkills(
     actor.reaperGrimLevel = requireUnlocked
       ? Math.max(0, Math.min(5, saved ?? 0))
       : (saved !== undefined ? Math.max(0, Math.min(5, saved)) : (live.includes('reaper-grim-momentum') ? 1 : 0));
+    const savedEclipse = levels['reaper-crimson-eclipse'];
+    actor.reaperEclipseLevel = requireUnlocked
+      ? Math.max(0, Math.min(5, savedEclipse ?? 0))
+      : (savedEclipse !== undefined ? Math.max(0, Math.min(5, savedEclipse)) : (live.includes('reaper-crimson-eclipse') ? 1 : 0));
   }
   if (troop === 'samurai') {
     const saved = levels['samurai-heartseeker'];
@@ -2082,6 +2094,7 @@ function applyHit(
     forceCrit?: boolean; bonusCritDamagePct?: number; defBypassPct?: number;
     skipExposed?: boolean; exposedMul?: number; exposedBonusDamage?: number;
     releasedMonsterLevel?: number; releasedMonsterBoss?: boolean; magicOverride?: boolean;
+    fromBloodRetribution?: boolean;
     soul?: { magic: boolean; critical: boolean; bypass: number; magicShare?: number; element?: Element };
   }, projectileId?: number,
   skillId?: string, secondary = false, secondaryCanCrit = false, periodic = false,
@@ -2845,6 +2858,23 @@ function applyHit(
       );
     }
   }
+  // Reaper Blood Retribution: direct enemy damage has a 15–25% chance (4s ICD) to trigger Crimson Eclipse
+  // if a valid enemy is in range, bypassing its normal cooldown without resetting it.
+  if (opposingHit && !secondary && !periodic && !offense.soul && !offense.fromBloodRetribution
+    && hpLost > 0 && living(target) && target.reaper && !target.soulBurst?.cast) {
+    const eclipseLv = getReaperEclipseLevel(target);
+    if (eclipseLv > 0 && enc.timeMs >= (target.bloodRetributionReadyAtMs ?? 0)) {
+      const hasEnemyInRange = enemiesOf(enc, target).some((e) => inSkillArea('reaper-crimson-eclipse', target.pos, e.pos));
+      if (hasEnemyInRange) {
+        const s = crimsonEclipseScaling(eclipseLv);
+        if (rollCombatChance(enc, s.retributionChancePct)) {
+          target.bloodRetributionReadyAtMs = enc.timeMs + s.retributionIcdMs;
+          payHpCost(enc, target, 'reaper-crimson-eclipse');
+          resolveCrimsonEclipse(enc, target, enc.nextAttackId++, target.skillPower['reaper-crimson-eclipse'] ?? 1, true);
+        }
+      }
+    }
+  }
   // Warden Ember Resolve: restore HP and MP on kill.
   if (!secondary && target.hp <= 0 && attacker && (attacker.id === 'warden' || enc.arenaDuel)
     && attacker.skillPower['warden-ember-resolve'] && living(attacker)) {
@@ -3086,6 +3116,45 @@ function getReaperGrimLevel(actor: Combatant): number {
   if (!actor.reaper) return 0;
   if ((actor.reaperGrimLevel ?? 0) > 0) return Math.min(5, actor.reaperGrimLevel!);
   return actor.skillPower['reaper-grim-momentum'] ? 1 : 0;
+}
+
+function getReaperEclipseLevel(actor: Combatant): number {
+  if (!actor.reaper) return 0;
+  if ((actor.reaperEclipseLevel ?? 0) > 0) return Math.min(5, actor.reaperEclipseLevel!);
+  return actor.skillPower['reaper-crimson-eclipse'] ? 1 : 0;
+}
+
+function resolveCrimsonEclipse(
+  enc: Encounter, actor: Combatant, attackId: number, skillPowerVal: number, fromBloodRetribution: boolean,
+): void {
+  const t = SKILL_TUNING.crimsonEclipse;
+  const eclipseLv = Math.max(1, getReaperEclipseLevel(actor));
+  const s = crimsonEclipseScaling(eclipseLv);
+  const targets = enemiesOf(enc, actor).filter((e) => inSkillArea('reaper-crimson-eclipse', actor.pos, e.pos));
+  const empoweredBefore = enc.timeMs < (actor.crimsonAwakeningUntilMs ?? 0);
+  if (!empoweredBefore && targets.length > 0) {
+    const nextStacks = (actor.crimsonAwakeningStacks ?? 0) + 1;
+    if (nextStacks >= s.awakeningCasts) {
+      actor.crimsonAwakeningStacks = 0;
+      actor.crimsonAwakeningUntilMs = enc.timeMs + s.awakeningDurationMs;
+    } else {
+      actor.crimsonAwakeningStacks = nextStacks;
+    }
+  }
+  const empowered = enc.timeMs < (actor.crimsonAwakeningUntilMs ?? 0);
+  const hpBonus = Math.min(actor.stats.maxHp * t.maxHpPct / 100, actor.stats.damage * t.atkCapMul);
+  let total = actor.stats.damage * t.damageMul * skillPowerVal + hpBonus;
+  if (empowered) total *= 1 + s.awakeningDamagePct / 100;
+  const dmg = Math.max(1, Math.round(total));
+  enc.events.push({ t: enc.timeMs, type: 'crimson-eclipse', source: actor.id });
+  const hitCount = skillHitCount('reaper-crimson-eclipse');
+  for (const e of targets) {
+    applyContactHits(
+      hitCount, enc, actor.id, attackId, e,
+      { ...actor.stats, damage: dmg, ...(fromBloodRetribution ? { fromBloodRetribution: true } : {}) },
+      undefined, 'reaper-crimson-eclipse',
+    );
+  }
 }
 
 function getActiveGrimStacks(target: Combatant, ownerId: string, now: number): number {
@@ -6125,15 +6194,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       return;
     }
     case 'reaper-crimson-eclipse': {
-      const t = SKILL_TUNING.crimsonEclipse;
-      const hpBonus = Math.min(actor.stats.maxHp * t.maxHpPct / 100, actor.stats.damage * t.atkCapMul);
-      const dmg = Math.max(1, Math.round(actor.stats.damage * t.damageMul * power(atk.skillId) + hpBonus));
-      enc.events.push({ t: enc.timeMs, type: 'crimson-eclipse', source: actor.id });
-      for (const e of enemiesOf(enc, actor)) {
-        if (inSkillArea('reaper-crimson-eclipse', actor.pos, e.pos)) {
-          hit(e, { ...actor.stats, damage: dmg });
-        }
-      }
+      resolveCrimsonEclipse(enc, actor, atk.id, power(atk.skillId), false);
       return;
     }
     case 'reaper-executioners-mark': {

@@ -644,6 +644,9 @@ export const SKILL_TUNING = {
     atkCapMul: cfg('reaper-crimson-eclipse').extra.atkCapMul ?? 0.75,
     radiusTiles: cfg('reaper-crimson-eclipse').aoeRange || 2.0,
     minTargets: cfg('reaper-crimson-eclipse').trigger.minTargets ?? 2,
+    awakeningCasts: cfg('reaper-crimson-eclipse').extra.awakeningCasts ?? 3,
+    awakeningDurationMs: cfg('reaper-crimson-eclipse').extra.awakeningDurationMs ?? 5000,
+    retributionIcdMs: cfg('reaper-crimson-eclipse').extra.retributionIcdMs ?? 4000,
   },
   executionersMark: {
     damageMul: cfg('reaper-executioners-mark').damage.atkMul || 1.35,
@@ -898,6 +901,28 @@ export function grimMomentumScaling(level: number): {
     bloodHarvestBonus: g.bloodHarvestBonusPct / 100,
     maxStacks: g.grimMaxStacks,
     durationMs: g.grimDurationMs,
+  };
+}
+
+const CRIMSON_AWAKENING_PCT = [30, 35, 40, 45, 50] as const;
+const BLOOD_RETRIBUTION_PCT = [15, 17, 20, 22, 25] as const;
+
+/** Crimson Eclipse Lv.1–5 built-in passive scaling for Crimson Awakening and Blood Retribution. */
+export function crimsonEclipseScaling(level: number): {
+  awakeningDamagePct: number;
+  retributionChancePct: number;
+  awakeningCasts: number;
+  awakeningDurationMs: number;
+  retributionIcdMs: number;
+} {
+  const c = SKILL_TUNING.crimsonEclipse;
+  const idx = Math.max(0, Math.min(4, Math.floor(level) - 1));
+  return {
+    awakeningDamagePct: CRIMSON_AWAKENING_PCT[idx],
+    retributionChancePct: BLOOD_RETRIBUTION_PCT[idx],
+    awakeningCasts: c.awakeningCasts,
+    awakeningDurationMs: c.awakeningDurationMs,
+    retributionIcdMs: c.retributionIcdMs,
   };
 }
 

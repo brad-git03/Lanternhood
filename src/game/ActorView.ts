@@ -104,6 +104,10 @@ export class ActorView {
   private grimSkull?: Phaser.GameObjects.Graphics;
   private grimCountText?: Phaser.GameObjects.Text;
   private grimLastStacks = 0;
+  private crimsonEclipseBadge?: Phaser.GameObjects.Container;
+  private crimsonEclipseIcon?: Phaser.GameObjects.Graphics;
+  private crimsonEclipseText?: Phaser.GameObjects.Text;
+  private crimsonEclipseKey = '';
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -692,6 +696,7 @@ export class ActorView {
     );
     const grimY = barY - castBarOffset - (this.monsterLabel?.visible ? (isBoss ? 19 : 16) : (isBoss ? 10 : 8));
     this.syncGrimBadge(actor, now, grimY, uiScale);
+    this.syncCrimsonEclipseBadge(actor, now, grimY, uiScale);
 
     this.debug.clear();
     if (showDebug) {
@@ -1198,6 +1203,55 @@ export class ActorView {
     }
   }
 
+  private syncCrimsonEclipseBadge(actor: Combatant, now: number, y: number, uiScale: number): void {
+    const alive = actor.reaper && actor.state !== 'dead' && actor.state !== 'gone' && actor.hp > 0;
+    const awakeningRemMs = alive && actor.crimsonAwakeningUntilMs && now < actor.crimsonAwakeningUntilMs
+      ? actor.crimsonAwakeningUntilMs - now : 0;
+    const stacks = alive ? Math.max(0, actor.crimsonAwakeningStacks ?? 0) : 0;
+    if (awakeningRemMs <= 0 && stacks <= 0) {
+      this.crimsonEclipseBadge?.setVisible(false);
+      this.crimsonEclipseKey = '';
+      return;
+    }
+    if (!this.crimsonEclipseBadge) {
+      this.crimsonEclipseIcon = this.scene.add.graphics();
+      this.crimsonEclipseText = this.scene.add.text(6, 1, '', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '9px',
+        fontStyle: 'bold',
+        color: '#ffe8ec',
+        stroke: '#1a0408',
+        strokeThickness: 3,
+      }).setOrigin(0, 0.5).setResolution(2);
+      this.crimsonEclipseBadge = this.scene.add.container(0, y, [this.crimsonEclipseIcon, this.crimsonEclipseText]);
+      this.container.add(this.crimsonEclipseBadge);
+    }
+    const xOffset = this.grimBadge?.visible ? 16 : -6;
+    this.crimsonEclipseBadge.setVisible(true).setPosition(xOffset, Math.round(y)).setScale(Math.max(0.75, uiScale));
+    const empowered = awakeningRemMs > 0;
+    const label = empowered ? `${(awakeningRemMs / 1000).toFixed(1)}s` : `${stacks}/3`;
+    const key = empowered ? `buff:${label}` : `stack:${stacks}`;
+    if (key !== this.crimsonEclipseKey && this.crimsonEclipseIcon && this.crimsonEclipseText) {
+      this.crimsonEclipseKey = key;
+      const g = this.crimsonEclipseIcon;
+      g.clear();
+      if (empowered) {
+        // Glowing crimson awakening orb.
+        g.fillStyle(0xff2e52, 0.34).fillCircle(0, 0, 7.2);
+        g.lineStyle(1.4, 0xff6b84, 0.95).strokeCircle(0, 0, 5.2);
+        g.fillStyle(0xc41230, 1).fillCircle(0, 0, 4.2);
+        g.fillStyle(0xffc2cd, 0.9).fillCircle(-1, -1, 1.6);
+      } else {
+        // Dark crimson eclipse crescent for cast stacks.
+        g.lineStyle(1.1, 0xff4d6d, 0.85).strokeCircle(0, 0, 4.6);
+        g.fillStyle(0x6e0a1a, 1).fillCircle(0, 0, 3.8);
+        g.fillStyle(0x160205, 1).fillCircle(1.3, -0.4, 2.7);
+      }
+      this.crimsonEclipseText.setText(label);
+      this.crimsonEclipseText.setColor(empowered ? '#ff9eb0' : '#ffe8ec');
+    }
+  }
+
   /** Live 60 FPS flowing neon-blue electric outline and crackling pixel sparks for Raijin Samurai. */
   private updateRaijinAura(actor: Combatant, direction: Combatant['facing'], now: number, stormOverdrive: boolean): void {
     const surge = !!actor.attack || stormOverdrive;
@@ -1312,6 +1366,7 @@ export class ActorView {
     this.levelUp.destroy();
     this.skillIcon?.destroy();
     this.grimBadge?.destroy();
+    this.crimsonEclipseBadge?.destroy();
     this.container.destroy();
   }
 }

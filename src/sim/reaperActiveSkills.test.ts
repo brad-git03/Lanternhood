@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createEncounter, createSkillDemo, queueManualSkill, stepEncounter, type Encounter } from './encounter';
-import { grimMomentumScaling } from './combatSkills';
+import { crimsonEclipseScaling, grimMomentumScaling } from './combatSkills';
 import { createProgression, normalizeProgression } from './progression';
 import { cellCenter, CRYPT_ROOM } from './room';
 import { SKILL_BY_ID, skillPowerPct } from './skills';
@@ -395,5 +395,184 @@ describe('Reaper active skills', () => {
     expect(adminMigrated.skillLevels['reaper-grim-momentum']).toBe(5);
     expect(adminMigrated.adminSkillRanks?.['reaper-grim-momentum']).toBe(5);
     expect(adminMigrated.troopProgress.reaper.unspentSkillPoints).toBe(2);
+  });
+
+  it('compresses Crimson Eclipse to Lv.1-5 preserving Lv.1/Lv.10 endpoints and scales built-in passives', () => {
+    expect(SKILL_BY_ID[eclipse].maxLevel).toBe(5);
+    expect(skillPowerPct(1, eclipse)).toBe(100);
+    expect(skillPowerPct(5, eclipse)).toBe(235);
+    expect([1, 2, 3, 4, 5].map((lv) => crimsonEclipseScaling(lv).awakeningDamagePct)).toEqual([30, 35, 40, 45, 50]);
+    expect([1, 2, 3, 4, 5].map((lv) => crimsonEclipseScaling(lv).retributionChancePct)).toEqual([15, 17, 20, 22, 25]);
+    const preview = computeSkillPreviewStats(
+      eclipse, 5, { damage: 100, magicAttack: 0, maxHp: 1000 } as never,
+    );
+    expect(preview?.statusEffect).toContain('+50% total dmg');
+    expect(preview?.statusEffect).toContain('25% proc');
+  });
+
+  it('Crimson Awakening empowers the 3rd Crimson Eclipse cast for 5s, suspends counting while active, and does not stack', () => {
+    const enc = createEncounter({
+      id: 'test-crimson-awakening',
+      label: 'Crimson Awakening',
+      warden: { pos: cellCenter(-5, 5), facing: 'ne' },
+      troops: [{ id: 'reaper', pos: cellCenter(0, 0), facing: 'ne' }],
+      waves: [[
+        { id: 'f1', kind: 'skeleton', pos: cellCenter(1, 0), facing: 'sw', stats: { maxHp: 20000, damage: 0, def: 0, flee: 0, element: 'neutral' } },
+      ]],
+    }, {
+      seed: 1,
+      skillLevels: { [eclipse]: 5, 'reaper-grim-momentum': 0, 'reaper-scythe-sweep': 1 },
+      equippedActiveSkills: { reaper: [eclipse] },
+    });
+    const r = enc.actors.find((a) => a.id === 'reaper')!;
+    const foe = enc.actors.find((a) => a.id === 'f1')!;
+    r.reaperGrimLevel = 0;
+    delete r.skillPower['reaper-grim-momentum'];
+    r.stats.maxHp = 2000; r.hp = 2000; r.stats.damage = 100; r.stats.hit = 1000; r.stats.critChancePct = 0;
+    foe.stats.element = 'neutral';
+    enc.skillMode = 'manual';
+
+    const eclipseState = () => r.skillStates!.find((s) => s.skillId === eclipse)!;
+    const castEclipse = () => {
+      eclipseState().remainingMs = 0;
+      r.attack = null;
+      r.cooldownMs = 0;
+      const before = enc.events.length;
+      queueManualSkill(enc, r.id, eclipse);
+      run(enc, enc.timeMs + 700);
+      return enc.events.slice(before).find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.skillId === eclipse)!;
+    };
+
+    // Lv.5: base = 100 * 1.55 * 2.35 + min(80, 75) = 364.25 + 75 = 439.25 -> 439
+    const expectedNormal = Math.round(100 * 1.55 * 2.35 + 75);
+    const expectedEmpowered = Math.round((100 * 1.55 * 2.35 + 75) * 1.5);
+
+    const h1 = castEclipse();
+    expect(h1.damage).toBe(expectedNormal);
+    expect(r.crimsonAwakeningStacks).toBe(1);
+    expect(r.crimsonAwakeningUntilMs ?? 0).toBeLessThanOrEqual(enc.timeMs);
+
+    const h2 = castEclipse();
+    expect(h2.damage).toBe(expectedNormal);
+    expect(r.crimsonAwakeningStacks).toBe(2);
+
+    // 3rd cast activates Crimson Awakening (5s) and receives +50% total damage.
+    const h3 = castEclipse();
+    expect(h3.damage).toBe(expectedEmpowered);
+    expect(r.crimsonAwakeningStacks).toBe(0);
+    const untilMs = r.crimsonAwakeningUntilMs!;
+    expect(untilMs).toBe(h3.t + 5000);
+
+    // 4th cast while empowered: still empowered, stacks stay 0 (suspended), buff does not extend/stack.
+    const h4 = castEclipse();
+    expect(h4.damage).toBe(expectedEmpowered);
+    expect(r.crimsonAwakeningStacks).toBe(0);
+    expect(r.crimsonAwakeningUntilMs).toBe(untilMs);
+
+    // Advance past 5s expiration: 5th cast is normal and starts counting at 1 again.
+    run(enc, untilMs + 200);
+    const h5 = castEclipse();
+    expect(h5.damage).toBe(expectedNormal);
+    expect(r.crimsonAwakeningStacks).toBe(1);
+  });
+
+  it('Blood Retribution triggers Crimson Eclipse on direct enemy damage, bypasses normal CD, respects 4s ICD & range, and integrates Grim Momentum', () => {
+    // 1. Triggers on direct enemy hit, bypasses normal CD without resetting it, pays 4% Max HP, counts toward Awakening, applies Grim & lifesteal.
+    let triggered = false;
+    for (let seed = 1; seed <= 30 && !triggered; seed++) {
+      const enc = createEncounter({
+        id: `test-blood-ret-${seed}`,
+        label: 'Blood Retribution',
+        warden: { pos: cellCenter(-5, 5), facing: 'ne' },
+        troops: [{ id: 'reaper', pos: cellCenter(0, 0), facing: 'ne' }],
+        waves: [[
+          { id: 'f1', kind: 'skeleton', pos: cellCenter(1, 0), facing: 'sw', stats: { maxHp: 10000, damage: 20, def: 0, flee: 0, hit: 1000, critChancePct: 0, element: 'neutral' } },
+        ]],
+      }, {
+        seed,
+        skillLevels: { [eclipse]: 5, 'reaper-grim-momentum': 5, 'reaper-scythe-sweep': 1 },
+        equippedActiveSkills: { reaper: [eclipse] },
+      });
+      const r = enc.actors.find((a) => a.id === 'reaper')!;
+      const foe = enc.actors.find((a) => a.id === 'f1')!;
+      r.stats.maxHp = 1000; r.hp = 900; r.stats.damage = 100; r.stats.hit = 1000; r.stats.critChancePct = 0; r.stats.flee = 0; r.stats.def = 0;
+      foe.stats.element = 'neutral';
+      enc.skillMode = 'manual';
+      // Put Crimson Eclipse on normal cooldown (3000 ms remaining).
+      const es = r.skillStates!.find((s) => s.skillId === eclipse)!;
+      es.remainingMs = 3000;
+
+      run(enc, 1500);
+      const retHit = enc.events.find((e): e is Extract<typeof e, { type: 'hit' }> => e.type === 'hit' && e.skillId === eclipse);
+      if (retHit) {
+        triggered = true;
+        // Normal cooldown was NOT reset back to 3500 ms (it only ticked down from 3000 ms).
+        expect(es.remainingMs).toBeLessThan(3000);
+        // 4s ICD set.
+        expect(r.bloodRetributionReadyAtMs).toBe(retHit.t + 4000);
+        // Paid 4% Max HP cost (40 HP).
+        const drain = enc.events.find((e) => e.type === 'ultimate-cost' && e.actor === r.id && e.t === retHit.t);
+        expect(drain).toMatchObject({ amount: 40, cost: 'drain' });
+        // Counted toward Crimson Awakening.
+        expect(r.crimsonAwakeningStacks).toBe(1);
+        // Grim Momentum applied 1 stack & spell lifesteal healed (capped at 6% Max HP = 60).
+        expect(foe.grimDebuffs?.get(r.id)?.stacks).toBe(1);
+        const heal = enc.events.find((e): e is Extract<typeof e, { type: 'heal' }> => e.type === 'heal' && e.skillId === eclipse);
+        expect(heal).toBeDefined();
+        expect(heal!.amount).toBeLessThanOrEqual(60);
+      }
+    }
+    expect(triggered).toBe(true);
+
+    // 2. Does NOT trigger when the attacker is outside Crimson Eclipse's 2-tile radius.
+    const encFar = createEncounter({
+      id: 'test-blood-ret-far',
+      label: 'Blood Retribution Out of Range',
+      warden: { pos: cellCenter(-5, 5), facing: 'ne' },
+      troops: [{ id: 'reaper', pos: cellCenter(0, 0), facing: 'ne' }],
+      waves: [[
+        { id: 'f1', kind: 'skeleton', pos: cellCenter(4, 0), facing: 'sw', stats: { maxHp: 10000, damage: 20, def: 0, flee: 0, hit: 1000, range: 5, critChancePct: 0, element: 'neutral' } },
+      ]],
+    }, {
+      seed: 1,
+      skillLevels: { [eclipse]: 5, 'reaper-grim-momentum': 0, 'reaper-scythe-sweep': 1 },
+      equippedActiveSkills: { reaper: [eclipse] },
+    });
+    const rFar = encFar.actors.find((a) => a.id === 'reaper')!;
+    rFar.stats.maxHp = 1000; rFar.hp = 1000; rFar.stats.flee = 0; rFar.stats.moveSpeed = 0;
+    encFar.skillMode = 'manual';
+    run(encFar, 2500);
+    expect(encFar.events.filter((e) => e.type === 'crimson-eclipse')).toHaveLength(0);
+  });
+
+  it('migrates Crimson Eclipse levels above 5 and refunds excess skill points once', () => {
+    const base = createProgression();
+    const saved = {
+      ...base,
+      skillSystemMigrated: true,
+      troopProgress: {
+        ...base.troopProgress,
+        reaper: { ...base.troopProgress.reaper, unspentSkillPoints: 1 },
+      },
+      skillLevels: { [eclipse]: 9 },
+    };
+    const migrated = normalizeProgression(saved);
+    expect(migrated.skillLevels[eclipse]).toBe(5);
+    expect(migrated.troopProgress.reaper.unspentSkillPoints).toBe(5); // 1 + (9 - 5)
+
+    // Re-normalizing does not double-refund.
+    const again = normalizeProgression(migrated);
+    expect(again.skillLevels[eclipse]).toBe(5);
+    expect(again.troopProgress.reaper.unspentSkillPoints).toBe(5);
+
+    // Free admin ranks do not refund skill points.
+    const adminSaved = {
+      ...saved,
+      adminSkillRanks: { [eclipse]: 9 },
+    };
+    const adminMigrated = normalizeProgression(adminSaved);
+    expect(adminMigrated.skillLevels[eclipse]).toBe(5);
+    expect(adminMigrated.adminSkillRanks?.[eclipse]).toBe(5);
+    expect(adminMigrated.troopProgress.reaper.unspentSkillPoints).toBe(1);
   });
 });

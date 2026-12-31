@@ -75,9 +75,11 @@ import { isAdminMode, isDevToolsEnabled, onAdminModeChange, setAdminMode } from 
 import { elementPillHtml } from './elementPill';
 import { UI_ICONS } from './icons';
 
-const EQUIPMENT_PREVIEW = { size: 288, scale: 3, groundY: 240 };
+const EQUIPMENT_PREVIEW = { size: 288, maxScale: 4, groundY: 240 };
 const BAG_DISPLAY_CELLS = 42;
-const LOADOUT_SLOTS: readonly EquipSlot[] = ['weapon', 'helm', 'armor', 'boots', 'accessory1', 'accessory2', 'ammo'];
+const LEFT_LOADOUT_SLOTS = ['helm', 'armor', 'boots'] as const;
+const RIGHT_LOADOUT_SLOTS = ['weapon', 'accessory1', 'accessory2'] as const;
+const TILE_SIZE = 64;
 
 const KIND_ICONS: Record<EquipKind, string> = {
   helm: UI_ICONS.equipHelm,
@@ -151,6 +153,7 @@ function compareVerdict(rows: readonly StatCompareRow[]): { cls: 'up' | 'down' |
 
 export interface EquipmentPaneOptions {
   getSelectedTroopId: () => string;
+  getAvailableTroopIds: () => readonly string[];
   onSelectTroop: (troopId: string) => void;
   onChanged?: () => void;
 }
@@ -170,15 +173,26 @@ export function mountEquipmentPane(
     <div class="equip-armory-grid">
       <section class="equip-card equip-paperdoll-col" aria-label="Equipped gear">
         <div class="equip-section-title">Loadout</div>
-        <div class="equip-paperdoll-body">
-          <div class="equip-pd-head">
-            <div class="equip-pd-title-wrap">
-              <h3 id="equip-hero-name" class="equip-hero-name" aria-live="polite"></h3>
-              <div id="equip-hero-meta" class="equip-hero-meta"></div>
-            </div>
+        <div class="equip-pd-head">
+          <button class="equip-qa-btn equip-troop-arrow" type="button" data-equip-cycle="-1" aria-label="Previous troop">&lt;</button>
+          <div class="equip-pd-title-wrap">
+            <h3 id="equip-hero-name" class="equip-hero-name" aria-live="polite"></h3>
+            <div id="equip-hero-meta" class="equip-hero-meta"></div>
             <span id="equip-role-badge" class="equip-role-chip"></span>
           </div>
-          <div id="equip-paperdoll" class="equip-paperdoll"></div>
+          <button class="equip-qa-btn equip-troop-arrow" type="button" data-equip-cycle="1" aria-label="Next troop">&gt;</button>
+        </div>
+        <div class="equip-paperdoll-body">
+          <div id="equip-paperdoll" class="equip-paperdoll">
+            <div class="equip-slot-stack" data-loadout-left></div>
+            <div class="equip-pedestal">
+              <span class="equip-pedestal-glow" aria-hidden="true"></span>
+              <span class="equip-pedestal-floor" aria-hidden="true"></span>
+              <div id="equip-preview-art"></div>
+            </div>
+            <div class="equip-slot-stack" data-loadout-right></div>
+            <div class="equip-ammo-slot" data-loadout-ammo></div>
+          </div>
           <section class="equip-stats-pane" aria-label="Character stats">
             <div class="equip-section-title">Character Stats</div>
             <div id="equip-live-stats" class="equip-live-stats"></div>
@@ -192,26 +206,21 @@ export function mountEquipmentPane(
         </div>
       </section>
 
-      <section class="equip-card equip-inspector-pane" aria-label="Item inspector">
-        <div class="equip-section-title">Selected Item</div>
-        <div id="equip-inspector-body" class="equip-inspector-body"></div>
-        <details id="equip-custom-box" class="equip-card equip-custom-box" hidden>
-          <summary><strong>Custom Stats</strong><small>Admin</small></summary>
-          <div id="equip-custom-body"></div>
-        </details>
-      </section>
-
       <section class="equip-card equip-bag-pane" aria-label="Gear inventory">
         <div class="equip-bag-head">
-          <strong id="equip-bag-title" class="equip-section-title">WEAPON BAG</strong>
+          <strong id="equip-bag-title" class="equip-section-title">Backpack</strong>
           <div class="equip-bag-actions">
             <button id="equip-admin-toggle" class="equip-mini-btn equip-admin-btn" type="button" aria-pressed="false" title="Admin mode: unlock all class weapons and edit custom stats" hidden>Admin: Off</button>
           </div>
         </div>
-        <div id="equip-bag-slots" class="equip-bag-slots" role="tablist" aria-label="Gear slot tabs"></div>
         <div id="equip-skins-note" class="equip-skins-note" hidden></div>
-        <p id="equip-bag-empty" class="equip-empty-msg" hidden>No owned gear for this slot.</p>
-        <div id="equip-bag-grid" class="equip-bag-grid" role="group" aria-labelledby="equip-bag-title"></div>
+        <div class="equip-bag-layout">
+          <div id="equip-bag-slots" class="equip-bag-slots" role="group" aria-label="Gear categories"></div>
+          <div class="equip-bag-items">
+            <p id="equip-bag-empty" class="equip-empty-msg" hidden>No owned gear for this slot.</p>
+            <div id="equip-bag-grid" class="equip-bag-grid" role="group" aria-labelledby="equip-bag-title"></div>
+          </div>
+        </div>
         <div class="equip-bag-legend" id="equip-bag-legend" aria-hidden="true">
           <span><i class="up">▲</i> Better</span>
           <span><i class="down">▼</i> Worse</span>
@@ -219,6 +228,17 @@ export function mountEquipmentPane(
         </div>
       </section>
     </div>
+    <dialog id="equip-item-details" class="equip-card equip-inspector-pane" aria-labelledby="equip-details-title">
+      <header class="equip-details-head">
+        <div id="equip-details-title" class="equip-section-title">Item Details</div>
+        <button class="inventory-close" type="button" aria-label="Close item details">×</button>
+      </header>
+      <div id="equip-inspector-body" class="equip-inspector-body"></div>
+      <details id="equip-custom-box" class="equip-card equip-custom-box" hidden>
+        <summary><strong>Custom Stats</strong><small>Admin</small></summary>
+        <div id="equip-custom-body"></div>
+      </details>
+    </dialog>
   `;
 
   const adminToggleBtn = container.querySelector<HTMLButtonElement>('#equip-admin-toggle')!;
@@ -226,10 +246,16 @@ export function mountEquipmentPane(
   const heroMetaEl = container.querySelector<HTMLElement>('#equip-hero-meta')!;
   const roleBadgeEl = container.querySelector<HTMLElement>('#equip-role-badge')!;
   const paperdollEl = container.querySelector<HTMLElement>('#equip-paperdoll')!;
+  const previewArtEl = container.querySelector<HTMLElement>('#equip-preview-art')!;
+  const leftSlotsEl = container.querySelector<HTMLElement>('[data-loadout-left]')!;
+  const rightSlotsEl = container.querySelector<HTMLElement>('[data-loadout-right]')!;
+  const ammoSlotEl = container.querySelector<HTMLElement>('[data-loadout-ammo]')!;
+  const troopArrowBtns = container.querySelectorAll<HTMLButtonElement>('[data-equip-cycle]');
   const autoBestBtn = container.querySelector<HTMLButtonElement>('#equip-auto-best-btn')!;
   const unequipAllBtn = container.querySelector<HTMLButtonElement>('#equip-unequip-all-btn')!;
   const skinsTabBtn = container.querySelector<HTMLButtonElement>('#equip-skins-tab')!;
   const inspectorBodyEl = container.querySelector<HTMLElement>('#equip-inspector-body')!;
+  const inspectorDialog = container.querySelector<HTMLDialogElement>('#equip-item-details')!;
   const liveStatsEl = container.querySelector<HTMLElement>('#equip-live-stats')!;
   const slotSummaryEl = container.querySelector<HTMLElement>('#equip-slot-summary')!;
   const bagSlotsEl = container.querySelector<HTMLElement>('#equip-bag-slots')!;
@@ -242,10 +268,11 @@ export function mountEquipmentPane(
   const bagLegendEl = container.querySelector<HTMLElement>('#equip-bag-legend')!;
   const skinsNoteEl = container.querySelector<HTMLElement>('#equip-skins-note')!;
 
-  let selectedSlot: EquipSlot = 'weapon';
+  let selectedSlot: EquipSlot | null = null;
   let bagView: 'gear' | 'skins' = 'gear';
   let inspectedItemId: string | null = null;
   let lastTroopId = '';
+  let previewKey = '';
   let spriteAnimRaf = 0;
   let active = false;
 
@@ -273,14 +300,14 @@ export function mountEquipmentPane(
     void store.commit((cur) => clearUnseenEquipUpgrades(cur, ids));
   }
 
-  function selectSlot(troop: TroopDef, slot: EquipSlot): void {
+  function selectSlot(slot: EquipSlot | null): void {
     if (slot !== selectedSlot || bagView !== 'gear') {
       flushViewedUpgrades();
       bagGridEl.scrollTop = 0;
     }
     selectedSlot = slot;
     bagView = 'gear';
-    inspectedItemId = store.state.equipped[troop.id]?.[slot] ?? null;
+    inspectedItemId = null;
     render();
   }
 
@@ -307,7 +334,7 @@ export function mountEquipmentPane(
     const item = itemRef ? resolveEquipDef(itemRef, p.equipInstances) : undefined;
     const kind = slotToEquipKind(slot);
     const isActive = bagView === 'gear' && selectedSlot === slot;
-    const label = ammoLocked ? 'Ammo locked' : EQUIP_SLOT_LABELS[slot];
+    const label = slot === 'ammo' ? 'Ammo' : EQUIP_SLOT_LABELS[slot];
     const color = item ? ITEM_COLORS[item.kind] : 'currentColor';
     const rarityCls = item ? ` rarity-${item.rarity}` : '';
     const customDot = item && p.customEquipStats[item.id] ? '<span class="equip-custom-dot" title="Custom stats"></span>' : '';
@@ -315,26 +342,25 @@ export function mountEquipmentPane(
       ? '<span class="equip-upgrade-dot" title="New stronger equipment"></span>'
       : '';
     const iconUrl = item ? getItemIconUrl(item.id) : undefined;
-    const iconHtml = ammoLocked
-      ? '<span class="equip-lock-glyph" aria-hidden="true">🔒</span>'
-      : iconUrl
-        ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="44" height="44">`
-        : KIND_ICONS[kind];
+    const iconHtml = iconUrl && !ammoLocked
+      ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="${TILE_SIZE}" height="${TILE_SIZE}">`
+      : KIND_ICONS[kind];
+    const stats = item && itemRef ? formatEquipStats(statsWithOptions(item, resolveEquipOptions(itemRef, p.equipInstances), p.customEquipStats)) : '';
+    const title = ammoLocked ? 'Ammo is available to Archer and Gunner' : item ? [item.name, stats].filter(Boolean).join('\n') : `${label} (Empty)`;
 
-    return `<button type="button"
+    return `<div class="equip-slot-with-label" ${ammoLocked ? `title="${title}"` : ''}><button type="button"
       class="equip-slot-square${isActive ? ' active' : ''}${item ? ' filled' : ''}${ammoLocked ? ' locked' : ''}${rarityCls}"
       data-equip-slot="${slot}"
-      ${ammoLocked ? 'disabled title="Ammunition is for Archer and Gunner only"' : `title="${esc(EQUIP_SLOT_LABELS[slot])}${item ? `: ${esc(item.name)}` : ' (Empty)'}"`}
+      ${ammoLocked ? 'disabled' : `title="${esc(title)}"`}
       aria-pressed="${isActive}"
-      aria-label="${esc(label)}${item ? `: ${esc(item.name)}` : ammoLocked ? '' : ' (Empty)'}">
+      aria-label="${esc(label)}${ammoLocked ? ' unavailable' : item ? `: ${esc(item.name)}` : ' (Empty)'}">
       <span class="equip-slot-icon" style="color:${color}">${iconHtml}${customDot}${upgradeDot}</span>
-      <span class="equip-slot-label">${esc(label)}</span>
-    </button>`;
+    </button><span class="equip-slot-label">${esc(label)}</span></div>`;
   }
 
-  function drawTroopSprite(canvas: HTMLCanvasElement, troopId: string, equippedWeaponId?: string): void {
+  function drawTroopSprite(canvas: HTMLCanvasElement, troopId: string, equippedWeaponId?: string, skinId?: string): void {
     stopSpriteAnim();
-    const spec = troopIdleSprite(troopId);
+    const spec = troopIdleSprite(troopId, skinId ?? null);
     const ctx = canvas.getContext('2d');
     if (!spec || !ctx) return;
 
@@ -391,7 +417,10 @@ export function mountEquipmentPane(
     ]).then(([bodyImg, cuffImg, mainOvImg, offOvImg, gripImg]) => {
       if (!bodyImg || !active || !canvas.isConnected) return;
       const idleBody = (mainOvImg || offOvImg || gripImg) && cuffImg ? cuffImg : bodyImg;
-      const { scale, groundY } = EQUIPMENT_PREVIEW;
+      const { maxScale, groundY } = EQUIPMENT_PREVIEW;
+      const frameWidth = troopId === 'reaper' ? 88 : Math.floor(idleBody.width / spec.cols);
+      const halfFrame = Math.max(spec.groundAnchor.x, frameWidth - spec.groundAnchor.x);
+      const scale = Math.min(maxScale, (canvas.width / 2 - 4) / halfFrame, (groundY - 8) / spec.groundAnchor.y);
       const dx = canvas.width / 2 - spec.groundAnchor.x * scale;
       const dy = groundY - spec.groundAnchor.y * scale;
       const startTime = performance.now();
@@ -446,38 +475,30 @@ export function mountEquipmentPane(
   }
 
   function renderPaperdoll(p: Progression, troop: TroopDef, unseen: UnseenUpgradeSummary): void {
-    const hasSprite = Boolean(TROOP_IDLE_SPRITES[troop.id]);
-    paperdollEl.innerHTML = `
-      <div class="equip-pedestal">
-        <span class="equip-pedestal-glow" aria-hidden="true"></span>
-        <span class="equip-pedestal-floor" aria-hidden="true"></span>
-        ${hasSprite
-          ? `<canvas class="equip-sprite-canvas" width="${EQUIPMENT_PREVIEW.size}" height="${EQUIPMENT_PREVIEW.size}" aria-label="${esc(troop.name)}"></canvas>`
-          : `<span class="equip-avatar-fallback">${esc(troop.name.slice(0, 2))}</span>`}
-      </div>
-      <div class="equip-loadout-gear">
-        <div class="equip-section-title">Gear Slots</div>
-        <div class="equip-loadout-slots">
-          ${LOADOUT_SLOTS.map((slot) => renderSlotButton(p, troop, slot, unseen)).join('')}
-        </div>
-      </div>
-    `;
+    const focusedSlot = (document.activeElement as HTMLElement | null)?.dataset.equipSlot;
+    leftSlotsEl.innerHTML = LEFT_LOADOUT_SLOTS.map((slot) => renderSlotButton(p, troop, slot, unseen)).join('');
+    rightSlotsEl.innerHTML = RIGHT_LOADOUT_SLOTS.map((slot) => renderSlotButton(p, troop, slot, unseen)).join('');
+    ammoSlotEl.innerHTML = renderSlotButton(p, troop, 'ammo', unseen);
+    if (focusedSlot) paperdollEl.querySelector<HTMLButtonElement>(`[data-equip-slot="${focusedSlot}"]`)?.focus({ preventScroll: true });
 
-    const spriteCanvas = paperdollEl.querySelector<HTMLCanvasElement>('.equip-sprite-canvas');
     const equippedWeaponRef = p.equipped[troop.id]?.weapon;
     const equippedWeaponBase = equippedWeaponRef ? resolveEquipItemId(equippedWeaponRef, p.equipInstances) : undefined;
-    if (spriteCanvas) drawTroopSprite(spriteCanvas, troop.id, equippedWeaponBase);
-
-    for (const btn of paperdollEl.querySelectorAll<HTMLButtonElement>('[data-equip-slot]')) {
-      const slot = btn.dataset.equipSlot as EquipSlot;
-      btn.addEventListener('click', () => selectSlot(troop, slot));
-    }
+    const skinId = p.skins.equipped[troop.id] ?? undefined;
+    const key = `${troop.id}:${equippedWeaponBase ?? ''}:${skinId ?? ''}`;
+    if (key === previewKey) return;
+    previewKey = key;
+    previewArtEl.innerHTML = TROOP_IDLE_SPRITES[troop.id]
+      ? `<canvas class="equip-sprite-canvas" width="${EQUIPMENT_PREVIEW.size}" height="${EQUIPMENT_PREVIEW.size}" role="img" aria-label="${esc(troop.name)} idle preview"></canvas>`
+      : `<span class="equip-avatar-fallback">${esc(troop.name.slice(0, 2))}</span>`;
+    const canvas = previewArtEl.querySelector('canvas');
+    if (canvas) drawTroopSprite(canvas, troop.id, equippedWeaponBase, skinId);
   }
 
   interface BagEntry {
     ref: string;
     item: EquipmentDef;
     options: readonly RandomOption[];
+    slot: EquipSlot;
   }
 
   function statsWithOptions(
@@ -507,27 +528,12 @@ export function mountEquipmentPane(
     `;
   }
 
-  function renderInspector(p: Progression, troop: TroopDef, compatible: readonly BagEntry[]): void {
-    const slot = selectedSlot;
+  function renderInspector(p: Progression, troop: TroopDef, entry: BagEntry): void {
+    const { slot, ref: inspectedRef, item, options: itemOptions } = entry;
     const currentEquippedRef = p.equipped[troop.id]?.[slot] ?? null;
     const currentEquipped = currentEquippedRef ? resolveEquipDef(currentEquippedRef, p.equipInstances) ?? null : null;
     const currentOptions = currentEquippedRef ? resolveEquipOptions(currentEquippedRef, p.equipInstances) : [];
 
-    // Ensure inspectedItemId points to a valid item/instance ref for this slot
-    if (!inspectedItemId || !compatible.some((c) => c.ref === inspectedItemId)) {
-      inspectedItemId = currentEquippedRef ?? compatible[0]?.ref ?? null;
-    }
-
-    const inspectedRef = inspectedItemId;
-    const item = inspectedRef ? resolveEquipDef(inspectedRef, p.equipInstances) ?? null : null;
-    if (!item || !inspectedRef) {
-      inspectorBodyEl.innerHTML = `<p class="equip-inspector-empty">${
-        compatible.length === 0 ? 'No gear owned for this slot yet.' : 'Select a gear slot or item in the bag to inspect its stats.'
-      }</p>`;
-      return;
-    }
-
-    const itemOptions = resolveEquipOptions(inspectedRef, p.equipInstances);
     const admin = isAdminMode();
     const adminUnlocked = admin && item.kind === 'weapon';
     const spare = availableEquipCount(p, inspectedRef);
@@ -573,6 +579,7 @@ export function mountEquipmentPane(
           ${canEquip ? `Equip ${esc(EQUIP_SLOT_LABELS[slot])}` : 'None Spare in Bag'}
         </button>`;
 
+    const restoreActionFocus = inspectorBodyEl.contains(document.activeElement);
     inspectorBodyEl.innerHTML = `
       <div class="equip-insp-scroll">
         <div class="equip-insp-head">
@@ -600,6 +607,7 @@ export function mountEquipmentPane(
       </div>
       <div class="equip-insp-actions">${actionBtnHtml}</div>
     `;
+    if (restoreActionFocus) inspectorBodyEl.querySelector<HTMLButtonElement>('.equip-insp-cta:not(:disabled)')?.focus({ preventScroll: true });
 
     inspectorBodyEl.querySelector<HTMLButtonElement>('#equip-inspector-equip-btn')?.addEventListener('click', async () => {
       if (!canEquip) return;
@@ -714,77 +722,77 @@ export function mountEquipmentPane(
 
   function renderBag(p: Progression, troop: TroopDef, unseen: UnseenUpgradeSummary): BagEntry[] {
     const troopUnseenSlots = unseen.slotsByTroop.get(troop.id);
-    bagSlotsEl.innerHTML = slotsFor(troop.id).map((slot) => {
-      const on = bagView === 'gear' && slot === selectedSlot;
-      const kind = slotToEquipKind(slot);
-      const dot = troopUnseenSlots?.has(slot) ? '<span class="equip-upgrade-dot" title="New stronger equipment"></span>' : '';
-      return `<button type="button" role="tab" class="equip-bag-slot-ico${on ? ' active' : ''}" aria-selected="${on}"
-        data-bag-slot="${slot}" title="${esc(EQUIP_SLOT_LABELS[slot])}" aria-label="${esc(EQUIP_SLOT_LABELS[slot])}">
-        <span class="equip-tab-glyph">${KIND_ICONS[kind]}</span>${dot}
+    const focusedCategory = (document.activeElement as HTMLElement | null)?.dataset.bagSlot;
+    const slots: EquipSlot[] = [...LEFT_LOADOUT_SLOTS, ...RIGHT_LOADOUT_SLOTS];
+    if (isAmmoSlotSupported(troop.id)) slots.push('ammo');
+    bagSlotsEl.innerHTML = [null, ...slots].map((slot) => {
+      const on = slot === selectedSlot;
+      const label = slot ? EQUIP_SLOT_LABELS[slot] : 'All Gear';
+      const icon = slot ? `<span class="equip-tab-glyph">${KIND_ICONS[slotToEquipKind(slot)]}</span>` : '';
+      const dot = slot && troopUnseenSlots?.has(slot) ? '<span class="equip-upgrade-dot" title="New stronger equipment"></span>' : '';
+      return `<button type="button" class="equip-bag-slot-ico${on ? ' active' : ''}" aria-pressed="${on}"
+        data-bag-slot="${slot ?? 'all'}">${icon}<span>${label}</span>${dot}
       </button>`;
     }).join('');
-    for (const btn of bagSlotsEl.querySelectorAll<HTMLButtonElement>('[data-bag-slot]')) {
-      btn.addEventListener('click', () => { bagView = 'gear'; selectSlot(troop, btn.dataset.bagSlot as EquipSlot); });
-    }
+    if (focusedCategory) bagSlotsEl.querySelector<HTMLButtonElement>(`[data-bag-slot="${focusedCategory}"]`)?.focus({ preventScroll: true });
 
     skinsTabBtn.classList.toggle('active', bagView === 'skins');
     skinsTabBtn.setAttribute('aria-pressed', String(bagView === 'skins'));
-
-    const admin = isAdminMode();
-    const isWeaponSlot = selectedSlot === 'weapon';
-    const adminUnlockedSlot = admin && isWeaponSlot;
-    const currentEquippedId = p.equipped[troop.id]?.[selectedSlot];
-    const currentEquipped = currentEquippedId ? resolveEquipDef(currentEquippedId, p.equipInstances) ?? null : null;
-    const currentOptions = currentEquippedId ? resolveEquipOptions(currentEquippedId, p.equipInstances) : [];
-
-    const compatibleDefs = EQUIPMENT.filter((item) => canTroopEquip(troop.id, troop.role, selectedSlot, item));
-    const compatibleIds = new Set(compatibleDefs.map((d) => d.id));
-    const rolledEntries: BagEntry[] = [];
-    for (const inst of Object.values(p.equipInstances ?? {})) {
-      if (!compatibleIds.has(inst.itemId)) continue;
-      if (inst.id !== currentEquippedId && availableEquipCount(p, inst.id) <= 0) continue;
-      const def = getEquipmentDef(inst.itemId);
-      if (!def) continue;
-      rolledEntries.push({ ref: inst.id, item: def, options: inst.options });
-    }
-    const plainEntries: BagEntry[] = compatibleDefs
-      .filter((item) => adminUnlockedSlot || item.id === currentEquippedId || availableEquipCount(p, item.id) > 0)
-      .map((item) => ({ ref: item.id, item, options: [] as readonly RandomOption[] }));
-    const compatible: BagEntry[] = sortNewestFirst(
-      [...rolledEntries, ...plainEntries],
-      (entry) => entry.ref,
-      p.itemAcquiredAt,
-    );
-    const newItemSet = new Set(p.newItems ?? []);
-
     armoryGridEl.classList.toggle('is-skins', bagView === 'skins');
     if (bagView === 'skins') {
       renderSkins(p, troop);
-      return compatible;
+      return [];
     }
+
+    const admin = isAdminMode();
+    const equipped = p.equipped[troop.id] ?? {};
+    const visibleSlots = selectedSlot ? [selectedSlot] : [...slots].sort((a, b) => Number(Boolean(equipped[a])) - Number(Boolean(equipped[b])));
+    const entries = new Map<string, BagEntry>();
+    const addEntry = (ref: string, item: EquipmentDef, entryOptions: readonly RandomOption[], slot: EquipSlot, adminUnlocked: boolean) => {
+      const wearing = equipped[slot] === ref;
+      if (!wearing && (entries.has(ref) || (!adminUnlocked && availableEquipCount(p, ref) <= 0))) return;
+      entries.set(ref, { ref, item, options: entryOptions, slot });
+    };
+    for (const slot of visibleSlots) {
+      const compatibleDefs = EQUIPMENT.filter((item) => canTroopEquip(troop.id, troop.role, slot, item));
+      const compatibleIds = new Set(compatibleDefs.map((item) => item.id));
+      for (const inst of Object.values(p.equipInstances ?? {})) {
+        const item = getEquipmentDef(inst.itemId);
+        if (item && compatibleIds.has(item.id)) addEntry(inst.id, item, inst.options, slot, false);
+      }
+      for (const item of compatibleDefs) addEntry(item.id, item, [], slot, admin && slot === 'weapon');
+    }
+    const compatible = sortNewestFirst([...entries.values()], (entry) => entry.ref, p.itemAcquiredAt);
+    const newItemSet = new Set(p.newItems ?? []);
 
     skinsNoteEl.hidden = true;
     bagLegendEl.hidden = false;
-    bagTitleEl.textContent = `${EQUIP_SLOT_LABELS[selectedSlot].toUpperCase()} BAG`;
+    bagTitleEl.textContent = 'Backpack';
 
     bagEmptyEl.hidden = compatible.length > 0;
+    bagEmptyEl.textContent = selectedSlot ? 'No owned gear for this slot.' : 'No compatible gear owned.';
 
-    if (!inspectedItemId || !compatible.some((c) => c.ref === inspectedItemId)) {
-      inspectedItemId = currentEquippedId ?? compatible[0]?.ref ?? null;
+    if (selectedSlot) {
+      for (const id of unseen.itemsByTroopSlot.get(`${troop.id}:${selectedSlot}`) ?? []) viewedUpgradeIds.add(id);
     }
-
-    const slotUnseenItems = unseen.itemsByTroopSlot.get(`${troop.id}:${selectedSlot}`) ?? [];
-    for (const id of slotUnseenItems) viewedUpgradeIds.add(id);
 
     const TIER_RANK: Record<string, number> = { green: 1, blue: 2, gold: 3, red: 4 };
     const scrollTop = bagGridEl.scrollTop;
-    const tiles = compatible.map(({ ref, item, options: entryOptions }) => {
+    const focusedItem = (document.activeElement as HTMLElement | null)?.dataset.bagItem;
+    const comparisons = new Map(visibleSlots.map((slot) => {
+      const currentRef = equipped[slot];
+      const currentItem = currentRef ? resolveEquipDef(currentRef, p.equipInstances) : undefined;
+      const stats = currentItem && currentRef
+        ? statsWithOptions(currentItem, resolveEquipOptions(currentRef, p.equipInstances), p.customEquipStats)
+        : {};
+      return [slot, stats];
+    }));
+    const tiles = compatible.map(({ ref, item, options: entryOptions, slot }) => {
+      const currentEquippedId = equipped[slot];
+      const itemStats = statsWithOptions(item, entryOptions, p.customEquipStats);
       const verdict = currentEquippedId === ref
         ? null
-        : compareVerdict(compareStats(
-            statsWithOptions(item, entryOptions, p.customEquipStats),
-            currentEquipped ? statsWithOptions(currentEquipped, currentOptions, p.customEquipStats) : {},
-          ));
+        : compareVerdict(compareStats(itemStats, comparisons.get(slot) ?? {}));
       const verdictMark = verdict && verdict.icon
         ? `<span class="equip-verdict-mark ${verdict.cls}" title="${verdict.label}">${verdict.icon}</span>`
         : '';
@@ -796,7 +804,7 @@ export function mountEquipmentPane(
       const isNew = newItemSet.has(ref);
       const newBadge = isNew ? '<span class="equip-new-badge" aria-hidden="true">NEW</span>' : '';
       const customDot = p.customEquipStats[item.id] ? '<span class="equip-custom-dot"></span>' : '';
-      const upgradeDot = !isNew && slotUnseenItems.includes(ref)
+      const upgradeDot = !isNew && unseen.itemsByTroopSlot.get(`${troop.id}:${slot}`)?.includes(ref)
         ? '<span class="equip-upgrade-dot" title="New stronger equipment"></span>'
         : '';
       const bestTier = entryOptions.reduce<string>(
@@ -808,14 +816,15 @@ export function mountEquipmentPane(
         : '';
       const iconUrl = getItemIconUrl(item.id);
       const iconHtml = iconUrl
-        ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="40" height="40">`
+        ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="${TILE_SIZE}" height="${TILE_SIZE}">`
         : KIND_ICONS[item.kind];
       const badge = isEquippedHere ? 'EQ' : (adminUnlocked && entryOptions.length === 0) ? '∞' : (entryOptions.length > 0 ? '' : `x${spare}`);
       const badgeHtml = badge ? `<span class="equip-qty-badge${isEquippedHere ? ' eq' : ''}">${badge}</span>` : '';
-      return `<button type="button" aria-pressed="${isInspected}"
+      const tooltip = [item.name, formatEquipStats(itemStats), verdict?.label].filter(Boolean).join('\n');
+      return `<button type="button" aria-haspopup="dialog" aria-controls="equip-item-details"
         class="equip-bag-tile rarity-${item.rarity}${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${entryOptions.length > 0 ? ' is-rolled' : ''}${isNew ? ' is-new' : ''}"
         data-bag-item="${ref}"
-        title="${esc(item.name)} · Click to inspect, double-click to equip"
+        title="${esc(tooltip)}"
         aria-label="${isNew ? 'New · ' : ''}${esc(item.name)}${verdict && verdict.icon ? ` (${verdict.label})` : ''}">
         <span class="equip-bag-icon" style="color:${color}">${iconHtml}</span>
         ${newBadge}
@@ -830,35 +839,22 @@ export function mountEquipmentPane(
       .repeat(Math.max(0, BAG_DISPLAY_CELLS - compatible.length));
     bagGridEl.innerHTML = tiles + emptyCells;
     bagGridEl.scrollTop = scrollTop;
-
-    const slot = selectedSlot;
+    if (focusedItem) focusBagItem(focusedItem);
     for (const btn of bagGridEl.querySelectorAll<HTMLButtonElement>('[data-bag-item]')) {
-      const itemRef = btn.dataset.bagItem!;
-      const item = resolveEquipDef(itemRef, p.equipInstances)!;
-      const adminUnlocked = admin && item.kind === 'weapon';
-      const spare = availableEquipCount(p, itemRef);
-      const isEquippedHere = currentEquippedId === itemRef;
-
       btn.addEventListener('click', () => {
-        if ((store.state.newItems ?? []).includes(itemRef)) {
-          void store.commit((cur) => clearNewItems(cur, [itemRef]));
-        }
-        if (inspectedItemId === itemRef) return;
-        inspectedItemId = itemRef;
-        const previous = bagGridEl.querySelector('.inspected');
-        previous?.classList.remove('inspected');
-        previous?.setAttribute('aria-pressed', 'false');
+        const entry = entries.get(btn.dataset.bagItem!);
+        if (!entry) return;
+        inspectedItemId = entry.ref;
+        bagGridEl.querySelector('.inspected')?.classList.remove('inspected');
         btn.classList.add('inspected');
-        btn.setAttribute('aria-pressed', 'true');
-        renderInspector(store.state, troop, compatible);
-        renderCustomEditor(store.state, troop);
-      });
-
-      btn.addEventListener('dblclick', async () => {
-        if (!isEquippedHere && (adminUnlocked || spare > 0)) {
-          await store.commit((cur) => equipItem(cur, troop.id, slot, itemRef, { admin: adminUnlocked }));
-          options.onChanged?.();
-          render();
+        renderInspector(store.state, troop, entry);
+        renderCustomEditor(store.state);
+        inspectorDialog.showModal();
+        if (unseen.itemsByTroopSlot.get(`${troop.id}:${entry.slot}`)?.includes(entry.ref)) viewedUpgradeIds.add(entry.ref);
+        if ((store.state.newItems ?? []).includes(entry.ref)) {
+          btn.classList.remove('is-new');
+          btn.querySelector('.equip-new-badge')?.remove();
+          void store.commit((cur) => clearNewItems(cur, [entry.ref]));
         }
       });
     }
@@ -870,7 +866,7 @@ export function mountEquipmentPane(
   let customEditorDirty = false;
   let customStatusText = '';
 
-  function renderCustomEditor(p: Progression, troop: TroopDef, force = false): void {
+  function renderCustomEditor(p: Progression, force = false): void {
     customBoxEl.hidden = !isAdminMode() || bagView === 'skins';
     if (customBoxEl.hidden) {
       customEditorItemId = null;
@@ -879,7 +875,7 @@ export function mountEquipmentPane(
       customBodyEl.innerHTML = '';
       return;
     }
-    const targetId = inspectedItemId ?? p.equipped[troop.id]?.[selectedSlot] ?? null;
+    const targetId = inspectedItemId;
     const item = targetId ? resolveEquipDef(targetId, p.equipInstances) : undefined;
     if (!item) {
       customEditorItemId = null;
@@ -941,7 +937,7 @@ export function mountEquipmentPane(
       const res = await store.commit((cur) => setCustomEquipStats(cur, item.id, next));
       customStatusText = res.ok ? 'Custom stats saved.' : res.reason;
       options.onChanged?.();
-      renderCustomEditor(store.state, selectedTroop(), true);
+      renderCustomEditor(store.state, true);
       render();
     };
 
@@ -967,7 +963,7 @@ export function mountEquipmentPane(
       const res = await store.commit((cur) => resetCustomEquipStats(cur, item.id));
       customStatusText = res.ok ? 'Reset to default stats.' : res.reason;
       options.onChanged?.();
-      renderCustomEditor(store.state, selectedTroop(), true);
+      renderCustomEditor(store.state, true);
       render();
     });
   }
@@ -976,12 +972,13 @@ export function mountEquipmentPane(
     const p = store.state;
     const troop = selectedTroop();
     if (troop.id !== lastTroopId) {
+      closeItemDetails();
       lastTroopId = troop.id;
       inspectedItemId = null;
       bagGridEl.scrollTop = 0;
     }
     if (selectedSlot === 'ammo' && !isAmmoSlotSupported(troop.id)) {
-      selectedSlot = 'weapon';
+      selectedSlot = null;
     }
     const devEnabled = isDevToolsEnabled();
     const admin = isAdminMode();
@@ -989,15 +986,60 @@ export function mountEquipmentPane(
     adminToggleBtn.setAttribute('aria-pressed', String(admin));
     adminToggleBtn.textContent = admin ? 'Admin: On' : 'Admin: Off';
     adminToggleBtn.classList.toggle('on', admin);
+    const canCycle = options.getAvailableTroopIds().length > 1;
+    for (const btn of troopArrowBtns) btn.disabled = !canCycle;
     const unseen = summarizeUnseenEquipUpgrades(p);
     renderHeader(p, troop);
     renderPaperdoll(p, troop, unseen);
     const compatible = renderBag(p, troop, unseen);
-    renderInspector(p, troop, compatible);
     renderLiveStats(p, troop);
-    renderCustomEditor(p, troop);
+    if (inspectorDialog.open) {
+      const entry = compatible.find((item) => item.ref === inspectedItemId);
+      if (entry) {
+        renderInspector(p, troop, entry);
+        renderCustomEditor(p);
+      } else {
+        closeItemDetails(true);
+      }
+    }
   }
 
+  function focusBagItem(ref: string): void {
+    bagGridEl.querySelector<HTMLButtonElement>(`[data-bag-item="${CSS.escape(ref)}"]`)?.focus({ preventScroll: true });
+  }
+
+  for (const btn of troopArrowBtns) {
+    btn.addEventListener('click', () => {
+      const ids = options.getAvailableTroopIds();
+      if (ids.length < 2) return;
+      const index = ids.indexOf(selectedTroop().id);
+      const direction = Number(btn.dataset.equipCycle);
+      const next = index < 0 ? (direction < 0 ? ids.length - 1 : 0) : (index + direction + ids.length) % ids.length;
+      flushViewedUpgrades();
+      options.onSelectTroop(ids[next]);
+    });
+  }
+  paperdollEl.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-equip-slot]:not(:disabled)');
+    if (button) selectSlot(button.dataset.equipSlot as EquipSlot);
+  });
+  bagSlotsEl.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-bag-slot]');
+    if (button) selectSlot(button.dataset.bagSlot === 'all' ? null : button.dataset.bagSlot as EquipSlot);
+  });
+  function closeItemDetails(restoreFocus = false): void {
+    inspectorDialog.close();
+    customBoxEl.open = false;
+    customEditorItemId = null;
+    customEditorDirty = false;
+    customStatusText = '';
+    if (restoreFocus && active && inspectedItemId) focusBagItem(inspectedItemId);
+  }
+  inspectorDialog.querySelector('button')!.addEventListener('click', () => closeItemDetails(true));
+  inspectorDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeItemDetails(true);
+  });
   adminToggleBtn.addEventListener('click', () => {
     setAdminMode(!isAdminMode());
   });
@@ -1009,7 +1051,7 @@ export function mountEquipmentPane(
   autoBestBtn.addEventListener('click', async () => {
     const troop = selectedTroop();
     await store.commit((cur) => autoEquipBestItems(cur, troop.id));
-    inspectedItemId = store.state.equipped[troop.id]?.[selectedSlot] ?? null;
+    inspectedItemId = null;
     options.onChanged?.();
     render();
   });
@@ -1035,7 +1077,9 @@ export function mountEquipmentPane(
     deactivate() {
       flushViewedUpgrades();
       active = false;
+      closeItemDetails();
       stopSpriteAnim();
+      previewKey = '';
     },
   };
 }
