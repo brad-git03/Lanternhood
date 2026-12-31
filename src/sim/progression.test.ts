@@ -275,6 +275,28 @@ describe('skill points, respec, and migration', () => {
     expect(setActiveSkillSlot(p, 'warden', 0, 'warden-iron-backslide').ok).toBe(false);
   });
 
+  it('clamps Ultimates above the Lv 5 cap and refunds the extra paid ranks to their troop', () => {
+    const base = createProgression();
+    const migrated = normalizeProgression({
+      ...base,
+      skillSystemMigrated: true,
+      skillLevels: { 'warden-oathblade-flurry': 5, 'warden-trinity-severance': 10, 'wizard-storm-rain': 5, 'wizard-heavens-wrath': 8 },
+      adminSkillRanks: { 'wizard-heavens-wrath': 7 },
+      troopProgress: {
+        ...base.troopProgress,
+        warden: { ...base.troopProgress.warden, unspentSkillPoints: 0 },
+        wizard: { ...base.troopProgress.wizard, unspentSkillPoints: 0 },
+      },
+    });
+    expect(skillLevel(migrated, 'warden-trinity-severance')).toBe(5);
+    expect(skillLevel(migrated, 'wizard-heavens-wrath')).toBe(5);
+    expect(migrated.troopProgress.warden.unspentSkillPoints).toBe(5);
+    // 8 ranks with 7 admin-granted: only the 1 paid rank above the cap is refunded.
+    expect(migrated.troopProgress.wizard.unspentSkillPoints).toBe(1);
+    // A second load of the clamped save refunds nothing more.
+    expect(normalizeProgression(migrated).troopProgress.warden.unspentSkillPoints).toBe(5);
+  });
+
   it('refunds spent SP and clears active slots when migrating saves with emergency retreat ranks', () => {
     const base = createProgression();
     const migrated = normalizeProgression({
@@ -675,7 +697,8 @@ it('migrates Acid Juggling learned, equipped, and admin-granted ranks to Catastr
     troopProgress: { ...base.troopProgress,
       alchemist: { ...base.troopProgress.alchemist, activeSkillSlots: [null, legacy, null] } },
   });
-  expect(migrated.skillLevels[current]).toBe(6);
+  expect(migrated.skillLevels[current]).toBe(5);
+  expect(migrated.troopProgress.alchemist.unspentSkillPoints).toBe(base.troopProgress.alchemist.unspentSkillPoints + 1);
   expect(migrated.skillLevels[legacy]).toBeUndefined();
   expect(migrated.adminSkillRanks?.[current]).toBe(2);
   expect(migrated.troopProgress.alchemist.activeSkillSlots[1]).toBe(current);
@@ -690,7 +713,8 @@ it('migrates Samurai Will ranks and loadout to Thousand Petal Tempest', () => {
     skillLevels: { [old]: 6, [id]: 3, 'samurai-blade-rhythm': 5 }, adminSkillRanks: { [old]: 2 },
     troopProgress: { ...base.troopProgress, samurai: { ...base.troopProgress.samurai, activeSkillSlots: [null, old, null] } },
   });
-  expect(saved.skillLevels).toMatchObject({ [id]: 6 });
+  expect(saved.skillLevels).toMatchObject({ [id]: 5 });
+  expect(saved.troopProgress.samurai.unspentSkillPoints).toBe(base.troopProgress.samurai.unspentSkillPoints + 1);
   expect(saved.skillLevels[old]).toBeUndefined();
   expect(saved.adminSkillRanks?.[id]).toBe(2);
   expect(saved.troopProgress.samurai.activeSkillSlots[1]).toBe(id);
@@ -703,7 +727,8 @@ it('migrates Lead Hail ranks and equipped slots to Death Carousel', () => {
     skillLevels: { [old]: 6, [id]: 3, 'gunner-armor-piercing-round': 5 }, adminSkillRanks: { [old]: 2 },
     troopProgress: { ...base.troopProgress, gunner: { ...base.troopProgress.gunner, activeSkillSlots: [null, old, null] } },
   });
-  expect(saved.skillLevels).toMatchObject({ [id]: 6 });
+  expect(saved.skillLevels).toMatchObject({ [id]: 5 });
+  expect(saved.troopProgress.gunner.unspentSkillPoints).toBe(base.troopProgress.gunner.unspentSkillPoints + 1);
   expect(saved.skillLevels[old]).toBeUndefined();
   expect(saved.adminSkillRanks?.[id]).toBe(2);
   expect(saved.troopProgress.gunner.activeSkillSlots[1]).toBe(id);
@@ -751,7 +776,8 @@ it('migrates Sonic Slash and Power Swing ranks and equipped slots to Thousand Cu
       merchant: { ...base.troopProgress.merchant, activeSkillSlots: [null, 'merchant-power-swing', null] },
     },
   });
-  expect(saved.skillLevels['rogue-thousand-cuts']).toBe(6);
+  expect(saved.skillLevels['rogue-thousand-cuts']).toBe(5);
+  expect(saved.troopProgress.rogue.unspentSkillPoints).toBe(base.troopProgress.rogue.unspentSkillPoints + 1);
   expect(saved.skillLevels['rogue-sonic-slash']).toBeUndefined();
   expect(saved.troopProgress.rogue.activeSkillSlots[0]).toBe('rogue-thousand-cuts');
   expect(saved.skillLevels['merchant-runaway-fortune']).toBe(4);
@@ -779,7 +805,8 @@ it('migrates Sharpshoot and Thousandfold Thrust ranks and equipped slots to Gale
   expect(saved.skillLevels['archer-gale-prism-barrage']).toBe(5);
   expect(saved.skillLevels['archer-sharpshoot']).toBeUndefined();
   expect(saved.troopProgress.archer.activeSkillSlots[0]).toBe('archer-gale-prism-barrage');
-  expect(saved.skillLevels['fencer-starpoint-constellation']).toBe(7);
+  expect(saved.skillLevels['fencer-starpoint-constellation']).toBe(5);
+  expect(saved.troopProgress.fencer.unspentSkillPoints).toBe(base.troopProgress.fencer.unspentSkillPoints + 2);
   expect(saved.skillLevels['fencer-thousandfold-thrust']).toBeUndefined();
   expect(saved.troopProgress.fencer.activeSkillSlots[1]).toBe('fencer-starpoint-constellation');
 });

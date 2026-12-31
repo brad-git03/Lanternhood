@@ -166,6 +166,13 @@ export function ultimateDurationMs(id: UltimateId, level: number): number {
   return (s.activeMs ?? s.durationMs) + (s.modifiers.durationPerLevelMs ?? 0) * (level - 1);
 }
 
+/** Grand Symphony's ally damage bonus (%) at `level`: 20% at Lv 1, +5 points per level. */
+export function grandSymphonyDamagePct(level: number): number {
+  const s = status('bard-grand-symphony');
+  const lvl = Math.min(SKILL_BY_ID['bard-grand-symphony'].maxLevel, Math.max(1, Math.floor(level)));
+  return s.value + (s.modifiers.damagePctPerLevel ?? 0) * (lvl - 1);
+}
+
 export function devotionLinkCount(_level: number): number {
   return 0;
 }
@@ -385,7 +392,8 @@ function release(enc: Encounter, cast: UltimateCast, actor: Combatant) {
   const untilMs = PULSE_ULTIMATES.has(cast.skillId) ? cast.ends : cast.releaseAt + ultimateDurationMs(cast.skillId,cast.level);
   switch (cast.skillId) {
     case 'bard-grand-symphony': {
-      const { value, tickMs, modifiers } = status(cast.skillId);
+      const { tickMs, modifiers } = status(cast.skillId);
+      const value = grandSymphonyDamagePct(cast.level);
       fx(enc, cast, 'golden-spiral', actor.pos, { follow: actor.id, offsetY: -18 });
       fx(enc, cast, 'prismatic-waves', actor.pos, { follow: actor.id, untilMs });
       for (const ally of enc.actors) {
@@ -1373,7 +1381,7 @@ function stepRunicConvergence(enc: Encounter, cast: UltimateCast, actor: Combata
 
 function hasNecroMythic(caster: Combatant | undefined, level: number): boolean {
   if (!caster) return false;
-  if (level >= 10) return true;
+  if (level >= SKILL_BY_ID[ABYSSAL_DAMNATION].maxLevel) return true;
   return !!caster.equippedWeaponId && (NECROMANCER_MYTHIC_WEAPONS as readonly string[]).includes(caster.equippedWeaponId);
 }
 
@@ -1721,9 +1729,9 @@ function stepHeavensWrath(enc: Encounter, cast: UltimateCast, actor: Combatant |
     }
     cast.count++;
   }
-  // 5460 ms: Mythic Enhancement (Astral Sovereign Scepter or Lv.10): 6 branching bolts dealing 180% MATK combined (30% MATK per bolt; single activation).
+  // 5460 ms: Mythic Enhancement (Astral Sovereign Scepter or Lv.5): 6 branching bolts dealing 180% MATK combined (30% MATK per bolt; single activation).
   if (cast.count === WRATH.waveTimes.length + 1 && elapsed + EPS >= WRATH.retributionMs) {
-    const mythic = !!(caster && (caster.equippedWeaponId === WIZARD_MYTHIC_WEAPON || cast.level >= 10));
+    const mythic = !!(caster && (caster.equippedWeaponId === WIZARD_MYTHIC_WEAPON || cast.level >= SKILL_BY_ID[HEAVENS_WRATH].maxLevel));
     if (mythic && caster && !cast.touched.has('ret:fired')) {
       cast.touched.add('ret:fired');
       fx(enc, cast, 'wrath-retribution', cast.center);

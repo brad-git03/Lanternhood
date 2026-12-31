@@ -123,7 +123,7 @@ export const SKILL_STATUS_EFFECTS: Readonly<Record<string, StatusEffectDefinitio
   'reaper-blood-pact': { type: 'damageReduction', durationMs: 6000, value: 25, tickMs: 0,
     modifiers: { healMaxHpPct: 0.75 } },
   'bard-grand-symphony': { type: 'partyBuff', durationMs: 8000, value: 20, tickMs: 1000,
-    modifiers: { damageReductionPct: 15, manaPerTick: 2 } },
+    modifiers: { damageReductionPct: 15, manaPerTick: 2, damagePctPerLevel: 5 } },
   'bard-battle-song': { type: 'attackCastBuff', durationMs: 6000, value: 20, tickMs: 0, modifiers: { attackSpeedPct: 20, castSpeedPct: 20 } },
   'bard-discord': { type: 'discord', durationMs: 4000, value: 10, tickMs: 0, modifiers: {} },
   'bard-resonant-chord': { type: 'discord', durationMs: 3000, value: 10, tickMs: 0, modifiers: {} },

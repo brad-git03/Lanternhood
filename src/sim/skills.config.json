@@ -343,7 +343,7 @@
       "purple": 0
     },
     "description": "Bless the living ally with the lowest HP percentage below 50%. They take 20% less damage and receive 15% more healing for 5 s.",
-    "effectPerLevel": "Fixed at Level 1."
+    "effectPerLevel": "+5% ally damage bonus per level. Damage reduction, MP recovery, and duration stay fixed."
   },
   "priest-mend": {
     "id": "priest-mend",
@@ -461,7 +461,7 @@
     "enabled": true,
     "cooldownMs": 60000,
     "manaCost": 0,
-    "maxLevel": 1,
+    "maxLevel": 5,
     "powerPerLevelPct": 0,
     "baseCost": {
       "cyan": 0,
@@ -3222,7 +3222,7 @@
     "enabled": true,
     "cooldownMs": 45000,
     "manaCost": 28,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3251,7 +3251,7 @@
     "enabled": true,
     "cooldownMs": 45000,
     "manaCost": 22,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3280,7 +3280,7 @@
     "enabled": true,
     "cooldownMs": 45000,
     "manaCost": 25,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3309,7 +3309,7 @@
     "enabled": true,
     "cooldownMs": 40000,
     "manaCost": 22,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3338,7 +3338,7 @@
     "enabled": true,
     "cooldownMs": 55000,
     "manaCost": 45,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 6,
@@ -3352,7 +3352,7 @@
       "skillId": "wizard-storm-rain",
       "level": 5
     },
-    "description": "Summons a massive thunderstorm over a 4.5-tile area (8-tile range, 1.2 s cast; resumes combat after summoning). Unleashes 8 lightning waves (8 × 80% MATK Wind) applying Electrocution (-25% ASPD for 5 s), then a colossal central bolt (400% MATK = 1,040% total) ignoring 25% MDEF and stunning for 1 s. Mythic (Astral Sovereign Scepter or Lv.10): 6 branching bolts deal 180% MATK combined (30% MATK per bolt).",
+    "description": "Summons a massive thunderstorm over a 4.5-tile area (8-tile range, 1.2 s cast; resumes combat after summoning). Unleashes 8 lightning waves (8 × 80% MATK Wind) applying Electrocution (-25% ASPD for 5 s), then a colossal central bolt (400% MATK = 1,040% total) ignoring 25% MDEF and stunning for 1 s. Mythic (Astral Sovereign Scepter or Lv.5): 6 branching bolts deal 180% MATK combined (30% MATK per bolt).",
     "effectPerLevel": "+15% ultimate damage per level.",
     "element": "wind"
   },
@@ -3367,7 +3367,7 @@
     "enabled": true,
     "cooldownMs": 45000,
     "manaCost": 28,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3396,7 +3396,7 @@
     "enabled": true,
     "cooldownMs": 50000,
     "manaCost": 36,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3425,7 +3425,7 @@
     "enabled": true,
     "cooldownMs": 50000,
     "manaCost": 20,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3454,7 +3454,7 @@
     "enabled": true,
     "cooldownMs": 45000,
     "manaCost": 32,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3483,7 +3483,7 @@
     "enabled": true,
     "cooldownMs": 45000,
     "manaCost": 32,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3513,7 +3513,7 @@
     "cooldownMs": 60000,
     "manaCost": 0,
     "hpCostPct": 8,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3542,7 +3542,7 @@
     "enabled": true,
     "cooldownMs": 45000,
     "manaCost": 24,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3571,7 +3571,7 @@
     "enabled": true,
     "cooldownMs": 50000,
     "manaCost": 35,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3601,7 +3601,7 @@
     "element": "wind",
     "cooldownMs": 45000,
     "manaCost": 22,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -3820,7 +3820,7 @@
     "element": "neutral",
     "enabled": true,
     "cooldownMs": 45000,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -4055,7 +4055,7 @@
     "description": "Trace a 5-point celestial rapier star across a 3.5-tile area up to 5 tiles away: 5 rapid vertex lunges (5 × 110% ATK) followed by a blinding central Starpoint detonation (250% ATK; 800% ATK base). Replaces standard Exposed procs with min(4% target Max HP, 2.5x ATK) physical bonus damage on the final impact against Exposed targets. Applies Exposed for 5s. Gains 25% damage reduction and returns to origin.",
     "troopId": "fencer",
     "enabled": true,
-    "maxLevel": 10
+    "maxLevel": 5
   },
   "warden-iron-backslide": {
     "id": "warden-iron-backslide",
@@ -4671,7 +4671,7 @@
     "hitCount": 7,
     "cooldownMs": 45000,
     "manaCost": 34,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 10,
     "baseCost": {
       "cyan": 6,
@@ -4916,7 +4916,7 @@
     "hitCount": 8,
     "cooldownMs": 55000,
     "manaCost": 40,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 3,
@@ -5161,7 +5161,7 @@
     "hitCount": 2,
     "cooldownMs": 55000,
     "manaCost": 40,
-    "maxLevel": 10,
+    "maxLevel": 5,
     "powerPerLevelPct": 15,
     "baseCost": {
       "cyan": 3,

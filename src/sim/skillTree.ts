@@ -6,7 +6,7 @@ import type { CombatStats } from './characters';
 import { getSkillCombatConfig, grimMomentumScaling, priestDevotionMp, samuraiHeartseekerCritDamagePct, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, wizardArcaneConduitMp, type SkillScalingStat, type StatusEffectType } from './combatSkills';
 import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
 import { RETREAT_BY_ID } from './emergencyRetreats';
-import { isUltimate, ultimateDurationMs } from './ultimateCombat';
+import { grandSymphonyDamagePct, isUltimate, ultimateDurationMs } from './ultimateCombat';
 import { formatSkillCooldown, formatSkillCost, isEmergencyRetreatSkill, isInnateSkill, isSkillEnabled, SKILL_BY_ID, skillHitCount, skillPowerPct, skillsForTroop, type SkillDef } from './skills';
 
 export interface SkillTreeNode {
@@ -482,7 +482,7 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
     ];
     case 'bard-grand-symphony': return [
       ['Target', 'All living allies, including the Bard'],
-      ['Damage', `+${s.value}% physical and magic damage`],
+      ['Damage', `+${grandSymphonyDamagePct(level)}% physical and magic damage`],
       ['Protection', `${m.damageReductionPct}% damage reduction`],
       ['Mana', `+${m.manaPerTick} MP every ${seconds(s.tickMs)}`],
     ];

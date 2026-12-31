@@ -67,13 +67,13 @@ describe('skills DB configs', () => {
     expect(placeholders).toHaveLength(2);
   });
 
-  it('honors Ultimate prerequisites and permits fixed-rank Grand Symphony', () => {
+  it('honors Ultimate prerequisites, caps every Ultimate at Lv 5, and leaves Grand Symphony without a prerequisite', () => {
     const ultimates = SKILLS.filter((skill) => skill.ultimate);
     const p = createProgression();
     expect(ultimates).toHaveLength(20);
     expect(new Set(ultimates.map((skill) => skill.troopId)).size).toBe(20);
     for (const skill of ultimates) {
-      expect(skill).toMatchObject({ kind: 'active', enabled: true });
+      expect(skill).toMatchObject({ kind: 'active', enabled: true, maxLevel: 5 });
       expect(CHARACTERS[skill.troopId].skillIds).toContain(skill.id);
       const tree = buildTroopSkillTree(skill.troopId);
       expect(tree.some((node) => node.skillId === skill.id)).toBe(true);
@@ -81,12 +81,11 @@ describe('skills DB configs', () => {
       const requirement = skill.prereq;
       if (requirement) {
         expect(getSkillCombatConfig(skill.id)?.extra).toMatchObject({ maxProcHitsPerCast: 1, maxProcCritsPerCast: 1 });
-        expect(skill.maxLevel).toBe(10);
         expect(requirement.level).toBe(5);
         expect(tree.some((node) => node.skillId === requirement.skillId)).toBe(true);
         expect(upgradeSkill(p, skill.id)).toEqual({ ok: false, reason: 'prerequisite-not-met' });
       } else {
-        expect(skill).toMatchObject({ id: 'bard-grand-symphony', maxLevel: 1 });
+        expect(skill.id).toBe('bard-grand-symphony');
       }
       const ready = requirement ? { ...p, skillLevels: { [requirement.skillId]: requirement.level } } : p;
       const unlocked = upgradeSkill(ready,skill.id);

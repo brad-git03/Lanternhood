@@ -1864,6 +1864,25 @@ export function normalizeProgression(raw: unknown): Progression {
           };
         }
       }
+      // Ultimates were capped at Lv 10 before the Lv 5 cap. Refund paid ranks above the cap,
+      // grouping legacy ids with their current Ultimate and keeping the highest saved rank.
+      const ultimateRanks = new Map<string, { rank: number; admin: number }>();
+      for (const [sid, val] of Object.entries(r.skillLevels as Record<string, unknown>)) {
+        const id = canonicalSavedSkillId(sid);
+        if (!SKILL_BY_ID[id]?.ultimate || typeof val !== 'number' || !Number.isInteger(val)) continue;
+        const prev = ultimateRanks.get(id) ?? { rank: 0, admin: 0 };
+        ultimateRanks.set(id, { rank: Math.max(prev.rank, val), admin: Math.max(prev.admin, nonNegInt(rawAdmin[sid], 0)) });
+      }
+      for (const [id, { rank, admin }] of ultimateRanks) {
+        const def = SKILL_BY_ID[id];
+        const refund = Math.max(0, Math.min(10, rank) - Math.max(def.maxLevel, admin));
+        if (refund > 0 && troopProgress[def.troopId]) {
+          troopProgress[def.troopId] = {
+            ...troopProgress[def.troopId],
+            unspentSkillPoints: troopProgress[def.troopId].unspentSkillPoints + refund,
+          };
+        }
+      }
     }
     for (const id of Object.keys(troopProgress)) {
       const hasRawSlots = Array.isArray(rawRec?.[id]?.activeSkillSlots);

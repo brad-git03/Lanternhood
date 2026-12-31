@@ -4,7 +4,7 @@ import { createEncounter, createSkillDemo, queueManualSkill, stepEncounter, type
 import { CRYPT_ROOM } from './room';
 import { LANTERN_ULTIMATES } from './lanternhoodCombat';
 import { SKILLS } from './skills';
-import { type UltimateId } from './ultimateCombat';
+import { grandSymphonyDamagePct, type UltimateId } from './ultimateCombat';
 import { carouselAccuracyChance } from './deathCarousel';
 import { goldenVerdictPattern } from './goldenVerdict';
 
@@ -103,6 +103,18 @@ describe('live Ultimates', () => {
     expect(distant.grandSymphony).toBeUndefined();
     run(d.e, cast.releaseAt + 9100);
     expect(distant.mp).toBe(16);
+  });
+
+  it('raises Grand Symphony\'s damage bonus by 5 points per level up to Lv 5, keeping DR and MP fixed', () => {
+    const id = 'bard-grand-symphony';
+    expect([1, 2, 3, 4, 5, 9].map(grandSymphonyDamagePct)).toEqual([20, 25, 30, 35, 40, 40]);
+    const d = demo('bard', id);
+    d.e.skillLevels[id] = 5;
+    d.play();
+    const cast = d.e.ultimates![0];
+    expect(cast.level).toBe(5);
+    run(d.e, cast.releaseAt + 10);
+    expect(d.hero.grandSymphony).toMatchObject({ damagePct: 40, reductionPct: 15, manaPerTick: 2, untilMs: cast.releaseAt + 8000 });
   });
 
   it('delivers eight self-centered Thousand Cuts slashes plus circular finisher around the Rogue and applies Deep Wound', () => {
@@ -306,7 +318,7 @@ describe('live Ultimates', () => {
   it('summons 8 lightning waves (8x80% MATK) + Electrocution + 400% MDEF-ignoring divine strike + Mythic 6 branching bolts on Heaven’s Wrath', () => {
     const id = 'wizard-heavens-wrath';
     const d = demo('wizard', id);
-    d.e.skillLevels[id] = 10; // Lv 10 activates Mythic Divine Retribution (+180% MATK)
+    d.e.skillLevels[id] = 5; // Lv 5 activates Mythic Divine Retribution (+180% MATK)
     const foe = d.e.actors.find((a) => a.team !== d.hero.team)!;
     d.hero.stats.magicAttack = 100;
     d.hero.stats.critChancePct = 0;
@@ -872,7 +884,7 @@ describe('live Ultimates', () => {
     d2.hero.hp = 5000;
     d2.hero.stats.hit = 999;
     d2.hero.stats.critChancePct = 0;
-    d2.e.skillLevels[id] = 6; // +50% ATK multiplier (10% per level above 1)
+    d2.e.skillLevels[id] = 5; // +40% ATK multiplier (10% per level above 1, max Lv 5)
     d2.hero.skillPower = {};
     f2.stats.maxHp = f2.hp = 10000;
     f2.stats.def = 0;
@@ -884,8 +896,8 @@ describe('live Ultimates', () => {
     run(d2.e, 2700);
     const h2 = hits(d2.e, id).filter((e) => e.target === f2.id);
     expect(h2).toHaveLength(5);
-    expect(h2.slice(0, 4).every((e) => e.hpLost === 240)).toBe(true); // 160 * 1.5
-    expect(h2[4].hpLost).toBe(360); // 240 + 120 cap
+    expect(h2.slice(0, 4).every((e) => e.hpLost === 224)).toBe(true); // 160 * 1.4
+    expect(h2[4].hpLost).toBe(344); // 224 + 120 cap
   });
 });
 
