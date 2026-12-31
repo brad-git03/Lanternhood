@@ -228,9 +228,9 @@ export function mountEquipmentPane(
         </div>
       </section>
     </div>
-    <dialog id="equip-item-details" class="equip-card equip-inspector-pane" aria-labelledby="equip-details-title">
+    <div id="equip-item-details" class="equip-card equip-inspector-pane" popover="manual" role="dialog" aria-labelledby="equip-inspected-item-name">
       <header class="equip-details-head">
-        <div id="equip-details-title" class="equip-section-title">Item Details</div>
+        <div class="equip-section-title">Item Details</div>
         <button class="inventory-close" type="button" aria-label="Close item details">×</button>
       </header>
       <div id="equip-inspector-body" class="equip-inspector-body"></div>
@@ -238,7 +238,7 @@ export function mountEquipmentPane(
         <summary><strong>Custom Stats</strong><small>Admin</small></summary>
         <div id="equip-custom-body"></div>
       </details>
-    </dialog>
+    </div>
   `;
 
   const adminToggleBtn = container.querySelector<HTMLButtonElement>('#equip-admin-toggle')!;
@@ -255,12 +255,14 @@ export function mountEquipmentPane(
   const unequipAllBtn = container.querySelector<HTMLButtonElement>('#equip-unequip-all-btn')!;
   const skinsTabBtn = container.querySelector<HTMLButtonElement>('#equip-skins-tab')!;
   const inspectorBodyEl = container.querySelector<HTMLElement>('#equip-inspector-body')!;
-  const inspectorDialog = container.querySelector<HTMLDialogElement>('#equip-item-details')!;
+  const inspectorPopover = container.querySelector<HTMLElement>('#equip-item-details')!;
+  const inspectorCloseBtn = inspectorPopover.querySelector<HTMLButtonElement>('button')!;
   const liveStatsEl = container.querySelector<HTMLElement>('#equip-live-stats')!;
   const slotSummaryEl = container.querySelector<HTMLElement>('#equip-slot-summary')!;
   const bagSlotsEl = container.querySelector<HTMLElement>('#equip-bag-slots')!;
   const bagTitleEl = container.querySelector<HTMLElement>('#equip-bag-title')!;
   const bagGridEl = container.querySelector<HTMLElement>('#equip-bag-grid')!;
+  const equipmentPanel = container.closest<HTMLElement>('#troops-panel-equipment')!;
   const bagEmptyEl = container.querySelector<HTMLElement>('#equip-bag-empty')!;
   const armoryGridEl = bagGridEl.closest<HTMLElement>('.equip-armory-grid')!;
   const customBoxEl = container.querySelector<HTMLDetailsElement>('#equip-custom-box')!;
@@ -307,7 +309,7 @@ export function mountEquipmentPane(
     }
     selectedSlot = slot;
     bagView = 'gear';
-    inspectedItemId = null;
+    closeItemDetails();
     render();
   }
 
@@ -585,7 +587,7 @@ export function mountEquipmentPane(
         <div class="equip-insp-head">
           <span class="equip-insp-icon rarity-${item.rarity}" style="color:${ITEM_COLORS[item.kind]}">${iconHtml}</span>
           <div class="equip-insp-title-col">
-            <strong class="equip-insp-name">${esc(item.name)}</strong>
+            <strong id="equip-inspected-item-name" class="equip-insp-name">${esc(item.name)}</strong>
             <div class="equip-insp-sub">
               <span class="rarity-text-${item.rarity}">${esc(EQUIP_RARITY_LABELS[item.rarity].toUpperCase())}</span>
               <span>· ${esc(item.kind.toUpperCase())}</span>
@@ -821,7 +823,7 @@ export function mountEquipmentPane(
       const badge = isEquippedHere ? 'EQ' : (adminUnlocked && entryOptions.length === 0) ? '∞' : (entryOptions.length > 0 ? '' : `x${spare}`);
       const badgeHtml = badge ? `<span class="equip-qty-badge${isEquippedHere ? ' eq' : ''}">${badge}</span>` : '';
       const tooltip = [item.name, formatEquipStats(itemStats), verdict?.label].filter(Boolean).join('\n');
-      return `<button type="button" aria-haspopup="dialog" aria-controls="equip-item-details"
+      return `<button type="button" aria-haspopup="dialog" aria-controls="equip-item-details" aria-expanded="${isInspected}"
         class="equip-bag-tile rarity-${item.rarity}${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${entryOptions.length > 0 ? ' is-rolled' : ''}${isNew ? ' is-new' : ''}"
         data-bag-item="${ref}"
         title="${esc(tooltip)}"
@@ -844,12 +846,19 @@ export function mountEquipmentPane(
       btn.addEventListener('click', () => {
         const entry = entries.get(btn.dataset.bagItem!);
         if (!entry) return;
+        if (inspectedItemId === entry.ref) {
+          closeItemDetails(true);
+          return;
+        }
+        if (inspectedItemId) closeItemDetails();
         inspectedItemId = entry.ref;
-        bagGridEl.querySelector('.inspected')?.classList.remove('inspected');
         btn.classList.add('inspected');
+        btn.setAttribute('aria-expanded', 'true');
         renderInspector(store.state, troop, entry);
         renderCustomEditor(store.state);
-        inspectorDialog.showModal();
+        inspectorPopover.showPopover();
+        positionItemDetails();
+        if (inspectedItemId) inspectorCloseBtn.focus({ preventScroll: true });
         if (unseen.itemsByTroopSlot.get(`${troop.id}:${entry.slot}`)?.includes(entry.ref)) viewedUpgradeIds.add(entry.ref);
         if ((store.state.newItems ?? []).includes(entry.ref)) {
           btn.classList.remove('is-new');
@@ -974,7 +983,6 @@ export function mountEquipmentPane(
     if (troop.id !== lastTroopId) {
       closeItemDetails();
       lastTroopId = troop.id;
-      inspectedItemId = null;
       bagGridEl.scrollTop = 0;
     }
     if (selectedSlot === 'ammo' && !isAmmoSlotSupported(troop.id)) {
@@ -993,11 +1001,12 @@ export function mountEquipmentPane(
     renderPaperdoll(p, troop, unseen);
     const compatible = renderBag(p, troop, unseen);
     renderLiveStats(p, troop);
-    if (inspectorDialog.open) {
+    if (inspectedItemId) {
       const entry = compatible.find((item) => item.ref === inspectedItemId);
       if (entry) {
         renderInspector(p, troop, entry);
         renderCustomEditor(p);
+        positionItemDetails();
       } else {
         closeItemDetails(true);
       }
@@ -1005,7 +1014,50 @@ export function mountEquipmentPane(
   }
 
   function focusBagItem(ref: string): void {
-    bagGridEl.querySelector<HTMLButtonElement>(`[data-bag-item="${CSS.escape(ref)}"]`)?.focus({ preventScroll: true });
+    findBagItem(ref)?.focus({ preventScroll: true });
+  }
+
+  function findBagItem(ref: string): HTMLButtonElement | null {
+    return bagGridEl.querySelector<HTMLButtonElement>(`[data-bag-item="${CSS.escape(ref)}"]`);
+  }
+
+  function positionItemDetails(): void {
+    const tile = inspectedItemId ? findBagItem(inspectedItemId) : null;
+    if (!tile) return;
+    const anchor = tile.getBoundingClientRect();
+    const grid = bagGridEl.getBoundingClientRect();
+    const panel = equipmentPanel.getBoundingClientRect();
+    const { innerWidth, innerHeight } = window;
+    const visibleTop = Math.max(grid.top, panel.top, 0);
+    const visibleBottom = Math.min(grid.bottom, panel.bottom, innerHeight);
+    if (anchor.bottom <= visibleTop || anchor.top >= visibleBottom) {
+      closeItemDetails();
+      return;
+    }
+
+    const gap = 8;
+    const margin = 10;
+    const width = inspectorPopover.offsetWidth;
+    const right = innerWidth - margin - anchor.right - gap;
+    const left = anchor.left - gap - margin;
+    const above = Math.max(0, Math.max(anchor.top, visibleTop) - gap - margin);
+    const below = Math.max(0, innerHeight - margin - Math.min(anchor.bottom, visibleBottom) - gap);
+    let x: number;
+    let y: number;
+    if (right >= width || left >= width) {
+      inspectorPopover.style.maxHeight = `${innerHeight - margin * 2}px`;
+      x = right >= width ? anchor.right + gap : anchor.left - gap - width;
+      y = Math.max(margin, Math.min(anchor.top, innerHeight - margin - inspectorPopover.offsetHeight));
+    } else {
+      const openBelow = below >= above;
+      inspectorPopover.style.maxHeight = `${openBelow ? below : above}px`;
+      x = Math.max(margin, Math.min(anchor.left, innerWidth - margin - width));
+      y = openBelow
+        ? Math.min(anchor.bottom, visibleBottom) + gap
+        : Math.max(anchor.top, visibleTop) - gap - inspectorPopover.offsetHeight;
+    }
+    inspectorPopover.style.left = `${x}px`;
+    inspectorPopover.style.top = `${y}px`;
   }
 
   for (const btn of troopArrowBtns) {
@@ -1028,22 +1080,39 @@ export function mountEquipmentPane(
     if (button) selectSlot(button.dataset.bagSlot === 'all' ? null : button.dataset.bagSlot as EquipSlot);
   });
   function closeItemDetails(restoreFocus = false): void {
-    inspectorDialog.close();
+    if (!inspectedItemId) return;
+    const tile = findBagItem(inspectedItemId);
+    inspectedItemId = null;
+    inspectorPopover.hidePopover();
+    tile?.classList.remove('inspected');
+    tile?.setAttribute('aria-expanded', 'false');
     customBoxEl.open = false;
     customEditorItemId = null;
     customEditorDirty = false;
     customStatusText = '';
-    if (restoreFocus && active && inspectedItemId) focusBagItem(inspectedItemId);
+    if (restoreFocus && active) tile?.focus({ preventScroll: true });
   }
-  inspectorDialog.querySelector('button')!.addEventListener('click', () => closeItemDetails(true));
-  inspectorDialog.addEventListener('cancel', (event) => {
+  inspectorCloseBtn.addEventListener('click', () => closeItemDetails(true));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !inspectedItemId) return;
     event.preventDefault();
+    event.stopPropagation();
     closeItemDetails(true);
-  });
+  }, { capture: true });
+  document.addEventListener('pointerdown', (event) => {
+    if (!inspectedItemId || !(event.target instanceof Element) || inspectorPopover.contains(event.target)) return;
+    if (event.target.closest('[data-bag-item]')?.closest('#equip-bag-grid') === bagGridEl) return;
+    closeItemDetails();
+  }, { capture: true });
+  window.addEventListener('resize', positionItemDetails);
+  bagGridEl.addEventListener('scroll', positionItemDetails);
+  equipmentPanel.addEventListener('scroll', positionItemDetails);
+  customBoxEl.addEventListener('toggle', positionItemDetails);
   adminToggleBtn.addEventListener('click', () => {
     setAdminMode(!isAdminMode());
   });
   skinsTabBtn.addEventListener('click', () => {
+    closeItemDetails();
     flushViewedUpgrades();
     bagView = bagView === 'skins' ? 'gear' : 'skins';
     render();
@@ -1051,14 +1120,14 @@ export function mountEquipmentPane(
   autoBestBtn.addEventListener('click', async () => {
     const troop = selectedTroop();
     await store.commit((cur) => autoEquipBestItems(cur, troop.id));
-    inspectedItemId = null;
+    closeItemDetails();
     options.onChanged?.();
     render();
   });
   unequipAllBtn.addEventListener('click', async () => {
     const troop = selectedTroop();
     await store.commit((cur) => unequipAllItems(cur, troop.id));
-    inspectedItemId = null;
+    closeItemDetails();
     options.onChanged?.();
     render();
   });

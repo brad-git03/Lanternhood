@@ -1985,7 +1985,7 @@
 }
 
 /* Selected item */
-.equip-inspector-pane[open],
+.equip-inspector-pane:popover-open,
 .equip-inspector-body,
 .equip-insp-scroll {
   display: flex;
@@ -1997,14 +1997,15 @@
 .equip-insp-scroll { flex: 1 1 auto; min-height: 0; }
 .equip-inspector-pane {
   position: fixed;
-  inset: 0;
-  width: min(450px, calc(100dvw - 24px));
+  inset: auto;
+  box-sizing: border-box;
+  width: min(340px, calc(100dvw - 20px));
   max-width: none;
-  max-height: calc(100dvh - 24px);
-  margin: auto;
+  max-height: calc(100dvh - 20px);
+  margin: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
-.equip-inspector-pane::backdrop { background: rgba(12, 10, 14, 0.7); }
 .equip-details-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .equip-insp-head {
   display: flex;
