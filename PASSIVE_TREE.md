@@ -208,26 +208,104 @@ Each Apex Keystone is designed to be deterministic, readable in one sentence, an
 
 ## 7. UI/UX & Mobile (375 px) Specification
 
-- **Dock Entry:** New **Emblems** button in the dock bar with a custom emblem/constellation icon. Shows locked badge + `"Reach Adventurer Rank 25"` tooltip until unlocked (respecting Developer Control Panel feature overrides).
-- **Modal Layout (`src/ui/emblemsModal.ts` + `emblemsModal.css`):**
-  - **Top Hero Strip:** Horizontal scrollable list of owned heroes with their sliced emblem icon and completion pill (`14/78`).
-  - **Emblem Constellation Canvas (Main Area):**
-    - Subtle glowing silhouette of `assets/ui/emblems/<characterId>.png` behind the SVG edges and interactive node buttons.
-    - **Pan & Zoom** (pointer drag, wheel/pinch zoom, `+ / − / Fit` toolbar buttons) so all 30 nodes stay large and tappable on **375 px** mobile screens.
-    - Distinct visual states:
-      - **Locked (Level Gate):** dimmed with small lock + `Lv 40` badge.
-      - **Locked (Parent):** muted dark outline.
-      - **Available (Can Afford):** glowing warm gold ring.
-      - **Available (Missing Gold/Mats):** crisp ring, no glow.
-      - **Partial (`1/3`, `2/3`):** filled progress pip arc + rank badge.
-      - **Maxed (`3/3` / `1/1`):** bright emblem-colored fill + lit connecting lines.
-    - **Major nodes** are 1.35× larger (diamond/octagonal frame); the **Apex Keystone** is 1.6× larger (ornate radiant frame).
-  - **Node Inspector Drawer (Right on desktop, collapsible bottom sheet on mobile):**
-    - Node name, Tier & Type badge (`Minor · Tier 2`, `Major · Lv 40`, `Apex Keystone · Lv 70`).
-    - Current rank bonus & next rank preview.
-    - Level gate status (`✓ Lv 42 / 40` or `✗ Requires Lv 55`).
-    - Cost chips: Gold (`Have / Need`) + Material icon & name (`Have / Need`) with a hint of which zone/boss drops it.
-    - **Upgrade** button (disabled with clear reason when locked or unaffordable).
+### 7.1 Visual Direction — "Lantern Constellation" (Astrocore Layout × Last Lantern Theme)
+Inspired by the 3-zone celestial medallion layout (curved emblem rail + sacred-geometry center medallion + right stat-diff inspector), styled strictly with **The Last Lantern's** warm dark-fantasy design tokens (`src/style.css` & `src/ui/troopsPanel.css`):
+
+| Role | Hex / Token | Usage |
+| :--- | :--- | :--- |
+| **Outer Frame** | `#3e2824` / `#55372d` (`--tp-wood-border`) | Dark-wood & bronze RPG dialog frame on desktop (matching `#troops-modal`, `min(1120px, ...)` × `min(780px, ...)`), switching to full-bleed `100dvh` on mobile (`≤ 768 px`). |
+| **Celestial Canvas** | `#090b12` → `#17141f` radial vignette | Deep obsidian dusk backdrop inside the frame with subtle warm drifting lantern-ember motes (disabled under `prefers-reduced-motion`). |
+| **Ornamental Rings & Active Glow** | `#efc883` (`--amber`), `#f2c97d`, `#ffe5b4` | Concentric sacred-geometry rings, active constellation links, selected node halo, and lit rank pips. |
+| **Secondary Accent (Arcane/Mana)** | `#9fb4d8` (`--slate`) | Subtle geometric ticks and secondary ring etching for contrast against warm gold. |
+| **Stat Gain / Ready** | `#7ce39c` (`--tp-up`) | Next-rank stat preview values (`+84 ➔ +88`) and met level-gate checkmarks. |
+| **Shortage / Locked** | `#ff6b6b` (`--tp-down`) | Insufficient material/Gold counters (`23/60`), locked level-gate notices (`Requires Lv 40`). |
+| **Primary CTA Button** | `#d5a676` (`--tp-btn`) with `#291b1a` ink | Tactile gold **Level-up** button matching `My Party` primary actions. |
+| **Parchment Text** | `#eee8db` (`--text`) / `#b7afac` (`--muted`) | Crisp headers, labels, and node descriptions. |
+
+---
+
+### 7.2 Dock Entry & Header Bar
+- **Dock Button:** New **Emblems** button in the dock bar with a custom lantern-constellation icon. Displays a lock badge and `"Reach Adventurer Rank 25 to unlock Emblems"` tooltip until unlocked (respecting Developer Control Panel overrides).
+- **Top Bar (inside modal):**
+  - **Left:** Circular bronze **Back / Close** button + **`Emblems`** title + **`?` Help** icon button (opens a compact popover explaining the `1/3` unlock rule, level gates, and material tiers).
+  - **Right:** Current **Gold** wallet pill (`#2b1d1b` with `#55372d` border and `#ffe5b4` text, matching `.troops-header-pill`).
+
+---
+
+### 7.3 Three-Zone Desktop Layout
+
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│ [←]  Emblems  [?]                                           [🪙 142,500]  │
+├──────────────┬────────────────────────────────────────┬────────────────────┤
+│  LEFT RAIL   │        CENTER MEDALLION CANVAS         │  RIGHT INSPECTOR   │
+│ (Curved Arc) │                                        │                    │
+│              │     [Fit]  [I] [II] [III] [IV] [V]     │  Lantern Warden    │
+│    (🛡)      │                                        │  [Tier II · Minor] │
+│   12/78      │          ╭─── sacred rings ───╮        │                    │
+│   Warden     │         ╱   glowing emblem     ╲       │  ▶ Max HP          │
+│              │        │    watermark behind    │      │    +36   ➔  +56    │
+│  ╔══════╗    │        │    30-node glowing     │      │  ▶ DEF             │
+│  ║  🔥  ║◀───│────────│    constellation       │      │    +2    ➔  +4     │
+│  ╚══════╝    │         ╲   ✦✦✧ diamond pips   ╱       │                    │
+│   24/78      │          ╰────────────────────╯        │  ─── Cost ───      │
+│   Wizard     │                                        │  [📦 12/8] [🪙 1.2k]│
+│              │                                        │                    │
+│    (✝)       │      [ ✦ Emblem Power  +4,385 ]        │  [◎] [ Level-up ]  │
+│    6/78      │                                        │  (Overview)        │
+│   Priest     │                                        │                    │
+└──────────────┴────────────────────────────────────────┴────────────────────┘
+```
+
+#### Zone 1 — Left Curved Emblem Rail (Owned Heroes Only)
+- Shows **owned heroes only** (no locked/unowned clutter), with **active party members pinned at the top** followed by remaining owned heroes.
+- Vertically scrollable rail with a gentle **curved arc offset** (`translateX` easing inward toward the center slot):
+  - **Active hero:** Centered in a glowing lantern-gold **shield frame**, full opacity, bright emblem icon (`assets/ui/emblems/<id>.png`), hero name, and rank counter (`24/78`).
+  - **Neighbor heroes:** Slightly smaller & softer contrast (`0.72` opacity) curving above and below, showing their emblem badge, `X/78` progress, and name. Clicking/tapping smoothly focuses that hero.
+
+#### Zone 2 — Center Medallion Constellation Canvas
+- **Backdrop:** Large circular sacred-geometry medallion (`1000 × 1000` logical coordinate space) with thin `#efc883` / `#9fb4d8` rings and the hero's sliced emblem silhouette scaled generously behind the graph.
+- **Full 30-Node Constellation + Tier-Focus Zoom:**
+  - Displays all **30 nodes** positioned along the expanded emblem silhouette with **at least `95–130 px` center-to-center spacing** between every node (zero overlap between medallions, halos, or diamond pip bars) and luminous SVG energy lines connecting parents to children.
+  - **Top floating toolbar:** One-tap **`Fit`** (full 30-node overview) + **`I · II · III · IV · V`** tier-focus pills (smoothly pans & zooms into that tier's 6 nodes so they appear large, spacious, and Astrocore-clear), plus `+ / −` zoom buttons.
+  - **Free pan & zoom:** Pointer drag to pan, mouse wheel or pinch to zoom, double-click/tap background to fit.
+- **Node Medallion Styling & States:**
+  - **Minor Node (`0/3`):** Circular obsidian-and-bronze medallion with a **3-diamond pip bar (`✦ ✦ ✧`)** directly underneath showing `0/3`, `1/3`, `2/3`, or `3/3` at a glance (no cluttered text).
+  - **Major Node (`0/1`):** `1.35×` larger octagonal/shield medallion with a single bright crown diamond underneath.
+  - **Apex Keystone (`0/1`):** `1.6×` larger ornate radiant medallion at the emblem's focal point with warm amber aura.
+  - **Visual states:**
+    - *Selected:* Bright pulsing `#ffe5b4` outer halo ring (like the Astrocore active ring).
+    - *Locked (Level Gate):* Dimmed medallion with a small lock icon and `Lv 40` micro-tag.
+    - *Locked (Parent):* Muted obsidian outline, dim dashed connecting lines.
+    - *Unlockable (Can Afford):* Warm `#efc883` ring shimmer; connecting edge from unlocked parent glows softly.
+    - *Unlockable (Missing Cost):* Crisp bronze ring, no shimmer.
+    - *Active / Maxed:* Warm glowing ember fill (`#d7a459` / `#efc883`), solid luminous energy beams along unlocked edges.
+- **Bottom-Center Emblem Power Pill:**
+  - Sleek dark-wood/obsidian pill with a gold star crest displaying total Combat Power contributed by this hero's Emblem (`Power +4,385`), updating live on every upgrade.
+
+#### Zone 3 — Right Stat-Diff Inspector & Upgrade Footer
+- **Header:** Hero Name + Sub-header bar showing selected node name and tier tag (e.g., `Tier II · Minor Node · Rank 1/3` or `Tier V · Apex Keystone`).
+- **Stat Comparison Rows (Astrocore style):**
+  - Clean aligned rows with amber triangle bullet (`▶`), stat name, current value, warm gold double-chevron arrow (`➔`), and next-rank value in `#7ce39c` (`--tp-up`):
+    - e.g. `▶ DEF   +4  ➔  +6`
+  - For Major & Apex nodes (`0/1`), shows the full special bonus or signature Apex Keystone description clearly in a highlighted parchment card.
+  - When a node is maxed (`3/3` or `1/1`), shows a gold `MAXED` badge with final stat totals.
+- **Level Gate Notice:** If the hero's level is below `requiredLevel`, shows a clear coral pill (`Requires Hero Lv. 40 · Current Lv. 32`).
+- **Material & Gold Cost Section:**
+  - Ornamental thin divider labeled **`Material Cost`**.
+  - Square item tile(s) with item icon, rarity border, and `Have/Need` counter underneath (`23/60` in `#ff6b6b` when short, `#eee8db` when sufficient), plus a hover/tap tooltip showing which zone or boss drops it.
+  - Gold cost chip beside or directly integrated into the cost row (`🪙 1,200`).
+- **Bottom Action Row:**
+  - **Emblem Overview** circular icon button (constellation glyph): opens a compact summary overlay listing **all aggregated stats**, **unlocked Major modifiers**, and **Apex Keystone status** for the current hero. *(No Reset button, since the tree supports permanent `78/78` completion.)*
+  - **Level-up** primary button (`#d5a676` gold fill, `#291b1a` bold text): upgrades the selected node by 1 rank with a crisp amber burst animation on the node medallion and Power pill count-up.
+
+---
+
+### 7.4 Responsive Mobile Layout (`375 px` & Narrow Viewports)
+- Modal becomes full-bleed `100dvh × 100vw` with safe-area insets.
+- **Left Curved Rail** collapses into a compact **horizontal scrollable emblem strip** directly below the top bar (owned heroes only, active hero in the glowing shield frame).
+- **Center Medallion Canvas** occupies the upper ~55% of the viewport with the **`Fit | I | II | III | IV | V`** tier-focus bar pinned neatly at the top — tapping a Tier zooms straight to its 6 nodes at comfortable `44×44 px`+ touch targets.
+- **Right Inspector** docks as a sleek **bottom panel** (~40% height, expandable if needed) showing the selected node's stat diff (`+4 ➔ +6`), Material & Gold cost tiles, **Overview** icon button, and full-width **Level-up** button.
 
 ---
 

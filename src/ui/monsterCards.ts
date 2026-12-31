@@ -1,5 +1,6 @@
 import type { ProgressionStore } from '../game/save';
 import { ELEMENTS, ELEMENT_LABELS, ELEMENT_TABLE, type Element } from '../sim/elements';
+import { elementLabelHtml } from './elementPill';
 import { EQUIP_STAT_LABELS } from '../sim/equipment';
 import {
   availableCardCount,
@@ -572,16 +573,16 @@ export function mountMonsterAlbum(root: HTMLElement, store: ProgressionStore, op
       const el: Element = monsterDef.base.element ?? 'neutral';
       const matchups = getElementMatchups(el);
       const weakText = matchups.weak.length
-        ? matchups.weak.map((m) => `${ELEMENT_LABELS[m.el]} ${m.pct}%`).join(', ')
+        ? matchups.weak.map((m) => elementLabelHtml(m.el, `${ELEMENT_LABELS[m.el]} ${m.pct}%`)).join(', ')
         : 'None';
       const resistText = matchups.resist.length
-        ? matchups.resist.map((m) => `${ELEMENT_LABELS[m.el]} ${m.pct === 0 ? 'Immune' : `${m.pct}%`}`).join(', ')
+        ? matchups.resist.map((m) => elementLabelHtml(m.el, `${ELEMENT_LABELS[m.el]} ${m.pct === 0 ? 'Immune' : `${m.pct}%`}`)).join(', ')
         : 'None';
       const st = monsterDef.base;
       intelSection.innerHTML = `
         <h4>Bestiary Intel</h4>
         <div class="ma-element-row">
-          <span class="ma-element-pill is-el-${el}">${ELEMENT_LABELS[el]}</span>
+          <span class="ma-element-pill is-el-${el}">${elementLabelHtml(el)}</span>
           <span class="ma-matchup-weak">▲ Weak: ${weakText}</span>
           <span class="ma-matchup-resist">▼ Resists: ${resistText}</span>
         </div>

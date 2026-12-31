@@ -6,8 +6,8 @@ import type { ProgressionStore } from '../game/save';
 import { MANUAL_KINDS, type ManualKind, type ManualTier } from '../sim/manuals';
 import { workerPortrait } from '../game/workerArt';
 import { activeWorkers, SITE_BY_ID, TRAIT_BY_ID, WORK_MAPS, workerCapacity, WORKER_KIND_LABELS } from '../sim/workers';
-import { onDevConfigChange } from '../sim/devConfig';
-import { currentTroopCount, isShopHeroUnlocked, offerStock, troopLimit } from '../sim/shop';
+import { getDevConfig, onDevConfigChange } from '../sim/devConfig';
+import { currentTroopCount, isShopClassListed, isShopHeroUnlocked, offerStock, troopLimit } from '../sim/shop';
 import {
   buyShopOffer, isStackable, MANUAL_LABELS, SHOP_CATALOG, SHOP_CATEGORIES, SHOP_FILTERS, shopOwned,
   type ShopCategory, type ShopOffer,
@@ -246,7 +246,9 @@ export function mountShop(
   }
 
   function renderStock(resetScroll = false): void {
-    const offers = SHOP_CATALOG.filter((offer) => offer.category === category && (
+    const config = getDevConfig();
+    const offers = SHOP_CATALOG.filter((offer) => offer.category === category
+      && (offer.category !== 'Class' || isShopClassListed(offer.id, config)) && (
       filter === 'all' || ('filter' in offer && offer.filter === filter)
     ));
     if (!offers.includes(selected)) {

@@ -42,7 +42,7 @@ import './journal.css';
 
 export interface QuestTrackerOptions {
   appRoot: HTMLElement;
-  topBar: HTMLElement;
+  questHost: HTMLElement;
   store: ProgressionStore;
   onGoTarget: (target: TaskGoTarget) => void;
   onVisitQuestNpc: (npc: LanternQuestNpc) => void;
@@ -94,7 +94,7 @@ const ACHIEVEMENT_FEATURES: Partial<Record<TaskGoTarget, FeatureId>> = {
 
 export function mountQuestTracker({
   appRoot,
-  topBar,
+  questHost,
   store,
   onGoTarget,
   onVisitQuestNpc,
@@ -112,8 +112,6 @@ export function mountQuestTracker({
         <span class="qt-claim-dot" id="qt-claim-dot" hidden>0</span>
         <span class="qt-journal-link">Journal <span aria-hidden="true">›</span></span>
       </button>
-      <button type="button" id="qt-toggle" class="qt-toggle" aria-label="Collapse quest tracker"
-        title="Collapse quest tracker" aria-expanded="true" aria-controls="qt-body"><span aria-hidden="true">−</span></button>
     </header>
     <div id="qt-body">
       <section class="qt-section" id="qt-main" aria-labelledby="qt-main-heading">
@@ -122,6 +120,7 @@ export function mountQuestTracker({
           <button type="button" class="qt-task-title" id="qt-task-title" aria-haspopup="dialog"></button>
           <span class="qt-progress-text" id="qt-progress-text"></span>
         </div>
+        <ul class="qt-objectives" id="qt-main-objectives" hidden></ul>
         <div class="qt-claim-state is-complete" id="qt-main-ready" hidden>READY TO CLAIM</div>
         <button type="button" id="quest-tracker-action" class="qt-action-btn" hidden></button>
       </section>
@@ -136,7 +135,7 @@ export function mountQuestTracker({
       </div>
     </div>
   `;
-  topBar.querySelector('.player-hud-card')!.after(tracker);
+  questHost.append(tracker);
 
   const toast = document.createElement('div');
   toast.id = 'rank-up-toast';
@@ -247,18 +246,17 @@ export function mountQuestTracker({
 
   const chapterEl = tracker.querySelector<HTMLElement>('#qt-chapter')!;
   const claimDotEl = tracker.querySelector<HTMLElement>('#qt-claim-dot')!;
-  const bodyEl = tracker.querySelector<HTMLElement>('#qt-body')!;
   const mainSection = tracker.querySelector<HTMLElement>('#qt-main')!;
   const mainHeading = tracker.querySelector<HTMLElement>('#qt-main-heading')!;
   const mainReady = tracker.querySelector<HTMLElement>('#qt-main-ready')!;
   const taskTitleEl = tracker.querySelector<HTMLButtonElement>('#qt-task-title')!;
   const progressTextEl = tracker.querySelector<HTMLElement>('#qt-progress-text')!;
+  const mainObjectivesEl = tracker.querySelector<HTMLElement>('#qt-main-objectives')!;
   const lanternSection = tracker.querySelector<HTMLElement>('#qt-lantern')!;
   const lanternList = tracker.querySelector<HTMLElement>('#qt-lantern-list')!;
   const viewAll = tracker.querySelector<HTMLButtonElement>('#qt-view-all')!;
   const actionBtn = tracker.querySelector<HTMLButtonElement>('#quest-tracker-action')!;
   const headBtn = tracker.querySelector<HTMLButtonElement>('#quest-tracker-head')!;
-  const toggleBtn = tracker.querySelector<HTMLButtonElement>('#qt-toggle')!;
   const retryRow = tracker.querySelector<HTMLElement>('#qt-retry-row')!;
   const retryBtn = tracker.querySelector<HTMLButtonElement>('#qt-retry-btn')!;
 
@@ -528,6 +526,21 @@ export function mountQuestTracker({
     </div>`;
   }
 
+  function renderRequirementsList(
+    reqs: readonly { label: string; current: number; target: number; consumes?: boolean }[],
+    claimed: boolean,
+    ulClass: string,
+    countClass = '',
+  ): string {
+    const cls = countClass ? ` class="${countClass}"` : '';
+    return `<ul class="${ulClass}">${reqs.map(({ label, current, target, consumes }) => {
+      const done = claimed || current >= target;
+      const shown = claimed ? target : Math.min(current, target);
+      const tag = consumes ? ' (turns in)' : '';
+      return `<li${done ? ' class="is-complete"' : ''}><span>${label}${tag}</span><strong${cls}>${shown.toLocaleString()}/${target.toLocaleString()}</strong></li>`;
+    }).join('')}</ul>`;
+  }
+
   function renderOverview(task: EvaluatedTask | null, chapterTitle: string): void {
     const firstHunt = task?.def.id === 'r1-hunt-fields-01';
     const context = task?.def.kind === 'chapter'
@@ -542,9 +555,10 @@ export function mountQuestTracker({
            <span class="rj-quest-label">${context}</span>
            <h3 id="rj-next-heading">${task.def.title}</h3>
            <p>${task.def.description}</p>
+           ${task.requirements?.length ? renderRequirementsList(task.requirements, task.claimed, 'lq-objectives') : ''}
            <div class="rj-feature-progress">
              <span class="rj-progress-state${task.canClaim ? ' is-ready' : ''}">${task.canClaim ? 'Ready to claim' : 'In progress'}</span>
-             <span id="rj-feature-count">${task.current} of ${task.target}${firstHunt ? ' defeated' : ' complete'}</span>
+             <span id="rj-feature-count">${task.current.toLocaleString()} of ${task.target.toLocaleString()}${firstHunt ? ' defeated' : ' complete'}</span>
              <progress value="${task.current}" max="${task.target}" aria-labelledby="rj-next-heading rj-feature-count"></progress>
            </div>
            <div class="rj-task-rewards">${formatRewardHtml(task.def)}</div>
@@ -623,9 +637,10 @@ export function mountQuestTracker({
           <div class="rj-task-main">
             <div class="rj-task-top">
               <strong>${t.def.stepCode ? `${t.def.stepCode} · ` : ''}${t.def.title}</strong>
-              <span class="${t.current >= t.target ? 'is-complete' : ''}">${t.current} / ${t.target}</span>
+              <span class="${t.completed ? 'is-complete' : ''}">${t.current.toLocaleString()} / ${t.target.toLocaleString()}</span>
             </div>
             <p>${t.def.description}</p>
+            ${t.requirements?.length ? renderRequirementsList(t.requirements, t.claimed, 'lq-objectives') : ''}
             ${t.claimed && t.def.storyBeats ? '<details><summary>Read story</summary>'
               + t.def.storyBeats.map((beat) => '<p><strong>' + beat.title + '</strong> · ' + beat.text + '</p>').join('')
               + '</details>' : t.canClaim && t.def.id === SCOUT_INTRO ? '<p>' + t.def.storyBeats?.[0]?.text + '</p>' : ''}
@@ -803,6 +818,8 @@ export function mountQuestTracker({
       delete taskTitleEl.dataset.qtTask;
       taskTitleEl.classList.toggle('is-complete', deployed === 2);
       mainReady.hidden = true;
+      mainObjectivesEl.hidden = true;
+      progressTextEl.hidden = false;
       progressTextEl.classList.toggle('is-complete', deployed === 2);
       progressTextEl.textContent = `${deployed}/2 deployed`;
     } else if (active) {
@@ -815,9 +832,23 @@ export function mountQuestTracker({
       taskTitleEl.dataset.qtTask = active.def.id;
       taskTitleEl.classList.toggle('is-complete', active.canClaim);
       mainReady.hidden = !active.canClaim;
-      const completed = active.current >= active.target;
-      progressTextEl.classList.toggle('is-complete', completed);
-      progressTextEl.textContent = `${completed ? '✓ ' : ''}${active.current}/${active.target}`;
+      const completed = active.completed;
+      if (active.requirements?.length) {
+        progressTextEl.hidden = true;
+        mainObjectivesEl.hidden = false;
+        const reqHtml = active.requirements.map(({ label, current, target, consumes }) => {
+          const done = active.claimed || current >= target;
+          const shown = active.claimed ? target : Math.min(current, target);
+          const tag = consumes ? ' (turns in)' : '';
+          return `<li${done ? ' class="is-complete"' : ''}><span>${label}${tag}</span><strong class="qt-progress-text">${shown.toLocaleString()}/${target.toLocaleString()}</strong></li>`;
+        }).join('');
+        if (mainObjectivesEl.innerHTML !== reqHtml) mainObjectivesEl.innerHTML = reqHtml;
+      } else {
+        mainObjectivesEl.hidden = true;
+        progressTextEl.hidden = false;
+        progressTextEl.classList.toggle('is-complete', completed);
+        progressTextEl.textContent = `${completed ? '✓ ' : ''}${active.current.toLocaleString()}/${active.target.toLocaleString()}`;
+      }
       const resolvedGo = active.def.resolveGo
         ? active.def.resolveGo(p)
         : { target: active.def.goTarget, label: active.def.goLabel };
@@ -863,15 +894,6 @@ export function mountQuestTracker({
   }
 
   headBtn.addEventListener('click', () => openJournal());
-  toggleBtn.addEventListener('click', () => {
-    const expanded = bodyEl.hidden;
-    const label = expanded ? 'Collapse quest tracker' : 'Expand quest tracker';
-    bodyEl.hidden = !expanded;
-    toggleBtn.setAttribute('aria-expanded', String(expanded));
-    toggleBtn.setAttribute('aria-label', label);
-    toggleBtn.title = label;
-    toggleBtn.querySelector('span')!.textContent = expanded ? '−' : '+';
-  });
   taskTitleEl.addEventListener('click', () => {
     openJournal(taskTitleEl.dataset.qtTab as JournalTab, taskTitleEl.dataset.qtTask);
   });

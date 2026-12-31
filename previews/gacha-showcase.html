@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lanternhood — Exclusive Gacha Transitions Showcase (All 11)</title>
+  <link rel="stylesheet" href="../src/style.css" />
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --panel: #131722;
+      --border: #2a3142;
+      --text: #eef1f7;
+      --muted: #9aa4b8;
+      --accent: #e0b86b;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-pixel, 'Silkscreen', ui-monospace, monospace);
+      overflow: hidden;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      height: 100vh;
+    }
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        max-height: 210px;
+      }
+    }
+    .brand {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .nav-controls {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .nav-controls button,
+    .topbar a {
+      background: #1d2333;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .nav-controls button:hover,
+    .topbar a:hover {
+      border-color: var(--accent);
+    }
+    .nav-controls button.active {
+      background: #3a2e16;
+      border-color: var(--accent);
+      color: #fff3cf;
+    }
+    .roster {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    @media (max-width: 900px) {
+      .roster {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      background: #171c29;
+      border: 1px solid #242b3b;
+      border-radius: 6px;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    @media (max-width: 900px) {
+      .card {
+        min-width: 190px;
+        flex-shrink: 0;
+      }
+    }
+    .card:hover {
+      border-color: var(--swatch, var(--accent));
+      background: #1d2435;
+    }
+    .card.active {
+      border-color: var(--swatch, var(--accent));
+      background: linear-gradient(90deg, color-mix(in srgb, var(--swatch) 24%, #171c29), #1b2232);
+      box-shadow: inset 3px 0 0 var(--swatch);
+    }
+    .swatch {
+      width: 14px;
+      height: 28px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--swatch-hi), var(--swatch));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+    .card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .card-class {
+      font-size: 11px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-dur {
+      font-size: 9px;
+      color: var(--muted);
+    }
+    .card-title {
+      font-size: 10px;
+      color: var(--swatch-hi);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: #07090e;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #10141e;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .counter {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: #1b2232;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .active-label {
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .hint {
+      font-size: 9px;
+      color: var(--muted);
+    }
+    @media (max-width: 720px) {
+      .hint { display: none; }
+    }
+    #preview-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #07090e;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Exclusive Gacha Showcase</h1>
+        <p>All 11 Lanternhood PixelFX Cinematics</p>
+      </div>
+      <div class="nav-controls">
+        <button id="btn-prev" title="Previous (Left Arrow)">← Prev</button>
+        <button id="btn-next" title="Next (Right Arrow)">Next →</button>
+        <button id="btn-cycle" title="Automatically play all 11 transitions back-to-back">Auto-Cycle</button>
+      </div>
+      <div id="roster" class="roster"></div>
+    </aside>
+
+    <main class="stage-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span id="counter" class="counter">1 / 11</span>
+          <strong id="active-label" class="active-label">Cryomancer — Frozen Eternity</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="hint">Keys: ← / → switch</span>
+          <a id="open-standalone" href="./cryomancer-gacha.html?v=1" target="_blank" rel="noopener">Open Standalone ↗</a>
+        </div>
+      </header>
+      <iframe id="preview-frame" title="Exclusive Gacha Transition Preview"></iframe>
+    </main>
+  </div>
+
+  <script type="module" src="./gacha-showcase.ts"></script>
+</body>
+</html>

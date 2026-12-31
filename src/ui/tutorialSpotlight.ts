@@ -14,6 +14,7 @@ export interface TutorialSpotlightOptions {
   appRoot: HTMLElement;
   store: ProgressionStore;
   getLocation: () => Location;
+  revealQuest?: () => void;
 }
 
 export interface TutorialSpotlightHandle {
@@ -37,6 +38,7 @@ export function mountTutorialSpotlight({
   appRoot,
   store,
   getLocation,
+  revealQuest,
 }: TutorialSpotlightOptions): TutorialSpotlightHandle {
   const root = document.createElement('div');
   root.id = 'tutorial-spotlight';
@@ -151,7 +153,7 @@ export function mountTutorialSpotlight({
           mode: 'banner',
           stepLabel: 'STEP 1 OF 5 · FIRST HUNT',
           title: `Defeat Monsters in Tutorial Field (${t1.current} / ${t1.target})`,
-          body: 'Your hero moves and fights automatically! Watch them battle these starter monsters until 5 are defeated.',
+          body: 'Move close to a monster and use Attack. Choose Idle to let your party move and fight automatically.',
         };
       }
       if (mapOpen) {
@@ -728,6 +730,7 @@ export function mountTutorialSpotlight({
       return;
     }
 
+    if (currentStep.selector === '#quest-tracker-action') revealQuest?.();
     const target = document.querySelector(currentStep.selector);
     if (!isElementVisible(target)) {
       lastScrolledTarget = null;

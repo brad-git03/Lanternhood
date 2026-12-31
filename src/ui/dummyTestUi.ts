@@ -24,6 +24,7 @@ function skillName(id: string): string {
 export function mountDummyTest(root: HTMLElement, world: OverworldScene, store: ProgressionStore) {
   const panel = document.createElement('aside');
   panel.className = 'dummy-test-panel';
+  panel.tabIndex = -1;
   panel.hidden = true;
   panel.setAttribute('aria-labelledby', 'dummy-test-title');
   panel.innerHTML = `
@@ -128,6 +129,7 @@ export function mountDummyTest(root: HTMLElement, world: OverworldScene, store: 
       byId.clear();
       rows.replaceChildren();
     }
+    panel.classList.toggle('is-running', Boolean(test?.running));
     form.hidden = !!test;
     results.hidden = !test;
     if (!test) {
@@ -137,7 +139,7 @@ export function mountDummyTest(root: HTMLElement, world: OverworldScene, store: 
     if (!changed && test.running && test.elapsedMs < lastPaint + 200) return;
     lastPaint = test.elapsedMs;
     if (changed || wasRunning !== test.running) {
-      const moveFocus = !changed && !test.running && document.activeElement === stop;
+      const moveFocus = !changed && !test.running && (document.activeElement === stop || document.activeElement === panel);
       wasRunning = test.running;
       status.textContent = test.running ? 'Running' : 'Finished';
       stop.hidden = !test.running;
@@ -196,7 +198,8 @@ export function mountDummyTest(root: HTMLElement, world: OverworldScene, store: 
   }, true);
   const begin = () => {
     if (snapshot && world.startDummyTest(snapshot, lineup, DUMMY_DURATIONS[duration.selectedIndex])) {
-      stop.focus();
+      // Leave Space available for the controller attack shortcut.
+      panel.focus({ preventScroll: true });
     } else {
       snapshot = undefined;
       error.textContent = 'Choose 1 to 6 available characters.';

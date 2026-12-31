@@ -2,7 +2,7 @@ import type { Direction } from './clips';
 import type { FormationTrail } from './formation';
 import { FORMATION_HALF_WIDTH, formationPoint, isSingleFile, type FormationCell } from './formationPattern';
 import type { GridPoint } from './iso';
-import { findPath } from './pathing';
+import { findPath8, smoothPath, walkSegmentClear } from './pathing';
 import { cellCenter, cellKey, cellOf, isFloor, type Cell, type RoomDef } from './room';
 
 type Floor = Pick<RoomDef, 'bounds' | 'walls'>;
@@ -107,21 +107,6 @@ export function marchGoals(
   return goals;
 }
 
-function clearSegment(from: GridPoint, to: GridPoint, walkable: Walkable): boolean {
-  const dx = to.gx - from.gx;
-  const dy = to.gy - from.gy;
-  const samples = Math.ceil(Math.hypot(dx, dy) * 4);
-  let previous = cellOf(from);
-  for (let i = 1; i <= samples; i++) {
-    const cell = cellOf({ gx: from.gx + dx * i / samples, gy: from.gy + dy * i / samples });
-    if (!walkable(cell)) return false;
-    if (cell.gx !== previous.gx && cell.gy !== previous.gy &&
-        (!walkable({ gx: cell.gx, gy: previous.gy }) || !walkable({ gx: previous.gx, gy: cell.gy }))) return false;
-    previous = cell;
-  }
-  return true;
-}
-
 /** Follow changing box targets, routing around walls without freezing or jittering on edge flips. */
 export class FormationFollower {
   private targetCell = '';
@@ -135,16 +120,19 @@ export class FormationFollower {
     const key = cellKey(cellOf(safeTarget));
     if (this.routeCooldown > 0) this.routeCooldown--;
 
-    if (clearSegment(from, safeTarget, walkable)) {
+    if (walkSegmentClear(from, safeTarget, walkable)) {
       this.targetCell = '';
       this.route = [];
       this.routeCooldown = 0;
     } else {
       if (key !== this.targetCell && (this.route.length === 0 || this.routeCooldown === 0)) {
-        const found = findPath(grid, cellOf(from), cellOf(safeTarget), blocked, 1024);
+        const found = findPath8(grid, cellOf(from), cellOf(safeTarget), blocked, 1024);
         if (found) {
+          const candidates = found.length > 0 && !walkSegmentClear(from, found[0], walkable)
+            ? [cellCenter(cellOf(from).gx, cellOf(from).gy), ...found]
+            : found;
           this.targetCell = key;
-          this.route = found;
+          this.route = smoothPath(from, candidates, walkable);
           this.routeCooldown = 4;
         }
       }

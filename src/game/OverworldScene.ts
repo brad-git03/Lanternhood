@@ -61,13 +61,20 @@ import {
 } from '../sim/bossRaid';
 import {
   createGuildWar,
-  issueGuildWarMove,
   startGuildWarFight,
   stepGuildWar,
   type GuildWarState,
 } from '../sim/guildWar';
 import { CRYSTAL_META, CRYSTAL_SHEETS, crystalSheetKey } from './assets';
-import { formatDamagePopup, type DamagePopupSpec } from './damagePopup';
+import {
+  COMBO_FADE_MS,
+  COMBO_HOLD_MS,
+  formatComboPopup,
+  formatDamagePopup,
+  MultiHitComboTracker,
+  sampleComboPopupFrame,
+  type DamagePopupSpec,
+} from './damagePopup';
 import { createXpPopupContainer, formatXpPopup, sampleXpPopupFrame, xpPopupTotalMs } from './xpPopup';
 import type { Element } from '../sim/elements';
 import { STEP_MS, type Team } from '../sim/encounter';
@@ -81,6 +88,8 @@ import { CASTER_KITS, PROJECTILE, type BardSkillClip, type CasterId } from '../s
 import type { GripTable } from '../sim/animation';
 import { clipLengthMs, DIRECTIONS, frameAt, type Action } from '../sim/clips';
 import { queueManualSkill, restoreActorsOnLevelUp, setSkillMode, syncSkillLoadout } from '../sim/encounter';
+import type { FieldControlPreferences } from '../sim/fieldControls';
+import { PartyInput } from './PartyInput';
 import type { RogueSkillClip } from '../sim/class';
 import { ALCHEMIST_ANIM, FENCER_ANIM, SAMURAI_ANIM, SAMURAI_CLIP_META } from '../sim/class';
 import { ROGUE_ANIM } from '../sim/class/rogue';
@@ -207,6 +216,9 @@ const mapBackground = { town: '#080a0e', forest: '#0d1718', tutorial: '#0c1410',
 const panKeys: Record<string, readonly [number, number]> = {
   ArrowLeft: [-70, 0], ArrowRight: [70, 0], ArrowUp: [0, -70], ArrowDown: [0, 70],
 };
+/** Edge-of-screen pan zone (px) and scroll speed (screen px/s) on Desktop wild maps. */
+const WILD_EDGE_PAN_MARGIN = 30;
+const WILD_EDGE_PAN_SPEED = 680;
 export const MIN_OVERWORLD_ZOOM = 1;
 export const HOME_DEFAULT_ZOOM = 1.5;
 const MAX_ZOOM = 3;
@@ -275,7 +287,8 @@ export class OverworldScene extends Phaser.Scene {
   private marchFollowers: FormationFollower[] = [];
   private formationPattern: FormationCell[] = [];
   private goal?: Phaser.GameObjects.Ellipse;
-  private drag?: { id: number; x: number; y: number; moved: boolean };
+  private drag?: { id: number; x: number; y: number; moved: boolean; middle?: boolean };
+  private mouseClient: { x: number; y: number } | null = null;
   private touchPointers = new Map<number, { x: number; y: number }>();
   private pinch?: { startDist: number; startZoom: number; lastMidX: number; lastMidY: number };
   private initialized = false;
@@ -293,6 +306,13 @@ export class OverworldScene extends Phaser.Scene {
   private raid?: HomeRaidEncounter;
   private raidViews = new Map<string, ActorView>();
   private popupBounceSeq = 0;
+  private comboTracker = new MultiHitComboTracker();
+  private comboPopups = new Map<number, {
+    container: Phaser.GameObjects.Container;
+    totalObj: Phaser.GameObjects.Text;
+    hitsObj: Phaser.GameObjects.Text;
+    tween?: Phaser.Tweens.Tween;
+  }>();
   private raidSkillFx: SkillFxView | null = null;
   private raidFireballs = new Map<number, {
     sprite: Phaser.GameObjects.Sprite;
@@ -342,7 +362,14 @@ export class OverworldScene extends Phaser.Scene {
   // ---- Active party & Emberstead Fields deployment ----
   private activeParty: string[] = ['warden', 'wizard', 'priest'];
   private fieldsEnc?: FieldsEncounter;
-  private fieldsSkillMode: 'auto' | 'manual' = 'auto';
+  readonly partyInput = new PartyInput(this,
+    (id, x, y) => {
+      if (this.guildWar && id === 'crystal-seal') return this.guildWarCrystalSprite?.getBounds().contains(x, y);
+      const views = this.guildWar ? this.guildWarViews : this.bossRaid || this.dummyTest ? this.arenaViews : this.fieldsViews;
+      return views.get(id)?.containsWorldPoint(x, y);
+    },
+    () => this.syncFieldControlCamera());
+  private fieldCameraLeader: string | null = null;
   getActiveManuals: () => ActiveManuals = () => ({});
   /** Fires when a player hero lands a real gameplay hit with elemental multiplier > 100%. */
   onElementalAdvantageHit?: () => void;
@@ -366,7 +393,7 @@ export class OverworldScene extends Phaser.Scene {
     from: { x: number; y: number };
     targetId?: string;
   }> = [];
-  private fieldsTickListener?: (enc: FieldsEncounter | undefined) => void;
+  private partyTickListener?: () => void;
   private fieldsDropListeners: Array<(drops: FieldDropEvent[]) => void> = [];
   private fieldsXpListeners: Array<(xpByTroop: Record<string, number>) => void> = [];
   private fieldsKillListeners: Array<(info: {
@@ -623,13 +650,47 @@ export class OverworldScene extends Phaser.Scene {
     for (const key of this.textures.getTextureKeys()) {
       if (!this.sharedTextureKeys?.has(key)) filterOverworldTexture(this.textures, key);
     }
+    const onWindowPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') this.mouseClient = { x: event.clientX, y: event.clientY };
+    };
+    const clearMouseClient = () => { this.mouseClient = null; };
+    const onWindowKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'F1' || !this.initialized || this.sys.isSleeping()) return;
+      if (document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      this.recenterOnLeader();
+    };
+    const onCanvasMiddleDown = (event: MouseEvent) => {
+      if (event.button === 1) event.preventDefault();
+    };
+    const onCanvasAuxClick = (event: MouseEvent) => {
+      if (event.button === 1) event.preventDefault();
+    };
+    this.game.canvas.addEventListener('mousedown', onCanvasMiddleDown);
+    this.game.canvas.addEventListener('auxclick', onCanvasAuxClick);
+    window.addEventListener('pointermove', onWindowPointerMove);
+    document.addEventListener('mouseleave', clearMouseClient);
+    window.addEventListener('blur', clearMouseClient);
+    window.addEventListener('keydown', onWindowKeyDown, true);
     this.events.on(Phaser.Scenes.Events.WAKE, this.applyCameraZoom, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.canvas.removeEventListener('mousedown', onCanvasMiddleDown);
+      this.game.canvas.removeEventListener('auxclick', onCanvasAuxClick);
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      document.removeEventListener('mouseleave', clearMouseClient);
+      window.removeEventListener('blur', clearMouseClient);
+      window.removeEventListener('keydown', onWindowKeyDown, true);
       this.events.off(Phaser.Scenes.Events.WAKE, this.applyCameraZoom, this);
       this.events.off(Phaser.Scenes.Events.PRE_RENDER, this.prepareScenery, this);
       this.cutaway.destroy();
       this.scenery.clear();
       this.atmosphere?.destroy();
+      for (const c of this.comboPopups.values()) {
+        c.tween?.stop();
+        c.container.destroy();
+      }
+      this.comboPopups.clear();
+      this.comboTracker.clear();
     });
     registerBuildingAnimations(this);
     this.homeView = new HomeView(this);
@@ -677,9 +738,10 @@ export class OverworldScene extends Phaser.Scene {
           return;
         }
       }
-      if (!p.primaryDown && !p.wasTouch) return;
-      this.drag = { id: p.id, x: p.x, y: p.y, moved: false };
-      setCanvasCursor(this.game.canvas, 'pressed');
+      const middle = !p.wasTouch && p.middleButtonDown();
+      if (!p.primaryDown && !middle && !p.wasTouch) return;
+      this.drag = { id: p.id, x: p.x, y: p.y, moved: false, middle };
+      setCanvasCursor(this.game.canvas, middle ? 'pan' : 'pressed');
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (p.wasTouch && this.touchPointers.has(p.id)) {
@@ -705,11 +767,12 @@ export class OverworldScene extends Phaser.Scene {
         }
       }
       if (this.pinch) return;
-      if (this.drag?.id === p.id && p.isDown) {
+      if (this.drag?.id === p.id && (p.isDown || (this.drag.middle && p.middleButtonDown()))) {
+        if (!this.drag.middle && !p.wasTouch && this.isDesktopWildMode()) return;
         const dx = p.x - this.drag.x;
         const dy = p.y - this.drag.y;
-        if (!this.drag.moved && Math.hypot(dx, dy) < 6) return;
-        this.drag = { id: p.id, x: p.x, y: p.y, moved: true };
+        if (!this.drag.moved && !this.drag.middle && Math.hypot(dx, dy) < 6) return;
+        this.drag = { id: p.id, x: p.x, y: p.y, moved: true, middle: this.drag.middle };
         setCanvasCursor(this.game.canvas, 'pan');
         if (this.followIdx !== null) this.setFollowTarget(null);
         this.pan(-dx, -dy);
@@ -729,7 +792,7 @@ export class OverworldScene extends Phaser.Scene {
           return;
         }
       }
-      if (this.drag?.id === p.id && !this.drag.moved) this.pick(p.x, p.y);
+      if (this.drag?.id === p.id && !this.drag.moved && !this.drag.middle) this.pick(p.x, p.y);
       this.drag = undefined;
       setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
     });
@@ -748,9 +811,11 @@ export class OverworldScene extends Phaser.Scene {
       else this.zoomBy(dy < 0 ? 1 : -1, p.x, p.y);
     });
     this.events.on(Phaser.Scenes.Events.SLEEP, () => {
+      this.partyInput.clearFieldControls();
       this.touchPointers.clear();
       this.pinch = undefined;
       this.drag = undefined;
+      this.mouseClient = null;
       setCanvasCursor(this.game.canvas, 'default');
     });
     this.buildMap();
@@ -988,6 +1053,7 @@ export class OverworldScene extends Phaser.Scene {
 
   prepareDummyTest(): void {
     if (!this.dummyArena) return;
+    if (this.dummyTest?.running) this.endArenaControls();
     this.clearArenaCombatViews();
     this.dummyTargetView?.destroy();
     this.dummyTest = undefined;
@@ -1008,6 +1074,8 @@ export class OverworldScene extends Phaser.Scene {
     this.dummyTargetView?.destroy();
     this.dummyTargetView = undefined;
     this.dummyTest = test;
+    this.partyInput.bind(test, p.fieldControls);
+    this.syncFieldControlCamera();
     this.dummyAccumulator = 0;
     this.syncArenaViews();
     this.setupArenaSkillFx();
@@ -1018,11 +1086,20 @@ export class OverworldScene extends Phaser.Scene {
   stopDummyTest(): void {
     if (!this.dummyTest?.running) return;
     this.dummyTest.running = false;
+    this.endArenaControls();
     this.dummyTickListener?.(this.dummyTest);
+  }
+
+  private endArenaControls(): void {
+    this.partyInput.unbind();
+    this.fieldCameraLeader = null;
+    this.setFollowTarget(null);
+    this.partyTickListener?.();
   }
 
   private clearDummyArena(): void {
     if (!this.dummyArena) return;
+    if (this.dummyTest?.running) this.endArenaControls();
     this.clearArenaCombatViews();
     this.dummyTargetView?.destroy();
     this.dummyTargetView = undefined;
@@ -1137,10 +1214,14 @@ export class OverworldScene extends Phaser.Scene {
     return raid;
   }
 
-  beginBossRaidFight(): boolean {
+  beginBossRaidFight(preferences: FieldControlPreferences): boolean {
     if (!this.bossRaid) return false;
     const ok = startBossRaidFight(this.bossRaid);
-    if (ok) this.bossRaidTickListener?.(this.bossRaid);
+    if (ok) {
+      this.partyInput.bind(this.bossRaid, preferences);
+      this.syncFieldControlCamera();
+      this.bossRaidTickListener?.(this.bossRaid);
+    }
     return ok;
   }
 
@@ -1180,7 +1261,11 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   clearBossRaid(): void {
-    if (this.bossRaid) this.clearArenaCombatViews();
+    if (this.bossRaid) {
+      this.partyInput.unbind();
+      this.fieldCameraLeader = null;
+      this.clearArenaCombatViews();
+    }
     if (this.bossReliquary) {
       this.bossReliquary.sprite.destroy();
       this.bossReliquary.fxGfx.destroy();
@@ -1245,11 +1330,16 @@ export class OverworldScene extends Phaser.Scene {
   beginGuildWarFight(): boolean {
     if (!this.guildWar) return false;
     const ok = startGuildWarFight(this.guildWar);
-    if (ok) this.guildWarTickListener?.(this.guildWar);
+    if (ok) {
+      this.partyInput.bind(this.guildWar, this.guildWar.progressionSnapshot.fieldControls);
+      this.syncFieldControlCamera();
+      this.guildWarTickListener?.(this.guildWar);
+    }
     return ok;
   }
 
   clearGuildWar(): void {
+    if (this.guildWar && this.partyInput.session === this.guildWar) this.endArenaControls();
     for (const v of this.guildWarViews.values()) v.destroy();
     this.guildWarViews.clear();
     for (const f of this.guildWarFireballs.values()) f.sprite.destroy();
@@ -1269,8 +1359,8 @@ export class OverworldScene extends Phaser.Scene {
     this.guildWarTickListener?.(undefined);
   }
 
-  onFieldsTick(fn: (enc: FieldsEncounter | undefined) => void): void {
-    this.fieldsTickListener = fn;
+  onPartyTick(fn: () => void): void {
+    this.partyTickListener = fn;
   }
 
   deployFieldsParty(p: Progression, stage: FieldStage | null = 1): void {
@@ -1278,7 +1368,7 @@ export class OverworldScene extends Phaser.Scene {
     this.clearFieldsParty();
     const enc = createFieldsEncounter(p, this.map as FieldsMap, this.seed || 1,
       crypto.getRandomValues(new Uint32Array(1))[0], stage);
-    enc.encounter.skillMode = this.fieldsSkillMode;
+    this.partyInput.bind(enc, p.fieldControls);
     this.fieldsEnc = enc;
     this.fieldsAccumulator = 0;
     this.fieldsConsumedEvents = 0;
@@ -1291,10 +1381,13 @@ export class OverworldScene extends Phaser.Scene {
       { stormCircleDepth: -89, wizardImpactScale: 1 },
     );
     this.syncFieldsViews();
-    this.fieldsTickListener?.(this.fieldsEnc);
+    this.syncFieldControlCamera();
+    this.partyTickListener?.();
   }
 
   clearFieldsParty(): void {
+    if (this.fieldsEnc) this.partyInput.unbind();
+    this.fieldCameraLeader = null;
     for (const v of this.fieldsViews.values()) v.destroy();
     this.fieldsViews.clear();
     for (const f of this.fieldsFireballs.values()) f.sprite.destroy();
@@ -1310,21 +1403,30 @@ export class OverworldScene extends Phaser.Scene {
     this.fieldsAccumulator = 0;
     this.fieldsConsumedEvents = 0;
     this.fieldsSfx.reset();
-    this.fieldsTickListener?.(undefined);
+    this.partyTickListener?.();
   }
 
   setFieldsSkillMode(mode: 'auto' | 'manual'): void {
-    this.fieldsSkillMode = mode;
     if (!this.fieldsEnc) return;
     setSkillMode(this.fieldsEnc.encounter, mode);
-    this.fieldsTickListener?.(this.fieldsEnc);
+    this.partyTickListener?.();
   }
 
   queueFieldsSkill(actorId: string, skillId: string): boolean {
     if (!this.fieldsEnc) return false;
     const ok = queueManualSkill(this.fieldsEnc.encounter, actorId, skillId);
-    if (ok) this.fieldsTickListener?.(this.fieldsEnc);
+    if (ok) this.partyTickListener?.();
     return ok;
+  }
+
+  private syncFieldControlCamera(): void {
+    const enc = this.partyInput.session?.encounter;
+    if (!enc?.fieldControl || enc.fieldControl.leaderId === this.fieldCameraLeader) return;
+    this.fieldCameraLeader = enc.fieldControl.leaderId;
+    this.partyInput.aimFieldSkill(null);
+    const index = enc.actors.filter((actor) => actor.team === 'hero' && !actor.summon && actor.sealOwner === undefined && actor.state !== 'gone')
+      .findIndex((actor) => actor.id === this.fieldCameraLeader);
+    this.setFollowTarget(index >= 0 ? index : null, false);
   }
 
   get minCameraZoom(): number {
@@ -1425,14 +1527,14 @@ export class OverworldScene extends Phaser.Scene {
     this.followListener = fn;
   }
 
-  setFollowTarget(index: number | null): void {
+  setFollowTarget(index: number | null, snap = true): void {
     this.followIdx = index;
     if (index !== null) {
       this.overview = false;
       if (this.initialized) {
         this.applyCameraZoom();
         const pos = this.getFollowWorldPos();
-        if (pos) this.centerCamera(pos.x, pos.y - 24);
+        if (pos && snap) this.centerCamera(pos.x, pos.y - 24);
       }
       this.zoomListener?.(this.zoom, this.overview);
     }
@@ -1465,6 +1567,54 @@ export class OverworldScene extends Phaser.Scene {
     if (!person) return null;
     const pos = this.mapId === 'town' ? townWalkerGround(person.walker.pos) : person.walker.pos;
     return project(this.projection, pos);
+  }
+
+  private isDesktopWildMode(): boolean {
+    return isWildMap(this.mapId) && this.partyInput.session?.controlPreferences?.inputMode === 'desktop';
+  }
+
+  recenterOnLeader(): void {
+    if (!this.initialized) return;
+    const enc = this.partyInput.session?.encounter;
+    const leaderId = enc?.fieldControl?.leaderId;
+    if (enc && leaderId) {
+      const index = enc.actors
+        .filter((actor) => actor.team === 'hero' && !actor.summon && actor.sealOwner === undefined && actor.state !== 'gone')
+        .findIndex((actor) => actor.id === leaderId);
+      if (index >= 0) {
+        this.setFollowTarget(index, true);
+        return;
+      }
+    }
+    if (this.people.length > 0) {
+      this.setFollowTarget(0, true);
+      return;
+    }
+    this.recenter();
+  }
+
+  private stepEdgePan(dt: number): void {
+    if (!this.isDesktopWildMode() || this.overview || !this.initialized || !this.mouseClient) return;
+    if (document.querySelector('dialog[open]')) return;
+    const canvas = this.game?.canvas;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const { x, y } = this.mouseClient;
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+    const margin = WILD_EDGE_PAN_MARGIN;
+    let ex = 0;
+    let ey = 0;
+    if (x - rect.left < margin) ex = -(0.5 + 0.5 * (1 - (x - rect.left) / margin));
+    else if (rect.right - x < margin) ex = 0.5 + 0.5 * (1 - (rect.right - x) / margin);
+    if (y - rect.top < margin) ey = -(0.5 + 0.5 * (1 - (y - rect.top) / margin));
+    else if (rect.bottom - y < margin) ey = 0.5 + 0.5 * (1 - (rect.bottom - y) / margin);
+    if (ex === 0 && ey === 0) return;
+    const len = Math.hypot(ex, ey);
+    if (len > 1) { ex /= len; ey /= len; }
+    if (this.followIdx !== null) this.setFollowTarget(null);
+    const step = WILD_EDGE_PAN_SPEED * (dt / 1000) * this.renderScale;
+    this.pan(ex * step, ey * step);
   }
 
   private stepFollowCamera(dt: number): void {
@@ -1550,6 +1700,11 @@ export class OverworldScene extends Phaser.Scene {
       this.resetZoom();
       return;
     }
+    if (e.code === 'F1') {
+      e.preventDefault();
+      this.recenterOnLeader();
+      return;
+    }
     if (e.key === 'c' || e.key === 'C') {
       e.preventDefault();
       this.recenter();
@@ -1631,7 +1786,7 @@ export class OverworldScene extends Phaser.Scene {
     if (ids.size === 0) return;
     if (this.fieldsEnc && restoreActorsOnLevelUp(this.fieldsEnc.encounter, troopIds).length > 0) {
       this.syncFieldsViews();
-      this.fieldsTickListener?.(this.fieldsEnc);
+      this.partyTickListener?.();
     }
     if (this.raid && restoreActorsOnLevelUp(this.raid.encounter, troopIds).length > 0) {
       this.syncRaidViews();
@@ -1692,11 +1847,16 @@ export class OverworldScene extends Phaser.Scene {
         while (this.dummyAccumulator >= STEP_MS && test.running) {
           this.dummyAccumulator -= STEP_MS;
           stepDummyTest(test);
+          if (test.running) this.partyInput.afterStep();
+          else this.endArenaControls();
         }
         this.arenaSfx.reset();
         this.arenaConsumedEvents = 0;
         this.drainArenaEvents();
         this.syncArenaViews();
+        this.syncFieldControlCamera();
+        this.partyInput.draw();
+        this.partyTickListener?.();
         // The damage totals and view have both consumed this frame's events.
         test.encounter.events.length = 0;
         test.consumedEvents = 0;
@@ -1727,10 +1887,15 @@ export class OverworldScene extends Phaser.Scene {
       while (this.bossRaidAccumulator >= STEP_MS) {
         this.bossRaidAccumulator -= STEP_MS;
         stepBossRaid(this.bossRaid, STEP_MS, manuals.drop?.tier);
+        if (this.bossRaid.phase === 'fighting') this.partyInput.afterStep();
+        else if (this.partyInput.session) this.partyInput.unbind();
       }
       this.drainArenaEvents();
       this.syncArenaViews();
       this.drawBossRaidAoes();
+      this.syncFieldControlCamera();
+      this.partyInput.draw();
+      this.partyTickListener?.();
       this.syncBossRaidDrops(dt);
       if ((this.bossRaid.phase === 'shower' || this.bossRaid.phase === 'victory') && !this.bossRaidRewardFired) {
         this.bossRaidRewardFired = true;
@@ -1745,7 +1910,12 @@ export class OverworldScene extends Phaser.Scene {
       while (this.guildWarAccumulator >= STEP_MS) {
         this.guildWarAccumulator -= STEP_MS;
         stepGuildWar(this.guildWar, STEP_MS);
+        if (this.guildWar.phase === 'fighting') this.partyInput.afterStep();
+        else if (this.partyInput.session) this.endArenaControls();
       }
+      this.syncFieldControlCamera();
+      this.partyInput.draw();
+      this.partyTickListener?.();
       this.drainGuildWarEvents();
       this.syncGuildWarViews();
       this.updateGuildWarCrystal();
@@ -1766,7 +1936,10 @@ export class OverworldScene extends Phaser.Scene {
       }
       this.drainFieldsEvents();
       this.syncFieldsViews();
-      this.fieldsTickListener?.(this.fieldsEnc);
+      this.syncFieldControlCamera();
+      this.partyInput.draw();
+      this.partyTickListener?.();
+      this.stepEdgePan(dt);
       this.stepFollowCamera(dt);
       this.stepAtmosphere(dt);
       return;
@@ -1961,6 +2134,8 @@ export class OverworldScene extends Phaser.Scene {
     if (this.fieldsEnc) enemySets.push([this.fieldsEnc.encounter.actors, this.fieldsViews]);
     if (this.raid) enemySets.push([this.raid.encounter.actors, this.raidViews]);
     if (this.bossRaid) enemySets.push([this.bossRaid.encounter.actors, this.arenaViews]);
+    if (this.dummyTest?.running) enemySets.push([this.dummyTest.encounter.actors, this.arenaViews]);
+    if (this.guildWar && this.guildWar.crystal.owner !== 'player' && this.guildWarCrystalSprite?.getBounds().contains(p.x, p.y)) return 'attack';
     if (this.guildWar) enemySets.push([this.guildWar.encounter.actors, this.guildWarViews]);
     for (const [actors, views] of enemySets) {
       for (const actor of actors) {
@@ -1998,15 +2173,12 @@ export class OverworldScene extends Phaser.Scene {
     const p = this.cameras.main.getWorldPoint(x, y);
     const rawGrid = screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY);
     const c = cellOf(rawGrid);
-    if (this.guildWar) {
-      if (this.guildWar.phase === 'fighting' && issueGuildWarMove(this.guildWar, cellCenter(c.gx, c.gy))) {
-        const pt = project(this.projection, cellCenter(c.gx, c.gy));
-        this.goal ??= this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72);
-        this.goal.setPosition(pt.x, pt.y).setVisible(true);
-      }
+    if (this.mapId === 'home' && this.raid) return;
+    if (this.partyInput.session) {
+      this.partyInput.pick(p);
       return;
     }
-    if (this.mapId === 'home' && this.raid) return;
+    if (this.guildWar || this.dummyArena) return;
     if (this.mapId === 'town') {
       const npc = this.pickLanternQuestNpc(p.x, p.y);
       if (npc) {
@@ -2586,12 +2758,12 @@ export class OverworldScene extends Phaser.Scene {
     for (const p of enc.projectiles) {
       const f = this.fieldsFireballs.get(p.id);
       const target = enc.actors.find((a) => a.id === p.target);
-      const endpoint = p.pierce?.end ?? target?.pos;
+      const endpoint = p.pierce?.end ?? p.groundAim ?? target?.pos;
       if (!f || !endpoint) continue;
       const remaining = Math.max(0, Math.hypot(endpoint.gx - p.pos.gx, endpoint.gy - p.pos.gy) - (p.pierce ? 0 : PROJECTILE.hitRadius));
       const k = p.travelled + remaining > 0 ? p.travelled / (p.travelled + remaining) : 1;
       const tg = project(this.projection, endpoint);
-      const to = { x: tg.x, y: tg.y - 20 };
+      const to = { x: tg.x, y: tg.y - (p.groundAim ? 0 : 20) };
       const { x, y, angle } = projectilePath(f.from, to, k, f.barrel, projectileArcPx(p.visual, this.projection.halfW));
       if (p.pierce) drawPiercingTrail(f.sprite, f.from, to, k, f.barrel);
       f.sprite.setPosition(Math.round(x), Math.round(y))
@@ -2825,7 +2997,16 @@ export class OverworldScene extends Phaser.Scene {
   private spawnHitPopup(
     x: number,
     y: number,
-    ev: { hpLost: number; critical?: boolean; element?: Element; elementPct?: number },
+    ev: {
+      t?: number;
+      attacker?: string;
+      target?: string;
+      skillId?: string;
+      hpLost: number;
+      critical?: boolean;
+      element?: Element;
+      elementPct?: number;
+    },
     targetTeam: Team,
   ): void {
     const spec = formatDamagePopup({
@@ -2836,13 +3017,102 @@ export class OverworldScene extends Phaser.Scene {
       elementPct: ev.elementPct,
       baseFontSize: ev.critical ? 16 : 14,
     });
-    if (spec.kind === 'immune') {
-      this.spawnFloatingText(x, y, spec.text, spec.color);
-    } else if (spec.kind === 'crit') {
-      this.spawnCritPopup(x, y, spec);
+    const comboStep = ev.t !== undefined && ev.attacker && ev.target
+      ? this.comboTracker.record({
+          t: ev.t,
+          attacker: ev.attacker,
+          target: ev.target,
+          targetTeam,
+          skillId: ev.skillId,
+          hpLost: ev.hpLost,
+          critical: ev.critical,
+          elementPct: ev.elementPct,
+        })
+      : { displayAtMs: 0, delayMs: 0 };
+
+    const show = () => {
+      if (!this.scene?.isActive()) return;
+      if (spec.kind === 'immune') {
+        this.spawnFloatingText(x, y, spec.text, spec.color);
+      } else if (spec.kind === 'crit') {
+        this.spawnCritPopup(x, y, spec);
+      } else {
+        this.spawnDamagePopup(x, y, spec);
+      }
+      if (comboStep.combo) {
+        this.updateOverworldComboPopup(
+          comboStep.combo.comboId,
+          x,
+          y - 24,
+          comboStep.combo.totalDamage,
+          comboStep.combo.hitCount,
+          comboStep.combo.anyCrit,
+        );
+      }
+    };
+
+    if (comboStep.delayMs > 0) {
+      this.time.delayedCall(comboStep.delayMs, show);
     } else {
-      this.spawnDamagePopup(x, y, spec);
+      show();
     }
+  }
+
+  private updateOverworldComboPopup(
+    comboId: number,
+    x: number,
+    y: number,
+    totalDamage: number,
+    hitCount: number,
+    anyCrit: boolean,
+  ): void {
+    const spec = formatComboPopup(totalDamage, hitCount, anyCrit, 14);
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    let entry = this.comboPopups.get(comboId);
+    if (!entry) {
+      const style = (size: number, color: string): Phaser.Types.GameObjects.Text.TextStyle => ({
+        fontFamily: 'Georgia, serif',
+        fontSize: `${size}px`,
+        fontStyle: 'bold',
+        color,
+        stroke: '#090b12',
+        strokeThickness: size >= 16 ? 4 : 3,
+      });
+      const totalObj = this.add.text(0, 0, spec.totalText, style(spec.totalFontSize, spec.totalColor))
+        .setOrigin(0.5, 1);
+      const hitsObj = this.add.text(0, -spec.totalFontSize - 2, spec.hitsText, style(spec.labelFontSize, spec.labelColor))
+        .setOrigin(0.5, 1);
+      const container = this.add.container(rx, ry, [totalObj, hitsObj]).setDepth(5002);
+      entry = { container, totalObj, hitsObj };
+      this.comboPopups.set(comboId, entry);
+    } else {
+      entry.totalObj.setText(spec.totalText).setColor(spec.totalColor);
+      entry.hitsObj.setText(spec.hitsText);
+      entry.tween?.stop();
+    }
+
+    const duration = COMBO_HOLD_MS + COMBO_FADE_MS;
+    const targetEntry = entry;
+    targetEntry.tween = this.tweens.addCounter({
+      from: 0,
+      to: duration,
+      duration,
+      onUpdate: (tw) => {
+        if (!targetEntry.container.scene) return;
+        const frame = sampleComboPopupFrame(tw.getValue() ?? 0);
+        targetEntry.container
+          .setPosition(rx, Math.round(ry + frame.offsetY))
+          .setScale(frame.scale)
+          .setAlpha(frame.alpha);
+      },
+      onComplete: () => {
+        if (this.comboPopups.get(comboId) === targetEntry) {
+          this.comboPopups.delete(comboId);
+        }
+        targetEntry.container.destroy();
+      },
+    });
   }
 
   private spawnDamagePopup(x: number, y: number, spec: DamagePopupSpec): void {
@@ -3481,12 +3751,12 @@ export class OverworldScene extends Phaser.Scene {
     for (const p of enc.projectiles) {
       const f = this.arenaFireballs.get(p.id);
       const target = enc.actors.find((a) => a.id === p.target);
-      const endpoint = p.pierce?.end ?? target?.pos;
+      const endpoint = p.pierce?.end ?? p.groundAim ?? target?.pos;
       if (!f || !endpoint) continue;
       const remaining = Math.max(0, Math.hypot(endpoint.gx - p.pos.gx, endpoint.gy - p.pos.gy) - (p.pierce ? 0 : PROJECTILE.hitRadius));
       const k = p.travelled + remaining > 0 ? p.travelled / (p.travelled + remaining) : 1;
       const tg = project(this.projection, endpoint);
-      const to = { x: tg.x, y: tg.y - 20 };
+      const to = { x: tg.x, y: tg.y - (p.groundAim ? 0 : 20) };
       const { x, y, angle } = projectilePath(f.from, to, k, f.barrel, projectileArcPx(p.visual, this.projection.halfW));
       if (p.pierce) drawPiercingTrail(f.sprite, f.from, to, k, f.barrel);
       f.sprite.setPosition(Math.round(x), Math.round(y))
@@ -3854,12 +4124,12 @@ export class OverworldScene extends Phaser.Scene {
     for (const p of enc.projectiles) {
       const f = this.guildWarFireballs.get(p.id);
       const target = enc.actors.find((a) => a.id === p.target);
-      const endpoint = p.pierce?.end ?? target?.pos;
+      const endpoint = p.pierce?.end ?? p.groundAim ?? target?.pos;
       if (!f || !endpoint) continue;
       const remaining = Math.max(0, Math.hypot(endpoint.gx - p.pos.gx, endpoint.gy - p.pos.gy) - (p.pierce ? 0 : PROJECTILE.hitRadius));
       const k = p.travelled + remaining > 0 ? p.travelled / (p.travelled + remaining) : 1;
       const tg = project(this.projection, endpoint);
-      const to = { x: tg.x, y: tg.y - 20 };
+      const to = { x: tg.x, y: tg.y - (p.groundAim ? 0 : 20) };
       const { x, y, angle } = projectilePath(f.from, to, k, f.barrel, projectileArcPx(p.visual, this.projection.halfW));
       if (p.pierce) drawPiercingTrail(f.sprite, f.from, to, k, f.barrel);
       f.sprite.setPosition(Math.round(x), Math.round(y))

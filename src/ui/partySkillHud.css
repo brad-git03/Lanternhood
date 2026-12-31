@@ -122,17 +122,6 @@
 }
 
 .psh-owner:hover { text-decoration: underline; }
-.psh-troop-level {
-  padding: 1px 4px;
-  border: 1px solid #6b5140;
-  border-radius: 4px;
-  background: #31251f;
-  color: var(--psh-gold);
-  font-size: 11px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
 .psh-status {
   height: 11px;
   margin: 0;
@@ -144,38 +133,70 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.psh-vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 5px; }
-.psh-vital[data-vital="hp"] { --psh-vital: #ff9680; }
-.psh-vital[data-vital="sp"] { --psh-vital: #8fc7ff; }
-.psh-vital[data-vital="exp"] { --psh-vital: #a7dd9a; }
-.psh-vital-caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 2px;
-  color: var(--psh-muted);
-  font-size: 10px;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
+.psh-status:empty { display: none; }
+
+.psh-target {
+  position: absolute;
+  inset: calc(100% + 6px) auto auto 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  width: min(206px, 100%);
+  padding: 6px;
+  border: 1px solid #795a42;
+  border-top: 2px solid #ad7e54;
+  border-radius: 7px;
+  background: linear-gradient(rgb(34 29 36 / 92%), rgb(20 17 23 / 88%));
+  box-shadow: 0 4px 14px #0008;
+  pointer-events: none;
 }
 
-.psh-vital-caption b { color: var(--psh-vital); }
-.psh-vital progress {
+.psh-target[hidden], .psh-target-element[hidden] { display: none; }
+.psh-target-frame {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #654b3b;
+  border-radius: 5px;
+  background: #17131a;
+}
+.psh-target-portrait { image-rendering: pixelated; background-repeat: no-repeat; }
+.psh-target-heading, .psh-target-health { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.psh-target-heading strong { overflow: hidden; color: #ffdfaa; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.psh-target-level { color: var(--psh-gold); font-size: 10px; white-space: nowrap; }
+.psh-target-health { margin-top: 2px; color: #f6ead6; font-size: 10px; font-variant-numeric: tabular-nums; }
+.psh-target-health b { color: #ffa08f; }
+.psh-target progress {
   appearance: none;
   display: block;
   width: 100%;
-  height: 4px;
+  height: 5px;
   margin-top: 2px;
   overflow: hidden;
   border: 0;
   border-radius: 2px;
-  background: #463b46;
-  accent-color: var(--psh-vital);
+  background: #4a303a;
+  accent-color: #d85c60;
+}
+.psh-target progress::-webkit-progress-bar { background: #4a303a; }
+.psh-target progress::-webkit-progress-value { background: #d85c60; }
+.psh-target progress::-moz-progress-bar { background: #d85c60; }
+.psh-target-element { display: flex; align-items: center; gap: 4px; margin-top: 3px; color: #e6c8ab; font-size: 10px; }
+.psh-target-element img { image-rendering: pixelated; }
+
+@media (min-width: 761px) and (min-height: 501px) {
+  .psh-target {
+    inset: 0 auto auto calc(100% + 8px);
+    width: min(206px, calc(190px / var(--hud-scale, 1)));
+  }
 }
 
-.psh-vital progress::-webkit-progress-bar { background: #463b46; }
-.psh-vital progress::-webkit-progress-value { background: var(--psh-vital); }
-.psh-vital progress::-moz-progress-bar { background: var(--psh-vital); }
+@media (orientation: landscape) and (max-height: 500px) {
+  #ow-skill-bar .psh-target { inset: auto auto calc(100% + 6px) 0; }
+}
 
 .psh-skills {
   display: grid;
@@ -287,7 +308,7 @@
 }
 
 @media (max-width: 760px) and (orientation: portrait) {
-  #stage:not(.overworld-stage) #skill-bar {
+  #stage:not(.overworld-stage) #skill-bar:not(.is-field-control) {
     position: relative;
     grid-row: 3;
     inset: auto;
@@ -361,8 +382,6 @@
   #ow-skill-bar .psh-groups { grid-column: 1 / -1; }
   #ow-skill-bar .psh-troop { padding: 3px; }
   #ow-skill-bar .psh-troop-heading { margin-bottom: 2px; }
-  #ow-skill-bar .psh-status:empty { display: none; }
-  #ow-skill-bar .psh-vitals { margin-bottom: 3px; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 680px) {

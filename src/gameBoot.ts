@@ -600,7 +600,7 @@ export function bootGame(
       };
       questTracker = mountQuestTracker({
         appRoot: document.getElementById('app')!,
-        topBar: floatingHud.topBar,
+        questHost: floatingHud.questHost,
         store,
         onGoTarget: handleGoTarget,
         onVisitQuestNpc: (npc) => {
@@ -653,6 +653,7 @@ export function bootGame(
         appRoot: document.getElementById('app')!,
         store,
         getLocation: () => location,
+        revealQuest: floatingHud.revealQuest,
       });
 
       // Lazy-mount optional admin Battle Arena when clicked.

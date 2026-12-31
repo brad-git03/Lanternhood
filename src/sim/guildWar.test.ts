@@ -1,5 +1,7 @@
+import { fieldPreferences } from './fieldControls';
+import { configureFieldControls, fieldParty, selectFieldLeader } from './partySession';
 import { describe, expect, it } from 'vitest';
-import { canAttack, STEP_MS } from './encounter';
+import { canAttack, fieldTargetsForLeader, STEP_MS } from './encounter';
 import {
   createGuildWar,
   GUILD_WAR_CONSTANTS,
@@ -200,4 +202,29 @@ describe('guildWar simulation', () => {
     }
     expect(used.size).toBeGreaterThan(0);
   }, 20_000);
+});
+
+it('respects manual control and excludes the captured seal from the party', () => {
+  const war = createGuildWar(1, createProgression(), { seed: 42 });
+  startGuildWarFight(war);
+  configureFieldControls(war, fieldPreferences('manual'));
+  const leader = fieldParty(war)[0];
+  const start = { ...leader.pos };
+  for (let i = 0; i < 10; i++) stepGuildWar(war);
+  expect(leader.pos).toEqual(start);
+  const seal = war.encounter.actors.find(a => a.id === 'crystal-seal')!;
+  expect(fieldTargetsForLeader(war.encounter, leader, 'wizard-firebolt')).toContain(seal);
+  seal.hp = 0;
+  seal.sealLastHitBy = 'hero';
+  stepGuildWar(war);
+  expect(war.crystal.owner).toBe('player');
+  expect(fieldParty(war)).not.toContain(seal);
+  expect(selectFieldLeader(war, seal.id)).toBe(false);
+  expect(fieldTargetsForLeader(war.encounter, leader, 'wizard-firebolt')).not.toContain(seal);
+  configureFieldControls(war, {
+    ...fieldPreferences('hybrid'),
+    overrides: { hybrid: { [leader.id]: { movement: true } } },
+  });
+  for (let i = 0; i < 10; i++) stepGuildWar(war);
+  expect(leader.pos).not.toEqual(start);
 });

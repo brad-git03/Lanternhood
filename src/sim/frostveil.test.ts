@@ -97,7 +97,7 @@ describe('Frostveil Field', () => {
     const cfg = getMapConfig('frostveil');
     expect(fe.mapId).toBe('frostveil');
     const kinds = new Set(cfg.monsters.map((m) => m.kind));
-    expect([...kinds].sort()).toEqual(['cryowisp', 'frostback-brute', 'rimefang-wolf']);
+    expect([...kinds].sort()).toEqual(['cryowisp', 'frost-fox', 'frost-yeti', 'frostback-brute', 'glacier-beetle', 'icicle-bat', 'rimefang-wolf']);
     const regular = fe.encounter.actors.filter((a) => a.team === 'crypt' && !fe.bossConfigs.has(a.id));
     expect(regular.length).toBe(cfg.maxMonsters);
     for (const m of regular) expect(kinds.has(m.monster!)).toBe(true);

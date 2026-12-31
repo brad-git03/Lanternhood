@@ -4,6 +4,7 @@ import { completeGuestOnboarding, createProgression, normalizeProgression, setAd
 import {
   activePartyLimit, addTroopToParty, BASE_TROOP_LIMIT, buyShopTroop, currentTroopCount, currentTroopRoster,
   isShopHeroUnlocked, offerStock, ownedTroopCounts, removeTroopFromParty, reserveTroopRoster, SHOP_TROOPS, troopLimit,
+  unlockAllCharacters,
 } from './shop';
 
 describe('troop shop', () => {
@@ -45,6 +46,7 @@ describe('troop shop', () => {
   });
 
   it('refuses purchase with troop-limit-reached when at or above troop limit', () => {
+    updateDevConfig({ exclusiveClassShopOpen: true });
     let p = { ...createProgression(), marks: 5000 };
     const order = ['archer', 'bard', 'brawler', 'crusader', 'ninja', 'aegis-sage', 'fencer', 'druid', 'necromancer', 'cryomancer'];
     for (const id of order) {
@@ -180,5 +182,45 @@ describe('troop shop', () => {
     updateDevConfig({ bypassRankHeroGates: true });
     expect(activePartyLimit(onboard.state)).toBe(5);
     expect(isShopHeroUnlocked(onboard.state, 'samurai')).toBe(true);
+  });
+
+  it('unlockAllCharacters grants all unowned heroes for v2 starter saves without duplicating the starter or altering party slots', () => {
+    const onboard = completeGuestOnboarding(createProgression(), 'warden', 'Aldric');
+    expect(onboard.ok).toBe(true);
+    if (!onboard.ok) return;
+
+    const res = unlockAllCharacters(onboard.state);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    expect(res.unlockedIds).toHaveLength(SHOP_TROOPS.length - 1);
+    expect(res.unlockedIds).not.toContain('warden');
+    expect(res.troopCount).toBe(SHOP_TROOPS.length);
+    expect(res.state.activeParty).toEqual(['warden']);
+    expect(activePartyLimit(res.state)).toBe(1);
+
+    const owned = ownedTroopCounts(res.state);
+    for (const offer of SHOP_TROOPS) {
+      expect(owned[offer.id]).toBe(1);
+      expect(offerStock(res.state, offer.id)).toBe(0);
+    }
+
+    // Calling again is a clean no-op rejection.
+    const repeat = unlockAllCharacters(res.state);
+    expect(repeat.ok).toBe(false);
+  });
+
+  it('unlockAllCharacters only grants missing heroes on legacy saves', () => {
+    const legacy = createProgression();
+    const res = unlockAllCharacters(legacy);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    expect(res.unlockedIds).toHaveLength(SHOP_TROOPS.length - 14);
+    expect(res.troopCount).toBe(SHOP_TROOPS.length);
+    const owned = ownedTroopCounts(res.state);
+    for (const offer of SHOP_TROOPS) {
+      expect(owned[offer.id]).toBe(1);
+    }
   });
 });

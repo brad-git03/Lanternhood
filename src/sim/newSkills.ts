@@ -171,7 +171,7 @@ export function releaseNewSkill(enc: Encounter, hooks: NewSkillHooks, actor: Com
   const rule = SKILL_COMBAT_BY_ID[id];
   const power = actor.skillPower[id] ?? 1;
   const damage = newSkillBaseAmount(actor, id);
-  const initial = { ...target.pos };
+  const initial = { ...(atk.fieldAim ?? target.pos) };
   const atSource = actor.pos;
   const hit = (foe: Combatant, projectile = false, attackId = atk.id) =>
     hooks.alive(foe) && hooks.hit(actor, attackId, foe, id, damage, projectile);
@@ -352,9 +352,9 @@ export function releaseNewSkill(enc: Encounter, hooks: NewSkillHooks, actor: Com
       const duration = 280;
       castFx('potion-pitcher/flask-release-glint', launch);
       flight('potion-pitcher/spinning-tonic-flask', atSource, initial, duration,
-        { socket: launch, source: actor.id, toActor: target.id, toHeight: 0, lobHeight: 31 });
+        { socket: launch, source: actor.id, toActor: atk.fieldAim ? undefined : target.id, toHeight: 0, lobHeight: 31 });
       newSkillAt(enc, duration, () => {
-        const center = hooks.alive(target) ? target.pos : initial;
+        const center = !atk.fieldAim && hooks.alive(target) ? target.pos : initial;
         cueAt('potion-pitcher/flask-shatter', center);
         cueAt('potion-pitcher/healing-ripple', center);
         for (const ally of enc.actors) {

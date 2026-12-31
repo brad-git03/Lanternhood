@@ -61,9 +61,9 @@ describe('Dummy Test', () => {
 
   it.each([
     ['warden', 'warden-tempered-strike'],
-    ['warden', 'warden-sweeping-cut'],
+    ['warden', 'warden-oathblade-flurry'],
     ['wizard', 'wizard-storm-rain'],
-    ['archer', 'archer-piercing-shot'],
+    ['archer', 'archer-horizon-piercer'],
     ['merchant', 'merchant-runaway-fortune'],
   ])('auto-casts %s hotkey %s against a single dummy', (troop, skill) => {
     const base = createProgression();

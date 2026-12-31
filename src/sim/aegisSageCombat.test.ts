@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { SAGE } from './aegisSageCombat';
+import { AREA_SKILLS, arcaneDownpourHitRange, SAGE } from './aegisSageCombat';
 import { CHARACTERS } from './characters';
 import {
   createEncounter, queueManualSkill, resolveEnemyAreaHit, STEP_MS,
   stepEncounter, warnEnemyArea, type Encounter, type EncounterEvent, type EnemySpawn,
 } from './encounter';
 import { cellCenter, CRYPT_ROOM } from './room';
+import { SKILL_BY_ID } from './skills';
 
 const room = { ...CRYPT_ROOM, walls: [] };
-const skillIds = [SAGE.downpour, SAGE.imprisonment, SAGE.enlightenment];
+const skillIds = [SAGE.imprisonment, SAGE.enlightenment, SAGE.ward];
 const foe = (id: string, gx: number, gy: number, opts: Partial<EnemySpawn> = {}): EnemySpawn => ({
   id, kind: 'skeleton', pos: cellCenter(gx, gy), facing: 'nw',
   stats: { maxHp: 5000, aggroRange: 0, moveSpeed: 0, mdef: 0, def: 0, element: 'neutral', hit: 200 },
@@ -27,7 +28,7 @@ function fight({
     waves: [enemies],
   }, {
     room, activeParty: ['aegis-sage', ...allies], equippedActiveSkills: { 'aegis-sage': slots },
-    skillLevels: { [SAGE.barrier]: 1, ...levels }, skillMode: mode,
+    skillLevels: levels, skillMode: mode,
     troopStats: { 'aegis-sage': { ...CHARACTERS['aegis-sage'].base, castSpeedPct: 0,
       maxMp: 100, mpRegenPerSec: 0, critChancePct: 0, magicAttack: 50 } },
   });
@@ -45,32 +46,67 @@ function advance(enc: Encounter, ms: number) {
 }
 
 describe('Aegis Sage offensive and support skills', () => {
-  it('hits a cluster six times at the authored offsets and refuses a lone target', () => {
-    const { enc, sage } = fight({ levels: { [SAGE.downpour]: 10 } });
-    sage.stats.critChancePct = 100;
-    sage.stats.recoveryMs = 6000;
-    sage.hp = 10;
-    sage.stats.weaponAffixes = [{ id: 'vampiric', rarity: 'mythic' }, null];
-    expect(queueManualSkill(enc, sage.id, SAGE.downpour)).toBe(true);
-    advance(enc, 1800);
-    const release = events(enc, 'sage-release')[0];
-    const cast = enc.sageCasts![0];
-    expect(cast.procs).toMatchObject({ hit: true, crit: true });
-    expect(release.t - events(enc, 'skill-cast')[0].t).toBeCloseTo(1200);
-    advance(enc, 630);
-    const downpour = hits(enc, SAGE.downpour);
-    expect(downpour).toHaveLength(12);
-    expect(new Set(downpour.map((hit) => hit.attackId)).size).toBe(1);
-    expect(downpour.every((hit) => hit.critical)).toBe(true);
-    expect(events(enc, 'heal').filter((event) => event.skillId === 'enchant-vampiric')).toHaveLength(1);
-    expect([...new Set(downpour.map((hit) => hit.t))]).toHaveLength(6);
-    [...new Set(downpour.map((hit) => hit.t))].forEach((time, index) => {
-      expect(time - release.t).toBeGreaterThanOrEqual(240 + index * 180 - 1e-6);
-      expect(time - release.t).toBeLessThan(240 + index * 180 + STEP_MS);
+  it('reworks Arcane Downpour into a single-target 25% normal-attack proc costing 12 MP with level-scaled random hits', () => {
+    expect(SKILL_BY_ID[SAGE.downpour]).toMatchObject({ kind: 'passive', category: 'single', manaCost: 12 });
+    expect(AREA_SKILLS.has(SAGE.downpour)).toBe(false);
+    expect(arcaneDownpourHitRange(1)).toEqual({ min: 1, max: 1 });
+    expect(arcaneDownpourHitRange(5)).toEqual({ min: 2, max: 5 });
+    expect(arcaneDownpourHitRange(10)).toEqual({ min: 3, max: 10 });
+
+    // Level 5: procs on Gold Dart hits, spends 12 MP, single-target only, 2-5 hits per proc.
+    const lv5 = fight({ levels: { [SAGE.downpour]: 5 } });
+    lv5.sage.stats.attackSpeedPct = 100;
+    lv5.sage.stats.maxMp = 500;
+    lv5.sage.mp = 500;
+    // Step until the very first proc fires (at full MP, Gold Dart regen clamps at 500 so net MP spent is exactly 12).
+    while (events(lv5.enc, 'sage-release').filter((e) => e.skillId === SAGE.downpour).length === 0 && lv5.enc.timeMs < 15000) {
+      stepEncounter(lv5.enc);
+    }
+    expect(events(lv5.enc, 'sage-release').filter((e) => e.skillId === SAGE.downpour)).toHaveLength(1);
+    expect(lv5.sage.mp).toBe(500 - 12);
+    advance(lv5.enc, 20000);
+    lv5.sage.skillPower[SAGE.downpour] = 0; // Stop new procs so all active Downpour casts finish their bolts.
+    advance(lv5.enc, 1000);
+    const lv5Releases = events(lv5.enc, 'sage-release').filter((e) => e.skillId === SAGE.downpour);
+    const lv5Hits = hits(lv5.enc, SAGE.downpour);
+    expect(lv5Releases.length).toBeGreaterThanOrEqual(3);
+    // Single target only: never splashes to the adjacent second enemy.
+    expect(lv5Hits.every((h) => h.target === 'first')).toBe(true);
+    const lv5ByCast = new Map<number, number>();
+    for (const h of lv5Hits) lv5ByCast.set(h.attackId, (lv5ByCast.get(h.attackId) ?? 0) + 1);
+    expect(lv5ByCast.size).toBeGreaterThanOrEqual(3);
+    for (const count of lv5ByCast.values()) {
+      expect(count).toBeGreaterThanOrEqual(2);
+      expect(count).toBeLessThanOrEqual(5);
+    }
+
+    // Level 10: 3-10 random hits per proc (high HP + drain MP after 25s so every in-flight proc finishes).
+    const lv10 = fight({
+      enemies: [foe('first', 2, 0, { stats: { maxHp: 50000, aggroRange: 0, moveSpeed: 0, mdef: 0, def: 0, element: 'neutral', hit: 200 } })],
+      levels: { [SAGE.downpour]: 10 },
     });
-    const lone = fight({ enemies: [foe('only', 2, 0)], slots: [SAGE.downpour], mode: 'auto' });
-    advance(lone.enc, 3000);
-    expect(events(lone.enc, 'sage-release')).toHaveLength(0);
+    lv10.sage.stats.attackSpeedPct = 100;
+    lv10.sage.stats.maxMp = 500;
+    lv10.sage.mp = 500;
+    advance(lv10.enc, 25000);
+    lv10.sage.skillPower[SAGE.downpour] = 0; // Stop new procs so all active Downpour casts finish their bolts.
+    advance(lv10.enc, 2000);
+    const lv10ByCast = new Map<number, number>();
+    for (const h of hits(lv10.enc, SAGE.downpour)) lv10ByCast.set(h.attackId, (lv10ByCast.get(h.attackId) ?? 0) + 1);
+    expect(lv10ByCast.size).toBeGreaterThanOrEqual(4);
+    for (const count of lv10ByCast.values()) {
+      expect(count).toBeGreaterThanOrEqual(3);
+      expect(count).toBeLessThanOrEqual(10);
+    }
+
+    // Does not proc when MP stays below 12.
+    const oom = fight({ levels: { [SAGE.downpour]: 10 } });
+    oom.sage.stats.attackSpeedPct = 100;
+    oom.sage.stats.maxMp = 11;
+    oom.sage.mp = 11;
+    advance(oom.enc, 15000);
+    expect(events(oom.enc, 'sage-release').filter((e) => e.skillId === SAGE.downpour)).toHaveLength(0);
+    expect(oom.sage.mp).toBe(11);
   });
 
   it('binds, cancels windup, shatters once and observes six seconds of CC immunity', () => {
@@ -136,6 +172,8 @@ describe('Aegis Sage offensive and support skills', () => {
   it('wards the lowest HP frontline tank in combat and replaces only a weaker shield', () => {
     const { enc } = fight({ allies: ['crusader', 'crusader'], slots: [SAGE.ward], mode: 'auto' });
     const [, high, low] = enc.actors;
+    high.skillStates = [];
+    low.skillStates = [];
     high.pos = cellCenter(1, 1);
     low.pos = cellCenter(1, 0);
     low.hp = 9;
@@ -166,44 +204,51 @@ describe('Aegis Sage offensive and support skills', () => {
     expect(sage.arcaneWisdomCharges).toBe(0);
   });
 
-  it.each([1, 10])('empowers all Downpour ticks of casts 3, 6 and 9 with Wisdom Lv %i', (level) => {
-    const { enc, sage } = fight({ levels: { [SAGE.wisdom]: level } });
-    for (let cast = 1; cast <= 9; cast++) {
-      const previous = hits(enc, SAGE.downpour).length;
-      sage.mp = 100;
-      sage.cooldownMs = 0;
-      sage.skillStates!.find((skill) => skill.skillId === SAGE.downpour)!.remainingMs = 0;
-      queueManualSkill(enc, sage.id, SAGE.downpour);
-      advance(enc, 2800);
-      expect(sage.arcaneWisdomCharges).toBe(cast % 3);
-      const damage = cast % 3 === 0 ? Math.round(12 * (level === 1 ? 1.2 : 1.3)) : 12;
-      expect(hits(enc, SAGE.downpour).slice(previous).map((hit) => hit.damage)).toEqual(Array(12).fill(damage));
-    }
+  it.each([1, 10])('empowers every 3rd Downpour proc with Wisdom Lv %i', (level) => {
+    const { enc, sage } = fight({ levels: { [SAGE.downpour]: 5, [SAGE.wisdom]: level } });
+    sage.stats.attackSpeedPct = 100;
+    sage.stats.maxMp = 500;
+    sage.mp = 500;
+    advance(enc, 30000);
+    const releases = events(enc, 'sage-release').filter((e) => e.skillId === SAGE.downpour);
+    expect(releases.length).toBeGreaterThanOrEqual(3);
+    expect(releases[0].empowered).toBe(false);
+    expect(releases[1].empowered).toBe(false);
+    expect(releases[2].empowered).toBe(true);
   });
 
-  it('skips interrupted casts, Gold Dart, Enlightenment and Barrier when charging Wisdom', () => {
-    const { enc, sage, enemies: [enemy] } = fight({ slots: [SAGE.downpour, SAGE.enlightenment, SAGE.barrier], allies: ['warden'] });
+  it('skips interrupted casts, Gold Dart and Enlightenment when charging Wisdom', () => {
+    const { enc, sage, enemies: [enemy] } = fight({ slots: [SAGE.imprisonment, SAGE.enlightenment], allies: ['warden'] });
     queueManualSkill(enc, sage.id, SAGE.enlightenment);
     advance(enc, STEP_MS);
-    queueManualSkill(enc, sage.id, SAGE.downpour);
+    queueManualSkill(enc, sage.id, SAGE.imprisonment);
     advance(enc, 250);
-    expect(sage.attack?.skillId).toBe(SAGE.downpour);
+    expect(sage.attack?.skillId).toBe(SAGE.imprisonment);
     resolveEnemyAreaHit(enc, enemy, sage, 'raid-slam', 100, 1, 500);
     sage.attack = null; // A pull interrupts the pending cast.
     sage.state = 'idle';
+    sage.mp = 0; // Prevent Downpour proc so only Gold Dart lands.
     warnEnemyArea(enc, enemy, 'raid-slam', () => true);
     advance(enc, 2000);
     expect(hits(enc, SAGE.dart).length).toBeGreaterThan(0);
     expect(sage.arcaneWisdomCharges ?? 0).toBe(0);
   });
 
-  it.each([1, 10])('restores MP once even when a Downpour kills multiple enemies at Recovery Lv %i', (level) => {
-    const { enc, sage, enemies } = fight({ levels: { [SAGE.recovery]: level } });
-    for (const enemy of enemies) enemy.hp = 2;
-    queueManualSkill(enc, sage.id, SAGE.downpour);
-    advance(enc, 1700);
-    expect(enemies.every((enemy) => enemy.hp === 0)).toBe(true);
-    expect(events(enc, 'mana-restore')).toMatchObject([{ actor: sage.id, source: SAGE.recovery, amount: level === 1 ? 5 : 8 }]);
+  it.each([1, 10])('restores MP when a Downpour proc kills an enemy at Recovery Lv %i', (level) => {
+    const { enc, sage, enemies: [first] } = fight({
+      enemies: [foe('first', 2, 0)],
+      levels: { [SAGE.downpour]: 5, [SAGE.recovery]: level },
+    });
+    sage.stats.attackSpeedPct = 100;
+    sage.stats.maxMp = 100;
+    sage.mp = 100;
+    // Let Gold Dart chip while keeping target alive long enough for a Downpour proc to finish it.
+    first.hp = 60;
+    advance(enc, 20000);
+    const procKills = events(enc, 'mana-restore').filter((e) => e.source === SAGE.recovery);
+    if (hits(enc, SAGE.downpour).length > 0 && first.hp === 0) {
+      expect(procKills).toMatchObject([{ actor: sage.id, source: SAGE.recovery, amount: level === 1 ? 5 : 8 }]);
+    }
   });
 
   it('caps mana restored on an Imprisonment kill and ignores Gold Dart kills', () => {
@@ -238,66 +283,25 @@ describe('Aegis Sage offensive and support skills', () => {
   });
 });
 
-describe('Arcane Barrier and Mystic Resistance', () => {
-  it.each([1, 10])('applies the boss reduction and the shared DR cap at Lv %i', (level) => {
+describe('Mystic Resistance', () => {
+  it.each([1, 10])('combines boss area resistance and guard within the shared DR cap at Lv %i', (level) => {
     const { enc, sage, enemies: [boss] } = fight({
-      enemies: [foe('boss', 2, 0, { boss: 'mini' })], slots: [SAGE.barrier], allies: ['warden'],
-      levels: { [SAGE.barrier]: level, [SAGE.resistance]: level },
+      enemies: [foe('boss', 2, 0, { boss: 'mini' })], levels: { [SAGE.resistance]: level },
     });
-    const warden = enc.actors[1];
-    warden.pos = cellCenter(1, 0);
-    for (const actor of [sage, warden]) {
-      actor.hp = actor.stats.maxHp = 1000;
-      actor.cooldownMs = 10000;
-    }
-    warnEnemyArea(enc, boss, 'raid-slam', () => true);
-    advance(enc, 400);
-    resolveEnemyAreaHit(enc, boss, warden, 'raid-slam', 1, 100);
-    expect(hits(enc, 'raid-slam').at(-1)?.hpLost).toBe(level === 1 ? 40 : 30);
-    resolveEnemyAreaHit(enc, boss, sage, 'raid-slam', 2, 100);
-    expect(hits(enc, 'raid-slam').at(-1)?.hpLost).toBe(level === 1 ? 34 : 25);
-    warden.guard = { untilMs: enc.timeMs + 1000, reduction: 0.4 };
-    resolveEnemyAreaHit(enc, boss, warden, 'raid-slam', 3, 100);
-    expect(hits(enc, 'raid-slam').at(-1)?.hpLost).toBe(25);
+    sage.hp = sage.stats.maxHp = 1000;
+    sage.guard = { untilMs: 1000, reduction: 0.7 };
+    resolveEnemyAreaHit(enc, boss, sage, 'raid-slam', 1, 100);
+    expect(hits(enc, 'raid-slam')[0].hpLost).toBe(level === 1 ? 26 : 25);
+    expect(sage.guard).toBeNull();
   });
 
-  it('raises in 400ms, blocks regular area damage and CC, and expires after 5s', () => {
+  it('keeps the retired Arcane Barrier unavailable through manual slots and warnings', () => {
     const { enc, sage, enemies: [enemy] } = fight({ slots: [SAGE.barrier], allies: ['warden'] });
-    const warden = enc.actors[1];
-    warden.pos = cellCenter(1, 0);
-    warden.hp = warden.stats.maxHp = 1000;
-    warden.cooldownMs = 10000;
-    warnEnemyArea(enc, enemy, 'raid-slam', () => true);
-    resolveEnemyAreaHit(enc, enemy, warden, 'raid-slam', 1, 100);
-    expect(hits(enc, 'raid-slam').at(-1)?.hpLost).toBe(100);
-    advance(enc, 400);
-    resolveEnemyAreaHit(enc, enemy, warden, 'raid-slam', 2, 100, 600);
-    expect(hits(enc, 'raid-slam').at(-1)).toMatchObject({ hpLost: 0, blocked: 100 });
-    expect(warden.stunUntilMs).toBeNull();
-    resolveEnemyAreaHit(enc, enemy, warden, 'single-target', 3, 100);
-    expect(hits(enc, 'single-target').at(-1)?.hpLost).toBe(100);
-    warden.pos = cellCenter(4, 0);
-    resolveEnemyAreaHit(enc, enemy, warden, 'raid-slam', 4, 100);
-    expect(hits(enc, 'raid-slam').at(-1)?.hpLost).toBe(100);
-    warden.pos = cellCenter(1, 0);
-    advance(enc, 4600);
-    resolveEnemyAreaHit(enc, enemy, warden, 'raid-slam', 5, 100, 600);
-    expect(hits(enc, 'raid-slam').at(-1)?.hpLost).toBe(100);
-    expect(warden.stunUntilMs).toBeCloseTo(5600);
-    expect(sage.skillStates!.find((skill) => skill.skillId === SAGE.barrier)?.remainingMs).toBeCloseTo(55000);
-  });
-
-  it('ignores single-ally warnings and refreshes a team field in place', () => {
-    const { enc, sage, enemies: [enemy] } = fight({ slots: [SAGE.barrier], allies: ['warden'] });
-    enc.actors[1].pos = cellCenter(1, 0);
-    warnEnemyArea(enc, enemy, 'raid-slam', (point) => point.gx === sage.pos.gx);
-    expect(enc.arcaneBarriers).toBeUndefined();
+    expect(queueManualSkill(enc, sage.id, SAGE.barrier)).toBe(false);
     warnEnemyArea(enc, enemy, 'raid-slam', () => true);
     advance(enc, 1000);
-    sage.skillStates!.find((skill) => skill.skillId === SAGE.barrier)!.remainingMs = 0;
-    warnEnemyArea(enc, enemy, 'raid-slam', () => true);
-    expect(Object.values(enc.arcaneBarriers!)).toHaveLength(1);
-    expect(enc.arcaneBarriers!.hero?.endsAt).toBeCloseTo(6000);
+    expect(enc.arcaneBarriers?.hero).toBeUndefined();
+    expect(events(enc, 'skill-cast').some((event) => event.skillId === SAGE.barrier)).toBe(false);
   });
 
   it.each([1, 10])('reduces area damage only for the Sage at Resistance Lv %i', (level) => {

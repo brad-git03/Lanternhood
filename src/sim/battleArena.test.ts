@@ -89,7 +89,11 @@ describe('Battle Arena', () => {
 
   it('keeps fighting with a surviving teammate and handles both kinds of draw', () => {
     const battle = createArenaBattle(setup);
-    for (const { actor } of battle.fighters) actor.stats.aggroRange = 0;
+    for (const { actor } of battle.fighters) {
+      actor.stats.aggroRange = 0;
+      actor.stats.moveSpeed = 0;
+      actor.cooldownMs = ARENA_LIMIT_MS + 1000;
+    }
     battle.fighters[0].actor.hp = 0;
     battle.fighters[0].actor.state = 'dead';
     stepArenaBattle(battle);

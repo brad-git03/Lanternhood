@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seraph Lancer · Motion study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11121d;color:#f4ebdb;font:16px system-ui}main{max-width:940px;margin:4vh auto;padding:20px}
+h1{font:normal 38px Georgia;margin:8px 0 20px}small,h2{font:bold 12px system-ui;text-transform:uppercase;letter-spacing:.15em;color:#edbf73}
+section,nav,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}section{flex-wrap:nowrap;margin:18px 0}article{flex:1;min-width:0;text-align:center;background:#222439;border:1px solid #414159;border-radius:12px;overflow:hidden}
+canvas{width:100%;display:block;image-rendering:pixelated}
+h2{padding:6px;color:#cccada}article+article h2{color:#7de1e7}
+button,select{font:inherit;color:inherit;background:#292a40;border:1px solid #4d5065;border-radius:7px;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#edbf73}
+button[aria-pressed=true]{color:#131320;background:#edbf73}
+input{accent-color:#80e3f0}#scrub{flex:1;min-width:140px}output{font-variant-numeric:tabular-nums;color:#80e3f0}
+footer,p{font-size:14px;color:#bcbcd1}footer{margin-top:18px}label{cursor:pointer}
+</style><main><small>The Last Lantern / Motion study 01</small>
+<h1>Seraph Lancer</h1>
+<nav><button data-a="walk">Walk</button><button data-a="attack">Thrust</button><button data-a="idle">Guard</button>
+<select id="view" aria-label="Facing"><option>SE</option><option>NE</option><option>SW</option><option>NW</option></select>
+<select id="rate" aria-label="Playback rate"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select></nav>
+<section><article><h2>Original</h2><canvas width="432" height="432"></canvas></article><article><h2>Joint rig</h2><canvas width="432" height="432"></canvas></article></section>
+<nav><button id="play">Pause</button><button id="prev" aria-label="Previous frame">‹</button><input id="scrub" type="range" min="1" aria-label="Frame"><button id="next" aria-label="Next frame">›</button><output id="counter"></output></nav>
+<footer><label><input type="checkbox" id="bone"> Skeleton</label><label><input type="checkbox" id="floor" checked> Moving ground</label><label><input type="checkbox" id="path"> Tip path</label></footer>
+<p id="note"></p><p>Space toggles playback. Arrow keys step one frame. Scrub to pause.</p></main>
+<script>
+const data=__DATA__,sheets=__SHEETS__
+const $=id=>document.getElementById(id),panels=[...document.querySelectorAll('canvas')],buttons=[...document.querySelectorAll('[data-a]')]
+let action='walk',frame=0,time=0,run=true,last=0
+function draw(){
+ let clip=data.clips[action],n=clip.durationMs.length,r=$('view').selectedIndex%2,mirror=$('view').selectedIndex>1
+ let p=clip.frames[r][frame],walk=action==='walk',strike=action==='attack'
+ $('counter').textContent=(frame+1)+' / '+n+' · '+clip.durationMs[frame]+' ms'
+ $('scrub').max=n;$('scrub').value=frame+1
+ $('play').textContent=run?'Pause':'Play'
+ $('floor').disabled=!walk
+ $('note').textContent=walk?'Boot contacts on frames 1 and 5. The ground moves four pixels across and two vertically per frame.':strike?'Windup 1–4 · Contact 5 · Follow-through 6–7 · Recovery 8–10':'Six-frame breathing loop with fixed boots.'
+ for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.a===action)
+ for(let [i,c] of panels.entries()){
+ let g=c.getContext('2d');g.save();g.scale(6,6);if(mirror){g.translate(72,0);g.scale(-1,1)}
+ g.fillStyle='#202236';g.fillRect(0,0,72,72)
+ const line=(a,b,color,width=.27)=>{g.beginPath();g.moveTo(a[0]+.5,a[1]+.5);g.lineTo(b[0]+.5,b[1]+.5);g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+ const point=(a,color)=>{g.beginPath();g.arc(a[0]+.5,a[1]+.5,.68,0,7);g.fillStyle=color;g.fill()}
+ let step=walk&&$('floor').checked?frame:0
+ for(let x=-96;x<=144;x+=16)for(let d of [-1,1]){
+ let y=63+(r?2:-2)*step
+ line([x-4*step-38,y-19*d],[x-4*step+38,y+19*d],'#383b54',.18)}
+ g.imageSmoothingEnabled=false
+ g.drawImage(sheets[action][i],72*frame,72*r,72,72,0,0,72,72)
+ if(i&&$('path').checked)clip.frames[r].forEach((v,j)=>point(v.tip,j===frame?'white':'#ffa557'))
+ if(i&&$('bone').checked){
+ const chain=(a,color)=>{for(let j=1;j<a.length;j++)line(a[j-1],a[j],color,.55);a.forEach(q=>point(q,'#fff'))}
+ chain([p.hips,p.chest,p.head],'#fb749d')
+ p.arms.forEach(({shoulder,elbow,hand},j)=>chain([p.chest,shoulder,elbow,hand],j?'#fa9952':'#32d3ff'))
+ p.feet.forEach(({hip,knee,ankle},j)=>chain([p.hips,hip,knee,ankle],j?'#fa9952':'#32d3ff'))
+ chain([p.butt,p.tip],'#a1ff8d')}
+ g.restore()
+ }}
+function step(d){run=false;time=0;let n=data.clips[action].durationMs.length;frame=(frame+d+n)%n;draw()}
+for(const b of buttons)b.onclick=()=>{action=b.dataset.a;frame=time=0;draw()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=()=>{run=!run;draw()}
+$('scrub').oninput=e=>step(Number(e.target.value)-1-frame)
+for(let id of ['bone','floor','path','view'])$(id).onchange=draw
+onkeydown=e=>{if(e.target.matches('select,input'))return;if(['ArrowRight','ArrowLeft',' '].includes(e.key)){e.preventDefault();if(e.key===' '){run=!run;draw()}else step(e.key==='ArrowLeft'?-1:1)}}
+function tick(now){if(run){time+=Math.min(100,now-last)*Number($('rate').value);let ds=data.clips[action].durationMs
+while(time>=ds[frame]){time-=ds[frame];frame=(frame+1)%ds.length;draw()}}
+last=now;requestAnimationFrame(tick)}
+Promise.all(Object.values(sheets).flatMap(pair=>pair.map((src,i)=>{let im=new Image();im.src=src;pair[i]=im;return im.decode()}))).then(()=>{draw();requestAnimationFrame(tick)})
+</script></html>

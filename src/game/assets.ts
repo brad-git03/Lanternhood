@@ -1481,10 +1481,16 @@ export const HOLLOW_REGENT_SIGIL_URL = hollowRegentSigilUrl;
 
 const MONSTER_FRAME_SIZES = new Map(Object.values(MONSTERS).map(({ anim }) => [anim.id, anim.frameSize]));
 
+export function getActorIdleSheetUrl(id: string): string | undefined {
+  return SHEETS[id]?.idle;
+}
+
 import { preloadWeaponAssets } from './weaponAssets';
+import { preloadElementIcons } from './elementIcons';
 
 /** Both scenes share Phaser's texture cache, so slice their actor sheets identically. */
 export function preloadActorSheets(scene: Phaser.Scene, sheetIds?: ReadonlySet<string>): void {
+  preloadElementIcons(scene);
   if (!sheetIds) preloadWeaponAssets(scene);
   for (const [id, sheets] of Object.entries(SHEETS)) {
     if (sheetIds && !sheetIds.has(id)) continue;

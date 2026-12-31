@@ -186,11 +186,12 @@ describe('Monster Album & Cards', () => {
     function firstHit(withCard: boolean) {
       const enc = createEncounter(setup, {
         seed: 42,
+        skillMode: 'manual',
         heroStats: { ...WARDEN_TROOP.base, monsterCardPassives: withCard ? ['skeleton'] : undefined },
       });
       const skeleton = enc.actors.find((actor) => actor.team === 'crypt')!;
       skeleton.stats.def = 3;
-      for (let tick = 0; tick < 300; tick++) {
+      for (let tick = 0; tick < 600; tick++) {
         stepEncounter(enc);
         const event = enc.events.find((e) => e.type === 'hit' && e.attacker === 'warden');
         if (event?.type === 'hit') return event.hpLost;

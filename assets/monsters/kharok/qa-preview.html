@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>QA Preview — Kharok, the Sunscarred Colossus (kharok)</title>
+<style>
+  body { margin: 0; padding: 20px; background: #1c191f; color: #ece4d5; font-family: system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 20px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  button, select { background: #2d2833; color: #ece4d5; border: 1px solid #4e4558; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  button.active { background: #6b4e2e; border-color: #d4a359; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: #26222b; border: 1px solid #3f3847; border-radius: 10px; padding: 14px; text-align: center; }
+  .card h2 { margin: 0 0 6px; font-size: 15px; }
+  .meta { font-size: 12px; color: #b5aa9d; margin-bottom: 10px; }
+  canvas { image-rendering: pixelated; background: #3b4a33; border: 1px solid #526646; border-radius: 6px; max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+  <h1>QA Preview · Kharok, the Sunscarred Colossus vs Crypt Skeleton &amp; Earthliar</h1>
+  <div class="controls">
+    <button data-action="idle" class="active">Idle</button>
+    <button data-action="walk">Walk</button>
+    <button data-action="attack">Attack</button>
+    <button data-action="cast">Cast</button>
+    <button data-action="death">Death</button>
+    <label>Dir:
+      <select id="dir">
+        <option value="0">SE (front-right)</option>
+        <option value="1">SW (front-left)</option>
+        <option value="2">NW (back-left)</option>
+        <option value="3">NE (back-right)</option>
+      </select>
+    </label>
+    <label>Zoom:
+      <select id="zoom">
+        <option value="1">1×</option>
+        <option value="2">2×</option>
+        <option value="3" selected>3×</option>
+        <option value="4">4×</option>
+        <option value="6">6×</option>
+      </select>
+    </label>
+    <button id="pause">Pause</button>
+  </div>
+  <div class="grid" id="grid"></div>
+<script>
+const ACTORS = [
+  { title: "Kharok, the Sunscarred Colossus (NEW)", base: '.', anim: {"id": "kharok", "name": "Kharok, the Sunscarred Colossus", "isBoss": true, "combatRole": "field-boss-heavy-anchor", "frameSize": {"width": 96, "height": 96}, "groundAnchor": {"x": 48, "y": 90}, "rowOrder": ["se", "sw", "nw", "ne"], "sheetPattern": "kharok-{action}-4dir.png", "clips": {"idle": {"durationMs": [160, 160, 160, 160, 160, 160], "playback": "loop", "framesPerDirection": 6}, "walk": {"durationMs": [85, 85, 85, 85, 85, 85, 85, 85], "playback": "loop", "footfallIndices": [0, 4], "framesPerDirection": 8, "footfallOrigins": {"se": {"0": {"x": 54, "y": 88}, "4": {"x": 41, "y": 88}}, "sw": {"0": {"x": 41, "y": 88}, "4": {"x": 54, "y": 88}}, "nw": {"0": {"x": 39, "y": 88}, "4": {"x": 51, "y": 88}}, "ne": {"0": {"x": 56, "y": 88}, "4": {"x": 44, "y": 88}}}, "footfallFx": "footfall-dust"}, "attack": {"durationMs": [90, 100, 110, 60, 75, 95, 95, 90, 85, 80], "playback": "once", "impactIndex": 4, "framesPerDirection": 10, "impactOrigins": {"se": {"x": 67, "y": 87}, "sw": {"x": 28, "y": 87}, "nw": {"x": 26, "y": 83}, "ne": {"x": 69, "y": 83}}, "impactFx": "slam-shockwave", "isHeavy": true}, "cast": {"durationMs": [95, 105, 110, 80, 95, 100, 90, 85], "playback": "once", "impactIndex": 4, "framesPerDirection": 8, "skillId": "solar-rupture", "releaseIndex": 4}, "death": {"durationMs": [75, 85, 90, 95, 100, 105, 110, 115, 120, 0], "playback": "hold-last", "framesPerDirection": 10}}, "effects": {"solar-rupture-telegraph": {"file": "kharok-solar-rupture-telegraph.png", "frameSize": {"width": 192, "height": 96}, "frames": 4, "durationMs": [120, 130, 120, 130], "groundAnchor": {"x": 96, "y": 48}, "playback": "once"}, "solar-rupture-eruption": {"file": "kharok-solar-rupture-eruption.png", "frameSize": {"width": 192, "height": 128}, "frames": 5, "durationMs": [60, 85, 90, 95, 100], "groundAnchor": {"x": 96, "y": 80}, "playback": "once"}, "slam-shockwave": {"file": "kharok-slam-shockwave.png", "frameSize": {"width": 112, "height": 68}, "frames": 6, "durationMs": [45, 50, 60, 70, 80, 85], "groundAnchor": {"x": 56, "y": 37}, "playback": "once"}, "footfall-dust": {"file": "kharok-footfall-dust.png", "frameSize": {"width": 34, "height": 23}, "frames": 6, "durationMs": [38, 42, 48, 55, 65, 75], "groundAnchor": {"x": 17, "y": 15}, "playback": "once"}}, "skills": {"solar-rupture": {"name": "Solar Rupture", "clip": "cast", "openingPriority": "first-action-before-basic-attacks", "repeat": "whenever-cooldown-ready", "area": {"widthTiles": 3, "heightTiles": 3, "tileShapePx": [64, 32]}, "centerPriority": ["largest-party-cluster", "primary-target"], "lockCenterAtTelegraphStart": true, "warningMs": 500, "anticipationHoldMs": 130, "clipWindupMs": 370, "impactIndex": 3, "hits": "every-party-member-in-mark-at-impact", "isHeavy": true, "telegraphFx": "solar-rupture-telegraph", "eruptionFx": "solar-rupture-eruption"}}, "drops": [{"itemId": "runed-sandstone-fragment", "name": "Runed Sandstone Fragment", "rarity": "uncommon"}, {"itemId": "solar-ember-core", "name": "Solar Ember Core", "rarity": "rare"}, {"itemId": "sunscarred-relic", "name": "Sunscarred Relic", "rarity": "epic"}]} },
+  { title: 'Crypt Skeleton (Ref)', base: '../crypt-skeleton', anim: {"id": "crypt-skeleton", "name": "Crypt Skeleton", "frameSize": {"width": 48, "height": 48}, "groundAnchor": {"x": 24, "y": 45}, "rowOrder": ["se", "sw", "nw", "ne"], "sheetPattern": "crypt-skeleton-{action}-4dir.png", "clips": {"idle": {"framesPerDirection": 1, "durationMs": [0], "playback": "hold"}, "walk": {"framesPerDirection": 4, "durationMs": [80, 80, 80, 80], "playback": "loop"}, "attack": {"framesPerDirection": 5, "durationMs": [100, 150, 50, 150, 100], "playback": "once", "impactIndex": 2}, "death": {"framesPerDirection": 5, "durationMs": [75, 100, 100, 125, 0], "playback": "hold-last"}}} },
+  { title: 'Earthliar (Ref)', base: '../earthliar', anim: {"id": "earthliar", "name": "Earthliar", "frameSize": {"width": 48, "height": 48}, "groundAnchor": {"x": 24, "y": 45}, "rowOrder": ["se", "sw", "nw", "ne"], "sheetPattern": "earthliar-{action}-4dir.png", "clips": {"idle": {"framesPerDirection": 4, "durationMs": [95, 85, 95, 90], "playback": "loop"}, "walk": {"framesPerDirection": 4, "durationMs": [75, 70, 75, 70], "playback": "loop"}, "attack": {"framesPerDirection": 5, "durationMs": [80, 125, 70, 140, 90], "playback": "once", "impactIndex": 2}, "death": {"framesPerDirection": 5, "durationMs": [85, 90, 100, 125, 0], "playback": "hold-last"}}} },
+];
+let action = 'idle', dir = 0, zoom = 3, paused = false, elapsed = 0, last = performance.now();
+const grid = document.getElementById('grid');
+const views = ACTORS.map((a) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2>${a.title}</h2><div class="meta"></div><canvas></canvas>`;
+  grid.appendChild(card);
+  const imgs = {};
+  for (const act of Object.keys(a.anim.clips)) {
+    const img = new Image();
+    img.src = `${a.base}/${a.anim.sheetPattern.replace('{action}', act)}`;
+    imgs[act] = img;
+  }
+  return { ...a, meta: card.querySelector('.meta'), canvas: card.querySelector('canvas'), imgs };
+});
+
+function frameIndex(clip, ms) {
+  const n = clip.framesPerDirection;
+  if (n <= 1) return 0;
+  const total = clip.durationMs.reduce((s, d) => s + d, 0);
+  let t = clip.playback === 'loop' && total > 0 ? ms % total : ms;
+  for (let i = 0; i < n; i++) {
+    const d = clip.durationMs[i];
+    if (d <= 0 || t < d) return i;
+    t -= d;
+  }
+  return n - 1;
+}
+
+function tick(now) {
+  const dt = now - last; last = now;
+  if (!paused) elapsed += dt;
+  for (const v of views) {
+    const actKey = v.anim.clips[action] ? action : (action === 'cast' ? 'attack' : 'idle');
+    const clip = v.anim.clips[actKey];
+    const fw = v.anim.frameSize.width, fh = v.anim.frameSize.height;
+    v.canvas.width = fw * zoom; v.canvas.height = fh * zoom;
+    const ctx = v.canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, v.canvas.width, v.canvas.height);
+    const f = frameIndex(clip, elapsed);
+    const img = v.imgs[actKey];
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, f * fw, dir * fh, fw, fh, 0, 0, fw * zoom, fh * zoom);
+    }
+    v.meta.textContent = `${fw}×${fh} · ${actKey} · ${clip.framesPerDirection}f · frame ${f + 1}/${clip.framesPerDirection}`;
+  }
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll('button[data-action]').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('button[data-action]').forEach((x) => x.classList.remove('active'));
+  b.classList.add('active'); action = b.dataset.action; elapsed = 0;
+});
+document.getElementById('dir').onchange = (e) => { dir = Number(e.target.value); };
+document.getElementById('zoom').onchange = (e) => { zoom = Number(e.target.value); };
+document.getElementById('pause').onclick = (e) => { paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; };
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

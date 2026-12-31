@@ -3,10 +3,13 @@ import { resolvePose } from './animation';
 import { skillBaseCastMs, skillCastMs, SKILL_TUNING } from './combatSkills';
 import { WARDEN_SKILL_CLIPS } from './class';
 import { gunnerShotSockets } from './class/gunner';
+import { BLESSING_DURATION_MS, blessingAtRank } from './priestBlessing';
+import { BARD_REWORK } from './bardSkills';
+import { WARDEN_REWORK, OATHBLADE_FLURRY } from './wardenSkills';
 import { impactTimeMs } from './clips';
 import { levelSetup } from './dungeon';
 import {
-  createEncounter, createSkillDemo, queueManualSkill, setSkillMode, SETUPS, STEP_MS, stepEncounter, type Combatant, type Encounter, type EncounterEvent, type EncounterSetup, type EnemySpawn,
+  createEncounter, createSkillDemo, queueManualSkill, resolveEnemyAreaHit, setSkillMode, SETUPS, STEP_MS, stepEncounter, type Combatant, type Encounter, type EncounterEvent, type EncounterSetup, type EnemySpawn,
 } from './encounter';
 import { createProgression } from './progression';
 import { cellCenter, CRYPT_ROOM } from './room';
@@ -34,10 +37,10 @@ function partyVs(enemies: NonNullable<EncounterSetup['waves']>[number], levels?:
   return enc;
 }
 const skel = (id: string, gx: number, gy: number, stats = {}) =>
-  ({ id, kind: 'skeleton' as const, pos: cellCenter(gx, gy), facing: 'sw' as const, stats: { aggroRange: 99, element: 'neutral' as const, ...stats } });
+  ({ id, kind: 'skeleton' as const, pos: cellCenter(gx, gy), facing: 'sw' as const, stats: { aggroRange: 99, element: 'neutral' as const, def: 0, mdef: 0, ...stats } });
 
 describe('Warden skills', () => {
-  it('Tempered Strike: against a boss, a 1.8× heavy swing on its own clip, then a cooldown', () => {
+  it('Tempered Strike: against a boss, a 2× heavy swing on its own clip, then a cooldown', () => {
     const enc = partyVs([{ ...skel('boss', 2, -1, { maxHp: 400 }), boss: 'mini', name: 'Skeleton Guard' }]);
     run(enc, (e) => casts(e, 'warden-tempered-strike').length > 0);
     const w = actor(enc, 'warden');
@@ -45,7 +48,7 @@ describe('Warden skills', () => {
     const start = casts(enc, 'warden-tempered-strike')[0];
     run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'warden-tempered-strike'));
     const hit = ofType(enc, 'hit').find((h) => h.skillId === 'warden-tempered-strike')!;
-    expect(hit.damage === Math.round(7 * 1.8) || hit.critical).toBe(true);
+    expect(hit.damage === Math.round(w.stats.damage * 2) || hit.critical).toBe(true);
     expect(hit.t - start.t).toBeGreaterThanOrEqual(impactTimeMs(WARDEN_SKILL_CLIPS['tempered-strike']) - 1);
     // The skill's frames come from its own 7-frame clip.
     expect(w.skillStates!.find((s) => s.skillId === 'warden-tempered-strike')!.remainingMs).toBeGreaterThan(0);
@@ -55,14 +58,21 @@ describe('Warden skills', () => {
     expect(casts(plain, 'warden-tempered-strike')).toHaveLength(0);
   });
 
-  it('Sweeping Cut: with two enemies in reach, damages each once on one swing', () => {
-    const enc = partyVs([skel('a', 1, 0, { maxHp: 300 }), skel('b', 0, 1, { maxHp: 300 })]);
-    run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'warden-sweeping-cut'));
-    const hits = ofType(enc, 'hit').filter((h) => h.skillId === 'warden-sweeping-cut');
-    const atk = hits[0].attackId;
-    const sameSwing = hits.filter((h) => h.attackId === atk);
-    expect(new Set(sameSwing.map((h) => h.target)).size).toBe(sameSwing.length);
-    expect(sameSwing.length).toBeGreaterThanOrEqual(2);
+  it('Oathblade Flurry hits each enemy in front once per strike', () => {
+    const demo = createSkillDemo('warden', OATHBLADE_FLURRY, { ...CRYPT_ROOM, walls: [] });
+    const { encounter: enc } = demo;
+    const [warden, first, second] = enc.actors;
+    warden.stats.hit = 1000;
+    first.pos = { gx: warden.pos.gx + 1, gy: warden.pos.gy };
+    second.pos = { gx: warden.pos.gx + 1, gy: warden.pos.gy + 0.5 };
+    demo.play();
+    run(enc, (e) => ofType(e, 'oathblade-flurry').length > 0, 2000);
+    const hits = ofType(enc, 'hit').filter((h) => h.skillId === OATHBLADE_FLURRY);
+    const strikes = new Set(hits.map((h) => h.attackId));
+    expect(strikes.size).toBe(WARDEN_REWORK.flurryStrikes);
+    for (const id of strikes) {
+      expect(hits.filter((h) => h.attackId === id).map((h) => h.target)).toEqual([first.id, second.id]);
+    }
   });
 
   it('a target that dies mid-windup: single-target hits fizzle without retargeting, area skills still land', () => {
@@ -78,27 +88,32 @@ describe('Warden skills', () => {
     expect(ofType(enc, 'hit').filter((h) => h.attackId === swing.id)).toHaveLength(0);
     expect(w.skillStates!.find((s) => s.skillId === 'warden-tempered-strike')!.remainingMs).toBeGreaterThan(0);
 
-    // Sweeping Cut: the locked target falls, the other enemy in the arc is still cut.
-    const sweep = partyVs([skel('a', 1, 0, { maxHp: 300 }), skel('b', 0, 1, { maxHp: 300 })]);
-    run(sweep, (e) => casts(e, 'warden-sweeping-cut').length > 0);
-    const sw = actor(sweep, 'warden');
-    const cut = sw.attack!;
-    const other = cut.targetId === 'a' ? 'b' : 'a';
-    kill(actor(sweep, cut.targetId));
-    run(sweep, () => sw.attack?.id !== cut.id);
-    const hits = ofType(sweep, 'hit').filter((h) => h.attackId === cut.id);
-    expect(hits.map((h) => h.target)).toEqual([other]);
+    // Oathblade Flurry keeps its cone when the locked target dies.
+    const demo = createSkillDemo('warden', OATHBLADE_FLURRY, { ...CRYPT_ROOM, walls: [] });
+    const [sw, primary, other] = demo.encounter.actors;
+    sw.stats.hit = 1000;
+    primary.pos = { gx: sw.pos.gx + 1, gy: sw.pos.gy };
+    other.pos = { gx: sw.pos.gx + 1, gy: sw.pos.gy + 0.5 };
+    demo.play();
+    expect(sw.attack?.targetId).toBe(primary.id);
+    kill(primary);
+    run(demo.encounter, (e) => ofType(e, 'oathblade-flurry').length > 0, 2000);
+    const hits = ofType(demo.encounter, 'hit').filter((h) => h.skillId === OATHBLADE_FLURRY);
+    expect(hits.map((h) => h.target)).toEqual(Array(WARDEN_REWORK.flurryStrikes).fill(other.id));
   });
 
-  it('Lantern Guard: a heavy attack on the Warden is braced and the next hit reduced', () => {
-    const enc = partyVs([{ ...skel('boss', 2, -1, { maxHp: 600, damage: 20 }), boss: 'mini' }]);
-    run(enc, (e) => casts(e, 'warden-lantern-guard').length > 0);
-    expect(actor(enc, 'warden').guard).not.toBeNull();
-    run(enc, (e) => ofType(e, 'hit').some((h) => h.target === 'warden'));
-    const hit = ofType(enc, 'hit').find((h) => h.target === 'warden')!;
-    expect(hit.blocked).toBeGreaterThan(0);
+  it('Lantern Guard absorbs a heavy hit with a DEF-scaled personal shield', () => {
+    const demo = createSkillDemo('warden', 'warden-lantern-guard', { ...CRYPT_ROOM, walls: [] });
+    const enc = demo.encounter;
+    const [warden] = enc.actors;
+    warden.stats.def = 10;
+    demo.play();
+    run(enc, (e) => ofType(e, 'hit').some((h) => h.target === warden.id), 2000);
+    const shield = ofType(enc, 'shield').find((event) => event.skillId === 'warden-lantern-guard');
+    expect(shield?.amount).toBe(6);
+    const hit = ofType(enc, 'hit').find((h) => h.target === warden.id)!;
+    expect(hit.blocked).toBeGreaterThanOrEqual(6);
     expect(hit.hpLost).toBe(hit.damage - hit.blocked!);
-    expect(actor(enc, 'warden').guard).toBeNull();
   });
 });
 
@@ -108,7 +123,7 @@ describe('Wizard skills', () => {
     run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'wizard-firebolt'));
     const hit = ofType(enc, 'hit').find((h) => h.skillId === 'wizard-firebolt')!;
     const t = SKILL_TUNING.firebolt;
-    expect(hit.damage === Math.round(t.base + 8 * t.matk) || hit.critical).toBe(true);
+    expect(hit.damage === Math.round(t.base + actor(enc, 'wizard').stats.magicAttack * t.matk) || hit.critical).toBe(true);
     expect(hit.projectileId).toBeDefined();
   });
 
@@ -134,7 +149,7 @@ describe('Wizard skills', () => {
     run(enc, (e) => ofType(e, 'shield').some((s) => s.skillId === 'wizard-arcane-ward'), 30_000);
     const shield = ofType(enc, 'shield').find((s) => s.skillId === 'wizard-arcane-ward')!;
     expect(shield.target).toBe('wizard');
-    expect(shield.amount).toBe(Math.floor(wiz.stats.maxHp * 0.3));
+    expect(shield.amount).toBe(Math.floor(wiz.stats.maxHp * 0.2));
   });
 });
 
@@ -152,7 +167,7 @@ describe('Priest skills', () => {
     expect(heal.hpAfter).toBeLessThanOrEqual(actor(enc, 'warden').stats.maxHp);
   });
 
-  it('Blessing buffs every living party member for 15 seconds without damaging enemies', () => {
+  it('Blessing buffs every living party member for 12 seconds without damaging enemies', () => {
     const enc = partyVs([skel('a', 2, -1, { maxHp: 300 })], undefined, true);
     const wizard = actor(enc, 'wizard');
     wizard.pos = cellCenter(-4, 2);
@@ -160,21 +175,28 @@ describe('Priest skills', () => {
     const cast = ofType(enc, 'priest-blessing')[0];
     expect(cast.targets).toEqual(expect.arrayContaining(['priest', 'warden', 'wizard']));
     expect(cast.targets).not.toContain('a');
-    expect(cast.untilMs - cast.t).toBe(15_000);
-    expect(wizard.blessing).toMatchObject({ damagePct: 8, movePct: 10, untilMs: cast.untilMs });
-    expect(actor(enc, 'priest').skillStates?.find((s) => s.skillId === 'priest-blessing')?.cooldownMs).toBe(24_000);
+    expect(cast.untilMs - cast.t).toBeCloseTo(BLESSING_DURATION_MS);
+    expect(wizard.blessing).toMatchObject({ ...blessingAtRank(1), untilMs: cast.untilMs });
+    expect(actor(enc, 'priest').skillStates?.find((s) => s.skillId === 'priest-blessing')?.cooldownMs).toBe(18_000);
     expect(ofType(enc, 'hit').some((e) => e.skillId === 'priest-blessing')).toBe(false);
   });
 
-  it('Sanctuary: shields the troop a heavy attack targets, absorbing damage', () => {
-    // The Warden's guard reacts first, so put the heavy hitter on the Wizard.
-    const enc = partyVs([{ ...skel('boss', -4, 2, { maxHp: 600, damage: 12 }), boss: 'mini' }]);
-    run(enc, (e) => ofType(e, 'shield').some((s) => s.skillId === 'priest-sanctuary'), 30_000);
-    const shield = ofType(enc, 'shield').find((s) => s.skillId === 'priest-sanctuary')!;
-    expect(shield.amount).toBe(Math.round(SKILL_TUNING.sanctuary.base + 6 * SKILL_TUNING.sanctuary.matk));
-    run(enc, (e) => ofType(e, 'hit').some((h) => h.target === shield.target && h.t >= shield.t), 30_000);
-    const hit = ofType(enc, 'hit').find((h) => h.target === shield.target && h.t >= shield.t)!;
-    expect(hit.blocked).toBeGreaterThan(0);
+  it('Sanctuary creates a healing field when a nearby ally drops below half health', () => {
+    const enc = partyVs([skel('foe', 2, -1, { moveSpeed: 0, aggroRange: 0 })]);
+    const priest = actor(enc, 'priest');
+    const warden = actor(enc, 'warden');
+    warden.pos = { ...priest.pos, gx: priest.pos.gx + 1 };
+    warden.hp = 21;
+    resolveEnemyAreaHit(enc, actor(enc, 'foe'), warden, 'test-hit', enc.nextAttackId++, 5);
+    const field = ofType(enc, 'sanctuary-field')[0];
+    expect(field.source).toBe(priest.id);
+    expect(field.untilMs - field.t).toBe(SKILL_TUNING.sanctuary.healDurationMs);
+    run(enc, (e) => ofType(e, 'heal').some((h) => h.skillId === 'priest-sanctuary'), 2000);
+    expect(ofType(enc, 'heal')).toContainEqual(expect.objectContaining({
+      skillId: 'priest-sanctuary', target: warden.id, amount: Math.round(
+        SKILL_TUNING.sanctuary.healBase + priest.stats.magicAttack * SKILL_TUNING.sanctuary.healMatk,
+      ),
+    }));
   });
 });
 
@@ -228,13 +250,13 @@ describe('skill levels and determinism', () => {
 });
 
 describe('Wizard skill casting', () => {
-  it('computes Storm Rain (2.2s) and Firebolt (2s) cast times at every level, reduced by Cast Speed', () => {
-    expect(skillBaseCastMs('wizard-storm-rain', 1)).toBe(2200);
-    expect(skillBaseCastMs('wizard-storm-rain', 3)).toBe(2200);
-    expect(skillBaseCastMs('wizard-firebolt', 1)).toBe(2000);
-    expect(skillBaseCastMs('wizard-firebolt', 4)).toBe(2000);
-    expect(skillCastMs('wizard-storm-rain', 1, 25)).toBe(1760);
-    expect(skillCastMs('wizard-firebolt', 1, 25)).toBe(1600);
+  it('computes Storm Rain (1.5s) and Firebolt (250ms) cast times at every level, reduced by Cast Speed', () => {
+    expect(skillBaseCastMs('wizard-storm-rain', 1)).toBe(1500);
+    expect(skillBaseCastMs('wizard-storm-rain', 3)).toBe(1500);
+    expect(skillBaseCastMs('wizard-firebolt', 1)).toBe(250);
+    expect(skillBaseCastMs('wizard-firebolt', 4)).toBe(250);
+    expect(skillCastMs('wizard-storm-rain', 1, 25)).toBe(1200);
+    expect(skillCastMs('wizard-firebolt', 1, 25)).toBe(200);
     expect(skillCastMs('warden-tempered-strike', 5, 25)).toBe(0);
   });
 
@@ -242,19 +264,20 @@ describe('Wizard skill casting', () => {
     const enc = partyVs([skel('a', 2, -1, { maxHp: 300 })], { 'wizard-firebolt': 2 });
     run(enc, (e) => casts(e, 'wizard-firebolt').length > 0);
     const start = casts(enc, 'wizard-firebolt')[0];
+    const attackId = ofType(enc, 'attack-start').filter((event) => event.attacker === 'wizard').at(-1)!.attackId;
     const wiz = actor(enc, 'wizard');
-    expect(wiz.attack?.castMs).toBe(2000);
+    expect(wiz.attack?.castMs).toBe(250);
 
     // Mid-cast: still showing the cast sprite before the release frame (index 2).
-    for (let i = 0; i < 60; i++) stepEncounter(enc);
-    expect(ofType(enc, 'cast-release').some((r) => r.caster === 'wizard')).toBe(false);
+    for (let i = 0; i < 6; i++) stepEncounter(enc);
+    expect(ofType(enc, 'cast-release').some((r) => r.caster === 'wizard' && r.attackId === attackId)).toBe(false);
     expect(resolvePose(wiz)).toMatchObject({ action: 'attack' });
     expect(resolvePose(wiz).index).toBeLessThan(2);
 
-    run(enc, (e) => ofType(e, 'cast-release').some((r) => r.caster === 'wizard'));
-    const rel = ofType(enc, 'cast-release').find((r) => r.caster === 'wizard')!;
-    expect(rel.t - start.t).toBeGreaterThanOrEqual(2000 - 1e-6);
-    expect(rel.t - start.t).toBeLessThan(2000 + 17);
+    run(enc, (e) => ofType(e, 'cast-release').some((r) => r.caster === 'wizard' && r.attackId === attackId));
+    const rel = ofType(enc, 'cast-release').find((r) => r.caster === 'wizard' && r.attackId === attackId)!;
+    expect(rel.t - start.t).toBeGreaterThanOrEqual(250 - 1e-6);
+    expect(rel.t - start.t).toBeLessThan(250 + 17);
 
     // The 25 points contribute +25% cast speed and the five milestones add +50%.
     const fastStats = deriveStats(WIZARD_TROOP, { ...createProgression().attributes, dex: 25 });
@@ -263,23 +286,25 @@ describe('Wizard skill casting', () => {
       { ...party, waves: [[skel('a', 2, -1, { maxHp: 300 })]] },
       { seed: 4, skillLevels: { 'wizard-firebolt': 2 }, troopStats: { wizard: fastStats } },
     );
-    run(fast, (e) => ofType(e, 'cast-release').some((r) => r.caster === 'wizard'));
+    run(fast, (e) => casts(e, 'wizard-firebolt').length > 0);
+    const fastId = ofType(fast, 'attack-start').filter((event) => event.attacker === 'wizard').at(-1)!.attackId;
+    run(fast, (e) => ofType(e, 'cast-release').some((r) => r.attackId === fastId));
     const fastStart = casts(fast, 'wizard-firebolt')[0];
-    const fastRel = ofType(fast, 'cast-release').find((r) => r.caster === 'wizard')!;
-    const fastDuration = 2000 / 1.75;
+    const fastRel = ofType(fast, 'cast-release').find((r) => r.attackId === fastId)!;
+    const fastDuration = 250 / 1.75;
     expect(fastRel.t - fastStart.t).toBeGreaterThanOrEqual(fastDuration - 1e-6);
     expect(fastRel.t - fastStart.t).toBeLessThan(fastDuration + 17);
   });
 
-  it('Storm Rain channels 2.2s before placing the storm mark', () => {
+  it('Storm Rain channels 1.5s before placing the storm mark', () => {
     const enc = partyVs([skel('a', 2, -1, { maxHp: 400 }), skel('b', 2, 0, { maxHp: 400 })], { 'wizard-storm-rain': 2 });
     run(enc, (e) => casts(e, 'wizard-storm-rain').length > 0);
     const start = casts(enc, 'wizard-storm-rain')[0];
-    expect(actor(enc, 'wizard').attack?.castMs).toBe(2200);
+    expect(actor(enc, 'wizard').attack?.castMs).toBe(1500);
     run(enc, (e) => ofType(e, 'storm-mark').length > 0);
     const mark = ofType(enc, 'storm-mark')[0];
-    expect(mark.t - start.t).toBeGreaterThanOrEqual(2200 - 1e-6);
-    expect(mark.t - start.t).toBeLessThan(2200 + 17);
+    expect(mark.t - start.t).toBeGreaterThanOrEqual(1500 - 1e-6);
+    expect(mark.t - start.t).toBeLessThan(1500 + 17);
   });
 });
 
@@ -289,43 +314,49 @@ describe('Bard skills', () => {
     return createEncounter({ ...bardParty, waves: [enemies] }, { seed: 4, ...(levels ? { skillLevels: levels } : {}) });
   }
 
-  it('Inspiring Aura: grants 4 shield HP to each living ally at wave start', () => {
+  it('Inspiring Aura shields Battle Song recipients after the song is cast', () => {
     const enc = bardVs([skel('a', 2, -1, { maxHp: 300 })]);
+    expect(ofType(enc, 'shield').filter((e) => e.skillId === 'bard-inspiring-aura')).toHaveLength(0);
+    run(enc, (e) => ofType(e, 'battle-song').length > 0, 10_000);
+    const song = ofType(enc, 'battle-song')[0];
     const shields = ofType(enc, 'shield').filter((e) => e.skillId === 'bard-inspiring-aura');
-    expect(shields).toHaveLength(4);
-    for (const id of ['warden', 'wizard', 'priest', 'bard']) {
-      expect(actor(enc, id).shield?.amount).toBe(SKILL_TUNING.inspiringAura.shieldHp);
+    expect(shields.map((shield) => shield.target)).toEqual(song.targets);
+    for (const shield of shields) {
+      expect(shield.amount).toBe(Math.round(Math.min(
+        actor(enc, 'bard').stats.magicAttack * BARD_REWORK.inspiringAuraMatkMul,
+        actor(enc, shield.target).stats.maxHp * BARD_REWORK.inspiringAuraMaxHpFrac,
+      )));
     }
   });
 
-  it('Battle Song: applies +15 pp Attack Speed and Cast Speed to living party for 4 s', () => {
+  it('Battle Song: applies the configured Attack Speed and Cast Speed to the living party', () => {
     const enc = bardVs([skel('a', 2, -1, { maxHp: 500 })]);
     run(enc, (e) => ofType(e, 'battle-song').length > 0);
     const ev = ofType(enc, 'battle-song')[0];
     expect(ev.targets).toEqual(['warden', 'wizard', 'priest', 'bard']);
-    expect(actor(enc, 'warden').songBuff).toMatchObject({ attackSpeedPct: 15, castSpeedPct: 15 });
-    expect(actor(enc, 'bard').songBuff!.untilMs - ev.t).toBeCloseTo(4000, 6);
+    expect(actor(enc, 'warden').songBuff).toMatchObject({ attackSpeedPct: SKILL_TUNING.battleSong.attackSpeedPct, castSpeedPct: SKILL_TUNING.battleSong.castSpeedPct });
+    expect(actor(enc, 'bard').songBuff!.untilMs - ev.t).toBeCloseTo(SKILL_TUNING.battleSong.durationMs, 6);
   });
 
-  it('Discord: releases a purple pulse that deals MATK-scaled damage and cuts enemy damage by 12%', () => {
+  it('Discord: releases a purple pulse that deals MATK-scaled damage and cuts enemy damage', () => {
     const enc = bardVs([skel('a', 2, -1, { maxHp: 500, damage: 20 })]);
     run(enc, (e) => ofType(e, 'discord-debuff').length > 0);
     const hit = ofType(enc, 'hit').find((h) => h.skillId === 'bard-discord')!;
     const debuffed = actor(enc, 'a');
-    expect(hit.damage === Math.round(2 + 7 * 0.55) || hit.critical).toBe(true);
-    expect(debuffed.discordDebuff).toMatchObject({ reductionPct: 12 });
+    expect(hit.damage === Math.round(SKILL_TUNING.discord.base + actor(enc, 'bard').stats.magicAttack * SKILL_TUNING.discord.matk) || hit.critical).toBe(true);
+    expect(debuffed.discordDebuff).toMatchObject({ reductionPct: SKILL_TUNING.discord.outgoingDamageReductionPct });
 
-    // Enemy hit while debuffed has outgoing damage reduced by 12% (20 -> 18).
+    // The enemy’s next hit uses the reduced outgoing damage.
     run(enc, (e) => ofType(e, 'hit').some((h) => h.attacker === 'a' && h.t >= ofType(e, 'discord-debuff')[0].t));
     const enemyHit = ofType(enc, 'hit').find((h) => h.attacker === 'a' && h.t >= ofType(enc, 'discord-debuff')[0].t)!;
-    expect(enemyHit.damage).toBe(18);
+    expect(enemyHit.damage).toBe(Math.round(20 * (1 - SKILL_TUNING.discord.outgoingDamageReductionPct / 100)));
   });
 
-  it('Sound Wave: releases basic sonic pulse dealing round(2 + 0.5 × MATK) = 6 at base 7 MATK', () => {
+  it('Sound Wave: releases a basic MATK-scaled sonic pulse', () => {
     const enc = bardVs([skel('a', 2, -1, { maxHp: 500 })]);
     run(enc, (e) => ofType(e, 'hit').some((h) => h.attacker === 'bard' && !h.skillId));
     const hit = ofType(enc, 'hit').find((h) => h.attacker === 'bard' && !h.skillId)!;
-    expect(hit.damage === 6 || hit.critical).toBe(true);
+    expect(hit.damage === Math.round(SKILL_TUNING.soundWave.base + actor(enc, 'bard').stats.magicAttack * SKILL_TUNING.soundWave.matk) || hit.critical).toBe(true);
   });
 });
 
@@ -453,11 +484,13 @@ describe('Ninja, Brawler, Crusader, and Gunner skills', () => {
 
   it('Crusader: Enrage Call taunts nearby enemies and Judgement Smite deals bonus undead damage', () => {
     const enc = newHeroVs('crusader', [skel('a', 1, -1, { maxHp: 300, damage: 1 }), skel('b', 1, 0, { maxHp: 300, damage: 1 })]);
+    actor(enc, 'crusader').stats.magicAttack = 10;
+    for (const id of ['a', 'b']) actor(enc, id).stats.element = 'undead';
     run(enc, (e) => ofType(e, 'enrage-call').length > 0);
     expect(ofType(enc, 'enrage-call')[0].targets).toEqual(['a', 'b']);
     run(enc, (e) => ofType(e, 'hit').some((h) => h.skillId === 'crusader-judgement-smite'));
     const smite = ofType(enc, 'hit').find((h) => h.skillId === 'crusader-judgement-smite')!;
-    expect(smite.damage).toBeGreaterThanOrEqual(Math.round(7 * SKILL_TUNING.judgementSmite.damageMul * SKILL_TUNING.judgementSmite.undeadMul));
+    expect(smite).toMatchObject({ element: 'holy', elementPct: 150, damage: 27 });
   });
 
   it('Gunner: Deadeye Cannon hits highest-HP / boss target in range, ignoring out-of-range bosses', () => {
@@ -749,11 +782,11 @@ describe('Samurai skills', () => {
     expect(hits.filter((hit) => hit.target === 'skeleton')).toHaveLength(1);
     const other = hits.filter((hit) => hit.target === 'skeleton-2');
     expect(other).toHaveLength(3);
-    expect(other[2].t - other[0].t).toBeCloseTo(13 * STEP_MS);
+    expect(other[2].t - other[0].t).toBeCloseTo(20 * STEP_MS);
     expect(ofType(enc, 'triple-slash')).toHaveLength(1);
   });
 
-  it('charges Crimson Iaido, dashes once and splits damage across three timed contacts', () => {
+  it('charges Crimson Iaido, dashes once and splits damage across five timed contacts', () => {
     const demo = skillDemo('crimson-iaido');
     const enc = demo.encounter;
     const samurai = actor(enc, 'samurai');
@@ -771,10 +804,10 @@ describe('Samurai skills', () => {
     expect(dash.to).not.toEqual(start);
     expect(ofType(enc, 'iaido-dash')).toHaveLength(1);
     const hits = ofType(enc, 'hit').filter((hit) => hit.skillId === 'samurai-crimson-iaido' && hit.target === 'skeleton');
-    expect(hits).toHaveLength(3);
-    expect(hits[2].t - hits[0].t).toBeGreaterThanOrEqual(175);
+    expect(hits).toHaveLength(5);
+    expect(new Set(hits.map((hit) => hit.t)).size).toBe(5);
     expect(hits.reduce((total, hit) => total + hit.damage, 0)).toBe(Math.round(samurai.stats.damage * SKILL_TUNING.crimsonIaido.damageMul));
-    expect(ofType(enc, 'crimson-iaido')[0].finisherMs - hits[2].t).toBeCloseTo(45 / 0.95);
+    expect(ofType(enc, 'crimson-iaido')[0].finisherMs - hits[4].t).toBeCloseTo(75);
   });
 
   it('previews Death Mark, Blade Rhythm and Heartseeker through their real combat cues', () => {

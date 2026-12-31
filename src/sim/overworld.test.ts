@@ -270,4 +270,21 @@ describe('manual diagonal smooth walking', () => {
     expect(routeWalkerManual(walker, map, approach, true)).toBe(true);
     expect(walker.route).toEqual([{ gx: approach.gx + 0.5, gy: approach.gy + 0.5 }]);
   });
+
+  it('finds shortest 8-way path to a predicate goal without cutting corners', () => {
+    const room = {
+      bounds: { minGx: 0, maxGx: 10, minGy: 0, maxGy: 10 },
+      walls: [{ gx: 2, gy: 1 }, { gx: 1, gy: 2 }],
+    };
+    const targets = new Set(['5,5', '0,10']);
+    const path = findPath8(room, { gx: 0, gy: 0 }, (c) => targets.has(`${c.gx},${c.gy}`));
+    expect(path).not.toBeNull();
+    // (5,5) detour cost (~8.83) is shorter than (0,10) (10.0) and never cuts between (2,1) and (1,2).
+    expect(path![path!.length - 1]).toEqual({ gx: 5.5, gy: 5.5 });
+    let prev = { gx: 0.5, gy: 0.5 };
+    for (const wp of path!) {
+      expect(walkSegmentClear(prev, wp, (c) => !(c.gx === 2 && c.gy === 1) && !(c.gx === 1 && c.gy === 2))).toBe(true);
+      prev = wp;
+    }
+  });
 });

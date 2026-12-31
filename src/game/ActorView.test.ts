@@ -50,6 +50,8 @@ interface MockSprite {
   setOrigin: (x: number, y?: number) => MockSprite;
   setScale: (x: number, y?: number) => MockSprite;
   setPosition: (x: number, y: number) => MockSprite;
+  setY: (y: number) => MockSprite;
+  setDisplaySize: (width: number, height: number) => MockSprite;
   setRotation: (r: number) => MockSprite;
   setAngle: (deg: number) => MockSprite;
   setAlpha: (a: number) => MockSprite;
@@ -86,6 +88,8 @@ function makeMockSprite(key: string): MockSprite {
     setOrigin(x, y = x) { this.originX = x; this.originY = y; return this; },
     setScale(x, y = x) { this.scaleX = x; this.scaleY = y; return this; },
     setPosition(x, y) { this.x = x; this.y = y; return this; },
+    setY(y) { this.y = y; return this; },
+    setDisplaySize(width, height) { return this.setScale(width / 32, height / 32); },
     setRotation(r) { this.rotation = r; return this; },
     setAngle(deg) { this.rotation = (deg * Math.PI) / 180; return this; },
     setAlpha(a) { this.alpha = a; return this; },
@@ -105,6 +109,8 @@ function makeMockSprite(key: string): MockSprite {
 function makeFakeScene() {
   const sprites: MockSprite[] = [];
   const label = {
+    width: 100, height: 14,
+    setX: vi.fn().mockReturnThis(),
     setOrigin: vi.fn().mockReturnThis(), setResolution: vi.fn().mockReturnThis(),
     setVisible: vi.fn().mockReturnThis(), setY: vi.fn().mockReturnThis(),
   };
@@ -152,7 +158,7 @@ function makeFakeScene() {
         return s;
       }),
       image: vi.fn((_x: number, _y: number, key: string) => {
-        const s = makeMockSprite(key);
+        const s = makeMockSprite(key).setPosition(_x, _y);
         sprites.push(s);
         return s;
       }),
@@ -166,18 +172,26 @@ function makeFakeScene() {
   return { scene, sprites, addText, label };
 }
 
-it('shows the named monster level above the health bar until death', () => {
+it('centers the element icon and monster level label above the health bar until death', () => {
   const enc = createEncounter(levelSetup(2));
   const monster = enc.actors.find((actor) => actor.team === 'crypt')!;
-  const { scene, addText, label } = makeFakeScene();
+  const { scene, sprites, addText, label } = makeFakeScene();
+  monster.stats.element = 'fire';
   const view = new ActorView(scene, monster, null, null);
   expect(addText).toHaveBeenCalledWith(0, 0, 'Lv. 4 Crypt Skeleton', expect.any(Object));
+  const icon = sprites.find(({ texture }) => texture.key === 'element-icon-fire')!;
+  expect(label.setX).toHaveBeenCalledWith(-41);
+  expect(icon.x).toBe(-43);
+  expect(icon.originX).toBe(1);
   view.sync(monster, CRYPT_ROOM.projection, false, 0, true);
   expect(label.setVisible).toHaveBeenLastCalledWith(true);
+  expect(icon.visible).toBe(true);
+  expect(icon.y).toBe(label.setY.mock.lastCall![0] - label.height / 2);
   monster.state = 'dead';
   monster.hp = 0;
   view.sync(monster, CRYPT_ROOM.projection, false, 0, true);
   expect(label.setVisible).toHaveBeenLastCalledWith(false);
+  expect(icon.visible).toBe(false);
 });
 
 describe('Blender kits', () => {

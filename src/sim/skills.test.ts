@@ -33,13 +33,13 @@ describe('skills DB configs', () => {
       if (isInnateSkill(s)) {
         expect(s.maxLevel).toBe(1);
         expect(skillUpgradeCost(s, 1)).toBeNull();
-      } else {
+      } else if (s.maxLevel > 1) {
         expect(skillUpgradeCost(s, 1)).not.toBeNull();
       }
       expect(skillUpgradeCost(s, s.maxLevel)).toBeNull();
       expect(skillPowerPct(2, s.id)).toBe(100 + s.powerPerLevelPct);
     }
-    expect(isSkillEnabled('archer-pinning-shot')).toBe(true);
+    expect(isSkillEnabled('archer-predators-tether')).toBe(true);
     expect(isSkillEnabled('warden-tempered-strike')).toBe(true);
   });
 
@@ -54,9 +54,9 @@ describe('skills DB configs', () => {
       expect(combat!.multiHit.count).toBeGreaterThanOrEqual(1);
       expect(SKILL_COMBAT_BY_ID[id]).toBe(combat);
     }
-    expect(SKILL_TUNING.coinBurst.stunMs).toBe(1000);
-    expect(skillBaseCastMs('wizard-firebolt', 1)).toBe(2000);
-    expect(skillBaseCastMs('wizard-storm-rain', 2)).toBe(2200);
+    expect(SKILL_TUNING.coinBurst.stunMs).toBe(1500);
+    expect(skillBaseCastMs('wizard-firebolt', 1)).toBe(250);
+    expect(skillBaseCastMs('wizard-storm-rain', 2)).toBe(1500);
   });
 
   it('builds a node-based skill tree with basic and retreat roots and Coming Soon placeholders', () => {
@@ -67,29 +67,33 @@ describe('skills DB configs', () => {
     expect(placeholders).toHaveLength(2);
   });
 
-  it('requires a Level 5 prerequisite for every Ultimate and uses the existing hotkeys', () => {
+  it('honors Ultimate prerequisites and permits fixed-rank Grand Symphony', () => {
     const ultimates = SKILLS.filter((skill) => skill.ultimate);
     const p = createProgression();
     expect(ultimates).toHaveLength(20);
     expect(new Set(ultimates.map((skill) => skill.troopId)).size).toBe(20);
     for (const skill of ultimates) {
-      expect(skill).toMatchObject({ kind: 'active', enabled: true, maxLevel: 10, prereq: { level: 5 } });
+      expect(skill).toMatchObject({ kind: 'active', enabled: true });
       expect(CHARACTERS[skill.troopId].skillIds).toContain(skill.id);
-      const parent = buildTroopSkillTree(skill.troopId).find((node) => node.skillId === skill.prereq?.skillId);
-      expect(parent?.tier, skill.id).toBe(skill.id === 'archer-gale-prism-barrage' || skill.id === 'fencer-starpoint-constellation' ? 3 : 2);
-      const combat = getSkillCombatConfig(skill.id);
-      expect(combat?.extra).toMatchObject({ maxProcHitsPerCast: 1, maxProcCritsPerCast: 1 });
-      expect(upgradeSkill(p, skill.id)).toEqual({ ok: false, reason: 'prerequisite-not-met' });
+      const tree = buildTroopSkillTree(skill.troopId);
+      expect(tree.some((node) => node.skillId === skill.id)).toBe(true);
       expect(setActiveSkillSlot(p, skill.troopId, 0, skill.id).ok).toBe(false);
-      const ready = {...p,skillLevels:{[skill.prereq!.skillId]:5}};
+      const requirement = skill.prereq;
+      if (requirement) {
+        expect(getSkillCombatConfig(skill.id)?.extra).toMatchObject({ maxProcHitsPerCast: 1, maxProcCritsPerCast: 1 });
+        expect(skill.maxLevel).toBe(10);
+        expect(requirement.level).toBe(5);
+        expect(tree.some((node) => node.skillId === requirement.skillId)).toBe(true);
+        expect(upgradeSkill(p, skill.id)).toEqual({ ok: false, reason: 'prerequisite-not-met' });
+      } else {
+        expect(skill).toMatchObject({ id: 'bard-grand-symphony', maxLevel: 1 });
+      }
+      const ready = requirement ? { ...p, skillLevels: { [requirement.skillId]: requirement.level } } : p;
       const unlocked = upgradeSkill(ready,skill.id);
       expect(unlocked.ok && unlocked.state.troopProgress[skill.troopId].activeSkillSlots).toContain(skill.id);
     }
     expect(SKILL_BY_ID['alchemist-catastrophic-reaction'].cooldownMs).toBe(45000);
-    expect(skillBaseCastMs('wizard-thunderstorm', 10)).toBe(1500);
-    expect(getSkillCombatConfig('wizard-thunderstorm')).toMatchObject({
-      statusEffect: { type: 'stun', value: 12, durationMs: 500, modifiers: { stunImmunityMs: 6000 } },
-    });
+    expect(SKILL_BY_ID['wizard-heavens-wrath']).toMatchObject({ element: 'wind', hitCount: 9 });
   });
 
   it('computes progressive preview stats from config and troop stats', () => {

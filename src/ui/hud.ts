@@ -1,15 +1,17 @@
+import { mountFieldController } from './fieldController';
 import { isDevToolsEnabled, onAdminAccessChange } from './admin';
 import { getSkillCombatConfig } from '../sim/combatSkills';
 import { ultimateDetails } from '../sim/skillTree';
 import { isUltimate, ultimateDurationMs } from '../sim/ultimateCombat';
 import { ELEMENT_LABELS } from '../sim/elements';
+import { elementLabelHtml, syncElementIcon } from './elementPill';
 import { baseTroopId, combatPartyMember, mountPartyCards } from './partyCards';
 import { mountPartySkillHud } from './partySkillHud';
 import type { CryptScene } from '../game/CryptScene';
 import { GRAVE_MARK_URL, HERO_SKINS, SKILL_ICONS, WEAPONS } from '../game/assets';
 import type { Expedition } from '../game/expedition';
 import type { ProgressionStore } from '../game/save';
-import { SETUPS, troopHealth, type EncounterEvent } from '../sim/encounter';
+import { defenseElement, SETUPS, troopHealth, type EncounterEvent } from '../sim/encounter';
 import { DUNGEON_NAME, floorLabel, waveLabel } from '../sim/dungeon';
 import { monsterCombatName } from '../sim/levelDifference';
 import {
@@ -229,7 +231,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
         </div>
         <span id="run-state"></span>
         <div id="boss" class="boss" hidden>
-          <div class="boss-label"><strong id="boss-name"></strong><span id="boss-hp"></span></div>
+          <div class="boss-label"><strong class="element-label"><img class="element-icon" id="boss-element" width="16" height="16" alt="" hidden><span id="boss-name"></span></strong><span id="boss-hp"></span></div>
           <div class="bar boss" id="boss-bar" role="meter" aria-valuemin="0"><i></i></div>
         </div>
         <span id="announce" class="sr-only" role="status" aria-live="polite"></span>
@@ -508,7 +510,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
         range === 0 ? 'Self' : `${range} tile range`,
         s.id === 'gunner-death-carousel' ? '4-tile moving radius' : s.id === 'reaper-last-reaping' ? '4-tile radius' : (s.id === 'rogue-thousand-cuts' || s.id === 'fencer-starpoint-constellation') ? '3.5-tile radius' : s.id === 'archer-gale-prism-barrage' ? '8 × 3 tile piercing fan' : s.id === 'ninja-phantom-clone-ambush' ? '4-tile clone ambush' : s.id === 'dragoon-twin-breath-cataclysm' ? '7 × 4 tile twin breath' : s.id === 'priest-seraphim-sanctuary' ? '4.5-tile sanctuary' : s.id === 'druid-briar-thorn-maelstrom' ? '4.5-tile thorn maelstrom' : s.id === 'crusader-grand-cross-cathedral' ? '4.5-tile Grand Cross' : s.id === 'aegis-sage-runic-convergence' ? '4.5-tile tri-elemental astrolabe' : s.id === 'necromancer-abyssal-damnation' ? '4-tile shadow pool · 1.5-tile pull' : s.id === 'cryomancer-glacial-cataclysm' ? '5-tile snowflake formation' : s.id === 'warden-trinity-severance' ? '3t / 3.5t sweeps · 5t 120° crescent' : s.id === 'wizard-heavens-wrath' ? '4.5-tile thunderstorm' : s.id === 'merchant-runaway-fortune' ? '2.5-tile cart · 3-tile blast' : s.id === 'brawler-heaven-shattering-fist' ? '1.5, 2.5, 4 tile shockwaves' : s.id === 'alchemist-catastrophic-reaction' ? 'Up to 3.5 tile radius' : spread ? `${Number(spread.width.toFixed(2))} × ${Number(spread.length.toFixed(2))} tile spread` : '',
         combat?.critical ? 'Can crit' : '',
-        s.ultimate && combat?.element ? ELEMENT_LABELS[combat.element] : '',
+        s.ultimate && combat?.element ? elementLabelHtml(combat.element) : '',
       ].filter(Boolean).join(' · ');
       const isInnate = isInnateSkill(s);
       const isRetreat = isEmergencyRetreatSkill(s.id);
@@ -594,6 +596,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
     const mvp = foes.find((a) => a.boss === 'mvp');
     $('boss').hidden = !mvp || phase === 'idle';
     if (mvp) {
+      syncElementIcon($<HTMLImageElement>('boss-element'), defenseElement(mvp));
       setText($('boss-name'), monsterCombatName(mvp));
       setText($('boss-hp'), `${mvp.hp} / ${mvp.stats.maxHp}`);
       setBar($('boss-bar'), mvp.hp, mvp.stats.maxHp, `${mvp.name} health`);
@@ -665,7 +668,14 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
   const skillBarEl = document.createElement('section');
   skillBarEl.id = 'skill-bar';
   stageEl.append(skillBarEl);
+  const controller = mountFieldController(scene.partyInput, store);
+  const controls = document.createElement('div');
+  controls.className = 'ow-combat-hud';
+  controls.hidden = true;
+  controls.append(controller.element);
+  stageEl.append(controls);
   const skillHud = mountPartySkillHud(skillBarEl, {
+    selectLeader: controller.selectLeader,
     toggleMode: () => skillModeBtn.click(),
     cast: (actorId, skillId) => scene.skillMode === 'manual' && scene.queueSkill(actorId, skillId),
     portrait: (actor) => actor.id === 'warden' ? scene.skin.sheetId : baseTroopId(actor.id),
@@ -682,12 +692,14 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
       void store.commit((p) => setHidePartyCards(p, !p.hidePartyCards));
       return;
     }
-    if (scene.skillMode !== 'manual') return;
+    if (scene.partyInput.session || scene.skillMode !== 'manual') return;
     if (skillHud.castHotkey(e.key)) e.preventDefault();
   });
 
   const hudVisibilityObserver = new MutationObserver(() => {
     if (root.hidden) {
+      controller.render(undefined);
+      controls.hidden = true;
       partyCards.hide();
       skillHud.hide();
     } else {
@@ -708,6 +720,10 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
       : 'AUTOMODE active: party casts skills automatically. Click to switch all to MANUAL.';
 
     const phase = expedition.phase;
+    const session = !root.hidden && phase === 'fighting' && !enc.winner ? scene.partyInput.session : undefined;
+    controller.render(session && !scene.paused && enc.waveClearedAt === null ? session : undefined);
+    controls.hidden = controller.element.hidden;
+    skillModeBtn.hidden = Boolean(session);
     const showInStage = !root.hidden && (phase === 'fighting' || phase === 'qa' || phase === 'idle');
     const deployedHeroes = enc.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone');
 
@@ -717,6 +733,15 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
       return;
     }
 
+    if (session) {
+      partyCards.hide();
+      skillBarEl.hidden = false;
+      skillHud.render(enc, deployedHeroes, {
+        control: enc.fieldControl,
+        targetMonster: scene.partyInput.selectedMonster,
+      });
+      return;
+    }
     partyCards.setCollapsed(store.state.hidePartyCards);
     partyCards.render(deployedHeroes.map((actor) => {
       const baseId = baseTroopId(actor.id);
@@ -731,7 +756,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
     }));
     skillBarEl.hidden = false;
 
-    skillHud.render(enc, deployedHeroes, store.state);
+    skillHud.render(enc, deployedHeroes);
   }
 
   scene.onChange(renderFight);

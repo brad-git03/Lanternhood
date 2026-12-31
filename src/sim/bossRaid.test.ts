@@ -134,7 +134,7 @@ describe('bossRaid simulation', () => {
     ]);
   });
 
-  it('warns a 5 Ã— 5 patch, pulls and spins troops, then resolves five ticks and a defended collapse', () => {
+  it('warns a 5 × 5 patch, pulls and spins troops, then resolves five ticks and a defended collapse', () => {
     const p = createProgression();
     p.activeParty = ['warden', 'wizard', 'priest', 'brawler'];
     p.skillLevels = { 'warden-lantern-guard': 1, 'priest-sanctuary': 1 };
@@ -148,7 +148,7 @@ describe('bossRaid simulation', () => {
     for (const actor of enc.actors) {
       actor.cooldownMs = 20_000;
       actor.stats = { ...actor.stats, maxHp: 1000, moveSpeed: 0 };
-      actor.hp = 1000;
+      actor.hp = actor.team === 'hero' ? 550 : 1000;
       actor.pos = actor === boss ? { gx: 20.5, gy: 20.5 } : { gx: 12.5, gy: 12.5 };
       if (actor.team === 'hero') actor.stunUntilMs = 1550;
     }
@@ -199,7 +199,7 @@ describe('bossRaid simulation', () => {
     expect(burst.map((e) => e.type === 'hit' && e.target)).toEqual(['warden', 'wizard', 'priest']);
     expect(burst[0]).toMatchObject({ damage: Math.round(58 * 0.7), element: 'ghost', critical: false });
     expect(enc.events.some((e) => e.type === 'skill-cast' && e.skillId === 'warden-lantern-guard')).toBe(true);
-    expect(enc.events.some((e) => e.type === 'shield' && e.skillId === 'priest-sanctuary')).toBe(true);
+    expect(enc.events.some((e) => e.type === 'sanctuary-field')).toBe(true);
     expect(warden.stunUntilMs).toBeCloseTo(enc.timeMs + 600);
   });
 

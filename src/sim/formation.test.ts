@@ -200,4 +200,24 @@ describe('party formations', () => {
       expect(isPartyEditLocked(loc)).toBe(false);
     }
   });
+
+  it('routes followers diagonally around obstacles without cutting corners', () => {
+    const grid = {
+      bounds: { minGx: 0, maxGx: 10, minGy: 0, maxGy: 10 },
+      walls: [{ gx: 4, gy: 4 }, { gx: 4, gy: 5 }, { gx: 4, gy: 6 }],
+    };
+    const follower = new FormationFollower();
+    let pos = { gx: 1.5, gy: 5.5 };
+    const target = { gx: 8.5, gy: 5.5 };
+    let diagonalSteps = 0;
+    for (let i = 0; i < 80; i++) {
+      const next = follower.step(pos, target, 0.2, grid);
+      expect(isFloor(grid, cellOf(next))).toBe(true);
+      if (Math.abs(next.gx - pos.gx) > 1e-4 && Math.abs(next.gy - pos.gy) > 1e-4) diagonalSteps++;
+      pos = next;
+    }
+    expect(diagonalSteps).toBeGreaterThan(5);
+    expect(pos.gx).toBeCloseTo(target.gx, 4);
+    expect(pos.gy).toBeCloseTo(target.gy, 4);
+  });
 });

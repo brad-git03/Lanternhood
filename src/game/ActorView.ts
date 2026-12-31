@@ -15,7 +15,8 @@ import { skillFxScale } from './skillFxScales';
 import Phaser from 'phaser';
 import { resolveGrip, resolvePose, type Grip, type GripTable, type PoseFrame } from '../sim/animation';
 import { clipLengthMs, frameAt, type ClipDef } from '../sim/clips';
-import type { Combatant } from '../sim/encounter';
+import { defenseElement, type Combatant } from '../sim/encounter';
+import { elementIconKey } from './elementIcons';
 import { monsterCombatName } from '../sim/levelDifference';
 import { project, type IsoProjection } from '../sim/iso';
 import {
@@ -49,6 +50,8 @@ import { ActorCastShadow, CRYPT_SHADOW_STYLE } from './castSilhouette';
 export const ACTOR_SCALE = 2;
 const CORPSE_DEPTH_OFFSET = 1000;
 const HEAD_TOP_Y = 4; // frame-local y of the tallest pixel row used for the HP bar
+const MONSTER_ICON_SIZE = 16;
+const MONSTER_ICON_GAP = 2;
 const SKILL_ICON_GAP = 4;
 export const SKILL_ICON_POPUP_OFFSET = SKILL_ICON_SIZE + SKILL_ICON_GAP;
 
@@ -96,6 +99,7 @@ export class ActorView {
   private legacyVharok?: LegacyVharok;
   private readonly levelUp = new LevelUpEffect();
   private readonly monsterLabel?: Phaser.GameObjects.Text;
+  private readonly monsterElementIcon?: Phaser.GameObjects.Image;
   private grimBadge?: Phaser.GameObjects.Container;
   private grimSkull?: Phaser.GameObjects.Graphics;
   private grimCountText?: Phaser.GameObjects.Text;
@@ -137,12 +141,16 @@ export class ActorView {
     this.hpBar.setVisible(showCombatUi);
     this.debug = scene.add.graphics();
     this.container = scene.add.container(0, 0, [this.shadow, this.body, this.hpBar, this.debug]);
-    if (showCombatUi && actor.monsterLevel !== undefined) {
+    if (showCombatUi && actor.monster) {
       this.monsterLabel = scene.add.text(0, 0, monsterCombatName(actor), {
         fontFamily: 'system-ui, sans-serif', fontSize: '10px', fontStyle: 'bold',
         color: '#fff1d1', stroke: '#141019', strokeThickness: 3,
-      }).setOrigin(0.5, 1).setResolution(2);
-      this.container.add(this.monsterLabel);
+      }).setOrigin(0, 1);
+      const labelX = Math.round((MONSTER_ICON_SIZE + MONSTER_ICON_GAP - this.monsterLabel.width) / 2);
+      this.monsterLabel.setX(labelX);
+      this.monsterElementIcon = scene.add.image(labelX - MONSTER_ICON_GAP, 0, elementIconKey(defenseElement(actor)))
+        .setOrigin(1, 0.5).setDisplaySize(MONSTER_ICON_SIZE, MONSTER_ICON_SIZE);
+      this.container.add([this.monsterElementIcon, this.monsterLabel]);
     }
     if (import.meta.env.DEV && actor.monster === 'abyssal-reaper'
         && new URLSearchParams(location.search).get('vharokReference') === '1') {
@@ -641,8 +649,12 @@ export class ActorView {
     const baseH = this.scale < ACTOR_SCALE ? 2 : 3;
     const h = isBoss ? baseH * 2 : baseH;
     const castBarOffset = isCasting ? h + 3 : 0;
-    this.monsterLabel?.setVisible(actor.state !== 'dead' && actor.state !== 'gone')
-      .setY(barY - castBarOffset - (isBoss ? 4 : 3));
+    if (this.monsterLabel && this.monsterElementIcon) {
+      const visible = actor.state !== 'dead' && actor.state !== 'gone';
+      const labelY = barY - castBarOffset - (isBoss ? 4 : 3);
+      this.monsterLabel.setVisible(visible).setY(labelY);
+      this.monsterElementIcon.setVisible(visible).setY(labelY - Math.round(this.monsterLabel.height / 2));
+    }
     if (actor.state !== 'dead') {
       const baseW = this.scale < ACTOR_SCALE ? 18 : 26;
       const w = isBoss ? Math.round(baseW * 2.1) : baseW;

@@ -32,18 +32,18 @@ describe('Alchemist active skills', () => {
       foe.stats.element = 'neutral';
       foe.stats.mdef = 0;
     }
-    weak.poison = { source: hero.id, skillId: 'alchemist-miasma-pool', damage: 3, untilMs: 1200, nextTickMs: 850 };
-    strong.bleed = { source: hero.id, skillId: 'rogue-venom-coating', damage: 7, untilMs: 1300, nextTickMs: 1000 };
+    weak.poison = { source: hero.id, skillId: 'alchemist-miasma-pool', damage: 3, untilMs: 1200, nextTickMs: 1800 };
+    strong.bleed = { source: hero.id, skillId: 'rogue-venom-coating', damage: 7, untilMs: 1300, nextTickMs: 1800 };
     expect(queueManualSkill(enc, hero.id, catalytic)).toBe(true);
-    run(enc, 810);
+    run(enc, 1200);
     expect(enc.events).toContainEqual(expect.objectContaining({ type: 'skill-cast', skillId: catalytic, target: strong.id }));
     const impact = enc.events.find((event) => event.type === 'catalytic-impact')!;
     expect(impact.poisoned).toHaveLength(2);
     for (const [foe, damage] of [[weak, 182], [strong, 182], [clean, 140]] as const) {
       expect(enc.events).toContainEqual(expect.objectContaining({ type: 'hit', skillId: catalytic, target: foe.id, damage }));
     }
-    expect(weak.poison).toMatchObject({ untilMs: impact.t + 2000, nextTickMs: 850 });
-    expect(strong.bleed).toMatchObject({ untilMs: impact.t + 4000, nextTickMs: 1000 });
+    expect(weak.poison).toMatchObject({ untilMs: impact.t + 2000, nextTickMs: 1800 });
+    expect(strong.bleed).toMatchObject({ untilMs: impact.t + 4000, nextTickMs: 1800 });
     expect(clean.poison).toBeNull();
     expect(SKILL_BY_ID[catalytic].cooldownMs).toBe(14000);
   });
@@ -68,11 +68,13 @@ describe('Alchemist active skills', () => {
     demo.play();
     run(enc, 700);
     const release = enc.events.find((event) => event.type === 'experimental-elixir')!;
-    expect(release.untilMs - release.t).toBe(8000);
+    expect(release.untilMs - release.t).toBeCloseTo(8000);
     grant(hero, tonic);
+    while (hero.attack && enc.timeMs < 2500) stepEncounter(enc);
+    expect(hero.attack).toBeNull();
     hero.cooldownMs = 0;
     expect(queueManualSkill(enc, hero.id, tonic)).toBe(true);
-    run(enc, 1600);
+    run(enc, enc.timeMs + 2000);
     const tune = SKILL_TUNING.tonicToss;
     expect(enc.events).toContainEqual(expect.objectContaining({
       type: 'heal', skillId: tonic, target: ally.id, amount: Math.round((tune.base + 120 * tune.matkMul) * 1.1),

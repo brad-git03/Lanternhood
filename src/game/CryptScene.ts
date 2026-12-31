@@ -1,3 +1,5 @@
+import { PartyInput } from './PartyInput';
+import type { FieldControlPreferences } from '../sim/fieldControls';
 import { isLanternClass } from '../sim/class/lanternhood';
 import { equippedActiveSkillsMap, type Progression } from '../sim/progression';
 import { archerShotSockets } from '../sim/class/archer';
@@ -17,7 +19,13 @@ import { CRYPT_ROOM } from '../sim/room';
 import { ACTOR_SCALE, ActorView, SKILL_ICON_POPUP_OFFSET } from './ActorView';
 import { CASTER_KITS, PROJECTILE } from '../sim/class';
 import { MiningView } from './MiningView';
-import { formatDamagePopup, type DamagePopupSpec } from './damagePopup';
+import {
+  formatComboPopup,
+  formatDamagePopup,
+  MultiHitComboTracker,
+  sampleComboPopupFrame,
+  type DamagePopupSpec,
+} from './damagePopup';
 import { createXpPopupContainer, formatXpPopup, sampleXpPopupFrame, type XpPopupSpec } from './xpPopup';
 import { resolveSkillProjectile, SkillFxView } from './SkillFxView';
 import { skillFxScale } from './skillFxScales';
@@ -56,6 +64,25 @@ interface DamagePopup {
   xpSpec?: XpPopupSpec;
 }
 
+interface ComboPopupTick {
+  atMs: number;
+  totalDamage: number;
+  hitCount: number;
+  anyCrit: boolean;
+  x: number;
+  y: number;
+}
+
+interface ComboPopupDisplay {
+  container: Phaser.GameObjects.Container;
+  totalObj: Phaser.GameObjects.Text;
+  hitsObj: Phaser.GameObjects.Text;
+  x: number;
+  y: number;
+  lastUpdateMs: number | null;
+  pending: ComboPopupTick[];
+}
+
 const textStyle = (size: number, color: string): Phaser.Types.GameObjects.Text.TextStyle => ({
   fontFamily: 'ui-monospace, Consolas, monospace',
   fontSize: `${size}px`,
@@ -75,6 +102,7 @@ export class CryptScene extends Phaser.Scene {
   skin: HeroSkin = HERO_SKINS[0];
   weapon: WeaponDef = COPPER_SWORD;
   private views = new Map<string, ActorView>();
+  readonly partyInput = new PartyInput(this, (id, x, y) => this.views.get(id)?.containsWorldPoint(x, y));
   /** Post-victory mining run in this room, stepped on the same fixed clock as the fight. */
   mining: MiningRun | null = null;
   private miningView: MiningView | null = null;
@@ -85,6 +113,8 @@ export class CryptScene extends Phaser.Scene {
   private listeners: (() => void)[] = [];
   private popups: DamagePopup[] = [];
   private popupBounceSeq = 0;
+  private comboTracker = new MultiHitComboTracker();
+  private comboPopups = new Map<number, ComboPopupDisplay>();
   /** Number of encounter events already turned into feedback. */
   private consumedEvents = 0;
   /** Fight sounds; each event plays once, like the damage numbers. */
@@ -148,11 +178,17 @@ export class CryptScene extends Phaser.Scene {
       if (!p.isDown) setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
     });
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (!this.paused && (p.wasTouch || p.button === 0) && p.getDistance() < 8) {
+        this.partyInput.pick(this.cameras.main.getWorldPoint(p.x, p.y));
+      }
       setCanvasCursor(this.game.canvas, this.resolveCursorAt(p.x, p.y));
     });
     this.input.on('pointerupoutside', () => setCanvasCursor(this.game.canvas, 'default'));
     this.input.on('gameout', () => setCanvasCursor(this.game.canvas, 'default'));
-    this.events.on(Phaser.Scenes.Events.SLEEP, () => setCanvasCursor(this.game.canvas, 'default'));
+    this.events.on(Phaser.Scenes.Events.SLEEP, () => {
+      this.partyInput.clearFieldControls();
+      setCanvasCursor(this.game.canvas, 'default');
+    });
     this.start(SETUPS[0]);
   }
 
@@ -171,14 +207,19 @@ export class CryptScene extends Phaser.Scene {
   skillMode: 'auto' | 'manual' = 'auto';
 
   /** Reset encounter state and feedback, then start a fresh fight. */
-  start(setup: EncounterSetup, opts: EncounterOptions = {}): void {
+  start(setup: EncounterSetup, opts: EncounterOptions & { fieldControls?: FieldControlPreferences } = {}): void {
+    this.partyInput.unbind();
     this.focusedHeroId = null;
     this.lastStart = { setup, opts };
     this.setupId = setup.id;
     this.encounter = createEncounter(setup, { skillMode: this.skillMode, ...opts });
+    if (opts.fieldControls) this.partyInput.bind({ encounter: this.encounter }, opts.fieldControls);
     this.setMining(null);
     this.accumulator = 0;
     for (const p of this.popups) p.obj.destroy();
+    for (const c of this.comboPopups.values()) c.container.destroy();
+    this.comboPopups.clear();
+    this.comboTracker.clear();
     for (const f of this.fireballs.values()) f.sprite.destroy();
     this.fireballs.clear();
     this.skillFx?.destroy();
@@ -342,6 +383,7 @@ export class CryptScene extends Phaser.Scene {
   /** One fixed step for everything in the room: the fight and, once deployed, mining. */
   private fixedStep(): void {
     stepEncounter(this.encounter);
+    this.partyInput.afterStep();
     if (this.mining) stepMining(this.mining, STEP_MS);
   }
 
@@ -369,6 +411,7 @@ export class CryptScene extends Phaser.Scene {
   }
 
   private syncViews(): void {
+    this.partyInput.draw();
     this.miningView?.sync();
     const { actors, room, timeMs, waves, winner } = this.encounter;
     const fighting = waves.length > 0 && winner === null;
@@ -472,6 +515,18 @@ export class CryptScene extends Phaser.Scene {
         elementPct: e.elementPct,
         baseFontSize: 16,
       });
+      const comboStep = this.comboTracker.record({
+        t: e.t,
+        attacker: e.attacker,
+        target: e.target,
+        targetTeam: target.team,
+        skillId: e.skillId,
+        hpLost: e.hpLost,
+        critical: e.critical,
+        elementPct: e.elementPct,
+      });
+      const spawnMs = comboStep.displayAtMs;
+      const deferred = spawnMs > this.encounter.timeMs;
       const seq = this.popupBounceSeq++;
       const dir = seq % 2 === 0 ? 1 : -1;
       const spread = 24 + ((seq * 13) % 18);
@@ -485,10 +540,11 @@ export class CryptScene extends Phaser.Scene {
             punch: spec.kind === 'crit' ? 1.42 : 1.24,
           };
       if (spec.kind === 'crit') {
+        const obj = this.makeCritPopup(x, y, spec).setVisible(!deferred);
         this.popups.push({
-          obj: this.makeCritPopup(x, y, spec),
+          obj,
           label: spec.label,
-          spawnMs: e.t,
+          spawnMs,
           y,
           baseAlpha: spec.alpha,
           bounce,
@@ -497,10 +553,38 @@ export class CryptScene extends Phaser.Scene {
         const text = this.add.text(x, y, spec.text, textStyle(spec.fontSize, spec.color))
           .setOrigin(0.5, 1)
           .setDepth(POPUP_DEPTH)
-          .setAlpha(spec.alpha);
-        this.popups.push({ obj: text, label: spec.label, spawnMs: e.t, y, baseAlpha: spec.alpha, bounce });
+          .setAlpha(spec.alpha)
+          .setVisible(!deferred);
+        this.popups.push({ obj: text, label: spec.label, spawnMs, y, baseAlpha: spec.alpha, bounce });
+      }
+      if (comboStep.combo) {
+        this.queueComboTick(comboStep.combo.comboId, {
+          atMs: spawnMs,
+          totalDamage: comboStep.combo.totalDamage,
+          hitCount: comboStep.combo.hitCount,
+          anyCrit: comboStep.combo.anyCrit,
+          x,
+          y: y - 26,
+        });
       }
     }
+  }
+
+  private queueComboTick(comboId: number, tick: ComboPopupTick): void {
+    let display = this.comboPopups.get(comboId);
+    if (!display) {
+      const init = formatComboPopup(tick.totalDamage, tick.hitCount, tick.anyCrit, 16);
+      const totalObj = this.add.text(0, 0, init.totalText, textStyle(init.totalFontSize, init.totalColor))
+        .setOrigin(0.5, 1);
+      const hitsObj = this.add.text(0, -init.totalFontSize - 2, init.hitsText, textStyle(init.labelFontSize, init.labelColor))
+        .setOrigin(0.5, 1);
+      const container = this.add.container(tick.x, tick.y, [totalObj, hitsObj])
+        .setDepth(POPUP_DEPTH + 2)
+        .setVisible(false);
+      display = { container, totalObj, hitsObj, x: tick.x, y: tick.y, lastUpdateMs: null, pending: [] };
+      this.comboPopups.set(comboId, display);
+    }
+    display.pending.push(tick);
   }
 
   /**
@@ -531,12 +615,12 @@ export class CryptScene extends Phaser.Scene {
     for (const p of this.encounter.projectiles) {
       const f = this.fireballs.get(p.id);
       const target = this.encounter.actors.find((a) => a.id === p.target);
-      const endpoint = p.pierce?.end ?? target?.pos;
+      const endpoint = p.pierce?.end ?? p.groundAim ?? target?.pos;
       if (!f || !endpoint) continue;
       const remaining = Math.max(0, Math.hypot(endpoint.gx - p.pos.gx, endpoint.gy - p.pos.gy) - (p.pierce ? 0 : PROJECTILE.hitRadius));
       const k = p.travelled + remaining > 0 ? p.travelled / (p.travelled + remaining) : 1;
       const tg = project(proj, endpoint);
-      const to = { x: tg.x, y: tg.y - 40 };
+      const to = { x: tg.x, y: tg.y - (p.groundAim ? 0 : 40) };
       const { x, y, angle } = projectilePath(f.from, to, k, f.barrel, projectileArcPx(p.visual, this.encounter.room.projection.halfW));
       if (p.pierce) drawPiercingTrail(f.sprite, f.from, to, k, f.barrel);
       f.sprite.setPosition(Math.round(x), Math.round(y))
@@ -566,6 +650,11 @@ export class CryptScene extends Phaser.Scene {
   private updatePopups(): void {
     const now = this.encounter.timeMs;
     this.popups = this.popups.filter((p) => {
+      if (now < p.spawnMs) {
+        p.obj.setVisible(false);
+        return true;
+      }
+      if (!p.obj.visible) p.obj.setVisible(true);
       const ageMs = Math.max(0, now - p.spawnMs);
       if (p.xpSpec) {
         const frame = sampleXpPopupFrame(ageMs, p.xpSpec);
@@ -599,6 +688,30 @@ export class CryptScene extends Phaser.Scene {
       }
       return true;
     });
+
+    for (const [comboId, combo] of this.comboPopups) {
+      while (combo.pending.length > 0 && combo.pending[0].atMs <= now) {
+        const tick = combo.pending.shift()!;
+        const spec = formatComboPopup(tick.totalDamage, tick.hitCount, tick.anyCrit, 16);
+        combo.totalObj.setText(spec.totalText).setColor(spec.totalColor);
+        combo.hitsObj.setText(spec.hitsText);
+        combo.x = tick.x;
+        combo.y = tick.y;
+        combo.lastUpdateMs = tick.atMs;
+        combo.container.setVisible(true);
+      }
+      if (combo.lastUpdateMs === null) continue;
+      const frame = sampleComboPopupFrame(now - combo.lastUpdateMs);
+      if (frame.done && combo.pending.length === 0) {
+        combo.container.destroy();
+        this.comboPopups.delete(comboId);
+        continue;
+      }
+      combo.container
+        .setPosition(Math.round(combo.x), Math.round(combo.y + frame.offsetY))
+        .setScale(frame.scale)
+        .setAlpha(frame.alpha);
+    }
   }
 
   private notify(): void {

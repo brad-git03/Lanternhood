@@ -48,9 +48,9 @@ const HERO_PROFILES: readonly HeroProfile[] = [
     hook: 'Lead from the front — soak heavy hits and cleave packs with lantern steel.',
     stats: { offense: 3, defense: 5, support: 2 },
     showcaseSkills: [
-      'warden-sweeping-cut',
+      'warden-oathblade-flurry',
       'warden-tempered-strike',
-      'warden-lantern-flare',
+      'warden-lantern-bulwark',
       'warden-trinity-severance',
     ],
     idleSheet: WARDEN_IDLE_SHEET,

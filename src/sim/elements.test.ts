@@ -66,7 +66,7 @@ describe('config elements', () => {
   });
 
   it('retires the per-skill undead bonus in favour of Holy → Undead', () => {
-    for (const id of ['crusader-judgement-smite', 'priest-consecrated-nova', 'crusader-consecrated-ground']) {
+    for (const id of ['crusader-judgement-smite', 'priest-consecrated-nova', 'crusader-sanctified-bastion']) {
       expect(getSkillCombatConfig(id)!.damage.undeadMul, id).toBe(1);
       expect(SKILLS.find((s) => s.id === id)!.element, id).toBe('holy');
     }

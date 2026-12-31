@@ -8,7 +8,7 @@ vi.mock('./skills.config.json', async (importOriginal) => {
   return {
     default: {
       ...catalog,
-      'samurai-crimson-iaido': { ...catalog['samurai-crimson-iaido'], hitCount: 5 },
+      'samurai-crimson-iaido': { ...catalog['samurai-crimson-iaido'], hitCount: 7 },
       'wizard-firebolt': { ...catalog['wizard-firebolt'], hitCount: 2 },
     },
   };
@@ -32,11 +32,11 @@ function playSkill(troop: LiveClassId, id: string, untilMs: number, configure?: 
 describe('configured skill hit counts', () => {
   it('adds timed Iaido strikes and keeps the total damage and preview in sync', () => {
     const id = 'samurai-crimson-iaido';
-    const { hits, caster } = playSkill('samurai', id, 2500);
-    expect(hits).toHaveLength(5);
-    expect(new Set(hits.map((hit) => hit.t)).size).toBe(5);
-    expect(hits.reduce((sum, hit) => sum + hit.damage, 0)).toBe(Math.round(caster.stats.damage * 1.3));
-    expect(computeSkillPreviewStats(id, 1, caster.stats)?.damageCurrent).toContain('total across 5 hits');
+    const { hits, caster } = playSkill('samurai', id, 3200);
+    expect(hits).toHaveLength(7);
+    expect(new Set(hits.map((hit) => hit.t)).size).toBe(7);
+    expect(hits.reduce((sum, hit) => sum + hit.damage, 0)).toBe(Math.round(caster.stats.damage * 2.2));
+    expect(computeSkillPreviewStats(id, 1, caster.stats)?.damageCurrent).toContain('total across 7 hits');
   });
 
   it('uses six hits for Starpoint Constellation', () => {
@@ -52,7 +52,7 @@ describe('configured skill hit counts', () => {
     expect(playSkill('wizard', 'wizard-firebolt', 3200).hits).toHaveLength(2);
   });
 
-  it('uses one hit for Golden Verdict', () => {
-    expect(playSkill('warden', 'warden-sword-spin', 3200).hits).toHaveLength(1);
+  it('uses three hits for Oathblade Flurry against one target', () => {
+    expect(playSkill('warden', 'warden-oathblade-flurry', 3200).hits).toHaveLength(3);
   });
 });

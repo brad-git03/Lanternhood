@@ -14,6 +14,9 @@ import {
 } from './encounter';
 import { FIELDS_ENTRANCE, type FieldsMap } from './fields';
 import { FormationTrail } from './formation';
+import { manualFieldMovement, type FieldControlPreferences } from './fieldControls';
+import { fieldParty, updateFieldLeader } from './partySession';
+export { configureFieldControls, nextFieldLeader, selectFieldLeader } from './partySession';
 import { FormationFollower, marchGoals } from './formationMarch';
 import { fitFormationPattern, formationTemplate, isSingleFile, type FormationCell } from './formationPattern';
 import { facingFromGridDelta, type GridPoint, type IsoProjection } from './iso';
@@ -21,7 +24,7 @@ import { getMapConfig, pickMapMonsterKind, rollBossRespawnMs, rollMapRespawnMs, 
 import { CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from './monsterCards';
 import { effectiveDropRate, monsterDropFactorPct } from './levelDifference';
 import { advanceWalker, createWalker, MAP_NAMES, type Walker, type WildMapId } from './overworld';
-import { findPath, walkSegmentClear } from './pathing';
+import { findPath8, smoothPath, walkSegmentClear } from './pathing';
 import { MONSTERS, rollMonsterDrops, type MonsterKind, type RolledDrop } from './monsters';
 import { equippedActiveSkillsMap, getTroopProgress, type Progression } from './progression';
 import { nextRandom } from './rng';
@@ -53,6 +56,7 @@ export interface FieldXpPopupEvent {
 }
 
 export interface FieldsEncounter {
+  controlPreferences?: FieldControlPreferences;
   /** Which wild map this deployment runs on. */
   mapId: WildMapId;
   /** Optional stage 01–05 preset active on this wild map (null = raw map config). */
@@ -445,6 +449,16 @@ function partyCentroid(heroes: Combatant[], entrance: Cell): GridPoint {
   return { gx: sx / heroes.length, gy: sy / heroes.length };
 }
 
+function smoothFieldRoute(fe: FieldsEncounter, from: GridPoint, route: GridPoint[] | null): GridPoint[] | null {
+  if (!route) return null;
+  if (route.length === 0) return [];
+  const walkable = (cell: Cell) => fe.walkable.has(cellKey(cell));
+  const candidates = walkSegmentClear(from, route[0], walkable)
+    ? route
+    : [cellCenter(cellOf(from).gx, cellOf(from).gy), ...route];
+  return smoothPath(from, candidates, walkable);
+}
+
 function planMarchRoute(fe: FieldsEncounter, center: GridPoint): { route: GridPoint[]; seeking: boolean } {
   const start = cellOf(center);
   if (fe.storyLair && fe.storyField) {
@@ -452,7 +466,7 @@ function planMarchRoute(fe: FieldsEncounter, center: GridPoint): { route: GridPo
     if (boss) {
       const approach = cellCenter(fe.storyField.bossApproach.gx, fe.storyField.bossApproach.gy);
       const goal = Math.hypot(approach.gx - center.gx, approach.gy - center.gy) <= 4 ? boss.pos : approach;
-      const route = findPath(fe.encounter.room, start, cellOf(goal));
+      const route = smoothFieldRoute(fe, center, findPath8(fe.encounter.room, start, cellOf(goal)));
       if (route?.length) return { route, seeking: true };
     }
   }
@@ -466,21 +480,29 @@ function planMarchRoute(fe: FieldsEncounter, center: GridPoint): { route: GridPo
   }
   if (enemyCells.size > 0) {
     const startKey = cellKey(start);
-    const route = findPath(
-      fe.encounter.room,
-      start,
-      (cell) => {
-        const key = cellKey(cell);
-        return key !== startKey && enemyCells.has(key);
-      },
+    const route = smoothFieldRoute(
+      fe,
+      center,
+      findPath8(
+        fe.encounter.room,
+        start,
+        (cell) => {
+          const key = cellKey(cell);
+          return key !== startKey && enemyCells.has(key);
+        },
+      ),
     );
     if (route?.length) return { route, seeking: true };
   }
 
   // Fallback to random roam when no reachable living monster exists on the map.
   const target = pickRoamTarget(fe, center);
-  const route = findPath(fe.encounter.room, start, cellOf(target))
-    ?? findPath(fe.encounter.room, start, (cell) => Math.hypot(cell.gx - start.gx, cell.gy - start.gy) >= 5)
+  const route = smoothFieldRoute(fe, center, findPath8(fe.encounter.room, start, cellOf(target)))
+    ?? smoothFieldRoute(
+      fe,
+      center,
+      findPath8(fe.encounter.room, start, (cell) => Math.hypot(cell.gx - start.gx, cell.gy - start.gy) >= 5),
+    )
     ?? [];
   return { route, seeking: false };
 }
@@ -557,8 +579,10 @@ function rejoinParty(fe: FieldsEncounter, hero: Combatant, goal: GridPoint, spee
   const target = cellKey(cellOf(goal));
   let rejoin = fe.rejoinRoutes.get(hero.id);
   if (rejoin?.goal !== target) {
-    const route = findPath(fe.encounter.room, cellOf(hero.pos), cellOf(goal), undefined, 768);
-    centerRouteStart(fe, hero.pos, route);
+    const walkable = (cell: Cell) => fe.walkable.has(cellKey(cell));
+    const route = walkSegmentClear(hero.pos, goal, walkable)
+      ? [goal]
+      : smoothFieldRoute(fe, hero.pos, findPath8(fe.encounter.room, cellOf(hero.pos), cellOf(goal), undefined, 768));
     rejoin = { goal: target, route };
     fe.rejoinRoutes.set(hero.id, rejoin);
   }
@@ -586,10 +610,12 @@ function canMarch(fe: FieldsEncounter, hero: Combatant): boolean {
 
 export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS, manuals: ActiveManuals = {}): void {
   const enc = fe.encounter;
+  if (enc.fieldControl) updateFieldLeader(fe, fieldParty(fe));
   stepEncounter(enc, stepMs);
 
   // 1) Track fallen heroes and respawn them after 20 seconds, or mark defeat on full wipe.
-  const allHeroes = enc.actors.filter((a) => a.team === 'hero' && !a.summon);
+  const allHeroes = fieldParty(fe);
+  updateFieldLeader(fe, allHeroes);
   const livingHeroes = allHeroes.filter((a) => a.hp > 0 && a.state !== 'dead');
   if (allHeroes.length > 0 && livingHeroes.length === 0) {
     fe.defeated = true;
@@ -751,6 +777,10 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
 
   // 5) March along one route between fights. Combatants engage using their own ranges.
   if (currentLivingHeroes.length === 0) return;
+  const control = enc.fieldControl;
+  const leader = currentLivingHeroes.find((hero) => hero.id === control?.leaderId) ?? currentLivingHeroes[0];
+  const usesManualMarch = Boolean(control && (!control.automation.movement || manualFieldMovement(control)
+    || control.reservedSkill || enc.queuedSkills.some(q => q.actorId === leader.id && (q.aim?.point || q.route))));
   const engaged = currentLivingHeroes.filter((h) => {
     const target = enc.fieldTargets?.get(h);
     return h.state === 'attack' || (target && target.hp > 0);
@@ -760,14 +790,13 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
     fe.march = null;
     fe.roamPauseMs = 400;
     for (const h of currentLivingHeroes) {
-      if (canMarch(fe, h) && !engaged.includes(h)) {
+      if (canMarch(fe, h) && !engaged.includes(h) && !(h === leader && usesManualMarch)) {
         rejoinParty(fe, h, engaged[0].pos, h.stats.moveSpeed, stepMs);
       }
     }
     return;
   }
 
-  const leader = currentLivingHeroes[0];
   if (fe.march?.leaderId !== leader.id) {
     const walker = createWalker(cellOf(leader.pos), leader.stats.moveSpeed);
     walker.pos = leader.pos;
@@ -783,7 +812,10 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
   }
   const { walker, trail, followers } = fe.march;
   walker.pos = leader.pos;
-  if (!walker.route.length) {
+  if (usesManualMarch) {
+    walker.route = [];
+    trail.record(leader.pos, allHeroes.length - 1);
+  } else if (!walker.route.length) {
     fe.roamPauseMs -= stepMs;
     if (fe.roamPauseMs <= 0) {
       const { route, seeking } = planMarchRoute(fe, leader.pos);
@@ -793,7 +825,7 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
       fe.roamPauseMs = seeking ? 0 : 1000 + Math.floor(rand(fe) * 1400);
     }
   }
-  if (walker.route.length && canMarch(fe, leader)) {
+  if (!usesManualMarch && walker.route.length && canMarch(fe, leader)) {
     centerRouteStart(fe, walker.pos, walker.route);
     advanceWalker(walker, stepMs, (pos) => trail.record(pos, allHeroes.length - 1));
     leader.pos = walker.pos;
@@ -802,10 +834,12 @@ export function stepFieldsEncounter(fe: FieldsEncounter, stepMs = FIELDS_STEP_MS
     leader.walkMs = walker.walkMs;
   }
 
-  const followingHeroes = currentLivingHeroes.slice(1);
+  const followingHeroes = currentLivingHeroes.filter((hero) => hero !== leader);
+  // Keep the shape and give the old leader the slot vacated by the selected troop.
+  const order = control ? allHeroes.filter((hero) => hero !== leader) : allHeroes.slice(1);
   const pattern = isSingleFile(fe.formationPattern)
     ? formationTemplate('Single File', followingHeroes.length)
-    : followingHeroes.map((hero) => fe.formationPattern[allHeroes.indexOf(hero) - 1]);
+    : followingHeroes.map((hero) => fe.formationPattern[order.indexOf(hero)]);
   const goals = marchGoals(trail, leader.pos, leader.facing, pattern, enc.room, undefined, walker.route[0]);
   for (const [idx, h] of followingHeroes.entries()) {
     if (!canMarch(fe, h)) continue;

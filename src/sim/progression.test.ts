@@ -216,13 +216,13 @@ describe('troop attributes by role', () => {
 
 describe('critical hits and attack speed in the encounter', () => {
   it('0% chance gives normal damage and the default fight is unchanged', () => {
-    const enc = runToCompletion(createEncounter(setup('vein-guard')));
+    const enc = runToCompletion(createEncounter(setup('vein-guard'), { skillMode: 'manual' }));
     expect(enc.events.some((e) => e.type === 'hit' && e.critical)).toBe(false);
     expect(wardenHits(enc).map((e) => e.type === 'hit' && e.hpAfter)).toEqual([14, 7, 0]);
   });
 
   it('100% chance makes every Warden hit critical: 7 resolves to 12 before the clamp', () => {
-    const enc = runToCompletion(createEncounter(setup('crit-check')));
+    const enc = runToCompletion(createEncounter(setup('crit-check'), { skillMode: 'manual' }));
     const hits = wardenHits(enc);
     expect(hits.map((e) => e.type === 'hit' && [e.critical, e.damage, e.hpLost, e.hpAfter]))
       .toEqual([[true, 12, 12, 9], [true, 12, 9, 0]]);
@@ -233,7 +233,7 @@ describe('critical hits and attack speed in the encounter', () => {
 
   it('crit rolls are seeded: same seed, same fight; LUK snapshot feeds the roll', () => {
     const heroStats = deriveStats(WARDEN_TROOP, withAttr({ luk: 170 }));
-    const run = (seed: number) => runToCompletion(createEncounter(setup('vein-guard'), { seed, heroStats })).events;
+    const run = (seed: number) => runToCompletion(createEncounter(setup('vein-guard'), { seed, heroStats, skillMode: 'manual' })).events;
     const a = run(seedFromString('run-1'));
     expect(run(seedFromString('run-1'))).toEqual(a);
     const crits = a.filter((e) => e.type === 'hit' && e.attacker === 'warden' && e.critical);
@@ -244,7 +244,7 @@ describe('critical hits and attack speed in the encounter', () => {
 
   it('AGI scales windup, impact and recovery in the simulation and the visuals', () => {
     const heroStats = deriveStats(WARDEN_TROOP, withAttr({ agi: 25 }));
-    const enc = createEncounter(setup('vein-guard'), { heroStats });
+    const enc = createEncounter(setup('vein-guard'), { heroStats, skillMode: 'manual' });
     expect(attackCycleMs(enc.actors[0])).toBeCloseTo(1250 / 0.705);
     while (!enc.events.some((e) => e.type === 'hit' && e.attacker === 'warden')) stepEncounter(enc);
     const hit = wardenHits(enc)[0];
@@ -484,7 +484,7 @@ describe('skill points, respec, and migration', () => {
     expect(unlocked.troopProgress).toEqual(p.troopProgress);
     expect(unlockAllTroopSkills(unlocked).ok).toBe(false);
 
-    const freeSkill = 'warden-sweeping-cut';
+    const freeSkill = 'warden-oathblade-flurry';
     const downgraded = ok(downgradeSkill(unlocked, freeSkill)).state;
     expect(skillLevel(downgraded, freeSkill)).toBe(skillLevel(unlocked, freeSkill) - 1);
     expect(getTroopProgress(downgraded, 'warden').unspentSkillPoints)
@@ -498,33 +498,33 @@ describe('skill points, respec, and migration', () => {
     expect(initialSp).toBeGreaterThanOrEqual(2);
 
     // Cannot unlock child when parent is Lv 0
-    expect(upgradeSkill(p, 'warden-sweeping-cut', 'warden-tempered-strike')).toEqual({
+    expect(upgradeSkill(p, 'warden-oathblade-flurry', 'warden-tempered-strike')).toEqual({
       ok: false,
       reason: 'parent-skill-locked',
     });
 
     // Unlock parent to Lv 1 (child requires Lv 2), then Lv 2, then child
     p = ok(upgradeSkill(p, 'warden-tempered-strike', 'warden-sword-swing')).state;
-    expect(upgradeSkill(p, 'warden-sweeping-cut', 'warden-tempered-strike')).toEqual({
+    expect(upgradeSkill(p, 'warden-oathblade-flurry', 'warden-tempered-strike')).toEqual({
       ok: false,
       reason: 'prerequisite-not-met',
     });
     p = ok(upgradeSkill(p, 'warden-tempered-strike', 'warden-sword-swing')).state;
-    p = ok(upgradeSkill(p, 'warden-sweeping-cut', 'warden-tempered-strike')).state;
+    p = ok(upgradeSkill(p, 'warden-oathblade-flurry', 'warden-tempered-strike')).state;
     expect(skillLevel(p, 'warden-tempered-strike')).toBe(2);
-    expect(skillLevel(p, 'warden-sweeping-cut')).toBe(1);
+    expect(skillLevel(p, 'warden-oathblade-flurry')).toBe(1);
 
     // Cannot downgrade parent below Lv 1 while child has points
-    expect(downgradeSkill(p, 'warden-tempered-strike', ['warden-sweeping-cut'])).toEqual({
+    expect(downgradeSkill(p, 'warden-tempered-strike', ['warden-oathblade-flurry'])).toEqual({
       ok: false,
       reason: 'child-skill-active',
     });
 
     // Downgrade child, then parent (2 -> 1 -> 0), and verify full SP refund
-    p = ok(downgradeSkill(p, 'warden-sweeping-cut')).state;
-    p = ok(downgradeSkill(p, 'warden-tempered-strike', ['warden-sweeping-cut'])).state;
-    p = ok(downgradeSkill(p, 'warden-tempered-strike', ['warden-sweeping-cut'])).state;
-    expect(skillLevel(p, 'warden-sweeping-cut')).toBe(0);
+    p = ok(downgradeSkill(p, 'warden-oathblade-flurry')).state;
+    p = ok(downgradeSkill(p, 'warden-tempered-strike', ['warden-oathblade-flurry'])).state;
+    p = ok(downgradeSkill(p, 'warden-tempered-strike', ['warden-oathblade-flurry'])).state;
+    expect(skillLevel(p, 'warden-oathblade-flurry')).toBe(0);
     expect(skillLevel(p, 'warden-tempered-strike')).toBe(0);
     expect(p.troopProgress.warden.unspentSkillPoints).toBe(initialSp);
     expect(downgradeSkill(p, 'warden-sword-swing')).toEqual({ ok: false, reason: 'cannot-downgrade' });
@@ -539,12 +539,12 @@ describe('skill points, respec, and migration', () => {
     expect(getActiveSkillSlots(p, 'warden')).toEqual(['warden-tempered-strike', null, null]);
 
     p = ok(upgradeSkill(p, 'warden-tempered-strike', 'warden-sword-swing')).state;
-    p = ok(upgradeSkill(p, 'warden-sweeping-cut', 'warden-tempered-strike')).state;
-    expect(getActiveSkillSlots(p, 'warden')).toEqual(['warden-tempered-strike', 'warden-sweeping-cut', null]);
+    p = ok(upgradeSkill(p, 'warden-oathblade-flurry', 'warden-tempered-strike')).state;
+    expect(getActiveSkillSlots(p, 'warden')).toEqual(['warden-tempered-strike', 'warden-oathblade-flurry', null]);
 
     // Clearing slot 0 removes warden-tempered-strike from combat active skills
     p = ok(setActiveSkillSlot(p, 'warden', 0, null)).state;
-    expect(getActiveSkillSlots(p, 'warden')).toEqual([null, 'warden-sweeping-cut', null]);
+    expect(getActiveSkillSlots(p, 'warden')).toEqual([null, 'warden-oathblade-flurry', null]);
 
     const enc = createEncounter(SETUPS[0], {
       skillLevels: p.skillLevels,
@@ -553,19 +553,19 @@ describe('skill points, respec, and migration', () => {
     });
     const warden = enc.actors.find((a) => a.id === 'warden')!;
     const activeIds = (warden.skillStates ?? []).map((s) => s.skillId);
-    expect(activeIds).toContain('warden-sweeping-cut');
+    expect(activeIds).toContain('warden-oathblade-flurry');
     expect(activeIds).not.toContain('warden-tempered-strike');
 
     // Re-equipping fills the first empty slot (0)
     p = ok(equipActiveSkill(p, 'warden', 'warden-tempered-strike')).state;
-    expect(getActiveSkillSlots(p, 'warden')).toEqual(['warden-tempered-strike', 'warden-sweeping-cut', null]);
+    expect(getActiveSkillSlots(p, 'warden')).toEqual(['warden-tempered-strike', 'warden-oathblade-flurry', null]);
 
     // Clearing all slots then auto-equipping fills them again
     p = ok(setActiveSkillSlot(p, 'warden', 0, null)).state;
     p = ok(setActiveSkillSlot(p, 'warden', 1, null)).state;
     expect(getActiveSkillSlots(p, 'warden')).toEqual([null, null, null]);
     p = ok(autoEquipActiveSkills(p, 'warden')).state;
-    expect(getActiveSkillSlots(p, 'warden')).toEqual(['warden-tempered-strike', 'warden-sweeping-cut', null]);
+    expect(getActiveSkillSlots(p, 'warden')).toEqual(['warden-tempered-strike', 'warden-oathblade-flurry', null]);
 
     // Respec clears all active skill slots
     p = { ...p, gold: 500 };

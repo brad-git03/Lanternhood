@@ -20,7 +20,15 @@ import {
   setTutorialCompleted,
 } from '../sim/progression';
 import { activateMiningSite } from '../sim/workers';
-import { isAdminMode, isDevToolsEnabled, onAdminAccessChange, onAdminModeChange, setAdminMode } from './admin';
+import { unlockAllCharacters } from '../sim/shop';
+import {
+  isAdminMode,
+  isDevToolsEnabled,
+  isLocalDevAdminMode,
+  onAdminAccessChange,
+  onAdminModeChange,
+  setAdminMode,
+} from './admin';
 
 export interface DevControlPanelHandle {
   open: () => void;
@@ -155,6 +163,7 @@ export function mountDevControlPanel(
             <button type="button" id="dev-grant-marks" class="dev-btn-ghost">+100 Grave Marks</button>
             <button type="button" id="dev-grant-xp" class="dev-btn-ghost">+200 Party XP</button>
             <button type="button" id="dev-activate-mining-site" class="dev-btn-ghost">Activate Mining Site (2h)</button>
+            <button type="button" id="dev-unlock-all-chars" class="dev-btn-ghost" hidden>Unlock All Characters</button>
           </div>
         </div>
       </section>
@@ -185,6 +194,7 @@ export function mountDevControlPanel(
   const currentRankEl = dialog.querySelector<HTMLElement>('#dev-current-rank')!;
   const gatesList = dialog.querySelector<HTMLElement>('#dev-gates-list')!;
   const statusEl = dialog.querySelector<HTMLElement>('#dev-status')!;
+  const unlockAllCharsBtn = dialog.querySelector<HTMLButtonElement>('#dev-unlock-all-chars')!;
 
   function setStatus(msg: string): void {
     statusEl.textContent = msg;
@@ -199,6 +209,7 @@ export function mountDevControlPanel(
     dropVal.textContent = `${cfg.dropRate}×`;
     marksVal.textContent = `${cfg.marksRate}×`;
     adminToggle.checked = isAdminMode();
+    unlockAllCharsBtn.hidden = !isLocalDevAdminMode();
     gatingToggle.checked = cfg.featureGatingEnabled;
     stagesToggle.checked = cfg.unlockAllFieldStages;
     bypassRankHeroToggle.checked = cfg.bypassRankHeroGates;
@@ -322,6 +333,26 @@ export function mountDevControlPanel(
       setStatus('Activated a 2h Raid Mining Site (timer starts when the first Miner is deployed).');
       render();
       onRefreshAll();
+    });
+  });
+
+  unlockAllCharsBtn.addEventListener('click', () => {
+    if (!isLocalDevAdminMode()) return;
+    unlockAllCharsBtn.disabled = true;
+    void store.commit((p) => (
+      isLocalDevAdminMode()
+        ? unlockAllCharacters(p)
+        : { ok: false, reason: 'Enable Admin Mode on localhost to unlock all characters.' }
+    )).then((res) => {
+      if (res.ok) {
+        setStatus(`Unlocked ${res.unlockedIds.length} characters (${res.troopCount} total in roster).`);
+      } else {
+        setStatus(res.reason);
+      }
+      render();
+      onRefreshAll();
+    }).finally(() => {
+      unlockAllCharsBtn.disabled = false;
     });
   });
 

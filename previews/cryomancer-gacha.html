@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frozen Eternity — Cryomancer Exclusive Gacha VFX Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050c17;
+      --panel: #0b1628;
+      --panel-border: #1e4268;
+      --ink: #e5f7ff;
+      --muted: #8ab8d8;
+      --cyan: #56bdeb;
+      --crystal: #a4e9ff;
+      --scroll-ink: #2b1b12;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #0d213d 0%, var(--bg) 68%);
+      color: var(--ink);
+      font: 13px/1.4 'Pixelify Sans', ui-sans-serif, system-ui, sans-serif;
+    }
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .stage-col {
+      display: grid;
+      gap: 12px;
+    }
+    header.top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header.top h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.03em;
+      color: var(--crystal);
+      text-shadow: 0 0 12px rgba(86, 189, 235, 0.45);
+    }
+    header.top .badge {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--cyan);
+      background: rgba(22, 70, 113, 0.45);
+      color: var(--crystal);
+    }
+    .viewport-shell {
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: #03070e;
+      border: 2px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(164, 233, 255, 0.12);
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      aspect-ratio: 16 / 9;
+      background: #050c17;
+      border: 2px solid #287eb5;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(86, 189, 235, 0.22);
+    }
+    .stage-wrap.tablet {
+      max-width: 620px;
+      aspect-ratio: 4 / 3;
+    }
+    .stage-wrap.mobile {
+      max-width: 340px;
+      aspect-ratio: 9 / 16;
+    }
+    .stage-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    /* Layer 11: Lanternhood result nameplate ribbon (shown during Phase 7) */
+    .reveal-nameplate {
+      position: absolute;
+      top: 4%;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      opacity: 0;
+      transition: opacity 280ms ease, transform 280ms ease;
+      display: grid;
+      place-items: center;
+      gap: 1px;
+      min-width: min(300px, 84%);
+      padding: 6px 46px 20px;
+      background: url('/assets/ui/scroll/title-ribbon.png') center / 100% 100% no-repeat;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 8px 16px rgba(5, 12, 23, 0.85));
+      pointer-events: none;
+    }
+    .reveal-nameplate.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .reveal-nameplate .tier {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      color: #164671;
+    }
+    .reveal-nameplate .cls {
+      font-size: clamp(17px, 2.8vw, 23px);
+      font-weight: 700;
+      line-height: 1.05;
+      color: #1e130c;
+      text-shadow: 0 1px 0 rgba(255, 246, 224, 0.85);
+      white-space: nowrap;
+    }
+    .reveal-quote {
+      position: absolute;
+      left: 50%;
+      bottom: 5%;
+      transform: translate(-50%, 8px);
+      opacity: 0;
+      transition: opacity 300ms ease 80ms, transform 300ms ease 80ms;
+      max-width: 88%;
+      padding: 5px 14px;
+      text-align: center;
+      font-size: clamp(11px, 1.8vw, 14px);
+      color: #e5f7ff;
+      background: rgba(5, 12, 23, 0.82);
+      border: 1px solid #56bdeb;
+      border-radius: 3px;
+      box-shadow: 0 0 12px rgba(86, 189, 235, 0.28);
+      pointer-events: none;
+    }
+    .reveal-quote.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .stage-skip {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font: inherit;
+      font-size: 12px;
+      color: var(--ink);
+      background: rgba(5, 12, 23, 0.78);
+      border: 1px solid #287eb5;
+      border-radius: 4px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .stage-skip:hover { background: rgba(22, 70, 113, 0.85); }
+
+    /* Transport & Timeline bar */
+    .transport {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .transport-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #122845;
+      border: 1px solid #287eb5;
+      border-radius: 4px;
+      padding: 5px 11px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1a3b64; }
+    .btn.primary {
+      background: #1b598a;
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+    .btn.active {
+      background: #287eb5;
+      border-color: var(--crystal);
+      color: #ffffff;
+    }
+    .time-readout {
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+      color: var(--crystal);
+      font-size: 13px;
+    }
+    .scrubber {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+    .phase-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .phase-pill {
+      font: inherit;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 3px;
+      border: 1px solid #1e4268;
+      background: #081324;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .phase-pill:hover { border-color: var(--cyan); color: var(--ink); }
+    .phase-pill.current {
+      background: #164671;
+      border-color: var(--crystal);
+      color: #ffffff;
+    }
+    .status-strip {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .status-strip strong { color: var(--crystal); }
+
+    /* Controls Sidebar */
+    aside.controls {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+    aside.controls h2 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--crystal);
+      border-bottom: 1px solid #1a3554;
+      padding-bottom: 6px;
+    }
+    .ctrl-group {
+      display: grid;
+      gap: 6px;
+    }
+    .ctrl-row {
+      display: grid;
+      gap: 2px;
+    }
+    .ctrl-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .ctrl-row label span { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .ctrl-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      margin: 0;
+    }
+    .inline-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .inline-row input[type="number"],
+    .inline-row select {
+      font: inherit;
+      font-size: 12px;
+      background: #071120;
+      color: var(--ink);
+      border: 1px solid #287eb5;
+      border-radius: 4px;
+      padding: 3px 6px;
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="stage-col">
+      <header class="top">
+        <h1>Frozen Eternity · Cryomancer Exclusive Transition</h1>
+        <span class="badge">Isolated VFX Preview · 30 FPS Procedural</span>
+      </header>
+
+      <div class="viewport-shell">
+        <div class="stage-wrap" id="stage-wrap">
+          <canvas id="vfx-canvas" width="640" height="360"></canvas>
+          <div class="reveal-nameplate" id="nameplate" aria-live="polite">
+            <span class="tier">Lantern-Born · Exclusive</span>
+            <span class="cls">Cryomancer</span>
+          </div>
+          <p class="reveal-quote" id="reveal-quote">
+            “Time itself yields when the frost takes hold.”
+          </p>
+          <button type="button" class="stage-skip" id="btn-skip">Skip ▸</button>
+        </div>
+      </div>
+
+      <div class="transport">
+        <div class="transport-row">
+          <button type="button" class="btn primary" id="btn-play">Pause</button>
+          <button type="button" class="btn" id="btn-replay">Replay</button>
+          <button type="button" class="btn active" id="btn-aspect-desktop">Desktop 16:9</button>
+          <button type="button" class="btn" id="btn-aspect-tablet">Tablet 4:3</button>
+          <button type="button" class="btn" id="btn-aspect-mobile">Mobile 9:16</button>
+          <span class="time-readout" id="time-readout">0.00s / 6.00s</span>
+        </div>
+
+        <input type="range" class="scrubber" id="scrubber" min="0" max="6" step="0.01" value="0">
+
+        <div class="phase-pills" id="phase-pills"></div>
+
+        <div class="status-strip">
+          <span>Phase: <strong id="st-phase">—</strong></span>
+          <span>Frost: <strong id="st-frost">0%</strong></span>
+          <span>Shards: <strong id="st-shards">0</strong></span>
+          <span>Scene: <strong id="st-scene">Summon Altar</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="controls">
+      <h2>Parameters &amp; Seed</h2>
+      <div class="inline-row">
+        <label for="inp-seed" style="font-size:11px;color:var(--muted)">Seed</label>
+        <input type="number" id="inp-seed" value="42079" style="width:92px">
+        <button type="button" class="btn" id="btn-rand-seed">Random</button>
+      </div>
+      <div class="inline-row">
+        <label for="sel-quality" style="font-size:11px;color:var(--muted)">Quality</label>
+        <select id="sel-quality">
+          <option value="high" selected>High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <label class="check-label"><input type="checkbox" id="chk-reduced"> Reduced motion</label>
+      </div>
+      <div class="inline-row">
+        <label class="check-label"><input type="checkbox" id="chk-loop"> Loop playback</label>
+        <button type="button" class="btn" id="btn-reset">Reset defaults</button>
+      </div>
+
+      <h2>Effect Tuning</h2>
+      <div class="ctrl-group" id="sliders"></div>
+    </aside>
+  </main>
+
+  <script type="module" src="./cryomancer-gacha.ts"></script>
+</body>
+</html>

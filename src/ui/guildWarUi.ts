@@ -57,7 +57,7 @@ export function mountGuildWarUi(
         <div class="gw-bar-track"><div class="gw-bar-fill gw-enemy-fill" id="gw-enemy-fill"></div></div>
       </div>
     </div>
-    <div class="gw-hud-hint" id="gw-hud-hint">Click/tap the war map to rally your party, or let them auto-march to the crystal.</div>
+    <div class="gw-hud-hint" id="gw-hud-hint">Enable Auto Movement to march toward the crystal. Your party follows the leader.</div>
   `;
   appRoot.append(hud);
 

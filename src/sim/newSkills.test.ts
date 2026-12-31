@@ -5,6 +5,7 @@ import {
 import { NEW_ACTIVE_IDS } from './newSkillIds';
 import { newSkillArt } from './newSkillArt';
 import { newSkillAfterHit, type NewSkillHooks } from './newSkills';
+import { GRAVEBIND_FIELD, NECROMANCER_REWORK } from './necromancerSkills';
 import { CRYPT_ROOM } from './room';
 import { SKILL_BY_ID, skillHitCount } from './skills';
 
@@ -35,20 +36,17 @@ function effects(enc: Encounter, key: string) {
 }
 
 const primaryCues = {
-  'ninja-ninpou-flame': 'ninpou-flame/ember-warning',
   'gunner-gunners-determination': 'determination/amber-weapon-glint',
-  'bard-lullaby': 'lullaby/lavender-note-ripple',
+  'ninja-ninpou-flame': 'ninpou-flame/ember-warning',
   'priest-silenctum': 'silenctum/ivory-blue-seal',
   'aegis-sage-volcano': 'fields/volcano-pulse',
   'aegis-sage-deluge': 'fields/deluge-pulse',
   'aegis-sage-gale': 'fields/gale-pulse',
   'archer-double-strafing': 'double-strafing/aimed-arrow',
   'wizard-jupitel-blast': 'jupitel-blast/lightning-orb',
-  'brawler-grand-slam': 'grand-slam/ground-slam-dust',
   'alchemist-potion-pitcher': 'potion-pitcher/healing-ripple',
   'fencer-disarming-thrust': 'disarming-thrust/rapier-tip-streak',
   'druid-guardian-of-thorns': 'guardian-of-thorns/thorn-guard-loop-front',
-  'necromancer-grave-eruption': 'grave-eruption/vertical-bone-eruption',
   'cryomancer-frostbite-chain': 'frostbite-chain/aimed-ice-shard',
 };
 
@@ -137,9 +135,9 @@ describe('New skill effects', () => {
     target.pos = { gx: target.pos.gx, gy: target.pos.gy + sidestep };
     step(enc, 1_500);
     const hits = enc.events.filter((event) => event.type === 'hit' && event.skillId === id);
-    const expectedHits = sidestep < .85 ? 1 : 0;
+    const expectedHits = sidestep < .85 ? 3 : 0;
     expect(hits).toHaveLength(expectedHits);
-    expect(effects(enc, 'jupitel-blast/fork-lightning-contact')).toHaveLength(expectedHits);
+    expect(effects(enc, 'jupitel-blast/fork-lightning-contact')).toHaveLength(expectedHits > 0 ? 1 : 0);
   });
 
   it('retargets Frostbite Chain at most three times without revisiting a target', () => {
@@ -157,7 +155,7 @@ describe('New skill effects', () => {
     expect(effects(enc, 'frostbite-chain/freeze-shell-front')).toHaveLength(1);
     expect(effects(enc, 'frostbite-chain/slow-frost-drift')).toHaveLength(3);
     const hits = enc.events.flatMap((event) => event.type === 'hit' && event.skillId === 'cryomancer-frostbite-chain' ? [event] : []);
-    expect(hits.map((hit) => hit.damage)).toEqual([70, 55, 45, 35]);
+    expect(hits.map((hit) => hit.damage)).toEqual([90, 70, 55, 45]);
   });
 
   it('falls back to Slow when the seeded primary Frostbite roll fails', () => {
@@ -167,20 +165,22 @@ describe('New skill effects', () => {
     play();
     step(enc, 1200);
     expect(effects(enc, 'frostbite-chain/freeze-shell-front')).toHaveLength(0);
-    expect(target.runicSlow?.factor).toBe(.75);
+    expect(target.lantern?.slows?.[id]?.pct).toBe(25);
   });
 
-  it('launches enemies at the corners of Grave Eruption and starts the shared immunity after landing', () => {
-    const { enc, play, target } = setup('necromancer-grave-eruption');
-    const corner = { ...target, id: 'corner', pos: { gx: target.pos.gx + 1.5, gy: target.pos.gy + 1.5 } };
-    const outside = { ...target, id: 'outside', pos: { gx: target.pos.gx + 1.51, gy: target.pos.gy } };
-    enc.actors.push(corner, outside);
+  it('Gravebind Field slows enemies inside its radius and leaves outside enemies unharmed', () => {
+    const { enc, play, target } = setup(GRAVEBIND_FIELD);
+    target.pos = { gx: 1.5, gy: .5 };
+    const edge = { ...target, id: 'edge', pos: { gx: 3.9, gy: .5 } };
+    const outside = { ...target, id: 'outside', pos: { gx: 4.1, gy: .5 } };
+    enc.actors.push(edge, outside);
     play();
-    step(enc, 1600);
-    const launch = effects(enc, 'grave-eruption/airborne-lift-streak').find((event) => event.follow === corner.id);
-    expect(launch).toBeDefined();
-    expect(corner.newSkillStatus?.airborneUntil).toBeCloseTo(launch!.t + 300);
-    expect(corner.stunResistUntilMs).toBeCloseTo(launch!.t + 6300);
+    step(enc, 1800);
+    const field = enc.events.find((event) => event.type === 'gravebind-field-spawn');
+    expect(field?.center).toEqual(target.pos);
+    expect(field!.untilMs - field!.t).toBeCloseTo(NECROMANCER_REWORK.gravebindDurationMs);
+    expect(edge.hp).toBeLessThan(4000);
+    expect(Object.values(edge.lantern?.slows ?? {}).some((slow) => slow.pct === NECROMANCER_REWORK.gravebindSlowPct)).toBe(true);
     expect(outside.hp).toBe(4000);
   });
 
@@ -317,23 +317,16 @@ describe('New skill effects', () => {
     expect(buff.hero.attack!.impactMs).toBeGreaterThan(0);
   });
 
-  it('scales Wizard Firebolt and Jupitel Blast hits from 1 at Lv 1 to 10 at Lv 10', () => {
-    for (const id of ['wizard-firebolt', 'wizard-jupitel-blast'] as const) {
-      expect(skillHitCount(id, 1)).toBe(1);
-      expect(skillHitCount(id, 5)).toBe(5);
-      expect(skillHitCount(id, 10)).toBe(10);
-
-      const lv1 = setup(id);
-      lv1.enc.skillLevels[id] = 1;
-      lv1.play();
-      step(lv1.enc, 3200);
-      expect(lv1.enc.events.filter((e) => e.type === 'hit' && e.skillId === id)).toHaveLength(1);
-
-      const lv10 = setup(id);
-      lv10.enc.skillLevels[id] = 10;
-      lv10.play();
-      step(lv10.enc, 3200);
-      expect(lv10.enc.events.filter((e) => e.type === 'hit' && e.skillId === id)).toHaveLength(10);
+  it('keeps Firebolt and Jupitel Blast hit counts fixed at every level', () => {
+    for (const [id, count] of [['wizard-firebolt', 2], ['wizard-jupitel-blast', 3]] as const) {
+      for (const level of [1, 5, 10]) {
+        expect(skillHitCount(id, level)).toBe(count);
+        const demo = setup(id);
+        demo.enc.skillLevels[id] = level;
+        demo.play();
+        step(demo.enc, 3200);
+        expect(demo.enc.events.filter((event) => event.type === 'hit' && event.skillId === id)).toHaveLength(count);
+      }
     }
   });
 });

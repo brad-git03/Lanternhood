@@ -1,0 +1,41 @@
+{
+  "cell": [
+    240,
+    192
+  ],
+  "anchor": [
+    90,
+    136
+  ],
+  "rows": [
+    "SE",
+    "NE"
+  ],
+  "clips": {
+    "idle": {
+      "frames": 24,
+      "frameMs": 100,
+      "loop": true
+    },
+    "walk": {
+      "frames": 24,
+      "frameMs": 75,
+      "loop": true
+    },
+    "attack": {
+      "frames": 8,
+      "frameMs": 75,
+      "loop": false
+    },
+    "death": {
+      "frames": 31,
+      "frameMs": 50,
+      "loop": false
+    },
+    "hit": {
+      "frames": 5,
+      "frameMs": 100,
+      "loop": false
+    }
+  }
+}

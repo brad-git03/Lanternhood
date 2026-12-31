@@ -115,10 +115,9 @@ export const LANTERN_AREAS = ['druid-entangling-roots','necromancer-corpse-explo
 
 export function chooseLanternSkill(enc: Encounter, caster: Combatant, focus: Combatant,
   h: Hooks, pick: (eligible: (id: string) => boolean) => string | null,
-  ready: (id: string) => boolean) {
+  ready: (id: string) => boolean, manual = enc.skillMode === 'manual' && caster.team === 'hero') {
   const cls = caster.anim.id as LanternClass;
   const aims = new Map<string, Combatant>();
-  const manual = enc.skillMode==='manual' && caster.team==='hero';
   const allies = party(enc,caster);
   const foe = opponents(enc,caster,h);
   for (const action of skillsByClass[cls]) {
@@ -553,17 +552,17 @@ export function releaseLantern(enc:Encounter,h:Hooks,actor:Combatant,target:Comb
   if (projectile) {
     const travelsToActor=['nature-bolt','soul-bolt','ice-shard','rejuvenation','soul-curse'].includes(action);
     const duration=Math.max(70,1000*dist(start,at)/(action==='frost-lance'?12:8));
-    const flight:Flight={actor,id,attackId:attack.id,start,end:{...at},target:travelsToActor?target:undefined, primary: action==='frost-lance' ? target.id : undefined,
+    const flight:Flight={actor,id,attackId:attack.id,start,end:{...at},target:travelsToActor?target:undefined, primary: action==='frost-lance' && !attack.fieldAim ? target.id : undefined,
       from:enc.timeMs,until:enc.timeMs+duration,damage,hit:new Set()};
     world(enc).flights.push(flight);
     lanternFx(enc,cls,projectile,start,{actor:actor.id,socket,destination:at,travelMs:duration,
       target:travelsToActor?target.id:undefined,groundDestination:action==='bloom' || action==='frozen-ground'});
     return;
   }
-  resolve(enc,h,actor,target,at,id,attack.id,damage);
+  resolve(enc,h,actor,target,at,id,attack.id,damage,!!attack.fieldAim);
 }
 
-function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridPoint,id:string,attackId:number,damage:number) {
+function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridPoint,id:string,attackId:number,damage:number,manualGround=false) {
   const cls=actor.anim.id as LanternClass;
   const action=lanternAction(cls,id);
   const now=enc.timeMs;
@@ -732,7 +731,7 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
       break;
     case 'corpse-explosion': {
       const all=world(enc).souls;
-      const soul=all.filter(v=>v.team!==actor.team && v.until>now && dist(actor.pos,v.at)<=5 && h.clear(enc,actor.pos,v.at))
+      const soul=all.filter(v=>(!manualGround || dist(gridCenter(v.at),at)<1e-6) && v.team!==actor.team && v.until>now && dist(actor.pos,v.at)<=5 && h.clear(enc,actor.pos,v.at))
         .sort((a,b)=>dist(a.at,at)-dist(b.at,at))[0];
       const center=gridCenter(soul?.at??at);
       if(soul) all.splice(all.indexOf(soul),1);
@@ -911,7 +910,7 @@ export function stepLantern(enc:Encounter,h:Hooks) {
         .sort((a,b)=>a.along-b.along);
       for(const {a} of aim){
         const count=p.hit.size;
-        const primary = a.id === p.primary;
+        const primary = p.primary ? a.id === p.primary : count === 0;
         if (count >= 4) break;
         if (!primary && count === 3 && p.primary && !p.hit.has(p.primary) &&
           opponents(enc,p.actor,h).some(candidate => candidate.id === p.primary)) continue;

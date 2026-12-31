@@ -49,7 +49,7 @@ describe('skill preview "How it scales" formula', () => {
     const crusader = ROSTER.find((t) => t.id === 'crusader')!;
     const stats = deriveStats(crusader, attrs, undefined, undefined, undefined, undefined, 20);
     const rows = new Map(computeSkillPreviewStats('crusader-judgement-smite', 3, stats)!.formula);
-    expect(rows.get('Build bonus')).toMatch(/^4% per VIT \(10\) = \+40%$/);
+    expect(rows.get('Build bonus')).toMatch(/^4% per VIT \(25\) = \+100%$/);
     expect(rows.get('Level power')).toContain('Next Lv 4');
   });
 });

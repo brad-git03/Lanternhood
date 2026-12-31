@@ -145,6 +145,21 @@ const ITEM_SCALE = 1;
 const ITEM_BOB = [0, 1, 2, 1];
 const ITEM_LAYOUT: AltarLayout = { frame: [32 * ITEM_SCALE, 40 * ITEM_SCALE], anchor: [16 * ITEM_SCALE, 38 * ITEM_SCALE], idleMs: [200, 200, 200, 200] };
 
+const STARTER_CLASS_ART: Readonly<Record<string, GachaClassArt>> = {
+  warden: {
+    layers: ['characters/lantern-warden/source/blender/out/lantern-warden-preview-idle-4dir.png'],
+    frame: [48, 48], anchor: [24, 45], idleMs: [180, 180, 180, 180, 180, 180],
+  },
+  wizard: {
+    layers: ['characters/wizard/source/blender/out/wizard-preview-idle-4dir.png'],
+    frame: [48, 48], anchor: [24, 45], idleMs: [180, 180, 180, 180, 180, 180],
+  },
+  priest: {
+    layers: ['characters/priest/source/blender/out/priest-preview-idle-4dir.png'],
+    frame: [48, 48], anchor: [24, 45], idleMs: [180, 180, 180, 180, 180, 180],
+  },
+};
+
 /** Resolve a class, skin or item to its altar art. */
 export function altarEntry(ref: AltarRef): AltarEntry | undefined {
   if (ref.kind === 'item') {
@@ -164,10 +179,12 @@ export function altarEntry(ref: AltarRef): AltarEntry | undefined {
       }),
     };
   }
-  const entry = ref.kind === 'skin' ? GACHA_SKIN_BY_ID[ref.id] : GACHA_CLASS_BY_ID[ref.id];
-  if (!entry) return undefined;
+  const art = ref.kind === 'skin'
+    ? GACHA_SKIN_BY_ID[ref.id]?.art
+    : (GACHA_CLASS_BY_ID[ref.id]?.art ?? STARTER_CLASS_ART[ref.id]);
+  if (!art) return undefined;
   const key = `${ref.kind}:${ref.id}`;
-  return { key, layout: entry.art, load: () => cachedArt(key, () => layeredFrames(entry.art)) };
+  return { key, layout: art, load: () => cachedArt(key, () => layeredFrames(art)) };
 }
 
 // Shared art, loaded once per session.

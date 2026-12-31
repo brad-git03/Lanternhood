@@ -206,6 +206,7 @@ export class Expedition {
     this.scene.paused = false;
     // Wave seeds derive from the run seed: one PRNG stream carries through every wave.
     this.scene.start(levelSetup(level, difficulty), {
+      fieldControls: this.store.state.fieldControls,
       recruits: homeRecruits(this.store.state.home),
       recruitBaseStats: this.heroStats(false),
       activeParty: this.store.state.activeParty,

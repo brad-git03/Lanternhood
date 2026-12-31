@@ -16,6 +16,7 @@ interface ActiveBuffView {
   remainingMs: number;
   totalMs: number;
   description: string;
+  harmful?: boolean;
   kind: 'shield' | 'guard' | 'song' | 'evasion';
 }
 
@@ -151,31 +152,31 @@ function collectHeroBuffs(actor: Combatant, now: number): ActiveBuffView[] {
   if (woundUntil > now) {
     const id = 'samurai-thousand-petal-tempest';
     out.push({key:'petal-wound',name:'Petal Wound',iconUrl:SKILL_ICONS[id],remainingMs:woundUntil-now,
-      totalMs:5000,kind:'guard',description:'20% slower attacks.'});
+      totalMs:5000,kind:'guard',harmful:true,description:'20% slower attacks.'});
   }
   const curseUntil = actor.deathsCurseUntilMs ?? 0;
   if (curseUntil > now) {
     const id = 'reaper-last-reaping';
     out.push({key:'deaths-curse',name:"Death's Curse",iconUrl:SKILL_ICONS[id],remainingMs:curseUntil-now,
-      totalMs:5000,kind:'guard',description:'40% reduced incoming healing.'});
+      totalMs:5000,kind:'guard',harmful:true,description:'40% reduced incoming healing.'});
   }
   const armorUntil = actor.fracturedArmorUntilMs ?? 0;
   if (armorUntil > now) {
     const id = 'brawler-heaven-shattering-fist';
     out.push({key:'fractured-armor',name:'Fractured Armor',iconUrl:SKILL_ICONS[id],remainingMs:armorUntil-now,
-      totalMs:5000,kind:'guard',description:'20% reduced physical defense.'});
+      totalMs:5000,kind:'guard',harmful:true,description:'20% reduced physical defense.'});
   }
   const brokenUntil = actor.brokenEquipmentUntilMs ?? 0;
   if (brokenUntil > now) {
     const id = 'merchant-runaway-fortune';
     out.push({key:'broken-equipment',name:'Broken Equipment',iconUrl:SKILL_ICONS[id],remainingMs:brokenUntil-now,
-      totalMs:6000,kind:'guard',description:'20% reduced physical defense.'});
+      totalMs:6000,kind:'guard',harmful:true,description:'20% reduced physical defense.'});
   }
   const deepWoundUntil = actor.deepWoundUntilMs ?? 0;
   if (deepWoundUntil > now) {
     const id = 'rogue-thousand-cuts';
     out.push({key:'deep-wound',name:'Deep Wound',iconUrl:SKILL_ICONS[id],remainingMs:deepWoundUntil-now,
-      totalMs:5000,kind:'guard',description:'30% ATK/s bleed and 25% reduced incoming healing.'});
+      totalMs:5000,kind:'guard',harmful:true,description:'30% ATK/s bleed and 25% reduced incoming healing.'});
   }
   return out;
 }
@@ -193,24 +194,24 @@ const flatWalkSheets = import.meta.glob<string>('../../assets/characters/*/*-bod
 });
 
 // Top-left of the 24 px head crop within the first southwest frame.
-const portraitCrops: Record<string, { x: number; y: number; frameHeight?: number }> = {
+export const PORTRAIT_CROPS: Readonly<Record<string, { x: number; y: number; frameHeight?: number }>> = {
   'lantern-warden': { x: 10, y: 5 },
   'crimson-knight': { x: 10, y: 5 },
   wizard: { x: 11, y: 7 },
   priest: { x: 11, y: 7 },
   bard: { x: 12, y: 9 },
   merchant: { x: 19, y: 16, frameHeight: 64 },
-  rogue: { x: 10, y: 9 },
-  ninja: { x: 13, y: 8 },
+  rogue: { x: 35, y: 34, frameHeight: 96 },
+  ninja: { x: 9, y: 12 },
   brawler: { x: 12, y: 7 },
   crusader: { x: 19, y: 12, frameHeight: 56 },
   gunner: { x: 17, y: 11, frameHeight: 56 },
-  reaper: { x: 28, y: 20, frameHeight: 88 },
+  reaper: { x: 24, y: 30, frameHeight: 88 },
   dragoon: { x: 44, y: 34, frameHeight: 96 },
-  samurai: { x: 52, y: 28, frameHeight: 96 },
+  samurai: { x: 52, y: 34, frameHeight: 96 },
   'aegis-sage': { x: 20, y: 13, frameHeight: 64 },
   alchemist: { x: 20, y: 15, frameHeight: 64 },
-  archer: { x: 13, y: 8 },
+  archer: { x: 10, y: 10 },
   fencer: { x: 36, y: 31, frameHeight: 96 },
   druid: { x: 20, y: 15, frameHeight: 64 },
   necromancer: { x: 20, y: 15, frameHeight: 64 },
@@ -271,7 +272,7 @@ function fraction(value: number, max: number): number {
 export function getPortraitStyle(portrait: string): { backgroundImage: string; backgroundPosition: string } | null {
   const base = RECRUIT_KIT[portrait] ?? portrait;
   const kit = base === 'warden' ? portrait === 'warden' ? 'lantern-warden' : 'crimson-knight' : base;
-  const crop = portraitCrops[kit];
+  const crop = PORTRAIT_CROPS[kit];
   const url = renderedWalk[`../../assets/characters/${kit}/source/blender/out/${kit}-preview-walk-4dir.png`]
     ?? walkSheets[`../../assets/characters/${kit}/modular/${kit}-body-walk-4dir.png`]
     ?? flatWalkSheets[`../../assets/characters/${kit}/${kit}-body-walk-4dir.png`];

@@ -3,6 +3,7 @@
 // - Tug-of-war Guild HP (1000 each) + 180s match timer + Central Crystal Citadel
 // - Hybrid movement (click/tap rally + idle auto-march to crystal) with formation & role spacing
 // - Threat-first targeting, Mirror Class Skill AI, 6s base respawns, and crystal regen aura
+import { manualFieldMovement } from './fieldControls';
 import { CHARACTERS, type CombatStats } from './characters';
 import {
   createClassCombatant,
@@ -208,6 +209,7 @@ export interface GuildWarState {
   partyOrder: string[];
   progressionSnapshot: Progression;
   trail: FormationTrail;
+  trailLeaderId?: string;
   followers: Record<string, FormationFollower>;
   leaderMoveFollower: FormationFollower;
   enemyFollowers: Record<string, FormationFollower>;
@@ -483,9 +485,19 @@ function stepHybridMovement(war: GuildWarState, dt: number): void {
     (a) => !a.summon && a.team === 'hero' && a.id !== 'crystal-seal' && a.state !== 'dead' && a.state !== 'gone',
   );
   if (livingHeroes.length > 0) {
+    const control = war.encounter.fieldControl;
+    const index = livingHeroes.findIndex(a => a.id === control?.leaderId);
+    if (index > 0) livingHeroes.unshift(...livingHeroes.splice(index, 1));
     const leader = livingHeroes[0];
+    if (war.trailLeaderId !== leader.id) {
+      war.trailLeaderId = leader.id;
+      war.trail = new FormationTrail(leader.pos);
+      war.leaderMoveFollower = new FormationFollower();
+    }
     const goal = war.playerMoveOrder ?? war.crystal.pos;
-    if (leader.state === 'idle' && !leader.attack) {
+    const autoMarch = !control || (index >= 0 && control.automation.movement && !manualFieldMovement(control)
+      && !control.reservedSkill && !war.encounter.queuedSkills.some(q => q.actorId === leader.id));
+    if (autoMarch && leader.state === 'idle' && !leader.attack) {
       const d = Math.hypot(goal.gx - leader.pos.gx, goal.gy - leader.pos.gy);
       if (d > 0.65) {
         const nextPos = war.leaderMoveFollower.step(
@@ -499,13 +511,13 @@ function stepHybridMovement(war: GuildWarState, dt: number): void {
           leader.pos = nextPos;
           leader.state = 'walk';
           leader.walkMs += dt;
-          war.trail.record(leader.pos, livingHeroes.length - 1);
         }
       } else if (war.playerMoveOrder) {
         war.playerMoveOrder = null;
       }
     }
 
+    war.trail.record(leader.pos, livingHeroes.length - 1);
     const pattern = fitFormationPattern(war.progressionSnapshot.formationPattern, livingHeroes.length - 1);
     const goals = marchGoals(war.trail, leader.pos, leader.facing, pattern, war.room);
     for (let i = 1; i < livingHeroes.length; i++) {

@@ -223,6 +223,36 @@
 .summon-dialog .summon-dots button[aria-selected="true"]::before { background: var(--tier); }
 
 /* altar */
+.summon-dialog.class-box-ritual {
+  width: min(820px, calc(100vw - 16px), calc((100dvh - 16px) * 16 / 9));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  aspect-ratio: 16 / 9;
+  position: fixed;
+  overflow: hidden;
+  background: #17131e;
+}
+.class-box-ritual .summon-nameplate .cls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.class-box-ritual .summon-nameplate img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.class-box-ritual button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .class-box-ritual .summon-nameplate { transition: none; }
+}
+
 .summon-stage canvas {
   display: block;
   width: 100%;

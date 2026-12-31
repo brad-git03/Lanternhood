@@ -5,6 +5,8 @@ import { impactTimeMs } from './clips';
 import {
   attackCycleMs, bodyRadius, createClassCombatant, createEncounter, effectiveAttackRange, runToCompletion, SETUPS, stepEncounter, troopHealth, type Encounter, type EncounterEvent,
 } from './encounter';
+import { defenseElement } from './encounter';
+import { elementMultiplier } from './elements';
 import { createProgression } from './progression';
 import { deriveStats, PRIEST_TROOP, troopCycleMs, WIZARD_TROOP } from './troops';
 
@@ -76,19 +78,31 @@ describe('caster projectiles', () => {
     if (hits[0]) expect(hits[0].t).toBeGreaterThan(rel.t);
   });
 
-  it('a fireball deals round(3 + MATK × 0.5): 7 for the Wizard, 6 for the Priest', () => {
-    const enc = runToCompletion(createEncounter(party));
-    // Basic fireballs only; Firebolt and Radiant Bolt are class skills with their own damage.
-    for (const h of ofType(enc, 'hit').filter((x) => x.projectileId !== undefined && !x.critical && !x.skillId)) {
-      expect(h.damage).toBe(h.attacker === 'wizard' ? 7 : 6);
+  it('basic caster projectiles use the class ratio and the elemental matchup', () => {
+    const enc = runToCompletion(createEncounter(sturdy, { skillMode: 'manual' }));
+    for (const id of ['wizard', 'priest'] as const) {
+      const caster = enc.actors.find((actor) => actor.id === id)!;
+      const hit = ofType(enc, 'hit').find((event) => event.attacker === id && event.projectileId !== undefined)!;
+      expect(hit).toBeDefined();
+      const { baseDamage, matkCoefficient } = CASTER_KITS[id].spell;
+      const target = enc.actors.find((actor) => actor.id === hit.target)!;
+      const base = Math.round(baseDamage + caster.stats.magicAttack * matkCoefficient);
+      expect(hit.damage).toBe(Math.round(base * elementMultiplier(hit.element ?? 'neutral', defenseElement(target))));
     }
   });
 
   it('a projectile whose target dies in flight fizzles instead of hitting', () => {
-    const enc = runToCompletion(createEncounter(party));
-    const released = ofType(enc, 'cast-release').map((e) => e.projectileId);
-    const resolved = [...ofType(enc, 'hit').map((h) => h.projectileId), ...ofType(enc, 'projectile-expire').map((e) => e.projectileId)];
-    for (const id of released) expect(resolved.filter((r) => r === id)).toHaveLength(1);
+    const enc = createEncounter(sturdy, { skillMode: 'manual' });
+    for (let step = 0; step < 600 && enc.projectiles.length === 0; step++) stepEncounter(enc);
+    const projectile = enc.projectiles[0];
+    expect(projectile).toBeDefined();
+    const target = enc.actors.find((actor) => actor.id === projectile.target)!;
+    target.hp = 0;
+    target.state = 'dead';
+    stepEncounter(enc);
+    expect(ofType(enc, 'hit').some((event) => event.projectileId === projectile.id)).toBe(false);
+    const expired = ofType(enc, 'projectile-expire').filter((event) => event.projectileId === projectile.id);
+    expect(expired).toMatchObject([{ reason: 'target-lost' }]);
     expect(enc.projectiles).toHaveLength(0);
   });
 

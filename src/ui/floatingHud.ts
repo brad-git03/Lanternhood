@@ -20,6 +20,7 @@ import { getPortraitStyle } from './partyCards';
 import type { Location } from './overworld';
 import { mountWorldMap } from './worldMap';
 import { mountMinimap } from './minimap';
+import { mountPartyQuestHud } from './partyQuestHud';
 import { mountMonsterAlbum } from './monsterCards';
 import { mountAdventureGuide } from './adventureGuide';
 import { countClaimableMilestones } from '../sim/monsterAlbum';
@@ -63,6 +64,8 @@ export interface FloatingHudOptions {
 
 export interface FloatingHudHandle {
   topBar: HTMLElement;
+  questHost: HTMLElement;
+  revealQuest: () => void;
   refresh: () => void;
 }
 
@@ -127,6 +130,7 @@ export function mountFloatingHud({
         </div>
       </div>
     </section>
+    <div class="fh-map-metrics" hidden>
     <span class="fh-fps" id="fh-fps" data-tier="good" title="Gameplay frame rate and ping">
       <i aria-hidden="true"></i>
       <b id="fh-fps-val">-- FPS · -- ms</b>
@@ -137,6 +141,7 @@ export function mountFloatingHud({
         <b id="fh-drop-penalty-val">Drop 100%</b>
       </button>
       <div class="fh-drop-popover" id="fh-drop-popover" role="tooltip" hidden></div>
+    </div>
     </div>
 
     <div class="mobile-menu-scrim" hidden></div>
@@ -252,6 +257,26 @@ export function mountFloatingHud({
     </nav>
   `;
   appRoot.prepend(bar);
+  const partyQuest = mountPartyQuestHud(bar, store, () => {
+    const location = getLocation();
+    if (location === 'crypt') return scene.encounter;
+    if (isWildMap(location)) {
+      const fields = world?.activeFields;
+      return fields?.mapId === location ? fields.encounter : undefined;
+    }
+    if (location === 'bossraid' || location === 'guildwar' || location === 'dummytest') {
+      return world?.partyInput.session?.encounter;
+    }
+    return location === 'home' ? world?.activeRaid?.encounter : undefined;
+  });
+  const playerCard = bar.querySelector<HTMLElement>('.player-hud-card')!;
+  const positionParty = () => {
+    const rect = playerCard.getBoundingClientRect();
+    appRoot.style.setProperty('--player-card-right', rect.right + 'px');
+    appRoot.style.setProperty('--player-card-top', rect.top + 'px');
+  };
+  new ResizeObserver(positionParty).observe(playerCard);
+  window.addEventListener('resize', positionParty);
   new ResizeObserver(() => {
     const top = Number.parseFloat(getComputedStyle(bar).top);
     appRoot.style.setProperty('--floating-hud-bottom', `${top + bar.offsetHeight + 8}px`);
@@ -276,6 +301,18 @@ export function mountFloatingHud({
             <span>Adventurer Rank</span>
             <strong id="settings-rank-val">Rank 1 · Lantern Initiate</strong>
           </div>
+          <label class="settings-field">
+            <span>Party controls</span>
+            <select id="settings-field-input">
+              <option value="controller">Controller mode</option>
+              <option value="desktop">Desktop mode</option>
+            </select>
+            <small id="settings-field-help"></small>
+          </label>
+          <label class="settings-toggle-row">
+            <span>Target Snap (Desktop Aim)</span>
+            <input id="settings-target-snap" type="checkbox" checked>
+          </label>
           <label class="settings-field">
             <span>Crypt Zoom</span>
             <select id="settings-zoom-select">
@@ -391,6 +428,11 @@ export function mountFloatingHud({
   const cpEl = $('fh-cp');
   const fpsEl = $('fh-fps');
   const fpsValEl = $('fh-fps-val');
+  const metrics = bar.querySelector<HTMLElement>('.fh-map-metrics')!;
+  const dropWrapEl = $('fh-drop-wrap');
+  const dropPenaltyBtn = $<HTMLButtonElement>('fh-drop-penalty');
+  const dropValEl = $('fh-drop-penalty-val');
+  const dropPenaltyPop = $('fh-drop-popover');
   const goldWrapEl = $('fh-gold-wrap');
   const goldEl = $('fh-gold');
   const marksWrapEl = $('fh-marks-wrap');
@@ -432,6 +474,7 @@ export function mountFloatingHud({
   }
 
   function syncMenuLayout(): void {
+    const focused = document.activeElement;
     quickDock.hidden = false;
     if (mobileLayout.matches) {
       quickGrid.append(...mobileDrawerQuickButtons);
@@ -439,7 +482,10 @@ export function mountFloatingHud({
     } else {
       menuToggle.before(...desktopPinnedButtons);
     }
-    setMenuOpen(false);
+    if (focused instanceof HTMLButtonElement && (quickDock.contains(focused) || gameMenu.contains(focused))) {
+      if (focused.getClientRects().length) focused.focus({ preventScroll: true });
+      else if (!gameMenu.hidden) menuClose.focus({ preventScroll: true });
+    }
   }
   mobileLayout.addEventListener('change', syncMenuLayout);
   syncMenuLayout();
@@ -581,6 +627,15 @@ export function mountFloatingHud({
   const nameInput = $<HTMLInputElement>('settings-name-input');
   const uidVal = $('settings-uid-val');
   const settingsRankVal = $('settings-rank-val');
+  const fieldInput = $<HTMLSelectElement>('settings-field-input');
+  const targetSnapInput = $<HTMLInputElement>('settings-target-snap');
+  function showFieldInput(): void {
+    fieldInput.value = store.state.fieldControls.inputMode;
+    targetSnapInput.checked = store.state.fieldControls.targetSnap !== false;
+    $('settings-field-help').textContent = fieldInput.value === 'desktop'
+      ? 'Click to move. A aims attack, Q/W/R use skills, E dashes, backtick (`) switches troops, move mouse to screen edge to pan wild maps, and F1 recenters.'
+      : 'Move with the joystick, WASD or arrows. Use the action buttons or keyboard shortcuts.';
+  }
   const zoomSelect = $<HTMLSelectElement>('settings-zoom-select');
   const hudScaleInput = $<HTMLInputElement>('settings-hud-scale');
   const hudScaleVal = $('settings-hud-scale-val');
@@ -670,8 +725,6 @@ export function mountFloatingHud({
   journalBtn.addEventListener('click', () => {
     onOpenJournal?.();
   });
-  const dropPenaltyBtn = bar.querySelector<HTMLButtonElement>('#fh-drop-penalty');
-  const dropPenaltyPop = bar.querySelector<HTMLElement>('#fh-drop-popover');
   if (dropPenaltyBtn && dropPenaltyPop) {
     dropPenaltyBtn.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -792,39 +845,35 @@ export function mountFloatingHud({
     showSound(p.sound);
     fpsEl.hidden = !p.showFps;
     setFpsMeterActive(p.showFps);
-    const dropWrapEl = bar.querySelector<HTMLElement>('#fh-drop-wrap');
-    const dropBtnEl = bar.querySelector<HTMLButtonElement>('#fh-drop-penalty');
-    const dropValEl = bar.querySelector<HTMLElement>('#fh-drop-penalty-val');
-    const dropPopEl = bar.querySelector<HTMLElement>('#fh-drop-popover');
-    if (dropWrapEl && dropBtnEl && dropValEl && dropPopEl) {
-      const stage = getActiveFieldStage?.() ?? 1;
-      const range = isWildMap(loc) && hasFieldStages(loc) ? fieldStageMonsterLevelRange(loc, stage) : null;
-      if (range) {
-        const partyLevel = p.activeParty.reduce((max, id) => Math.max(max, getTroopProgress(p, id).level), 1);
-        const pctAtMin = levelGapDropPct(partyLevel - range.min);
-        const pctAtMax = levelGapDropPct(partyLevel - range.max);
-        const lowPct = Math.min(pctAtMin, pctAtMax);
-        const highPct = Math.max(pctAtMin, pctAtMax);
-        if (lowPct < 100) {
-          const pctText = lowPct === highPct ? `${lowPct}%` : `${lowPct}–${highPct}%`;
-          const lvlText = range.min === range.max ? `Lv. ${range.min}` : `Lv. ${range.min}–${range.max}`;
-          dropWrapEl.hidden = false;
-          dropBtnEl.dataset.tier = lowPct <= 60 ? 'low' : 'warn';
-          dropValEl.textContent = `Drop ${pctText}`;
-          const tip = `Stage monsters: ${lvlText} · Highest party hero: Lv. ${partyLevel}\n${DROP_LEVEL_FACTOR_TOOLTIP}`;
-          dropBtnEl.title = tip;
-          dropPopEl.textContent = tip;
-        } else {
-          dropWrapEl.hidden = true;
-          dropPopEl.hidden = true;
-          dropBtnEl.setAttribute('aria-expanded', 'false');
-        }
-      } else {
-        dropWrapEl.hidden = true;
-        dropPopEl.hidden = true;
-        dropBtnEl.setAttribute('aria-expanded', 'false');
+    const stage = getActiveFieldStage?.() ?? 1;
+    const range = isWildMap(loc) && hasFieldStages(loc) ? fieldStageMonsterLevelRange(loc, stage) : null;
+    let dropVisible = false;
+    if (range) {
+      const partyLevel = p.activeParty.reduce((max, id) => Math.max(max, getTroopProgress(p, id).level), 1);
+      const pctAtMin = levelGapDropPct(partyLevel - range.min);
+      const pctAtMax = levelGapDropPct(partyLevel - range.max);
+      const lowPct = Math.min(pctAtMin, pctAtMax);
+      const highPct = Math.max(pctAtMin, pctAtMax);
+      if (lowPct < 100) {
+        const pctText = lowPct === highPct ? `${lowPct}%` : `${lowPct}–${highPct}%`;
+        const lvlText = range.min === range.max ? `Lv. ${range.min}` : `Lv. ${range.min}–${range.max}`;
+        dropVisible = true;
+        dropPenaltyBtn.dataset.tier = lowPct <= 60 ? 'low' : 'warn';
+        dropValEl.textContent = `Drop ${pctText}`;
+        const tip = `Stage monsters: ${lvlText} · Highest party hero: Lv. ${partyLevel}\n${DROP_LEVEL_FACTOR_TOOLTIP}`;
+        dropPenaltyBtn.title = tip;
+        dropPenaltyPop.textContent = tip;
       }
     }
+    dropWrapEl.hidden = !dropVisible;
+    if (!dropVisible) {
+      dropPenaltyPop.hidden = true;
+      dropPenaltyBtn.setAttribute('aria-expanded', 'false');
+    }
+    metrics.hidden = fpsEl.hidden && dropWrapEl.hidden;
+    const metricsHost = minimap?.metricsHost ?? bar;
+    if (metrics.parentElement !== metricsHost) metricsHost.append(metrics);
+    partyQuest.refresh(claimableTotal);
     syncTodBadge(dayNightClock.getState());
     todBtn.hidden = !isOutdoorMap(loc);
     applyHudScale(p.hudScale);
@@ -855,7 +904,7 @@ export function mountFloatingHud({
     todBtn.setAttribute('aria-label', `Time of day: ${st.phaseLabel}, ${modeLabel}`);
   }
   todBtn.addEventListener('click', () => {
-    sound.play('ui_click');
+    sound.ui('ui_button-click');
     syncTodBadge(dayNightClock.cycleMode());
   });
   dayNightClock.subscribe(syncTodBadge);
@@ -951,6 +1000,7 @@ export function mountFloatingHud({
   });
 
   function openSettingsModal(): void {
+    showFieldInput();
     const p = store.state;
     const tier = getRankTier(p.adventurerRank);
     nameInput.value = p.playerName;
@@ -968,7 +1018,7 @@ export function mountFloatingHud({
   }
   settingsBtn.addEventListener('click', openSettingsModal);
   avatarBtn.addEventListener('click', () => {
-    sound.play('ui_click');
+    sound.ui('ui_button-click');
     openSettingsModal();
   });
   $('settings-close').addEventListener('click', () => settingsModal.close());
@@ -981,6 +1031,42 @@ export function mountFloatingHud({
     } else {
       settingsStatus.textContent = 'Enter a valid name.';
       settingsStatus.className = 'save-state failed';
+    }
+  });
+  fieldInput.addEventListener('change', async () => {
+    const inputMode = fieldInput.value === 'desktop' ? 'desktop' : 'controller';
+    fieldInput.disabled = true;
+    try {
+      const result = await store.commit(p => ({
+        ok: true, state: { ...p, fieldControls: { ...p.fieldControls, inputMode } },
+      }));
+      if (!result.ok) throw new Error('Control setting rejected');
+      settingsStatus.textContent = 'Party controls saved.';
+      settingsStatus.className = 'save-state credited';
+    } catch {
+      settingsStatus.textContent = 'Could not save party controls.';
+      settingsStatus.className = 'save-state failed';
+    } finally {
+      fieldInput.disabled = false;
+      showFieldInput();
+    }
+  });
+  targetSnapInput.addEventListener('change', async () => {
+    const targetSnap = targetSnapInput.checked;
+    targetSnapInput.disabled = true;
+    try {
+      const result = await store.commit(p => ({
+        ok: true, state: { ...p, fieldControls: { ...p.fieldControls, targetSnap } },
+      }));
+      if (!result.ok) throw new Error('Target snap setting rejected');
+      settingsStatus.textContent = 'Target snap saved.';
+      settingsStatus.className = 'save-state credited';
+    } catch {
+      settingsStatus.textContent = 'Could not save target snap.';
+      settingsStatus.className = 'save-state failed';
+    } finally {
+      targetSnapInput.disabled = false;
+      showFieldInput();
     }
   });
   raidsDisabledInput.addEventListener('change', async () => {
@@ -1398,5 +1484,5 @@ export function mountFloatingHud({
   window.setInterval(refresh, 400);
   refresh();
 
-  return { topBar: bar, refresh };
+  return { topBar: bar, questHost: partyQuest.quest, revealQuest: partyQuest.revealQuest, refresh };
 }

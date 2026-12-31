@@ -33,6 +33,7 @@ export function cloneDevConfig(cfg: DevConfig): DevConfig {
     miningSiteOpenToAll: cfg.miningSiteOpenToAll,
     cryptAdminPreview: cfg.cryptAdminPreview,
     cryptPublicAccess: cfg.cryptPublicAccess,
+    exclusiveClassShopOpen: cfg.exclusiveClassShopOpen,
     featureOverrides: { ...cfg.featureOverrides },
   };
 }
@@ -48,6 +49,7 @@ export function countConfigChanges(saved: DevConfig, draft: DevConfig): number {
   if (saved.miningSiteOpenToAll !== draft.miningSiteOpenToAll) diff++;
   if (saved.cryptAdminPreview !== draft.cryptAdminPreview) diff++;
   if (saved.cryptPublicAccess !== draft.cryptPublicAccess) diff++;
+  if (saved.exclusiveClassShopOpen !== draft.exclusiveClassShopOpen) diff++;
   const keys = new Set([...Object.keys(saved.featureOverrides), ...Object.keys(draft.featureOverrides)]);
   for (const k of keys) {
     if ((saved.featureOverrides[k] ?? 'auto') !== (draft.featureOverrides[k] ?? 'auto')) {
@@ -330,6 +332,10 @@ export function renderLiveConfigTab(args: LiveConfigTabRenderArgs): string {
               <small class="muted">When enabled, verified admins can enter the Crypt.</small>
             </div>
             <input type="checkbox" id="cfg-cryptAdminPreview" data-bool-key="cryptAdminPreview" ${draftConfig.cryptAdminPreview ? 'checked' : ''} />
+          </label>
+          <label class="toggle-row" for="cfg-exclusiveClassShopOpen">
+            <span><strong>Exclusive class listings</strong><small>Restore exclusive class purchases in the shop.</small></span>
+            <input type="checkbox" id="cfg-exclusiveClassShopOpen" data-bool-key="exclusiveClassShopOpen" ${draftConfig.exclusiveClassShopOpen ? 'checked' : ''} />
           </label>
           <label class="toggle-row" for="cfg-cryptPublicAccess">
             <div>

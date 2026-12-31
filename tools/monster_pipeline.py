@@ -167,6 +167,8 @@ No text, no labels, no grid lines, no ground cast shadow. Pure flat #FF00FF mage
 
     # Action prompts (2 rows: SE front-right + NE back-right; pipeline mirrors SE->SW & NE->NW)
     is_boss = bool(monster.get("isBoss"))
+    atk_frames = get_clip_config(roster, monster, "attack")["frames"] if "attack" in actions else 8
+    death_frames = get_clip_config(roster, monster, "death")["frames"] if "death" in actions else 8
     action_beats: dict[str, tuple[str, str, str]] = {
         "idle": (
             "6-frame seamless breathing/idle loop",
@@ -182,13 +184,13 @@ No text, no labels, no grid lines, no ground cast shadow. Pure flat #FF00FF mage
             "Keep locomotion centered in each cell (in-place cycle, no horizontal drift across cells). Keep consistent silhouette scale across all 8 frames.",
         ),
         "attack": (
-            f"{'10' if is_boss else '8'}-frame crisp combat attack ({monster['attackDesc']})",
+            f"{atk_frames}-frame crisp combat attack ({monster['attackDesc']})",
             (
                 "F1 ready stance -> F2 anticipation windup -> F3 deep windup -> F4 coiled apex windup -> F5 IMPACT STRIKE (heavy snap forward, optional crisp pixel-art motion smear) -> F6 heavy follow-through -> F7 hold follow-through -> F8 recoil -> F9 recover -> F10 return to ready stance."
-                if is_boss
+                if atk_frames >= 10
                 else "F1 ready stance -> F2 anticipation windup -> F3 coiled peak windup -> F4 IMPACT STRIKE (fast snap forward, optional tiny 2-3px pixel-art motion smear) -> F5 follow-through -> F6 recoil -> F7 recover -> F8 return to ready stance."
             ),
-            "Frame 5 (index 4) MUST be the clear peak hit/impact pose." if is_boss else "Frame 4 (index 3) MUST be the clear peak hit/impact pose.",
+            "Frame 5 (index 4) MUST be the clear peak hit/impact pose." if atk_frames >= 10 else "Frame 4 (index 3) MUST be the clear peak hit/impact pose.",
         ),
         "cast": (
             f"8-frame boss skill cast ({monster.get('castDesc', monster['attackDesc'])})",
@@ -201,13 +203,13 @@ No text, no labels, no grid lines, no ground cast shadow. Pure flat #FF00FF mage
             "Keep body anchored near center so hit recoil reads punchy without drifting out of cell.",
         ),
         "death": (
-            f"{'10' if is_boss else '8'}-frame defeat/collapse sequence ({monster['deathDesc']})",
+            f"{death_frames}-frame defeat/collapse sequence ({monster['deathDesc']})",
             (
                 "F1 heavy hit recoil -> F2 stagger back -> F3 losing balance -> F4 knees/body buckling -> F5 falling -> F6 heavy ground impact -> F7 dust/settle bounce -> F8 slackening -> F9 final collapse -> F10 final resting defeated pose on the ground."
-                if is_boss
+                if death_frames >= 10
                 else "F1 hit recoil -> F2 stagger back -> F3 losing balance -> F4 falling -> F5 ground impact -> F6 small settle/bounce -> F7 slackening -> F8 final resting defeated pose on the ground."
             ),
-            f"Final frame (Frame {'10' if is_boss else '8'}) stays flat and still as the held corpse pose.",
+            f"Final frame (Frame {death_frames}) stays flat and still as the held corpse pose.",
         ),
     }
 

@@ -68,7 +68,7 @@ const SKILL_HIT: Record<string, string | null> = {
   'rogue-fan-of-knives': 'hero_rogue_twin-strike',
   'ninja-shuriken-fan': 'hero_ninja_shuriken-hit',
   'ninja-shadow-star': 'hero_ninja_shadow-star-impact',
-  'ninja-thunder-seal': 'hero_wizard_storm-rain-impact',
+  'ninja-thunder-seal': fc('hero_wizard_storm-rain-impact', 'hero_wizard_storm-volley'),
   'brawler-flurry-of-blows': 'hero_brawler_punch',
   'brawler-spinning-kick': null,
   'brawler-comet-drive': 'hero_brawler_punch',
@@ -135,8 +135,8 @@ const SKILL_CAST: Record<string, string> = {
   'brawler-iron-reversal': 'hero_brawler_iron-guard',
   'aegis-sage-arcane-enlightenment': 'hero_sage_enlightenment',
   'aegis-sage-runic-convergence': 'hero_sage_arcane-barrier',
-  'necromancer-abyssal-damnation': 'hero_necromancer_corpse-explosion',
-  'cryomancer-glacial-cataclysm': 'hero_cryomancer_glacial-burst',
+  'necromancer-abyssal-damnation': fc('hero_necromancer_corpse-explosion', 'hero_wizard_fireball-impact'),
+  'cryomancer-glacial-cataclysm': fc('hero_cryomancer_glacial-burst', 'hero_wizard_storm-volley'),
   // Ultimates (every ultimate emits `skill-cast` when it starts).
   'rogue-thousand-cuts': 'hero_rogue_sonic-slash',
   'brawler-heaven-shattering-fist': 'hero_brawler_final-fist-charge',
@@ -162,14 +162,14 @@ const ULTIMATE_FX: Record<string, string> = {
   'ninja-phantom-clone-ambush:ambush-seal-burst': 'hero_ninja_shuriken-overthrow',
   'priest-seraphim-sanctuary:sanctuary-wings': 'hero_priest_renovatio',
   'priest-seraphim-sanctuary:sanctuary-pulse': 'hero_priest_renovatio',
-  'druid-briar-thorn-maelstrom:maelstrom-thorns': 'hero_druid_entangling-roots',
-  'druid-briar-thorn-maelstrom:maelstrom-shatter': 'hero_druid_entangling-roots',
+  'druid-briar-thorn-maelstrom:maelstrom-thorns': fc('hero_druid_entangling-roots', 'combat_buff-apply'),
+  'druid-briar-thorn-maelstrom:maelstrom-shatter': fc('hero_druid_entangling-roots', 'combat_buff-apply'),
   'samurai-thousand-petal-tempest:tempest-finisher': 'hero_samurai_samurai-will',
   'crusader-grand-cross-cathedral:grand-cross-pillars': 'hero_crusader_devotion',
   'aegis-sage-runic-convergence:runic-supernova': 'hero_sage_arcane-barrier',
-  'necromancer-abyssal-damnation:abyssal-implosion': 'hero_necromancer_corpse-explosion',
-  'necromancer-abyssal-damnation:eternal-torment-slam': 'hero_necromancer_corpse-explosion',
-  'cryomancer-glacial-cataclysm:cataclysm-shatter': 'hero_cryomancer_glacial-burst',
+  'necromancer-abyssal-damnation:abyssal-implosion': fc('hero_necromancer_corpse-explosion', 'hero_wizard_fireball-impact'),
+  'necromancer-abyssal-damnation:eternal-torment-slam': fc('hero_necromancer_corpse-explosion', 'hero_wizard_fireball-impact'),
+  'cryomancer-glacial-cataclysm:cataclysm-shatter': fc('hero_cryomancer_glacial-burst', 'hero_wizard_storm-volley'),
   'dragoon-twin-breath-cataclysm:cataclysm-breath': 'hero_dragoon_dragon-dash',
   'dragoon-twin-breath-cataclysm:cataclysm-hit': 'hero_dragoon_dragon-dash-hit',
   'reaper-last-reaping:reaping-slash': 'hero_reaper_grims-reaper',
@@ -178,7 +178,7 @@ const ULTIMATE_FX: Record<string, string> = {
   'gunner-death-carousel:carousel-shockwave': 'hero_gunner_buckshot',
   'warden-trinity-severance:trinity-slash-1': 'hero_warden_sword-spin',
   'warden-trinity-severance:trinity-slash-2': 'hero_warden_sword-spin',
-  'warden-trinity-severance:trinity-final-slash': 'hero_warden_tempered-strike',
+  'warden-trinity-severance:trinity-final-slash': fc('hero_warden_tempered-strike', 'hero_warden_tempered-impact'),
   'archer-gale-prism-barrage:gale-charge': 'hero_archer_sharpshoot-charge',
   'archer-gale-prism-barrage:gale-wave': 'hero_archer_arrow-release',
   'fencer-starpoint-constellation:star-detonation': fc('hero_fencer_thousandfold-finisher', 'hero_rogue_sonic-finisher'),
@@ -479,9 +479,9 @@ export class CombatSfx {
         case 'trigger-rush-cast': sound.play('hero_gunner_reload', { rate: 1.15 }); break;
         case 'trigger-rush-followup': sound.play('hero_gunner_carbine-shot', { rate: 1.25 }); break;
         case 'deadeye-fire': sound.play('hero_gunner_ap-impact', { rate: e.empowered ? 0.9 : 1.0 }); break;
-        case 'withering-brand-cast': sound.play('hero_necromancer_soul-curse'); break;
-        case 'gravebind-field-spawn': sound.play('hero_necromancer_bone-prison'); break;
-        case 'soulbound-legion-cast': sound.play('hero_necromancer_undead-empowerment'); break;
+        case 'withering-brand-cast': sound.play(fc('hero_necromancer_soul-curse', 'hero_wizard_fireball-cast')); break;
+        case 'gravebind-field-spawn': sound.play(fc('hero_necromancer_bone-prison', 'hero_wizard_arcane-ward')); break;
+        case 'soulbound-legion-cast': sound.play(fc('hero_necromancer_undead-empowerment', 'combat_buff-apply')); break;
         case 'stillwater-draw-cast': sound.play('hero_warden_tempered-windup', { rate: 1.2 }); break;
         case 'tempo-break-cast': sound.play('hero_bard_discord'); break;
         case 'serpent-windup': sound.play('monster_serpent_windup'); break;

@@ -6,16 +6,16 @@ import { cellCenter, CRYPT_ROOM } from './room';
 
 it('uses the approved stat progression and clamps its final rank', () => {
   expect([1, 2, 3, 4, 5, 9].map((rank) => blessingAtRank(rank))).toEqual([
+    { damagePct: 6, movePct: 10 },
+    { damagePct: 7, movePct: 10 },
     { damagePct: 8, movePct: 10 },
-    { damagePct: 10, movePct: 12 },
-    { damagePct: 12, movePct: 14 },
-    { damagePct: 14, movePct: 16 },
-    { damagePct: 16, movePct: 18 },
-    { damagePct: 16, movePct: 18 },
+    { damagePct: 9, movePct: 10 },
+    { damagePct: 10, movePct: 10 },
+    { damagePct: 10, movePct: 10 },
   ]);
 });
 
-it('raises physical damage and movement while active, then restores normal movement', () => {
+it('raises damage and movement while active, then restores normal movement', () => {
   const room = { ...CRYPT_ROOM, walls: [] };
   const make = () => createEncounter({
     id: 'blessing-check', label: 'Blessing check', warden: { pos: cellCenter(0, 0), facing: 'se' },
@@ -28,11 +28,11 @@ it('raises physical damage and movement while active, then restores normal movem
   hero.blessing = { ...blessingAtRank(5), untilMs: 15_000, source: 'priest' };
   stepEncounter(baseline);
   stepEncounter(buffed);
-  expect(hero.pos.gx - .5).toBeCloseTo((baseline.actors[0].pos.gx - .5) * 1.18);
+  expect(hero.pos.gx - .5).toBeCloseTo((baseline.actors[0].pos.gx - .5) * 1.10);
   resolveEnemyAreaHit(buffed, hero, foe, 'raid-slam', 100, 100);
   resolveEnemyAreaHit(buffed, hero, foe, 'absolute-zero', 101, 100);
   const hits = buffed.events.filter((event) => event.type === 'hit').filter((event) => event.attackId >= 100);
-  expect(hits.map((event) => event.hpLost)).toEqual([116, 100]);
+  expect(hits.map((event) => event.hpLost)).toEqual([110, 110]);
   buffed.timeMs = 15_000;
   stepEncounter(buffed);
   expect(hero.blessing).toBeUndefined();

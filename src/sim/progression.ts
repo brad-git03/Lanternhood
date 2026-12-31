@@ -5,6 +5,7 @@
 
 import { isRandomClassBox } from './classBoxCatalog';
 import { isFeatureUnlocked } from './featureGates';
+import { fieldPreferences, normalizeFieldPreferences, type FieldControlPreferences } from './fieldControls';
 import { cryptFloorStatus, highestCryptClear, LEVEL_COUNT, type Difficulty } from './dungeon';
 import { CRYPT_MARKS_PER_CLEAR, type DungeonLoot } from './dungeonRewards';
 import { canExpand, DISTRICTS, isOpen } from './overworld';
@@ -90,7 +91,7 @@ import {
   evaluateLanternQuest, LANTERN_QUESTS, normalizeLanternQuests,
   type LanternQuestLog, type LanternQuestNpc, type LanternQuestRewardChoice,
 } from './lanternQuests';
-import { clampFieldStage, fieldStageKey, getFieldStageDef, type FieldStage } from './fieldStages';
+import { clampFieldStage, fieldStageKey, getFieldStageClearKills, getFieldStageDef, type FieldStage } from './fieldStages';
 import type { WildMapId } from './overworld';
 import type { MonsterKind } from './monsters';
 import { LAST_DEFENSE } from './worldOne';
@@ -203,6 +204,7 @@ export interface Progression {
   skins: SkinSave;
   /** Active party troop IDs (for gameplay runs). */
   activeParty: string[];
+  fieldControls: FieldControlPreferences;
   formationPattern: FormationCell[];
   formationPresets: { name: string; party: string[]; pattern: FormationCell[] }[];
   /** History of completed Home Raids (newest first, capped at 30). */
@@ -824,6 +826,7 @@ export function createProgression(): Progression {
     gacha: { pity: 0, skinPity: 0, shards: 0, summons: 0 },
     skins: { owned: [], equipped: {} },
     activeParty: [...DEFAULT_ACTIVE_PARTY],
+    fieldControls: fieldPreferences('hybrid'),
     formationPattern: fitFormationPattern(undefined, DEFAULT_ACTIVE_PARTY.length - 1),
     formationPresets: [],
     raidLogs: [],
@@ -1953,6 +1956,7 @@ export function normalizeProgression(raw: unknown): Progression {
     gacha: normalizeGacha(r.gacha),
     skins: normalizeSkins(r.skins),
     activeParty,
+    fieldControls: normalizeFieldPreferences(r.fieldControls),
     formationPattern: fitFormationPattern(r.formationPattern, activeParty.length - 1),
     formationPresets: normalizeFormationPresets(r.formationPresets),
     raidLogs: normalizeRaidLogs(r.raidLogs),
@@ -2255,9 +2259,10 @@ export function recordFieldKill(
   const nextKills = (p.fieldStageKills[key] ?? 0) + add;
   const fieldStageKills = { ...p.fieldStageKills, [key]: nextKills };
   const def = getFieldStageDef(safeStage);
+  const requiredKills = getFieldStageClearKills(mapId, safeStage);
   const clearedNow = def.clearRequiresBoss
     ? bossDefeated
-    : nextKills >= def.clearKillsRequired;
+    : nextKills >= requiredKills;
   const prevCleared = p.fieldStagesCleared[mapId] ?? 0;
   const fieldStagesCleared = clearedNow && safeStage > prevCleared
     ? { ...p.fieldStagesCleared, [mapId]: safeStage }
@@ -2386,6 +2391,16 @@ export function claimRankTask(
 
   const marksDelta = taskMarksReward(task, devConfig);
   const items = { ...p.items };
+  if (task.consumeItems) {
+    for (const [reqId, rawQty] of Object.entries(task.consumeItems)) {
+      const qty = Math.max(0, Math.floor(rawQty));
+      if (!reqId || qty <= 0) continue;
+      if ((items[reqId] ?? 0) < qty) return { ok: false, reason: 'not-completed' };
+      const left = (items[reqId] ?? 0) - qty;
+      if (left > 0) items[reqId] = left;
+      else delete items[reqId];
+    }
+  }
   if (task.reward.itemId) {
     const resolvedItem = task.reward.itemId === 'starter-weapon'
       ? starterWeaponForHero(p.starterHeroId)

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kharok • Codex animation review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1250px;padding:4vw 3vw;background:#131218;color:#fff2da;font:15px system-ui}
+small,output,figcaption{font: bold 12px monospace;letter-spacing:1.5px;text-transform:uppercase;color:#f9b566}
+h1{font:normal clamp(34px,5vw,66px) Georgia;margin:12px 0 24px}h1 span{color:#c2afa7;font-size:.6em}
+nav,section,footer{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+button,select,a{font:inherit;color:inherit;border:1px solid #504047;border-radius:5px;padding:8px 13px;background:#272129;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#ffd691}button[aria-pressed=true]{background:#ffbc68;color:#261720}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:16px 0;background:#44373c}
+figure{margin:0;text-align:center;background:radial-gradient(ellipse at 50% 70%,#574047,#26212a);padding:14px 0}
+canvas{width:min(100%,var(--scale,288px));image-rendering:pixelated;display:block;margin:auto}
+section{margin:18px 0}output{margin-left:auto}#strip{display:flex;overflow:auto;gap:4px;padding:6px 0 12px}
+#strip button{padding:0 0 6px;min-width:82px;flex:1;font:12px monospace}#strip canvas{width:min(100%,96px)}
+footer{margin-top:25px;color:#baaeb2;font-size:13px}footer span{margin-right:auto}
+@media(max-width:760px){main{grid-template-columns:1fr 1fr}button,select{padding:7px 9px}output{width:100%}}
+</style>
+<small>The Last Lantern　/　Codex　/　Solar pulse　·　96 × 96</small>
+<h1>Kharok <span>the Sunscarred Colossus</span></h1>
+<nav></nav><main></main>
+<section><button id="version">Show static</button><button id="play">Pause</button><button id="prev" aria-label="Previous frame">◀</button><button id="next" aria-label="Next frame">▶</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>1× speed</option></select>
+<select id="zoom" aria-label="Pixel scale"><option value="288">Fit</option><option value="96">Native</option><option value="192">2×</option></select>
+<label><input id="loop" type="checkbox" checked> Loop</label><output></output></section>
+<div id="strip"></div>
+<footer><span>← → to step　·　Select a frame to inspect</span><a href="detail.png">3D render</a><a id="sheet">Open sheet</a><a href="Kharok-Glow.blend">Blender rig</a></footer>
+<script>
+const timings={"idle": [160, 160, 160, 160, 160, 160], "walk": [85, 85, 85, 85, 85, 85, 85, 85], "attack": [90, 100, 110, 60, 75, 95, 95, 90, 85, 80], "cast": [95, 105, 110, 80, 95, 100, 90, 85], "death": [75, 85, 90, 95, 100, 105, 110, 115, 120, 0]}
+const $=s=>document.querySelector(s)
+let clip,index,elapsed,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=performance.now()
+let images={}
+const textured=images, original={},buttons={},views=[],frames=[]
+function canvas(parent){
+ const c=document.createElement('canvas');c.width=c.height=96;parent.append(c);return c.getContext('2d')
+}
+for(const dir of ['SE','SW','NW','NE']){
+ const fig=document.createElement('figure');fig.innerHTML='<figcaption>'+dir+'</figcaption>'; $('main').append(fig)
+ views.push(canvas(fig))
+}
+function paint(ctx,i,d){
+ ctx.clearRect(0,0,96,96)
+ if(images[clip].naturalWidth)ctx.drawImage(images[clip],96*i,96*d,96,96,0,0,96,96)
+}
+function draw(){
+ views.forEach((v,d)=>paint(v,index,d))
+ frames.forEach((f,i)=>f.setAttribute('aria-pressed',i===index))
+ const cue=index===4?({attack:' · Impact',cast:' · Release'}[clip]||''):clip==='death'&&index===9?' · Hold':''
+ $('output').textContent='Frame '+(index+1)+' / '+frames.length+cue
+ $('#play').textContent=playing?'Pause':'Play'
+}
+function step(i){playing=false;elapsed=0;index=(i+frames.length)%frames.length;draw()}
+function choose(name){
+ clip=name;index=elapsed=0
+ for(const key in buttons)buttons[key].setAttribute('aria-pressed',key===clip)
+ $('#sheet').href=images[name].src
+ $('#strip').replaceChildren();frames.length=0
+ timings[name].forEach((ms,i)=>{
+ const button=document.createElement('button');frames.push(button)
+ button.onclick=()=>step(i);$('#strip').append(button)
+ paint(canvas(button),i,0)
+ button.append((i+1)+(i===4&&['attack','cast'].includes(name)?' ◆':''))
+ })
+ draw()
+}
+for(const name in timings){
+ original[name]=new Image()
+ original[name].src='original/kharok-'+name+'-4dir.png'
+ const img=images[name]=new Image()
+ img.onload=()=>{if(clip===name)choose(name)}
+ img.src='kharok-'+name+'-4dir.png'
+ const button=buttons[name]=document.createElement('button')
+ button.textContent=name[0].toUpperCase()+name.slice(1);button.onclick=()=>choose(name);$('nav').append(button)
+}
+$('#play').onclick=()=>{if(!playing&&index===frames.length-1)index=0;playing=!playing;elapsed=0;draw()}
+$('#prev').onclick=()=>step(index-1);$('#next').onclick=()=>step(index+1)
+$('#zoom').onchange=e=>$('main').style.setProperty('--scale',e.target.value+'px')
+document.onkeydown=e=>{
+ if(e.target.matches('select,input')||e.code==='Space'&&e.target.matches('button'))return
+ const btn={Space:'#play',ArrowRight:'#next',ArrowLeft:'#prev'}[e.code]
+ if(btn){e.preventDefault();$(btn).click()}
+}
+function tick(now){
+ if(playing){
+ elapsed+=Math.min(150,now-last)*Number($('#speed').value)
+ const ms=timings[clip][index]||850
+ if(elapsed>=ms){
+ elapsed-=ms
+ if(index===frames.length-1&&!$('#loop').checked)playing=false
+ else index=(index+1)%frames.length
+ draw()
+ }
+ }
+ last=now;requestAnimationFrame(tick)
+}
+$('#version').onclick=async()=>{
+ const target=images===textured?original:textured
+ await Promise.all(Object.values(target).map(img=>img.decode()))
+ images=target
+ $('#version').textContent=images===textured?'Show static':'Show pulse'
+ $('#sheet').href=images[clip].src
+ frames.forEach((btn,i)=>paint(btn.querySelector('canvas').getContext('2d'),i,0))
+ draw()
+}
+choose('idle');requestAnimationFrame(tick)
+</script></html>

@@ -1,0 +1,38 @@
+{
+  "id": "raven-wings",
+  "name": "Raven Wings",
+  "slot": "backwear",
+  "sheet": "raven-4dir.png",
+  "frameSize": {
+    "width": 96,
+    "height": 96
+  },
+  "anchor": {
+    "x": 48,
+    "y": 52
+  },
+  "rowOrder": [
+    "se",
+    "sw",
+    "nw",
+    "ne"
+  ],
+  "framesPerDirection": 6,
+  "durationMs": [
+    110,
+    95,
+    100,
+    90,
+    105,
+    100
+  ],
+  "playback": "loop",
+  "behindDirections": [
+    "se",
+    "sw"
+  ],
+  "frontDirections": [
+    "ne",
+    "nw"
+  ]
+}

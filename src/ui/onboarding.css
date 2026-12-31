@@ -115,32 +115,15 @@
   line-height: 1.35;
 }
 
-/* Fuse the slim Journal/Quest bar directly under the compact Hero Card in the upper-left HUD. */
-.floating-top-hud:has(.quest-tracker) {
+.floating-top-hud:has(.party-quest-hud) {
   display: grid;
   grid-template-columns: minmax(0, 268px);
   justify-content: start;
   align-items: start;
-  gap: 0;
-}
-.floating-top-hud:has(.quest-tracker) .player-hud-card {
-  width: 100%;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  border-bottom-color: rgba(214, 170, 111, 0.22);
+  gap: 6px;
 }
 .quest-tracker {
   min-width: 0;
-  background: linear-gradient(180deg, rgba(24, 18, 17, 0.84), rgba(16, 13, 14, 0.88));
-  border: 1px solid rgba(214, 170, 111, 0.52);
-  border-top: 0;
-  border-radius: 0 0 8px 8px;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(6px);
-  color: #fff4df;
-  text-shadow: 0 1px 3px #100b08;
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  pointer-events: auto;
 }
 .qt-header {
   display: flex;
@@ -163,20 +146,6 @@
   text-align: left;
 }
 .qt-head:hover .qt-journal-link { text-decoration: underline; }
-.qt-toggle {
-  display: grid;
-  place-items: center;
-  flex: 0 0 24px;
-  min-height: 22px;
-  padding: 0;
-  border: 1px solid rgb(228 191 130 / 28%);
-  border-radius: 4px;
-  background: rgb(23 19 15 / 32%);
-  color: #f5cf8a;
-  font: 15px/1 system-ui, sans-serif;
-  cursor: pointer;
-}
-.qt-toggle:hover { border-color: #f5cf8a; }
 .quest-tracker button:focus-visible { outline: 2px solid #f5cf8a; outline-offset: -2px; }
 .qt-rank-pill {
   flex: none;
@@ -969,39 +938,29 @@
 }
 
 @media (max-width: 760px) {
-  .floating-top-hud:has(.quest-tracker) {
+  .floating-top-hud:has(.party-quest-hud) {
     grid-template-columns: minmax(0, 260px);
   }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  .floating-top-hud:has(.quest-tracker) {
+  .floating-top-hud:has(.party-quest-hud) {
     grid-template-columns: minmax(0, var(--landscape-profile-width));
-    gap: 0;
   }
 
   /* Leave the left edge below the player card clear for the combat controls. */
-  #app:has(#ow-skill-bar:not([hidden])) .floating-top-hud:has(.quest-tracker) {
+  #app:has(#ow-skill-bar:not([hidden])) .floating-top-hud:has(.party-quest-hud) {
     grid-template-columns: repeat(2, minmax(0, var(--landscape-profile-width)));
     gap: 5px;
     padding-right: 96px;
   }
-  #app:has(#ow-skill-bar:not([hidden])) .floating-top-hud:has(.quest-tracker) .player-hud-card {
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-    border-bottom-color: rgba(214, 170, 111, 0.52);
-  }
-  #app:has(#ow-skill-bar:not([hidden])) .floating-top-hud:has(.quest-tracker) .quest-tracker {
-    border-top: 1px solid rgba(214, 170, 111, 0.52);
-    border-radius: 8px;
-  }
 }
 @media (orientation: portrait) and (max-width: 600px) {
-  .floating-top-hud:has(.quest-tracker) {
-    grid-template-columns: minmax(0, min(252px, calc(100% - 104px)));
-    gap: 0;
+  .floating-top-hud:has(.party-quest-hud) {
+    grid-template-columns: minmax(0, min(252px, calc(100% - 118px)));
   }
 }
+.floating-top-hud:has(.party-quest-hud) .player-hud-card { width: 100%; }
 
 /* Adventurer's Journal — Tabs, Rank EXP Bar, Titles, Retry Banner & Spotlight Controls */
 .qt-claim-dot {

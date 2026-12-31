@@ -22,3 +22,9 @@ local/
 /Mobile Preview.exe
 release/
 build/icon.ico
+
+# Android Gradle build outputs & large art source/archive bundles
+android/app/build/
+*.blend
+*.zip
+*.tar

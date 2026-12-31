@@ -114,6 +114,21 @@ export const FIELD_STAGE_DEFS: Readonly<Record<FieldStage, FieldStageDef>> = {
   },
 };
 
+/** Per-region kill counts required to clear Stages 01–04 (Stage 05 clears on Field Boss defeat). */
+export const REGION_STAGE_CLEAR_KILLS: Readonly<Record<WildMapId, Readonly<Record<FieldStage, number>>>> = {
+  tutorial:  { 1: 5,   2: 5,   3: 5,   4: 5,    5: 0 },
+  fields:    { 1: 30,  2: 50,  3: 100, 4: 120,  5: 0 },
+  forest:    { 1: 100, 2: 150, 3: 200, 4: 250,  5: 0 },
+  steppe:    { 1: 200, 2: 300, 3: 400, 4: 450,  5: 0 },
+  mirewood:  { 1: 350, 2: 500, 3: 600, 4: 700,  5: 0 },
+  frostveil: { 1: 500, 2: 700, 3: 800, 4: 1000, 5: 0 },
+};
+
+export function getFieldStageClearKills(mapId: WildMapId, stage: number): number {
+  const safe = clampFieldStage(stage);
+  return REGION_STAGE_CLEAR_KILLS[mapId]?.[safe] ?? FIELD_STAGE_DEFS[safe].clearKillsRequired;
+}
+
 export function clampFieldStage(stage: number): FieldStage {
   const n = Math.floor(Number.isFinite(stage) ? stage : 1);
   if (n <= 1) return 1;

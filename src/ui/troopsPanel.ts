@@ -17,20 +17,20 @@ import {
   skillLevel, skillPrereqMet, unlockAllTroopSkills, upgradeSkill, xpToNext,
   type Attribute, type Progression,
 } from '../sim/progression';
-import { activePartyLimit, addTroopToParty, ALL_TROOP_INFO, MAX_ACTIVE_PARTY, reserveTroopRoster } from '../sim/shop';
+import { activePartyLimit, addTroopToParty, ALL_TROOP_INFO, MAX_ACTIVE_PARTY, reserveTroopRoster, unlockAllCharacters } from '../sim/shop';
 import { rankRequiredForSlot } from '../sim/adventurerRank';
 import { onDevConfigChange } from '../sim/devConfig';
 import {
   buildTroopSkillTree, computeSkillPreviewStats, getChildSkillIds, getParentSkillId,
   type SkillTreeNode,
 } from '../sim/skillTree';
-import { formatSkillCooldown, isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, skillsForTroop } from '../sim/skills';
+import { formatSkillCooldown, formatSkillCost, isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, skillsForTroop } from '../sim/skills';
 import { deriveStats, RECRUIT_KIT, recruitStats, ROSTER, troopCycleMs } from '../sim/troops';
 import { EQUIP_SLOTS, isAmmoSlotSupported } from '../sim/equipment';
 import { mountEquipmentPane } from './equipmentModal';
 import { summarizeUnseenEquipUpgrades } from '../sim/equipUpgrade';
 import { elementPillHtml } from './elementPill';
-import { isAdminMode, onAdminModeChange } from './admin';
+import { isAdminMode, isLocalDevAdminMode, onAdminModeChange } from './admin';
 
 export type TroopsTab = 'party' | 'stats' | 'skills' | 'equipment';
 
@@ -201,7 +201,10 @@ export const troopsPanelMarkup = `
               <section class="troops-card troops-reserve-col" aria-label="Reserve roster">
                 <div class="troops-heading">
                   <h3>Reserve Roster</h3>
-                  <span id="troops-reserve-count"></span>
+                  <div class="troops-skills-actions">
+                    <span id="troops-reserve-count"></span>
+                    <button id="troops-chars-unlock-all" type="button" class="troops-respec-btn" title="Unlock all 20 hero classes (local dev Admin Mode)" hidden>Unlock All</button>
+                  </div>
                 </div>
                 <div id="troops-reserve-filters" class="troops-role-filters" role="group" aria-label="Filter reserve by role">
                   <button type="button" class="role-filter-btn active" data-role-filter="all" aria-pressed="true">All</button>
@@ -340,7 +343,11 @@ export function mountTroopsPanel(
   const presetEditorLabel = get('troops-preset-editor-label');
   const notice = get('troops-notice');
   const unlockAllBtn = get<HTMLButtonElement>('troops-skills-unlock-all');
-  const syncAdminControls = () => { unlockAllBtn.hidden = !isAdminMode(); };
+  const unlockAllCharsBtn = get<HTMLButtonElement>('troops-chars-unlock-all');
+  const syncAdminControls = () => {
+    unlockAllBtn.hidden = !isAdminMode();
+    unlockAllCharsBtn.hidden = !isLocalDevAdminMode();
+  };
   syncAdminControls();
   onAdminModeChange(syncAdminControls);
 
@@ -904,7 +911,7 @@ export function mountTroopsPanel(
             <div><dt>Spread</dt><dd>${preview.aoe}</dd></div>
             <div><dt>Critical</dt><dd>${preview.critical}</dd></div>
             <div><dt>Cooldown</dt><dd>${preview.cooldown}</dd></div>
-            <div><dt>MP Cost</dt><dd>${preview.mpCost}</dd></div>
+            <div><dt>${preview.costLabel}</dt><dd>${preview.mpCost}</dd></div>
             ${preview.duration ? `<div><dt>Duration</dt><dd>${preview.duration}</dd></div>` : ''}
           </dl>
           ${preview.formula.length ? `<details class="skill-formula"${formulaOpen ? ' open' : ''}>
@@ -1019,7 +1026,7 @@ export function mountTroopsPanel(
             <img src="${iconUrl}" width="28" height="28" alt="">
             <span class="hotkey-meta">
               <strong>${esc(def.name)}</strong>
-              <small>Lv ${lv} · ${formatSkillCooldown(def)} · ${def.manaCost} MP</small>
+              <small>Lv ${lv} · ${formatSkillCooldown(def)} · ${formatSkillCost(def)}</small>
             </span>
           </button>
           <button type="button" class="hotkey-clear" data-clear-slot="${idx}" aria-label="Remove ${esc(def.name)} from slot ${idx + 1}" title="Remove">×</button>
@@ -1053,7 +1060,7 @@ export function mountTroopsPanel(
             <img src="${iconUrl}" width="32" height="32" alt="">
             <span class="hotkey-picker-info">
               <strong>${esc(s.name)} ${tag}</strong>
-              <small>Lv ${lv}/${s.maxLevel} · ${formatSkillCooldown(s)} · ${s.manaCost} MP</small>
+              <small>Lv ${lv}/${s.maxLevel} · ${formatSkillCooldown(s)} · ${formatSkillCost(s)}</small>
             </span>
           </button>`;
         }).join('')
@@ -1317,6 +1324,15 @@ export function mountTroopsPanel(
         ? unlockAllTroopSkills(p)
         : { ok: false, reason: 'Enable Admin Mode to unlock all skills.' },
       () => {}, 'All owned troop skills unlocked.').finally(() => { unlockAllBtn.disabled = false; });
+      return;
+    }
+    if (button === unlockAllCharsBtn) {
+      if (!isLocalDevAdminMode()) return;
+      unlockAllCharsBtn.disabled = true;
+      void change((p) => isLocalDevAdminMode()
+        ? unlockAllCharacters(p)
+        : { ok: false, reason: 'Enable Admin Mode on localhost to unlock all characters.' },
+      () => {}, 'All 20 characters unlocked.').finally(() => { unlockAllCharsBtn.disabled = false; });
       return;
     }
     if (button.id === 'troops-skills-respec') {

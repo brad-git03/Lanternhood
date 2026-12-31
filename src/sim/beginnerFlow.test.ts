@@ -233,6 +233,18 @@ describe('adventurerRank & progression', () => {
       visitedLocations: ['forest'],
       journalFlags: { worldOneBriarClue: true },
       fieldStagesCleared: { forest: 5 },
+      items: { ...start.items, 'gloamroot-dusk-stone': 1 },
+      monsterAlbum: {
+        ...start.monsterAlbum,
+        kills: {
+          ...start.monsterAlbum.kills,
+          briarstalker: 25,
+          'spore-moth': 100,
+          'hollow-hound': 100,
+          'root-creeper': 250,
+          'wisp-owl': 200,
+        },
+      },
     };
     expect(isFeatureUnlocked('workers', ready)).toBe(true);
     expect(evaluateRankTasks(ready).filter((task) => task.canClaim)).toHaveLength(1);

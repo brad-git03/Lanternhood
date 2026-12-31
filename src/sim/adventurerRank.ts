@@ -207,6 +207,14 @@ export interface RankTaskReward {
   title?: string;
 }
 
+export interface TaskRequirementProgress {
+  label: string;
+  current: number;
+  target: number;
+  /** True when claiming the quest consumes this item from the player's bag. */
+  consumes?: boolean;
+}
+
 export interface RankTaskDef {
   /** Optional shortcut to a quest giver in Lanternhold. */
   questNpc?: LanternQuestNpc;
@@ -227,6 +235,10 @@ export interface RankTaskDef {
   legacyRewards?: readonly { id: string; reward: RankTaskReward }[];
   /** Optional unlock note shown alongside the reward. */
   unlockNote?: string;
+  /** Optional items consumed from `p.items` when claiming this task. */
+  consumeItems?: Readonly<Record<string, number>>;
+  /** Optional explicit sub-requirements displayed as a checklist in the HUD & Journal. */
+  requirements?: (p: Progression) => TaskRequirementProgress[];
   /** For optional achievements/milestones: whether the underlying activity is unlocked/visible yet. */
   isAvailable?: (p: Progression) => boolean;
   /** Evaluate current / target progress directly from Progression. */
@@ -1197,6 +1209,7 @@ export interface EvaluatedTask {
   def: RankTaskDef;
   current: number;
   target: number;
+  requirements?: TaskRequirementProgress[];
   completed: boolean;
   claimed: boolean;
   canClaim: boolean;
@@ -1206,14 +1219,27 @@ export interface EvaluatedTask {
 function evaluateTaskList(p: Progression, list: readonly RankTaskDef[]): EvaluatedTask[] {
   const claimedSet = new Set(p.claimedRankTasks ?? []);
   return list.map((task) => {
-    const { current, target } = task.progress(p);
-    const completed = current >= target;
+    const rawReqs = task.requirements?.(p);
+    const requirements = rawReqs?.map((r) => ({
+      ...r,
+      current: Math.min(r.target, Math.max(0, Math.floor(r.current))),
+    }));
+    const { current, target } = requirements
+      ? {
+          current: requirements.reduce((sum, r) => sum + r.current, 0),
+          target: Math.max(1, requirements.reduce((sum, r) => sum + r.target, 0)),
+        }
+      : task.progress(p);
+    const completed = requirements
+      ? requirements.every((r) => r.current >= r.target)
+      : current >= target;
     const claimed = claimedSet.has(task.id) || (task.kind === 'tutorial' && claimedSet.has('guide:' + task.id));
     const available = task.isAvailable ? task.isAvailable(p) : true;
     return {
       def: task.legacyRewards ? { ...task, reward: remainingStoryReward(task, p) } : task,
       current: Math.min(target, Math.max(0, current)),
       target,
+      ...(requirements ? { requirements } : {}),
       completed,
       claimed,
       canClaim: completed && !claimed,

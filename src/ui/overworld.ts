@@ -1,4 +1,5 @@
 import { mountPartySkillHud } from './partySkillHud';
+import { mountFieldController } from './fieldController';
 import { getItemIconUrl, GOLD_COIN_URL, GRAVE_MARK_URL } from '../game/assets';
 import type { OverworldScene } from '../game/OverworldScene';
 import type { ProgressionStore } from '../game/save';
@@ -88,6 +89,7 @@ export function mountOverworld(
   const stage = document.getElementById('stage')!;
   const owSkillBarEl = document.createElement('section');
   owSkillBarEl.id = 'ow-skill-bar';
+  const fieldController = mountFieldController(scene.partyInput, store);
   const skillHud = mountPartySkillHud(owSkillBarEl, {
     toggleMode: () => {
       const encounter = scene.activeFields?.encounter;
@@ -97,6 +99,7 @@ export function mountOverworld(
       && scene.activeFields?.encounter.skillMode === 'manual'
       && scene.queueFieldsSkill(actorId, skillId),
     follow: (index) => scene.setFollowTarget(index),
+    selectLeader: fieldController.selectLeader,
   });
   const owHud = document.createElement('div');
   owHud.className = 'ow-combat-hud';
@@ -212,7 +215,7 @@ export function mountOverworld(
   owLootToggleBtn.innerHTML = 'Loot Log<span class="ow-loot-badge" hidden>0</span>';
 
   owHudActions.append(skillBarToggle, owLootToggleBtn);
-  owHud.append(owSkillBarEl, owHudActions, owLootLogEl, owLootToastsEl);
+  owHud.append(owSkillBarEl, fieldController.element, owHudActions, owLootLogEl, owLootToastsEl);
   stage.append(owHud);
 
   const lootListEl = owLootLogEl.querySelector('#ow-loot-list') as HTMLUListElement;
@@ -350,15 +353,21 @@ export function mountOverworld(
   let location: Location = 'home';
 
   function renderOverworldPartyHud(): void {
-    if (location === 'crypt' || location === 'bossraid' || location === 'dummytest' || location === 'battlearena') {
+    const fe = isWildMap(location) ? scene.activeFields : undefined;
+    const arena = location === 'bossraid' || location === 'guildwar' || location === 'dummytest';
+    const active = fe ?? (arena ? scene.partyInput.session : undefined);
+    const session = !isMapLoading() && active === scene.partyInput.session
+      && (!fe || fe.mapId === location) ? active : undefined;
+    fieldController.render(session);
+    owHud.hidden = !isWildMap(location) && !session;
+    owLootToggleBtn.hidden = !isWildMap(location);
+    if (location === 'crypt' || location === 'battlearena') {
       if (fieldsDefeatDialog.open) fieldsDefeatDialog.close();
       skillHud.hide();
       skillBarToggle.hidden = true;
       return;
     }
 
-    const wild = isWildMap(location);
-    const fe = wild ? scene.activeFields : undefined;
     if (fe?.defeated && !isMapLoading()) {
       if (!fieldsDefeatDialog.open) {
         fieldsDefeatDialog.showModal();
@@ -369,9 +378,9 @@ export function mountOverworld(
       fieldsDefeatDialog.close();
     }
 
-    if (fe) {
-      const enc = fe.encounter;
-      const heroes = enc.actors.filter((a) => !a.summon && a.team === 'hero' && a.state !== 'gone');
+    if (active) {
+      const enc = active.encounter;
+      const heroes = enc.actors.filter((a) => !a.summon && a.team === 'hero' && a.sealOwner === undefined && a.state !== 'gone');
       if (heroes.length === 0) {
         skillHud.hide();
         skillBarToggle.hidden = true;
@@ -379,9 +388,11 @@ export function mountOverworld(
       }
       skillBarToggle.hidden = false;
       owSkillBarEl.hidden = skillBarCollapsed;
-      skillHud.render(enc, heroes, store.state, {
+      skillHud.render(enc, heroes, {
+        control: enc.fieldControl,
+        targetMonster: session ? scene.partyInput.selectedMonster : undefined,
         followedIndex: scene.followIndex,
-        respawns: fe.defeated ? undefined : fe.heroRespawns,
+        respawns: location === 'guildwar' ? scene.getGuildWar()?.respawns : fe?.defeated ? undefined : fe?.heroRespawns,
       });
       return;
     }
@@ -401,7 +412,6 @@ export function mountOverworld(
     markText.textContent = String(marks);
     wallet.hidden = location === 'crypt';
     const wildVisible = isWildMap(location);
-    owHud.hidden = !wildVisible;
     if (!wildVisible) {
       if (lootHistoryOpen) syncLootHistoryOpen(false);
       owLootToastsEl.replaceChildren();
@@ -436,8 +446,8 @@ export function mountOverworld(
     if (document.querySelector('dialog[open]')) return;
     if (skillHud.castHotkey(e.key)) e.preventDefault();
   });
-  scene.onFieldsTick(() => {
-    if (isWildMap(location)) renderOverworldPartyHud();
+  scene.onPartyTick(() => {
+    if (isWildMap(location) || location === 'bossraid' || location === 'guildwar' || location === 'dummytest') renderOverworldPartyHud();
   });
   store.onChange(render);
   render();

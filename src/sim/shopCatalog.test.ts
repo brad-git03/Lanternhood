@@ -1,13 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { resetDevConfig, updateDevConfig } from './devConfig';
 import { boostedCombatXp, elapseManuals } from './manuals';
 import { rollDropsFromTable } from './monsters';
 import { createProgression, normalizeProgression } from './progression';
 import { SHOP_CATALOG, buyShopOffer } from './shopCatalog';
 
 describe('shop catalog', () => {
+  afterEach(resetDevConfig);
+
   const rich = () => ({ ...createProgression(), marks: 200 });
 
   it('stocks twenty one-time recruits with scaled Rank prices and respects legacy hires and sold stock', () => {
+    updateDevConfig({ exclusiveClassShopOpen: true });
     const recruits = SHOP_CATALOG.filter((offer) => offer.category === 'Class');
     expect(recruits).toHaveLength(20);
     expect(recruits).toContainEqual(expect.objectContaining({

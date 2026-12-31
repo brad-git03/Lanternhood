@@ -50,10 +50,10 @@ it('uses the resolved Rogue hand, facing and speed for the impact trail', () => 
   expect(addSprite).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 'fx-rogue-thrust', 12);
   const sprite = addSprite.mock.results[0].value;
   expect(sprite.setFrame).toHaveBeenLastCalledWith(12);
-  encounter.timeMs = 23;
+  encounter.timeMs = 46;
   view.sync(encounter, true);
   expect(sprite.setFrame).toHaveBeenLastCalledWith(13);
-  encounter.timeMs = 50;
+  encounter.timeMs = 100;
   view.sync(encounter, true);
   expect(sprite.destroy).toHaveBeenCalledTimes(1);
 });
@@ -316,7 +316,7 @@ it('tracks the moving Death Carousel ring, rotates the four-way barrage, and cle
   view.sync(encounter, true);
   const { halfW, halfH, originX, originY } = encounter.room.projection;
   expect(ring.setPosition).toHaveBeenLastCalledWith(Math.round(originX + halfW), Math.round(originY + 3 * halfH));
-  expect(ring.setScale).toHaveBeenLastCalledWith(halfW / 32, halfH / 16);
+  expect(ring.setScale).toHaveBeenLastCalledWith(halfW / 32 * Math.SQRT1_2, halfH / 16 * Math.SQRT1_2);
   expect(burst.setFrame).toHaveBeenLastCalledWith(11);
 
   // Cancelling the ultimate immediately tears down the active ring and burst sprites.

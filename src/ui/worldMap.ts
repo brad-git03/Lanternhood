@@ -7,6 +7,7 @@ import {
   FIELD_STAGES,
   fieldStageKey,
   formatFieldStageName,
+  getFieldStageClearKills,
   getFieldStageDef,
   hasFieldStages,
   maxUnlockedFieldStage,
@@ -467,7 +468,8 @@ export function mountWorldMap(
       stageGoalEl.textContent = 'Goal: Defeat Field Boss';
       stageGoalEl.className = 'world-map-stage-goal';
     } else {
-      stageGoalEl.textContent = `Hunt: ${Math.min(stageDef.clearKillsRequired, kills)} / ${stageDef.clearKillsRequired}`;
+      const requiredKills = getFieldStageClearKills(mapId, selectedStage);
+      stageGoalEl.textContent = `Hunt: ${Math.min(requiredKills, kills).toLocaleString()} / ${requiredKills.toLocaleString()}`;
       stageGoalEl.className = 'world-map-stage-goal';
     }
     stageSubEl.textContent = `${stageDef.label} — ${stageDef.subtitle}`;

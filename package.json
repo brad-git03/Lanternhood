@@ -17,9 +17,11 @@
     "deploy": "npm run build && wrangler deploy",
     "preview": "npm run build && wrangler dev",
     "test": "vitest run",
+    "bot-test": "vite-node bot-stress-test/cli.ts",
     "assets": "python tools/build_game_assets.py",
     "icons": "python tools/build_pwa_icons.py",
-    "icons:desktop": "python tools/build_desktop_icon.py"
+    "icons:desktop": "python tools/build_desktop_icon.py",
+    "clean:storage": "node tools/clean-storage.mjs"
   },
   "dependencies": {
     "@capacitor/app": "^9.0.2",

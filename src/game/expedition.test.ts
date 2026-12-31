@@ -42,7 +42,7 @@ it('awards the same Crypt kill EXP when a monster has a level advantage', async 
     expect(monster.state).toBe('dead');
     notify();
     await vi.advanceTimersByTimeAsync(0);
-    expect(getTroopProgress(store.state, hero.id).xp).toBe(8);
+    expect(getTroopProgress(store.state, hero.id).xp).toBe(cryptKillXpReward('skeleton', 1));
   }
 });
 

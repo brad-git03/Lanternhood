@@ -23,6 +23,8 @@ export interface DevConfig {
   cryptAdminPreview: boolean;
   /** Opens the Crypt to players from Chapter III. */
   cryptPublicAccess: boolean;
+  /** Enables direct purchases of exclusive classes in the shop. */
+  exclusiveClassShopOpen: boolean;
   /** Per-feature visibility overrides keyed by FeatureId. */
   featureOverrides: Record<string, FeatureOverride>;
 }
@@ -40,6 +42,7 @@ export const DEFAULT_DEV_CONFIG: Readonly<DevConfig> = Object.freeze({
   miningSiteOpenToAll: false,
   cryptAdminPreview: false,
   cryptPublicAccess: false,
+  exclusiveClassShopOpen: false,
   featureOverrides: {},
 });
 
@@ -78,6 +81,7 @@ export function normalizeDevConfig(raw: unknown): DevConfig {
     miningSiteOpenToAll: typeof obj.miningSiteOpenToAll === 'boolean' ? obj.miningSiteOpenToAll : false,
     cryptAdminPreview: obj.cryptAdminPreview === true,
     cryptPublicAccess: obj.cryptPublicAccess === true,
+    exclusiveClassShopOpen: obj.exclusiveClassShopOpen === true,
     featureOverrides: overrides,
   };
 }

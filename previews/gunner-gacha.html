@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Final Bullet — Gunner Exclusive Gacha VFX Preview</title>
+  <link rel="stylesheet" href="../src/style.css" />
+  <style>
+    :root {
+      --bg: #101116;
+      --panel: #191b22;
+      --border: #41434a;
+      --brass: #c98c40;
+      --gold: #ffcf75;
+      --text: #efe9dc;
+      --muted: #9b9995;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 10%, #25272e 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: var(--font-pixel, 'Silkscreen', ui-monospace, monospace);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 336px;
+      gap: 16px;
+      padding: 16px;
+    }
+    @media (max-width: 980px) {
+      body { grid-template-columns: 1fr; }
+    }
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title {
+      margin: 0;
+      font-size: 16px;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border: 1px solid var(--brass);
+      border-radius: 4px;
+      color: var(--gold);
+      background: rgba(201, 140, 64, 0.14);
+    }
+    .viewport-frame {
+      position: relative;
+      width: 100%;
+      background: #0a0b0e;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      min-height: 360px;
+    }
+    #stage-canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #101116;
+      border: 1px solid #30323a;
+    }
+    #stage-canvas.portrait {
+      width: auto;
+      height: 540px;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+    }
+    #stage-canvas.tablet {
+      width: auto;
+      height: 520px;
+      max-width: 100%;
+      aspect-ratio: 4 / 3;
+    }
+    .result-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      border: 2px solid var(--brass);
+      background: rgba(16, 17, 22, 0.88);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .result-banner.visible { opacity: 1; }
+    .result-rarity {
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .result-name {
+      font-size: 18px;
+      color: #fff1c9;
+      margin-top: 2px;
+      letter-spacing: 0.08em;
+    }
+    .skip-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 2;
+      padding: 5px 10px;
+      font: inherit;
+      font-size: 11px;
+      color: var(--gold);
+      background: rgba(16, 17, 22, 0.8);
+      border: 1px solid var(--brass);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .transport, .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .transport {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font: inherit;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #25272e;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--brass); }
+    .btn.primary, .btn.active {
+      background: var(--brass);
+      border-color: var(--gold);
+      color: #101116;
+    }
+    .phase-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .phase-pill {
+      font: inherit;
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #353740;
+      background: #14161c;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .phase-pill.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201, 140, 64, 0.18);
+    }
+    .scrubber {
+      width: 100%;
+      accent-color: var(--brass);
+    }
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 12px;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text);
+    }
+    .control input[type="range"] {
+      width: 100%;
+      accent-color: var(--brass);
+    }
+    .layers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 10px;
+    }
+    .layers-grid label, .check-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    select, input[type="number"] {
+      font: inherit;
+      font-size: 11px;
+      background: #101116;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-col">
+    <div class="header">
+      <h1 class="title">Final Bullet · Gunner Exclusive Transition</h1>
+      <span class="badge">ISOLATED VFX PREVIEW · 4.50S · 30 FPS PROCEDURAL</span>
+    </div>
+
+    <div class="viewport-frame">
+      <button id="btn-skip" class="skip-btn" type="button">Skip ▸</button>
+      <canvas id="stage-canvas" width="640" height="360"></canvas>
+      <div id="result-banner" class="result-banner">
+        <div class="result-rarity">★ Exclusive Class · Marksman ★</div>
+        <div class="result-name">GUNNER</div>
+      </div>
+    </div>
+
+    <div class="transport">
+      <div class="row">
+        <button id="btn-play" class="btn primary" type="button">Pause</button>
+        <button id="btn-replay" class="btn" type="button">Replay</button>
+        <button id="btn-desktop" class="btn active" type="button">Desktop 16:9</button>
+        <button id="btn-tablet" class="btn" type="button">Tablet 4:3</button>
+        <button id="btn-mobile" class="btn" type="button">Mobile 9:16</button>
+        <label class="check-label" style="margin-left:auto;font-size:10px;">
+          <input id="chk-debug" type="checkbox" /> Debug Geometry
+        </label>
+        <span id="time-readout" style="font-size:11px;color:var(--gold);">0.00s / 4.50s</span>
+      </div>
+      <input id="timeline" class="scrubber" type="range" min="0" max="4.5" step="0.01" value="0" />
+      <div id="phase-pills" class="phase-pills"></div>
+      <div class="status-line">
+        <span id="phase-status">Phase: 01 · Target Acquisition</span>
+        <span id="smoke-status">Smoke: 0%</span>
+        <span id="scene-status">Scene: Summon Altar</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <h2>Parameters &amp; Seed</h2>
+    <div class="row">
+      <label style="font-size:10px;">Seed</label>
+      <input id="inp-seed" type="number" value="44109" style="width:92px;" />
+      <button id="btn-rand-seed" class="btn" type="button">Random</button>
+    </div>
+    <div class="row">
+      <label style="font-size:10px;">Quality</label>
+      <select id="sel-quality">
+        <option value="high" selected>High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+      <label style="font-size:10px;">Shot</label>
+      <select id="sel-shot">
+        <option value="0" selected>All 3 Shots</option>
+        <option value="1">Shot 1 · Crossfire</option>
+        <option value="2">Shot 2 · Ricochet</option>
+        <option value="3">Shot 3 · Center</option>
+      </select>
+    </div>
+    <div class="row">
+      <label class="check-label" style="font-size:10px;">
+        <input id="chk-reduced" type="checkbox" /> Reduced motion
+      </label>
+      <label class="check-label" style="font-size:10px;">
+        <input id="chk-loop" type="checkbox" /> Loop playback
+      </label>
+      <button id="btn-reset" class="btn" type="button">Reset</button>
+    </div>
+
+    <h2>VFX Layer Visibility</h2>
+    <div id="layers-grid" class="layers-grid"></div>
+
+    <h2>Effect Tuning</h2>
+    <div id="sliders-col" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </aside>
+
+  <script type="module" src="./gunner-gacha.ts"></script>
+</body>
+</html>

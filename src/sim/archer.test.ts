@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARCHER_ANIM, ARCHER_QUICKSTEP_MS, archerShotSockets } from './class/archer';
+import { ARCHER_ANIM, ARCHER_PROJECTILE, ARCHER_QUICKSTEP_MS, archerShotSockets } from './class/archer';
 import { resolvePose } from './animation';
 import { impactTimeMs, type Direction } from './clips';
 import { createEncounter, createSkillDemo, stepEncounter, STEP_MS } from './encounter';
@@ -28,7 +28,7 @@ describe('live Archer', () => {
     ['nw', -1, 0, -1, -1],
     ['ne', 0, -1, 1, -1],
   ] as const)('releases once along the bow axis in %s and slows on contact', (direction, gx, gy, sx, sy) => {
-    const { encounter, play } = createSkillDemo('archer', 'archer-pinning-shot', room);
+    const { encounter, play } = createSkillDemo('archer', 'archer-predators-tether', room);
     const [archer, target] = encounter.actors;
     archer.pos = { gx: 0, gy: 0 };
     target.pos = { gx: 3 * gx, gy: 3 * gy };
@@ -43,13 +43,14 @@ describe('live Archer', () => {
     const { angle } = archerShotSockets(releases[0], room.projection, 2);
     expect(Math.sign(Math.cos(angle))).toBe(sx);
     expect(Math.sign(Math.sin(angle))).toBe(sy);
-    expect(Math.abs(Math.tan(angle))).toBeCloseTo(0.5);
+    const { nock, drawTip } = ARCHER_PROJECTILE.sockets[direction];
+    expect(angle).toBeCloseTo(Math.atan2(drawTip.y - nock.y, drawTip.x - nock.x));
     expect(encounter.events.filter((e) => e.type === 'archer-pinned')).toHaveLength(1);
     expect(encounter.events.filter((e) => e.type === 'hit' && e.attacker === 'archer')).toHaveLength(1);
   });
 
   it('pierces two aligned targets once each with one arrow', () => {
-    const { encounter, play } = createSkillDemo('archer', 'archer-piercing-shot', room);
+    const { encounter, play } = createSkillDemo('archer', 'archer-horizon-piercer', room);
     play();
     for (let i = 0; i < 85; i++) stepEncounter(encounter);
     const hits = encounter.events.flatMap((e) => e.type === 'hit' && e.attacker === 'archer' ? [e] : []);
@@ -69,7 +70,7 @@ describe('live Archer', () => {
     expect(pose.direction).toBe('se');
     expect(archer.pos.gx).toBeLessThan(origin.gx);
     for (let elapsed = 0; elapsed <= ARCHER_QUICKSTEP_MS; elapsed += STEP_MS) stepEncounter(encounter);
-    expect(archer.pos.gx).toBeCloseTo(origin.gx - 1.15);
+    expect(archer.pos.gx).toBeCloseTo(origin.gx - 1.75);
     expect(archer.archerRetreat).toBeUndefined();
   });
 });

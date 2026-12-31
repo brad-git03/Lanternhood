@@ -1,3 +1,4 @@
+import type { RandomClassBoxId } from '../sim/classBoxCatalog';
 import { getSupabaseClient } from './supabaseClient';
 import { parseMailAttachments, type MailAttachment, type MailCategory } from '../sim/mail';
 
@@ -44,6 +45,10 @@ async function mailRpc<T>(name: string, args?: Record<string, unknown>): Promise
   } catch {
     return { ok: false, error: 'Could not reach the mail service.' };
   }
+}
+
+export async function rollRandomClassBox(boxId: RandomClassBoxId, openingNumber: number) {
+  return mailRpc<string>('open_random_class_box', { p_box_id: boxId, p_opening_number: openingNumber });
 }
 
 export const fetchInbox = () => mailRpc<InboxMail[]>('list_mail');

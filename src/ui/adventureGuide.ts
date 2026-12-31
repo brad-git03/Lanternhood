@@ -40,7 +40,7 @@ import { resolveFeatureVisibility } from '../sim/featureGates';
 import { MONSTERS, type MonsterKind } from '../sim/monsters';
 import { RECRUIT_KIT } from '../sim/troops';
 import { isVerifiedAdmin } from './admin';
-import { elementPillHtml } from './elementPill';
+import { elementLabelHtml, elementPillHtml } from './elementPill';
 import type { Location } from './overworld';
 import './adventureGuide.css';
 
@@ -966,7 +966,7 @@ export function mountAdventureGuide({
       specs: [
         ['Type', esc(item.kindLabel)],
         ['Rarity', esc(item.rarityLabel)],
-        ['Element', item.element ? esc(ELEMENT_LABELS[item.element]) : 'Neutral'],
+        ['Element', elementLabelHtml(item.element ?? 'neutral')],
       ],
       subTabs: ['Stats', 'Recommend'],
       subPanels: [statsPanel, recommendPanel],
@@ -977,16 +977,16 @@ export function mountAdventureGuide({
   }
 
   function renderMonsterShowcase(m: GuideMonsterEntry): void {
-    const weakText = m.weakTo.length > 0 ? m.weakTo.map((w) => `${ELEMENT_LABELS[w.element]} ${w.pct}%`).join(', ') : 'None';
-    const resText = m.resists.length > 0 ? m.resists.map((r) => `${ELEMENT_LABELS[r.element]} ${r.pct}%`).join(', ') : 'None';
+    const weakHtml = m.weakTo.map((w) => elementLabelHtml(w.element, `${ELEMENT_LABELS[w.element]} ${w.pct}%`)).join(', ') || 'None';
+    const resHtml = m.resists.map((r) => elementLabelHtml(r.element, `${ELEMENT_LABELS[r.element]} ${r.pct}%`)).join(', ') || 'None';
 
     const statsPanel = `
       <div class="guide-stat-lines">
         <div class="guide-stat-line"><span class="guide-stat-k">ATK / MATK</span><span class="guide-stat-v">${m.damage} / ${m.magicAttack}</span></div>
         <div class="guide-stat-line"><span class="guide-stat-k">DEF / MDEF</span><span class="guide-stat-v">${m.def} / ${m.mdef}</span></div>
         <div class="guide-stat-line"><span class="guide-stat-k">Range / Speed</span><span class="guide-stat-v">${m.range} tiles / ${m.moveSpeed}</span></div>
-        <div class="guide-stat-line"><span class="guide-stat-k">Weak To</span><span class="guide-stat-v guide-weak">${esc(weakText)}</span></div>
-        <div class="guide-stat-line"><span class="guide-stat-k">Resists</span><span class="guide-stat-v guide-resist">${esc(resText)}</span></div>
+        <div class="guide-stat-line"><span class="guide-stat-k">Weak To</span><span class="guide-stat-v guide-weak">${weakHtml}</span></div>
+        <div class="guide-stat-line"><span class="guide-stat-k">Resists</span><span class="guide-stat-v guide-resist">${resHtml}</span></div>
       </div>
     `;
 
@@ -1053,7 +1053,7 @@ export function mountAdventureGuide({
       subtitleHtml: `${m.isBoss ? '<span class="guide-badge guide-badge-boss">Boss</span>' : ''}${elementPillHtml(m.element)}`,
       pedestalArtHtml: `<canvas data-monster-kind="${m.id}" data-pedestal="1" aria-hidden="true"></canvas>`,
       specs: [
-        ['Element', esc(ELEMENT_LABELS[m.element])],
+        ['Element', elementLabelHtml(m.element)],
         ['Max HP', String(m.maxHp)],
         ['Base EXP', String(m.exp)],
       ],
@@ -1266,17 +1266,17 @@ export function mountAdventureGuide({
             ${allElements
               .map((el) => {
                 const weakHtml =
-                  el.weakTo.length > 0 ? el.weakTo.map((w) => `${ELEMENT_LABELS[w.element]} (${w.pct}%)`).join(', ') : 'None';
+                  el.weakTo.map((w) => elementLabelHtml(w.element, `${ELEMENT_LABELS[w.element]} (${w.pct}%)`)).join(', ') || 'None';
                 const resHtml =
-                  el.resists.length > 0 ? el.resists.map((r) => `${ELEMENT_LABELS[r.element]} (${r.pct}%)`).join(', ') : 'None';
+                  el.resists.map((r) => elementLabelHtml(r.element, `${ELEMENT_LABELS[r.element]} (${r.pct}%)`)).join(', ') || 'None';
                 return `
                   <div class="guide-row-card">
                     <div class="guide-row-main">
                       <div class="guide-row-head"><span>${elementPillHtml(el.element)}</span></div>
                       <div class="guide-row-sub">
-                        <span class="guide-weak">Weak to:</span> ${esc(weakHtml)}
+                        <span class="guide-weak">Weak to:</span> ${weakHtml}
                         &nbsp;·&nbsp;
-                        <span class="guide-resist">Resists:</span> ${esc(resHtml)}
+                        <span class="guide-resist">Resists:</span> ${resHtml}
                       </div>
                     </div>
                   </div>

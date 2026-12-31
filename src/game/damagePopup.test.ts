@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
+  COMBO_CRIT_TOTAL_COLOR,
+  COMBO_FADE_MS,
+  COMBO_HOLD_MS,
+  COMBO_STAGGER_MS,
+  COMBO_TOTAL_COLOR,
   CRIT_DAMAGE_COLOR,
   ELEMENT_POPUP_COLORS,
   ENEMY_DAMAGE_COLOR,
   HERO_DAMAGE_COLOR,
   IMMUNE_COLOR,
+  MultiHitComboTracker,
   RESISTED_POPUP_ALPHA,
+  formatComboPopup,
   formatDamagePopup,
+  sampleComboPopupFrame,
 } from './damagePopup';
 
 describe('formatDamagePopup', () => {
@@ -180,5 +188,88 @@ describe('formatDamagePopup', () => {
       alpha: RESISTED_POPUP_ALPHA,
       fontSize: 15,
     });
+  });
+});
+
+describe('MultiHitComboTracker and combo formatting', () => {
+  it('staggers simultaneous multi-hit hero skills and rolls up the total starting at hit #2', () => {
+    const tracker = new MultiHitComboTracker();
+    const steps = Array.from({ length: 10 }, (_, idx) => tracker.record({
+      t: 2000,
+      attacker: 'wizard',
+      target: 'skeleton-1',
+      targetTeam: 'crypt',
+      skillId: 'wizard-firebolt',
+      hpLost: 140,
+      critical: idx === 4,
+    }));
+
+    expect(steps[0]).toEqual({ displayAtMs: 2000, delayMs: 0 });
+    expect(steps[1]).toEqual({
+      displayAtMs: 2000 + COMBO_STAGGER_MS,
+      delayMs: COMBO_STAGGER_MS,
+      combo: { comboId: 1, totalDamage: 280, hitCount: 2, anyCrit: false },
+    });
+    expect(steps[9]).toEqual({
+      displayAtMs: 2000 + 9 * COMBO_STAGGER_MS,
+      delayMs: 9 * COMBO_STAGGER_MS,
+      combo: { comboId: 1, totalDamage: 1400, hitCount: 10, anyCrit: true },
+    });
+  });
+
+  it('groups timed multi-hit chains within the combo window and starts fresh after the window', () => {
+    const tracker = new MultiHitComboTracker();
+    const first = tracker.record({
+      t: 500, attacker: 'archer', target: 'slime', targetTeam: 'crypt',
+      skillId: 'archer-double-strafing', hpLost: 65,
+    });
+    const second = tracker.record({
+      t: 600, attacker: 'archer', target: 'slime', targetTeam: 'crypt',
+      skillId: 'archer-double-strafing', hpLost: 70,
+    });
+    expect(first.combo).toBeUndefined();
+    expect(second).toEqual({
+      displayAtMs: 600,
+      delayMs: 0,
+      combo: { comboId: 1, totalDamage: 135, hitCount: 2, anyCrit: false },
+    });
+
+    const nextCast = tracker.record({
+      t: 2500, attacker: 'archer', target: 'slime', targetTeam: 'crypt',
+      skillId: 'archer-double-strafing', hpLost: 65,
+    });
+    expect(nextCast.combo).toBeUndefined();
+  });
+
+  it('ignores basic attacks, enemy hits on heroes, and immune/zero hits', () => {
+    const tracker = new MultiHitComboTracker();
+    for (let i = 0; i < 3; i++) {
+      expect(tracker.record({
+        t: 1000, attacker: 'warden', target: 'skeleton', targetTeam: 'crypt', hpLost: 20,
+      }).combo).toBeUndefined();
+      expect(tracker.record({
+        t: 1000, attacker: 'boss', target: 'warden', targetTeam: 'hero', skillId: 'boss-combo', hpLost: 20,
+      }).combo).toBeUndefined();
+      expect(tracker.record({
+        t: 1000, attacker: 'wizard', target: 'ghost', targetTeam: 'crypt',
+        skillId: 'wizard-firebolt', hpLost: 0, elementPct: 0,
+      }).combo).toBeUndefined();
+    }
+  });
+
+  it('formats gold and crit orange-gold combo totals and samples punch/hold/fade frames', () => {
+    expect(formatComboPopup(1400, 10, false, 16)).toMatchObject({
+      totalText: '1,400',
+      hitsText: '10 HITS',
+      totalColor: COMBO_TOTAL_COLOR,
+      totalFontSize: 21,
+      labelFontSize: 11,
+    });
+    expect(formatComboPopup(1400, 10, true, 16).totalColor).toBe(COMBO_CRIT_TOTAL_COLOR);
+
+    expect(sampleComboPopupFrame(0).done).toBe(false);
+    expect(sampleComboPopupFrame(40).scale).toBeGreaterThan(1.2);
+    expect(sampleComboPopupFrame(COMBO_HOLD_MS).alpha).toBe(1);
+    expect(sampleComboPopupFrame(COMBO_HOLD_MS + COMBO_FADE_MS).done).toBe(true);
   });
 });

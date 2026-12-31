@@ -13,4 +13,4 @@ export const NEW_SKILL_IDS = [
   'druid-guardian-of-thorns',
   'cryomancer-frostbite-chain',
 ] as const;
-export const NEW_ACTIVE_IDS: ReadonlySet<string> = new Set([...NEW_SKILL_IDS.filter((id) => id !== 'dragoon-dragons-blood'), 'bard-lullaby']);
+export const NEW_ACTIVE_IDS: ReadonlySet<string> = new Set(NEW_SKILL_IDS.filter((id) => id !== 'dragoon-dragons-blood'));

@@ -3,8 +3,8 @@ import { createClassCombatant, createEncounter, queueManualSkill, stepEncounter,
 import { buildTroopSkillTree } from './skillTree';
 import { LANTERN_CLASSES, type LanternClass } from './class/lanternhood';
 import { LANTERN_CAPS, lanternChill, lanternDeath, lanternDr, summonHaste } from './lanternhoodCombat';
-import { SKILL_BY_ID } from './skills';
-import { DREAD_SKULL, dreadSkullContact, dreadSkullDestination } from './dreadSkull';
+import { SKILL_BY_ID, skillsForTroop } from './skills';
+import { NECROMANCER_REWORK } from './necromancerSkills';
 
 function setup(id: LanternClass, ...skills: string[]) {
   return setupAtLevel(id, 1, ...skills);
@@ -28,7 +28,12 @@ function setupAtLevel(id: LanternClass, level: number, ...skills: string[]) {
   enc.actors = [hero, target];
   const step = (ms: number) => { for (let t = 0; t < ms; t += 10) stepEncounter(enc, 10); };
   const cast = (action: string, time = 1000) => {
-    expect(queueManualSkill(enc, hero.id, id + '-' + action)).toBe(true);
+    const skillId = id + '-' + action;
+    const startAt = enc.events.length;
+    expect(queueManualSkill(enc, hero.id, skillId)).toBe(true);
+    const began = () => enc.events.slice(startAt).some((e) => e.type === 'skill-cast' && e.skillId === skillId);
+    for (let elapsed = 0; elapsed < 2400 && !began(); elapsed += 10) step(10);
+    expect(began(), skillId).toBe(true);
     step(time);
   };
   const summons = () => enc.actors.filter(a => a.summon && a.hp > 0);
@@ -36,9 +41,10 @@ function setupAtLevel(id: LanternClass, level: number, ...skills: string[]) {
 }
 
 describe('Lanternhood classes', () => {
-  it('offers all ten skills for each troop in its skill tree', () => {
+  it('places every enabled Lanternhood skill once in its troop tree', () => {
     for (const id of LANTERN_CLASSES) {
-      expect(buildTroopSkillTree(id).filter(node => node.skillId)).toHaveLength(10);
+      const nodeIds = buildTroopSkillTree(id).flatMap(({ skillId }) => skillId ? [skillId] : []);
+      expect(nodeIds.sort()).toEqual(skillsForTroop(id).filter((skill) => skill.enabled).map((skill) => skill.id).sort());
     }
   });
 
@@ -71,48 +77,28 @@ describe('Lanternhood classes', () => {
     expect(summons()).toHaveLength(0);
   });
 
-  it('casts Dread Skull in three seconds and only slows enemies it damages once', () => {
-    const { enc, hero, target, step, cast, summons } = setup('necromancer', 'army-of-the-dead');
-    hero.stats.castSpeedPct = 80;
-    hero.stats.weaponElement = 'holy';
-    const immune = createClassCombatant({ id: 'immune', classId: 'wizard', team: 'crypt',
-      pos: { gx: 3.5, gy: 2.5 }, facing: 'nw',
-      stats: { maxHp: 900, element: 'undead', aggroRange: 0 } });
-    enc.actors.push(immune);
-    const origin = { ...hero.pos };
-    cast('army-of-the-dead', 100);
-    const castStart = enc.events.find(e => e.type === 'skill-cast' && e.skillId === DREAD_SKULL)!;
-    expect(hero.attack?.impactMs).toBe(3000);
-    expect(hero.pos).toEqual(origin);
-    step(3200);
-    const flight = enc.events.find(e => e.type === 'lantern-fx' && e.effect === 'dread-skull-flight');
-    expect(flight).toMatchObject({ t: castStart.t + 3000, facing: 'se', at: origin });
-    expect(hero.mp).toBe(55);
-    step(210);
-    const firstHit = enc.events.find(e => e.type === 'hit' && e.skillId === DREAD_SKULL && e.target === target.id);
-    expect(firstHit).toBeDefined();
-    expect(target.lantern?.slows?.[DREAD_SKULL + ':' + hero.id]).toEqual({ pct: 30, until: firstHit!.t + 900 });
-    expect(immune.hp).toBe(immune.stats.maxHp);
-    expect(immune.lantern?.slows).toBeUndefined();
-    step(1500);
-    expect(enc.events.filter(e => e.type === 'hit' && e.skillId === DREAD_SKULL && e.target === target.id)).toHaveLength(1);
-    expect(lanternChill(target, enc.timeMs)).toBe(1);
-    expect(summons()).toHaveLength(0);
+  it('casts Abyssal Damnation and applies Decay on its first eruption', () => {
+    const { enc, hero, target, step, cast } = setup('necromancer', 'abyssal-damnation');
+    cast('abyssal-damnation', 1800);
+    const first = enc.events.find((e) => e.type === 'hit' && e.skillId === 'necromancer-abyssal-damnation');
+    expect(first).toMatchObject({ target: target.id, element: 'shadow' });
+    expect(target.lantern?.decay).toMatchObject({ sourceId: hero.id, stacks: 2 });
+    step(5000);
+    expect(enc.events.some((e) => e.type === 'ultimate-fx' && e.effect === 'abyssal-implosion')).toBe(true);
   });
 
-  it('projects Dread Skull down all four axes with a swept 3 × 3 and stops at wall tiles', () => {
-    const { enc } = setup('necromancer');
-    const origin = { gx: .5, gy: .5 };
-    const room = { ...enc.room, walls: [], bounds: { minGx: -15, maxGx: 15, minGy: -15, maxGy: 15 } };
-    expect(dreadSkullDestination(room, origin, 'se')).toEqual({ gx: 12.5, gy: .5 });
-    expect(dreadSkullDestination(room, origin, 'sw')).toEqual({ gx: .5, gy: 12.5 });
-    expect(dreadSkullDestination(room, origin, 'nw')).toEqual({ gx: -11.5, gy: .5 });
-    expect(dreadSkullDestination(room, origin, 'ne')).toEqual({ gx: .5, gy: -11.5 });
-    const blocked = dreadSkullDestination({ ...room, walls: [{ gx: 3, gy: 0 }] }, origin, 'se');
-    expect(blocked.gx).toBeLessThan(3);
-    expect(blocked.gx).toBeCloseTo(3);
-    expect(dreadSkullContact(origin, blocked, { gx: 2, gy: 2 })).toEqual({ gx: 2, gy: .5 });
-    expect(dreadSkullContact(origin, blocked, { gx: 2, gy: 2.01 })).toBeUndefined();
+  it('applies Withering Brand Decay and reduced MDEF to each nearby target', () => {
+    const { enc, hero, target, cast } = setup('necromancer', 'withering-brand');
+    const neighbor = createClassCombatant({
+      id: 'neighbor', classId: 'wizard', team: 'crypt', pos: { gx: 3.5, gy: 2.5 }, facing: 'nw',
+      stats: { maxHp: 1000, element: 'neutral', aggroRange: 0 },
+    });
+    enc.actors.push(neighbor);
+    cast('withering-brand', 1300);
+    for (const foe of [target, neighbor]) {
+      expect(foe.lantern?.decay).toMatchObject({ sourceId: hero.id, stacks: 2 });
+      expect(foe.lantern?.curse?.pct).toBe(NECROMANCER_REWORK.brandMdefCutPct);
+    }
   });
 
   it('applies Chill on Ice Prison and honors boss hard-CC immunity', () => {
@@ -126,8 +112,8 @@ describe('Lanternhood classes', () => {
     expect(enc.events.some(e => e.type === 'lantern-fx' && e.effect === 'ice-prison')).toBe(true);
   });
 
-  it('resolves Druid Bloom, Barkskin, Entangling Roots, and Garden of Eden', () => {
-    const { enc, hero, target, cast, step } = setup('druid', 'bloom', 'barkskin', 'entangling-roots', 'garden-of-eden');
+  it('resolves Druid Bloom, Barkskin and Entangling Roots', () => {
+    const { enc, hero, target, cast, step } = setup('druid', 'bloom', 'barkskin', 'entangling-roots');
     hero.hp = 20;
     hero.lantern = { growth: 2 };
     cast('bloom', 2200);
@@ -135,24 +121,28 @@ describe('Lanternhood classes', () => {
     expect(enc.events.some(e => e.type === 'lantern-fx' && e.effect === 'growth-consume')).toBe(true);
     expect(enc.events.some(e => e.type === 'heal' && e.skillId === 'druid-bloom')).toBe(true);
 
-    cast('barkskin', 1000);
+    hero.hp = 45;
+    cast('barkskin', 1700);
     expect(hero.lantern?.bark?.until).toBeGreaterThan(enc.timeMs);
 
-    cast('entangling-roots', 2400);
+    cast('entangling-roots', 600);
+    for (let t = 0; t < 2000 && !target.lantern?.rootedUntil; t += 10) step(10);
     expect(target.lantern?.rootedUntil).toBeGreaterThan(enc.timeMs);
 
+    const bloom = hero.skillStates!.find((state) => state.skillId === 'druid-bloom')!;
+    step(Math.ceil(bloom.remainingMs) + 10);
     hero.mp = 100;
     hero.hp = 10;
-    cast('bloom', 1000);
-    step(1500);
-    expect(enc.events.some(e => e.type === 'heal' && e.skillId === 'druid-bloom')).toBe(true);
+    const previousHeals = enc.events.filter(e => e.type === 'heal' && e.skillId === 'druid-bloom').length;
+    cast('bloom', 2200);
+    expect(enc.events.filter(e => e.type === 'heal' && e.skillId === 'druid-bloom')).toHaveLength(previousHeals + 1);
   });
 
-  it('resolves Necromancer Soul Curse, Bone Prison, Corpse Explosion, and Undead Empowerment', () => {
+  it('resolves Withering Brand, Bone Prison, Corpse Explosion and Soulbound Legion', () => {
     const { enc, hero, target, cast, summons } = setup(
-      'necromancer', 'raise-skeleton', 'undead-empowerment', 'soul-curse', 'bone-prison', 'corpse-explosion',
+      'necromancer', 'raise-skeleton', 'soulbound-legion', 'withering-brand', 'bone-prison', 'corpse-explosion',
     );
-    cast('soul-curse', 1200);
+    cast('withering-brand', 1200);
     expect(target.lantern?.curse?.pct).toBe(15);
 
     cast('bone-prison', 2000);
@@ -162,9 +152,9 @@ describe('Lanternhood classes', () => {
     cast('raise-skeleton', 2000);
     expect(summons()).toHaveLength(1);
     hero.mp = 100;
-    cast('undead-empowerment', 1200);
+    cast('soulbound-legion', 1500);
     expect(hero.lantern?.empowerment?.until).toBeGreaterThan(enc.timeMs);
-    expect(enc.events.some(e => e.type === 'lantern-fx' && e.effect === 'undead-empowerment')).toBe(true);
+    expect(enc.events.some(e => e.type === 'soulbound-legion-cast')).toBe(true);
 
     hero.mp = 100;
     cast('corpse-explosion', 2200);
@@ -172,9 +162,9 @@ describe('Lanternhood classes', () => {
     expect(enc.events.some(e => e.type === 'lantern-fx' && e.effect === 'corpse-explosion')).toBe(true);
   });
 
-  it('resolves Cryomancer Frost Lance, Frozen Ground, Glacial Burst, and Absolute Zero', () => {
+  it('resolves Cryomancer Frost Lance, Glacial Burst and Glacial Cataclysm', () => {
     const { enc, hero, target, cast, step } = setup(
-      'cryomancer', 'frost-lance', 'frozen-ground', 'glacial-burst', 'frozen-heart', 'absolute-zero', 'cold-efficiency',
+      'cryomancer', 'frost-lance', 'frozen-ground', 'glacial-burst', 'frozen-heart', 'glacial-cataclysm', 'cold-efficiency',
     );
     cast('frozen-heart', 900);
     expect(hero.lantern?.frozenHeart?.until).toBeGreaterThan(enc.timeMs);
@@ -190,34 +180,34 @@ describe('Lanternhood classes', () => {
     expect(enc.events.some(e => e.type === 'hit' && e.skillId === 'cryomancer-glacial-burst')).toBe(true);
 
     hero.mp = 100;
-    cast('absolute-zero', 2600);
+    cast('glacial-cataclysm', 2600);
     step(3500);
-    expect(enc.events.some(e => e.type === 'hit' && e.skillId === 'cryomancer-absolute-zero')).toBe(true);
-    expect(target.freezeUntilMs ?? 0).toBeGreaterThan(0);
+    expect(enc.events.some(e => e.type === 'hit' && e.skillId === 'cryomancer-glacial-cataclysm')).toBe(true);
+    expect(enc.events.some(e => e.type === 'ultimate-fx' && e.effect === 'cataclysm-shatter')).toBe(true);
   });
 
   it('channels real cast bars on major skills, keeps utility instant, and speeds up with Frozen Heart', () => {
-    const { enc, hero, step } = setup('cryomancer', 'frost-lance', 'frozen-heart', 'absolute-zero');
+    const { enc, hero, step, cast } = setup('cryomancer', 'frost-lance', 'frozen-heart', 'frozen-ground');
     expect(queueManualSkill(enc, hero.id, 'cryomancer-frost-lance')).toBe(true);
     step(50);
     const baseCast = hero.attack?.castMs ?? 0;
-    expect(baseCast).toBe(1200);
+    expect(baseCast).toBe(1000);
     step(2000);
 
     // Self-buff stays instant (castMs === 0) and reduces subsequent cast bar duration.
     hero.mp = 100;
     expect(queueManualSkill(enc, hero.id, 'cryomancer-frozen-heart')).toBe(true);
-    step(50);
+    for (let t = 0; t < 2400 && hero.attack?.skillId !== 'cryomancer-frozen-heart'; t += 10) step(10);
+    expect(hero.attack?.skillId).toBe('cryomancer-frozen-heart');
     expect(hero.attack?.castMs).toBe(0);
-    step(1000);
+    step(1200);
     expect(hero.lantern?.frozenHeart?.castSpeedPct).toBe(20);
 
     hero.mp = 100;
-    expect(queueManualSkill(enc, hero.id, 'cryomancer-absolute-zero')).toBe(true);
-    for (let t = 0; t < 1500 && hero.attack?.skillId !== 'cryomancer-absolute-zero'; t += 10) step(10);
-    expect(hero.attack?.skillId).toBe('cryomancer-absolute-zero');
+    cast('frozen-ground', 10);
+    expect(hero.attack?.skillId).toBe('cryomancer-frozen-ground');
     expect(hero.attack?.castMs).toBeGreaterThan(0);
-    expect(hero.attack?.castMs).toBeLessThan(2400);
+    expect(hero.attack?.castMs).toBeLessThan(1500);
   });
 
   it('scales Lv 10 summons, buffs, debuffs, and passives under LANTERN_CAPS and keeps retreats fixed', () => {
@@ -226,13 +216,12 @@ describe('Lanternhood classes', () => {
       expect(SKILL_BY_ID[id].powerPerLevelPct).toBe(0);
     }
 
-    // Necromancer Lv 10 summons, curse, and empowerment scale and stay within caps.
+    // Lv 10 summons scale while the Legion's empowerment values remain fixed.
     const necro = setupAtLevel(
-      'necromancer', 10, 'raise-skeleton', 'soul-curse', 'undead-empowerment', 'army-of-the-dead',
+      'necromancer', 10, 'raise-skeleton', 'withering-brand', 'soulbound-legion',
     );
-    necro.cast('soul-curse', 1000);
-    expect(necro.target.lantern?.curse?.pct).toBeGreaterThan(15);
-    expect(necro.target.lantern?.curse?.pct).toBeLessThanOrEqual(LANTERN_CAPS.soulCurseMdefPct);
+    necro.cast('withering-brand', 1000);
+    expect(necro.target.lantern?.curse?.pct).toBe(NECROMANCER_REWORK.brandMdefCutPct);
 
     necro.hero.mp = 100;
     necro.cast('raise-skeleton', 1800);
@@ -241,13 +230,12 @@ describe('Lanternhood classes', () => {
     expect(skel.stats.maxHp).toBeLessThanOrEqual(Math.round(100 * 0.25 * LANTERN_CAPS.raiseSkeletonPowerMul));
 
     necro.hero.mp = 100;
-    necro.cast('undead-empowerment', 1000);
-    expect(necro.hero.lantern?.empowerment?.dmgPct).toBeGreaterThan(20);
-    expect(necro.hero.lantern?.empowerment?.dmgPct).toBeLessThanOrEqual(LANTERN_CAPS.empowermentDmgPct);
-    expect(summonHaste(necro.enc, skel)).toBeGreaterThan(15);
-    expect(summonHaste(necro.enc, skel)).toBeLessThanOrEqual(LANTERN_CAPS.empowermentAtkSpeedPct);
-    expect(lanternDr(necro.enc, skel)).toBeLessThan(0.9);
-    expect(lanternDr(necro.enc, skel)).toBeGreaterThanOrEqual(1 - LANTERN_CAPS.empowermentDrPct / 100);
+    necro.hero.lantern!.fragments = 2;
+    necro.cast('soulbound-legion', 1500);
+    expect(necro.hero.lantern?.empowerment?.dmgPct).toBe(NECROMANCER_REWORK.legionEmpoweredDmgPct);
+    expect(necro.hero.lantern?.fragments).toBe(0);
+    expect(summonHaste(necro.enc, skel)).toBe(NECROMANCER_REWORK.legionEmpoweredAspdPct);
+    expect(lanternDr(necro.enc, skel)).toBeCloseTo(1 - NECROMANCER_REWORK.legionDrPct / 100);
 
     // Druid Lv 10 Barkskin and Nature's Blessing scale and stay within caps.
     const druid = setupAtLevel('druid', 10, 'barkskin', 'natures-blessing');

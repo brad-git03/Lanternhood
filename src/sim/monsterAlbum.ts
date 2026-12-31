@@ -15,7 +15,7 @@ import {
   type CodexStat,
   type MonsterCardId,
 } from './monsterCards';
-import type { MonsterKind } from './monsters';
+import { MONSTERS, type MonsterKind } from './monsters';
 import type { Applied, Materials, Progression, Rejection } from './progression';
 
 export interface CardCopy {
@@ -27,7 +27,7 @@ export interface MonsterAlbumSave {
   unlocked: MonsterCardId[];
   highestRank: Partial<Record<MonsterCardId, CardRank>>;
   counts: Partial<Record<MonsterCardId, Partial<Record<CardRank, number>>>>;
-  kills: Partial<Record<MonsterCardId, number>>;
+  kills: Partial<Record<MonsterKind, number>>;
   claimedMilestones: Partial<Record<MonsterCardId, number[]>>;
   sockets: Record<string, Partial<Record<EquipSlot, CardCopy>>>;
 }
@@ -81,6 +81,13 @@ export function normalizeMonsterAlbum(raw: unknown): MonsterAlbumSave {
       const validThresholds = new Set(getKillMilestones(card).map((m) => m.kills));
       const cleaned = [...new Set(rawClaimed.filter((k): k is number => typeof k === 'number' && validThresholds.has(k)))].sort((a, b) => a - b);
       if (cleaned.length) album.claimedMilestones[monsterId] = cleaned;
+    }
+  }
+  if (saved.kills && typeof saved.kills === 'object') {
+    for (const [id, killCount] of Object.entries(saved.kills)) {
+      if (Object.hasOwn(MONSTERS, id) && typeof killCount === 'number' && Number.isSafeInteger(killCount) && killCount > 0) {
+        album.kills[id as MonsterKind] = killCount;
+      }
     }
   }
   for (const troopId of Object.keys(CHARACTERS)) {
@@ -141,8 +148,8 @@ export function recordMonsterKills(
   killsByKind: Partial<Record<MonsterKind, number>>,
 ): Applied {
   const entries = Object.entries(killsByKind).filter(
-    ([id, count]) => Boolean(getMonsterCard(id)) && typeof count === 'number' && Number.isSafeInteger(count) && count > 0,
-  ) as [MonsterCardId, number][];
+    ([id, count]) => Object.hasOwn(MONSTERS, id) && typeof count === 'number' && Number.isSafeInteger(count) && count > 0,
+  ) as [MonsterKind, number][];
   if (!entries.length) return { ok: true, state: p };
 
   const kills = { ...p.monsterAlbum.kills };

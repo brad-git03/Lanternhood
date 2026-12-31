@@ -32,14 +32,14 @@ function starterState(heroId: 'warden' | 'wizard' | 'priest' = 'warden'): Progre
 }
 
 describe('combatPower', () => {
-  it('computes ~550–585 baseline CP for a fresh Lv 1 starter hero and satisfies breakdown invariant', () => {
+  it('computes baseline CP for a fresh Lv 1 starter hero and satisfies breakdown invariant', () => {
     const warden = starterState('warden');
     const cpWarden = combatPowerBreakdown(warden);
-    expect(cpWarden.stats).toBe(465);
+    expect(cpWarden.stats).toBe(475);
     expect(cpWarden.gearEffects).toBe(0);
     expect(cpWarden.skills).toBe(120); // innate Emergency Retreat
     expect(cpWarden.adventurerRank).toBe(0);
-    expect(cpWarden.total).toBe(585);
+    expect(cpWarden.total).toBe(595);
     expect(cpWarden.buffDelta).toBe(0);
     expect(cpWarden.troops).toBe(0);
     expect(cpWarden.buildings).toBe(0);
@@ -48,10 +48,10 @@ describe('combatPower', () => {
     expect(combatPower(warden)).toBe(cpWarden.total);
 
     const wizard = starterState('wizard');
-    expect(combatPower(wizard)).toBe(577);
+    expect(combatPower(wizard)).toBe(613);
 
     const priest = starterState('priest');
-    expect(combatPower(priest)).toBe(557);
+    expect(combatPower(priest)).toBe(577);
   });
 
   it('excludes reserve/unowned heroes from headline Active Party CP', () => {
@@ -223,7 +223,7 @@ describe('combatPower', () => {
     const cp15 = combatPowerBreakdown(r15);
     expect(cp15.adventurerRank).toBeGreaterThan(0);
     expect(cp15.stats + cp15.gearEffects + cp15.skills + cp15.adventurerRank).toBe(cp15.total);
-    expect(cp15.total).toBe(Math.round((585 + 1290) * 1.14));
+    expect(cp15.total).toBe(Math.round((595 + 1290) * 1.14));
   });
 
   it('keeps permanent headline CP stable with active Alchemy potions and reports buffDelta', () => {

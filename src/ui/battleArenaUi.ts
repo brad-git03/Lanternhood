@@ -7,6 +7,7 @@ import {
 } from '../sim/battleArena';
 import { combatStatsPower } from '../sim/combatPower';
 import { ELEMENT_LABELS } from '../sim/elements';
+import { elementLabelHtml } from './elementPill';
 import type { EncounterEvent, LiveClassId } from '../sim/encounter';
 import { formatEquipStats, getEquipmentDef } from '../sim/equipment';
 import { SKILL_BY_ID } from '../sim/skills';
@@ -19,7 +20,7 @@ const statKeys = Object.keys(ARENA_STATS) as ArenaStat[];
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const fractionalStats = new Set<ArenaStat>(['range', 'moveSpeed', 'mpRegenPerSec']);
 const defaults: Partial<Record<LiveClassId, string[]>> = {
-  warden: ['warden-shielded-lunge', 'warden-trinity-severance', 'warden-sweeping-cut'],
+  warden: ['warden-shielded-lunge', 'warden-trinity-severance', 'warden-oathblade-flurry'],
   wizard: ['wizard-firebolt', 'wizard-ignite', 'wizard-frost-nova'],
 };
 
@@ -111,8 +112,10 @@ function createFighterEditor(classId: LiveClassId, spawn: number, onChange: () =
     const icon = getItemIconUrl(weapon.id);
     if (icon) image.src = icon;
     image.hidden = !icon;
-    element.querySelector('.arena-weapon-info small')!.textContent =
-      [ELEMENT_LABELS[weapon.element ?? 'neutral'], formatEquipStats(weapon.stats)].filter(Boolean).join(' · ');
+    const details = element.querySelector('.arena-weapon-info small')!;
+    details.innerHTML = elementLabelHtml(weapon.element ?? 'neutral');
+    const stats = formatEquipStats(weapon.stats);
+    if (stats) details.append(` · ${stats}`);
   };
   const describeSkills = () => {
     element.querySelector('[data-skill-info]')!.textContent = selectedSlots

@@ -21,6 +21,8 @@ import { collectMonsterCards, diffBestiaryProgress, recordMonsterKills } from '.
 import { BOSS_RAID_CARD_DROP_CHANCE, getMonsterCard, type MonsterCardId } from '../sim/monsterCards';
 import { nextRandom, seedFromString } from '../sim/rng';
 import { ROSTER } from '../sim/troops';
+import { defenseElement } from '../sim/encounter';
+import { syncElementIcon } from './elementPill';
 import type { Location } from './overworld';
 
 export interface BossRaidUiHandle {
@@ -48,7 +50,7 @@ export function mountBossRaidUi(
   hud.innerHTML = `
     <div class="boss-raid-hud-head">
       <div class="boss-raid-title-group">
-        <strong id="br-boss-name">Boss</strong>
+        <strong class="element-label"><img class="element-icon" id="br-boss-element" width="16" height="16" alt="" hidden><span id="br-boss-name">Boss</span></strong>
         <span class="boss-raid-phase" id="br-boss-phase">Phase 1</span>
       </div>
       <span class="boss-raid-hp-text" id="br-boss-hp">0 / 0</span>
@@ -139,6 +141,7 @@ export function mountBossRaidUi(
   let isCascading = false;
 
   const bossNameEl = hud.querySelector<HTMLElement>('#br-boss-name')!;
+  const bossElementEl = hud.querySelector<HTMLImageElement>('#br-boss-element')!;
   const bossPhaseEl = hud.querySelector<HTMLElement>('#br-boss-phase')!;
   const bossHpEl = hud.querySelector<HTMLElement>('#br-boss-hp')!;
   const bossFillEl = hud.querySelector<HTMLElement>('#br-boss-fill')!;
@@ -189,7 +192,7 @@ export function mountBossRaidUi(
 
   prep.querySelector('#br-start-fight')!.addEventListener('click', () => {
     selectedSlotIndex = null;
-    world.beginBossRaidFight();
+    world.beginBossRaidFight(store.state.fieldControls);
   });
 
   slotsEl.addEventListener('click', (e) => {
@@ -587,6 +590,7 @@ export function mountBossRaidUi(
     const pct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0;
 
     bossNameEl.textContent = raid.storyFinale && !boss ? 'The King’s Forgotten Guard' : raid.bossDef.name;
+    syncElementIcon(bossElementEl, target && defenseElement(target));
     bossPhaseEl.textContent = raid.storyFinale
       ? (!boss ? 'Hollow Citadel' : ['The First Lanternbearer', 'The Extinguished King', 'Hollow Incarnate'][raid.bossPhase - 1])
       : raid.bossPhase === 2 ? 'Phase 2 · Enraged' : 'Phase 1';

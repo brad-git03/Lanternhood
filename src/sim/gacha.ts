@@ -5,6 +5,7 @@ import {
   SKIN_BANNER_TIERS, type ClassBanner, type GachaBanner, type GachaClassEntry, type GachaSkinEntry,
   type GachaTierId, type SkinBanner,
 } from './gacha.config';
+import { classBoxItemName } from './classBoxCatalog';
 import { ENCHANT_STONES } from './enchanting';
 import { EQUIPMENT, getEquipmentDef } from './equipment';
 import { fitFormationPattern } from './formationPattern';
@@ -48,7 +49,7 @@ const STONE_NAMES: Record<string, string> = Object.fromEntries(ENCHANT_STONES.ma
 export function rewardName(kind: RewardKind, id: string): string {
   if (kind === 'class') return gachaClassName(id);
   if (kind === 'skin') return GACHA_SKIN_BY_ID[id]?.name ?? id;
-  return getEquipmentDef(id)?.name ?? STONE_NAMES[id] ?? DROP_NAMES[id] ?? id;
+  return classBoxItemName(id) ?? getEquipmentDef(id)?.name ?? STONE_NAMES[id] ?? DROP_NAMES[id] ?? id;
 }
 
 /** Tier label for a banner kind (class banners name souls, skin banners name rewards). */
@@ -134,7 +135,7 @@ function shardGrant(p: Progression, tier: GachaTierId): Grant {
   return { outcome: 'shards', shards, state: { ...p, gacha: { ...p.gacha, shards: p.gacha.shards + shards } } };
 }
 
-function grantClass(p: Progression, classId: string, tier: GachaTierId, autoAddToParty = true): Grant {
+export function grantClass(p: Progression, classId: string, tier: GachaTierId, autoAddToParty = true): Grant {
   if (!canRecruit(p, classId)) return shardGrant(p, tier);
   const nextActive = autoAddToParty && p.activeParty.length < activePartyLimit(p)
     ? [...p.activeParty, classId]

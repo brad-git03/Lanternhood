@@ -249,7 +249,7 @@ export function makeUltimate(enc: Encounter, actor: Combatant, target: Combatant
   const level = Math.min(SKILL_BY_ID[id].maxLevel,Math.max(1,enc.skillLevels[id] ?? 1));
   const power = skillPowerPct(level,id)/100;
   const from = { ...actor.pos };
-  const angleTarget = id === HEAVENS_WRATH ? center : target.pos;
+  const angleTarget = id === HEAVENS_WRATH || actor === target ? center : target.pos;
   const length = dist(from,angleTarget);
   const aim = length > EPS ? { gx:(angleTarget.gx-from.gx)/length,gy:(angleTarget.gy-from.gy)/length } : { gx:1,gy:0 };
   const castMs = skillCastMs(id,level,actor.stats.castSpeedPct + (actor.songBuff?.castSpeedPct ?? 0));
@@ -464,7 +464,8 @@ function stepCatastrophicReaction(enc: Encounter, cast: UltimateCast, actor: Com
       return false;
     }
     if (now + EPS < cast.releaseAt) return true;
-    const target = enc.actors.find(a => a.id === cast.target && enemy(actor, a));
+    const target = cast.target === actor.id ? { pos: cast.center }
+      : enc.actors.find(a => a.id === cast.target && enemy(actor, a));
     if (!target || dist(actor.pos, target.pos) > config(cast.skillId).range! + EPS
       || !hooks.clearShot(actor.pos, target.pos)) {
       finish(enc, cast, actor, hooks, true);

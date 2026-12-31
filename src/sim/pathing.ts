@@ -72,28 +72,33 @@ function octile(a: Cell, b: Cell): number {
 }
 
 /**
- * Shortest 8-neighbour A* path of cell centres from `start` to `goal` (excluding `start`),
- * or null if unreachable. Diagonal steps require both adjacent cardinal cells to be walkable
- * so paths never cut corners between blocked tiles.
+ * Shortest 8-neighbour A* (or Dijkstra when `goal` is a predicate without a heuristic)
+ * path of cell centres from `start` to `goal` (excluding `start`), or null if unreachable.
+ * Diagonal steps require both adjacent cardinal cells to be walkable so paths never cut
+ * corners between blocked tiles.
  */
 export function findPath8(
   room: Pick<RoomDef, 'bounds' | 'walls'>,
   start: Cell,
-  goal: Cell,
+  goal: Cell | ((c: Cell) => boolean),
   blocked: (c: Cell) => boolean = () => false,
   maxNodes = Infinity,
+  heuristic?: (c: Cell) => number,
 ): GridPoint[] | null {
   const startKey = cellKey(start);
-  const goalKey = cellKey(goal);
-  if (startKey === goalKey) return [];
+  const reached = typeof goal === 'function'
+    ? goal
+    : (c: Cell) => c.gx === goal.gx && c.gy === goal.gy;
+  if (reached(start)) return [];
 
+  const h = heuristic ?? (typeof goal === 'function' ? () => 0 : (c: Cell) => octile(c, goal));
   const passable = (c: Cell) => isFloor(room, c) && !blocked(c);
   const parent = new Map<string, Cell | null>([[startKey, null]]);
   const gScore = new Map<string, number>([[startKey, 0]]);
   const closed = new Set<string>();
 
   type HeapNode = { cell: Cell; key: string; g: number; f: number; order: number };
-  const heap: HeapNode[] = [{ cell: start, key: startKey, g: 0, f: octile(start, goal), order: 0 }];
+  const heap: HeapNode[] = [{ cell: start, key: startKey, g: 0, f: h(start), order: 0 }];
   let nextOrder = 1;
 
   const less = (a: HeapNode, b: HeapNode) => a.f < b.f || (a.f === b.f && a.order < b.order);
@@ -138,7 +143,7 @@ export function findPath8(
     closed.add(cur.key);
     expanded++;
 
-    if (cur.key === goalKey) {
+    if (reached(cur.cell)) {
       const cells: Cell[] = [];
       for (let p: Cell | null = cur.cell; p && cellKey(p) !== startKey; p = parent.get(cellKey(p)) ?? null) {
         cells.push(p);
@@ -159,7 +164,7 @@ export function findPath8(
       if (prevG !== undefined && nextG >= prevG) continue;
       gScore.set(k, nextG);
       parent.set(k, cur.cell);
-      push({ cell: n, key: k, g: nextG, f: nextG + octile(n, goal), order: nextOrder++ });
+      push({ cell: n, key: k, g: nextG, f: nextG + h(n), order: nextOrder++ });
     }
   }
   return null;

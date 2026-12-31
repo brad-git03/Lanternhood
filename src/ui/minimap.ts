@@ -59,9 +59,11 @@ export function mountMinimap(
       <span class="minimap-location"></span>
       <span class="minimap-tod-timer" hidden></span>
       <button type="button" class="minimap-control minimap-collapse" aria-label="Collapse minimap" aria-controls="minimap-ring" aria-expanded="true" title="Collapse minimap">${minusIcon}</button>
-    </div>`;
+    </div>
+    <div class="minimap-metrics"></div>`;
   root.append(hud);
   const ring = hud.querySelector<HTMLElement>('.minimap-ring')!;
+  const metrics = hud.querySelector<HTMLElement>('.minimap-metrics')!;
   const surface = hud.querySelector<HTMLButtonElement>('.minimap-surface')!;
   const canvas = hud.querySelector('canvas')!;
   const ctx = canvas.getContext('2d')!;
@@ -92,20 +94,19 @@ export function mountMinimap(
 
   function syncDockOffset() {
     if (hud.hidden) {
-      root.style.setProperty('--minimap-dock-top', '12px');
+      root.style.removeProperty('--minimap-dock-top');
+      root.style.removeProperty('--minimap-dock-right');
       return;
     }
     const box = hud.getBoundingClientRect();
-    const dockTop = box.height > 0 ? Math.ceil(box.bottom + 8) : 12;
-    root.style.setProperty('--minimap-dock-top', `${dockTop}px`);
-    if (!ring.hidden && box.width > 0) {
-      root.style.setProperty('--minimap-dock-width', `${Math.ceil(box.width)}px`);
-    }
+    root.style.setProperty('--minimap-dock-top', `${Math.ceil(box.top)}px`);
+    const right = document.documentElement.clientWidth - box.left + 8;
+    root.style.setProperty('--minimap-dock-right', `${Math.ceil(right)}px`);
   }
 
   function position() {
     for (const element of root.querySelectorAll<HTMLElement>(
-      '.player-hud-card, .quest-tracker, .boss-raid-hud, .guild-war-hud',
+      '.player-hud-card, .party-quest-hud, .boss-raid-hud, .guild-war-hud',
     )) {
       if (obstacles.has(element)) continue;
       obstacles.add(element);
@@ -327,6 +328,7 @@ export function mountMinimap(
   }, 1000);
 
   return {
+    get metricsHost() { return hud.hidden ? undefined : metrics; },
     refresh() {
       const next = getLocation();
       if (next !== location) {

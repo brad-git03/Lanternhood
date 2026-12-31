@@ -187,7 +187,7 @@ export class SkillDemoView extends Phaser.Scene {
       const newField = id === 'aegis-sage-volcano' || id === 'aegis-sage-deluge' || id === 'aegis-sage-gale';
       const newSkillDuration = id === 'alchemist-catastrophic-reaction' ? 6800 : newField ? 5200 : id === 'gunner-gunners-determination' ? 7900
         : id === 'druid-guardian-of-thorns' || id === 'fencer-disarming-thrust' || id === 'brawler-grand-slam' ? 6500
-          : id === 'bard-lullaby' || id === 'priest-silenctum' || id === 'reaper-deaths-arrival' ? 4200
+          : id === 'bard-tempo-break' || id === 'priest-silenctum' || id === 'reaper-deaths-arrival' ? 4200
             : id === 'cryomancer-frostbite-chain' ? 4100 : 0;
       const loopMs = newSkillDuration || lanternDuration || (id === 'rogue-killing-intent' ? 7400 : id === 'priest-guardian-angel' ? 6500
         : id === 'dragoon-dragons-spirit' || id === 'alchemist-experimental-elixir' ? 9500

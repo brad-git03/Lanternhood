@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>QA Preview — Sun Scarab (sun-scarab)</title>
+<style>
+  body { margin: 0; padding: 20px; background: #1c191f; color: #ece4d5; font-family: system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 20px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  button, select { background: #2d2833; color: #ece4d5; border: 1px solid #4e4558; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  button.active { background: #6b4e2e; border-color: #d4a359; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: #26222b; border: 1px solid #3f3847; border-radius: 10px; padding: 14px; text-align: center; }
+  .card h2 { margin: 0 0 6px; font-size: 15px; }
+  .meta { font-size: 12px; color: #b5aa9d; margin-bottom: 10px; }
+  canvas { image-rendering: pixelated; background: #3b4a33; border: 1px solid #526646; border-radius: 6px; }
+</style>
+</head>
+<body>
+  <h1>QA Preview · Sun Scarab vs Crypt Skeleton &amp; Earthliar</h1>
+  <div class="controls">
+    <button data-action="idle" class="active">Idle</button>
+    <button data-action="walk">Walk</button>
+    <button data-action="attack">Attack</button>
+    <button data-action="death">Death</button>
+    <label>Dir:
+      <select id="dir">
+        <option value="0">SE (front-right)</option>
+        <option value="1">SW (front-left)</option>
+        <option value="2">NW (back-left)</option>
+        <option value="3">NE (back-right)</option>
+      </select>
+    </label>
+    <label>Zoom:
+      <select id="zoom">
+        <option value="2">2×</option>
+        <option value="4" selected>4×</option>
+        <option value="6">6×</option>
+      </select>
+    </label>
+    <button id="pause">Pause</button>
+  </div>
+  <div class="grid" id="grid"></div>
+<script>
+const ACTORS = [
+  { title: "Sun Scarab (NEW)", base: '.', anim: {"id": "sun-scarab", "name": "Sun Scarab", "combatRole": "Armored desert roller", "element": "fire", "frameSize": {"width": 48, "height": 48}, "groundAnchor": {"x": 24, "y": 41}, "rowOrder": ["se", "sw", "nw", "ne"], "sheetPattern": "sun-scarab-{action}-4dir.png", "clips": {"idle": {"framesPerDirection": 6, "durationMs": [150, 150, 150, 150, 150, 150], "playback": "loop"}, "walk": {"framesPerDirection": 8, "durationMs": [70, 70, 70, 70, 70, 70, 70, 70], "playback": "loop"}, "attack": {"framesPerDirection": 8, "durationMs": [85, 105, 55, 65, 90, 95, 80, 75], "playback": "once", "impactIndex": 3}, "death": {"framesPerDirection": 8, "durationMs": [70, 80, 85, 90, 95, 100, 110, 0], "playback": "hold-last"}}} },
+  { title: 'Crypt Skeleton (Ref)', base: '../crypt-skeleton', anim: {"id": "crypt-skeleton", "name": "Crypt Skeleton", "frameSize": {"width": 48, "height": 48}, "groundAnchor": {"x": 24, "y": 45}, "rowOrder": ["se", "sw", "nw", "ne"], "sheetPattern": "crypt-skeleton-{action}-4dir.png", "clips": {"idle": {"framesPerDirection": 1, "durationMs": [0], "playback": "hold"}, "walk": {"framesPerDirection": 4, "durationMs": [80, 80, 80, 80], "playback": "loop"}, "attack": {"framesPerDirection": 5, "durationMs": [100, 150, 50, 150, 100], "playback": "once", "impactIndex": 2}, "death": {"framesPerDirection": 5, "durationMs": [75, 100, 100, 125, 0], "playback": "hold-last"}}} },
+  { title: 'Earthliar (Ref)', base: '../earthliar', anim: {"id": "earthliar", "name": "Earthliar", "frameSize": {"width": 48, "height": 48}, "groundAnchor": {"x": 24, "y": 45}, "rowOrder": ["se", "sw", "nw", "ne"], "sheetPattern": "earthliar-{action}-4dir.png", "clips": {"idle": {"framesPerDirection": 4, "durationMs": [95, 85, 95, 90], "playback": "loop"}, "walk": {"framesPerDirection": 4, "durationMs": [75, 70, 75, 70], "playback": "loop"}, "attack": {"framesPerDirection": 5, "durationMs": [80, 125, 70, 140, 90], "playback": "once", "impactIndex": 2}, "death": {"framesPerDirection": 5, "durationMs": [85, 90, 100, 125, 0], "playback": "hold-last"}}} },
+];
+let action = 'idle', dir = 0, zoom = 4, paused = false, elapsed = 0, last = performance.now();
+const grid = document.getElementById('grid');
+const views = ACTORS.map((a) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2>${a.title}</h2><div class="meta"></div><canvas></canvas>`;
+  grid.appendChild(card);
+  const imgs = {};
+  for (const act of ['idle','walk','attack','death']) {
+    const img = new Image();
+    img.src = `${a.base}/${a.anim.sheetPattern.replace('{action}', act)}`;
+    imgs[act] = img;
+  }
+  return { ...a, meta: card.querySelector('.meta'), canvas: card.querySelector('canvas'), imgs };
+});
+
+function frameIndex(clip, ms) {
+  const n = clip.framesPerDirection;
+  if (n <= 1) return 0;
+  const total = clip.durationMs.reduce((s, d) => s + d, 0);
+  let t = clip.playback === 'loop' && total > 0 ? ms % total : ms;
+  for (let i = 0; i < n; i++) {
+    const d = clip.durationMs[i];
+    if (d <= 0 || t < d) return i;
+    t -= d;
+  }
+  return n - 1;
+}
+
+function tick(now) {
+  const dt = now - last; last = now;
+  if (!paused) elapsed += dt;
+  for (const v of views) {
+    const clip = v.anim.clips[action];
+    const fw = v.anim.frameSize.width, fh = v.anim.frameSize.height;
+    v.canvas.width = fw * zoom; v.canvas.height = fh * zoom;
+    const ctx = v.canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, v.canvas.width, v.canvas.height);
+    const f = frameIndex(clip, elapsed);
+    const img = v.imgs[action];
+    if (img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, f * fw, dir * fh, fw, fh, 0, 0, fw * zoom, fh * zoom);
+    }
+    v.meta.textContent = `${fw}×${fh} · ${clip.framesPerDirection}f · frame ${f + 1}/${clip.framesPerDirection}`;
+  }
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll('button[data-action]').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('button[data-action]').forEach((x) => x.classList.remove('active'));
+  b.classList.add('active'); action = b.dataset.action; elapsed = 0;
+});
+document.getElementById('dir').onchange = (e) => { dir = Number(e.target.value); };
+document.getElementById('zoom').onchange = (e) => { zoom = Number(e.target.value); };
+document.getElementById('pause').onclick = (e) => { paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; };
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

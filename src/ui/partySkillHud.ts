@@ -1,8 +1,9 @@
 import { SOUL_BURST_ACTION, SOUL_BURSTS } from '../sim/soulburst/catalog';
 import { soulBurstReady } from '../sim/soulburst/combat';
-import { SKILL_ICONS } from '../game/assets';
+import { getActorIdleSheetUrl, SKILL_ICONS } from '../game/assets';
+import { elementIconUrl } from '../game/elementIcons';
 import type { Combatant, Encounter } from '../sim/encounter';
-import { getTroopProgress, xpToNext, type Progression } from '../sim/progression';
+import { ELEMENT_LABELS } from '../sim/elements';
 import { isEmergencyRetreatSkill, SKILL_BY_ID, SKILL_MIN_LEVEL, type SkillDef } from '../sim/skills';
 import { baseTroopId, getPortraitStyle } from './partyCards';
 import './partySkillHud.css';
@@ -11,19 +12,16 @@ interface Options {
   toggleMode: () => void;
   cast: (actorId: string, skillId: string) => boolean;
   follow?: (index: number) => void;
+  selectLeader?: (id: string) => void;
   portrait?: (actor: Combatant) => string;
 }
 
 interface RenderOptions {
   followedIndex?: number | null;
   respawns?: Readonly<Record<string, number>>;
+  control?: { leaderId: string | null };
+  targetMonster?: Combatant;
 }
-
-const vitals = [
-  { label: 'HP', name: 'Health', id: 'hp' },
-  { label: 'SP', name: 'Mana', id: 'sp' },
-  { label: 'EXP', name: 'Experience', id: 'exp' },
-] as const;
 
 function text(element: HTMLElement, value: string): void {
   if (element.textContent !== value) element.textContent = value;
@@ -54,17 +52,6 @@ function skillIcon(id: string): HTMLImageElement | null {
   return icon;
 }
 
-function setVital(bar: HTMLProgressElement, caption: HTMLElement, value: number, max: number): void {
-  const current = Math.max(0, Math.min(max, Math.floor(value)));
-  const description = max > 0 ? `${current} / ${max}` : 'Unavailable';
-  if (bar.getAttribute('aria-valuetext') === description) return;
-  bar.max = Math.max(1, max);
-  bar.value = current;
-  bar.title = description;
-  bar.setAttribute('aria-valuetext', description);
-  text(caption, max > 0 ? `${Math.floor(100 * current / max)}%` : '–');
-}
-
 function createTroopCard(actor: Combatant, portraitId: string, canFollow: boolean) {
   const card = document.createElement('section');
   card.className = 'psh-troop';
@@ -72,14 +59,6 @@ function createTroopCard(actor: Combatant, portraitId: string, canFollow: boolea
   card.innerHTML = `
     <div class="psh-troop-heading">
       <div class="psh-identity"><p class="psh-status"></p></div>
-      <span class="psh-troop-level"></span>
-    </div>
-    <div class="psh-vitals">
-      ${vitals.map(({ label, id }) => `
-        <div class="psh-vital" data-vital="${id}">
-          <div class="psh-vital-caption" aria-hidden="true"><b>${label}</b><span></span></div>
-          <progress max="1" value="0"></progress>
-        </div>`).join('')}
     </div>
     <div class="psh-skills"></div>
     <div class="psh-soul" hidden>
@@ -94,8 +73,6 @@ function createTroopCard(actor: Combatant, portraitId: string, canFollow: boolea
   owner.textContent = actor.name;
   if (canFollow) owner.title = `Follow ${actor.name}`;
   card.querySelector('.psh-identity')!.prepend(owner);
-  const bars = [...card.querySelectorAll<HTMLProgressElement>('.psh-vitals progress')];
-  bars.forEach((bar, index) => bar.setAttribute('aria-label', `${actor.name} ${vitals[index].name}`));
   const tab = document.createElement('button');
   tab.type = 'button';
   tab.className = 'psh-roster-button';
@@ -103,10 +80,8 @@ function createTroopCard(actor: Combatant, portraitId: string, canFollow: boolea
   tab.setAttribute('aria-label', `Show ${actor.name} skills`);
   tab.append(portrait(actor, portraitId));
   return {
-    card, tab, owner, bars,
-    level: card.querySelector<HTMLElement>('.psh-troop-level')!,
+    card, tab, owner,
     status: card.querySelector<HTMLElement>('.psh-status')!,
-    captions: [...card.querySelectorAll<HTMLElement>('.psh-vital-caption span')],
     skills: card.querySelector<HTMLElement>('.psh-skills')!,
     soul: card.querySelector<HTMLElement>('.psh-soul')!,
     soulButton: card.querySelector<HTMLButtonElement>('.psh-soul button')!,
@@ -152,15 +127,64 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
       <button type="button" class="psh-mode" aria-label="Manual casting"></button>
     </div>
     <div class="psh-roster" role="group" aria-label="Choose a troop"></div>
-    <div class="psh-groups"></div>`;
+    <div class="psh-groups"></div>
+    <section class="psh-target" aria-label="Targeted monster" hidden>
+      <div class="psh-target-frame" aria-hidden="true"><span class="psh-target-portrait"></span></div>
+      <div class="psh-target-details">
+        <div class="psh-target-heading"><strong></strong><span class="psh-target-level"></span></div>
+        <div class="psh-target-health"><b>HP</b><span></span></div>
+        <progress max="1" value="0"></progress>
+        <div class="psh-target-element" hidden><img width="12" height="12" alt=""><span></span></div>
+      </div>
+    </section>`;
   const mode = element.querySelector<HTMLButtonElement>('.psh-mode')!;
   const roster = element.querySelector<HTMLElement>('.psh-roster')!;
   const groups = element.querySelector<HTMLElement>('.psh-groups')!;
+  const target = element.querySelector<HTMLElement>('.psh-target')!;
+  const targetPortrait = target.querySelector<HTMLElement>('.psh-target-portrait')!;
+  const targetName = target.querySelector('strong')!;
+  const targetLevel = target.querySelector<HTMLElement>('.psh-target-level')!;
+  const targetHealth = target.querySelector<HTMLElement>('.psh-target-health span')!;
+  const targetBar = target.querySelector('progress')!;
+  const targetElement = target.querySelector<HTMLElement>('.psh-target-element')!;
+  const targetIcon = targetElement.querySelector('img')!;
+  const targetElementLabel = targetElement.querySelector('span')!;
 
   const hotkeys = new Map<string, () => boolean>();
   let signature = '';
   let cards: TroopCard[] = [];
   let selectedId: string | undefined;
+  let portraitAnim: Combatant['anim'] | undefined;
+
+  function renderTarget(monster: Combatant | undefined): void {
+    target.hidden = !monster;
+    if (!monster) return;
+    const { name, anim, hp, stats, monsterLevel } = monster;
+    text(targetName, name);
+    attribute(targetName, 'title', name);
+    text(targetLevel, monsterLevel !== undefined ? `Lv ${monsterLevel}` : '');
+    if (anim !== portraitAnim) {
+      portraitAnim = anim;
+      const url = getActorIdleSheetUrl(anim.id);
+      const { width, height } = anim.frameSize;
+      const scale = 36 / Math.max(width, height);
+      targetPortrait.style.width = `${width * scale}px`;
+      targetPortrait.style.height = `${height * scale}px`;
+      targetPortrait.style.backgroundImage = url ? `url("${url}")` : '';
+      targetPortrait.style.backgroundSize = `${width * scale * anim.clips.idle.framesPerDirection}px ${height * scale * anim.rowOrder.length}px`;
+    }
+    const current = Math.ceil(hp);
+    if (targetBar.max !== stats.maxHp) targetBar.max = stats.maxHp;
+    if (targetBar.value !== hp) targetBar.value = hp;
+    attribute(targetBar, 'aria-label', `${name} health`);
+    text(targetHealth, `${current.toLocaleString()} / ${stats.maxHp.toLocaleString()}`);
+    const affinity = stats.element;
+    targetElement.hidden = affinity === undefined;
+    if (affinity !== undefined) {
+      attribute(targetIcon, 'src', elementIconUrl(affinity));
+      text(targetElementLabel, ELEMENT_LABELS[affinity]);
+    }
+  }
 
   function select(actorId: string | undefined): void {
     selectedId = actorId;
@@ -174,7 +198,8 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
 
   mode.addEventListener('click', options.toggleMode);
 
-  function render(encounter: Encounter, heroes: readonly Combatant[], progress: Progression, view: RenderOptions = {}): void {
+  function render(encounter: Encounter, heroes: readonly Combatant[], view: RenderOptions = {}): void {
+    renderTarget(view.targetMonster);
     const manual = encounter.skillMode === 'manual';
     attribute(mode, 'aria-pressed', String(manual));
     text(mode, manual ? 'Manual' : 'Auto');
@@ -187,8 +212,16 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
       let key = 1;
       cards = heroes.map((actor, index) => {
         const troop = createTroopCard(actor, options.portrait?.(actor) ?? baseTroopId(actor.id), Boolean(options.follow));
-        troop.tab.addEventListener('click', () => select(actor.id));
+        troop.tab.dataset.actorId = actor.id;
+        troop.tab.addEventListener('click', () => {
+          if (element.classList.contains('is-field-control')) options.selectLeader?.(actor.id);
+          else select(actor.id);
+        });
         troop.owner.addEventListener('click', () => {
+          if (element.classList.contains('is-field-control')) {
+            options.selectLeader?.(actor.id);
+            return;
+          }
           select(actor.id);
           options.follow?.(index);
         });
@@ -226,18 +259,41 @@ export function mountPartySkillHud(element: HTMLElement, options: Options) {
       element.style.setProperty('--psh-width', `${cards.length * 212 + 12}px`);
       select(heroes.find(({ id }) => id === selectedId)?.id ?? heroes[0]?.id);
     }
+    element.classList.toggle('is-field-control', Boolean(view.control));
+    groups.hidden = Boolean(view.control);
+    if (view.control && view.control.leaderId !== selectedId) select(view.control.leaderId ?? undefined);
     cards.forEach((card, index) => {
       const actor = heroes[index];
-      const troop = getTroopProgress(progress, baseTroopId(actor.id));
       const dead = actor.hp <= 0;
-      text(card.level, `Lv ${troop.level}`);
+      card.tab.disabled = Boolean(view.control && dead);
+      card.owner.disabled = Boolean(view.control && dead);
+      card.tab.classList.toggle('is-down', dead);
       if (options.follow) attribute(card.owner, 'aria-pressed', String(index === view.followedIndex));
       const respawn = view.respawns?.[actor.id];
       const troopStatus = respawn != null ? `Respawn ${(Math.max(0, respawn) / 1000).toFixed(1)}s` : 'Down';
-      text(card.status, dead ? troopStatus : '');
-      setVital(card.bars[0], card.captions[0], actor.hp, actor.stats.maxHp);
-      setVital(card.bars[1], card.captions[1], dead ? 0 : actor.mp, actor.stats.maxMp ?? 0);
-      setVital(card.bars[2], card.captions[2], troop.xp, xpToNext(troop.level));
+      const status: string[] = [];
+      if (view.control && !dead) {
+        if ((actor.stunUntilMs ?? 0) > encounter.timeMs) status.push('Stunned');
+        if ((actor.freezeUntilMs ?? 0) > encounter.timeMs) status.push('Frozen');
+        if ((actor.rootUntilMs ?? 0) > encounter.timeMs) status.push('Rooted');
+        if (actor.shield && actor.shield.untilMs > encounter.timeMs) status.push('Shielded');
+        if (actor.gunnerCartridges !== undefined) status.push(`${actor.gunnerCartridges} cartridges`);
+        if (actor.brawlerMomentum && actor.brawlerMomentum.untilMs > encounter.timeMs) {
+          status.push(`${actor.brawlerMomentum.stacks} momentum`);
+        }
+      }
+      const statusText = dead ? troopStatus : status.join(' · ');
+      text(card.status, statusText);
+      if (view.control) {
+        const label = statusText ? `${actor.name} · ${statusText}` : actor.name;
+        attribute(card.tab, 'title', label);
+        attribute(card.tab, 'aria-label', `Control ${label}${dead ? '' : `, ${Math.ceil(actor.hp)} health`}`);
+        attribute(card.tab, 'aria-keyshortcuts', `Shift+${index + 1}`);
+      } else {
+        attribute(card.tab, 'title', actor.name);
+        attribute(card.tab, 'aria-label', `Show ${actor.name} skills`);
+        card.tab.removeAttribute('aria-keyshortcuts');
+      }
       const burst = actor.soulBurst;
       card.soul.hidden = !burst;
       if (burst) {
