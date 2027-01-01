@@ -45,6 +45,9 @@
       .app-window header { flex-wrap: nowrap; gap: 8px; padding: 5px 8px; }
       .app-window h1 { font-size: 15px; }
       .app-window .controls { gap: 8px; }
+      @media (max-width: 520px) {
+        .app-window h1 { display: none; }
+      }
       .app-window main { margin: 0; }
       .phone { position: relative; outline: 1px solid #725038; }
       iframe {
@@ -55,6 +58,30 @@
         transform-origin: top left;
         background: #090b12;
       }
+      #hud-editor {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        touch-action: none;
+        background: #090b1226;
+      }
+      #hud-editor .hud-handle {
+        position: absolute;
+        box-sizing: border-box;
+        padding: 0;
+        border: 1px dashed #ffe0ac;
+        border-radius: 4px;
+        background: #ffe0ac15;
+        cursor: grab;
+        touch-action: none;
+      }
+      #hud-editor .hud-handle[data-round] { border-radius: 50%; }
+      #hud-editor .hud-handle:is(:hover, :focus-visible, :active) {
+        border-style: solid;
+        background: #ffe0ac35;
+      }
+      #hud-editor .hud-handle:active { cursor: grabbing; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     </style>
   </head>
   <body>
@@ -62,14 +89,19 @@
       <h1>Mobile Preview</h1>
       <div class="controls">
         <output id="dimensions">375 × 812 · Portrait</output>
+        <button id="edit-hud" type="button" aria-pressed="false" aria-describedby="hud-help" disabled>Edit HUD</button>
+        <button id="reset-hud" type="button" hidden>Reset HUD</button>
         <button id="rotate" type="button">Rotate</button>
       </div>
     </header>
     <main>
       <div class="phone">
         <iframe src="/" title="The Last Lantern mobile layout"></iframe>
+        <div id="hud-editor" role="group" aria-label="Move HUD elements" hidden></div>
       </div>
     </main>
+    <p id="hud-help" class="sr-only">Drag outlined HUD elements, or focus one and use the arrow keys. Positions save separately for portrait and landscape.</p>
+    <output id="hud-status" class="sr-only" role="status"></output>
     <script src="/previews/mobile-preview-controls.js" type="module"></script>
   </body>
 </html>

@@ -93,8 +93,8 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
     const fps = world.duelFps();
     fpsText.textContent = fps === null ? '-- FPS' : `${fps} FPS`;
     pingText.textContent = `Ping ${formatPingShort(ping)}`;
-    perf.dataset.tier = worstTier(fps === null ? null : fpsTier(fps), pingTier(ping));
-    if (pingProbe || performance.now() < nextPingAt) return;
+    perf.dataset.tier = worstTier(fps === null ? null : fpsTier(fps), pingText.hidden ? null : pingTier(ping));
+    if (pingText.hidden || pingProbe || performance.now() < nextPingAt) return;
     nextPingAt = performance.now() + PING_POLL_MS;
     const probe = new AbortController();
     pingProbe = probe;
@@ -290,7 +290,8 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       window.clearInterval(movementTimer);
       hud.remove();
     },
-    open(entrants: [DuelEntrant, DuelEntrant], side: DuelSide, target: number) {
+    open(entrants: [DuelEntrant, DuelEntrant], side: DuelSide, target: number, localPractice = false) {
+      pingText.hidden = localPractice;
       localSide = side;
       exitConfirm = 0;
       for (const [index, { name, build }] of entrants.entries()) {

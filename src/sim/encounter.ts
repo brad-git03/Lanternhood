@@ -4411,7 +4411,7 @@ function blessedMoveSpeed(actor: Combatant, now: number): number {
   return speed;
 }
 
-function supportAllies(enc: Encounter, actor: Combatant): Combatant[] {
+export function supportAllies(enc: Encounter, actor: Combatant): Combatant[] {
   return enc.actors.filter((a) =>
     a.team === actor.team && !a.summon && a.sealOwner === undefined && a.id !== 'crystal-seal' && living(a));
 }
@@ -9595,6 +9595,15 @@ export function canAimFieldAlly(id: string): boolean {
   return FIELD_ALLY_SKILLS.has(id);
 }
 
+export function fieldAimReach(actor: Combatant, id: string): number {
+  const shape = fieldAimShape(id);
+  if (shape?.kind === 'beam') return shape.lineReachTiles;
+  if (shape?.kind === 'cone') return shape.rangeTiles;
+  if (shape?.kind === 'dash') return shape.length;
+  if (shape?.kind === 'retreat') return shape.profile.distance;
+  return id === HEAVENS_WRATH ? WRATH.range : SKILL_COMBAT_BY_ID[id]?.range || actor.stats.range;
+}
+
 function fieldSkillAllies(enc: Encounter, actor: Combatant, id: string): Combatant[] {
   const aimedAt = leaderControl(enc, actor) && queuedSkill(enc, actor, id)?.aim?.allyId;
   const allies = supportAllies(enc, actor);
@@ -9602,14 +9611,15 @@ function fieldSkillAllies(enc: Encounter, actor: Combatant, id: string): Combata
 }
 
 export function fieldAimPreview(enc: Encounter, actor: Combatant, id: string, point: GridPoint):
-  { cells?: GridPoint[]; polygons?: GridPoint[][]; range?: number; center?: GridPoint; arrow?: GridPoint; walk?: boolean; valid: boolean } | null {
+  { cells?: GridPoint[]; polygons?: GridPoint[][]; range?: number; center?: GridPoint; areaRadius?: number;
+    arrow?: GridPoint; walk?: boolean; valid: boolean } | null {
   if (id === FIELD_BASIC_AIM) {
     const range = actor.stats.range;
     const valid = dist(actor.pos, point) <= range + 1e-9 && lineClear(enc.room, actor.pos, point);
     return { range, center: point, valid, walk: !valid };
   }
   if (needsFieldEnemy(id) || canAimFieldAlly(id)) {
-    const range = SKILL_COMBAT_BY_ID[id].range || actor.stats.range;
+    const range = fieldAimReach(actor, id);
     const valid = dist(actor.pos, point) <= range + 1e-9 && lineClear(enc.room, actor.pos, point);
     return { range, center: point, valid, walk: !valid };
   }
@@ -9620,19 +9630,24 @@ export function fieldAimPreview(enc: Encounter, actor: Combatant, id: string, po
     gx: actor.pos.gx + length * Math.cos(angle + offset), gy: actor.pos.gy + length * Math.sin(angle + offset),
   });
   if (shape.kind === 'tiles' || shape.kind === 'circle' || shape.kind === 'square') {
-    const range = id === HEAVENS_WRATH ? WRATH.range : SKILL_COMBAT_BY_ID[id]?.range ?? actor.stats.range;
+    const range = fieldAimReach(actor, id);
     const at = shape.kind === 'tiles' || shape.snap ? cellCenter(cellOf(point).gx, cellOf(point).gy) : point;
     const valid = dist(actor.pos, at) <= range + 1e-9
       && isFloor(enc.room, cellOf(at)) && lineClear(enc.room, actor.pos, at);
     const walk = !valid && isFloor(enc.room, cellOf(at));
-    if (id === GLACIAL_CATACLYSM) return { cells: glacialSnowflakeCells(at), center: at, range, valid, walk };
+    if (shape.kind === 'tiles') {
+      const cells = id === GLACIAL_CATACLYSM ? glacialSnowflakeCells(at) : skillAreaCells(shape.spread, at);
+      const areaRadius = cells.reduce((radius, cell) => Math.max(radius,
+        Math.abs(cell.gx + 0.5 - at.gx) + 0.5, Math.abs(cell.gy + 0.5 - at.gy) + 0.5), 0);
+      return { cells, center: at, areaRadius, range, valid, walk };
+    }
     if (shape.kind === 'square') return { polygons: [[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y]) =>
-      ({ gx: at.gx + x * shape.width / 2, gy: at.gy + y * shape.width / 2 }))], center: at, range, valid, walk };
-    if (shape.kind === 'tiles') return { cells: skillAreaCells(shape.spread, at), center: at, range, valid, walk };
+      ({ gx: at.gx + x * shape.width / 2, gy: at.gy + y * shape.width / 2 }))],
+      center: at, areaRadius: shape.width / 2, range, valid, walk };
     return { polygons: [Array.from({ length: 40 }, (_, i) => ({
       gx: at.gx + shape.radius * Math.cos(Math.PI * i / 20),
       gy: at.gy + shape.radius * Math.sin(Math.PI * i / 20),
-    }))], center: at, range, valid, walk };
+    }))], center: at, areaRadius: shape.radius, range, valid, walk };
   }
   if (shape.kind === 'dash') {
     const length = Math.min(shape.length, dist(actor.pos, point));

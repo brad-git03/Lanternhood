@@ -1,8 +1,10 @@
 import {
-  defaultDuelBuild, DUEL_ATTRIBUTE_CAP, DUEL_CLASSES, DUEL_KILLS, DUEL_LEVEL, DUEL_POINTS, DUEL_RECONNECT_MS,
-  DUEL_THEMES, DUEL_TIMERS, duelSkills, validateDuelBuild,
-  type DuelBuild, type DuelEntrant, type DuelFrame, type DuelSettings, type DuelSide,
+  clearDuelInput, createDuelMatch, defaultDuelBuild, DUEL_ATTRIBUTE_CAP, DUEL_CLASSES, DUEL_KILLS, DUEL_LEVEL, DUEL_POINTS, DUEL_RECONNECT_MS,
+  DUEL_THEMES, DUEL_TIMERS, duelFrame, duelInput, duelSkills, validateDuelBuild,
+  type DuelBuild, type DuelEntrant, type DuelFrame, type DuelMatch, type DuelSettings, type DuelSide,
 } from '../sim/duel';
+import { createDuelBot, DUEL_BOT_DIFFICULTIES, duelBotEntrant, type DuelBotDifficulty } from '../sim/duelBot';
+import { STEP_MS, type EncounterEvent } from '../sim/encounter';
 import { TROOP_IDLE_SPRITES } from '../game/assets';
 import { mountDuelEquipment } from './duelEquipment';
 import { ATTRIBUTES } from '../sim/progression';
@@ -59,7 +61,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     <header><h2 id="duel-title">Free for All Duel</h2><button type="button" data-close aria-label="Close duel menu">×</button></header>
     <div class="duel-dialog-body">
       <label data-name><span>Display name</span><input name="name" maxlength="24" autocomplete="off" required></label>
-      <section data-view="entry"><div class="duel-menu-actions"><button data-go="join">Join Room</button><button data-go="create">Create Room</button></div></section>
+      <section data-view="entry"><div class="duel-menu-actions"><button data-go="join">Join Room</button><button data-go="create">Create Room</button><button type="button" data-bot-room>Bot Room</button></div></section>
       <section data-view="join" hidden>
         <div class="duel-inline"><h3>Public rooms</h3><button type="button" data-refresh>Refresh</button></div>
         <div data-list class="duel-room-list"></div>
@@ -82,14 +84,15 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
               <figcaption><strong data-arena-name></strong><small data-arena-rules></small></figcaption>
             </figure>
             <div class="duel-grid duel-room-fields">
-              <label><span>Room visibility</span><select name="visibility"><option value="public">Public</option><option value="private">Private</option></select></label>
+              <label data-room-visibility><span>Room visibility</span><select name="visibility"><option value="public">Public</option><option value="private">Private</option></select></label>
               <label data-password hidden><span>Room password</span><input name="password" type="password" autocomplete="new-password" maxlength="64"></label>
+              <label data-bot-difficulty hidden><span>Bot difficulty</span><select name="difficulty"></select></label>
               <label><span>Arena theme</span><select name="theme"></select></label>
               <label><span>Kills to win</span><select name="target"></select></label>
               <label><span>Time limit</span><select name="seconds"></select></label>
             </div>
           </div>
-          <div class="duel-menu-actions"><button type="submit">Create Room</button><button type="button" data-go="entry">Back</button></div>
+          <div class="duel-menu-actions"><button type="submit" data-create-submit>Create Room</button><button type="button" data-go="entry">Back</button></div>
         </form>
       </section>
       <section data-view="lobby" hidden>
@@ -142,6 +145,8 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   const createForm = el<HTMLFormElement>('[data-create]');
   const privateForm = el<HTMLFormElement>('[data-private]');
   const visibility = el<HTMLSelectElement>('select[name=visibility]');
+  const difficulty = el<HTMLSelectElement>('select[name=difficulty]');
+  difficulty.append(...Object.entries(DUEL_BOT_DIFFICULTIES).map(([id, { label }]) => option(id, label)));
   const roomPassword = createForm.querySelector<HTMLInputElement>('input[name=password]')!;
   el<HTMLSelectElement>('select[name=theme]').append(...Object.entries(DUEL_THEMES).map(([id, text]) => option(id, text)));
   el<HTMLSelectElement>('select[name=target]').append(...DUEL_KILLS.map((limit) => option(limit, String(limit))));
@@ -152,9 +157,17 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   classSelect.append(...DUEL_CLASSES.map((troop) => option(troop.id, troop.name)));
   const readyButton = el<HTMLButtonElement>('[data-ready]');
   const startButton = el<HTMLButtonElement>('[data-start]');
-  const controls = mountDuelControls(stage, world, (input) => send({ type: 'input', input }), endMatch, returnLabel);
+  const controls = mountDuelControls(stage, world, (input) => {
+    if (!practiceMatch) return send({ type: 'input', input });
+    duelInput(practiceMatch, 0, input);
+    return true;
+  }, endMatch, returnLabel);
 
   let view: View = 'entry';
+  let creatingBot = false;
+  let practice: { settings: DuelSettings; difficulty: DuelBotDifficulty } | undefined;
+  let practiceMatch: DuelMatch | undefined;
+  let practiceFrame = 0;
   let socket: WebSocket | undefined;
   let lobby: DuelLobby | undefined;
   let side: DuelSide | undefined;
@@ -181,7 +194,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     view = next;
     dialog.dataset.duelView = next;
     for (const panel of dialog.querySelectorAll<HTMLElement>('[data-view]')) panel.hidden = panel.dataset.view !== next;
-    el('[data-name]').hidden = next === 'lobby';
+    el('[data-name]').hidden = next === 'lobby' || (next === 'create' && creatingBot);
     message();
     if (next === 'join') void listRooms();
     if (next === 'create') renderRoomSettings();
@@ -235,6 +248,18 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   }
 
   function renderLobby() {
+    if (practice) {
+      el('[data-room-title]').textContent = 'Bot Room';
+      el('[data-room-settings]').textContent = `${DUEL_BOT_DIFFICULTIES[practice.difficulty].label} · ${settingsText(practice.settings)}`;
+      el('[data-copy]').hidden = true;
+      el('[data-seats]').replaceChildren();
+      buildEditor.disabled = false;
+      readyButton.textContent = 'Start practice';
+      startButton.hidden = true;
+      el('[data-start-hint]').textContent = '';
+      setPending(false);
+      return;
+    }
     if (!lobby || side === undefined) return;
     el('[data-room-title]').textContent = `Room ${lobby.code}`;
     el('[data-room-settings]').textContent = settingsText(lobby.settings);
@@ -261,6 +286,13 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   }
 
   function renderRoomSettings() {
+    el('[data-room-visibility]').hidden = creatingBot;
+    el('[data-bot-difficulty]').hidden = !creatingBot;
+    const needsPassword = !creatingBot && visibility.value === 'private';
+    roomPassword.required = needsPassword;
+    el('[data-password]').hidden = !needsPassword;
+    el('[data-create-submit]').textContent = creatingBot ? 'Set up fighter' : 'Create Room';
+    el('#duel-room-settings').textContent = creatingBot ? 'Bot Room Settings' : 'Room Settings';
     const data = new FormData(createForm);
     const theme = data.get('theme') as DuelSettings['theme'];
     const art = el<HTMLImageElement>('[data-arena-art]');
@@ -346,7 +378,61 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     } catch { /* Reconnect remains available from memory. */ }
   }
 
+  function startPractice() {
+    if (!practice) return;
+    const { settings, difficulty } = practice;
+    const entrants: [DuelEntrant, DuelEntrant] = [
+      { name: name.value.trim() || 'You', build: validateDuelBuild(build) },
+      duelBotEntrant(difficulty),
+    ];
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    const match = createDuelMatch(settings, entrants, seed);
+    const step = createDuelBot(difficulty);
+    practiceMatch = match;
+    openingDuel = true;
+    dialog.close();
+    void enter(settings, seed, entrants, 0).then(() => {
+      if (practiceMatch !== match) return;
+      openingDuel = false;
+      duelOpen = true;
+      controls.open(entrants, 0, settings.target, true);
+      controls.update(duelFrame(match, null, []));
+      let last = performance.now();
+      let lag = 0;
+      let nextFrame = last;
+      const events: EncounterEvent[] = [];
+      function tick(now: number) {
+        if (practiceMatch !== match) return;
+        const elapsed = Math.min(100, Math.max(0, now - last));
+        last = now;
+        if (document.hidden) {
+          lag = 0;
+        } else {
+          lag += elapsed;
+          while (lag >= STEP_MS && !match.result) {
+            lag -= STEP_MS;
+            const round = match.round;
+            step(match);
+            if (match.round !== round) events.length = 0;
+            else events.push(...round.encounter.events.splice(0));
+          }
+          if (now >= nextFrame || match.result) {
+            nextFrame = now + 50;
+            controls.update(duelFrame(match, null, events.splice(0)));
+          }
+        }
+        if (!match.result) practiceFrame = requestAnimationFrame(tick);
+      }
+      practiceFrame = requestAnimationFrame(tick);
+    }).catch(() => {
+      if (practiceMatch === match) endMatch('Could not open the practice arena.');
+    });
+  }
+
   function endMatch(text = '') {
+    cancelAnimationFrame(practiceFrame);
+    practiceMatch = undefined;
+    practice = undefined;
     controls.close();
     send({ type: 'leave' });
     window.clearTimeout(retryTimer);
@@ -489,17 +575,31 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     connect({ type: 'join', name: player, password }, code);
   }
 
+  function pausePracticeInput() {
+    if (document.hidden && practiceMatch) clearDuelInput(practiceMatch, 0);
+  }
+
+  document.addEventListener('visibilitychange', pausePracticeInput);
   opener?.addEventListener('click', show);
   dialog.addEventListener('cancel', (event) => { event.preventDefault(); closeMenu(); });
   function closeMenu() {
-    if (lobby || pending) endMatch();
+    if (lobby || pending || practice) endMatch();
     dialog.close();
   }
   el('[data-close]').addEventListener('click', closeMenu);
   el('[data-refresh]').addEventListener('click', () => void listRooms());
   for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-go]')) {
-    button.addEventListener('click', () => changeView(button.dataset.go as View));
+    button.addEventListener('click', () => {
+      if (pending) return;
+      creatingBot = false;
+      changeView(button.dataset.go as View);
+    });
   }
+  el('[data-bot-room]').addEventListener('click', () => {
+    if (pending) return;
+    creatingBot = true;
+    changeView('create');
+  });
   const equipment = mountDuelEquipment(el('[data-gear]'), () => build);
   showBuildCard('class');
   for (const card of BUILD_CARDS) {
@@ -508,19 +608,24 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   el('[data-class-prev]').addEventListener('click', () => cycleClass(-1));
   el('[data-class-next]').addEventListener('click', () => cycleClass(1));
   createForm.addEventListener('change', renderRoomSettings);
-  visibility.addEventListener('change', () => {
-    roomPassword.required = visibility.value === 'private';
-    el('[data-password]').hidden = !roomPassword.required;
-  });
   createForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    const player = nameValue();
-    if (!player || pending) return;
+    if (pending) return;
     const data = new FormData(createForm);
     const settings = {
-      visibility: data.get('visibility'), theme: data.get('theme'),
+      visibility: creatingBot ? 'private' : data.get('visibility'), theme: data.get('theme'),
       target: Number(data.get('target')), seconds: Number(data.get('seconds')),
     } as DuelSettings;
+    if (creatingBot) {
+      practice = { settings, difficulty: difficulty.value as DuelBotDifficulty };
+      changeView('lobby');
+      showBuildCard('class');
+      renderBuild();
+      renderLobby();
+      return;
+    }
+    const player = nameValue();
+    if (!player) return;
     message('Creating room…');
     connect({ type: 'create', name: player, settings, password: roomPassword.value });
     roomPassword.value = '';
@@ -536,8 +641,13 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   });
   buildForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (pending || preparing || !lobby || side === undefined) return;
+    if (pending || preparing || openingDuel) return;
     try {
+      if (practice) {
+        startPractice();
+        return;
+      }
+      if (!lobby || side === undefined) return;
       const edit = Boolean(lobby.seats[side]?.ready);
       if (!edit && prepare) {
         validateDuelBuild(build);
@@ -580,7 +690,8 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   return {
     open: show,
     destroy() {
-      if (socket || lobby || duelOpen || openingDuel) endMatch();
+      if (socket || lobby || practice || duelOpen || openingDuel) endMatch();
+      document.removeEventListener('visibilitychange', pausePracticeInput);
       opener?.removeEventListener('click', show);
       dialog.remove();
       controls.destroy();

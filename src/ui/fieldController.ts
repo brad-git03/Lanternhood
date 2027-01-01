@@ -23,7 +23,7 @@ const modes = {
 } as const satisfies Record<FieldPreset, { label: string; icon: string; next: FieldPreset }>;
 const automationLabels = { movement: 'Move', basic: 'Attack', active: 'Skills', ultimate: 'Ultimate' };
 const automationKeys = ['movement', 'basic', 'active', 'ultimate'] as const;
-type Hold = { element: HTMLButtonElement; id: number; x: number; y: number; dragged: boolean };
+type Hold = { element: HTMLButtonElement; skillId: string; id: number; x: number; y: number; radius: number; dragged: boolean };
 
 export function mountFieldController(scene: PartyInput, store: ProgressionStore) {
   const element = document.createElement('section');
@@ -47,7 +47,8 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
       <button type="button" class="fc-switch" title="Switch to next living troop" aria-label="Switch to next living troop">SW</button>
       <button class="fc-mode" type="button" aria-label="Combat mode: Auto" aria-expanded="false" aria-keyshortcuts="ArrowDown"><img alt="" width="24" height="24"><small></small></button>
       <button class="fc-attack" type="button" aria-keyshortcuts="Space"><i class="fc-orbit-dot" aria-hidden="true"></i><span></span><b>Attack</b><small></small></button>
-    </div>`;
+    </div>
+    <button class="fc-cancel-aim" type="button" aria-label="Cancel skill aim" hidden>×</button>`;
   const get = <T extends HTMLElement = HTMLElement>(query: string) => element.querySelector<T>(query)!;
   const mode = get<HTMLButtonElement>('.fc-mode');
   const modeIcon = get<HTMLImageElement>('.fc-mode img');
@@ -62,6 +63,7 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
   });
   const clearButton = get<HTMLButtonElement>('.fc-clear');
   const feedback = get('.fc-feedback');
+  const cancelAimButton = get<HTMLButtonElement>('.fc-cancel-aim');
   const automation = get('.fc-automation');
   const controls = get('.fc-toggles');
   const skillToggles = get('.fc-skill-toggles');
@@ -108,12 +110,28 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
   function releaseAim(): void {
     const hold = aim;
     aim = undefined;
+    hold?.element.classList.remove('is-held-aim');
+    element.classList.remove('is-holding-aim');
+    cancelAimButton.hidden = true;
+    cancelAimButton.classList.remove('is-over');
+    scene.updateControllerAim();
     if (hold?.element.hasPointerCapture(hold.id)) hold.element.releasePointerCapture(hold.id);
   }
 
   function resetAim(): void {
     releaseAim();
     scene.aimFieldSkill(null);
+  }
+  cancelAimButton.addEventListener('click', resetAim);
+
+  function overCancel(clientX: number, clientY: number): boolean {
+    const rect = cancelAimButton.getBoundingClientRect();
+    return !cancelAimButton.hidden && clientX >= rect.left && clientX <= rect.right
+      && clientY >= rect.top && clientY <= rect.bottom;
+  }
+
+  function thumbOffset(hold: Hold, event: PointerEvent) {
+    return { x: (event.clientX - hold.x) / hold.radius, y: (event.clientY - hold.y) / hold.radius };
   }
 
   function resetInput(): void {
@@ -163,6 +181,7 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
       }
     }
     const length = Math.max(1, Math.hypot(x, y));
+    if ((x || y) && aim) resetAim();
     scene.moveFieldLeader(x / length, y / length);
   }
 
@@ -219,7 +238,8 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
     button.classList.toggle('is-reposition', isEmergencyRetreatSkill(skill.id));
     const groundAim = canAimFieldSkill(skill.id);
     const allyAim = canAimFieldAlly(skill.id);
-    const aimable = groundAim || allyAim;
+    const targetAim = groundAim || allyAim || needsFieldEnemy(skill.id);
+    const desktopDrag = groundAim || allyAim;
     button.title = groundAim ? `${skill.name} · Tap then choose a location, or drag to aim`
       : allyAim ? `${skill.name} · Select an ally or drag onto a portrait` : skill.name;
     if (key) button.setAttribute('aria-keyshortcuts', key);
@@ -238,49 +258,89 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
     const legend = document.createElement('kbd');
     legend.textContent = key;
     const status = document.createElement('small');
-    button.append(legend, status);
-    button.addEventListener('click', () => {
-      if (button.getAttribute('aria-disabled') !== 'true' && !aimable) cast(skill);
+    const aimThumb = document.createElement('i');
+    aimThumb.className = 'fc-aim-thumb';
+    aimThumb.setAttribute('aria-hidden', 'true');
+    button.append(legend, status, aimThumb);
+    button.addEventListener('click', (event) => {
+      if (!aim && button.getAttribute('aria-disabled') !== 'true'
+        && (event.detail === 0 || (desktop && !desktopDrag))) cast(skill);
     });
-    if (aimable) {
-      button.addEventListener('click', (event) => {
-        if (event.detail === 0 && !aim && button.getAttribute('aria-disabled') !== 'true') cast(skill);
-      });
-      button.addEventListener('pointerdown', (event) => {
-        if (aim || event.button !== 0 || button.getAttribute('aria-disabled') === 'true') return;
-        button.setPointerCapture(event.pointerId);
-        aim = { element: button, id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false };
-        scene.clearAimPointer();
-        scene.aimFieldSkill(skill.id);
-      });
-      button.addEventListener('pointermove', (event) => {
-        if (aim?.id !== event.pointerId) return;
-        aim.dragged ||= Math.hypot(event.clientX - aim.x, event.clientY - aim.y) >= 12;
-        if (aim.dragged && groundAim) scene.updateAimPointer(event.clientX, event.clientY);
-      });
-      button.addEventListener('pointerup', (event) => {
-        const action = aim;
-        if (!action || action.id !== event.pointerId) return;
-        const hit = document.elementFromPoint(event.clientX, event.clientY);
-        const overControl = hit?.closest('.field-controller, .party-skill-hud, .floating-top-hud, dialog');
-        const allyId = hit?.closest<HTMLElement>('[data-actor-id]')?.dataset.actorId;
-        const dragged = action.dragged || Math.hypot(event.clientX - action.x, event.clientY - action.y) >= 12;
-        const point = dragged && groundAim && !overControl ? scene.fieldAimAt(event.clientX, event.clientY) : undefined;
-        if (point) {
-          releaseAim();
-          scene.updateAimPointer(event.clientX, event.clientY);
-          scene.castFieldSkill(skill.id, { point });
-          if (event.pointerType !== 'mouse') scene.clearAimPointer();
-          return;
-        }
-        resetAim();
-        scene.clearAimPointer();
-        if (dragged && allyAim && allyId) scene.castFieldSkill(skill.id, { allyId });
-        else if (!dragged) cast(skill);
-      });
-      for (const event of ['pointercancel', 'lostpointercapture'] as const) {
-        button.addEventListener(event, (e) => { if (aim?.id === e.pointerId) resetAim(); });
+    button.addEventListener('pointerdown', (event) => {
+      if ((desktop && !desktopDrag) || aim || event.button !== 0 || button.getAttribute('aria-disabled') === 'true') return;
+      button.setPointerCapture(event.pointerId);
+      const rect = button.getBoundingClientRect();
+      const radius = Math.max(rect.width, rect.height) / 2 + 10;
+      aim = { element: button, skillId: skill.id, id: event.pointerId, x: event.clientX, y: event.clientY, radius, dragged: false };
+      scene.clearAimPointer();
+      scene.aimFieldSkill(skill.id);
+      if (!desktop) {
+        button.classList.add('is-held-aim');
+        button.style.setProperty('--fc-aim-x', '0px');
+        button.style.setProperty('--fc-aim-y', '0px');
+        element.classList.add('is-holding-aim');
+        const above = rect.top >= 70;
+        const left = above ? rect.left - 30 : rect.left >= 68 ? rect.left - 60 : rect.right + 12;
+        cancelAimButton.style.left = `${Math.max(8, Math.min(innerWidth - 56, left))}px`;
+        cancelAimButton.style.top = `${above ? rect.top - 62 : Math.max(8, rect.top)}px`;
+        cancelAimButton.hidden = false;
       }
+    });
+    button.addEventListener('pointermove', (event) => {
+      if (aim?.id !== event.pointerId) return;
+      const outsideDeadZone = Math.hypot(event.clientX - aim.x, event.clientY - aim.y) >= 12;
+      aim.dragged ||= outsideDeadZone;
+      if (desktop) {
+        if (aim.dragged && groundAim) scene.updateAimPointer(event.clientX, event.clientY);
+        return;
+      }
+      const offset = thumbOffset(aim, event);
+      const length = Math.hypot(offset.x, offset.y);
+      const scale = aim.radius / Math.max(1, length);
+      const zoom = button.currentCSSZoom || 1;
+      button.style.setProperty('--fc-aim-x', `${offset.x * scale / zoom}px`);
+      button.style.setProperty('--fc-aim-y', `${offset.y * scale / zoom}px`);
+      const cancelling = overCancel(event.clientX, event.clientY);
+      cancelAimButton.classList.toggle('is-over', cancelling);
+      scene.updateControllerAim(!cancelling && outsideDeadZone && targetAim ? offset : undefined);
+    });
+    button.addEventListener('pointerup', (event) => {
+      const action = aim;
+      if (!action || action.id !== event.pointerId) return;
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      const allyId = hit?.closest<HTMLElement>('[data-actor-id]')?.dataset.actorId;
+      const outsideDeadZone = Math.hypot(event.clientX - action.x, event.clientY - action.y) >= 12;
+      const dragged = action.dragged || outsideDeadZone;
+      if (!desktop) {
+        if (overCancel(event.clientX, event.clientY)) {
+          resetAim();
+        } else if (dragged && targetAim) {
+          const selected = outsideDeadZone ? scene.controllerSkillAim(skill.id, thumbOffset(action, event)) : undefined;
+          releaseAim();
+          if (!(allyAim && allyId && scene.castFieldSkill(skill.id, { allyId }))
+              && !(selected && scene.castFieldSkill(skill.id, selected))) resetAim();
+          else scene.aimFieldSkill(null);
+        } else {
+          cast(skill);
+        }
+        return;
+      }
+      const overControl = hit?.closest('.field-controller, .party-skill-hud, .floating-top-hud, dialog');
+      const point = dragged && groundAim && !overControl ? scene.fieldAimAt(event.clientX, event.clientY) : undefined;
+      if (point) {
+        releaseAim();
+        scene.updateAimPointer(event.clientX, event.clientY);
+        scene.castFieldSkill(skill.id, { point });
+        if (event.pointerType !== 'mouse') scene.clearAimPointer();
+        return;
+      }
+      resetAim();
+      scene.clearAimPointer();
+      if (dragged && allyAim && allyId) scene.castFieldSkill(skill.id, { allyId });
+      else if (!dragged) cast(skill);
+    });
+    for (const event of ['pointercancel', 'lostpointercapture'] as const) {
+      button.addEventListener(event, (e) => { if (aim?.id === e.pointerId) resetAim(); });
     }
     let toggle: HTMLButtonElement | undefined;
     if (!skill.ultimate && !isEmergencyRetreatSkill(skill.id)) {
@@ -304,6 +364,8 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
     const actor = next?.encounter.actors.find((a) => a.id === control?.leaderId);
     const visible = Boolean(control && actor && !next?.defeated);
     if (field && (field !== next || leaderId !== (control?.leaderId ?? null) || !visible)) resetInput();
+    if (aim && (control?.reservedSkill !== aim.skillId || next?.encounter.waveClearedAt != null
+      || next?.encounter.winner != null)) resetAim();
     field = next;
     leaderId = control?.leaderId ?? null;
     element.hidden = !visible;
@@ -353,6 +415,7 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
     });
     const signature = [desktop, actor.id, ...skills.map(({ id }) => id)].join('|');
     if (signature !== skillSignature) {
+      if (aim) resetAim();
       skillSignature = signature;
       skillToggles.replaceChildren();
       let slot = 0;
@@ -406,7 +469,7 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
     targetButton.setAttribute('aria-pressed', String(Boolean(control.targetId)));
     setStatus(targetButton, control.targetId ? 'Locked' : 'Target');
     clearButton.disabled = !control.moveRoute && !control.targetId && !scene.selectedMonster && !control.reservedSkill && !control.attackPersist && !next.encounter.queuedSkills.some(q => q.actorId === leaderId);
-    const aiming = control.reservedSkill
+    const aiming = aim && !desktop ? 'Drag to aim · Release on × to cancel' : control.reservedSkill
       ? control.reservedSkill === FIELD_BASIC_AIM ? 'Select an enemy · Esc to cancel'
         : canAimFieldAlly(control.reservedSkill) ? 'Select an ally or portrait · Esc to cancel'
           : needsFieldEnemy(control.reservedSkill) ? 'Select an enemy · Esc to cancel'
@@ -581,6 +644,7 @@ export function mountFieldController(scene: PartyInput, store: ProgressionStore)
   });
   document.addEventListener('pointerleave', () => { if (!aim) scene.clearAimPointer(); });
   window.addEventListener('blur', resetInput);
+  window.addEventListener('resize', () => { if (aim) resetAim(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) resetInput(); });
   if (Capacitor.isNativePlatform()) {
     void App.addListener('appStateChange', ({ isActive }) => { if (!isActive) resetInput(); });

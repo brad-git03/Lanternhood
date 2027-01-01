@@ -1,11 +1,11 @@
 import type Phaser from 'phaser';
 import { project, screenDeltaToGrid, type GridPoint, type ScreenPoint } from '../sim/iso';
-import { canAimFieldAlly, canBasicHitTarget, cancelFieldCast, canAimFieldSkill, needsFieldEnemy, fieldAimPreview,
-  fieldTargetsForLeader, queueManualSkill, requestFieldBasic, requestFieldMove, type Combatant, type Encounter } from '../sim/encounter';
+import { canAimFieldAlly, canBasicHitTarget, cancelFieldCast, canAimFieldSkill, needsFieldEnemy, fieldAimPreview, fieldAimReach,
+  fieldTargetsForLeader, queueManualSkill, requestFieldBasic, requestFieldMove, supportAllies, type Combatant, type Encounter } from '../sim/encounter';
 import { clearFieldInput, FIELD_BASIC_AIM, type FieldControlPreferences, type FieldSkillAim } from '../sim/fieldControls';
 import { configureFieldControls, selectFieldLeader, updateFieldLeader, type PartySession } from '../sim/partySession';
 
-/** Magnetic cursor snap radius (in grid tiles) around unit footprints in Desktop mode. */
+/** Magnetic snap radius in grid tiles around a unit's footprint. */
 export const TARGET_SNAP_RADIUS_TILES = 1.15;
 const CAST_CONFIRM_MS = 320;
 
@@ -18,6 +18,7 @@ export class PartyInput {
   private lastLeaderId: string | null = null;
   private leaderSwitchAt = 0;
   private aimPointer?: ScreenPoint;
+  private controllerAim?: ScreenPoint;
   private quickCastRequest?: Encounter['queuedSkills'][number];
   private groundCast?: {
     request: Encounter['queuedSkills'][number];
@@ -106,7 +107,7 @@ export class PartyInput {
     const leader = enc?.actors.find((actor) => actor.id === control?.leaderId);
     if (!enc || !leader) return [];
     if (skill && canAimFieldAlly(skill)) {
-      return enc.actors.filter(a => a.team === 'hero' && !a.summon && a.sealOwner === undefined && a.hp > 0);
+      return supportAllies(enc, leader).filter(a => a.hp > 0);
     }
     return fieldTargetsForLeader(enc, leader, skill ?? undefined);
   }
@@ -201,6 +202,7 @@ export class PartyInput {
     clearFieldInput(enc.fieldControl);
     enc.queuedSkills = enc.queuedSkills.filter((request) => request.actorId !== enc.fieldControl?.leaderId);
     this.aimPointer = undefined;
+    this.controllerAim = undefined;
     this.quickCastRequest = undefined;
     this.groundCast = undefined;
   }
@@ -264,6 +266,50 @@ export class PartyInput {
 
   clearAimPointer(): void {
     this.aimPointer = undefined;
+  }
+
+  /** Thumb offset as a fraction of the skill button's aiming ring. */
+  updateControllerAim(offset?: ScreenPoint): void {
+    this.controllerAim = offset;
+  }
+
+  private controllerGuide(leader: Combatant, skill: string, offset: ScreenPoint):
+    { point: GridPoint; target?: Combatant } {
+    const delta = screenDeltaToGrid(this.projection, offset.x, offset.y);
+    const length = Math.hypot(delta.gx, delta.gy);
+    if (length === 0) return { point: leader.pos };
+    const strength = Math.min(1, Math.hypot(offset.x, offset.y));
+    const origin = leader.pos;
+    const range = fieldAimReach(leader, skill);
+    const ux = delta.gx / length;
+    const uy = delta.gy / length;
+    const reach = range * strength;
+    const point = { gx: origin.gx + ux * reach, gy: origin.gy + uy * reach };
+    if (!this.isUnitAim(skill)) return { point };
+    let target: Combatant | undefined;
+    let best = Infinity;
+    for (const candidate of this.unitCandidates(skill)) {
+      const x = candidate.pos.gx - origin.gx;
+      const y = candidate.pos.gy - origin.gy;
+      const along = x * ux + y * uy;
+      const across = Math.abs(x * uy - y * ux);
+      const distance = Math.hypot(along - reach, across);
+      const snap = TARGET_SNAP_RADIUS_TILES + (candidate.anim.footprintTiles ?? 0) * 0.5;
+      if (along > 0 && across <= along * 0.55 && Math.hypot(Math.max(0, along - reach), across) <= snap && distance < best) {
+        best = distance;
+        target = candidate;
+      }
+    }
+    return { point: target?.pos ?? point, target };
+  }
+
+  controllerSkillAim(skill: string, offset: ScreenPoint): FieldSkillAim | undefined {
+    const enc = this.session?.encounter;
+    const leader = enc?.actors.find(a => a.id === enc.fieldControl?.leaderId);
+    if (!enc || !leader || enc.fieldControl?.reservedSkill !== skill || (!offset.x && !offset.y)) return;
+    const { point, target } = this.controllerGuide(leader, skill, offset);
+    if (target) return canAimFieldAlly(skill) ? { allyId: target.id } : { enemyId: target.id };
+    if (canAimFieldSkill(skill)) return { point };
   }
 
   aimFieldSkill(skillId: string | null): void {
@@ -396,7 +442,9 @@ export class PartyInput {
     const pursued = recipient ? enc.actors.find(a => a.id === recipient) : undefined;
     const pointer = control.reservedSkill && this.aimPointer
       ? this.fieldPointerAt(this.aimPointer.x, this.aimPointer.y) : undefined;
-    const point = control.reservedSkill ? pointer?.grid : pursued?.pos ?? queued?.aim?.point;
+    const thumb = id && control.reservedSkill && this.controllerAim;
+    const guide = id && thumb ? this.controllerGuide(leader, id, thumb) : undefined;
+    const point = control.reservedSkill ? guide?.point ?? pointer?.grid : pursued?.pos ?? queued?.aim?.point;
     const showLeaderMark = leader.hp > 0 && leader.state !== 'gone' && leader.state !== 'dead';
     if (!showLeaderMark && !control.targetId && !id && !control.moveRoute) return;
     const g = this.fieldControlGraphics ??= this.scene.add.graphics().setDepth(-69);
@@ -484,6 +532,35 @@ export class PartyInput {
         return { gx: leader.pos.gx + Math.cos(angle) * range, gy: leader.pos.gy + Math.sin(angle) * range };
       }), 0x92dafa, 0.045);
     }
+    if (guide) {
+      const overlay = this.leaderOverlayGraphics ??= this.scene.add.graphics().setDepth(89_500);
+      const zoom = this.scene.cameras.main.zoom;
+      const from = project(this.projection, leader.pos);
+      const to = project(this.projection, preview.arrow ?? preview.center ?? guide.point);
+      const unit = this.isUnitAim(id);
+      const tint = unit && !guide.target ? 0x92dafa : color;
+      const width = (unit ? 2 : 5) / zoom;
+      overlay.lineStyle(width + 2 / zoom, 0x07131a, 0.9).lineBetween(from.x, from.y, to.x, to.y);
+      overlay.lineStyle(width, tint, 0.95).lineBetween(from.x, from.y, to.x, to.y);
+      const radius = preview.areaRadius;
+      if (radius || guide.target) {
+        const diameter = radius ? radius * 2 * Math.SQRT2
+          : 1.75 * Math.max(1, guide.target?.anim.footprintTiles ?? 1);
+        const w = this.projection.halfW * diameter;
+        const h = this.projection.halfH * diameter;
+        overlay.fillStyle(tint, 0.12).fillEllipse(to.x, to.y, w, h);
+        overlay.lineStyle(2 / zoom, tint, 0.95).strokeEllipse(to.x, to.y, w, h);
+      }
+      if (preview.arrow && (from.x !== to.x || from.y !== to.y)) {
+        const angle = Math.atan2(to.y - from.y, to.x - from.x);
+        const wing = (side: number) => ({
+          x: to.x - 15 / zoom * Math.cos(angle + side),
+          y: to.y - 15 / zoom * Math.sin(angle + side),
+        });
+        overlay.fillStyle(tint, 1).fillPoints([to, wing(-0.55), wing(0.55)], true);
+      }
+      if (unit) return;
+    }
     if (control.reservedSkill === id && this.isUnitAim(id) && pointer) {
       const hovered = this.resolveUnitTarget(this.unitCandidates(id), pointer.world, pointer.grid, this.snapEnabledFor(id));
       if (hovered) {
@@ -505,7 +582,7 @@ export class PartyInput {
       reticle?.lineStyle(1.5 / zoom, color, 1).strokeCircle(x, y, 7 / zoom);
       reticle?.fillStyle(color, 1).fillCircle(x, y, 1.5 / zoom);
     }
-    if (preview.arrow) {
+    if (preview.arrow && !guide) {
       const a = project(this.projection, leader.pos);
       const b = project(this.projection, preview.arrow);
       const angle = Math.atan2(b.y - a.y, b.x - a.x);

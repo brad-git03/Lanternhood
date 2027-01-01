@@ -139,6 +139,48 @@
 .field-controller .fc-skill.is-ultimate { border-color: #dec7a4; background: linear-gradient(#57342e, #281c23); }
 .field-controller .fc-skill.is-reposition { border-color: #87a4ac; }
 .field-controller :is(.fc-skill, .fc-attack).is-aiming { outline: 2px solid #8ad9e7; }
+.field-controller .fc-skill.is-held-aim { z-index: 3; outline: none; }
+.fc-skill.is-held-aim::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border: 2px solid #9eeaff;
+  border-radius: 50%;
+  background: #77dfff16;
+  box-shadow: 0 0 0 2px #13232a, inset 0 0 0 1px #13232a;
+  pointer-events: none;
+}
+.fc-skill.is-held-aim .fc-aim-thumb {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: calc(50% - 8px);
+  top: calc(50% - 8px);
+  border-radius: 50%;
+  border: 1px solid #ddf8ff;
+  background: #8de4f78c;
+  box-shadow: 0 0 0 1px #102028;
+  transform: translate(var(--fc-aim-x, 0px), var(--fc-aim-y, 0px));
+  pointer-events: none;
+  z-index: 1;
+}
+.fc-aim-thumb { display: none; }
+.is-held-aim .fc-aim-thumb { display: block; }
+.ow-combat-hud:has(.field-controller.is-holding-aim) { z-index: 34; }
+.field-controller .fc-cancel-aim {
+  position: fixed;
+  z-index: 4;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #ff9388;
+  border-radius: 50%;
+  background: #321e28;
+  color: #ffe4dc;
+  box-shadow: 0 0 0 2px #161119;
+  font: 700 30px / 1 system-ui, sans-serif;
+  touch-action: none;
+}
+.field-controller .fc-cancel-aim:is(.is-over, :hover, :focus-visible) { background: #8a342e; }
 .field-controller .fc-attack.is-continuous {
   border-color: #f3c86a;
   box-shadow: 0 0 8px #f5b94255, inset 0 0 6px #ffd97d33;
@@ -299,27 +341,63 @@
   .fc-feedback { grid-column: 2; grid-row: 1; margin-bottom: 52px; max-width: 300px; }
   .fc-automation { position: absolute; bottom: 114px; left: 50%; transform: translateX(-50%); z-index: 2; }
   .fc-joystick { grid-column: 1; grid-row: 1; width: calc(146px * var(--fc-stick-scale, 1)); }
-  .fc-actions { grid-row: 1; justify-self: end; position: relative; width: 292px; height: 190px; }
+  .fc-actions { grid-row: 1; justify-self: end; }
   .fc-skills { display: contents; }
-  .field-controller :is(.fc-mode, .fc-skill, .fc-attack, .fc-switch) {
-    position: absolute;
-    border-radius: 50%;
-    box-shadow: var(--fc-round-shadow);
-    background: var(--fc-round-surface);
-    border: var(--fc-round-rim);
-  }
-  .field-controller .fc-attack { right: 43px; bottom: 5px; width: 96px; height: 96px; gap: 3px; }
-  .field-controller .fc-mode { right: 145px; bottom: 5px; }
-  .field-controller .fc-attack img { width: 32px; height: 32px; }
-  .field-controller .fc-skill { width: 60px; height: 60px; }
-  .field-controller .fc-skill kbd { right: 1px; top: 0; padding: 1px 4px; background: #201820; border-radius: 6px; }
-  .field-controller .fc-skill small { bottom: 5px; }
-  .fc-skill[data-slot="1"] { right: 197px; bottom: 23px; }
-  .fc-skill[data-slot="2"] { right: 134px; bottom: 94px; }
-  .fc-skill[data-slot="3"] { right: 61px; bottom: 123px; }
+}
 
-  .field-controller .fc-skill[data-slot="E"] { right: 239px; bottom: 1px; width: 48px; height: 48px; }
-  .field-controller .fc-switch { right: 0; bottom: 91px; }
+/* Share the radial arrangement across controller viewport sizes. */
+.field-controller:not(.is-desktop) .fc-actions {
+  position: relative;
+  width: 292px;
+  height: 190px;
+}
+.field-controller:not(.is-desktop) .fc-skills { display: contents; }
+.field-controller:not(.is-desktop) :is(.fc-mode, .fc-skill, .fc-attack, .fc-switch) {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: var(--fc-round-shadow);
+  background: var(--fc-round-surface);
+  border: var(--fc-round-rim);
+}
+.field-controller:not(.is-desktop) .fc-attack { right: 43px; bottom: 5px; width: 96px; height: 96px; gap: 3px; }
+.field-controller:not(.is-desktop) .fc-mode { right: 145px; bottom: 5px; width: 48px; height: 48px; }
+.field-controller:not(.is-desktop) .fc-attack img { width: 32px; height: 32px; }
+.field-controller:not(.is-desktop) .fc-skill { width: 60px; height: 60px; }
+.field-controller:not(.is-desktop) .fc-skill kbd { right: 1px; top: 0; padding: 1px 4px; background: #201820; border-radius: 6px; }
+.field-controller:not(.is-desktop) .fc-skill small { bottom: 5px; }
+.field-controller:not(.is-desktop) .fc-skill[data-slot="1"] { right: 197px; bottom: 23px; }
+.field-controller:not(.is-desktop) .fc-skill[data-slot="2"] { right: 134px; bottom: 94px; }
+.field-controller:not(.is-desktop) .fc-skill[data-slot="3"] { right: 61px; bottom: 123px; }
+.field-controller:not(.is-desktop) .fc-skill[data-slot="E"] { right: 239px; bottom: 1px; width: 48px; height: 48px; }
+.field-controller:not(.is-desktop) .fc-switch { right: 0; bottom: 91px; }
+.field-controller:not(.is-desktop) .fc-skill.is-ultimate { border-color: #dec7a4; }
+.field-controller:not(.is-desktop) .fc-skill.is-reposition { border-color: #87a4ac; }
+.field-controller:not(.is-desktop) .fc-attack.is-continuous { border-color: #f3c86a; }
+@media (prefers-reduced-motion: no-preference) {
+  .field-controller:not(.is-desktop) .fc-attack.is-continuous .fc-orbit-dot { offset-path: inset(-1px round 50%); }
+}
+
+@media (max-width: 760px), (max-height: 500px) {
+  .field-controller:not(.is-desktop) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .field-controller:not(.is-desktop) .fc-actions { justify-self: end; }
+}
+@media (max-width: 600px) {
+  .field-controller:not(.is-desktop) .fc-actions { zoom: .8; }
+  .field-controller:not(.is-desktop) .fc-feedback {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 350px) {
+  .field-controller:not(.is-desktop) .fc-actions { zoom: .72; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Leave room for the minimap and its status chips above the bottom dock. */
+  #app:has(.minimap:not([hidden])) .field-controller:not(.is-desktop) .fc-actions {
+    margin-right: clamp(0px, calc(100vw - 380px), 88px);
+  }
 }
 @media (min-width: 761px) and (max-width: 1030px) and (min-height: 501px) {
   .fc-actions { transform: scale(.8); transform-origin: bottom right; }

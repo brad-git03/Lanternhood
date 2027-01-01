@@ -1,8 +1,11 @@
+import { mountHudEditor } from './mobile-hud-editor.js';
+
 const stage = document.querySelector('main');
 const phone = document.querySelector('.phone');
 const game = document.querySelector('iframe');
 const dimensions = document.querySelector('#dimensions');
 const appWindow = new URLSearchParams(location.search).has('window');
+const setHudOrientation = mountHudEditor(game);
 let landscape = false;
 
 if (appWindow) document.body.classList.add('app-window');
@@ -25,6 +28,7 @@ function showOrientation() {
   // The Windows launcher watches this title to resize the existing browser window.
   if (appWindow) document.title = `The Last Lantern Mobile Preview - ${orientation}`;
   fitPhone();
+  setHudOrientation(landscape);
 }
 
 document.querySelector('#rotate').addEventListener('click', () => {

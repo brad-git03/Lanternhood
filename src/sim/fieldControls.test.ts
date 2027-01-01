@@ -39,6 +39,38 @@ function field(party = ['warden'], preset = fieldPreferences('manual')) {
 }
 
 describe('Wild map player controls', () => {
+  it('snaps a controller drag only to the requested team and near the aim line', () => {
+    const { fe, enc, heroes: [leader, ally], foe } = field(['priest', 'warden']);
+    const input = new PartyInput({} as ConstructorParameters<typeof PartyInput>[0], () => false);
+    input.bind(fe, fieldPreferences('manual'));
+    const { halfW, halfH } = enc.room.projection;
+    const direction = { x: halfW, y: halfH };
+    ally.pos = { gx: leader.pos.gx + 2, gy: leader.pos.gy + 0.35 };
+    foe.pos = { gx: leader.pos.gx + 1.5, gy: leader.pos.gy };
+
+    input.aimFieldSkill('priest-mend');
+    expect(input.controllerSkillAim('priest-mend', direction)).toEqual({ allyId: ally.id });
+    expect(input.controllerSkillAim('priest-mend', { x: -direction.x, y: -direction.y })).toBeUndefined();
+    ally.hp = 0;
+    expect(input.controllerSkillAim('priest-mend', direction)).toBeUndefined();
+    input.aimFieldSkill('priest-silenctum');
+    expect(input.controllerSkillAim('priest-silenctum', direction)).toEqual({ enemyId: foe.id });
+
+    input.aimFieldSkill(null);
+    expect(input.controllerSkillAim('priest-silenctum', direction)).toBeUndefined();
+    expect(enc.queuedSkills).toHaveLength(0);
+  });
+
+  it('uses the real tile area and beam reach for the controller guides', () => {
+    const { enc, hero } = field(['wizard']);
+    const point = { gx: hero.pos.gx + 1, gy: hero.pos.gy };
+    const area = fieldAimPreview(enc, hero, 'wizard-storm-rain', point);
+    expect(area?.cells).toHaveLength(9);
+    expect(area?.areaRadius).toBe(1.5);
+    const beam = fieldAimPreview(enc, hero, 'cryomancer-frost-lance', point);
+    expect(beam?.arrow).toEqual({ gx: hero.pos.gx + 5, gy: hero.pos.gy });
+  });
+
   it.each(['tutorial-earthlime', 'tutorial-earthliar'] as const)('leaves %s alone until a player attack reaches it', (kind) => {
     const p = createProgression();
     p.activeParty = ['warden', 'wizard'];
