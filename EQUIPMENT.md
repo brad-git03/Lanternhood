@@ -126,7 +126,7 @@ See [WEAPONS.md](WEAPONS.md) for the separate weapon catalog.
 
 Find the item ID in [src/sim/equipment.config.json](src/sim/equipment.config.json). Edit `bonuses` for equipment bonuses and `description` for the equipment inspector text. The `allowedRoles` and `allowedTroops` fields control eligibility.
 
-Each item's `bonuses` array takes one line per bonus. Use `[key, amount]` for a flat stat and `[key, selector, amount]` for a conditional bonus. Use `[]` for an item with no bonuses. Each flat stat or combination of bonus key and selector may appear once per item. The [equipment loader](src/sim/equipment.ts) reports invalid entries by item ID and line position in the array.
+Each item's `bonuses` array takes one line per bonus. Use `[key, amount]` for a stat and `[key, selector, amount]` for a conditional bonus. Use `[]` for an item with no bonuses. Each stat or combination of bonus key and selector may appear once per item. The [equipment loader](src/sim/equipment.ts) reports invalid entries by item ID and bonus position in the array.
 
 ### Flat bonus keys
 
@@ -135,13 +135,20 @@ Use JSON numbers. For percentage keys, enter `6` for 6%. Include only the keys t
 | Key | Adds to the wearer | Unit |
 |---|---|---|
 | `maxHp` | Maximum HP | HP |
+| `maxHpPct` | Maximum HP after flat gear bonuses. Adds to rolled Max HP percentage | Percentage points |
 | `damage` | Base attack damage | Flat points |
 | `magicAttack` | Magic Attack (MATK) | Flat points |
+| `magicAttackPct` | Magic Attack after flat gear bonuses | Percentage points |
 | `armorFlat` | Physical Defense (DEF) | Flat points |
 | `attackSpeedPct` | Attack speed | Percentage points |
 | `castSpeedPct` | Cast speed | Percentage points |
 | `critChancePct` | Critical hit chance | Percentage points |
 | `critDamagePct` | Critical damage multiplier | Percentage points |
+| `critDefensePct` | Reduction to the incoming critical multiplier | Percentage points |
+| `healingPowerPct` | Outgoing healing power | Percentage points |
+| `damageVsBossPct` | Damage against mini-bosses, MVPs, field bosses, and raid bosses | Percentage points |
+| `rangedDamagePct` | Physical ranged damage. Adds to rolled Ranged Damage | Percentage points |
+| `defensePenetrationPct` | Target physical DEF ignored | Percentage points |
 | `moveSpeed` | Movement speed | Tiles per second |
 | `range` | Attack range | Tiles |
 | `recoveryMs` | Base recovery time | Milliseconds |
@@ -152,6 +159,29 @@ Use JSON numbers. For percentage keys, enter `6` for 6%. Include only the keys t
 | `dex` | Dexterity | Attribute points |
 | `int` | Intelligence | Attribute points |
 | `luk` | Luck | Attribute points |
+
+### Stat and damage formulas
+
+- **Max HP and Magic Attack.** Add flat gear first, then multiply by `1 + bonus / 100`. For Max HP, add the gear and rolled percentage bonuses before multiplying.
+- **Critical Defense.** Subtract its percentage points from the incoming critical damage multiplier, with a 100% floor. For example, a 175% crit against 25% Critical Defense deals 150% of normal hit damage before mitigation. Gear Critical Defense caps at 50 points. It leaves the chance to crit alone.
+- **Healing Power.** Adds to outgoing healing through the shared healing path, including Mend, Tonic Toss, and direct support heals. Gear healing power caps at 25%. Passive regeneration, damage-based lifesteal, and shields use their own formulas.
+- **Defense Penetration.** Gear penetration caps at 30% and applies to physical DEF after armor debuffs. It stacks multiplicatively with a skill's percentage bypass. For example, 20% gear penetration plus a skill's 25% bypass leaves `100 × 0.80 × 0.75 = 60` DEF before any flat card pierce or other adjustments. Pure magic still uses MDEF.
+
+### Damage by element or boss
+
+`["damageVsElementPct", "undead", 10]` checks the target's defensive element. `["damageOfElementPct", "fire", 8]` checks the resolved attack element, including any endow. `["damageVsBossPct", 10]` checks whether the target is a boss. The applicable bonuses add together and cap at a combined 30% per hit. They multiply damage alongside the existing elemental matchup.
+
+```json
+{
+  "bonuses": [
+    ["rangedDamagePct", 6],
+    ["defensePenetrationPct", 15],
+    ["damageVsElementPct", "undead", 10],
+    ["damageOfElementPct", "fire", 8],
+    ["damageVsBossPct", 10]
+  ]
+}
+```
 
 ### Skill recovery examples
 
@@ -173,6 +203,10 @@ Use `["damageBySkillPct", "wizard-firebolt", 10]` for **+10% Firebolt Damage**. 
 ```
 
 Bonuses to the same skill add across equipped items. On hits affected by the general `skillDamagePct` roll, the two bonuses add together before damage is multiplied. A +5% general roll and +10% Firebolt bonus give Firebolt +15% on those hits. Other skills only receive the general roll.
+
+### Reserved AutoCast format
+
+`["AutoCastOnSkill", "wizard-firebolt", "wizard-jupitel-blast", 5, 10]` stores a future rule to cast level 5 Jupitel Blast at 10% chance when Firebolt triggers it. Both skills must use exact catalog IDs, the output level must be valid for that skill, and the chance must be from 0 to 100. The loader validates and stores the rule. It has no combat effect yet.
 
 ### Elemental resistance
 

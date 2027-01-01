@@ -91,6 +91,13 @@ export interface CombatStats {
   skillDamagePct?: number;
   /** Extra damage percentage for individual skill IDs from equipped gear. */
   damageBySkillPct?: Partial<Record<string, number>>;
+  critDefensePct?: number;
+  healingPowerPct?: number;
+  damageVsBossPct?: number;
+  damageVsElementPct?: Partial<Record<Element, number>>;
+  damageOfElementPct?: Partial<Record<Element, number>>;
+  /** Percent of remaining physical DEF ignored after authored penetration. */
+  defensePenetrationPct?: number;
   /** % of incoming melee hit damage reflected back to attacker (capped at 50%). */
   reflectDamagePct?: number;
 }

@@ -40,13 +40,20 @@ export const EQUIP_SLOT_LABELS: Record<EquipSlot, string> = {
 
 export const EQUIP_STAT_KEYS = [
   'maxHp',
+  'maxHpPct',
   'damage',
   'magicAttack',
+  'magicAttackPct',
   'armorFlat',
   'attackSpeedPct',
   'castSpeedPct',
   'critChancePct',
   'critDamagePct',
+  'critDefensePct',
+  'healingPowerPct',
+  'damageVsBossPct',
+  'rangedDamagePct',
+  'defensePenetrationPct',
   'moveSpeed',
   'range',
   'recoveryMs',
@@ -63,13 +70,20 @@ export type EquipStatKey = (typeof EQUIP_STAT_KEYS)[number];
 
 export const EQUIP_STAT_LABELS: Record<EquipStatKey, { short: string; name: string; suffix?: string }> = {
   maxHp: { short: 'HP', name: 'Max HP' },
+  maxHpPct: { short: 'Max HP', name: 'Max HP Bonus', suffix: '%' },
   damage: { short: 'DMG', name: 'Damage' },
   magicAttack: { short: 'MATK', name: 'Magic Attack' },
+  magicAttackPct: { short: 'MATK', name: 'Magic Attack Bonus', suffix: '%' },
   armorFlat: { short: 'DEF', name: 'Defense' },
   attackSpeedPct: { short: 'ASPD', name: 'Attack Speed', suffix: '%' },
   castSpeedPct: { short: 'CSPD', name: 'Cast Speed', suffix: '%' },
   critChancePct: { short: 'CRIT', name: 'Crit Chance', suffix: '%' },
   critDamagePct: { short: 'CDMG', name: 'Crit Damage', suffix: '%' },
+  critDefensePct: { short: 'Crit Defense', name: 'Critical Defense', suffix: '%' },
+  healingPowerPct: { short: 'Healing Power', name: 'Healing Power', suffix: '%' },
+  damageVsBossPct: { short: 'Damage vs. Bosses', name: 'Damage vs. Bosses', suffix: '%' },
+  rangedDamagePct: { short: 'Ranged Damage', name: 'Ranged Damage', suffix: '%' },
+  defensePenetrationPct: { short: 'DEF Penetration', name: 'Defense Penetration', suffix: '%' },
   moveSpeed: { short: 'SPD', name: 'Move Speed' },
   range: { short: 'RNG', name: 'Range' },
   recoveryMs: { short: 'REC', name: 'Recovery (ms)', suffix: 'ms' },
@@ -84,6 +98,15 @@ export const EQUIP_STAT_LABELS: Record<EquipStatKey, { short: string; name: stri
 
 export type EquipStats = Partial<Record<EquipStatKey, number>>;
 
+export const CRIT_DEFENSE_CAP_PCT = 50;
+export const HEALING_POWER_CAP_PCT = 25;
+export const DEFENSE_PENETRATION_CAP_PCT = 30;
+export const MATCHUP_DAMAGE_CAP_PCT = 30;
+
+export type EquipmentAutoCast = readonly [
+  triggerSkillId: string, outputSkillId: string, level: number, chancePct: number,
+];
+
 export interface EquipmentDef {
   id: string;
   name: string;
@@ -97,10 +120,18 @@ export interface EquipmentDef {
   stats: EquipStats;
   elementResistancePct?: ElementResistancePct;
   damageBySkillPct?: Partial<Record<string, number>>;
+  damageVsElementPct?: Partial<Record<Element, number>>;
+  damageOfElementPct?: Partial<Record<Element, number>>;
+  /** Reserved item data. Combat does not execute these entries. */
+  autoCastOnSkill?: EquipmentAutoCast[];
 }
 
-type ConditionalEquipBonuses = Pick<EquipmentDef, 'elementResistancePct' | 'damageBySkillPct'>;
-type ParsedEquipBonuses = Pick<EquipmentDef, 'stats'> & ConditionalEquipBonuses;
+type ConditionalEquipBonuses = Pick<EquipmentDef, 'elementResistancePct' | 'damageBySkillPct' | 'damageVsElementPct' | 'damageOfElementPct'>;
+type ParsedEquipBonuses = Pick<EquipmentDef, 'stats' | 'autoCastOnSkill'> & ConditionalEquipBonuses;
+
+const NONNEGATIVE_STAT_KEYS = new Set<EquipStatKey>([
+  'maxHpPct', 'magicAttackPct', 'critDefensePct', 'healingPowerPct', 'damageVsBossPct', 'rangedDamagePct', 'defensePenetrationPct',
+]);
 
 export function parseEquipmentBonuses(itemId: string, bonuses: unknown): ParsedEquipBonuses {
   if (!Array.isArray(bonuses)) throw new Error(`Equipment ${itemId} must define a bonuses array`);
@@ -110,7 +141,7 @@ export function parseEquipmentBonuses(itemId: string, bonuses: unknown): ParsedE
   for (const [index, entry] of bonuses.entries()) {
     const label = `Equipment ${itemId} bonus ${index + 1}`;
     if (!Array.isArray(entry)) throw new Error(`${label} must be an array`);
-    const [key, valueOrSelector, amount] = entry;
+    const [key, valueOrSelector, amount, level, chancePct]: readonly unknown[] = entry;
     if (key === 'damageTakenFromElementPct') {
       if (entry.length !== 3 || !isElement(valueOrSelector) || typeof amount !== 'number' || !Number.isFinite(amount)
         || amount < 0 || amount > EQUIPMENT_ELEMENT_RESISTANCE_CAP_PCT) {
@@ -127,12 +158,33 @@ export function parseEquipmentBonuses(itemId: string, bonuses: unknown): ParsedE
       const damageBySkill = (parsed.damageBySkillPct ??= {});
       if (damageBySkill[valueOrSelector] !== undefined) throw new Error(`${label} repeats ${valueOrSelector} damage`);
       damageBySkill[valueOrSelector] = amount;
+    } else if (key === 'damageVsElementPct' || key === 'damageOfElementPct') {
+      if (entry.length !== 3 || !isElement(valueOrSelector) || typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) {
+        throw new Error(`${label} must use [${key}, element, nonnegative percentage]`);
+      }
+      const damageByElement = (parsed[key] ??= {});
+      if (damageByElement[valueOrSelector] !== undefined) throw new Error(`${label} repeats ${key} for ${valueOrSelector}`);
+      damageByElement[valueOrSelector] = amount;
+    } else if (key === 'AutoCastOnSkill') {
+      const outputSkill = typeof amount === 'string' && Object.hasOwn(SKILL_BY_ID, amount) ? SKILL_BY_ID[amount] : undefined;
+      if (entry.length !== 5 || typeof valueOrSelector !== 'string' || !Object.hasOwn(SKILL_BY_ID, valueOrSelector)
+        || typeof amount !== 'string' || !outputSkill || typeof level !== 'number' || !Number.isInteger(level)
+        || level < 1 || level > outputSkill.maxLevel
+        || typeof chancePct !== 'number' || !Number.isFinite(chancePct) || chancePct < 0 || chancePct > 100) {
+        throw new Error(`${label} must use [AutoCastOnSkill, triggerSkillId, outputSkillId, validLevel, chance0To100]`);
+      }
+      const rules = (parsed.autoCastOnSkill ??= []);
+      if (rules.some(([trigger, output]) => trigger === valueOrSelector && output === amount)) {
+        throw new Error(`${label} repeats AutoCastOnSkill for ${valueOrSelector} and ${amount}`);
+      }
+      rules.push([valueOrSelector, amount, level, chancePct]);
     } else {
       if (entry.length !== 2 || typeof key !== 'string' || !Object.hasOwn(EQUIP_STAT_LABELS, key)
         || typeof valueOrSelector !== 'number' || !Number.isFinite(valueOrSelector)) {
         throw new Error(`${label} must use [statKey, number], received ${JSON.stringify(entry)}`);
       }
       const stat = key as EquipStatKey;
+      if (NONNEGATIVE_STAT_KEYS.has(stat) && valueOrSelector < 0) throw new Error(`${label} must give ${stat} a nonnegative value`);
       if (stats[stat] !== undefined) throw new Error(`${label} repeats ${stat}`);
       stats[stat] = valueOrSelector;
     }
@@ -212,7 +264,15 @@ export function formatConditionalEquipBonuses(bonuses?: ConditionalEquipBonuses)
   });
   const skillDamage = Object.entries(bonuses?.damageBySkillPct ?? {}).flatMap(([skillId, amount]) =>
     amount ? [`+${amount}% ${SKILL_BY_ID[skillId]?.name ?? skillId} Damage`] : []);
-  return [...resistance, ...skillDamage];
+  const elementalDamage = ELEMENTS.flatMap((element) => {
+    const vs = bonuses?.damageVsElementPct?.[element];
+    const of = bonuses?.damageOfElementPct?.[element];
+    const lines = [];
+    if (vs) lines.push(`+${vs}% Damage vs. ${ELEMENT_LABELS[element]} Targets`);
+    if (of) lines.push(`+${of}% ${ELEMENT_LABELS[element]} Damage`);
+    return lines;
+  });
+  return [...resistance, ...skillDamage, ...elementalDamage];
 }
 
 /** Format equipment stats as a concise summary string (e.g. "+4 DMG · +5% ASPD"). */

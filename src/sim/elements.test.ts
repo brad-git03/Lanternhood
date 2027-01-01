@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { getSkillCombatConfig } from './combatSkills';
 import {
-  createEncounter, resolveEnemyAreaHit, SETUPS, stepEncounter, type Encounter, type EncounterEvent, type EncounterSetup,
+  applyOutgoingHeal, createEncounter, resolveEnemyAreaHit, SETUPS, stepEncounter, type Encounter, type EncounterEvent, type EncounterSetup,
 } from './encounter';
 import { ELEMENTS, ELEMENT_TABLE, elementPct, isElement, isSkillElement, resolveAttackElement } from './elements';
 import { EQUIPMENT, getEquipmentDef } from './equipment';
@@ -92,6 +92,59 @@ describe('config elements', () => {
 });
 
 describe('element damage in combat', () => {
+  it('checks outgoing and target elements separately and includes boss damage within the matchup cap', () => {
+    const enc = partyVs('skeleton', 2000);
+    const warden = enc.actors.find((actor) => actor.id === 'warden')!;
+    const foe = enc.actors.find((actor) => actor.id === 'foe')!;
+    Object.assign(warden.stats, { weaponElement: 'fire', damageOfElementPct: { fire: 8 }, damageVsElementPct: { undead: 10 }, damageVsBossPct: 20 });
+    Object.assign(foe.stats, { element: 'undead', def: 0, mdef: 0 });
+    resolveEnemyAreaHit(enc, warden, foe, 'test-attack', 100, 100);
+    expect(hits(enc).at(-1)).toMatchObject({ element: 'fire', hpLost: 148 }); // 100 × 1.18 × 1.25
+    foe.boss = 'mini';
+    resolveEnemyAreaHit(enc, warden, foe, 'test-attack', 101, 100);
+    expect(hits(enc).at(-1)).toMatchObject({ element: 'fire', hpLost: 163 }); // 30% matchup cap
+    warden.stats.weaponElement = undefined;
+    foe.boss = null;
+    resolveEnemyAreaHit(enc, warden, foe, 'test-attack', 102, 100);
+    expect(hits(enc).at(-1)).toMatchObject({ element: 'neutral', hpLost: 110 });
+  });
+
+  it('penetrates physical DEF and adds healing power before the target HP cap', () => {
+    const enc = partyVs('skeleton', 2000);
+    const warden = enc.actors.find((actor) => actor.id === 'warden')!;
+    const priest = enc.actors.find((actor) => actor.id === 'priest')!;
+    const foe = enc.actors.find((actor) => actor.id === 'foe')!;
+    Object.assign(foe.stats, { element: 'neutral', def: 100, mdef: 100 });
+    warden.stats.defensePenetrationPct = 20;
+    resolveEnemyAreaHit(enc, warden, foe, 'test-attack', 100, 200);
+    expect(hits(enc).at(-1)?.hpLost).toBe(120);
+    priest.stats.defensePenetrationPct = 20;
+    resolveEnemyAreaHit(enc, priest, foe, 'priest-fireball', 101, 200);
+    expect(hits(enc).at(-1)?.hpLost).toBe(100);
+
+    priest.stats.healingPowerPct = 20;
+    warden.hp = warden.stats.maxHp - 20;
+    expect(applyOutgoingHeal(enc, priest, warden, 10)).toBe(12);
+    expect(applyOutgoingHeal(enc, priest, warden, 10)).toBe(8);
+  });
+
+  it('subtracts critical defense from the critical multiplier with a normal-hit floor', () => {
+    function firstSwing(critChancePct: number, critDamagePct: number, critDefensePct: number) {
+      const enc = partyVs('skeleton', 2000);
+      const warden = enc.actors.find((actor) => actor.id === 'warden')!;
+      const foe = enc.actors.find((actor) => actor.id === 'foe')!;
+      enc.actors = [warden, foe];
+      warden.skillStates = [];
+      Object.assign(warden.stats, { damage: 100, hit: 999, critChancePct, critDamagePct });
+      Object.assign(foe.stats, { element: 'neutral', def: 0, damage: 0, critDefensePct });
+      runUntil(enc, (e) => hits(e).some((hit) => hit.attacker === warden.id), 5000);
+      return hits(enc).find((hit) => hit.attacker === warden.id)!;
+    }
+    const normal = firstSwing(0, 175, 25);
+    expect(firstSwing(100, 175, 25)).toMatchObject({ critical: true, damage: Math.round(normal.damage * 1.5) });
+    expect(firstSwing(100, 120, 50)).toMatchObject({ critical: true, damage: normal.damage });
+  });
+
   it('stacks gear resistance per incoming element, caps it at 20%, and applies it after the elemental matchup', () => {
     const armor = getEquipmentDef('crypt-mail')!;
     const accessory = getEquipmentDef('iron-signet')!;

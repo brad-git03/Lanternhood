@@ -13,7 +13,10 @@ import { LANTERN_CLASSES, LANTERN_KITS } from './class/lanternhood';
 import { AEGIS_SAGE_ANIM } from './class/aegisSage';
 import { ARCHER_ANIM } from './class/archer';
 import {
+  CRIT_DEFENSE_CAP_PCT,
+  DEFENSE_PENETRATION_CAP_PCT,
   EQUIP_SLOTS,
+  HEALING_POWER_CAP_PCT,
   effectiveItemStats,
   getEquipmentDef,
   type EquipSlot,
@@ -387,7 +390,8 @@ export function deriveStats(
     flee: (b.flee ?? 6) + totalAttrs.agi * PER_POINT.agi,
   };
 
-  let randomMaxHpPct = 0;
+  let gearMaxHpPct = 0;
+  let gearMatkPct = 0;
   if (equipped) {
     for (const slot of EQUIP_SLOTS) {
       const equipRef = equipped[slot];
@@ -408,6 +412,15 @@ export function deriveStats(
       if (es.moveSpeed) stats.moveSpeed += es.moveSpeed;
       if (es.range) stats.range += es.range;
       if (es.recoveryMs) stats.recoveryMs += es.recoveryMs;
+      gearMaxHpPct += Math.max(0, es.maxHpPct ?? 0);
+      gearMatkPct += Math.max(0, es.magicAttackPct ?? 0);
+      if (es.critDefensePct) stats.critDefensePct = (stats.critDefensePct ?? 0) + Math.max(0, es.critDefensePct);
+      if (es.healingPowerPct) stats.healingPowerPct = (stats.healingPowerPct ?? 0) + Math.max(0, es.healingPowerPct);
+      if (es.damageVsBossPct) stats.damageVsBossPct = (stats.damageVsBossPct ?? 0) + Math.max(0, es.damageVsBossPct);
+      if (es.rangedDamagePct) stats.rangedDamagePct = (stats.rangedDamagePct ?? 0) + Math.max(0, es.rangedDamagePct);
+      if (es.defensePenetrationPct) {
+        stats.defensePenetrationPct = (stats.defensePenetrationPct ?? 0) + Math.max(0, es.defensePenetrationPct);
+      }
       if (es.afterSkillDelayReductionPct) {
         stats.afterSkillDelayReductionPct = (stats.afterSkillDelayReductionPct ?? 0) + es.afterSkillDelayReductionPct;
       }
@@ -429,6 +442,16 @@ export function deriveStats(
         }
         stats.damageBySkillPct = damageBySkill;
       }
+      for (const key of ['damageVsElementPct', 'damageOfElementPct'] as const) {
+        const fromItem = item[key];
+        if (!fromItem) continue;
+        const totals = { ...stats[key] };
+        for (const element of ELEMENTS) {
+          const amount = fromItem[element];
+          if (amount) totals[element] = (totals[element] ?? 0) + amount;
+        }
+        stats[key] = totals;
+      }
 
       // Rolled random options add cleanly on top of base + tempered stats.
       for (const opt of resolveEquipOptions(equipRef, bonuses?.equipInstances)) {
@@ -436,7 +459,7 @@ export function deriveStats(
           case 'damage': stats.damage += opt.value; break;
           case 'magicAttack': stats.magicAttack += opt.value; break;
           case 'maxHp': stats.maxHp += opt.value; break;
-          case 'maxHpPct': randomMaxHpPct += opt.value; break;
+          case 'maxHpPct': gearMaxHpPct += opt.value; break;
           case 'armorFlat': stats.def = (stats.def ?? 0) + opt.value; break;
           case 'mdef': stats.mdef = (stats.mdef ?? 0) + opt.value; break;
           case 'critChancePct': stats.critChancePct += opt.value; break;
@@ -463,7 +486,11 @@ export function deriveStats(
       }
     }
   }
-  if (randomMaxHpPct > 0) stats.maxHp *= 1 + randomMaxHpPct / 100;
+  if (gearMaxHpPct > 0) stats.maxHp *= 1 + gearMaxHpPct / 100;
+  if (gearMatkPct > 0) stats.magicAttack *= 1 + gearMatkPct / 100;
+  if (stats.critDefensePct !== undefined) stats.critDefensePct = Math.min(CRIT_DEFENSE_CAP_PCT, stats.critDefensePct);
+  if (stats.healingPowerPct !== undefined) stats.healingPowerPct = Math.min(HEALING_POWER_CAP_PCT, stats.healingPowerPct);
+  if (stats.defensePenetrationPct !== undefined) stats.defensePenetrationPct = Math.min(DEFENSE_PENETRATION_CAP_PCT, stats.defensePenetrationPct);
 
   const weaponBaseId = equipped?.weapon ? resolveEquipItemId(equipped.weapon, bonuses?.equipInstances) : undefined;
   const enchants = weaponBaseId && bonuses?.weaponEnchants?.[weaponBaseId];

@@ -1,5 +1,5 @@
 import { CHARACTERS } from './characters';
-import { EQUIP_SLOTS, EQUIP_STAT_KEYS, getEquipmentDef, slotToEquipKind, type EquipSlot } from './equipment';
+import { EQUIP_SLOTS, getEquipmentDef, slotToEquipKind, type EquipSlot } from './equipment';
 import type { CombatStats } from './characters';
 import {
   ALBUM_ZONES,
@@ -400,6 +400,11 @@ export function computeAlbumCodexTotals(album: MonsterAlbumSave): Map<CodexStat,
   return totals;
 }
 
+const CARD_DIRECT_STAT_KEYS = [
+  'maxHp', 'damage', 'magicAttack', 'armorFlat', 'attackSpeedPct', 'castSpeedPct', 'critChancePct',
+  'critDamagePct', 'moveSpeed', 'range', 'recoveryMs', 'afterSkillDelayReductionPct',
+] as const;
+
 export function applyMonsterAlbumStats(
   stats: CombatStats, album: MonsterAlbumSave, troopId: string, equipped?: Partial<Record<EquipSlot, string>>,
 ): void {
@@ -410,8 +415,7 @@ export function applyMonsterAlbumStats(
     if (!itemId || !copy) continue;
     const card = getMonsterCard(copy.monsterId);
     if (!card || getEquipmentDef(itemId)?.kind !== card.slot || card.slot !== slotToEquipKind(slot)) continue;
-    for (const key of EQUIP_STAT_KEYS) {
-      if (key === 'str' || key === 'agi' || key === 'vit' || key === 'dex' || key === 'int' || key === 'luk') continue;
+    for (const key of CARD_DIRECT_STAT_KEYS) {
       const stat = key === 'armorFlat' ? 'def' : key;
       stats[stat] = (stats[stat] ?? 0) + (card.stats[copy.rank][key] ?? 0);
     }

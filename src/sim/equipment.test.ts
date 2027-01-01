@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CHARACTERS, type CharacterId } from './characters';
 import { EQUIP_RARITIES, EQUIPMENT, EQUIPMENT_BY_ID, formatEquipStats, parseEquipmentBonuses } from './equipment';
+import * as equipment from './equipment';
 import { EQUIPMENT_BY_RARITY } from './equipmentDrops';
 import {
   availableEquipCount,
@@ -14,6 +15,46 @@ import {
 import { deriveStats, GUNNER_TROOP, WARDEN_TROOP } from './troops';
 
 describe('troop equipment system', () => {
+  it('loads elemental damage bonuses and stores valid AutoCast entries without showing them as active bonuses', () => {
+    const item = parseEquipmentBonuses('test-wand', [
+      ['damageVsElementPct', 'undead', 10], ['damageOfElementPct', 'fire', 8],
+      ['AutoCastOnSkill', 'wizard-firebolt', 'wizard-jupitel-blast', 5, 10],
+    ]);
+    expect(item.damageVsElementPct).toEqual({ undead: 10 });
+    expect(item.damageOfElementPct).toEqual({ fire: 8 });
+    expect(item.autoCastOnSkill).toEqual([['wizard-firebolt', 'wizard-jupitel-blast', 5, 10]]);
+    expect(formatEquipStats(item.stats, item)).toBe('+8% Fire Damage · +10% Damage vs. Undead Targets');
+    expect(() => parseEquipmentBonuses('test-wand', [
+      ['AutoCastOnSkill', 'wizard-firebolt', 'wizard-jupitel-blast', 5, 101],
+    ])).toThrow('test-wand');
+  });
+
+  it('derives percentage stats after flat gear and adds rolled HP and ranged bonuses', () => {
+    const id = 'iron-signet';
+    const item = parseEquipmentBonuses(id, [
+      ['maxHp', 10], ['maxHpPct', 10], ['magicAttack', 2], ['magicAttackPct', 20],
+      ['critDefensePct', 60], ['healingPowerPct', 30], ['defensePenetrationPct', 40], ['rangedDamagePct', 6],
+    ]);
+    const catalog = vi.spyOn(equipment, 'getEquipmentDef').mockReturnValue({ ...EQUIPMENT_BY_ID[id], ...item });
+    try {
+      const { attributes } = createProgression();
+      const base = deriveStats(WARDEN_TROOP, attributes);
+      const stats = deriveStats(WARDEN_TROOP, attributes, { accessory1: 'inst:1' }, undefined, undefined, {
+        equipInstances: {
+          'inst:1': { id: 'inst:1', itemId: id, options: [
+            { stat: 'maxHpPct', value: 5, tier: 'green' }, { stat: 'rangedDamagePct', value: 4, tier: 'green' },
+          ] },
+        },
+      });
+      expect(stats).toMatchObject({
+        maxHp: Math.round((base.maxHp + 10) * 1.15), magicAttack: Math.round((base.magicAttack + 2) * 1.2),
+        critDefensePct: 50, healingPowerPct: 25, defensePenetrationPct: 30, rangedDamagePct: 10,
+      });
+    } finally {
+      catalog.mockRestore();
+    }
+  });
+
   it('parses flat and conditional bonuses together, preserving zero, negative and fractional stats', () => {
     const item = parseEquipmentBonuses('test-armor', [
       ['castSpeedPct', 0], ['recoveryMs', -30], ['moveSpeed', 0.25],

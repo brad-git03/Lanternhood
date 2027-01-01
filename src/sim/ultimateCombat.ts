@@ -26,7 +26,7 @@ import { DIRECTIONS } from './clips';
 import { CATASTROPHIC_REACTION, REACTION_BLASTS, REACTION_BURST_MATK_MUL, REACTION_BURN,
   REACTION_FINALE_MS, REACTION_MDEF, REACTION_RESIDUE_MS } from './catastrophicReaction';
 import { SKILL_COMBAT_BY_ID, UNDEAD, fencerExploitWeaknessScaling, skillCastMs } from './combatSkills';
-import { applyOutgoingHeal, radianceShieldAmount, tryRadiance, type Combatant, type Encounter } from './encounter';
+import { applyOutgoingHeal, radianceShieldAmount, scaleOutgoingHealing, tryRadiance, type Combatant, type Encounter } from './encounter';
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
 import { cellCenter, cellKey, cellOf } from './room';
@@ -676,7 +676,7 @@ function stepLastReaping(enc: Encounter, cast: UltimateCast, actor: Combatant, h
     hooks.endPose(actor, cast.id);
     if (cast.touched.size > 0 && living(actor)) {
       const healPct = Math.min(REAPING.healCapPct, cast.touched.size * REAPING.healPerKillPct);
-      const healAmt = soulHealing(enc, actor, Math.round(actor.stats.maxHp * healPct));
+      const healAmt = soulHealing(enc, actor, scaleOutgoingHealing(actor, Math.round(actor.stats.maxHp * healPct)));
       const before = actor.hp;
       actor.hp = Math.min(actor.stats.maxHp, actor.hp + healAmt);
       if (actor.hp > before) {

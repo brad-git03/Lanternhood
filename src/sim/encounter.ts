@@ -100,6 +100,7 @@ import { WARDEN_SKILL_CLIPS, type WardenSkillClip } from './class';
 import { isEmergencyRetreatSkill, isSkillEnabled, SKILL_BY_ID, skillElement, skillHitCount } from './skills';
 import { FIELD_BASIC_AIM, fieldSkillAutomatic, manualFieldMovement, type FieldControl, type FieldSkillAim } from './fieldControls';
 import { elementPct, MONSTER_SKILL_ELEMENTS, resolveAttackElement, type Element } from './elements';
+import { MATCHUP_DAMAGE_CAP_PCT } from './equipment';
 import type { ClipDef } from './clips';
 import { WARDEN_ANIM } from './class';
 import { DIRECTIONS, clipLengthMs, frameAt, impactTimeMs, strikeTimings, type ActorAnimDef, type Direction } from './clips';
@@ -2232,7 +2233,14 @@ function applyHit(
   if (bonusPct > 0 && baseDmg > 0) baseDmg *= 1 + bonusPct / 100;
   // Element table: applies to every opposing hit, including damage-over-time ticks.
   const hitElement = attacker && attacker.team !== target.team ? offense.forcedElement ?? offense.soul?.element ?? attackElement(attacker, skillId) : undefined;
-  const hitElementPct = hitElement ? elementPct(hitElement, defenseElement(target)) : 100;
+  const targetElement = defenseElement(target);
+  const hitElementPct = hitElement ? elementPct(hitElement, targetElement) : 100;
+  if (hitElement && attacker) {
+    const matchupPct = (attacker.stats.damageVsElementPct?.[targetElement] ?? 0)
+      + (attacker.stats.damageOfElementPct?.[hitElement] ?? 0)
+      + (target.boss ? attacker.stats.damageVsBossPct ?? 0 : 0);
+    if (matchupPct > 0) baseDmg *= 1 + Math.min(MATCHUP_DAMAGE_CAP_PCT, matchupPct) / 100;
+  }
   if (hitElementPct !== 100) baseDmg *= hitElementPct / 100;
   // Priest Silenctum Sacred Mark: +15% Holy damage from the applying Priest only.
   if (opposingHit && hitElement === 'holy' && attacker && (target.sacredMarks?.get(attacker.id) ?? 0) > enc.timeMs) {
@@ -2273,9 +2281,11 @@ function applyHit(
   const critDamagePct = offense.critDamagePct + (offense.bonusCritDamagePct ?? 0) + determinationCritDmg + (killingIntent?.modifiers.critDamagePct ?? 0) + Math.min(SKILL_CAPS.critDamageBonusPct,
     procCritBonus + (isUltimate(skillId) ? config?.damage.critDamageBonusPct ?? 0 : 0));
   const primaryBase = critical ? Math.round(baseDmg * critDamagePct / 100) : Math.round(baseDmg);
-  const primaryDamage = opposingHit && critical
-    ? Math.round(primaryBase * cardCritDamageMultiplier(enc, attacker, target, { ...cardHit, critical }))
-    : primaryBase;
+  const cardCritMultiplier = opposingHit && critical ? cardCritDamageMultiplier(enc, attacker, target, { ...cardHit, critical }) : 1;
+  const critDefensePct = target.stats.critDefensePct ?? 0;
+  const primaryDamage = critical && critDefensePct > 0
+    ? Math.round(baseDmg * Math.max(1, critDamagePct / 100 * cardCritMultiplier - critDefensePct / 100))
+    : Math.round(primaryBase * cardCritMultiplier);
   const bonus = opposingHit && !offense.soul ? applyGrimBonus(enc, attacker, attackId, target) : 0;
   let exposedBonus = 0;
   if (opposingHit && !offense.soul && !immune && attacker?.fencer) {
@@ -2407,7 +2417,9 @@ function applyHit(
       heavyOverheadDef,
       1 - activeEnchantPower(target.enchantRupture?.def, enc.timeMs) / 100,
     );
-    const armorBeforeBypass = Math.max(0, magicArmor * magicShare + physArmor * (1 - magicShare) - pierce);
+    const gearPenetrationPct = hitElement ? attacker?.stats.defensePenetrationPct ?? 0 : 0;
+    const effectivePhysArmor = physArmor * (1 - gearPenetrationPct / 100);
+    const armorBeforeBypass = Math.max(0, magicArmor * magicShare + effectivePhysArmor * (1 - magicShare) - pierce);
     const domainShred = magic
       ? (soulDomain(enc, target, 'wizard', false) ? 15 : 0)
       : (soulDomain(enc, target, 'gunner', false) ? 20 : 0);
@@ -2439,7 +2451,7 @@ function applyHit(
         target.lanternGuardEmberPending = false;
         const healAmt = Math.max(1, Math.round(target.stats.maxHp * WARDEN_REWORK.emberGuardHpFrac));
         const before = target.hp;
-        target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, healAmt));
+        target.hp = Math.min(target.stats.maxHp, target.hp + soulHealing(enc, target, scaleOutgoingHealing(target, healAmt)));
         target.mp = Math.min(target.stats.maxMp ?? 35, target.mp + WARDEN_REWORK.emberGuardMp);
         if (target.hp > before) {
           enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: target.id, target: target.id, skillId: 'warden-ember-resolve', amount: target.hp - before, hpAfter: target.hp });
@@ -2796,7 +2808,8 @@ function applyHit(
     const pact = attacker.bloodPact;
     if (pact && enc.timeMs < pact.untilMs) {
       const healPct = skillStatusEffect('reaper-blood-pact').modifiers.healMaxHpPct;
-      const healAmt = soulHealing(enc, attacker, Math.max(1, Math.round(attacker.stats.maxHp * healPct / 100)));
+      const rawHeal = Math.max(1, Math.round(attacker.stats.maxHp * healPct / 100));
+      const healAmt = soulHealing(enc, attacker, scaleOutgoingHealing(attacker, rawHeal));
       const before = attacker.hp;
       attacker.hp = Math.min(attacker.stats.maxHp, attacker.hp + healAmt);
       const amount = attacker.hp - before;
@@ -2910,7 +2923,7 @@ function applyHit(
     const frac = Math.min(t.maxHpFraction, t.hpFraction * attacker.skillPower['warden-ember-resolve']);
     const healAmt = Math.max(1, Math.round(attacker.stats.maxHp * frac));
     const before = attacker.hp;
-    attacker.hp = Math.min(attacker.stats.maxHp, attacker.hp + soulHealing(enc, attacker, healAmt));
+    attacker.hp = Math.min(attacker.stats.maxHp, attacker.hp + soulHealing(enc, attacker, scaleOutgoingHealing(attacker, healAmt)));
     attacker.mp = Math.min(attacker.stats.maxMp ?? 35, attacker.mp + t.mpRestore);
     if (attacker.hp > before) {
       enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: attacker.id, target: attacker.id, skillId: 'warden-ember-resolve', amount: attacker.hp - before, hpAfter: attacker.hp });
@@ -3110,9 +3123,13 @@ export function tryRadiance(enc: Encounter, source: Combatant | undefined, targe
   activateEnchant(enc, source, 'radiance', target.id);
 }
 
+export function scaleOutgoingHealing(source: Combatant | undefined, amount: number, otherBonusPct = 0): number {
+  const bonus = otherBonusPct + (source?.stats.healingPowerPct ?? 0);
+  return bonus > 0 ? Math.round(amount * (1 + bonus / 100)) : amount;
+}
+
 export function applyOutgoingHeal(enc: Encounter, source: Combatant | undefined, target: Combatant, amount: number): number {
-  const bonus = radianceSupportPct(source);
-  const outgoing = bonus > 0 ? Math.round(amount * (1 + bonus / 100)) : amount;
+  const outgoing = scaleOutgoingHealing(source, amount, radianceSupportPct(source));
   const healed = Math.min(target.stats.maxHp - target.hp, soulHealing(enc, target, outgoing));
   if (healed > 0) {
     target.hp += healed;
@@ -8713,7 +8730,7 @@ function tryNewActive(enc: Encounter, actor: Combatant, target: Combatant | null
       const reachable = allies.filter((ally) => canReach(id, ally));
       const byHealth = (a: Combatant, b: Combatant) => a.hp / a.stats.maxHp - b.hp / b.stats.maxHp;
       if (!manual && id === 'alchemist-potion-pitcher') {
-        const amount = newSkillBaseAmount(actor, id);
+        const amount = scaleOutgoingHealing(actor, newSkillBaseAmount(actor, id));
         let best: Combatant | null = null;
         let bestHealing = 0;
         for (const center of reachable) {
@@ -9659,7 +9676,7 @@ export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidS
     startPose: (source) => setState(source, 'idle'),
     shield: (source, target, amount) => grantShield(enc, source.id, target, SOUL_BURST_ACTION, Math.round(amount), SOUL_BURST_DURATION),
     heal: (source, target, amount, cap = Infinity) => {
-      const healed = Math.min(target.stats.maxHp - target.hp, cap, soulHealing(enc, target, Math.round(amount)));
+      const healed = Math.min(target.stats.maxHp - target.hp, cap, soulHealing(enc, target, scaleOutgoingHealing(source, Math.round(amount))));
       if (healed <= 0) return 0;
       target.hp += healed;
       enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: source.id,
