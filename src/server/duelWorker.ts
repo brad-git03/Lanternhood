@@ -125,7 +125,7 @@ function parseInput(raw: unknown): DuelInput {
     point = { gx, gy };
   }
   if (input.type === 'walk' && point) return { type: 'walk', point };
-  if (input.type === 'attack') return { type: 'attack', point };
+  if (input.type === 'attack' || input.type === 'dash') return { type: input.type, point };
   if (input.type === 'skill' && typeof input.slot === 'number' && Number.isInteger(input.slot)
       && input.slot >= 0 && input.slot < MAX_ACTIVE_SKILL_SLOTS) return { type: 'skill', slot: input.slot, point };
   throw new Error('Invalid duel input.');

@@ -80,7 +80,50 @@
         border-style: solid;
         background: #ffe0ac35;
       }
+      #hud-editor[data-resizing] .hud-handle[data-selected] { border-style: solid; background: #ffe0ac40; }
       #hud-editor .hud-handle:active { cursor: grabbing; }
+      #hud-editor[data-resizing] .hud-handle { cursor: nwse-resize; }
+      #hud-editor[data-resizing] .hud-handle::after {
+        content: '';
+        position: absolute;
+        right: 15%;
+        bottom: 15%;
+        width: min(10px, 30%);
+        height: min(10px, 30%);
+        border-right: 2px solid #ffe0ac;
+        border-bottom: 2px solid #ffe0ac;
+        pointer-events: none;
+      }
+      .controls button { white-space: nowrap; }
+      #hud-size:not([hidden]) {
+        display: flex;
+        flex: 1 0 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 12px;
+      }
+      #hud-size label:not([hidden]) { display: inline-flex; gap: 5px; align-items: center; }
+      #hud-size input {
+        width: 6em;
+        box-sizing: border-box;
+        padding: 4px;
+        border: 1px solid #725038;
+        border-radius: 4px;
+        background: #2a2127;
+        color: #ffe0ac;
+        font: inherit;
+      }
+      #hud-size input:focus-visible { outline: 2px solid #ffe0ac; outline-offset: 1px; }
+      .app-window header:has(#hud-size:not([hidden])) { flex-wrap: wrap; }
+      #resize-hud[aria-pressed="true"] {
+        background: #ffe0ac;
+        color: #2a2127;
+        border-color: #ffe0ac;
+      }
+      @media (max-width: 520px) {
+        header .controls { flex-wrap: wrap; gap: 5px; }
+        header .controls button { padding-inline: 8px; }
+      }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     </style>
   </head>
@@ -90,17 +133,24 @@
       <div class="controls">
         <output id="dimensions">375 × 812 · Portrait</output>
         <button id="edit-hud" type="button" aria-pressed="false" aria-describedby="hud-help" disabled>Edit HUD</button>
+        <button id="resize-hud" type="button" hidden aria-pressed="false" aria-describedby="hud-help">Resize</button>
         <button id="reset-hud" type="button" hidden>Reset HUD</button>
         <button id="rotate" type="button">Rotate</button>
       </div>
+      <form id="hud-size" aria-label="Selected HUD size" hidden>
+        <strong id="hud-size-target">Select an outlined HUD element</strong>
+        <label id="hud-scale-field" hidden>Scale (%) <input id="hud-scale-value" type="number" min="60" max="200" step="any" inputmode="decimal"></label>
+        <label id="hud-width-field" hidden>Width (px) <input id="hud-width-value" type="number" min="0.01" step="any" inputmode="decimal"></label>
+        <output id="hud-size-dimensions" aria-label="Current dimensions"></output>
+      </form>
     </header>
     <main>
       <div class="phone">
         <iframe src="/" title="The Last Lantern mobile layout"></iframe>
-        <div id="hud-editor" role="group" aria-label="Move HUD elements" hidden></div>
+        <div id="hud-editor" role="group" aria-label="Edit HUD layout" hidden></div>
       </div>
     </main>
-    <p id="hud-help" class="sr-only">Drag outlined HUD elements, or focus one and use the arrow keys. Positions save separately for portrait and landscape.</p>
+    <p id="hud-help" class="sr-only">Drag outlined HUD elements to move them. Select Resize, then drag down and right to enlarge or up and left to shrink. With a control focused in Resize mode, use Right or Up to enlarge and Left or Down to shrink. Hold Shift for finer adjustments. Select a control to see its current dimensions and enter an exact scale or width. Layouts save separately for portrait and landscape.</p>
     <output id="hud-status" class="sr-only" role="status"></output>
     <script src="/previews/mobile-preview-controls.js" type="module"></script>
   </body>

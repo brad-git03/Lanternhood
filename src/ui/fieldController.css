@@ -346,32 +346,32 @@
 }
 
 /* Share the radial arrangement across controller viewport sizes. */
-.field-controller:not(.is-desktop) .fc-actions {
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-actions {
   position: relative;
   width: 292px;
   height: 190px;
 }
 .field-controller:not(.is-desktop) .fc-skills { display: contents; }
-.field-controller:not(.is-desktop) :is(.fc-mode, .fc-skill, .fc-attack, .fc-switch) {
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) :is(.fc-mode, .fc-skill, .fc-attack, .fc-switch) {
   position: absolute;
   border-radius: 50%;
   box-shadow: var(--fc-round-shadow);
   background: var(--fc-round-surface);
   border: var(--fc-round-rim);
 }
-.field-controller:not(.is-desktop) .fc-attack { right: 43px; bottom: 5px; width: 96px; height: 96px; gap: 3px; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-attack { right: 43px; bottom: 5px; width: 96px; height: 96px; gap: 3px; }
 .field-controller:not(.is-desktop) .fc-mode { right: 145px; bottom: 5px; width: 48px; height: 48px; }
-.field-controller:not(.is-desktop) .fc-attack img { width: 32px; height: 32px; }
-.field-controller:not(.is-desktop) .fc-skill { width: 60px; height: 60px; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-attack img { width: 32px; height: 32px; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-skill { width: 60px; height: 60px; }
 .field-controller:not(.is-desktop) .fc-skill kbd { right: 1px; top: 0; padding: 1px 4px; background: #201820; border-radius: 6px; }
 .field-controller:not(.is-desktop) .fc-skill small { bottom: 5px; }
-.field-controller:not(.is-desktop) .fc-skill[data-slot="1"] { right: 197px; bottom: 23px; }
-.field-controller:not(.is-desktop) .fc-skill[data-slot="2"] { right: 134px; bottom: 94px; }
-.field-controller:not(.is-desktop) .fc-skill[data-slot="3"] { right: 61px; bottom: 123px; }
-.field-controller:not(.is-desktop) .fc-skill[data-slot="E"] { right: 239px; bottom: 1px; width: 48px; height: 48px; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-skill[data-slot="1"] { right: 197px; bottom: 23px; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-skill[data-slot="2"] { right: 134px; bottom: 94px; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-skill[data-slot="3"] { right: 61px; bottom: 123px; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-skill[data-slot="E"] { right: 251px; bottom: 1px; width: 48px; height: 48px; }
 .field-controller:not(.is-desktop) .fc-switch { right: 0; bottom: 91px; }
-.field-controller:not(.is-desktop) .fc-skill.is-ultimate { border-color: #dec7a4; }
-.field-controller:not(.is-desktop) .fc-skill.is-reposition { border-color: #87a4ac; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-skill.is-ultimate { border-color: #dec7a4; }
+:is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-skill.is-reposition { border-color: #87a4ac; }
 .field-controller:not(.is-desktop) .fc-attack.is-continuous { border-color: #f3c86a; }
 @media (prefers-reduced-motion: no-preference) {
   .field-controller:not(.is-desktop) .fc-attack.is-continuous .fc-orbit-dot { offset-path: inset(-1px round 50%); }
@@ -384,14 +384,14 @@
   .field-controller:not(.is-desktop) .fc-actions { justify-self: end; }
 }
 @media (max-width: 600px) {
-  .field-controller:not(.is-desktop) .fc-actions { zoom: .8; }
+  :is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-actions { zoom: .8; }
   .field-controller:not(.is-desktop) .fc-feedback {
     grid-column: 1 / -1;
     grid-row: 2;
   }
 }
 @media (max-width: 350px) {
-  .field-controller:not(.is-desktop) .fc-actions { zoom: .72; }
+  :is(.field-controller:not(.is-desktop), .duel-hud[data-touch="true"]) .fc-actions { zoom: .72; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   /* Leave room for the minimap and its status chips above the bottom dock. */
@@ -400,7 +400,7 @@
   }
 }
 @media (min-width: 761px) and (max-width: 1030px) and (min-height: 501px) {
-  .fc-actions { transform: scale(.8); transform-origin: bottom right; }
+  :is(.field-controller, .duel-hud[data-touch="true"]) .fc-actions { transform: scale(.8); transform-origin: bottom right; }
   .field-controller { grid-template-columns: 1fr auto 1fr; }
   .fc-feedback { transform: translateX(-38px); }
 }

@@ -11,6 +11,7 @@ import { clearFieldInput, fieldAutomation, fieldPreferences, type FieldControl }
 import { NEW_ACTIVE_IDS } from './newSkillIds';
 import type { GridPoint, ScreenPoint } from './iso';
 import { ATTRIBUTES, MAX_ACTIVE_SKILL_SLOTS, type Attribute } from './progression';
+import { RETREAT_BY_CLASS } from './emergencyRetreats';
 import { nextRandom } from './rng';
 import { CRYPT_ROOM } from './room';
 import { SKILL_BY_ID, skillsForTroop } from './skills';
@@ -49,6 +50,7 @@ export type DuelInput =
   | { type: 'move'; vector: ScreenPoint }
   | { type: 'walk'; point: GridPoint }
   | { type: 'attack'; point?: GridPoint }
+  | { type: 'dash'; point?: GridPoint }
   | { type: 'skill'; slot: number; point?: GridPoint };
 
 export interface DuelEntrant {
@@ -56,9 +58,14 @@ export interface DuelEntrant {
   build: DuelBuild;
 }
 
+export function duelDashSkill(classId: LiveClassId) {
+  const id = RETREAT_BY_CLASS[classId]?.id;
+  return id && SKILL_BY_ID[id]?.enabled ? SKILL_BY_ID[id] : undefined;
+}
+
 export function duelSkills(classId: LiveClassId) {
-  return skillsForTroop(classId).filter((skill) => skill.enabled && (skill.kind === 'active' || skill.kind === 'retreat')
-    && (skill.ultimate || skill.kind === 'retreat' || LIVE_SKILLS[classId].includes(skill.id) || NEW_ACTIVE_IDS.has(skill.id)));
+  return skillsForTroop(classId).filter((skill) => skill.enabled && skill.kind === 'active'
+    && (skill.ultimate || LIVE_SKILLS[classId].includes(skill.id) || NEW_ACTIVE_IDS.has(skill.id)));
 }
 
 export function duelGear(classId: LiveClassId, slot: EquipSlot) {
@@ -75,14 +82,14 @@ export function defaultDuelBuild(classId: LiveClassId): DuelBuild {
     classId,
     gear: { weapon: duelGear(classId, 'weapon')[0]?.id },
     attributes: { str: 0, agi: 0, vit: 0, dex: 0, int: 0, luk: 0 },
-    skills: duelSkills(classId).filter((skill) => skill.kind === 'active' && !skill.ultimate)
+    skills: duelSkills(classId).filter((skill) => !skill.ultimate)
       .slice(0, MAX_ACTIVE_SKILL_SLOTS).map((skill) => skill.id),
   };
 }
 
 export function duelBuildStats(build: DuelBuild) {
   const troop = DUEL_CLASSES.find(({ id }) => id === build.classId)!;
-  const fighter = { ...troop, base: { ...troop.base, moveSpeed: 1 } };
+  const fighter = { ...troop, base: { ...troop.base, moveSpeed: 2 } };
   return deriveStats(fighter, build.attributes, build.gear, undefined, undefined, undefined, DUEL_LEVEL);
 }
 
@@ -111,7 +118,7 @@ export function validateDuelBuild(value: unknown): DuelBuild {
   if (!gear.weapon) throw new Error('Equip a weapon.');
   const allowed = duelSkills(classId);
   if (build.skills.length !== MAX_ACTIVE_SKILL_SLOTS || new Set(build.skills).size !== build.skills.length
-      || build.skills.some((id) => !allowed.some((skill) => skill.id === id))
+      || build.skills.some((id) => id !== duelDashSkill(classId)?.id && !allowed.some((skill) => skill.id === id))
       || build.skills.filter((id) => SKILL_BY_ID[id].ultimate).length > 1) {
     throw new Error('Equip three different skills, with up to one ultimate.');
   }
@@ -212,6 +219,13 @@ export function duelInput(match: DuelMatch, side: DuelSide, input: DuelInput): v
   if (input.type === 'walk') {
     control.movement = { x: 0, y: 0 };
     requestFieldMove(encounter, input.point, actor.id);
+    return;
+  }
+  if (input.type === 'dash') {
+    const skill = duelDashSkill(match.entrants[side].build.classId);
+    if (!skill || !queueManualSkill(encounter, actor.id, skill.id, input.point ? { point: input.point } : undefined)) {
+      control.feedback = 'Dash unavailable';
+    }
     return;
   }
   const nearAim = !input.point || Math.hypot(input.point.gx - opponent.pos.gx, input.point.gy - opponent.pos.gy) <= 0.85;

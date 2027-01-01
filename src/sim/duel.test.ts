@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createDuelMatch, defaultDuelBuild, DUEL_CLASSES, duelBuildStats, duelFrame, duelInput, stepDuelMatch, validateDuelBuild,
+  createDuelMatch, defaultDuelBuild, DUEL_CLASSES, duelBuildStats, duelDashSkill, duelFrame, duelSkills, duelInput, stepDuelMatch, validateDuelBuild,
   type DuelEntrant,
 } from './duel';
 import { STEP_MS } from './encounter';
@@ -22,7 +22,7 @@ describe('live duels', () => {
     for (const { id } of DUEL_CLASSES) {
       const starter = defaultDuelBuild(id);
       expect(() => validateDuelBuild(starter), id).not.toThrow();
-      expect(duelBuildStats(starter).moveSpeed, id).toBe(1);
+      expect(duelBuildStats(starter).moveSpeed, id).toBe(2);
     }
     const build = defaultDuelBuild('warden');
     expect(() => validateDuelBuild({ ...build, attributes: { ...build.attributes, str: 30, agi: 30, vit: 1 } })).toThrow(/60/);
@@ -39,8 +39,8 @@ describe('live duels', () => {
     step(duel, 30);
     expect(a.pos.gx).toBeGreaterThan(old[0].gx);
     expect(b.pos.gx).toBeLessThan(old[1].gx);
-    expect(Math.hypot(a.pos.gx - old[0].gx, a.pos.gy - old[0].gy)).toBeCloseTo(0.5);
-    expect(Math.hypot(b.pos.gx - old[1].gx, b.pos.gy - old[1].gy)).toBeCloseTo(0.5);
+    expect(Math.hypot(a.pos.gx - old[0].gx, a.pos.gy - old[0].gy)).toBeCloseTo(1);
+    expect(Math.hypot(b.pos.gx - old[1].gx, b.pos.gy - old[1].gy)).toBeCloseTo(1);
     duelInput(duel, 0, { type: 'move', vector: { x: 0, y: 0 } });
     duelInput(duel, 1, { type: 'move', vector: { x: 0, y: 0 } });
     a.pos = { gx: 14.5, gy: 15.5 };
@@ -52,6 +52,28 @@ describe('live duels', () => {
     stepDuelMatch(duel);
     expect(a.attack?.targetId).toBe(b.id);
     expect(b.attack?.targetId).toBe(a.id);
+  });
+
+  it('gives both fighters a separate class dash with the normal cooldown', () => {
+    const duel = match();
+    step(duel, 180);
+    const [warden, wizard] = duel.round.fighters.map(({ actor }) => actor);
+    const blink = duelDashSkill('wizard')!;
+    const slide = duelDashSkill('warden')!;
+    expect(duelSkills('wizard').map(({ id }) => id)).not.toContain(blink.id);
+    expect(duel.entrants[1].build.skills).toHaveLength(3);
+
+    duelInput(duel, 0, { type: 'dash' });
+    duelInput(duel, 1, { type: 'dash', point: { gx: wizard.pos.gx + 2, gy: wizard.pos.gy } });
+    stepDuelMatch(duel);
+    expect(warden.emergencyRetreat?.profile.id).toBe(slide.id);
+    expect(wizard.emergencyRetreat?.profile.id).toBe(blink.id);
+    expect(wizard.emergencyRetreat?.to.gx).toBeGreaterThan(wizard.pos.gx);
+    step(duel, 40);
+    expect(wizard.skillStates?.find(({ skillId }) => skillId === blink.id)?.remainingMs).toBeGreaterThan(0);
+    duelInput(duel, 1, { type: 'dash' });
+    stepDuelMatch(duel);
+    expect(wizard.emergencyRetreat).toBeUndefined();
   });
 
   it('casts the guest’s manually equipped Firebolt and serializes frames', () => {

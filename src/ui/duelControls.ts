@@ -1,6 +1,6 @@
 import { SKILL_ICONS } from '../game/assets';
 import type { OverworldScene } from '../game/OverworldScene';
-import { DUEL_CLASSES, type DuelBuild, type DuelEntrant, type DuelFrame, type DuelInput, type DuelSide } from '../sim/duel';
+import { DUEL_CLASSES, duelDashSkill, type DuelBuild, type DuelEntrant, type DuelFrame, type DuelInput, type DuelSide } from '../sim/duel';
 import type { GridPoint, ScreenPoint } from '../sim/iso';
 import { SKILL_BY_ID, skillsForTroop } from '../sim/skills';
 import { createDuelMovementSender, DUEL_MOVE_INTERVAL_MS } from './duelMovement';
@@ -44,7 +44,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
     <div class="duel-match-message" data-notice role="status" hidden></div>
     <div class="duel-match-footer">
       <div class="duel-stick fc-joystick" data-stick aria-label="Movement joystick"><span></span></div>
-      <div data-hotkeys class="duel-hotkeys"></div>
+      <div data-hotkeys class="duel-hotkeys fc-actions"></div>
       <div class="duel-match-options">
         <label data-movement><span>Movement</span><select aria-label="Movement style"><option value="direct">WASD</option><option value="click">Click to move</option><option value="touch">Controller mode</option></select></label>
         <button type="button" data-exit>Leave</button>
@@ -132,21 +132,28 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       && !frame.pauseUntil && frame.countdownMs === 0 && send(packet));
   }
 
-  function attack(slot?: number, point?: GridPoint) {
-    input(slot === undefined ? { type: 'attack', point } : { type: 'skill', slot, point });
+  function useAction(slot?: number | 'dash', point?: GridPoint) {
+    if (slot === 'dash') input({ type: 'dash', point });
+    else input(slot === undefined ? { type: 'attack', point } : { type: 'skill', slot, point });
   }
 
   function renderHotkeys(own: DuelBuild) {
     const basicId = skillsForTroop(own.classId).find((skill) => skill.kind === 'basic')?.id;
-    hotkeys.replaceChildren(...[undefined, 0, 1, 2].map((slot) => {
-      const id = slot === undefined ? undefined : own.skills[slot];
-      const name = id ? SKILL_BY_ID[id]?.name ?? id : 'Basic attack';
+    const dash = duelDashSkill(own.classId);
+    const slots: (number | 'dash' | undefined)[] = [undefined, 0, 1, 2];
+    if (dash) slots.push('dash');
+    hotkeys.replaceChildren(...slots.map((slot) => {
+      const id = slot === 'dash' ? dash?.id : slot === undefined ? undefined : own.skills[slot];
+      const name = slot === undefined ? 'Basic attack'
+        : slot === 'dash' ? `Dash · ${dash?.name}` : id ? SKILL_BY_ID[id]?.name ?? id : `Skill ${slot + 1}`;
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('aria-label', name);
       button.title = name;
       button.dataset.skill = id ?? '';
-      button.dataset.action = slot === undefined ? 'attack' : String(slot + 1);
+      button.className = slot === undefined ? 'fc-attack' : 'fc-skill';
+      if (slot !== undefined) button.dataset.slot = slot === 'dash' ? 'E' : String(slot + 1);
+      button.classList.toggle('is-reposition', slot === 'dash');
       button.classList.toggle('is-ultimate', Boolean(id && SKILL_BY_ID[id]?.ultimate));
       const iconId = id ?? basicId;
       const icon = iconId && SKILL_ICONS[iconId];
@@ -154,12 +161,13 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
         const image = document.createElement('img');
         image.src = icon;
         image.alt = '';
+        image.addEventListener('error', () => image.remove(), { once: true });
         button.append(image);
       }
       const key = document.createElement('kbd');
-      key.textContent = slot === undefined ? 'Space' : String(slot + 1);
+      key.textContent = slot === undefined ? 'Space' : slot === 'dash' ? 'E' : String(slot + 1);
       const text = document.createElement('span');
-      text.textContent = slot === undefined ? 'Attack' : name;
+      text.textContent = slot === undefined ? 'Attack' : slot === 'dash' ? 'Dash' : name;
       button.append(key, text, document.createElement('output'));
       let start: { x: number; y: number; id: number } | undefined;
       button.addEventListener('pointerdown', (event) => {
@@ -187,13 +195,13 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
         const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
         clearAim();
-        attack(slot, Math.hypot(dx, dy) >= 12 ? bounded(world.duelAimOffset(dx, dy)) : undefined);
+        useAction(slot, Math.hypot(dx, dy) >= 12 ? bounded(world.duelAimOffset(dx, dy)) : undefined);
         if (event.pointerType === 'mouse') stage.focus();
       });
       for (const event of ['pointercancel', 'lostpointercapture'] as const) {
         button.addEventListener(event, ({ pointerId }) => { if (start?.id === pointerId) clearAim(); });
       }
-      button.addEventListener('click', (event) => { if (event.detail === 0) attack(slot); });
+      button.addEventListener('click', (event) => { if (event.detail === 0) useAction(slot); });
       return button;
     }));
   }
@@ -220,7 +228,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
     stage.focus();
     const point = bounded(world.duelPoint(event.clientX, event.clientY));
     if (!point) return;
-    if (event.button === 2 || (event.button === 0 && moveStyle.value === 'direct')) attack(undefined, point);
+    if (event.button === 2 || (event.button === 0 && moveStyle.value === 'direct')) useAction(undefined, point);
     else if (event.button === 0 && moveStyle.value === 'click') input({ type: 'walk', point });
   });
   plane.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -266,10 +274,16 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       if (!keys.has(event.code)) { keys.add(event.code); updateKeys(); }
       return;
     }
+    if (event.code === 'KeyE') {
+      if (!hotkeys.querySelector('[data-slot="E"]')) return;
+      event.preventDefault();
+      if (!event.repeat) useAction('dash');
+      return;
+    }
     const slot = ['Digit1', 'Digit2', 'Digit3'].indexOf(event.code);
     if (slot < 0 && event.code !== 'Space') return;
     event.preventDefault();
-    if (!event.repeat) attack(slot < 0 ? undefined : slot, bounded(pointer && world.duelPoint(pointer.x, pointer.y)));
+    if (!event.repeat) useAction(slot < 0 ? undefined : slot, bounded(pointer && world.duelPoint(pointer.x, pointer.y)));
   }, options);
   window.addEventListener('keyup', (event) => { if (keys.delete(event.code)) updateKeys(); }, options);
   window.addEventListener('blur', stopMovement, options);
