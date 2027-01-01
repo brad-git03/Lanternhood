@@ -80,6 +80,12 @@ export function defaultDuelBuild(classId: LiveClassId): DuelBuild {
   };
 }
 
+export function duelBuildStats(build: DuelBuild) {
+  const troop = DUEL_CLASSES.find(({ id }) => id === build.classId)!;
+  const fighter = { ...troop, base: { ...troop.base, moveSpeed: 1 } };
+  return deriveStats(fighter, build.attributes, build.gear, undefined, undefined, undefined, DUEL_LEVEL);
+}
+
 export function validateDuelBuild(value: unknown): DuelBuild {
   const build = value as Partial<DuelBuild> | null;
   const classId = DUEL_CLASSES.find((troop) => troop.id === build?.classId)?.id;
@@ -132,10 +138,9 @@ export function createDuelRound(map: DuelMap, seed: number, entrants: readonly [
   });
   const fighters = DUEL_SIDES.map((side) => {
     const { name, build } = entrants[side];
-    const troop = DUEL_CLASSES.find(({ id }) => id === build.classId)!;
-    const stats = deriveStats(troop, build.attributes, build.gear, undefined, undefined, undefined, DUEL_LEVEL);
+    const stats = duelBuildStats(build);
     const actor = createClassCombatant({
-      id: `${troop.id}-${side + 1}`, classId: troop.id, name,
+      id: `${build.classId}-${side + 1}`, classId: build.classId, name,
       team: side === 0 ? 'hero' : 'crypt', pos: { ...SPAWNS[side] }, facing: side === 0 ? 'se' : 'nw',
       stats: { ...stats, aggroRange: BOSS_ARENA_SIZE * 2 },
       skillLevels,

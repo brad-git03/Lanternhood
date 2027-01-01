@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createDuelMatch, defaultDuelBuild, DUEL_CLASSES, duelFrame, duelInput, stepDuelMatch, validateDuelBuild,
+  createDuelMatch, defaultDuelBuild, DUEL_CLASSES, duelBuildStats, duelFrame, duelInput, stepDuelMatch, validateDuelBuild,
   type DuelEntrant,
 } from './duel';
 import { STEP_MS } from './encounter';
@@ -19,7 +19,11 @@ function step(duel: ReturnType<typeof match>, count: number) {
 
 describe('live duels', () => {
   it('provides a valid PvP starter loadout for every class and checks the spend limit', () => {
-    for (const { id } of DUEL_CLASSES) expect(() => validateDuelBuild(defaultDuelBuild(id)), id).not.toThrow();
+    for (const { id } of DUEL_CLASSES) {
+      const starter = defaultDuelBuild(id);
+      expect(() => validateDuelBuild(starter), id).not.toThrow();
+      expect(duelBuildStats(starter).moveSpeed, id).toBe(1);
+    }
     const build = defaultDuelBuild('warden');
     expect(() => validateDuelBuild({ ...build, attributes: { ...build.attributes, str: 30, agi: 30, vit: 1 } })).toThrow(/60/);
     expect(() => validateDuelBuild({ ...build, gear: { weapon: 'not-pvp-gear' } })).toThrow(/catalog/);
@@ -29,12 +33,14 @@ describe('live duels', () => {
     const duel = match();
     const [a, b] = duel.round.fighters.map(({ actor }) => actor);
     step(duel, 180);
-    const old = [a.pos.gx, b.pos.gx];
+    const old = [a.pos, b.pos];
     duelInput(duel, 0, { type: 'move', vector: { x: 1, y: 1 } });
     duelInput(duel, 1, { type: 'move', vector: { x: -1, y: -1 } });
     step(duel, 30);
-    expect(a.pos.gx).toBeGreaterThan(old[0]);
-    expect(b.pos.gx).toBeLessThan(old[1]);
+    expect(a.pos.gx).toBeGreaterThan(old[0].gx);
+    expect(b.pos.gx).toBeLessThan(old[1].gx);
+    expect(Math.hypot(a.pos.gx - old[0].gx, a.pos.gy - old[0].gy)).toBeCloseTo(0.5);
+    expect(Math.hypot(b.pos.gx - old[1].gx, b.pos.gy - old[1].gy)).toBeCloseTo(0.5);
     duelInput(duel, 0, { type: 'move', vector: { x: 0, y: 0 } });
     duelInput(duel, 1, { type: 'move', vector: { x: 0, y: 0 } });
     a.pos = { gx: 14.5, gy: 15.5 };

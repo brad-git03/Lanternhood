@@ -1,7 +1,6 @@
 import { getItemIconUrl } from '../game/assets';
-import { DUEL_CLASSES, DUEL_LEVEL, duelGear, type DuelBuild } from '../sim/duel';
+import { DUEL_CLASSES, duelBuildStats, duelGear, type DuelBuild } from '../sim/duel';
 import { EQUIP_SLOT_LABELS, formatEquipStats, slotToEquipKind, type EquipmentDef, type EquipSlot } from '../sim/equipment';
-import { deriveStats } from '../sim/troops';
 import { compareStats, fmtSigned, ITEM_COLORS, KIND_ICONS } from './equipmentPresentation';
 import { drawEquipmentPreview, EQUIPMENT_PREVIEW } from './equipmentPreview';
 import './troopsPanel.css';
@@ -89,9 +88,7 @@ export function mountDuelEquipment(root: HTMLElement, getBuild: () => DuelBuild)
   }
 
   function renderTotals() {
-    const build = getBuild();
-    const troop = DUEL_CLASSES.find(({ id }) => id === build.classId)!;
-    const stats = deriveStats(troop, build.attributes, build.gear, undefined, undefined, undefined, DUEL_LEVEL);
+    const stats = duelBuildStats(getBuild());
     el('[data-equipment-totals]').textContent = `${stats.maxHp} HP · ${stats.maxMp ?? 0} MP · ${stats.damage} DMG · ${stats.magicAttack} MATK · ${stats.def ?? 0} DEF`;
   }
 

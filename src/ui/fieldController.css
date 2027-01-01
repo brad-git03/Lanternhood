@@ -243,6 +243,11 @@
   }
 }
 
+:is(.field-controller, .duel-hud) {
+  --fc-round-rim: 2px solid #ae875a;
+  --fc-round-surface: radial-gradient(ellipse at top, #503741, #18151f 78%);
+  --fc-round-shadow: inset 0 0 0 3px #151018, 0 2px 5px #0009;
+}
 @media (min-width: 761px) and (min-height: 501px) {
   #app:has(.field-controller:not([hidden])) .tutorial-spotlight.is-banner .ts-card {
     top: max(var(--floating-hud-clearance, 220px), 220px);
@@ -299,9 +304,9 @@
   .field-controller :is(.fc-mode, .fc-skill, .fc-attack, .fc-switch) {
     position: absolute;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 3px #151018, 0 2px 5px #0009;
-    background: radial-gradient(ellipse at top, #503741, #18151f 78%);
-    border: 2px solid #ae875a;
+    box-shadow: var(--fc-round-shadow);
+    background: var(--fc-round-surface);
+    border: var(--fc-round-rim);
   }
   .field-controller .fc-attack { right: 43px; bottom: 5px; width: 96px; height: 96px; gap: 3px; }
   .field-controller .fc-mode { right: 145px; bottom: 5px; }

@@ -152,7 +152,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   classSelect.append(...DUEL_CLASSES.map((troop) => option(troop.id, troop.name)));
   const readyButton = el<HTMLButtonElement>('[data-ready]');
   const startButton = el<HTMLButtonElement>('[data-start]');
-  const controls = mountDuelControls(stage, world, (input) => { send({ type: 'input', input }); }, endMatch, returnLabel);
+  const controls = mountDuelControls(stage, world, (input) => send({ type: 'input', input }), endMatch, returnLabel);
 
   let view: View = 'entry';
   let socket: WebSocket | undefined;
@@ -164,6 +164,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   let duelOpen = false;
   let openingDuel = false;
   let reconnectAt = 0;
+  let reconnectMessage = '';
   let retryTimer = 0;
   let heartbeat = 0;
   let handshakeTimer = 0;
@@ -359,6 +360,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     openingDuel = false;
     lastFrame = undefined;
     reconnectAt = 0;
+    reconnectMessage = '';
     token = undefined;
     side = undefined;
     lobby = undefined;
@@ -369,9 +371,14 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     if (text) { show(); message(text); }
   }
 
-  function reconnect() {
+  function reconnect(event: CloseEvent) {
     if (!lobby || !token || lastFrame?.result) return;
-    reconnectAt ||= Date.now() + DUEL_RECONNECT_MS + 2500;
+    if (!reconnectAt) {
+      reconnectAt = Date.now() + DUEL_RECONNECT_MS + 2500;
+      reconnectMessage = event.code === 4000 ? 'Connection timed out. Reconnecting…'
+        : event.code === 1008 && event.reason === 'Input limit exceeded' ? 'Input limit reached. Reconnecting…'
+        : 'Connection lost. Reconnecting…';
+    }
     if (Date.now() >= reconnectAt) {
       endMatch('The reconnect window expired.');
       return;
@@ -379,8 +386,9 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     retryTimer = window.setTimeout(() => {
       if (lobby && token) connect({ type: 'resume', token }, lobby.code);
     }, 800);
-    if (duelOpen) controls.reconnecting(true);
-    else message('Reconnecting…');
+    setPending(true);
+    if (duelOpen || openingDuel) controls.reconnecting(reconnectMessage);
+    else message(reconnectMessage);
   }
 
   function connect(hello: Handshake, code?: string) {
@@ -395,7 +403,6 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     conn.addEventListener('open', () => {
       if (socket !== conn) return;
       send(hello);
-      heartbeat = window.setInterval(() => send({ type: 'ping' }), 2000);
     });
     handshakeTimer = window.setTimeout(() => { if (!welcomed) conn.close(); }, 6000);
     conn.addEventListener('message', ({ data }) => {
@@ -406,11 +413,14 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
           welcomed = true;
           window.clearTimeout(handshakeTimer);
           reconnectAt = 0;
+          reconnectMessage = '';
+          window.clearInterval(heartbeat);
+          heartbeat = window.setInterval(() => send({ type: 'ping' }), 2000);
           side = packet.side;
           token = packet.token;
           lobby = packet.lobby;
           saveSession({ code: lobby.code, token });
-          controls.reconnecting(false);
+          controls.reconnecting();
           if (!duelOpen && !openingDuel) {
             if (view !== 'lobby') showBuildCard('class');
             changeView('lobby');
@@ -466,7 +476,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
       setPending(false);
       if (rejected || lastFrame?.result) return;
       if (event.code === 4001) endMatch('This room was opened in another window.');
-      else if (token) reconnect();
+      else if (token) reconnect(event);
       else message('Could not connect to the duel server.');
     });
   }

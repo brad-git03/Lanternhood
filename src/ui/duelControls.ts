@@ -2,7 +2,9 @@ import { SKILL_ICONS } from '../game/assets';
 import type { OverworldScene } from '../game/OverworldScene';
 import { DUEL_CLASSES, type DuelBuild, type DuelEntrant, type DuelFrame, type DuelInput, type DuelSide } from '../sim/duel';
 import type { GridPoint, ScreenPoint } from '../sim/iso';
-import { SKILL_BY_ID } from '../sim/skills';
+import { SKILL_BY_ID, skillsForTroop } from '../sim/skills';
+import { createDuelMovementSender, DUEL_MOVE_INTERVAL_MS } from './duelMovement';
+import './fieldController.css';
 import { formatPingShort, fpsTier, measurePing, PING_POLL_MS, pingTier, resolvePingTarget, worstTier, type PingSample } from './pingMeter';
 import './duel.css';
 
@@ -25,7 +27,7 @@ function bounded(point?: GridPoint): GridPoint | undefined {
 
 export type DuelView = Pick<OverworldScene, 'duelPoint' | 'duelAimOffset' | 'duelFps' | 'syncDuelArena'>;
 
-export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (input: DuelInput) => void, exit: () => void, returnLabel: string) {
+export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (input: DuelInput) => boolean, exit: () => void, returnLabel: string) {
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   const hud = document.createElement('div');
@@ -41,10 +43,10 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
     <div class="duel-perf" data-perf aria-label="Performance"><span data-fps>-- FPS</span><span data-ping>Ping -- ms</span></div>
     <div class="duel-match-message" data-notice role="status" hidden></div>
     <div class="duel-match-footer">
-      <div class="duel-stick" data-stick aria-label="Movement joystick"><i></i></div>
+      <div class="duel-stick fc-joystick" data-stick aria-label="Movement joystick"><span></span></div>
       <div data-hotkeys class="duel-hotkeys"></div>
       <div class="duel-match-options">
-        <label data-movement><span>Movement</span><select aria-label="Movement style"><option value="direct">WASD</option><option value="click">Click to move</option><option value="touch">On-screen</option></select></label>
+        <label data-movement><span>Movement</span><select aria-label="Movement style"><option value="direct">WASD</option><option value="click">Click to move</option><option value="touch">Controller mode</option></select></label>
         <button type="button" data-exit>Leave</button>
       </div>
     </div>
@@ -55,7 +57,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
   const plane = el('[data-input]');
   const moveStyle = el<HTMLSelectElement>('[data-movement] select');
   const stick = el('[data-stick]');
-  const knob = stick.querySelector('i')!;
+  const knob = stick.querySelector('span')!;
   const aimMarker = el('[data-aim]');
   const hotkeys = el('[data-hotkeys]');
   const exitButton = el<HTMLButtonElement>('[data-exit]');
@@ -77,8 +79,10 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
   let nextPingAt = 0;
   let frame: DuelFrame | undefined;
   let localSide: DuelSide = 0;
-  let reconnecting = false;
-  let movement: ScreenPoint = { x: 0, y: 0 };
+  let reconnecting: string | undefined;
+  let movementTimer: number | undefined;
+  let aimPointer: number | undefined;
+  const movement = createDuelMovementSender((vector) => input({ type: 'move', vector }));
   let pointer: ScreenPoint | undefined;
   let stickPointer: number | undefined;
   const keys = new Set<string>();
@@ -114,7 +118,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       const { winner, reason } = frame.result;
       text = winner === null ? 'Match ended' : winner === localSide ? 'Victory' : 'Defeat';
       if (reason === 'forfeit') text += ' by forfeit';
-    } else if (reconnecting) text = 'Reconnecting…';
+    } else if (reconnecting) text = reconnecting;
     else if (frame?.waitingForArena) text = 'Waiting for both arenas to load…';
     else if (frame?.pauseUntil) text = `Opponent reconnecting · ${Math.ceil(Math.max(0, frame.pauseUntil - Date.now()) / 1000)}s`;
     else if (frame && frame.countdownMs > 0) text = `Get ready · ${Math.ceil(frame.countdownMs / 1000)}`;
@@ -124,7 +128,8 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
   }
 
   function input(packet: DuelInput) {
-    if (!hud.hidden && frame && !reconnecting && !frame.result && !frame.pauseUntil && frame.countdownMs === 0) send(packet);
+    return Boolean(!hud.hidden && frame && !reconnecting && !frame.result && !frame.waitingForArena
+      && !frame.pauseUntil && frame.countdownMs === 0 && send(packet));
   }
 
   function attack(slot?: number, point?: GridPoint) {
@@ -132,6 +137,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
   }
 
   function renderHotkeys(own: DuelBuild) {
+    const basicId = skillsForTroop(own.classId).find((skill) => skill.kind === 'basic')?.id;
     hotkeys.replaceChildren(...[undefined, 0, 1, 2].map((slot) => {
       const id = slot === undefined ? undefined : own.skills[slot];
       const name = id ? SKILL_BY_ID[id]?.name ?? id : 'Basic attack';
@@ -140,7 +146,10 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       button.setAttribute('aria-label', name);
       button.title = name;
       button.dataset.skill = id ?? '';
-      const icon = id && SKILL_ICONS[id];
+      button.dataset.action = slot === undefined ? 'attack' : String(slot + 1);
+      button.classList.toggle('is-ultimate', Boolean(id && SKILL_BY_ID[id]?.ultimate));
+      const iconId = id ?? basicId;
+      const icon = iconId && SKILL_ICONS[iconId];
       if (icon) {
         const image = document.createElement('img');
         image.src = icon;
@@ -150,11 +159,12 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       const key = document.createElement('kbd');
       key.textContent = slot === undefined ? 'Space' : String(slot + 1);
       const text = document.createElement('span');
-      text.textContent = name;
+      text.textContent = slot === undefined ? 'Attack' : name;
       button.append(key, text, document.createElement('output'));
       let start: { x: number; y: number; id: number } | undefined;
       button.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0 || start) return;
+        if (event.button !== 0 || aimPointer !== undefined) return;
+        aimPointer = event.pointerId;
         start = { x: event.clientX, y: event.clientY, id: event.pointerId };
         button.setPointerCapture(event.pointerId);
       });
@@ -163,37 +173,44 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
         const rect = stage.getBoundingClientRect();
         aimMarker.style.left = `${event.clientX - rect.left}px`;
         aimMarker.style.top = `${event.clientY - rect.top}px`;
+        button.classList.add('is-aiming');
         aimMarker.hidden = false;
       });
+      const clearAim = () => {
+        start = undefined;
+        aimPointer = undefined;
+        aimMarker.hidden = true;
+        button.classList.remove('is-aiming');
+      };
       button.addEventListener('pointerup', (event) => {
         if (start?.id !== event.pointerId) return;
         const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
-        start = undefined;
-        aimMarker.hidden = true;
+        clearAim();
         attack(slot, Math.hypot(dx, dy) >= 12 ? bounded(world.duelAimOffset(dx, dy)) : undefined);
         if (event.pointerType === 'mouse') stage.focus();
       });
-      button.addEventListener('pointercancel', () => { start = undefined; aimMarker.hidden = true; });
+      for (const event of ['pointercancel', 'lostpointercapture'] as const) {
+        button.addEventListener(event, ({ pointerId }) => { if (start?.id === pointerId) clearAim(); });
+      }
       button.addEventListener('click', (event) => { if (event.detail === 0) attack(slot); });
       return button;
     }));
   }
 
-  function setMovement(vector: ScreenPoint) {
-    movement = vector;
-    input({ type: 'move', vector });
-  }
-
   function stopMovement() {
     keys.clear();
-    setMovement({ x: 0, y: 0 });
+    movement.set({ x: 0, y: 0 }, performance.now());
+    const captured = stickPointer;
+    stickPointer = undefined;
+    if (captured !== undefined && stick.hasPointerCapture(captured)) stick.releasePointerCapture(captured);
+    stick.classList.remove('is-held');
     knob.style.transform = '';
   }
 
   function updateKeys() {
     const vector = [...keys].reduce((total, key) => ({ x: total.x + KEYS[key].x, y: total.y + KEYS[key].y }), { x: 0, y: 0 });
-    setMovement({ x: Math.sign(vector.x), y: Math.sign(vector.y) });
+    movement.set({ x: Math.sign(vector.x), y: Math.sign(vector.y) }, performance.now());
   }
 
   plane.addEventListener('pointermove', (event) => { pointer = { x: event.clientX, y: event.clientY }; });
@@ -214,20 +231,21 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
     const y = (event.clientY - rect.top - rect.height / 2) / (rect.height * .33);
     const length = Math.max(1, Math.hypot(x, y));
     const vector = { x: x / length, y: y / length };
-    knob.style.transform = `translate(${vector.x * 23}px, ${vector.y * 23}px)`;
-    setMovement(Math.hypot(vector.x, vector.y) < .15 ? { x: 0, y: 0 } : vector);
+    const travel = rect.width * .29;
+    knob.style.transform = `translate(${vector.x * travel}px, ${vector.y * travel}px)`;
+    movement.set(Math.hypot(vector.x, vector.y) < .15 ? { x: 0, y: 0 } : vector, performance.now());
   }
   stick.addEventListener('pointerdown', (event) => {
-    if (stickPointer !== undefined) return;
+    if (event.button !== 0 || stickPointer !== undefined) return;
     stickPointer = event.pointerId;
     stick.setPointerCapture(event.pointerId);
+    stick.classList.add('is-held');
     steer(event);
   });
   stick.addEventListener('pointermove', (event) => { if (stickPointer === event.pointerId) steer(event); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
     stick.addEventListener(type, (event) => {
       if (stickPointer !== event.pointerId) return;
-      stickPointer = undefined;
       stopMovement();
     });
   }
@@ -256,7 +274,6 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
   window.addEventListener('keyup', (event) => { if (keys.delete(event.code)) updateKeys(); }, options);
   window.addEventListener('blur', stopMovement, options);
   const updateTimer = window.setInterval(() => {
-    if (movement.x || movement.y) input({ type: 'move', vector: movement });
     if (!hud.hidden && (frame?.pauseUntil || exitConfirm)) renderNotice();
   }, 140);
   exitButton.addEventListener('click', () => {
@@ -270,6 +287,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       listeners.abort();
       stopPerformance();
       window.clearInterval(updateTimer);
+      window.clearInterval(movementTimer);
       hud.remove();
     },
     open(entrants: [DuelEntrant, DuelEntrant], side: DuelSide, target: number) {
@@ -283,6 +301,8 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       renderHotkeys(entrants[side].build);
       el('[data-goal]').textContent = `First to ${target}`;
       hud.hidden = false;
+      window.clearInterval(movementTimer);
+      movementTimer = window.setInterval(() => movement.flush(performance.now()), DUEL_MOVE_INTERVAL_MS);
       stopPerformance();
       ping = { status: 'pending', ms: null, target: pingTarget };
       nextPingAt = 0;
@@ -293,15 +313,21 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
     close() {
       stopPerformance();
       stopMovement();
+      window.clearInterval(movementTimer);
+      movement.reset();
       hud.hidden = true;
       frame = undefined;
-      reconnecting = false;
+      reconnecting = undefined;
+      aimPointer = undefined;
       pointer = undefined;
       aimMarker.hidden = true;
     },
-    reconnecting(value: boolean) {
-      reconnecting = value;
-      if (value) stopMovement();
+    reconnecting(message?: string) {
+      reconnecting = message;
+      if (message) {
+        stopMovement();
+        movement.reset();
+      }
       renderNotice();
     },
     update(next: DuelFrame) {
