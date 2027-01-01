@@ -1,0 +1,290 @@
+import { SKILL_ICONS } from '../game/assets';
+import type { OverworldScene } from '../game/OverworldScene';
+import { DUEL_CLASSES, type DuelBuild, type DuelEntrant, type DuelFrame, type DuelInput, type DuelSide } from '../sim/duel';
+import type { GridPoint, ScreenPoint } from '../sim/iso';
+import { SKILL_BY_ID } from '../sim/skills';
+import './duel.css';
+
+const KEYS: Readonly<Record<string, ScreenPoint>> = {
+  KeyW: { x: 0, y: -1 }, ArrowUp: { x: 0, y: -1 },
+  KeyS: { x: 0, y: 1 }, ArrowDown: { x: 0, y: 1 },
+  KeyA: { x: -1, y: 0 }, ArrowLeft: { x: -1, y: 0 },
+  KeyD: { x: 1, y: 0 }, ArrowRight: { x: 1, y: 0 },
+};
+
+export function duelClock(ms: number): string {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function bounded(point?: GridPoint): GridPoint | undefined {
+  if (!point) return;
+  return { gx: Math.max(0, Math.min(29.999, point.gx)), gy: Math.max(0, Math.min(29.999, point.gy)) };
+}
+
+export type DuelView = Pick<OverworldScene, 'duelPoint' | 'duelAimOffset' | 'syncDuelArena'>;
+
+export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (input: DuelInput) => void, exit: () => void, returnLabel: string) {
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  const hud = document.createElement('div');
+  hud.className = 'duel-hud';
+  hud.hidden = true;
+  hud.innerHTML = `
+    <div class="duel-input-plane" data-input aria-hidden="true"></div>
+    <div class="duel-hud-top">
+      <div data-card="0" class="duel-card"><strong></strong><small></small><div class="duel-meter hp"><i></i><span></span></div><div class="duel-meter mp"><i></i><span></span></div></div>
+      <div class="duel-score"><strong data-score></strong><span data-time></span><small data-goal></small></div>
+      <div data-card="1" class="duel-card"><strong></strong><small></small><div class="duel-meter hp"><i></i><span></span></div><div class="duel-meter mp"><i></i><span></span></div></div>
+    </div>
+    <div class="duel-match-message" data-notice role="status" hidden></div>
+    <div class="duel-match-footer">
+      <div class="duel-stick" data-stick aria-label="Movement joystick"><i></i></div>
+      <div data-hotkeys class="duel-hotkeys"></div>
+      <div class="duel-match-options">
+        <label data-movement><span>Movement</span><select aria-label="Movement style"><option value="direct">WASD</option><option value="click">Click to move</option><option value="touch">On-screen</option></select></label>
+        <button type="button" data-exit>Leave</button>
+      </div>
+    </div>
+    <div class="duel-aim" data-aim hidden aria-hidden="true"></div>
+    <p class="duel-input-feedback" data-feedback></p>`;
+  stage.append(hud);
+  const el = <T extends HTMLElement>(selector: string) => hud.querySelector<T>(selector)!;
+  const plane = el('[data-input]');
+  const moveStyle = el<HTMLSelectElement>('[data-movement] select');
+  const stick = el('[data-stick]');
+  const knob = stick.querySelector('i')!;
+  const aimMarker = el('[data-aim]');
+  const hotkeys = el('[data-hotkeys]');
+  const exitButton = el<HTMLButtonElement>('[data-exit]');
+  const cards = [el('[data-card="0"]'), el('[data-card="1"]')];
+  const metrics = cards.map((card) => [...card.querySelectorAll<HTMLElement>('.duel-meter')].map((meter) => ({
+    bar: meter.querySelector('i')!, value: meter.querySelector('span')!,
+  })));
+  const score = el('[data-score]');
+  const time = el('[data-time]');
+  const notice = el('[data-notice]');
+  const feedback = el('[data-feedback]');
+  let frame: DuelFrame | undefined;
+  let localSide: DuelSide = 0;
+  let reconnecting = false;
+  let movement: ScreenPoint = { x: 0, y: 0 };
+  let pointer: ScreenPoint | undefined;
+  let stickPointer: number | undefined;
+  const keys = new Set<string>();
+  let exitConfirm = 0;
+
+  function renderNotice() {
+    let text = '';
+    if (frame?.result) {
+      const { winner, reason } = frame.result;
+      text = winner === null ? 'Match ended' : winner === localSide ? 'Victory' : 'Defeat';
+      if (reason === 'forfeit') text += ' by forfeit';
+    } else if (reconnecting) text = 'Reconnecting…';
+    else if (frame?.pauseUntil) text = `Opponent reconnecting · ${Math.ceil(Math.max(0, frame.pauseUntil - Date.now()) / 1000)}s`;
+    else if (frame && frame.countdownMs > 0) text = `Get ready · ${Math.ceil(frame.countdownMs / 1000)}`;
+    if (notice.textContent !== text) notice.textContent = text;
+    notice.hidden = !text;
+    exitButton.textContent = frame?.result ? returnLabel : exitConfirm > Date.now() ? 'Confirm leave' : 'Leave';
+  }
+
+  function input(packet: DuelInput) {
+    if (!hud.hidden && frame && !reconnecting && !frame.result && !frame.pauseUntil && frame.countdownMs === 0) send(packet);
+  }
+
+  function attack(slot?: number, point?: GridPoint) {
+    input(slot === undefined ? { type: 'attack', point } : { type: 'skill', slot, point });
+  }
+
+  function renderHotkeys(own: DuelBuild) {
+    hotkeys.replaceChildren(...[undefined, 0, 1, 2].map((slot) => {
+      const id = slot === undefined ? undefined : own.skills[slot];
+      const name = id ? SKILL_BY_ID[id]?.name ?? id : 'Basic attack';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', name);
+      button.title = name;
+      button.dataset.skill = id ?? '';
+      const icon = id && SKILL_ICONS[id];
+      if (icon) {
+        const image = document.createElement('img');
+        image.src = icon;
+        image.alt = '';
+        button.append(image);
+      }
+      const key = document.createElement('kbd');
+      key.textContent = slot === undefined ? 'Space' : String(slot + 1);
+      const text = document.createElement('span');
+      text.textContent = name;
+      button.append(key, text, document.createElement('output'));
+      let start: { x: number; y: number; id: number } | undefined;
+      button.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || start) return;
+        start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        button.setPointerCapture(event.pointerId);
+      });
+      button.addEventListener('pointermove', (event) => {
+        if (start?.id !== event.pointerId || Math.hypot(event.clientX - start.x, event.clientY - start.y) < 12) return;
+        const rect = stage.getBoundingClientRect();
+        aimMarker.style.left = `${event.clientX - rect.left}px`;
+        aimMarker.style.top = `${event.clientY - rect.top}px`;
+        aimMarker.hidden = false;
+      });
+      button.addEventListener('pointerup', (event) => {
+        if (start?.id !== event.pointerId) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        start = undefined;
+        aimMarker.hidden = true;
+        attack(slot, Math.hypot(dx, dy) >= 12 ? bounded(world.duelAimOffset(dx, dy)) : undefined);
+        if (event.pointerType === 'mouse') stage.focus();
+      });
+      button.addEventListener('pointercancel', () => { start = undefined; aimMarker.hidden = true; });
+      button.addEventListener('click', (event) => { if (event.detail === 0) attack(slot); });
+      return button;
+    }));
+  }
+
+  function setMovement(vector: ScreenPoint) {
+    movement = vector;
+    input({ type: 'move', vector });
+  }
+
+  function stopMovement() {
+    keys.clear();
+    setMovement({ x: 0, y: 0 });
+    knob.style.transform = '';
+  }
+
+  function updateKeys() {
+    const vector = [...keys].reduce((total, key) => ({ x: total.x + KEYS[key].x, y: total.y + KEYS[key].y }), { x: 0, y: 0 });
+    setMovement({ x: Math.sign(vector.x), y: Math.sign(vector.y) });
+  }
+
+  plane.addEventListener('pointermove', (event) => { pointer = { x: event.clientX, y: event.clientY }; });
+  plane.addEventListener('pointerleave', () => { pointer = undefined; });
+  plane.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch' || moveStyle.value === 'touch') return;
+    stage.focus();
+    const point = bounded(world.duelPoint(event.clientX, event.clientY));
+    if (!point) return;
+    if (event.button === 2 || (event.button === 0 && moveStyle.value === 'direct')) attack(undefined, point);
+    else if (event.button === 0 && moveStyle.value === 'click') input({ type: 'walk', point });
+  });
+  plane.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  function steer(event: PointerEvent) {
+    const rect = stick.getBoundingClientRect();
+    const x = (event.clientX - rect.left - rect.width / 2) / (rect.width * .33);
+    const y = (event.clientY - rect.top - rect.height / 2) / (rect.height * .33);
+    const length = Math.max(1, Math.hypot(x, y));
+    const vector = { x: x / length, y: y / length };
+    knob.style.transform = `translate(${vector.x * 23}px, ${vector.y * 23}px)`;
+    setMovement(Math.hypot(vector.x, vector.y) < .15 ? { x: 0, y: 0 } : vector);
+  }
+  stick.addEventListener('pointerdown', (event) => {
+    if (stickPointer !== undefined) return;
+    stickPointer = event.pointerId;
+    stick.setPointerCapture(event.pointerId);
+    steer(event);
+  });
+  stick.addEventListener('pointermove', (event) => { if (stickPointer === event.pointerId) steer(event); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+    stick.addEventListener(type, (event) => {
+      if (stickPointer !== event.pointerId) return;
+      stickPointer = undefined;
+      stopMovement();
+    });
+  }
+  const coarse = window.matchMedia('(pointer: coarse)');
+  const updateMode = () => { hud.dataset.touch = String(moveStyle.value === 'touch'); };
+  const setCoarse = () => {
+    moveStyle.value = coarse.matches ? 'touch' : 'direct';
+    stopMovement();
+    updateMode();
+  };
+  coarse.addEventListener('change', setCoarse, options);
+  setCoarse();
+  moveStyle.addEventListener('change', () => { stopMovement(); updateMode(); stage.focus(); });
+  window.addEventListener('keydown', (event) => {
+    if (hud.hidden || event.target instanceof HTMLSelectElement || event.target instanceof HTMLButtonElement) return;
+    if (KEYS[event.code] && moveStyle.value === 'direct') {
+      event.preventDefault();
+      if (!keys.has(event.code)) { keys.add(event.code); updateKeys(); }
+      return;
+    }
+    const slot = ['Digit1', 'Digit2', 'Digit3'].indexOf(event.code);
+    if (slot < 0 && event.code !== 'Space') return;
+    event.preventDefault();
+    if (!event.repeat) attack(slot < 0 ? undefined : slot, bounded(pointer && world.duelPoint(pointer.x, pointer.y)));
+  }, options);
+  window.addEventListener('keyup', (event) => { if (keys.delete(event.code)) updateKeys(); }, options);
+  window.addEventListener('blur', stopMovement, options);
+  const updateTimer = window.setInterval(() => {
+    if (movement.x || movement.y) input({ type: 'move', vector: movement });
+    if (!hud.hidden && (frame?.pauseUntil || exitConfirm)) renderNotice();
+  }, 140);
+  exitButton.addEventListener('click', () => {
+    if (frame?.result || Date.now() < exitConfirm) exit();
+    else exitConfirm = Date.now() + 2500;
+    renderNotice();
+  });
+
+  return {
+    destroy() {
+      listeners.abort();
+      window.clearInterval(updateTimer);
+      hud.remove();
+    },
+    open(entrants: [DuelEntrant, DuelEntrant], side: DuelSide, target: number) {
+      localSide = side;
+      exitConfirm = 0;
+      for (const [index, { name, build }] of entrants.entries()) {
+        cards[index].querySelector('strong')!.textContent = name;
+        cards[index].querySelector('small')!.textContent = DUEL_CLASSES.find(({ id }) => id === build.classId)?.name ?? '';
+        cards[index].classList.toggle('own', index === side);
+      }
+      renderHotkeys(entrants[side].build);
+      el('[data-goal]').textContent = `First to ${target}`;
+      hud.hidden = false;
+      stage.focus();
+    },
+    close() {
+      stopMovement();
+      hud.hidden = true;
+      frame = undefined;
+      reconnecting = false;
+      pointer = undefined;
+      aimMarker.hidden = true;
+    },
+    reconnecting(value: boolean) {
+      reconnecting = value;
+      if (value) stopMovement();
+      renderNotice();
+    },
+    update(next: DuelFrame) {
+      frame = next;
+      world.syncDuelArena(frame);
+      score.textContent = `${frame.score[0]} – ${frame.score[1]}`;
+      time.textContent = frame.suddenDeath ? 'Sudden death' : duelClock(frame.remainingMs);
+      for (const index of [0, 1] as const) {
+        const actor = frame.actors[index];
+        if (!actor) continue;
+        const values = [[actor.hp, actor.stats.maxHp], [actor.mp, actor.stats.maxMp ?? 0]];
+        for (const [meter, [current, max]] of values.entries()) {
+          const item = metrics[index][meter];
+          item.bar.style.width = `${max ? Math.max(0, current / max * 100) : 0}%`;
+          item.value.textContent = `${meter === 0 ? 'HP' : 'MP'} ${Math.ceil(current)} / ${max}`;
+        }
+      }
+      for (const button of hotkeys.querySelectorAll<HTMLButtonElement>('button')) {
+        const state = frame.actors[localSide]?.skillStates?.find((item) => item.skillId === button.dataset.skill);
+        const ms = state?.remainingMs ?? 0;
+        button.querySelector('output')!.textContent = ms > 0 ? String(Math.ceil(ms / 1000)) : '';
+        button.classList.toggle('cooling', ms > 0);
+      }
+      feedback.textContent = frame.feedback[localSide];
+      renderNotice();
+    },
+  };
+}

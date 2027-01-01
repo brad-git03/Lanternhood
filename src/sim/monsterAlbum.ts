@@ -407,14 +407,16 @@ const CARD_DIRECT_STAT_KEYS = [
 
 export function applyMonsterAlbumStats(
   stats: CombatStats, album: MonsterAlbumSave, troopId: string, equipped?: Partial<Record<EquipSlot, string>>,
-): void {
+): number {
   const passives = new Set<MonsterCardId>();
+  let socketCastSpeedPct = 0;
   for (const slot of EQUIP_SLOTS) {
     const copy = album.sockets[troopId]?.[slot];
     const itemId = equipped?.[slot];
     if (!itemId || !copy) continue;
     const card = getMonsterCard(copy.monsterId);
     if (!card || getEquipmentDef(itemId)?.kind !== card.slot || card.slot !== slotToEquipKind(slot)) continue;
+    socketCastSpeedPct += card.stats[copy.rank].castSpeedPct ?? 0;
     for (const key of CARD_DIRECT_STAT_KEYS) {
       const stat = key === 'armorFlat' ? 'def' : key;
       stats[stat] = (stats[stat] ?? 0) + (card.stats[copy.rank][key] ?? 0);
@@ -429,4 +431,5 @@ export function applyMonsterAlbumStats(
       ? percent
       : stats[stat] * percent / (stat === 'recoveryMs' ? -100 : 100);
   }
+  return socketCastSpeedPct;
 }

@@ -309,6 +309,27 @@ export const LEGACY_WEAPON_FALLBACK: Readonly<Record<string, string>> = {
   'copper-shortsword': 'watchmans-shortsword',
   'grave-iron-broadsword': 'frostbite-gladius',
   'ember-staff': 'glacial-spire-wand',
+  // Retired Cryomancer weapons (V2 refactor: 14 -> 8)
+  'frostbound-staff': 'winter-rod',
+  'rimewood-rod': 'frostwood-staff',
+  'hoarfrost-spire': 'snowveil',
+  'glacier-lance-staff': 'glacial-scepter',
+  'permafrost-scepter': 'shard-of-permafrost',
+  'absolute-zero-spire': 'borealis-heart-of-eternal-winter',
+  // Retired Druid weapons (V2 refactor: 14 -> 8)
+  'livingwood-staff': 'herbalists-rod',
+  'mossbark-crook': 'vinewood-branch',
+  'briarbloom-staff': 'sylvan-whisper',
+  'verdant-heartwood-staff': 'verdant-blossom',
+  'eldergrove-spire': 'heart-of-yggdrasil',
+  'worldseed-staff': 'everbloom-root-of-creation',
+  // Retired Necromancer weapons (V2 refactor: 14 -> 8)
+  'soulbound-grimoire': 'whispering-grimoire',
+  'ash-parchment-codex': 'forgotten-tome',
+  'crypt-vesper-tome': 'phantom-scripture',
+  'ossuary-lexicon': 'soulkeepers-codex',
+  'gravewarden-grimoire': 'codex-of-the-fallen',
+  'sovereign-necronomicon': 'necronomicon-covenant-of-the-abyss',
 };
 
 const LEGACY_WEAPON_TARGET_RARITY: Readonly<Record<string, EquipRarity>> = {
@@ -325,8 +346,9 @@ const LEGACY_WEAPON_TARGET_RARITY: Readonly<Record<string, EquipRarity>> = {
 export function migrateLegacyWeaponId(itemId: string, troopId?: string): string {
   const fallback = LEGACY_WEAPON_FALLBACK[itemId];
   if (!fallback) return itemId;
+  const wantRarity = LEGACY_WEAPON_TARGET_RARITY[itemId];
+  if (!wantRarity) return fallback;
   if (troopId) {
-    const wantRarity = LEGACY_WEAPON_TARGET_RARITY[itemId] ?? 'common';
     const troopWeapons = EQUIPMENT.filter(
       (e) => e.kind === 'weapon' && e.allowedTroops?.includes(troopId as CharacterId),
     );

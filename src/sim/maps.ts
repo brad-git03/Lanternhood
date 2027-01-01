@@ -6,6 +6,8 @@ import type { MapId } from './overworld';
 
 export interface MapMonsterSpawn {
   kind: MonsterKind;
+  /** Starts neutral to the party until attacked. */
+  retaliateOnly?: boolean;
   /** Relative spawn weight (higher = more common). Defaults to 1. */
   weight: number;
   /** Optional minimum Field Stage (1–5) required for this monster to spawn. */
@@ -52,9 +54,8 @@ function buildMapConfig(id: MapId): MapConfig {
   return {
     ...entry,
     monsters: entry.monsters.map((m) => ({
-      kind: m.kind,
+      ...m,
       weight: Math.max(0, m.weight ?? 1),
-      ...(m.minStage !== undefined ? { minStage: m.minStage } : {}),
     })),
     bosses: (entry.bosses ?? []).map((b) => ({
       kind: b.kind,

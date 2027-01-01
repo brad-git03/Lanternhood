@@ -17,7 +17,7 @@ import { mountAlchemyModal } from './alchemyModal';
 import { mountMiningSiteModal } from './miningSiteModal';
 import { isVerifiedAdmin, onAdminAccessChange } from './admin';
 
-export type Location = MapId | 'home' | 'crypt' | 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena';
+export type Location = MapId | 'home' | 'crypt' | 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena' | 'duel';
 
 export function mountOverworld(
   root: HTMLElement, scene: OverworldScene, store: ProgressionStore, onTravel: (id: Location) => void,
@@ -361,7 +361,7 @@ export function mountOverworld(
     fieldController.render(session);
     owHud.hidden = !isWildMap(location) && !session;
     owLootToggleBtn.hidden = !isWildMap(location);
-    if (location === 'crypt' || location === 'battlearena') {
+    if (location === 'crypt' || location === 'battlearena' || location === 'duel') {
       if (fieldsDefeatDialog.open) fieldsDefeatDialog.close();
       skillHud.hide();
       skillBarToggle.hidden = true;

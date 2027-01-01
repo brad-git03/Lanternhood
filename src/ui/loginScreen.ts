@@ -109,7 +109,7 @@ function spriteSpanMarkup(sheetUrl: string, extraClass = ''): string {
  * Password Reset, Cloud Save Sync) alongside Local Guest Mode.
  * Resolves with the signed-in AuthAccount, or null when playing as a Local Guest.
  */
-export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | null> {
+export function showLoginScreen(store: ProgressionStore, openDuel: () => void, onTitleReady: () => void): Promise<AuthAccount | null> {
   return new Promise<AuthAccount | null>((resolve) => {
     const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.1.0';
     const root = document.createElement('section');
@@ -137,6 +137,8 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
     };
 
     const enterWithAccount = async (account: AuthAccount, statusEl?: HTMLElement) => {
+      const duelButton = root.querySelector<HTMLButtonElement>('#login-duel-btn');
+      if (duelButton) duelButton.disabled = true;
       if (statusEl) {
         statusEl.textContent = 'Checking cloud save…';
         statusEl.dataset.tone = '';
@@ -271,6 +273,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
               <button id="login-account-continue-btn" type="button" class="login-btn login-btn-primary">
                 <span>Continue as @${escapeHtml(activeAccount.username)}</span>
               </button>
+              <button id="login-duel-btn" type="button" class="login-btn login-btn-ghost" aria-haspopup="dialog">Free for All Duel</button>
               <div class="login-secondary-row">
                 <button id="login-signout-btn" type="button" class="login-btn login-btn-ghost">Sign Out</button>
                 <button id="login-import-btn" type="button" class="login-btn login-btn-ghost">Import Save</button>
@@ -302,6 +305,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
                 <button id="login-continue-btn" type="button" class="login-btn ${authReady ? 'login-btn-ghost' : 'login-btn-primary'}">
                   <span>Continue as ${escapeHtml(state.playerName)}</span>
                 </button>
+                <button id="login-duel-btn" type="button" class="login-btn login-btn-ghost" aria-haspopup="dialog">Free for All Duel</button>
                 <div class="login-secondary-row">
                   <button id="login-new-guest-btn" type="button" class="login-btn login-btn-ghost">New Guest</button>
                   <button id="login-import-btn" type="button" class="login-btn login-btn-ghost">Import Save</button>
@@ -310,6 +314,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
                 <button id="login-guest-btn" type="button" class="login-btn ${authReady ? 'login-btn-ghost' : 'login-btn-primary'}">
                   <span>Play Game as Guest</span>
                 </button>
+                <button id="login-duel-btn" type="button" class="login-btn login-btn-ghost" aria-haspopup="dialog">Free for All Duel</button>
                 <p class="login-local-note">Guest progress saves locally on this device. You can link it to an account anytime.</p>
                 <div class="login-secondary-row">
                   <button id="login-import-btn" type="button" class="login-btn login-btn-ghost">Import Save Backup</button>
@@ -350,6 +355,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
       const statusEl = root.querySelector<HTMLElement>('#login-status')!;
       const importFile = root.querySelector<HTMLInputElement>('#login-import-file')!;
       const video = root.querySelector<HTMLVideoElement>('.login-bg-video')!;
+      root.querySelector<HTMLButtonElement>('#login-duel-btn')?.addEventListener('click', openDuel);
       root.querySelector<HTMLButtonElement>('#login-account-continue-btn')?.addEventListener('click', () => {
         if (!activeAccount) return;
         void enterWithAccount(activeAccount, statusEl);
@@ -477,6 +483,7 @@ export function showLoginScreen(store: ProgressionStore): Promise<AuthAccount | 
 
       renderScreen();
 
+      if (callback.kind !== 'recovery') onTitleReady();
       if (callback.kind === 'recovery') {
         openAuthModal({
           host: root,

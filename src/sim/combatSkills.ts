@@ -11,6 +11,7 @@ import type { MonsterKind } from './monsters';
 import skillsCombatJson from './skills.combat.config.json';
 import { SKILL_BY_ID, skillHitCount, skillPowerPct } from './skills';
 import { effectiveCastMs } from './troops';
+import { SAMURAI_REWORK } from './samuraiSkills';
 
 export type LiveSkillId =
   | 'warden-tempered-strike' | 'warden-lantern-guard' | 'warden-oathblade-flurry' | 'warden-moon-slice' | 'warden-sword-slash'
@@ -843,6 +844,7 @@ export function skillPower(levels: Readonly<Record<string, number>> | undefined,
 /** Base cast duration (ms) at 0 DEX/cast-speed for skills that channel before release. */
 export function skillBaseCastMs(skillId: string | null, level = 1): number {
   if (!skillId) return 0;
+  if (skillId === 'samurai-crimson-iaido') return SAMURAI_REWORK.iaidoBaseChargeMs;
   const speed = SKILL_COMBAT_BY_ID[skillId]?.speed;
   if (!speed || speed.baseCastMs <= 0) return 0;
   const lvl = Math.max(1, level);

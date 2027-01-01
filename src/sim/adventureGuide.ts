@@ -104,7 +104,7 @@ export const GUIDE_BASICS: readonly GuideBasicTopic[] = [
     summary:
       'Leveling up grants attribute points. Investing in the right stats for your class also unlocks bonus milestone power every 5 or 10 points.',
     bullets: [
-      'Every 5 points in STR (melee ATK), INT (MATK), or DEX (ranged ATK / mage Cast Speed) grants a big milestone spike.',
+      'Every 5 points in STR, INT, or ranged DEX grants a damage milestone. DEX also gives 0.5% Cast Speed per point, up to 40%.',
       'Every 10 points in VIT (+2% Max HP), AGI (+1.5% Attack Speed), or LUK (+3% Crit Chance) grants a milestone bonus.',
       'Check the Classes tab to see the recommended attributes for each individual class.',
     ],
@@ -154,7 +154,7 @@ export function getGuideAttributes(): readonly GuideAttributeRow[] {
     if (key === 'str') {
       milestoneSummary = 'Every 5 pts: +10 ATK (Melee) / +5 ATK (Other)';
     } else if (key === 'dex') {
-      milestoneSummary = 'Every 5 pts: +10 ATK (Ranged) / +10% Cast Speed (Mage)';
+      milestoneSummary = 'Every 5 pts: +10 ATK (Ranged)';
     } else {
       const m = attributeMilestone(key, 'melee');
       milestoneSummary = m ? `Every ${m.every} pts: +${m.gain}${m.unit.startsWith('%') ? '' : ' '}${m.unit}` : '—';

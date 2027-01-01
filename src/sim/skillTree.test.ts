@@ -22,6 +22,16 @@ describe('skill preview "How it scales" formula', () => {
   const attrs = { str: 12, agi: 6, vit: 10, dex: 9, int: 14, luk: 7 };
   const result = (row: string | undefined) => row?.match(/= ([\d.]+)/)?.[1];
 
+  it('shows cast time at the skill level, including seconds saved and authored zero casts', () => {
+    const wizard = { ...CHARACTERS.wizard.base, castSpeedPct: 20 };
+    expect(computeSkillPreviewStats('wizard-meteor-storm', 1, wizard)?.castTime).toBe('2 s (2.5 s base, −0.5 s)');
+    expect(computeSkillPreviewStats('wizard-meteor-storm', 4, wizard)?.castTime).toBe('2.96 s (3.7 s base, −0.74 s)');
+    expect(computeSkillPreviewStats('wizard-jupitel-blast', 1, wizard)?.castTime).toBe('0 s');
+    expect(computeSkillPreviewStats('wizard-heavens-wrath', 1, { ...wizard, castSpeedPct: 100 })?.castTime).toBe('1.2 s');
+    expect(computeSkillPreviewStats('wizard-meteor-storm', 1, { ...wizard, castSpeedPct: 100 })?.castTime).toBe('0.9 s (2.5 s base, −1.6 s)');
+    expect(computeSkillPreviewStats('wizard-firebolt', 1, { ...wizard, castSpeedPct: 100 })?.castTime).toBe('0 s (0.25 s base, −0.25 s)');
+  });
+
   it('reproduces the shown damage, effect and level power for every skill', () => {
     for (const troop of ROSTER) {
       const stats = deriveStats(troop, attrs, undefined, undefined, undefined, undefined, 20);

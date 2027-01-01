@@ -164,7 +164,7 @@ export function mountMapLoading(onAssetError?: () => void): MapLoadingHandle {
       tipBtn.classList.remove('is-fading');
 
       art.hidden = true;
-      art.src = artwork[`../../assets/ui/loading/maps/${where === 'dummytest' || where === 'tutorial' ? 'fields' : where === 'battlearena' ? 'guildwar' : where}.webp`];
+      art.src = artwork[`../../assets/ui/loading/maps/${where === 'dummytest' || where === 'tutorial' ? 'fields' : where === 'battlearena' || where === 'duel' ? 'guildwar' : where}.webp`];
       const artReady = Promise.race([
         art.decode().then(() => { art.hidden = false; }, () => {}),
         new Promise<void>((resolve) => window.setTimeout(resolve, ART_DECODE_TIMEOUT_MS)),

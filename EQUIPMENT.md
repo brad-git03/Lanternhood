@@ -185,6 +185,8 @@ Use JSON numbers. For percentage keys, enter `6` for 6%. Include only the keys t
 
 ### Skill recovery examples
 
+`["castSpeedPct", 10]` gives 10 percentage points toward the 60% equipment cap. DEX contributes 0.5% per point up to 40% at 80 total DEX. Reaching 100% requires both caps and removes variable cast time for skills without a minimum. The skill details show the remaining cast and seconds saved.
+
 `["recoveryMs", -30]` subtracts 30 ms from base recovery. Base recovery has a 100 ms minimum before attack-speed scaling.
 
 `["afterSkillDelayReductionPct", 50]` halves the shared wait after the skill animation. Bonuses from equipped items add together and cap at 100%. At 100%, another ready skill can start as soon as the current skill or ultimate animation ends. Each skill keeps its own cooldown and mana cost.

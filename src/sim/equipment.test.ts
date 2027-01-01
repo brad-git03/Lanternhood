@@ -146,14 +146,14 @@ describe('troop equipment system', () => {
 
     const withCustom = deriveStats(GUNNER_TROOP, p.attributes, p.equipped.gunner, p.customEquipStats);
     const base = deriveStats(GUNNER_TROOP, p.attributes);
-    expect(withCustom.damage).toBe(base.damage + 25);
+    expect(withCustom.damage).toBe(base.damage + 26); // +25 override + 1 from +2 STR
     expect(withCustom.critChancePct).toBe(base.critChancePct + 30);
 
     const reset = resetCustomEquipStats(p, 'brass-carbine');
     expect(reset.ok).toBe(true);
     if (!reset.ok) return;
     const restored = deriveStats(GUNNER_TROOP, reset.state.attributes, reset.state.equipped.gunner, reset.state.customEquipStats);
-    expect(restored.damage).toBe(base.damage + 6);
+    expect(restored.damage).toBe(base.damage + 16); // +15 weapon + 1 from +2 STR
   });
 
   it('normalizes older saves without equipped or customEquipStats', () => {

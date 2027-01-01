@@ -6,6 +6,8 @@ import { isLanternClass, LANTERN_KITS } from '../sim/class/lanternhood';
 import dummyIdle from '../../assets/monsters/training-dummy/training-dummy-idle.png';
 import { stepArenaBattle, type ArenaBattle } from '../sim/battleArena';
 import { BATTLE_ARENA_CENTER } from '../sim/battleArenaMap';
+import { generateBossArena, type BossArenaMap, type RaidBiome } from '../sim/bossRaidArena';
+import { createDuelRound, type DuelEntrant, type DuelFrame, type DuelSide } from '../sim/duel';
 import {
   createDummyArena, createDummyTarget, createDummyTest, stepDummyTest,
   TRAINING_DUMMY_ANIM, type DummyDuration, type DummyTest,
@@ -79,7 +81,7 @@ import {
 } from './damagePopup';
 import { createXpPopupContainer, formatXpPopup, sampleXpPopupFrame, xpPopupTotalMs } from './xpPopup';
 import type { Element } from '../sim/elements';
-import { STEP_MS, type Team } from '../sim/encounter';
+import { STEP_MS, type Encounter, type Team } from '../sim/encounter';
 import wizardWalk from '../../assets/characters/wizard/source/blender/out/wizard-body-walk-4dir.png';
 import priestWalk from '../../assets/characters/priest/source/blender/out/priest-body-walk-4dir.png';
 import bardWalk from '../../assets/generated/character-outlines/bard/modular/bard-body-walk-4dir.png';
@@ -418,6 +420,17 @@ export class OverworldScene extends Phaser.Scene {
   private dummyAccumulator = 0;
   private dummyTickListener?: (test: DummyTest | undefined) => void;
   private battleArena?: ArenaBattle;
+  private duelArena?: {
+    map: BossArenaMap;
+    mapSeed: number;
+    round: number;
+    side: DuelSide;
+    encounter: Encounter;
+    fighters: ReturnType<typeof createDuelRound>['fighters'];
+    result: DuelFrame['result'];
+  };
+
+  private get arenaView() { return this.duelArena ?? this.battleArena; }
   private battleArenaAccumulator = 0;
   private battleArenaSpeed = 1;
   private battleArenaPaused = false;
@@ -444,7 +457,7 @@ export class OverworldScene extends Phaser.Scene {
     }>;
   };
   private bossRaidRewardFired = false;
-  private readonly arenaSfx = new CombatSfx(() => !!(this.bossRaid || this.dummyTest || this.battleArena) && !this.sys.isSleeping());
+  private readonly arenaSfx = new CombatSfx(() => !!(this.bossRaid || this.dummyTest || this.arenaView) && !this.sys.isSleeping());
   private bossRaidTickListener?: (raid: BossRaidState | undefined) => void;
   private bossRaidRewardListener?: (raid: BossRaidState) => void;
 
@@ -477,18 +490,20 @@ export class OverworldScene extends Phaser.Scene {
     this.fieldsKillListeners.push(fn);
   }
 
-  constructor() {
+  constructor(private readonly onDuelRendererReady?: () => void) {
     super('overworld');
   }
 
   preload(): void {
     this.sharedTextureKeys ??= new Set(this.textures.getTextureKeys());
-    HomeView.preload(this.load);
-    TownView.preload(this.load);
-    preloadLanternNpcArt(this.load);
-    SiteWorkView.preload(this);
-    MiningSiteView.preload(this);
-    preloadBuildingArt(this.load);
+    if (!this.onDuelRendererReady) {
+      HomeView.preload(this.load);
+      TownView.preload(this.load);
+      preloadLanternNpcArt(this.load);
+      SiteWorkView.preload(this);
+      MiningSiteView.preload(this);
+      preloadBuildingArt(this.load);
+    }
     preloadLevelUpFx(this);
     this.load.spritesheet('town-tiles', townTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet('forest-tiles', forestTiles, { frameWidth: 64, frameHeight: 32 });
@@ -692,7 +707,7 @@ export class OverworldScene extends Phaser.Scene {
       this.comboPopups.clear();
       this.comboTracker.clear();
     });
-    registerBuildingAnimations(this);
+    if (!this.onDuelRendererReady) registerBuildingAnimations(this);
     this.homeView = new HomeView(this);
     this.townView = new TownView(this);
     this.siteWorkView = new SiteWorkView(this);
@@ -818,7 +833,8 @@ export class OverworldScene extends Phaser.Scene {
       this.mouseClient = null;
       setCanvasCursor(this.game.canvas, 'default');
     });
-    this.buildMap();
+    if (this.onDuelRendererReady) this.onDuelRendererReady();
+    else this.buildMap();
   }
 
   /** Farmer assignments from the save. Applied live to the working farmers. */
@@ -955,7 +971,7 @@ export class OverworldScene extends Phaser.Scene {
 
 
   setMap(id: MapId | 'home', seed: number, owned: readonly string[]): void {
-    const wasBattleArena = !!this.battleArena;
+    const wasBattleArena = !!this.arenaView;
     this.clearBattleArena();
     const wasDummyArena = !!this.dummyArena;
     if (wasDummyArena) this.clearDummyArena();
@@ -1003,7 +1019,7 @@ export class OverworldScene extends Phaser.Scene {
     const changed = next.length !== this.activeParty.length || next.some((id, i) => id !== this.activeParty[i]);
     this.activeParty = next;
     this.formationPattern = fitFormationPattern(pattern, next.length - 1);
-    if (!changed || !this.initialized || this.dummyArena || this.battleArena) return;
+    if (!changed || !this.initialized || this.dummyArena || this.arenaView) return;
     if (!isWildMap(this.mapId)) {
       const start = this.mapId === 'home' ? HOME_RALLY : this.partyStart();
       this.spawnOverworldParty(start, this.people[0]?.walker, this.marchTrail);
@@ -1148,9 +1164,76 @@ export class OverworldScene extends Phaser.Scene {
     this.battleArenaTick?.(battle);
   }
 
+  enterDuelArena(theme: RaidBiome, seed: number, entrants: [DuelEntrant, DuelEntrant], side: DuelSide): void {
+    this.clearBattleArena();
+    this.clearDummyArena();
+    this.clearBossRaid();
+    this.clearGuildWar();
+    this.clearFieldsParty();
+    this.stopChatter();
+    const map = generateBossArena(theme, seed);
+    const { encounter, fighters } = createDuelRound(map, seed, entrants);
+    this.duelArena = { encounter, fighters, map, mapSeed: seed, round: 0, side, result: null };
+    this.mapId = theme;
+    this.overview = false;
+    this.userZoom = 1;
+    this.setFollowTarget(null);
+    this.buildMap();
+    this.setupArenaSkillFx();
+    this.syncArenaViews();
+  }
+
+  syncDuelArena(frame: DuelFrame): void {
+    const arena = this.duelArena;
+    if (!arena) return;
+    if (arena.round !== frame.round) {
+      arena.round = frame.round;
+      this.clearArenaCombatViews();
+      this.setupArenaSkillFx();
+    }
+    const { encounter, fighters } = arena;
+    encounter.timeMs = frame.timeMs;
+    encounter.projectiles = frame.projectiles;
+    encounter.actors = frame.actors.flatMap((state) => {
+      const fighter = fighters.find(({ actor }) => actor.id === state.id);
+      const anim = fighter?.actor.anim ?? state.anim;
+      if (!anim) return [];
+      const actor = { ...state, anim };
+      if (fighter) fighter.actor = actor;
+      return [actor];
+    });
+    encounter.events = frame.events;
+    arena.result = frame.result;
+    this.arenaConsumedEvents = 0;
+    this.arenaSfx.reset();
+    this.drainArenaEvents();
+    this.syncArenaViews();
+    const focus = project(this.projection, fighters[arena.side].actor.pos);
+    this.centerCamera(focus.x, focus.y - 16);
+  }
+
+  duelPoint(clientX: number, clientY: number) {
+    const rect = this.game.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const point = this.cameras.main.getWorldPoint(
+      (clientX - rect.left) * this.scale.width / rect.width,
+      (clientY - rect.top) * this.scale.height / rect.height,
+    );
+    return screenDeltaToGrid(this.projection, point.x - this.projection.originX, point.y - this.projection.originY);
+  }
+
+  duelAimOffset(dx: number, dy: number) {
+    const arena = this.duelArena;
+    if (!arena) return;
+    const player = arena.fighters[arena.side].actor.pos;
+    const offset = screenDeltaToGrid(this.projection, dx * 2.5, dy * 2.5);
+    return { gx: player.gx + offset.gx, gy: player.gy + offset.gy };
+  }
+
   private clearBattleArena(): void {
-    if (!this.battleArena) return;
+    if (!this.arenaView) return;
     this.clearArenaCombatViews();
+    this.duelArena = undefined;
     this.battleArena = undefined;
     this.battleArenaAccumulator = 0;
   }
@@ -1504,11 +1587,11 @@ export class OverworldScene extends Phaser.Scene {
   getMinimapState() {
     if (!this.initialized || !this.map || this.sys.isSleeping()) return;
     const { map, bossRaid, guildWar } = this;
-    const enc = this.battleArena?.encounter ?? this.dummyTest?.encounter ?? bossRaid?.encounter ?? guildWar?.encounter ??
+    const enc = this.arenaView?.encounter ?? this.dummyTest?.encounter ?? bossRaid?.encounter ?? guildWar?.encounter ??
       (this.mapId === 'home' ? this.raid?.encounter : undefined) ?? this.fieldsEnc?.encounter;
     const actors = enc?.actors.filter((actor) => actor.hp > 0 && actor.state !== 'gone' && actor.id !== 'crystal-seal');
     const leader = enc ? actors?.find((actor) => actor.team === 'hero')?.pos : this.people[0]?.walker.pos;
-    const entrance = (this.battleArena ? BATTLE_ARENA_CENTER : undefined) ?? this.dummyArena?.troopSlots[0] ?? bossRaid?.arena.troopSlots[0] ?? (guildWar ? GUILD_WAR_ZONES.playerSpawns[0] :
+    const entrance = (this.duelArena ? { gx: 15, gy: 15 } : this.battleArena ? BATTLE_ARENA_CENTER : undefined) ?? this.dummyArena?.troopSlots[0] ?? bossRaid?.arena.troopSlots[0] ?? (guildWar ? GUILD_WAR_ZONES.playerSpawns[0] :
       this.mapId === 'home' ? HOME_RALLY : this.mapId === 'town' ? TOWN_GATE : this.mapId === 'forest' ? FOREST_ENTRANCE :
         (map as FieldsMap).entrance ?? this.partyStart());
     const camera = this.cameras.main;
@@ -1519,7 +1602,7 @@ export class OverworldScene extends Phaser.Scene {
     const toGrid = (x: number, y: number) =>
       screenDeltaToGrid(this.projection, x - this.projection.originX, y - this.projection.originY);
     const followed = this.getFollowWorldPos();
-    const key = this.battleArena ? `battlearena:${this.battleArena.mapSeed}` : this.dummyArena ? 'dummytest' : bossRaid ? `bossraid:${map.id}:${bossRaid.encounter.seed}` :
+    const key = this.duelArena ? `duel:${this.duelArena.mapSeed}` : this.battleArena ? `battlearena:${this.battleArena.mapSeed}` : this.dummyArena ? 'dummytest' : bossRaid ? `bossraid:${map.id}:${bossRaid.encounter.seed}` :
       guildWar ? `guildwar:${guildWar.tier}:${guildWar.encounter.seed}` :
         `${map.id}:${this.seed}:${map.id === 'home' ? this.homeMapRevision : map.id === 'town' ? this.townMapRevision : 0}`;
     return {
@@ -1674,6 +1757,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     const forestLair = this.mapId === 'forest' && this.fieldsEnc?.storyLair && this.fieldsEnc.storyField;
     const c = this.overview ? { gx: this.map.size / 2, gy: this.map.size / 2 } :
+      this.duelArena ? this.duelArena.fighters[this.duelArena.side].actor.pos :
       this.battleArena ? BATTLE_ARENA_CENTER :
       this.guildWar ? this.guildWar.crystal.pos :
       this.dummyArena ? cellCenter(this.dummyArena.bossSpawn.gx, this.dummyArena.bossSpawn.gy) :
@@ -1847,6 +1931,7 @@ export class OverworldScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     const dt = Math.min(delta, 70);
     this.stepLevelUpFx(dt);
+    if (this.onDuelRendererReady || this.duelArena) return;
     if (this.battleArena) {
       if (!this.battleArenaPaused && !this.battleArena.result) {
         this.battleArenaAccumulator += dt * this.battleArenaSpeed;
@@ -2190,7 +2275,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private pick(x: number, y: number): void {
-    if (this.battleArena) return;
+    if (this.arenaView) return;
     const p = this.cameras.main.getWorldPoint(x, y);
     const rawGrid = screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY);
     const c = cellOf(rawGrid);
@@ -2526,7 +2611,7 @@ export class OverworldScene extends Phaser.Scene {
     this.townView.clear();
     this.siteWorkView.clear();
     this.miningSiteView.clear();
-    this.map = this.battleArena?.map ?? this.dummyArena ?? (this.guildWar
+    this.map = this.arenaView?.map ?? this.dummyArena ?? (this.guildWar
       ? this.guildWar.map
       : this.bossRaid
         ? this.bossRaid.arena
@@ -2534,11 +2619,11 @@ export class OverworldScene extends Phaser.Scene {
     this.projection = { originX: this.map.size * 32, originY: 0, halfW: 32, halfH: 16 };
     this.cameras.main.setBackgroundColor(mapBackground[this.mapId]);
     this.cameras.main.setSize(this.scale.width, this.scale.height);
-    const isArenaMode = !!(this.dummyArena || this.bossRaid || this.guildWar || this.battleArena);
+    const isArenaMode = !!(this.dummyArena || this.bossRaid || this.guildWar || this.arenaView);
     this.atmosphere?.setMap(isArenaMode ? 'arena' : this.mapId);
     this.drawScenery();
     this.drawLandscape();
-    if (this.dummyArena || this.bossRaid || this.guildWar || this.battleArena) {
+    if (this.dummyArena || this.bossRaid || this.guildWar || this.arenaView) {
       for (const person of this.people) person.view.destroy();
       this.people = [];
       this.clearTownsfolk();
@@ -3741,7 +3826,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private syncArenaViews(): void {
-    const enc = this.battleArena?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
+    const enc = this.arenaView?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
     if (!enc) return;
     const wardenSkin = HERO_SKINS[0];
     const guardSkin = HERO_SKINS[1];
@@ -3753,13 +3838,13 @@ export class OverworldScene extends Phaser.Scene {
       }
     }
     for (const actor of enc.actors) {
-      const fighter = this.battleArena?.fighters.find((entry) => entry.actor === actor);
+      const fighter = this.arenaView?.fighters.find((entry) => entry.actor === actor);
       let view = this.arenaViews.get(actor.id);
       if (!view) {
         const scale = 1;
         view = actor.trainingDummy
           ? new ActorView(this, actor, null, null, actor.anim.id, scale, false)
-          : actor.id === 'warden' || (this.battleArena && actor.anim.id === 'lantern-warden')
+          : actor.id === 'warden' || (this.arenaView && actor.anim.id === 'lantern-warden')
           ? new ActorView(this, actor, wardenSkin.grips as GripTable, wardenSkin.weapon, wardenSkin.sheetId, scale)
           : actor.bard
             ? new ActorView(this, actor, null, null, 'bard-cuff', scale)
@@ -3779,7 +3864,7 @@ export class OverworldScene extends Phaser.Scene {
         this.arenaViews.set(actor.id, view);
       }
       view.container.setVisible(actor.state !== 'gone');
-      const pose = this.battleArena?.result && actor.state === 'dead'
+      const pose = this.arenaView?.result && actor.state === 'dead'
         ? { ...actor, stateMs: clipLengthMs(actor.anim.clips.death) } : actor;
       const side = fighter?.side;
       view.sync(pose, this.projection, false, enc.timeMs, true, side === 'A' ? 0xefb16d : side === 'B' ? 0x8ecaf0 : undefined);
@@ -3787,11 +3872,11 @@ export class OverworldScene extends Phaser.Scene {
       setDepthIfChanged(view.container, actor.state === 'dead' ? g.y - 3 : g.y + 1);
     }
     this.updateArenaFireballs();
-    this.arenaSkillFx?.sync(enc, !!this.dummyTest);
+    this.arenaSkillFx?.sync(enc, Boolean(this.dummyTest || this.duelArena));
   }
 
   private updateArenaFireballs(): void {
-    const enc = this.battleArena?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
+    const enc = this.arenaView?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
     if (!enc) return;
     if (this.dummyTest) {
       for (const [id, { sprite }] of this.arenaFireballs) {
@@ -3818,7 +3903,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private drainArenaEvents(): void {
-    const enc = this.battleArena?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
+    const enc = this.arenaView?.encounter ?? this.dummyTest?.encounter ?? this.bossRaid?.encounter;
     if (!enc) return;
     this.arenaSfx.sync(enc);
     for (; this.arenaConsumedEvents < enc.events.length; this.arenaConsumedEvents++) {
@@ -3871,7 +3956,7 @@ export class OverworldScene extends Phaser.Scene {
         this.triggerHitReactionFor(this.arenaViews, enc, ev);
         const g = project(this.projection, target.pos);
         const iconOffset = target.team === 'hero' && ATTACK_ICONS[target.id] ? SKILL_ICON_POPUP_OFFSET * 0.5 : 0;
-        const y = this.battleArena ? g.y - target.anim.groundAnchor.y - 30 : g.y - 28 - iconOffset;
+        const y = this.arenaView ? g.y - target.anim.groundAnchor.y - 30 : g.y - 28 - iconOffset;
         this.spawnHitPopup(g.x, y, ev, target.team);
       }
     }

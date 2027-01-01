@@ -3,7 +3,7 @@ import { SAGE } from './aegisSageCombat';
 // Node-based skill tree layout and progressive preview stat formatting.
 // Pure simulation module (no Phaser or DOM).
 import type { CombatStats } from './characters';
-import { crimsonEclipseScaling, getSkillCombatConfig, grimMomentumScaling, priestDevotionMp, samuraiHeartseekerCritDamagePct, SKILL_CAPS, skillBuildMultiplier, skillBuildTerms, wizardArcaneConduitMp, type SkillScalingStat, type StatusEffectType } from './combatSkills';
+import { crimsonEclipseScaling, getSkillCombatConfig, grimMomentumScaling, priestDevotionMp, samuraiHeartseekerCritDamagePct, SKILL_CAPS, skillBaseCastMs, skillBuildMultiplier, skillBuildTerms, skillCastMs, wizardArcaneConduitMp, type SkillScalingStat, type StatusEffectType } from './combatSkills';
 import { ELEMENT_LABELS, resolveAttackElement, type Element, type SkillElement } from './elements';
 import { RETREAT_BY_ID } from './emergencyRetreats';
 import { grandSymphonyDamagePct, isUltimate, ultimateDurationMs } from './ultimateCombat';
@@ -43,6 +43,7 @@ export interface SkillPreviewInfo {
   range: string;
   critical: string;
   cooldown: string;
+  castTime: string | null;
   costLabel: 'HP Cost' | 'MP Cost';
   mpCost: string;
   duration: string | null;
@@ -89,6 +90,14 @@ const STATUS_LABELS: Record<StatusEffectType, string> = {
 function formatDurationMs(ms: number): string {
   const sec = ms / 1000;
   return `${Number(sec.toFixed(2))}s`;
+}
+
+export function formatSkillCastTime(skillId: string, level: number, castSpeedPct: number): string {
+  const baseMs = skillBaseCastMs(skillId, level);
+  const actualMs = skillCastMs(skillId, level, castSpeedPct);
+  const seconds = (ms: number) => `${ms / 1000} s`;
+  const savedMs = baseMs - actualMs;
+  return savedMs > 0 ? `${seconds(actualMs)} (${seconds(baseMs)} base, −${seconds(savedMs)})` : seconds(actualMs);
 }
 
 /** Build a branching 3-column skill tree for `troopId` using `prereq` links when present. */
@@ -440,7 +449,6 @@ export function ultimateDetails(id: string, level: number, stats: CombatStats): 
     case 'alchemist-catastrophic-reaction': return [
       ['Fire magic damage', amount(d) + ' total across all three blasts'],
       ['Blast radii', '1.5, 2.5, and 3.5 tiles'],
-      ['Cast', seconds(c.speed.baseCastMs) + ' base · affected by Cast Speed'],
       ['First damaging blast', 'Chemical Burn for 4 s · −15% MDEF for 6 s'],
     ];
     case 'brawler-heaven-shattering-fist': return [
@@ -828,6 +836,7 @@ export function computeSkillPreviewStats(
     range,
     critical,
     cooldown,
+    castTime: def.kind === 'active' ? formatSkillCastTime(skillId, effectiveLevel, stats.castSpeedPct) : null,
     costLabel,
     mpCost,
     duration,

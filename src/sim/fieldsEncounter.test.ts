@@ -59,6 +59,7 @@ function woodedCorner(lastTreeRow: number) {
   blocked.pos = cellCenter(13, 13);
   reachable.pos = cellCenter(8, 13);
   for (const monster of [blocked, reachable]) {
+    monster.awaitingProvocation = false;
     monster.stats.moveSpeed = 0;
     monster.stats.aggroRange = 0;
     monster.cooldownMs = 60_000;
@@ -68,6 +69,23 @@ function woodedCorner(lastTreeRow: number) {
 }
 
 describe('fieldsEncounter', () => {
+  it.each([
+    ['fields', ['earthlime', 'bramble-hare', 'moss-beetle']],
+    ['forest', ['lanternshade', 'spore-moth', 'wisp-owl']],
+    ['steppe', ['dustwisp', 'cactus-golem', 'sun-scarab']],
+    ['mirewood', ['gloomspore-puffball', 'bog-toad']],
+    ['frostveil', ['cryowisp', 'frost-fox', 'glacier-beetle']],
+  ] as const)('spawns only the selected %s monsters as retaliate-only', (mapId, neutralKinds) => {
+    const fe = createFieldsEncounter(createProgression(), generateMap(mapId, 42) as FieldsMap, 42, 42, 5);
+    const monsters = fe.encounter.actors.filter((actor) => actor.team === 'crypt');
+    const neutral = new Set(monsters.filter((actor) => actor.awaitingProvocation).map((actor) => actor.monster));
+
+    expect(neutral).toEqual(new Set(neutralKinds));
+    expect(monsters.some((actor) => !actor.boss && !actor.awaitingProvocation)).toBe(true);
+    expect(monsters.some((actor) => actor.boss)).toBe(true);
+    expect(monsters.every((actor) => !actor.boss || !actor.awaitingProvocation)).toBe(true);
+  });
+
   it('lets Rogue pass Archer in a one-tile lane when they have a quarter tile of clearance', () => {
     const { fe, rogue, archer, reachable } = woodedCorner(63);
     const enc = fe.encounter;
@@ -374,8 +392,8 @@ describe('fieldsEncounter', () => {
     );
     expect(anyMonsterRoamed).toBe(true);
 
-    // Place a single monster 3 tiles from warden and verify engagement
-    const target = fe.encounter.actors.find((a) => a.team === 'crypt')!;
+    // Place a hostile monster 3 tiles from Warden and verify engagement.
+    const target = fe.encounter.actors.find((a) => a.team === 'crypt' && !a.boss && !a.awaitingProvocation)!;
     const heroes = fe.encounter.actors.filter((a) => a.team === 'hero');
     fe.encounter.actors = [...heroes, target];
     fe.encounter.fieldTargets?.clear();
@@ -629,6 +647,7 @@ describe('fieldsEncounter', () => {
     lanternshade!.state = 'idle';
     lanternshade!.attack = null;
     lanternshade!.cooldownMs = 0;
+    lanternshade!.awaitingProvocation = false;
 
     for (let t = 0; t < 1800; t += FIELDS_STEP_MS) {
       stepFieldsEncounter(fe, FIELDS_STEP_MS);

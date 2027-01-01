@@ -19,7 +19,7 @@ Each troop's progression stores its own six attributes. The Status and Troops pa
 | STR · Strength | Melee | Increases damage of melee attacks | +1 melee damage |
 | AGI · Agility | All | Increases basic attack speed | +1% attack speed |
 | VIT · Vitality | All | Increases maximum HP and DEF | +2 max HP and +0.5 DEF before rounding |
-| DEX · Dexterity | Ranged and mage | Increases ranged attack damage and shortens mage spell windup | +1 ranged damage or +1% cast speed, according to troop role |
+| DEX · Dexterity | All | Improves Hit and shortens variable skill casts. Ranged troops also gain damage | +1 Hit, +0.5% Cast Speed up to 40%, +1 ranged damage on ranged troops |
 | INT · Intelligence | All | Increases MATK and MDEF | +1 MATK and +0.5 MDEF before rounding |
 | LUK · Luck | All | Increases Critical Chance | +1 percentage point for melee and ranged, +1.5 for mages |
 
@@ -63,7 +63,7 @@ Add these fields to the status panel and combat stat model. The proposed default
 
 - **Critical hits.** Clamp the effective chance to 0–100%. Roll once per eligible resolved hit using seeded randomness so identical replays and AFK simulations agree. A skill’s `critical` flag controls whether its damaging hits can crit. Resolve a critical as `Math.round(normalDamage * critDamagePct / 100)` before HP is clamped. At the base 175% multiplier, a 7-damage hit becomes 12. Include a `critical` flag on the hit event and mark the damage with `CRIT`.
 - **Magic Attack (MATK).** Spell damage uses `Math.round(baseSpellDamage + magicAttack * matkCoefficient)`. For example, a spell with 4 base damage and a coefficient of `1.5` deals 13 damage at 6 MATK. Keep each spell's base damage and coefficient with its definition. Physical attacks continue to use the existing Damage stat.
-- **Cast Speed.** Treat the displayed value as a nonnegative speed bonus. Calculate `effectiveCastMs = Math.round(baseCastMs / (1 + castSpeedPct / 100))`. A 1,000 ms cast takes 800 ms at +25% Cast Speed. Apply this to spell windup and its visual playback. Keep basic attack timing and spell cooldowns on their own schedules.
+- **Cast Speed.** DEX gives 0.5% per point up to 40%. Equipment Cast Speed caps at 60%, including rolls, tempering, socketed cards, and weapon enchants. The two sources add and reduce variable cast time linearly. A 10 s base cast at 20% displays `8 s (10 s base, −2 s)`. Passive and temporary haste can shorten the time left after those sources. Reaching a zero variable cast requires both sources to reach their caps. Authored fixed and minimum cast times still apply. Skills with no cast timer, such as Jupitel Blast, keep their animation windup.
 - **Passive regen.** At each 10-second boundary on the encounter clock, living troops recover ten times their configured MP per second and 5% of max HP, rounded to the nearest whole HP. Both resources cap at their maxima. Wave changes keep the clock. Pause freezes it, and a new encounter starts it from zero. Skill heals and mana gained from attacks keep their own timing.
 
 ## Damage resolution

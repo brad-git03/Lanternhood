@@ -155,8 +155,8 @@ describe('troop attributes by role', () => {
 
   it('DEX boosts ranged damage, cast speed, and Hit universally', () => {
     expect(d(ranged, { dex: 1 }).damage).toBe(ranged.base.damage + 1);
-    expect(d(mage, { dex: 1 })).toMatchObject({ damage: mage.base.damage, castSpeedPct: 1, hit: (mage.base.hit ?? 10) + 1 });
-    expect(d(WARDEN_TROOP, { dex: 1 })).toMatchObject({ damage: 7, castSpeedPct: 1, hit: (WARDEN_TROOP.base.hit ?? 10) + 1 });
+    expect(d(mage, { dex: 1 })).toMatchObject({ damage: mage.base.damage, castSpeedPct: 0.5, hit: (mage.base.hit ?? 10) + 1 });
+    expect(d(WARDEN_TROOP, { dex: 1 })).toMatchObject({ damage: 7, castSpeedPct: 0.5, hit: (WARDEN_TROOP.base.hit ?? 10) + 1 });
   });
 
   it('INT boosts MATK, Max MP, and MP regen universally', () => {
@@ -204,13 +204,13 @@ describe('troop attributes by role', () => {
       expect(d(t, { int: 5 }).magicAttack).toBe(t.base.magicAttack + 15);
     }
     expect(d(ranged, { dex: 5 }).damage).toBe(ranged.base.damage + 15);
-    expect(d(mage, { dex: 5 }).castSpeedPct).toBe(mage.base.castSpeedPct + 15);
+    expect(d(mage, { dex: 5 }).castSpeedPct).toBe(2.5);
     expect(d(WARDEN_TROOP, { dex: 10 }).hit).toBe((WARDEN_TROOP.base.hit ?? 10) + 10);
   });
 
-  it('spell formulas: 13 damage at 6 MATK and an 800 ms cast at +25%', () => {
+  it('spell formulas: 13 damage at 6 MATK and an 800 ms cast at 20%', () => {
     expect(spellDamage({ id: 'example', baseDamage: 4, matkCoefficient: 1.5, baseCastMs: 1000 }, 6)).toBe(13);
-    expect(effectiveCastMs(1000, 25)).toBe(800);
+    expect(effectiveCastMs(1000, 20)).toBe(800);
   });
 });
 

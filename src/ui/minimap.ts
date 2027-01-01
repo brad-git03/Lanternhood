@@ -20,7 +20,7 @@ const icons: Record<MinimapPoi['icon'], string> = {
   door: 'M2 2h5v6H6V3H3v5H2z',
 };
 
-const names = { ...MAP_NAMES, home: HOME_NAME, bossraid: 'Boss Raid', guildwar: 'Guild War', dummytest: 'Dummy Test', battlearena: 'Battle Arena' };
+const names = { ...MAP_NAMES, home: HOME_NAME, bossraid: 'Boss Raid', guildwar: 'Guild War', dummytest: 'Dummy Test', battlearena: 'Battle Arena', duel: 'Free for All Duel' };
 const fitIcon = UI_ICONS.minimapFit;
 const radarIcon = UI_ICONS.minimapRadar;
 const minusIcon = UI_ICONS.minimapMinus;

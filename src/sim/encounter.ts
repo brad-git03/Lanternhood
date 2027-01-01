@@ -20,15 +20,15 @@ import { HEAVEN_SHATTERING_FIST, fracturedArmorDefMultiplier, heavenFistSlowFact
 import { LAST_REAPING, REAPING } from './lastReaping';
 import { RUNAWAY_FORTUNE, brokenEquipmentDefMultiplier } from './runawayFortune';
 import { CUTS, THOUSAND_CUTS } from './thousandCuts';
-import { GALE_PRISM_BARRAGE } from './galePrismBarrage';
+import { GALE_PRISM, GALE_PRISM_BARRAGE } from './galePrismBarrage';
 import { STARPOINT, STARPOINT_CONSTELLATION } from './starpointConstellation';
-import { PHANTOM_CLONE_AMBUSH, phantomAmbushAccuracyChance, phantomAmbushSlowFactor } from './phantomCloneAmbush';
+import { PHANTOM_AMBUSH, PHANTOM_CLONE_AMBUSH, phantomAmbushAccuracyChance, phantomAmbushSlowFactor } from './phantomCloneAmbush';
 import { TWIN_BREATH, TWIN_BREATH_CATACLYSM, scorchedArmorDefMultiplier } from './twinBreathCataclysm';
 import { SERAPHIM, SERAPHIM_SANCTUARY } from './seraphimSanctuary';
 import { BRIAR_MAELSTROM, BRIAR_THORN_MAELSTROM } from './briarThornMaelstrom';
 import { GRAND_CROSS, GRAND_CROSS_CATHEDRAL } from './grandCrossCathedral';
 import { RUNIC_CONVERGENCE, runicMdefMultiplier } from './runicConvergence';
-import { ABYSSAL_DAMNATION } from './abyssalDamnation';
+import { ABYSSAL, ABYSSAL_DAMNATION } from './abyssalDamnation';
 import { NINJA_REWORK, SHADOW_CLONE_TECHNIQUE, THUNDER_SEAL } from './ninjaSkills';
 import { BRAWLER_REWORK, COMET_DRIVE, IRON_REVERSAL, METEOR_KNUCKLE } from './brawlerSkills';
 import { AEGIS_REPRISAL, CRUSADER_REWORK, GUARDIANS_COVENANT, SANCTIFIED_BASTION } from './crusaderSkills';
@@ -92,7 +92,7 @@ import {
 import { CHARACTERS, type CombatStats } from './characters';
 import { MONSTERS, type MonsterKind } from './monsters';
 import {
-  ARCHER_RULES, BASIC_SKILL, LIVE_SKILLS, SKILL_COMBAT_BY_ID, SKILL_TUNING, skillCastMs, skillCooldownMs, skillPower, skillBuildMultiplier,
+  ARCHER_RULES, BASIC_SKILL, LIVE_SKILLS, SKILL_COMBAT_BY_ID, SKILL_TUNING, skillBaseCastMs, skillCastMs, skillCooldownMs, skillPower, skillBuildMultiplier,
   crimsonEclipseScaling, fencerExploitWeaknessScaling, fencerParryReductionPct, fencerPrecisionCritDamagePct, grimMomentumScaling, samuraiHeartseekerCritDamagePct,
   priestDevotionMp, wizardArcaneConduitMp, type SkillSpread, UNDEAD, SKILL_CAPS,
 } from './combatSkills';
@@ -100,7 +100,7 @@ import { WARDEN_SKILL_CLIPS, type WardenSkillClip } from './class';
 import { isEmergencyRetreatSkill, isSkillEnabled, SKILL_BY_ID, skillElement, skillHitCount } from './skills';
 import { FIELD_BASIC_AIM, fieldSkillAutomatic, manualFieldMovement, type FieldControl, type FieldSkillAim } from './fieldControls';
 import { elementPct, MONSTER_SKILL_ELEMENTS, resolveAttackElement, type Element } from './elements';
-import { MATCHUP_DAMAGE_CAP_PCT } from './equipment';
+import { CRIT_DEFENSE_CAP_PCT, MATCHUP_DAMAGE_CAP_PCT } from './equipment';
 import type { ClipDef } from './clips';
 import { WARDEN_ANIM } from './class';
 import { DIRECTIONS, clipLengthMs, frameAt, impactTimeMs, strikeTimings, type ActorAnimDef, type Direction } from './clips';
@@ -110,7 +110,7 @@ import { nextRandom } from './rng';
 import { affixBonuses, affixProc, ENCHANT_PROCS, type AffixId } from './enchanting';
 import { SERPENT_COMBAT, SERPENT_KIT, type SerpentElement } from './serpent';
 import { cellCenter, cellKey, cellOf, CRYPT_ROOM, fitsFootprint, floorCells, isFloor, type Cell, type RoomDef } from './room';
-import { recruitStats } from './troops';
+import { castSpeedWithHaste, effectiveCastMs, recruitStats } from './troops';
 import { fitFormationPattern, formationPoint, isSingleFile, type FormationCell } from './formationPattern';
 
 export type { CombatStats } from './characters';
@@ -186,6 +186,8 @@ export interface AttackInProgress {
 }
 
 export interface Combatant {
+  /** Neutral to the party until a player attack reaches this monster. */
+  awaitingProvocation?: boolean;
   newSkillStatus?: NewSkillStatus;
   lantern?: LanternState;
   summon?: SkeletonSummon;
@@ -214,6 +216,13 @@ export interface Combatant {
   fracturedArmorUntilMs?: number;
   brokenEquipmentUntilMs?: number;
   heavyOverheadDefUntilMs?: number;
+  goldenCrushingDefUntilMs?: number;
+  bullionCritDmgUntilMs?: number;
+  contagionReadyAtMs?: number;
+  covenantWeakenUntilMs?: number;
+  seraphicDrUntilMs?: number;
+  venomfangReadyAtMs?: number;
+  emberglassDrUntilMs?: number;
   scorchedArmorUntilMs?: number;
   heavenFistSlowUntilMs?: number;
   phantomAmbushAccuracyUntilMs?: number;
@@ -412,6 +421,11 @@ export interface Combatant {
   greedCoatUntilMs?: number;
   blessingRank?: number;
   blessing?: { source: string; untilMs: number; damagePct: number; movePct: number };
+  harmonicResonanceUntilMs?: number;
+  eternalSymphonyActive?: boolean;
+  divineBastionActive?: boolean;
+  sovereignDragonfallDrUntilMs?: number;
+  glacialRiposteReadyAtMs?: number;
   songBuff?: { attackSpeedPct: number; castSpeedPct: number; moveSpeedPct?: number; untilMs: number;
     tailwind?: { startedAt: number; extended: boolean } } | null;
   /** Hymn of Focus: bonus crit chance. */
@@ -517,6 +531,7 @@ export interface SkillCastState {
 /** A spell in flight. Damage and crit values are snapshotted at release. */
 export interface Projectile {
   groundAim?: GridPoint;
+  duelAim?: GridPoint;
   id: number;
   attackId: number;
   source: string;
@@ -693,6 +708,43 @@ export type EncounterEvent =
   | { t: number; type: 'grim-momentum'; actor: string }
   | { t: number; type: 'blood-harvest'; source: string }
   | { t: number; type: 'crimson-eclipse'; source: string }
+  | { t: number; type: 'frozen-harvest'; source: string; at: GridPoint }
+  | { t: number; type: 'blood-dominion'; source: string; at: GridPoint; radius: number; durationMs: number }
+  | { t: number; type: 'sanctuary-aegis'; source: string; target: string; at: GridPoint; durationMs: number }
+  | { t: number; type: 'eternal-sanctuary'; source: string; at: GridPoint; radius: number; durationMs: number }
+  | { t: number; type: 'alchemical-overreaction'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'grand-reaction-mark'; source: string; target: string; at: GridPoint; durationMs: number }
+  | { t: number; type: 'grand-reaction-blast'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'frostveil-ricochet'; source: string; target: string; from: GridPoint; to: GridPoint }
+  | { t: number; type: 'celestial-arrowfall'; source: string; origin: GridPoint; aim: GridPoint; durationMs: number }
+  | { t: number; type: 'harmonic-resonance'; source: string; targets: string[]; untilMs: number }
+  | { t: number; type: 'eternal-symphony'; source: string; at: GridPoint; radius: number; durationMs: number }
+  | { t: number; type: 'relentless-combination'; source: string; target: string; at: GridPoint }
+  | { t: number; type: 'titans-final-impact'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'dawnbreakers-protection'; source: string; target: string; at: GridPoint }
+  | { t: number; type: 'divine-bastion'; source: string; at: GridPoint; radius: number; durationMs: number }
+  | { t: number; type: 'permafrost-shatter'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'boreal-collapse'; source: string; at: GridPoint }
+  | { t: number; type: 'dragons-piercing-fang'; source: string; at: GridPoint; facing: Direction }
+  | { t: number; type: 'sovereign-dragonfall'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'primordial-forest'; source: string; at: GridPoint; radius: number; durationMs: number }
+  | { t: number; type: 'glacial-riposte'; source: string; target: string; at: GridPoint }
+  | { t: number; type: 'thousandfold-execution'; source: string; target: string; at: GridPoint }
+  | { t: number; type: 'overclocked-barrage'; source: string; target: string; from: GridPoint; to: GridPoint }
+  | { t: number; type: 'sovereign-artillery'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'golden-crushing-blow'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'bullion-cataclysm'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'contagion-of-the-fallen'; source: string; from: GridPoint; to: GridPoint; target: string }
+  | { t: number; type: 'covenant-of-the-abyss'; source: string; at: GridPoint; radius: number; durationMs: number }
+  | { t: number; type: 'eclipse-shuriken-storm'; source: string; at: GridPoint }
+  | { t: number; type: 'sunpetal-grace'; source: string; from: GridPoint; to: GridPoint; target: string; amount: number }
+  | { t: number; type: 'seraphic-sanctuary'; source: string; at: GridPoint; radius: number; durationMs: number }
+  | { t: number; type: 'venomfang-rupture'; source: string; target: string; at: GridPoint }
+  | { t: number; type: 'nightshade-massacre'; source: string; target: string; at: GridPoint }
+  | { t: number; type: 'emberglass-retaliation'; source: string; target: string; at: GridPoint }
+  | { t: number; type: 'sovereigns-judgment'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'cinderheart-cataclysm'; source: string; at: GridPoint; radius: number }
+  | { t: number; type: 'astral-convergence'; source: string; at: GridPoint; radius: number; element: 'fire' | 'water' | 'wind' }
   | { t: number; type: 'dragonrend-sweep'; source: string; facing: Direction }
   | { t: number; type: 'piercing-skewer'; source: string; facing: Direction; hitTargets: GridPoint[] }
   | { t: number; type: 'skyward-takeoff' | 'skyward-descent'; source: string; attackId: number; facing: Direction; from: GridPoint }
@@ -857,6 +909,32 @@ export interface Encounter {
   /** Cascading domino stages for boss AoE casts (Solar Rupture / Sporefall Bloom / Glacial Shatter). */
   swordSlashWaves?: SwordSlashWave[];
   pendingDominoes: PendingBossDomino[];
+  pendingFrozenHarvests?: PendingFrozenHarvest[];
+  bloodDominions?: BloodDominionField[];
+  pendingOverreactions?: PendingOverreaction[];
+  pendingGrandReactions?: PendingGrandReaction[];
+  celestialArrowfalls?: CelestialArrowfallField[];
+  eternalSymphonies?: EternalSymphonyField[];
+  pendingRelentlessPunches?: PendingRelentlessPunch[];
+  divineBastions?: DivineBastionAura[];
+  pendingPermafrostShatters?: PendingPermafrostShatter[];
+  pendingBorealCollapses?: PendingBorealCollapse[];
+  pendingPiercingFangs?: PendingPiercingFang[];
+  pendingDragonfalls?: PendingDragonfall[];
+  primordialForests?: PrimordialForestZone[];
+  pendingGlacialRipostes?: PendingGlacialRiposte[];
+  pendingStarpointThrusts?: PendingStarpointThrust[];
+  pendingOverclockedBullets?: PendingOverclockedBullet[];
+  pendingSovereignArtillery?: PendingSovereignArtillery[];
+  pendingGoldenCrushing?: PendingGoldenCrushing[];
+  pendingBullionCataclysm?: PendingBullionCataclysm[];
+  covenantZones?: CovenantZone[];
+  pendingEclipseShurikens?: PendingEclipseShuriken[];
+  seraphicZones?: SeraphicZone[];
+  pendingNightshadeSlashes?: PendingNightshadeSlash[];
+  pendingEmberglassSlashes?: PendingEmberglassSlash[];
+  pendingCinderheartBlasts?: PendingCinderheartBlast[];
+  pendingAstralDetonations?: PendingAstralDetonation[];
   voidSingularity?: VoidSingularity;
   nextEffectId: number;
   /** Saved skill levels for this encounter's troops. */
@@ -870,6 +948,8 @@ export interface Encounter {
   /** Manual skill queue: next ready active skill per actor to fire. */
   queuedSkills: { actorId: string; skillId: string; aim?: FieldSkillAim; route?: GridPoint[]; expiresAt?: number }[];
   fieldControl?: FieldControl;
+  /** A manual controller per duellist. Field encounters continue to use one leader. */
+  duelControls?: ReadonlyMap<string, FieldControl>;
 }
 
 export const VOID_SINGULARITY = {
@@ -945,6 +1025,518 @@ export interface PendingHeal {
   target: string;
   amount: number;
   dueMs: number;
+}
+
+export interface PendingFrozenHarvest {
+  source: string;
+  attackId: number;
+  center: GridPoint;
+  radius: number;
+  atMs: number;
+  damage: number;
+}
+
+export interface BloodDominionField {
+  id: number;
+  source: string;
+  center: GridPoint;
+  radius: number;
+  nextTickMs: number;
+  ticksLeft: number;
+  tickDamage: number;
+}
+
+export const FROZEN_HARVEST = {
+  weaponId: 'frostveil-pale-reaper',
+  delayMs: 400,
+  damagePct: 0.35,
+  slowPct: 20,
+  slowMs: 2000,
+} as const;
+
+export const BLOOD_DOMINION = {
+  weaponId: 'crimson-eclipse-greatscythe',
+  durationMs: 4000,
+  intervalMs: 1000,
+  ticks: 4,
+  baseCoefPct: 0.1,
+} as const;
+
+export interface PendingOverreaction {
+  source: string;
+  attackId: number;
+  center: GridPoint;
+  atMs: number;
+  damage: number;
+}
+
+export interface PendingGrandReaction {
+  source: string;
+  castId: number;
+  targetId: string;
+  dueMs: number;
+  damage: number;
+  hitTargets: Set<string>;
+}
+
+export const ALCHEMICAL_OVERREACTION = {
+  weaponId: 'philosophers-crucible',
+  delayMs: 400,
+  damagePct: 0.35,
+} as const;
+
+export const GRAND_CATALYTIC_REACTION = {
+  weaponId: 'elixir-of-the-last-lantern',
+  maxTargets: 3,
+  delayMs: 800,
+  radius: 1.2,
+  damagePct: 0.25,
+} as const;
+
+export interface CelestialArrowfallField {
+  source: string;
+  origin: GridPoint;
+  aim: GridPoint;
+  nextTickMs: number;
+  ticksLeft: number;
+  damage: number;
+}
+
+export const FROSTVEIL_RICOCHET = {
+  weaponId: 'frostveil-sinew-recurve',
+  radius: 2.5,
+  damagePct: 0.4,
+  slowPct: 20,
+  slowMs: 2000,
+} as const;
+
+export const CELESTIAL_ARROWFALL = {
+  weaponId: 'eagle-eye-composite-greatbow',
+  durationMs: 2000,
+  intervalMs: 500,
+  ticks: 4,
+  baseCoefPct: 0.12,
+} as const;
+
+export interface EternalSymphonyField {
+  source: string;
+  team: Team;
+  center: GridPoint;
+  radius: number;
+  untilMs: number;
+}
+
+export const HARMONIC_RESONANCE = {
+  weaponId: 'hollowbone-lute',
+  durationMs: 4000,
+  aspdPct: 8,
+  cspdPct: 8,
+} as const;
+
+export const ETERNAL_SYMPHONY = {
+  weaponId: 'resonant-sovereign-lyre',
+  radius: 3,
+  durationMs: 5000,
+  aspdPct: 12,
+  cspdPct: 12,
+  drPct: 10,
+} as const;
+
+export interface PendingRelentlessPunch {
+  source: string;
+  attackId: number;
+  targetId: string;
+  dueMs: number;
+  damage: number;
+}
+
+export const RELENTLESS_COMBINATION = {
+  weaponId: 'blood-bracers',
+  delaysMs: [150, 300] as const,
+  damagePct: 0.2,
+} as const;
+
+export const TITANS_FINAL_IMPACT = {
+  weaponId: 'titan-iron-knuckledusters',
+  radius: 2.5,
+  damagePct: 0.45,
+  slowPct: 30,
+  slowMs: 2000,
+  restoreStacks: 2,
+} as const;
+
+export interface DivineBastionAura {
+  source: string;
+  team: Team;
+  radius: number;
+  untilMs: number;
+}
+
+export const DIVINE_BASTION = {
+  weaponId: 'sanctified-tower-shield-mace',
+  radius: 3,
+  durationMs: 5000,
+  drPct: 15,
+  critDefPct: 10,
+  selfShieldMaxHpPct: 0.08,
+} as const;
+
+export function inDivineBastion(enc: Encounter, actor: Combatant): boolean {
+  const auras = enc.divineBastions;
+  if (!auras || auras.length === 0) return false;
+  for (const a of auras) {
+    if (a.team !== actor.team || enc.timeMs >= a.untilMs) continue;
+    const src = enc.actors.find((c) => c.id === a.source);
+    if (!src || !living(src)) continue;
+    if (Math.hypot(actor.pos.gx - src.pos.gx, actor.pos.gy - src.pos.gy) <= a.radius + 1e-6) return true;
+  }
+  return false;
+}
+
+export interface PendingPermafrostShatter {
+  source: string;
+  attackId: number;
+  center: GridPoint;
+  radius: number;
+  dueMs: number;
+  baseDamage: number;
+}
+
+export interface PendingBorealCollapse {
+  source: string;
+  center: GridPoint;
+  dueMs: number;
+  damage: number;
+}
+
+export const PERMAFROST_SHATTER = {
+  weaponId: 'shard-of-permafrost',
+  delayMs: 400,
+  normalPct: 0.2,
+  frozenPct: 0.35,
+} as const;
+
+export const BOREAL_COLLAPSE = {
+  weaponId: 'borealis-heart-of-eternal-winter',
+  delayMs: 800,
+  damagePct: 0.45,
+  slowPct: 25,
+  slowMs: 2000,
+} as const;
+
+export interface PendingPiercingFang {
+  source: string;
+  attackId: number;
+  origin: GridPoint;
+  aim: GridPoint;
+  facing: Direction;
+  dueMs: number;
+  damage: number;
+}
+
+export interface PendingDragonfall {
+  source: string;
+  center: GridPoint;
+  dueMs: number;
+  damage: number;
+}
+
+export const DRAGONS_PIERCING_FANG = {
+  weaponId: 'glacial-dragon-lance',
+  delayMs: 350,
+  rangeTiles: 3,
+  halfWidth: 0.75,
+  damagePct: 0.35,
+  defBypassPct: 15,
+} as const;
+
+export const SOVEREIGN_DRAGONFALL = {
+  weaponId: 'skyrend-sovereign-halberd',
+  delayMs: 600,
+  radius: 2.5,
+  damagePct: 0.45,
+  drPct: 15,
+  drMs: 3000,
+} as const;
+
+export interface PrimordialForestZone {
+  source: string;
+  team: Team;
+  center: GridPoint;
+  radius: number;
+  nextTickMs: number;
+  untilMs: number;
+  ticksLeft: number;
+  tickDamage: number;
+}
+
+export const PRIMORDIAL_FOREST = {
+  weaponId: 'everbloom-root-of-creation',
+  durationMs: 5000,
+  intervalMs: 1000,
+  ticks: 5,
+  baseCoefPct: 0.08,
+  slowPct: 25,
+  allyDrPct: 10,
+} as const;
+
+export function inPrimordialForest(enc: Encounter, actor: Combatant): boolean {
+  const zones = enc.primordialForests;
+  if (!zones || zones.length === 0) return false;
+  for (const z of zones) {
+    if (z.team !== actor.team || enc.timeMs >= z.untilMs) continue;
+    if (Math.hypot(actor.pos.gx - z.center.gx, actor.pos.gy - z.center.gy) <= z.radius + 1e-6) return true;
+  }
+  return false;
+}
+
+export interface PendingGlacialRiposte {
+  source: string;
+  attackId: number;
+  targetId: string;
+  dueMs: number;
+  damage: number;
+  bonusCritDamagePct: number;
+}
+
+export interface PendingStarpointThrust {
+  source: string;
+  targetId: string;
+  dueMs: number;
+  damage: number;
+}
+
+export interface PendingOverclockedBullet {
+  source: string;
+  targetId: string;
+  dueMs: number;
+  damage: number;
+}
+
+export interface PendingSovereignArtillery {
+  source: string;
+  center: GridPoint;
+  dueMs: number;
+  damage: number;
+  restoreAmmo: boolean;
+}
+
+export const OVERCLOCKED_BARRAGE = {
+  weaponId: 'brassfire-carbine',
+  bullets: 3,
+  intervalMs: 120,
+  baseCoefPct: 0.12,
+} as const;
+
+export const SOVEREIGN_ARTILLERY = {
+  weaponId: 'sovereign-siege-musket',
+  rounds: 3,
+  intervalMs: 400,
+  radius: 1.5,
+  baseCoefPct: 0.15,
+  ammoRestore: 2,
+} as const;
+
+export interface PendingGoldenCrushing {
+  source: string;
+  center: GridPoint;
+  dueMs: number;
+  damage: number;
+}
+
+export interface PendingBullionCataclysm {
+  source: string;
+  center: GridPoint;
+  dueMs: number;
+  damage: number;
+}
+
+export const GOLDEN_CRUSHING_BLOW = {
+  weaponId: 'gilded-ledger-cleaver',
+  delayMs: 400,
+  radius: 1.5,
+  damagePct: 0.4,
+  defReductionPct: 10,
+  defMs: 3000,
+} as const;
+
+export const BULLION_CATACLYSM = {
+  weaponId: 'bullion-war-greataxe',
+  delayMs: 600,
+  radius: 2.5,
+  baseCoefPct: 0.5,
+  critDamageBonusPct: 15,
+  buffMs: 5000,
+} as const;
+
+export interface CovenantZone {
+  source: string;
+  center: GridPoint;
+  radius: number;
+  nextTickMs: number;
+  untilMs: number;
+  tickDamage: number;
+}
+
+export const CONTAGION_OF_THE_FALLEN = {
+  weaponId: 'codex-of-the-fallen',
+  spreadRadius: 2,
+  maxTargets: 2,
+  powerMul: 0.6,
+  maxDurationMs: 4000,
+  icdMs: 2000,
+} as const;
+
+export const COVENANT_OF_THE_ABYSS = {
+  weaponId: 'necronomicon-covenant-of-the-abyss',
+  durationMs: 5000,
+  intervalMs: 1000,
+  tickCoefPct: 0.08,
+  outgoingCutPct: 10,
+} as const;
+
+export interface PendingEclipseShuriken {
+  source: string;
+  center: GridPoint;
+  dueMs: number;
+  damage: number;
+  magic: boolean;
+}
+
+export const CRIMSON_SHADOW_FORMATION = {
+  weaponId: 'crimson-crescent-star',
+  cloneDamageMul: 1.2,
+} as const;
+
+export const ECLIPSE_SHURIKEN_STORM = {
+  weaponId: 'eclipse-shadow-kunai',
+  afterimages: 3,
+  intervalMs: 200,
+  baseCoefPct: 0.15,
+} as const;
+
+export interface SeraphicZone {
+  source: string;
+  center: GridPoint;
+  radius: number;
+  nextTickMs: number;
+  untilMs: number;
+}
+
+export const SUNPETAL_GRACE = {
+  weaponId: 'sunpetal-scepter',
+  radius: 3,
+  sharePct: 0.3,
+} as const;
+
+export const SERAPHIC_SANCTUARY = {
+  weaponId: 'seraphic-dawn-staff',
+  radius: 3,
+  durationMs: 5000,
+  intervalMs: 1000,
+  maxHpHealPct: 0.015,
+  drPct: 10,
+} as const;
+
+export interface PendingNightshadeSlash {
+  source: string;
+  targetId: string;
+  dueMs: number;
+  damage: number;
+}
+
+export const VENOMFANG_RUPTURE = {
+  weaponId: 'venomfang-twin-daggers',
+  damagePct: 0.35,
+  icdMs: 2000,
+} as const;
+
+export const NIGHTSHADE_MASSACRE = {
+  weaponId: 'nightshade-assassin-blades',
+  slashes: 5,
+  intervalMs: 180,
+  baseCoefPct: 0.1,
+  maxPerTarget: 3,
+} as const;
+
+export interface PendingEmberglassSlash {
+  source: string;
+  targetId: string;
+  dueMs: number;
+  damage: number;
+}
+
+export const EMBERGLASS_RETALIATION = {
+  weaponId: 'emberglass-blade',
+  delayMs: 350,
+  damagePct: 0.3,
+  drPct: 10,
+  drMs: 3000,
+} as const;
+
+export const SOVEREIGNS_JUDGMENT = {
+  weaponId: 'sovereigns-beacon-blade',
+  radius: 2.5,
+  baseCoefPct: 0.45,
+  shieldMaxHpPct: 0.08,
+  shieldMs: 5000,
+} as const;
+
+export interface PendingCinderheartBlast {
+  source: string;
+  center: GridPoint;
+  dueMs: number;
+  damage: number;
+}
+
+export interface PendingAstralDetonation {
+  source: string;
+  center: GridPoint;
+  radius: number;
+  dueMs: number;
+  damage: number;
+  element: 'fire' | 'water' | 'wind';
+}
+
+export const CINDERHEART_CATACLYSM = {
+  weaponId: 'cinderheart-rod',
+  delayMs: 400,
+  radius: 1.5,
+  baseCoefPct: 0.4,
+} as const;
+
+export const ASTRAL_CONVERGENCE = {
+  weaponId: 'astral-sovereign-scepter',
+  intervalMs: 500,
+  baseCoefPct: 0.15,
+  elements: ['fire', 'water', 'wind'] as const,
+} as const;
+
+export const GLACIAL_RIPOSTE = {
+  weaponId: 'rimefrost-epee',
+  delayMs: 300,
+  damagePct: 0.4,
+  slowPct: 25,
+  slowMs: 2000,
+  icdMs: 2000,
+} as const;
+
+export const THOUSANDFOLD_EXECUTION = {
+  weaponId: 'thousandfold-starpoint',
+  hits: 3,
+  intervalMs: 200,
+  baseCoefPct: 0.15,
+  exposedDefBypassPct: 20,
+} as const;
+
+export function inEternalSymphony(enc: Encounter, actor: Combatant): boolean {
+  const fields = enc.eternalSymphonies;
+  if (!fields || fields.length === 0) return false;
+  for (const f of fields) {
+    if (f.team !== actor.team || enc.timeMs >= f.untilMs) continue;
+    if (Math.hypot(actor.pos.gx - f.center.gx, actor.pos.gy - f.center.gy) <= f.radius + 1e-6) return true;
+  }
+  return false;
 }
 
 export interface ActorSpawn {
@@ -1386,6 +1978,10 @@ export function canAttack(actor: Combatant, other: Combatant): boolean {
   return actor.team !== other.team;
 }
 
+function canAutoEngage(actor: Combatant, other: Combatant): boolean {
+  return !actor.awaitingProvocation && !other.awaitingProvocation && canAttack(actor, other);
+}
+
 /** Objectives and training dummies stay where they are when hit. */
 const immovable = (a: Combatant) => Boolean(a.trainingDummy) || a.sealOwner !== undefined;
 
@@ -1754,6 +2350,32 @@ function startNextWave(enc: Encounter): void {
   enc.miasmaPools = [];
   enc.pendingVolatileHits = [];
   enc.pendingDominoes = [];
+  enc.pendingFrozenHarvests = undefined;
+  enc.bloodDominions = undefined;
+  enc.pendingOverreactions = undefined;
+  enc.pendingGrandReactions = undefined;
+  enc.celestialArrowfalls = undefined;
+  enc.eternalSymphonies = undefined;
+  enc.pendingRelentlessPunches = undefined;
+  enc.divineBastions = undefined;
+  enc.pendingPermafrostShatters = undefined;
+  enc.pendingBorealCollapses = undefined;
+  enc.pendingPiercingFangs = undefined;
+  enc.pendingDragonfalls = undefined;
+  enc.primordialForests = undefined;
+  enc.pendingGlacialRipostes = undefined;
+  enc.pendingStarpointThrusts = undefined;
+  enc.pendingOverclockedBullets = undefined;
+  enc.pendingSovereignArtillery = undefined;
+  enc.pendingGoldenCrushing = undefined;
+  enc.pendingBullionCataclysm = undefined;
+  enc.covenantZones = undefined;
+  enc.pendingEclipseShurikens = undefined;
+  enc.seraphicZones = undefined;
+  enc.pendingNightshadeSlashes = undefined;
+  enc.pendingEmberglassSlashes = undefined;
+  enc.pendingCinderheartBlasts = undefined;
+  enc.pendingAstralDetonations = undefined;
   enc.sageCasts = [];
   enc.arcaneBarriers = undefined;
   for (const a of enc.actors) {
@@ -1992,7 +2614,14 @@ function stepCrusaderZones(enc: Encounter): void {
         cov.shieldedAllies.add(ally.id);
         const raw = Math.round(crusader.stats.maxHp * CRUSADER_REWORK.covenantShieldCrusaderFrac);
         const cap = Math.round(ally.stats.maxHp * CRUSADER_REWORK.covenantShieldRecipientCapFrac);
-        const amount = Math.max(1, Math.min(raw, cap));
+        let amount = Math.max(1, Math.min(raw, cap));
+        if (crusader.equippedWeaponId === 'permafrost-morning-star-bulwark') {
+          amount = Math.round(amount * 1.2);
+        }
+        if (crusader.equippedWeaponId === 'dawnbreaker-mace-aegis' && ally.hp / ally.stats.maxHp < 0.4) {
+          amount = Math.round(amount * 1.3);
+          enc.events.push({ t: now, type: 'dawnbreakers-protection', source: crusader.id, target: ally.id, at: { ...ally.pos } });
+        }
         grantShield(enc, crusader.id, ally, GUARDIANS_COVENANT, amount, remMs);
       }
     }
@@ -2104,6 +2733,7 @@ function applyHit(
   if (!living(target)) return;
   const hpBefore = target.hp;
   const attacker = enc.actors.find((a) => a.id === attackerId);
+  if (target.awaitingProvocation && attacker?.team === 'hero') target.awaitingProvocation = false;
   if (target.sealOwner !== undefined) {
     // The owner's own hits (a swing or projectile already under way at capture) never land on its seal.
     if (!attacker || !canAttack(attacker, target)) return;
@@ -2175,8 +2805,9 @@ function applyHit(
     const emberCut = opposingHit ? cardOutgoingAtkCutPct(enc, attacker) : 0;
     const soulCut = !magic && opposingHit && soulDomain(enc, attacker, 'warden', false) ? 20 : 0;
     const gravebindCut = opposingHit ? lanternGravebindWeakenPct(attacker, enc.timeMs) : 0;
-    if (discord || ((disarm > 0 || dragonrendWeaken > 0 || emberCut > 0 || soulCut > 0 || gravebindCut > 0) && baseDmg > 0)) {
-      const outgoingCut = Math.max(Math.min(SKILL_CAPS.discordPct, discord?.reductionPct ?? 0), disarm, dragonrendWeaken, emberCut, soulCut, gravebindCut);
+    const covenantCut = opposingHit && (attacker.covenantWeakenUntilMs ?? 0) > enc.timeMs ? COVENANT_OF_THE_ABYSS.outgoingCutPct : 0;
+    if (discord || ((disarm > 0 || dragonrendWeaken > 0 || emberCut > 0 || soulCut > 0 || gravebindCut > 0 || covenantCut > 0) && baseDmg > 0)) {
+      const outgoingCut = Math.max(Math.min(SKILL_CAPS.discordPct, discord?.reductionPct ?? 0), disarm, dragonrendWeaken, emberCut, soulCut, gravebindCut, covenantCut);
       baseDmg = Math.max(1, Math.round(baseDmg * (1 - outgoingCut / 100)));
     }
   }
@@ -2278,11 +2909,15 @@ function applyHit(
     : heartseekerProc ? Math.round(samuraiHeartseekerCritDamagePct(heartseekerLevel))
       : precisionCritBonus;
   const determinationCritDmg = !offense.soul && (attacker?.newSkillStatus?.determinationUntil ?? 0) > enc.timeMs ? 15 : 0;
-  const critDamagePct = offense.critDamagePct + (offense.bonusCritDamagePct ?? 0) + determinationCritDmg + (killingIntent?.modifiers.critDamagePct ?? 0) + Math.min(SKILL_CAPS.critDamageBonusPct,
+  const bullionCritDmg = (attacker?.bullionCritDmgUntilMs ?? 0) > enc.timeMs ? BULLION_CATACLYSM.critDamageBonusPct : 0;
+  const critDamagePct = offense.critDamagePct + (offense.bonusCritDamagePct ?? 0) + determinationCritDmg + bullionCritDmg + (killingIntent?.modifiers.critDamagePct ?? 0) + Math.min(SKILL_CAPS.critDamageBonusPct,
     procCritBonus + (isUltimate(skillId) ? config?.damage.critDamageBonusPct ?? 0 : 0));
   const primaryBase = critical ? Math.round(baseDmg * critDamagePct / 100) : Math.round(baseDmg);
   const cardCritMultiplier = opposingHit && critical ? cardCritDamageMultiplier(enc, attacker, target, { ...cardHit, critical }) : 1;
-  const critDefensePct = target.stats.critDefensePct ?? 0;
+  const critDefensePct = Math.min(
+    CRIT_DEFENSE_CAP_PCT,
+    (target.stats.critDefensePct ?? 0) + (target.divineBastionActive ? DIVINE_BASTION.critDefPct : 0),
+  );
   const primaryDamage = critical && critDefensePct > 0
     ? Math.round(baseDmg * Math.max(1, critDamagePct / 100 * cardCritMultiplier - critDefensePct / 100))
     : Math.round(primaryBase * cardCritMultiplier);
@@ -2294,8 +2929,10 @@ function applyHit(
       : !offense.skipExposed && exposedBy && target.exposed
         ? (() => {
           const mul = offense.exposedMul ?? 1;
+          const hpPart = target.stats.maxHp * target.exposed.maxHpPct * mul
+            * (attacker.equippedWeaponId === 'sunscar-estoc' ? 1.2 : 1);
           return Math.round(Math.min(
-            target.stats.maxHp * target.exposed.maxHpPct * mul,
+            hpPart,
             attacker.stats.damage * target.exposed.atkCapMul * mul,
           ));
         })()
@@ -2347,11 +2984,13 @@ function applyHit(
       return Boolean(owner && living(owner) && owner.team === target.team
         && skillAreaContains(SKILL_TUNING.sanctuary.spread, owner.pos, target.pos));
     }) ? (SKILL_COMBAT_BY_ID['priest-sanctuary']?.extra.drPct ?? 10) : 0;
-    const priestDr = Math.max(gaDr, purifyDr, seraphimDr, sanctuaryDr);
+    const seraphicWeaponDr = (target.seraphicDrUntilMs ?? 0) > enc.timeMs ? SERAPHIC_SANCTUARY.drPct : 0;
+    const priestDr = Math.max(gaDr, purifyDr, seraphimDr, sanctuaryDr, seraphicWeaponDr);
     if (priestDr > 0) remaining *= 1 - priestDr / 100;
     const trinityDr = (target.trinityDrUntilMs ?? 0) > enc.timeMs ? TRINITY.drPct / 100 : 0;
     const bulwarkDr = (target.wardenBulwarkDrUntilMs ?? 0) > enc.timeMs ? WARDEN_REWORK.bulwarkDr : 0;
-    const wardenSkillDr = Math.max(trinityDr, bulwarkDr);
+    const emberglassDr = (target.emberglassDrUntilMs ?? 0) > enc.timeMs ? EMBERGLASS_RETALIATION.drPct / 100 : 0;
+    const wardenSkillDr = Math.max(trinityDr, bulwarkDr, emberglassDr);
     if (wardenSkillDr > 0) remaining *= 1 - wardenSkillDr;
     if (target.ironReversal && target.ironReversal.untilMs > enc.timeMs) remaining *= 1 - BRAWLER_REWORK.ironReversalDr;
     const gcSelfDr = (target.grandCrossDrUntilMs ?? 0) > enc.timeMs ? GRAND_CROSS.drPct / 100 : 0;
@@ -2367,6 +3006,15 @@ function applyHit(
     remaining *= 1 - soulDr;
     if (target.grandSymphony && enc.timeMs < target.grandSymphony.untilMs) {
       remaining *= 1 - target.grandSymphony.reductionPct / 100;
+    }
+    if (inEternalSymphony(enc, target)) {
+      remaining *= 1 - ETERNAL_SYMPHONY.drPct / 100;
+    }
+    if (inDivineBastion(enc, target)) {
+      remaining *= 1 - DIVINE_BASTION.drPct / 100;
+    }
+    if (inPrimordialForest(enc, target)) {
+      remaining *= 1 - PRIMORDIAL_FOREST.allyDrPct / 100;
     }
     if (opposingHit && cardHit.melee && (target.newSkillStatus?.thorns?.until ?? 0) > enc.timeMs) {
       remaining *= 1 - THORN_GUARD_MELEE_REDUCTION;
@@ -2384,7 +3032,8 @@ function applyHit(
     const skywardDr = (target.skywardDrUntilMs ?? 0) > enc.timeMs ? SKILL_TUNING.skywardLeap.drPct : 0;
     const twinBreathDr = (target.twinBreathUntilMs ?? 0) > enc.timeMs ? TWIN_BREATH.drPct : 0;
     const dragonsBloodDr = target.dragoon ? dragonsBloodBonuses(target).drPct : 0;
-    const dragoonDr = Math.max(skywardDr, twinBreathDr, dragonsBloodDr);
+    const sovereignDr = (target.sovereignDragonfallDrUntilMs ?? 0) > enc.timeMs ? SOVEREIGN_DRAGONFALL.drPct : 0;
+    const dragoonDr = Math.max(skywardDr, twinBreathDr, dragonsBloodDr, sovereignDr);
     if (dragoonDr > 0) remaining *= 1 - dragoonDr / 100;
     const reversal = target.bladeReversal;
     if (reversal && !reversal.blocked && opposingHit && !magic && projectileId === undefined
@@ -2408,6 +3057,8 @@ function applyHit(
     const disarmDef = (target.newSkillStatus?.disarmUntil ?? 0) > enc.timeMs ? 0.85 : 1;
     const heavyOverheadDef = (target.heavyOverheadDefUntilMs ?? 0) > enc.timeMs
       ? 1 - SKILL_TUNING.heavyOverhead.defReductionPct / 100 : 1;
+    const goldenCrushingDef = (target.goldenCrushingDefUntilMs ?? 0) > enc.timeMs
+      ? 1 - GOLDEN_CRUSHING_BLOW.defReductionPct / 100 : 1;
     const physArmor = (target.stats.def ?? 0) * Math.min(
       fracturedArmorDefMultiplier(target.fracturedArmorUntilMs, enc.timeMs),
       brokenEquipmentDefMultiplier(target.brokenEquipmentUntilMs, enc.timeMs),
@@ -2415,6 +3066,7 @@ function applyHit(
       trinityDefMultiplier(target.trinityDefShredUntilMs, enc.timeMs),
       disarmDef,
       heavyOverheadDef,
+      goldenCrushingDef,
       1 - activeEnchantPower(target.enchantRupture?.def, enc.timeMs) / 100,
     );
     const gearPenetrationPct = hitElement ? attacker?.stats.defensePenetrationPct ?? 0 : 0;
@@ -2529,6 +3181,8 @@ function applyHit(
     if (!redirect.source.hp) kill(enc, redirect.source);
     else if (canTriggerIncomingEnchant && redirect.source.hp < before) tryAegis(enc, redirect.source);
   }
+  // PvP seats use level 99 builds. Leave room to react to max-rank bursts.
+  if (enc.duelControls?.has(target.id) && opposingHit) taken = Math.min(taken, Math.ceil(target.stats.maxHp * 0.28));
   if (!target.trainingDummy) target.hp = Math.max(0, hpBefore - taken);
   const hpLost = target.trainingDummy ? taken : hpBefore - target.hp;
   if (hpLost > 0 && attacker?.team === 'hero' && target.team === 'crypt') {
@@ -2626,7 +3280,8 @@ function applyHit(
       attacker.shadowClones.lastEchoAt = enc.timeMs;
       attacker.shadowClones.lastEchoTarget = { ...target.pos };
       const baseStat = magic ? attacker.stats.magicAttack : attacker.stats.damage;
-      const strikeDmg = Math.max(1, Math.round(baseStat * NINJA_REWORK.cloneStrikeMul));
+      const cloneWeaponMul = attacker.equippedWeaponId === CRIMSON_SHADOW_FORMATION.weaponId ? CRIMSON_SHADOW_FORMATION.cloneDamageMul : 1;
+      const strikeDmg = Math.max(1, Math.round(baseStat * NINJA_REWORK.cloneStrikeMul * cloneWeaponMul));
       enc.events.push({
         t: enc.timeMs, type: 'shadow-clone-echo',
         source: attacker.id, target: target.id, at: { ...target.pos },
@@ -2796,7 +3451,37 @@ function applyHit(
     if (opposingHit && spendHit) onCardDamageDealt(enc, attacker, target, { ...cardHit, critical, hpLost });
   }
   if (hpLost > 0 && execute) enc.events.push({ t: enc.timeMs, type: 'enchant-proc', affix: 'executioner', target: target.id });
-  if (target.hp <= 0) kill(enc, target, attacker);
+  if (target.hp <= 0) {
+    const curCurse = target.lantern?.curse as ({ until: number; pct: number; healCutPct?: number; spread?: boolean } | undefined);
+    if (curCurse && curCurse.until > enc.timeMs && !curCurse.spread) {
+      const holder = enc.actors.find((a) => a.team !== target.team && a.equippedWeaponId === CONTAGION_OF_THE_FALLEN.weaponId);
+      if (holder && enc.timeMs >= (holder.contagionReadyAtMs ?? 0)) {
+        const nearby = enc.actors
+          .filter((a) => a.id !== target.id && a.team === target.team && living(a) && dist(a.pos, target.pos) <= CONTAGION_OF_THE_FALLEN.spreadRadius + bodyRadius(a) + 1e-6)
+          .sort((a, b) => dist(a.pos, target.pos) - dist(b.pos, target.pos))
+          .slice(0, CONTAGION_OF_THE_FALLEN.maxTargets);
+        if (nearby.length > 0) {
+          holder.contagionReadyAtMs = enc.timeMs + CONTAGION_OF_THE_FALLEN.icdMs;
+          const remMs = Math.min(CONTAGION_OF_THE_FALLEN.maxDurationMs, curCurse.until - enc.timeMs);
+          const weakPct = Math.round(curCurse.pct * CONTAGION_OF_THE_FALLEN.powerMul);
+          const weakHealCut = curCurse.healCutPct !== undefined ? Math.round(curCurse.healCutPct * CONTAGION_OF_THE_FALLEN.powerMul) : undefined;
+          for (const foe of nearby) {
+            const existing = foe.lantern?.curse;
+            if (existing && existing.until > enc.timeMs && existing.pct >= weakPct) continue;
+            foe.lantern ??= { slows: {} };
+            (foe.lantern as { curse?: { until: number; pct: number; healCutPct?: number; spread?: boolean } }).curse = {
+              until: enc.timeMs + remMs,
+              pct: weakPct,
+              healCutPct: weakHealCut,
+              spread: true,
+            };
+            enc.events.push({ t: enc.timeMs, type: 'contagion-of-the-fallen', source: holder.id, from: { ...target.pos }, to: { ...foe.pos }, target: foe.id });
+          }
+        }
+      }
+    }
+    kill(enc, target, attacker);
+  }
   if (hpLost > 0 && canTriggerIncomingEnchant) {
     if (target.hp > 0 && !target.trainingDummy) tryAegis(enc, target);
     if (spendHit && !periodic && affixes && living(attacker)) {
@@ -3263,6 +3948,16 @@ function resolveCrimsonEclipse(
   let total = actor.stats.damage * t.damageMul * skillPowerVal + hpBonus;
   if (empowered) total *= 1 + s.awakeningDamagePct / 100;
   const dmg = Math.max(1, Math.round(total));
+  if (actor.equippedWeaponId === FROZEN_HARVEST.weaponId && !fromBloodRetribution) {
+    (enc.pendingFrozenHarvests ??= []).push({
+      source: actor.id,
+      attackId,
+      center: { ...actor.pos },
+      radius: t.radiusTiles,
+      atMs: enc.timeMs + FROZEN_HARVEST.delayMs,
+      damage: Math.max(1, Math.round(dmg * FROZEN_HARVEST.damagePct)),
+    });
+  }
   enc.events.push({ t: enc.timeMs, type: 'crimson-eclipse', source: actor.id });
   const hitCount = skillHitCount('reaper-crimson-eclipse');
   for (const e of targets) {
@@ -3371,7 +4066,23 @@ function applyReaperSpellLifesteal(
 function startCooldown(enc: Encounter, actor: Combatant, id: string): void {
   const st = actor.skillStates?.find((s) => s.skillId === id);
   if (!st) return;
-  st.remainingMs = st.cooldownMs;
+  st.remainingMs = id === SAGE.ward && actor.equippedWeaponId === 'runeward-grimoire'
+    ? Math.round(st.cooldownMs * 0.88)
+    : id === 'bard-battle-song' && actor.equippedWeaponId === 'gilded-oasis-lute'
+      ? Math.round(st.cooldownMs * 0.88)
+      : id === 'druid-entangling-roots' && actor.equippedWeaponId === 'sylvan-whisper'
+        ? Math.round(st.cooldownMs * 0.85)
+        : id === 'fencer-piercing-lunge' && actor.equippedWeaponId === 'windthread-foil'
+          ? Math.round(st.cooldownMs * 0.88)
+          : id === 'necromancer-withering-brand' && actor.equippedWeaponId === 'phantom-scripture'
+            ? Math.round(st.cooldownMs * 0.85)
+            : id === 'priest-mend' && actor.equippedWeaponId === 'choirlight-crosier'
+              ? Math.round(st.cooldownMs * 0.88)
+              : id === 'rogue-fan-of-knives' && actor.equippedWeaponId === 'sunscar-curved-kris'
+                ? Math.round(st.cooldownMs * 0.88)
+                : id === 'wizard-jupitel-blast' && actor.equippedWeaponId === 'glacial-spire-wand'
+                  ? Math.round(st.cooldownMs * 0.85)
+                  : st.cooldownMs;
   st.lastActivationMs = enc.timeMs;
   if (enc.arenaDuel) enc.events.push({ t: enc.timeMs, type: 'skill-activate', actor: actor.id, skillId: id });
   const cost = skillManaCost(actor, id, enc.timeMs);
@@ -3529,7 +4240,7 @@ export function setSkillMode(enc: Encounter, mode: 'auto' | 'manual'): void {
 /** Queue a hero's active skill for manual casting. Returns true if queued. */
 export function queueManualSkill(enc: Encounter, actorId: string, skillId: string, aim?: FieldSkillAim): boolean {
   if (enc.winner !== null) return false;
-  const actor = enc.actors.find((a) => a.id === actorId && a.team === 'hero');
+  const actor = enc.actors.find((a) => a.id === actorId && (a.team === 'hero' || enc.duelControls?.has(actorId)));
   if (!actor || actor.hp <= 0 || actor.state === 'dead' || actor.state === 'gone' || actor.exitPath) return false;
   if (skillId === SOUL_BURST_ACTION) {
     if (enc.skillMode !== 'manual' || !actor.soulBurst || actor.soulBurst.queued || !soulBurstReady(enc, actor)) return false;
@@ -3539,27 +4250,34 @@ export function queueManualSkill(enc: Encounter, actorId: string, skillId: strin
   if (actor.soulBurst?.cast || !skillReady(actor, skillId, enc.timeMs)) return false;
   if (aim?.allyId && (!canAimFieldAlly(skillId) || !supportAllies(enc, actor).some((ally) => ally.id === aim.allyId))) return false;
   if (enc.queuedSkills.some((q) => q.actorId === actorId && q.skillId === skillId)) return false;
-  const controlled = enc.fieldControl?.leaderId === actorId;
+  const control = fieldControlFor(enc, actorId);
+  const controlled = Boolean(control);
   const pursuit = controlled && !!(aim?.enemyId || aim?.allyId);
   if (controlled && aim?.enemyId && !needsFieldEnemy(skillId)) return false;
-  if (controlled && aim?.point && !canAimFieldSkill(skillId)) return false;
+  if (controlled && aim?.point && !canAimFieldSkill(skillId) && !(enc.duelControls && aim.enemyId)) return false;
   if (pursuit && aim?.enemyId && !enc.actors.some(a => a.id === aim.enemyId && a.hp > 0 && living(a) && canAttack(actor, a))) return false;
   const preview = controlled && aim?.point ? fieldAimPreview(enc, actor, skillId, aim.point) : null;
-  if (controlled) {
-    cancelFieldCast(enc);
-    enc.fieldControl!.moveRoute = undefined;
+  if (enc.duelControls && aim?.point && !aim.enemyId && !preview?.valid) return false;
+  if (control) {
+    cancelFieldCast(enc, actorId);
+    control.moveRoute = undefined;
   }
   enc.queuedSkills.push({
-    actorId, skillId, aim: aim?.point ? { point: { ...aim.point } } : aim,
-    route: pursuit || preview?.walk ? [] : undefined,
-    expiresAt: controlled ? enc.timeMs + (pursuit || preview?.walk ? 90000 : preview?.valid ? 3000 : aim ? 250 : 3000) : undefined,
+    actorId, skillId, aim: aim?.point ? { ...aim, point: { ...aim.point } } : aim,
+    route: !enc.duelControls && (pursuit || preview?.walk) ? [] : undefined,
+    expiresAt: controlled ? enc.timeMs + (enc.duelControls ? 500 : pursuit || preview?.walk ? 90000 : preview?.valid ? 3000 : aim ? 250 : 3000) : undefined,
   });
   return true;
 }
 
+function fieldControlFor(enc: Encounter, actorId: string | null | undefined): FieldControl | undefined {
+  if (!actorId) return;
+  return enc.duelControls?.get(actorId) ?? (enc.fieldControl?.leaderId === actorId ? enc.fieldControl : undefined);
+}
+
 function leaderControl(enc: Encounter, actor: Combatant): FieldControl | undefined {
-  const control = enc.fieldControl;
-  if (control?.leaderId !== actor.id) return;
+  const control = fieldControlFor(enc, actor.id);
+  if (!control) return;
   const { movement, basic, active, ultimate, skills } = control.automation;
   if (enc.skillMode === 'auto' && movement && basic && active && ultimate
     && !Object.values(skills).includes(false) && !control.targetId && !control.reservedSkill
@@ -3996,8 +4714,9 @@ function releaseSageSkill(enc: Encounter, actor: Combatant, atk: AttackInProgres
   enc.events.push({ t: enc.timeMs, type: 'sage-release', source: actor.id, target: target.id, skillId: id, center, empowered, facing: actor.facing, position: { ...actor.pos } });
   const damage = (rule.damage.base + rule.damage.matkMul * sageMatk(actor)) * (actor.skillPower[id] ?? 1);
   if (id === SAGE.ward) {
+    const wardAmount = Math.round(damage * (actor.equippedWeaponId === 'aetherbound-grimoire' ? 1.2 : 1));
     releaseProjectile(enc, actor, atk, target, {
-      visual: 'ward-ring', skillId: id, speed: rule.speed.projectileSpeed, undeadMul: 1, damage: Math.round(damage),
+      visual: 'ward-ring', skillId: id, speed: rule.speed.projectileSpeed, undeadMul: 1, damage: wardAmount,
     });
     return;
   }
@@ -4615,6 +5334,301 @@ function ultimateHooks(enc: Encounter): UltimateHooks {
         if (living(actor)) setState(actor, 'idle');
       }
     },
+    bloodDominion: (source, center, tickDamage) => {
+      const kept = (enc.bloodDominions ?? []).filter((f) => f.source !== source.id);
+      kept.push({
+        id: enc.nextEffectId++,
+        source: source.id,
+        center: { ...center },
+        radius: REAPING.radius,
+        nextTickMs: enc.timeMs + BLOOD_DOMINION.intervalMs,
+        ticksLeft: BLOOD_DOMINION.ticks,
+        tickDamage,
+      });
+      enc.bloodDominions = kept;
+      enc.events.push({
+        t: enc.timeMs,
+        type: 'blood-dominion',
+        source: source.id,
+        at: { ...center },
+        radius: REAPING.radius,
+        durationMs: BLOOD_DOMINION.durationMs,
+      });
+    },
+    eternalSanctuary: (source, center) => {
+      const rule = SKILL_COMBAT_BY_ID[SAGE.ward];
+      const baseWard = (rule.damage.base + rule.damage.matkMul * sageMatk(source)) * (source.skillPower[SAGE.ward] ?? 1);
+      const amount = Math.max(1, Math.round(baseWard * 0.4));
+      const radius = 3;
+      const durationMs = 4000;
+      for (const ally of enc.actors) {
+        if (ally.team !== source.team || !living(ally)) continue;
+        if (dist(ally.pos, center) > radius + bodyRadius(ally) + 1e-6) continue;
+        grantShield(enc, source.id, ally, 'aegis-sage-eternal-sanctuary', amount, durationMs);
+      }
+      enc.events.push({
+        t: enc.timeMs, type: 'eternal-sanctuary', source: source.id,
+        at: { ...center }, radius, durationMs,
+      });
+    },
+    grandCatalyticReaction: (source, touchedIds, baseDamage) => {
+      const candidates = touchedIds
+        .map((id) => enc.actors.find((a) => a.id === id && a.team !== source.team && living(a)))
+        .filter((a): a is Combatant => Boolean(a))
+        .slice(0, GRAND_CATALYTIC_REACTION.maxTargets);
+      if (candidates.length === 0) return;
+      const castId = enc.nextEffectId++;
+      const hitTargets = new Set<string>();
+      const dmg = Math.max(1, Math.round(baseDamage * GRAND_CATALYTIC_REACTION.damagePct));
+      const dueMs = enc.timeMs + GRAND_CATALYTIC_REACTION.delayMs;
+      for (const foe of candidates) {
+        (enc.pendingGrandReactions ??= []).push({
+          source: source.id, castId, targetId: foe.id, dueMs, damage: dmg, hitTargets,
+        });
+        enc.events.push({
+          t: enc.timeMs, type: 'grand-reaction-mark', source: source.id, target: foe.id,
+          at: { ...foe.pos }, durationMs: GRAND_CATALYTIC_REACTION.delayMs,
+        });
+      }
+    },
+    celestialArrowfall: (source, origin, aim, baseDamage) => {
+      const dmg = Math.max(1, Math.round(baseDamage * CELESTIAL_ARROWFALL.baseCoefPct));
+      (enc.celestialArrowfalls ??= []).push({
+        source: source.id,
+        origin: { ...origin },
+        aim: { ...aim },
+        nextTickMs: enc.timeMs + CELESTIAL_ARROWFALL.intervalMs,
+        ticksLeft: CELESTIAL_ARROWFALL.ticks,
+        damage: dmg,
+      });
+      enc.events.push({
+        t: enc.timeMs, type: 'celestial-arrowfall', source: source.id,
+        origin: { ...origin }, aim: { ...aim }, durationMs: CELESTIAL_ARROWFALL.durationMs,
+      });
+    },
+    eternalSymphony: (source, center) => {
+      const kept = (enc.eternalSymphonies ?? []).filter((f) => f.team !== source.team);
+      kept.push({
+        source: source.id,
+        team: source.team,
+        center: { ...center },
+        radius: ETERNAL_SYMPHONY.radius,
+        untilMs: enc.timeMs + ETERNAL_SYMPHONY.durationMs,
+      });
+      enc.eternalSymphonies = kept;
+      enc.events.push({
+        t: enc.timeMs, type: 'eternal-symphony', source: source.id,
+        at: { ...center }, radius: ETERNAL_SYMPHONY.radius, durationMs: ETERNAL_SYMPHONY.durationMs,
+      });
+    },
+    titansFinalImpact: (source, center, baseDamage) => {
+      const dmg = Math.max(1, Math.round(baseDamage * TITANS_FINAL_IMPACT.damagePct));
+      enc.events.push({
+        t: enc.timeMs, type: 'titans-final-impact', source: source.id,
+        at: { ...center }, radius: TITANS_FINAL_IMPACT.radius,
+      });
+      for (const foe of enemiesOf(enc, source)) {
+        if (dist(foe.pos, center) > TITANS_FINAL_IMPACT.radius + bodyRadius(foe) + 1e-6) continue;
+        const res = applyHit(
+          enc, source.id, enc.nextAttackId++, foe,
+          { ...source.stats, damage: dmg, critChancePct: 0, guaranteedHit: true },
+          undefined, 'brawler-titans-final-impact', true, false, false,
+        );
+        if (res && !res.immune && living(foe)) {
+          const slowPct = foe.boss ? Math.min(TITANS_FINAL_IMPACT.slowPct, SKILL_TUNING.frostNova.bossSlowPct) : TITANS_FINAL_IMPACT.slowPct;
+          if (!(foe.enchantFrost && foe.enchantFrost.untilMs > enc.timeMs && foe.enchantFrost.slowPct > slowPct)) {
+            foe.enchantFrost = { slowPct, untilMs: enc.timeMs + TITANS_FINAL_IMPACT.slowMs };
+          }
+        }
+      }
+      gainBrawlerMomentum(source, enc.timeMs, TITANS_FINAL_IMPACT.restoreStacks);
+    },
+    divineBastion: (source) => {
+      const untilMs = enc.timeMs + DIVINE_BASTION.durationMs;
+      const kept = (enc.divineBastions ?? []).filter((a) => a.team !== source.team);
+      kept.push({ source: source.id, team: source.team, radius: DIVINE_BASTION.radius, untilMs });
+      enc.divineBastions = kept;
+      const shieldAmt = Math.max(1, Math.round(source.stats.maxHp * DIVINE_BASTION.selfShieldMaxHpPct));
+      grantShield(enc, source.id, source, 'crusader-divine-bastion', shieldAmt, DIVINE_BASTION.durationMs);
+      enc.events.push({
+        t: enc.timeMs, type: 'divine-bastion', source: source.id,
+        at: { ...source.pos }, radius: DIVINE_BASTION.radius, durationMs: DIVINE_BASTION.durationMs,
+      });
+    },
+    borealCollapse: (source, center, baseDamage) => {
+      const dmg = Math.max(1, Math.round(baseDamage * BOREAL_COLLAPSE.damagePct));
+      (enc.pendingBorealCollapses ??= []).push({
+        source: source.id,
+        center: { ...center },
+        dueMs: enc.timeMs + BOREAL_COLLAPSE.delayMs,
+        damage: dmg,
+      });
+    },
+    sovereignDragonfall: (source, origin, aim, baseDamage) => {
+      const dmg = Math.max(1, Math.round(baseDamage * SOVEREIGN_DRAGONFALL.damagePct));
+      const center = { gx: origin.gx + aim.gx * 2, gy: origin.gy + aim.gy * 2 };
+      source.sovereignDragonfallDrUntilMs = Math.max(source.sovereignDragonfallDrUntilMs ?? 0, enc.timeMs + SOVEREIGN_DRAGONFALL.drMs);
+      (enc.pendingDragonfalls ??= []).push({
+        source: source.id,
+        center,
+        dueMs: enc.timeMs + SOVEREIGN_DRAGONFALL.delayMs,
+        damage: dmg,
+      });
+    },
+    primordialForest: (source, center, baseDamage) => {
+      const radius = BRIAR_MAELSTROM.radius;
+      const tickDamage = Math.max(1, Math.round(baseDamage * PRIMORDIAL_FOREST.baseCoefPct));
+      const kept = (enc.primordialForests ?? []).filter((z) => z.source !== source.id);
+      kept.push({
+        source: source.id,
+        team: source.team,
+        center: { ...center },
+        radius,
+        nextTickMs: enc.timeMs + PRIMORDIAL_FOREST.intervalMs,
+        untilMs: enc.timeMs + PRIMORDIAL_FOREST.durationMs,
+        ticksLeft: PRIMORDIAL_FOREST.ticks,
+        tickDamage,
+      });
+      enc.primordialForests = kept;
+      enc.events.push({
+        t: enc.timeMs, type: 'primordial-forest', source: source.id,
+        at: { ...center }, radius, durationMs: PRIMORDIAL_FOREST.durationMs,
+      });
+    },
+    thousandfoldExecution: (source, targetId, baseDamage) => {
+      const dmg = Math.max(1, Math.round(baseDamage * THOUSANDFOLD_EXECUTION.baseCoefPct));
+      for (let i = 1; i <= THOUSANDFOLD_EXECUTION.hits; i++) {
+        (enc.pendingStarpointThrusts ??= []).push({
+          source: source.id,
+          targetId,
+          dueMs: enc.timeMs + i * THOUSANDFOLD_EXECUTION.intervalMs,
+          damage: dmg,
+        });
+      }
+    },
+    astralConvergence: (source, center, baseDamage) => {
+      if (source.equippedWeaponId !== ASTRAL_CONVERGENCE.weaponId) return;
+      const dmg = Math.max(1, Math.round(baseDamage * ASTRAL_CONVERGENCE.baseCoefPct));
+      for (let i = 0; i < ASTRAL_CONVERGENCE.elements.length; i++) {
+        (enc.pendingAstralDetonations ??= []).push({
+          source: source.id,
+          center: { ...center },
+          radius: WRATH.radius,
+          dueMs: enc.timeMs + (i + 1) * ASTRAL_CONVERGENCE.intervalMs,
+          damage: dmg,
+          element: ASTRAL_CONVERGENCE.elements[i],
+        });
+      }
+    },
+    sovereignsJudgment: (source, baseDamage) => {
+      if (source.equippedWeaponId !== SOVEREIGNS_JUDGMENT.weaponId) return;
+      const shieldAmt = Math.max(1, Math.round(source.stats.maxHp * SOVEREIGNS_JUDGMENT.shieldMaxHpPct));
+      const shieldUntil = enc.timeMs + SOVEREIGNS_JUDGMENT.shieldMs;
+      if (!source.shield || source.shield.untilMs <= enc.timeMs || shieldAmt >= source.shield.amount) {
+        source.shield = { amount: shieldAmt, untilMs: shieldUntil, skillId: 'warden-sovereigns-judgment' };
+      }
+      const defBonus = Math.min((source.stats.def ?? 0) * WARDEN_REWORK.trinityFinalDefMul, source.stats.damage * WARDEN_REWORK.trinityFinalDefCapAtkMul);
+      const dmg = Math.max(1, Math.round(baseDamage * SOVEREIGNS_JUDGMENT.baseCoefPct + defBonus * SOVEREIGNS_JUDGMENT.baseCoefPct));
+      enc.events.push({ t: enc.timeMs, type: 'sovereigns-judgment', source: source.id, at: { ...source.pos }, radius: SOVEREIGNS_JUDGMENT.radius });
+      for (const e of enemiesOf(enc, source)) {
+        if (dist(e.pos, source.pos) <= SOVEREIGNS_JUDGMENT.radius + bodyRadius(e) + 1e-6) {
+          applyHit(
+            enc, source.id, enc.nextAttackId++, e,
+            { ...source.stats, damage: dmg },
+            undefined, 'warden-sovereigns-judgment', true, false, false,
+          );
+        }
+      }
+    },
+    nightshadeMassacre: (source, targetIds, baseDamage) => {
+      if (source.equippedWeaponId !== NIGHTSHADE_MASSACRE.weaponId) return;
+      const pool = targetIds.filter((id) => {
+        const a = enc.actors.find((x) => x.id === id);
+        return a && living(a) && a.team !== source.team;
+      });
+      if (pool.length === 0) return;
+      const counts = new Map<string, number>();
+      const dmg = Math.max(1, Math.round(baseDamage * NIGHTSHADE_MASSACRE.baseCoefPct));
+      let cursor = 0;
+      for (let i = 1; i <= NIGHTSHADE_MASSACRE.slashes; i++) {
+        const avail = pool.filter((id) => (counts.get(id) ?? 0) < NIGHTSHADE_MASSACRE.maxPerTarget);
+        if (avail.length === 0) break;
+        const tid = avail[cursor % avail.length];
+        cursor++;
+        counts.set(tid, (counts.get(tid) ?? 0) + 1);
+        (enc.pendingNightshadeSlashes ??= []).push({
+          source: source.id,
+          targetId: tid,
+          dueMs: enc.timeMs + i * NIGHTSHADE_MASSACRE.intervalMs,
+          damage: dmg,
+        });
+      }
+    },
+    seraphicSanctuary: (source, center) => {
+      if (source.equippedWeaponId !== SERAPHIC_SANCTUARY.weaponId) return;
+      const list = (enc.seraphicZones ??= []).filter((z) => z.source !== source.id);
+      list.push({
+        source: source.id,
+        center: { ...center },
+        radius: SERAPHIC_SANCTUARY.radius,
+        nextTickMs: enc.timeMs + SERAPHIC_SANCTUARY.intervalMs,
+        untilMs: enc.timeMs + SERAPHIC_SANCTUARY.durationMs,
+      });
+      enc.seraphicZones = list;
+      enc.events.push({ t: enc.timeMs, type: 'seraphic-sanctuary', source: source.id, at: { ...center }, radius: SERAPHIC_SANCTUARY.radius, durationMs: SERAPHIC_SANCTUARY.durationMs });
+    },
+    eclipseShurikenStorm: (source, center, baseDamage) => {
+      if (source.equippedWeaponId !== ECLIPSE_SHURIKEN_STORM.weaponId) return;
+      const magic = (source.stats.magicAttack ?? 0) > source.stats.damage;
+      const dmg = Math.max(1, Math.round(baseDamage * ECLIPSE_SHURIKEN_STORM.baseCoefPct));
+      for (let i = 1; i <= ECLIPSE_SHURIKEN_STORM.afterimages; i++) {
+        (enc.pendingEclipseShurikens ??= []).push({
+          source: source.id,
+          center: { ...center },
+          dueMs: enc.timeMs + i * ECLIPSE_SHURIKEN_STORM.intervalMs,
+          damage: dmg,
+          magic,
+        });
+      }
+    },
+    covenantOfTheAbyss: (source, center, baseDamage) => {
+      if (source.equippedWeaponId !== COVENANT_OF_THE_ABYSS.weaponId) return;
+      const list = (enc.covenantZones ??= []).filter((z) => z.source !== source.id);
+      const radius = ABYSSAL.radius;
+      list.push({
+        source: source.id,
+        center: { ...center },
+        radius,
+        nextTickMs: enc.timeMs + COVENANT_OF_THE_ABYSS.intervalMs,
+        untilMs: enc.timeMs + COVENANT_OF_THE_ABYSS.durationMs,
+        tickDamage: Math.max(1, Math.round(baseDamage * COVENANT_OF_THE_ABYSS.tickCoefPct)),
+      });
+      enc.covenantZones = list;
+      enc.events.push({ t: enc.timeMs, type: 'covenant-of-the-abyss', source: source.id, at: { ...center }, radius, durationMs: COVENANT_OF_THE_ABYSS.durationMs });
+    },
+    bullionCataclysm: (source, center, baseDamage) => {
+      if (source.equippedWeaponId !== BULLION_CATACLYSM.weaponId) return;
+      source.bullionCritDmgUntilMs = Math.max(source.bullionCritDmgUntilMs ?? 0, enc.timeMs + BULLION_CATACLYSM.buffMs);
+      (enc.pendingBullionCataclysm ??= []).push({
+        source: source.id,
+        center: { ...center },
+        dueMs: enc.timeMs + BULLION_CATACLYSM.delayMs,
+        damage: Math.max(1, Math.round(baseDamage * BULLION_CATACLYSM.baseCoefPct)),
+      });
+    },
+    sovereignArtillery: (source, center, baseDamage) => {
+      if (source.equippedWeaponId !== SOVEREIGN_ARTILLERY.weaponId) return;
+      const dmg = Math.max(1, Math.round(baseDamage * SOVEREIGN_ARTILLERY.baseCoefPct));
+      for (let i = 1; i <= SOVEREIGN_ARTILLERY.rounds; i++) {
+        (enc.pendingSovereignArtillery ??= []).push({
+          source: source.id,
+          center: { ...center },
+          dueMs: enc.timeMs + i * SOVEREIGN_ARTILLERY.intervalMs,
+          damage: dmg,
+          restoreAmmo: i === SOVEREIGN_ARTILLERY.rounds,
+        });
+      }
+    },
   };
 }
 
@@ -4622,7 +5636,7 @@ function startUltimate(enc: Encounter, actor: Combatant, target: Combatant, id: 
   refreshUltimate(enc, actor, id, ultimateHooks(enc));
   const cast = makeUltimate(enc, actor, target, id, center);
   (enc.ultimates ??= []).push(cast);
-  const castMs = id === HEAVENS_WRATH || id === TRINITY_SEVERANCE || id === GALE_PRISM_BARRAGE || id === STARPOINT_CONSTELLATION || id === PHANTOM_CLONE_AMBUSH || id === TWIN_BREATH_CATACLYSM || id === SERAPHIM_SANCTUARY || id === BRIAR_THORN_MAELSTROM || id === GRAND_CROSS_CATHEDRAL || id === RUNIC_CONVERGENCE || id === ABYSSAL_DAMNATION || id === GLACIAL_CATACLYSM || id === CATASTROPHIC_REACTION || id === PETAL_TEMPEST || id === DEATH_CAROUSEL || id === LAST_REAPING || id === HEAVEN_SHATTERING_FIST || id === THOUSAND_CUTS || id === RUNAWAY_FORTUNE ? cast.releaseAt - cast.started : 0;
+  const castMs = skillBaseCastMs(id, cast.level) > 0 ? cast.releaseAt - cast.started : undefined;
   const symphony = id === 'bard-grand-symphony' ? BARD_SKILL_CLIPS['battle-song'] : undefined;
   const fixedClip = symphony;
   const timing = fixedClip
@@ -4747,8 +5761,11 @@ function startAttack(
       : skillId === 'fencer-en-garde' ? 'en-garde' : null;
   const samuraiBasicClip = actor.samurai && !skillId ? actor.samuraiNextHand ?? 'attack-main' : undefined;
   const tempoCastMul = actor.tempoBreak && actor.tempoBreak.untilMs > enc.timeMs ? 1 - actor.tempoBreak.castCutPct / 100 : 1;
-  const castSpeedPct = actor.stats.castSpeedPct + lanternCastSpeedBonusPct(actor, enc.timeMs) - (lanternPrisonSlow(actor, enc.timeMs) ? 15 : 0);
-  const castMs = skillId ? Math.round(skillCastMs(skillId, enc.skillLevels[skillId] ?? 1, Math.max(0, castSpeedPct)) / tempoCastMul) : 0;
+  const castSpeedPct = castSpeedWithHaste(actor.stats.castSpeedPct, lanternCastSpeedBonusPct(actor, enc.timeMs))
+    - (lanternPrisonSlow(actor, enc.timeMs) ? 15 : 0);
+  const castLevel = skillId ? enc.skillLevels[skillId] ?? 1 : 1;
+  const castMs = skillBaseCastMs(skillId, castLevel) > 0 && skillId !== 'samurai-crimson-iaido'
+    ? Math.round(skillCastMs(skillId, castLevel, castSpeedPct) / tempoCastMul) : undefined;
   const clipOverride = skillClip ? WARDEN_SKILL_CLIPS[skillClip]
     : bardSkillClip ? BARD_SKILL_CLIPS[bardSkillClip]
       : merchantSkillClip ? MERCHANT_SKILL_CLIPS[merchantSkillClip]
@@ -4764,7 +5781,7 @@ function startAttack(
                           : fencerSkillClip ? FENCER_SKILL_CLIPS[fencerSkillClip]
                             : samuraiBasicClip ? SAMURAI_BASIC_CLIPS[samuraiBasicClip] : undefined;
   const sageCast = skillId && actor.anim === AEGIS_SAGE_ANIM ? {
-    windupMs: castMs * (skillId === SAGE.downpour ? 495 / 1200 : 1),
+    windupMs: (castMs ?? 0) * (skillId === SAGE.downpour ? 495 / 1200 : 1),
     center: cellCenter(cellOf(target.pos).gx, cellOf(target.pos).gy),
   } : undefined;
   const lanternClip = isLanternClass(actor.anim.id) && skillId
@@ -4782,9 +5799,8 @@ function startAttack(
     ? actor.stillwaterDraw : null;
   if (stillwaterBuff) actor.stillwaterDraw = null;
   const baseIaidoChargeMs = stillwaterBuff ? SAMURAI_REWORK.stillwaterIaidoChargeMs : SAMURAI_REWORK.iaidoBaseChargeMs;
-  const chargeMs = samuraiSkillClip === 'crimson-iaido'
-    ? baseIaidoChargeMs / (1 + Math.max(0, actor.stats.castSpeedPct) / 100) : 0;
-  const iaido = chargeMs > 0 ? {
+  const chargeMs = effectiveCastMs(baseIaidoChargeMs, actor.stats.castSpeedPct);
+  const iaido = samuraiSkillClip === 'crimson-iaido' ? {
     chargeMs,
     dashMs: chargeMs + SAMURAI_CLIP_META['crimson-iaido'].durationMs
       .slice(0, SAMURAI_CLIP_META['crimson-iaido'].dashIndex).reduce((sum, ms) => sum + ms, 0) / rawTiming.timeScale,
@@ -4901,7 +5917,8 @@ function startAttack(
   if (skillId !== 'rogue-killing-intent') actor.attacksStarted++;
   if (!skillId && actor.merchant && enc.winner === null && canAttack(actor, target)
     && skillReady(actor, 'merchant-greed-is-good', enc.timeMs)) {
-    actor.greedCoatUntilMs = enc.timeMs + SKILL_TUNING.greedIsGood.coatDurationMs;
+    const greedDurMul = actor.equippedWeaponId === 'caravan-halberd-axe' ? 1.25 : 1;
+    actor.greedCoatUntilMs = enc.timeMs + Math.round(SKILL_TUNING.greedIsGood.coatDurationMs * greedDurMul);
     startCooldown(enc, actor, 'merchant-greed-is-good');
   }
   setState(actor, 'attack');
@@ -5224,7 +6241,8 @@ function stepBladeReversal(enc: Encounter, actor: Combatant): boolean {
   if (!skillReady(actor, id) || enc.winner || enc.waveClearedAt !== null || actor.exitPath) return false;
   const rule = SKILL_COMBAT_BY_ID[id];
   let next: { foe: Combatant; id: number; remaining: number } | undefined;
-  const selected = enc.fieldControl?.leaderId === actor.id ? queuedSkill(enc, actor, id)?.aim?.enemyId : undefined;
+  const control = fieldControlFor(enc, actor.id);
+  const selected = control ? queuedSkill(enc, actor, id)?.aim?.enemyId : undefined;
   for (const foe of enemiesOf(enc, actor)) {
     if (selected && foe.id !== selected) continue;
     const attack = foe.attack;
@@ -5240,7 +6258,7 @@ function stepBladeReversal(enc: Encounter, actor: Combatant): boolean {
     }
   }
   if (!next || !authorizeSkill(enc, actor, id)) return false;
-  if (selected && enc.fieldControl) enc.fieldControl.feedback = '';
+  if (selected && control) control.feedback = '';
   faceToward(enc, actor, next.foe.pos);
   actor.attack = null;
   setState(actor, 'attack');
@@ -5554,14 +6572,24 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case 'wizard-firebolt': {
       const t = SKILL_TUNING.firebolt;
+      const boltDmg = Math.round((t.base + actor.stats.magicAttack * t.matk) * power(atk.skillId));
       releaseProjectile(enc, actor, atk, target, {
         visual: 'firebolt', skillId: atk.skillId, speed: t.speed, undeadMul: 1,
-        damage: Math.round((t.base + actor.stats.magicAttack * t.matk) * power(atk.skillId)),
+        damage: boltDmg,
       });
+      if (actor.equippedWeaponId === CINDERHEART_CATACLYSM.weaponId) {
+        (enc.pendingCinderheartBlasts ??= []).push({
+          source: actor.id,
+          center: { ...target.pos },
+          dueMs: enc.timeMs + CINDERHEART_CATACLYSM.delayMs,
+          damage: Math.max(1, Math.round(boltDmg * CINDERHEART_CATACLYSM.baseCoefPct)),
+        });
+      }
       return;
     }
     case BLESSING_ID: {
-      const untilMs = enc.timeMs + BLESSING_DURATION_MS;
+      const blessDurMul = actor.equippedWeaponId === 'frost-glass-sanctuary-rod' ? 1.25 : 1;
+      const untilMs = enc.timeMs + Math.round(BLESSING_DURATION_MS * blessDurMul);
       const bonuses = blessingAtRank(actor.blessingRank ?? 1);
       const targets = [];
       for (const ally of supportAllies(enc, actor)) {
@@ -5610,9 +6638,10 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case 'priest-mend': {
       const t = SKILL_TUNING.mend;
+      const mendMul = actor.equippedWeaponId === 'mirebloom-staff-wand' ? 1.2 : 1;
       const heal: PendingHeal = {
         id: enc.nextEffectId++, source: actor.id, target: target.id,
-        amount: Math.round((t.base + actor.stats.magicAttack * t.matk) * power(atk.skillId)),
+        amount: Math.round((t.base + actor.stats.magicAttack * t.matk) * power(atk.skillId) * mendMul),
         dueMs: enc.timeMs + t.travelMs,
       };
       enc.pendingHeals.push(heal);
@@ -5631,6 +6660,13 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
           untilMs,
         };
         targets.push(ally.id);
+      }
+      if (actor.equippedWeaponId === HARMONIC_RESONANCE.weaponId) {
+        const resUntil = enc.timeMs + HARMONIC_RESONANCE.durationMs;
+        for (const ally of allies) {
+          ally.harmonicResonanceUntilMs = Math.max(ally.harmonicResonanceUntilMs ?? 0, resUntil);
+        }
+        enc.events.push({ t: enc.timeMs, type: 'harmonic-resonance', source: actor.id, targets, untilMs: resUntil });
       }
       triggerInspiringAura(enc, actor, allies);
       enc.events.push({ t: enc.timeMs, type: 'battle-song', source: actor.id, targets, untilMs });
@@ -5782,6 +6818,9 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const t = SKILL_TUNING.flurry;
       const dmg = Math.round(actor.stats.damage * t.damageMul * power(atk.skillId));
       applyHit(enc, actor.id, atk.id, target, { ...actor.stats, damage: dmg }, undefined, atk.skillId);
+      if (actor.equippedWeaponId === 'rimeclaw-wraps') {
+        gainBrawlerMomentum(actor, enc.timeMs, 1);
+      }
       return;
     }
     case 'brawler-spinning-kick': {
@@ -5813,6 +6852,18 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
           if (consumed >= BRAWLER_REWORK.maxMomentum && living(e) && !e.boss) {
             applyStun(enc, e, BRAWLER_REWORK.meteorMaxStackStunMs, METEOR_KNUCKLE);
           }
+        }
+      }
+      if (consumed >= BRAWLER_REWORK.maxMomentum && actor.equippedWeaponId === RELENTLESS_COMBINATION.weaponId && target) {
+        const punchDmg = Math.max(1, Math.round(dmg * RELENTLESS_COMBINATION.damagePct));
+        for (const delay of RELENTLESS_COMBINATION.delaysMs) {
+          (enc.pendingRelentlessPunches ??= []).push({
+            source: actor.id,
+            attackId: atk.id,
+            targetId: target.id,
+            dueMs: enc.timeMs + delay,
+            damage: punchDmg,
+          });
         }
       }
       return;
@@ -5958,7 +7009,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     case TRIGGER_RUSH: {
       const carts = actor.gunnerCartridges ?? GUNNER_REWORK.startingCartridges;
       const empowered = carts >= GUNNER_REWORK.triggerRushEmpowerCost;
-      const cartridgesLeft = empowered ? carts - GUNNER_REWORK.triggerRushEmpowerCost : carts;
+      const bonusCart = actor.equippedWeaponId === 'twin-barrel-steppe-repeater' ? 1 : 0;
+      const cartridgesLeft = Math.min(GUNNER_REWORK.maxCartridges, (empowered ? carts - GUNNER_REWORK.triggerRushEmpowerCost : carts) + bonusCart);
       actor.gunnerCartridges = cartridgesLeft;
       const untilMs = enc.timeMs + GUNNER_REWORK.triggerRushDurationMs;
       actor.triggerRush = {
@@ -5967,6 +7019,18 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
         power: power(atk.skillId),
         echoedBasics: new Set<number>(),
       };
+      if (actor.equippedWeaponId === OVERCLOCKED_BARRAGE.weaponId && target && living(target)) {
+        const totalCoef = GUNNER_REWORK.triggerRushFollowUpAtkMul * GUNNER_REWORK.triggerRushMaxFollowUps;
+        const dmg = Math.max(1, Math.round(actor.stats.damage * totalCoef * OVERCLOCKED_BARRAGE.baseCoefPct * power(atk.skillId)));
+        for (let i = 1; i <= OVERCLOCKED_BARRAGE.bullets; i++) {
+          (enc.pendingOverclockedBullets ??= []).push({
+            source: actor.id,
+            targetId: target.id,
+            dueMs: enc.timeMs + i * OVERCLOCKED_BARRAGE.intervalMs,
+            damage: dmg,
+          });
+        }
+      }
       enc.events.push({
         t: enc.timeMs, type: 'trigger-rush-cast',
         actor: actor.id, untilMs, empowered, cartridgesLeft,
@@ -5977,7 +7041,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       // Fire AoE (2t radius): 100% ATK (rank-scaled) + min(80% DEF, 60% ATK) fixed before crit, 15% personal DR for 3s, 1.5s Taunt vs regular foes.
       const defBonus = Math.min((actor.stats.def ?? 0) * WARDEN_REWORK.bulwarkDefMul, actor.stats.damage * WARDEN_REWORK.bulwarkDefCapAtkMul);
       const dmg = Math.max(1, Math.round(actor.stats.damage * WARDEN_REWORK.bulwarkAtkMul * power(atk.skillId) + defBonus));
-      const untilMs = enc.timeMs + WARDEN_REWORK.bulwarkDrMs;
+      const bulwarkDurMul = actor.equippedWeaponId === 'frostbite-gladius' ? 1.25 : 1;
+      const untilMs = enc.timeMs + Math.round(WARDEN_REWORK.bulwarkDrMs * bulwarkDurMul);
       actor.wardenBulwarkDrUntilMs = Math.max(actor.wardenBulwarkDrUntilMs ?? 0, untilMs);
       const taunted: string[] = [];
       for (const e of enemiesOf(enc, actor)) {
@@ -6003,6 +7068,15 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const dmg = Math.max(1, Math.round(actor.stats.damage * t.damageMul * power(atk.skillId) + defBonus));
       actor.wardenBulwarkDrUntilMs = Math.max(actor.wardenBulwarkDrUntilMs ?? 0, enc.timeMs + WARDEN_REWORK.bulwarkDrMs);
       hit(target, { ...actor.stats, damage: dmg });
+      if (actor.equippedWeaponId === EMBERGLASS_RETALIATION.weaponId) {
+        actor.emberglassDrUntilMs = Math.max(actor.emberglassDrUntilMs ?? 0, enc.timeMs + EMBERGLASS_RETALIATION.drMs);
+        (enc.pendingEmberglassSlashes ??= []).push({
+          source: actor.id,
+          targetId: target.id,
+          dueMs: enc.timeMs + EMBERGLASS_RETALIATION.delayMs,
+          damage: Math.max(1, Math.round(dmg * EMBERGLASS_RETALIATION.damagePct)),
+        });
+      }
       return;
     }
     case 'wizard-ignite': {
@@ -6061,7 +7135,10 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case 'bard-hymn-of-focus': {
       const t = SKILL_TUNING.hymnOfFocus;
-      const untilMs = enc.timeMs + t.durationMs;
+      const durationMs = actor.equippedWeaponId === 'oakheart-mandolin'
+        ? Math.round(t.durationMs * 1.25)
+        : t.durationMs;
+      const untilMs = enc.timeMs + durationMs;
       const allies = skillAllies(enc, actor.team);
       const targets: string[] = [];
       for (const ally of allies) {
@@ -6089,10 +7166,19 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const p = power(atk.skillId);
       const appraised = !!(target.appraiseMark && enc.timeMs <= target.appraiseMark.untilMs);
       const dmg = Math.round(actor.stats.damage * t.damageMul * (appraised ? 1 + t.appraisedBonusPct / 100 : 1) * p);
+      const impactCenter = { ...target.pos };
       hit(target, { ...actor.stats, damage: dmg });
       if (living(target)) {
         const untilMs = enc.timeMs + t.durationMs;
         target.heavyOverheadDefUntilMs = Math.max(target.heavyOverheadDefUntilMs ?? 0, untilMs);
+      }
+      if (actor.equippedWeaponId === GOLDEN_CRUSHING_BLOW.weaponId) {
+        (enc.pendingGoldenCrushing ??= []).push({
+          source: actor.id,
+          center: impactCenter,
+          dueMs: enc.timeMs + GOLDEN_CRUSHING_BLOW.delayMs,
+          damage: Math.max(1, Math.round(dmg * GOLDEN_CRUSHING_BLOW.damagePct)),
+        });
       }
       return;
     }
@@ -6100,16 +7186,29 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const t = SKILL_TUNING.venomCoating;
       const p = power(atk.skillId);
       const dmg = Math.round(actor.stats.damage * t.damageMul * p);
+      const alreadyPoisoned = Boolean((target.bleed && target.bleed.untilMs > enc.timeMs) || (target.poison && target.poison.untilMs > enc.timeMs));
       applyHit(enc, actor.id, atk.id, target, { ...actor.stats, damage: dmg }, undefined, atk.skillId);
       if (living(target)) {
-        const sameOwner = target.bleed?.source === actor.id && target.bleed?.skillId === 'rogue-venom-coating' && target.bleed.untilMs > enc.timeMs;
-        target.bleed = {
-          source: actor.id,
-          skillId: atk.skillId ?? undefined,
-          damage: Math.round(t.poisonDamage * p),
-          nextTickMs: sameOwner ? target.bleed!.nextTickMs : enc.timeMs + skillStatusEffect('rogue-venom-coating').tickMs,
-          untilMs: enc.timeMs + t.durationMs,
-        };
+        if (alreadyPoisoned && actor.equippedWeaponId === VENOMFANG_RUPTURE.weaponId && enc.timeMs >= (actor.venomfangReadyAtMs ?? 0)) {
+          actor.venomfangReadyAtMs = enc.timeMs + VENOMFANG_RUPTURE.icdMs;
+          enc.events.push({ t: enc.timeMs, type: 'venomfang-rupture', source: actor.id, target: target.id, at: { ...target.pos } });
+          applyHit(
+            enc, actor.id, enc.nextAttackId++, target,
+            { ...actor.stats, damage: Math.max(1, Math.round(dmg * VENOMFANG_RUPTURE.damagePct)), forcedElement: 'poison' },
+            undefined, 'rogue-venomfang-rupture', true, false, false,
+          );
+        }
+        if (living(target)) {
+          const sameOwner = target.bleed?.source === actor.id && target.bleed?.skillId === 'rogue-venom-coating' && target.bleed.untilMs > enc.timeMs;
+          const dotMul = actor.equippedWeaponId === 'toxic-crescent-blades' ? 1.25 : 1;
+          target.bleed = {
+            source: actor.id,
+            skillId: atk.skillId ?? undefined,
+            damage: Math.round(t.poisonDamage * p * dotMul),
+            nextTickMs: sameOwner ? target.bleed!.nextTickMs : enc.timeMs + skillStatusEffect('rogue-venom-coating').tickMs,
+            untilMs: enc.timeMs + t.durationMs,
+          };
+        }
       }
       return;
     }
@@ -6125,7 +7224,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case SHADOW_CLONE_TECHNIQUE: {
       const t = SKILL_TUNING.shadowCloneTechnique;
-      const untilMs = enc.timeMs + t.durationMs;
+      const durMul = actor.equippedWeaponId === 'frost-edge-throwing-glaive' ? 1.25 : 1;
+      const untilMs = enc.timeMs + Math.round(t.durationMs * durMul);
       actor.shadowClones = {
         startedAt: enc.timeMs,
         untilMs,
@@ -6161,7 +7261,10 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case IRON_REVERSAL: {
       const p = power(atk.skillId);
-      const untilMs = enc.timeMs + BRAWLER_REWORK.ironReversalDurationMs;
+      const dur = actor.equippedWeaponId === 'stonehide-cestus'
+        ? Math.round(BRAWLER_REWORK.ironReversalDurationMs * 1.25)
+        : BRAWLER_REWORK.ironReversalDurationMs;
+      const untilMs = enc.timeMs + dur;
       actor.songBuff = { attackSpeedPct: BRAWLER_REWORK.ironReversalAspdPct, castSpeedPct: 0, untilMs };
       actor.ironReversal = { untilMs, counterReady: true, power: p };
       enc.events.push({ t: enc.timeMs, type: 'iron-reversal-stance', actor: actor.id, untilMs });
@@ -6189,7 +7292,10 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     }
     case GUARDIANS_COVENANT: {
       const p = power(atk.skillId);
-      const untilMs = enc.timeMs + CRUSADER_REWORK.covenantDurationMs;
+      const dur = actor.equippedWeaponId === 'sunlit-bastion-warhammer'
+        ? Math.round(CRUSADER_REWORK.covenantDurationMs * 1.25)
+        : CRUSADER_REWORK.covenantDurationMs;
+      const untilMs = enc.timeMs + dur;
       const cap = Math.max(1, Math.round(actor.stats.maxHp * CRUSADER_REWORK.covenantInterceptCapFrac));
       actor.guardiansCovenant = {
         untilMs,
@@ -6295,7 +7401,7 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
           end: archerPierceEnd(actor, fieldAim),
           origin: { ...actor.pos },
           hitIds: [],
-          team: atk.fieldAim ? 'crypt' : target.team,
+          team: atk.fieldAim ? actor.team === 'hero' ? 'crypt' : 'hero' : target.team,
           maxHits: ARCHER_REWORK.horizonMaxEnemies,
           secondaryDamage: Math.round(actor.stats.damage * ARCHER_REWORK.horizonAdditionalAtkMul * pow),
           widthRadius: ARCHER_REWORK.horizonHalfWidth,
@@ -6378,7 +7484,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
       const rule = SKILL_COMBAT_BY_ID[atk.skillId];
       const maxHpPct = rule.extra.maxHpPct ?? 0.04;
       const atkCapMul = rule.extra.atkCapMul ?? 0.75;
-      const hpBonus = Math.round(Math.min(actor.stats.maxHp * maxHpPct, actor.stats.damage * atkCapMul));
+      const rawHpBonus = actor.stats.maxHp * maxHpPct * (actor.equippedWeaponId === 'mire-scale-glaive' ? 1.2 : 1);
+      const hpBonus = Math.round(Math.min(rawHpBonus, actor.stats.damage * atkCapMul));
       const damage = Math.round(actor.stats.damage * rule.damage.atkMul * power(atk.skillId)) + hpBonus;
       const landed = hit(target, { ...actor.stats, damage });
       enc.events.push({ t: enc.timeMs, type: 'dragon-fang-thrust', actor: actor.id, facing: actor.facing,
@@ -6394,6 +7501,20 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
           hitTargets.push({ ...e.pos });
           hit(e, { ...actor.stats, damage: dmg });
         }
+      }
+      if (actor.equippedWeaponId === DRAGONS_PIERCING_FANG.weaponId) {
+        const dx = fieldAim.pos.gx - actor.pos.gx;
+        const dy = fieldAim.pos.gy - actor.pos.gy;
+        const len = Math.hypot(dx, dy) || 1;
+        (enc.pendingPiercingFangs ??= []).push({
+          source: actor.id,
+          attackId: atk.id,
+          origin: { ...actor.pos },
+          aim: { gx: dx / len, gy: dy / len },
+          facing: actor.facing,
+          dueMs: enc.timeMs + DRAGONS_PIERCING_FANG.delayMs,
+          damage: Math.max(1, Math.round(dmg * DRAGONS_PIERCING_FANG.damagePct)),
+        });
       }
       enc.events.push({ t: enc.timeMs, type: 'piercing-skewer', source: actor.id, facing: actor.facing, hitTargets });
       return;
@@ -6577,6 +7698,18 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
           bonusCritDamagePct: riposteRule.extra.bonusCritDamagePct ?? 50,
           ...(alreadyExposed ? { defBypassPct: riposteRule.extra.exposedDefBypassPct ?? 35 } : {}),
         });
+        if (actor.equippedWeaponId === GLACIAL_RIPOSTE.weaponId
+          && enc.timeMs >= (actor.glacialRiposteReadyAtMs ?? 0)) {
+          actor.glacialRiposteReadyAtMs = enc.timeMs + GLACIAL_RIPOSTE.icdMs;
+          (enc.pendingGlacialRipostes ??= []).push({
+            source: actor.id,
+            attackId: atk.id,
+            targetId: target.id,
+            dueMs: enc.timeMs + GLACIAL_RIPOSTE.delayMs,
+            damage: Math.max(1, Math.round(dmg * GLACIAL_RIPOSTE.damagePct)),
+            bonusCritDamagePct: riposteRule.extra.bonusCritDamagePct ?? 50,
+          });
+        }
         if (living(target)) exposeTarget(enc, actor, target);
       }
       return;
@@ -6597,7 +7730,8 @@ function resolveCue(enc: Encounter, actor: Combatant, atk: AttackInProgress, tar
     case 'alchemist-tonic-toss': {
       const t = SKILL_TUNING.tonicToss;
       const elixir = activeExperimentalElixir(actor, enc.timeMs);
-      const healing = 1 + (elixir?.modifiers.healingPct ?? 0) / 100;
+      const healing = (1 + (elixir?.modifiers.healingPct ?? 0) / 100)
+        * (actor.equippedWeaponId === 'alembic-bandolier' ? 1.15 : 1);
       const healAmount = Math.max(1, Math.round((t.base + alchemistMatk(actor, enc.timeMs) * t.matkMul) * power(atk.skillId) * healing));
       releaseProjectile(enc, actor, atk, target, {
         visual: 'tonic-flask', skillId: atk.skillId, speed: SKILL_COMBAT_BY_ID['alchemist-tonic-toss'].speed.projectileSpeed || 7.0, undeadMul: 1, damage: 0, healAmount,
@@ -6800,6 +7934,17 @@ function stepSkillEffects(enc: Encounter): void {
     const healed = applyOutgoingHeal(enc, priestSrc, target, h.amount);
     triggerPriestDevotion(enc, priestSrc, h.id, healed);
     enc.events.push({ t: enc.timeMs, type: 'heal', healId: h.id, source: h.source, target: target.id, skillId: 'priest-mend', amount: healed, hpAfter: target.hp });
+    if (healed > 0 && priestSrc?.equippedWeaponId === SUNPETAL_GRACE.weaponId) {
+      const secondaryTarget = enc.actors
+        .filter((a) => a.team === priestSrc.team && a.id !== target.id && living(a) && dist(a.pos, target.pos) <= SUNPETAL_GRACE.radius + bodyRadius(a) + 1e-6)
+        .sort((a, b) => (a.hp / Math.max(1, a.stats.maxHp)) - (b.hp / Math.max(1, b.stats.maxHp)))[0];
+      if (secondaryTarget) {
+        const rawSecondary = Math.max(1, Math.round(h.amount * SUNPETAL_GRACE.sharePct));
+        const gain = Math.max(0, Math.min(secondaryTarget.stats.maxHp - secondaryTarget.hp, rawSecondary));
+        secondaryTarget.hp += gain;
+        enc.events.push({ t: enc.timeMs, type: 'sunpetal-grace', source: priestSrc.id, from: { ...target.pos }, to: { ...secondaryTarget.pos }, target: secondaryTarget.id, amount: gain });
+      }
+    }
   }
   enc.pendingHeals = keptHeals;
   const keptPools: MiasmaPool[] = [];
@@ -6861,6 +8006,554 @@ function stepSkillEffects(enc: Encounter): void {
     keptDominoes.push(d);
   }
   enc.pendingDominoes = keptDominoes;
+  if (enc.pendingFrozenHarvests && enc.pendingFrozenHarvests.length > 0) {
+    const keptHarvests: PendingFrozenHarvest[] = [];
+    for (const fh of enc.pendingFrozenHarvests) {
+      if (enc.timeMs < fh.atMs) { keptHarvests.push(fh); continue; }
+      const caster = enc.actors.find((a) => a.id === fh.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'frozen-harvest', source: fh.source, at: { ...fh.center } });
+      for (const e of enemiesOf(enc, caster)) {
+        if (!inSkillArea('reaper-crimson-eclipse', fh.center, e.pos)) continue;
+        const res = applyHit(
+          enc, fh.source, fh.attackId, e,
+          { ...caster.stats, damage: fh.damage, critChancePct: 0, guaranteedHit: true, forcedElement: 'water' },
+          undefined, 'reaper-frozen-harvest', true, false, false,
+        );
+        if (res && !res.immune && living(e)) {
+          const slowPct = e.boss ? Math.min(FROZEN_HARVEST.slowPct, SKILL_TUNING.frostNova.bossSlowPct) : FROZEN_HARVEST.slowPct;
+          if (!(e.enchantFrost && e.enchantFrost.untilMs > enc.timeMs && e.enchantFrost.slowPct > slowPct)) {
+            e.enchantFrost = { slowPct, untilMs: enc.timeMs + FROZEN_HARVEST.slowMs };
+          }
+        }
+      }
+    }
+    enc.pendingFrozenHarvests = keptHarvests.length > 0 ? keptHarvests : undefined;
+  }
+  if (enc.bloodDominions && enc.bloodDominions.length > 0) {
+    const keptFields: BloodDominionField[] = [];
+    for (const bd of enc.bloodDominions) {
+      if (enc.timeMs >= bd.nextTickMs) {
+        const caster = enc.actors.find((a) => a.id === bd.source);
+        if (caster) {
+          for (const e of enemiesOf(enc, caster)) {
+            if (dist(e.pos, bd.center) > bd.radius + bodyRadius(e) + 1e-6) continue;
+            applyHit(
+              enc, bd.source, enc.nextAttackId++, e,
+              { ...caster.stats, damage: bd.tickDamage, critChancePct: 0, guaranteedHit: true, forcedElement: 'shadow' },
+              undefined, 'reaper-blood-dominion', true, false, true,
+            );
+          }
+        }
+        bd.ticksLeft--;
+        bd.nextTickMs += BLOOD_DOMINION.intervalMs;
+      }
+      if (bd.ticksLeft > 0) keptFields.push(bd);
+    }
+    enc.bloodDominions = keptFields.length > 0 ? keptFields : undefined;
+  }
+  if (enc.pendingOverreactions && enc.pendingOverreactions.length > 0) {
+    const kept: PendingOverreaction[] = [];
+    for (const ov of enc.pendingOverreactions) {
+      if (enc.timeMs < ov.atMs) { kept.push(ov); continue; }
+      const caster = enc.actors.find((a) => a.id === ov.source);
+      if (!caster) continue;
+      const id = 'alchemist-catalytic-reaction';
+      const radius = 1.5;
+      enc.events.push({ t: enc.timeMs, type: 'alchemical-overreaction', source: ov.source, at: { ...ov.center }, radius });
+      for (const foe of enemiesOf(enc, caster)) {
+        if (!inSkillArea(id, ov.center, foe.pos) || !lineClear(enc.room, ov.center, foe.pos)) continue;
+        applyHit(
+          enc, ov.source, ov.attackId, foe,
+          { ...caster.stats, damage: ov.damage, critChancePct: 0, guaranteedHit: true, magicOverride: true },
+          undefined, 'alchemist-overreaction', true, false, false,
+        );
+      }
+    }
+    enc.pendingOverreactions = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingGrandReactions && enc.pendingGrandReactions.length > 0) {
+    const kept: PendingGrandReaction[] = [];
+    for (const gr of enc.pendingGrandReactions) {
+      if (enc.timeMs < gr.dueMs) { kept.push(gr); continue; }
+      const caster = enc.actors.find((a) => a.id === gr.source);
+      const target = enc.actors.find((a) => a.id === gr.targetId);
+      if (!caster || !target || !living(target)) continue;
+      const at = { ...target.pos };
+      enc.events.push({ t: enc.timeMs, type: 'grand-reaction-blast', source: gr.source, at, radius: GRAND_CATALYTIC_REACTION.radius });
+      for (const foe of enemiesOf(enc, caster)) {
+        if (gr.hitTargets.has(foe.id)) continue;
+        if (dist(foe.pos, at) > GRAND_CATALYTIC_REACTION.radius + bodyRadius(foe) + 1e-6) continue;
+        gr.hitTargets.add(foe.id);
+        applyHit(
+          enc, gr.source, enc.nextAttackId++, foe,
+          { ...caster.stats, damage: gr.damage, critChancePct: 0, guaranteedHit: true, magicOverride: true },
+          undefined, 'alchemist-grand-reaction', true, false, false,
+        );
+      }
+    }
+    enc.pendingGrandReactions = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.celestialArrowfalls && enc.celestialArrowfalls.length > 0) {
+    const kept: CelestialArrowfallField[] = [];
+    for (const ca of enc.celestialArrowfalls) {
+      if (enc.timeMs >= ca.nextTickMs) {
+        const caster = enc.actors.find((a) => a.id === ca.source);
+        if (caster) {
+          const hitThisTick = new Set<string>();
+          for (const foe of enemiesOf(enc, caster)) {
+            if (hitThisTick.has(foe.id)) continue;
+            const rx = foe.pos.gx - ca.origin.gx, ry = foe.pos.gy - ca.origin.gy;
+            const along = rx * ca.aim.gx + ry * ca.aim.gy;
+            const perp = Math.abs(rx * -ca.aim.gy + ry * ca.aim.gx);
+            if (along < -0.25 || along > GALE_PRISM.length + 1e-6) continue;
+            const hw = GALE_PRISM.nearHalfWidth + (GALE_PRISM.farHalfWidth - GALE_PRISM.nearHalfWidth) * Math.max(0, along) / GALE_PRISM.length;
+            if (perp > hw + 1e-6) continue;
+            hitThisTick.add(foe.id);
+            applyHit(
+              enc, ca.source, enc.nextAttackId++, foe,
+              { ...caster.stats, damage: ca.damage, critChancePct: 0, guaranteedHit: true, forcedElement: 'wind' },
+              undefined, 'archer-celestial-arrowfall', true, false, false,
+            );
+          }
+        }
+        ca.ticksLeft--;
+        ca.nextTickMs += CELESTIAL_ARROWFALL.intervalMs;
+      }
+      if (ca.ticksLeft > 0) kept.push(ca);
+    }
+    enc.celestialArrowfalls = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.eternalSymphonies && enc.eternalSymphonies.length > 0) {
+    const kept = enc.eternalSymphonies.filter((f) => enc.timeMs < f.untilMs);
+    enc.eternalSymphonies = kept.length > 0 ? kept : undefined;
+  }
+  for (const a of enc.actors) {
+    a.eternalSymphonyActive = living(a) && inEternalSymphony(enc, a);
+    a.divineBastionActive = living(a) && inDivineBastion(enc, a);
+  }
+  if (enc.divineBastions && enc.divineBastions.length > 0) {
+    const kept = enc.divineBastions.filter((a) => {
+      if (enc.timeMs >= a.untilMs) return false;
+      const src = enc.actors.find((c) => c.id === a.source);
+      return Boolean(src && living(src));
+    });
+    enc.divineBastions = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingPermafrostShatters && enc.pendingPermafrostShatters.length > 0) {
+    const kept: PendingPermafrostShatter[] = [];
+    for (const ps of enc.pendingPermafrostShatters) {
+      if (enc.timeMs < ps.dueMs) { kept.push(ps); continue; }
+      const caster = enc.actors.find((a) => a.id === ps.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'permafrost-shatter', source: ps.source, at: { ...ps.center }, radius: ps.radius });
+      for (const foe of enemiesOf(enc, caster)) {
+        if (dist(foe.pos, ps.center) > ps.radius + bodyRadius(foe) + 1e-6) continue;
+        const isFrozen = (foe.freezeUntilMs ?? 0) > enc.timeMs;
+        const dmg = Math.max(1, Math.round(ps.baseDamage * (isFrozen ? PERMAFROST_SHATTER.frozenPct : PERMAFROST_SHATTER.normalPct)));
+        applyHit(
+          enc, ps.source, ps.attackId, foe,
+          { ...caster.stats, damage: dmg, critChancePct: 0, guaranteedHit: true, forcedElement: 'water', magicOverride: true },
+          undefined, 'cryomancer-permafrost-shatter', true, false, false,
+        );
+      }
+    }
+    enc.pendingPermafrostShatters = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingBorealCollapses && enc.pendingBorealCollapses.length > 0) {
+    const kept: PendingBorealCollapse[] = [];
+    for (const bc of enc.pendingBorealCollapses) {
+      if (enc.timeMs < bc.dueMs) { kept.push(bc); continue; }
+      const caster = enc.actors.find((a) => a.id === bc.source);
+      if (!caster) continue;
+      const affected = new Set(glacialSnowflakeCells(bc.center).map(cellKey));
+      enc.events.push({ t: enc.timeMs, type: 'boreal-collapse', source: bc.source, at: { ...bc.center } });
+      for (const foe of enemiesOf(enc, caster)) {
+        if (!affected.has(cellKey(cellOf(foe.pos)))) continue;
+        const res = applyHit(
+          enc, bc.source, enc.nextAttackId++, foe,
+          { ...caster.stats, damage: bc.damage, critChancePct: 0, guaranteedHit: true, forcedElement: 'water', magicOverride: true },
+          undefined, 'cryomancer-boreal-collapse', true, false, false,
+        );
+        if (res && !res.immune && living(foe)) {
+          const slowPct = foe.boss ? Math.min(BOREAL_COLLAPSE.slowPct, SKILL_TUNING.frostNova.bossSlowPct) : BOREAL_COLLAPSE.slowPct;
+          if (!(foe.enchantFrost && foe.enchantFrost.untilMs > enc.timeMs && foe.enchantFrost.slowPct > slowPct)) {
+            foe.enchantFrost = { slowPct, untilMs: enc.timeMs + BOREAL_COLLAPSE.slowMs };
+          }
+        }
+      }
+    }
+    enc.pendingBorealCollapses = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingPiercingFangs && enc.pendingPiercingFangs.length > 0) {
+    const kept: PendingPiercingFang[] = [];
+    for (const pf of enc.pendingPiercingFangs) {
+      if (enc.timeMs < pf.dueMs) { kept.push(pf); continue; }
+      const caster = enc.actors.find((a) => a.id === pf.source);
+      if (!caster) continue;
+      const tip = {
+        gx: pf.origin.gx + pf.aim.gx * DRAGONS_PIERCING_FANG.rangeTiles * 0.5,
+        gy: pf.origin.gy + pf.aim.gy * DRAGONS_PIERCING_FANG.rangeTiles * 0.5,
+      };
+      enc.events.push({ t: enc.timeMs, type: 'dragons-piercing-fang', source: pf.source, at: tip, facing: pf.facing });
+      for (const foe of enemiesOf(enc, caster)) {
+        const rx = foe.pos.gx - pf.origin.gx;
+        const ry = foe.pos.gy - pf.origin.gy;
+        const along = rx * pf.aim.gx + ry * pf.aim.gy;
+        const perp = Math.abs(rx * -pf.aim.gy + ry * pf.aim.gx);
+        if (along < -0.2 || along > DRAGONS_PIERCING_FANG.rangeTiles + bodyRadius(foe) + 1e-6) continue;
+        if (perp > DRAGONS_PIERCING_FANG.halfWidth + bodyRadius(foe) + 1e-6) continue;
+        applyHit(
+          enc, pf.source, pf.attackId, foe,
+          { ...caster.stats, damage: pf.damage, critChancePct: 0, guaranteedHit: true, defBypassPct: DRAGONS_PIERCING_FANG.defBypassPct },
+          undefined, 'dragoon-piercing-fang', true, false, false,
+        );
+      }
+    }
+    enc.pendingPiercingFangs = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingDragonfalls && enc.pendingDragonfalls.length > 0) {
+    const kept: PendingDragonfall[] = [];
+    for (const df of enc.pendingDragonfalls) {
+      if (enc.timeMs < df.dueMs) { kept.push(df); continue; }
+      const caster = enc.actors.find((a) => a.id === df.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'sovereign-dragonfall', source: df.source, at: { ...df.center }, radius: SOVEREIGN_DRAGONFALL.radius });
+      for (const foe of enemiesOf(enc, caster)) {
+        if (dist(foe.pos, df.center) > SOVEREIGN_DRAGONFALL.radius + bodyRadius(foe) + 1e-6) continue;
+        applyHit(
+          enc, df.source, enc.nextAttackId++, foe,
+          { ...caster.stats, damage: df.damage, critChancePct: 0, guaranteedHit: true },
+          undefined, 'dragoon-sovereign-dragonfall', true, false, false,
+        );
+      }
+    }
+    enc.pendingDragonfalls = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.primordialForests && enc.primordialForests.length > 0) {
+    const kept: PrimordialForestZone[] = [];
+    for (const pf of enc.primordialForests) {
+      if (enc.timeMs >= pf.nextTickMs) {
+        const caster = enc.actors.find((a) => a.id === pf.source);
+        if (caster) {
+          for (const foe of enemiesOf(enc, caster)) {
+            if (dist(foe.pos, pf.center) > pf.radius + bodyRadius(foe) + 1e-6) continue;
+            const res = applyHit(
+              enc, pf.source, enc.nextAttackId++, foe,
+              { ...caster.stats, damage: pf.tickDamage, critChancePct: 0, guaranteedHit: true, forcedElement: 'earth', magicOverride: true },
+              undefined, 'druid-primordial-forest', true, false, true,
+            );
+            if (res && !res.immune && living(foe)) {
+              const slowPct = foe.boss ? Math.min(PRIMORDIAL_FOREST.slowPct, SKILL_TUNING.frostNova.bossSlowPct) : PRIMORDIAL_FOREST.slowPct;
+              if (!(foe.enchantFrost && foe.enchantFrost.untilMs > enc.timeMs && foe.enchantFrost.slowPct > slowPct)) {
+                foe.enchantFrost = { slowPct, untilMs: enc.timeMs + PRIMORDIAL_FOREST.intervalMs };
+              }
+            }
+          }
+        }
+        pf.ticksLeft--;
+        pf.nextTickMs += PRIMORDIAL_FOREST.intervalMs;
+      }
+      if (pf.ticksLeft > 0) kept.push(pf);
+    }
+    enc.primordialForests = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingGlacialRipostes && enc.pendingGlacialRipostes.length > 0) {
+    const kept: PendingGlacialRiposte[] = [];
+    for (const gr of enc.pendingGlacialRipostes) {
+      if (enc.timeMs < gr.dueMs) { kept.push(gr); continue; }
+      const caster = enc.actors.find((a) => a.id === gr.source);
+      const target = enc.actors.find((a) => a.id === gr.targetId);
+      if (!caster || !target || !living(target)) continue;
+      enc.events.push({ t: enc.timeMs, type: 'glacial-riposte', source: gr.source, target: gr.targetId, at: { ...target.pos } });
+      const res = applyHit(
+        enc, gr.source, gr.attackId, target,
+        {
+          ...caster.stats,
+          damage: gr.damage,
+          critChancePct: 0,
+          guaranteedHit: true,
+          forcedElement: 'water',
+          forceCrit: true,
+          bonusCritDamagePct: gr.bonusCritDamagePct,
+          skipExposed: true,
+        },
+        undefined, 'fencer-glacial-riposte', true, true, false,
+      );
+      if (res && !res.immune && living(target)) {
+        const slowPct = target.boss ? Math.min(GLACIAL_RIPOSTE.slowPct, SKILL_TUNING.frostNova.bossSlowPct) : GLACIAL_RIPOSTE.slowPct;
+        if (!(target.enchantFrost && target.enchantFrost.untilMs > enc.timeMs && target.enchantFrost.slowPct > slowPct)) {
+          target.enchantFrost = { slowPct, untilMs: enc.timeMs + GLACIAL_RIPOSTE.slowMs };
+        }
+      }
+    }
+    enc.pendingGlacialRipostes = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingStarpointThrusts && enc.pendingStarpointThrusts.length > 0) {
+    const kept: PendingStarpointThrust[] = [];
+    for (const st of enc.pendingStarpointThrusts) {
+      if (enc.timeMs < st.dueMs) { kept.push(st); continue; }
+      const caster = enc.actors.find((a) => a.id === st.source);
+      const target = enc.actors.find((a) => a.id === st.targetId);
+      if (!caster || !target || !living(target)) continue;
+      const exposed = isExposedBy(target, caster, enc.timeMs);
+      enc.events.push({ t: enc.timeMs, type: 'thousandfold-execution', source: st.source, target: st.targetId, at: { ...target.pos } });
+      applyHit(
+        enc, st.source, enc.nextAttackId++, target,
+        {
+          ...caster.stats,
+          damage: st.damage,
+          critChancePct: 0,
+          guaranteedHit: true,
+          skipExposed: true,
+          ...(exposed ? { defBypassPct: THOUSANDFOLD_EXECUTION.exposedDefBypassPct } : {}),
+        },
+        undefined, 'fencer-thousandfold-execution', true, false, false,
+      );
+    }
+    enc.pendingStarpointThrusts = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingOverclockedBullets && enc.pendingOverclockedBullets.length > 0) {
+    const kept: PendingOverclockedBullet[] = [];
+    for (const b of enc.pendingOverclockedBullets) {
+      if (enc.timeMs < b.dueMs) { kept.push(b); continue; }
+      const caster = enc.actors.find((a) => a.id === b.source);
+      const target = enc.actors.find((a) => a.id === b.targetId);
+      if (!caster || !living(caster) || !target || !living(target)) continue;
+      enc.events.push({ t: enc.timeMs, type: 'overclocked-barrage', source: b.source, target: b.targetId, from: { ...caster.pos }, to: { ...target.pos } });
+      applyHit(
+        enc, b.source, enc.nextAttackId++, target,
+        { ...caster.stats, damage: b.damage, projectile: true },
+        undefined, 'gunner-overclocked-barrage', true, false, false,
+      );
+    }
+    enc.pendingOverclockedBullets = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingSovereignArtillery && enc.pendingSovereignArtillery.length > 0) {
+    const kept: PendingSovereignArtillery[] = [];
+    for (const r of enc.pendingSovereignArtillery) {
+      if (enc.timeMs < r.dueMs) { kept.push(r); continue; }
+      const caster = enc.actors.find((a) => a.id === r.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'sovereign-artillery', source: r.source, at: { ...r.center }, radius: SOVEREIGN_ARTILLERY.radius });
+      for (const e of enemiesOf(enc, caster)) {
+        if (dist(e.pos, r.center) <= SOVEREIGN_ARTILLERY.radius + bodyRadius(e) + 1e-6) {
+          applyHit(
+            enc, r.source, enc.nextAttackId++, e,
+            { ...caster.stats, damage: r.damage, projectile: true },
+            undefined, 'gunner-sovereign-artillery', true, false, false,
+          );
+        }
+      }
+      if (r.restoreAmmo && living(caster)) {
+        const cur = caster.gunnerCartridges ?? GUNNER_REWORK.startingCartridges;
+        caster.gunnerCartridges = Math.min(GUNNER_REWORK.maxCartridges, cur + SOVEREIGN_ARTILLERY.ammoRestore);
+      }
+    }
+    enc.pendingSovereignArtillery = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingGoldenCrushing && enc.pendingGoldenCrushing.length > 0) {
+    const kept: PendingGoldenCrushing[] = [];
+    for (const g of enc.pendingGoldenCrushing) {
+      if (enc.timeMs < g.dueMs) { kept.push(g); continue; }
+      const caster = enc.actors.find((a) => a.id === g.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'golden-crushing-blow', source: g.source, at: { ...g.center }, radius: GOLDEN_CRUSHING_BLOW.radius });
+      for (const e of enemiesOf(enc, caster)) {
+        if (dist(e.pos, g.center) <= GOLDEN_CRUSHING_BLOW.radius + bodyRadius(e) + 1e-6) {
+          const res = applyHit(
+            enc, g.source, enc.nextAttackId++, e,
+            { ...caster.stats, damage: g.damage },
+            undefined, 'merchant-golden-crushing-blow', true, false, false,
+          );
+          if (res && !res.immune && living(e)) {
+            e.goldenCrushingDefUntilMs = Math.max(e.goldenCrushingDefUntilMs ?? 0, enc.timeMs + GOLDEN_CRUSHING_BLOW.defMs);
+          }
+        }
+      }
+    }
+    enc.pendingGoldenCrushing = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingBullionCataclysm && enc.pendingBullionCataclysm.length > 0) {
+    const kept: PendingBullionCataclysm[] = [];
+    for (const b of enc.pendingBullionCataclysm) {
+      if (enc.timeMs < b.dueMs) { kept.push(b); continue; }
+      const caster = enc.actors.find((a) => a.id === b.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'bullion-cataclysm', source: b.source, at: { ...b.center }, radius: BULLION_CATACLYSM.radius });
+      for (const e of enemiesOf(enc, caster)) {
+        if (dist(e.pos, b.center) <= BULLION_CATACLYSM.radius + bodyRadius(e) + 1e-6) {
+          applyHit(
+            enc, b.source, enc.nextAttackId++, e,
+            { ...caster.stats, damage: b.damage },
+            undefined, 'merchant-bullion-cataclysm', true, false, false,
+          );
+        }
+      }
+    }
+    enc.pendingBullionCataclysm = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.covenantZones && enc.covenantZones.length > 0) {
+    const kept: CovenantZone[] = [];
+    for (const z of enc.covenantZones) {
+      const caster = enc.actors.find((a) => a.id === z.source);
+      if (caster) {
+        for (const e of enemiesOf(enc, caster)) {
+          if (dist(e.pos, z.center) <= z.radius + bodyRadius(e) + 1e-6) {
+            e.covenantWeakenUntilMs = Math.max(e.covenantWeakenUntilMs ?? 0, enc.timeMs + 120);
+          }
+        }
+        if (enc.timeMs + 1e-6 >= z.nextTickMs) {
+          for (const e of enemiesOf(enc, caster)) {
+            if (dist(e.pos, z.center) <= z.radius + bodyRadius(e) + 1e-6) {
+              applyHit(
+                enc, z.source, enc.nextAttackId++, e,
+                { ...caster.stats, damage: z.tickDamage, forcedElement: 'shadow' },
+                undefined, 'necromancer-covenant-of-the-abyss', true, false, true,
+              );
+            }
+          }
+          z.nextTickMs += COVENANT_OF_THE_ABYSS.intervalMs;
+        }
+      }
+      if (enc.timeMs < z.untilMs) kept.push(z);
+    }
+    enc.covenantZones = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingEclipseShurikens && enc.pendingEclipseShurikens.length > 0) {
+    const kept: PendingEclipseShuriken[] = [];
+    for (const s of enc.pendingEclipseShurikens) {
+      if (enc.timeMs < s.dueMs) { kept.push(s); continue; }
+      const caster = enc.actors.find((a) => a.id === s.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'eclipse-shuriken-storm', source: s.source, at: { ...s.center } });
+      for (const e of enemiesOf(enc, caster)) {
+        if (dist(e.pos, s.center) <= PHANTOM_AMBUSH.radius + bodyRadius(e) + 1e-6) {
+          applyHit(
+            enc, s.source, enc.nextAttackId++, e,
+            { ...caster.stats, damage: s.damage, projectile: true, forcedElement: 'shadow' },
+            undefined, 'ninja-eclipse-shuriken-storm', true, false, false,
+          );
+        }
+      }
+    }
+    enc.pendingEclipseShurikens = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.seraphicZones && enc.seraphicZones.length > 0) {
+    const kept: SeraphicZone[] = [];
+    for (const z of enc.seraphicZones) {
+      const caster = enc.actors.find((a) => a.id === z.source);
+      if (caster) {
+        for (const ally of enc.actors) {
+          if (ally.team !== caster.team || !living(ally)) continue;
+          if (dist(ally.pos, z.center) <= z.radius + bodyRadius(ally) + 1e-6) {
+            ally.seraphicDrUntilMs = Math.max(ally.seraphicDrUntilMs ?? 0, enc.timeMs + 120);
+          }
+        }
+        if (enc.timeMs + 1e-6 >= z.nextTickMs) {
+          for (const ally of enc.actors) {
+            if (ally.team !== caster.team || !living(ally)) continue;
+            if (dist(ally.pos, z.center) <= z.radius + bodyRadius(ally) + 1e-6) {
+              const raw = Math.max(1, Math.round(ally.stats.maxHp * SERAPHIC_SANCTUARY.maxHpHealPct));
+              const healed = applyOutgoingHeal(enc, caster, ally, raw);
+              if (healed > 0) {
+                enc.events.push({ t: enc.timeMs, type: 'heal', healId: enc.nextEffectId++, source: caster.id, target: ally.id, skillId: 'priest-seraphic-sanctuary', amount: healed, hpAfter: ally.hp });
+              }
+            }
+          }
+          z.nextTickMs += SERAPHIC_SANCTUARY.intervalMs;
+        }
+      }
+      if (enc.timeMs < z.untilMs) kept.push(z);
+    }
+    enc.seraphicZones = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingNightshadeSlashes && enc.pendingNightshadeSlashes.length > 0) {
+    const kept: PendingNightshadeSlash[] = [];
+    for (const s of enc.pendingNightshadeSlashes) {
+      if (enc.timeMs < s.dueMs) { kept.push(s); continue; }
+      const caster = enc.actors.find((a) => a.id === s.source);
+      const target = enc.actors.find((a) => a.id === s.targetId);
+      if (!caster || !target || !living(target)) continue;
+      enc.events.push({ t: enc.timeMs, type: 'nightshade-massacre', source: s.source, target: s.targetId, at: { ...target.pos } });
+      applyHit(
+        enc, s.source, enc.nextAttackId++, target,
+        { ...caster.stats, damage: s.damage },
+        undefined, 'rogue-nightshade-massacre', true, false, false,
+      );
+    }
+    enc.pendingNightshadeSlashes = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingEmberglassSlashes && enc.pendingEmberglassSlashes.length > 0) {
+    const kept: PendingEmberglassSlash[] = [];
+    for (const s of enc.pendingEmberglassSlashes) {
+      if (enc.timeMs < s.dueMs) { kept.push(s); continue; }
+      const caster = enc.actors.find((a) => a.id === s.source);
+      const target = enc.actors.find((a) => a.id === s.targetId);
+      if (!caster || !target || !living(target)) continue;
+      enc.events.push({ t: enc.timeMs, type: 'emberglass-retaliation', source: s.source, target: s.targetId, at: { ...target.pos } });
+      applyHit(
+        enc, s.source, enc.nextAttackId++, target,
+        { ...caster.stats, damage: s.damage, forcedElement: 'fire' },
+        undefined, 'warden-emberglass-retaliation', true, false, false,
+      );
+    }
+    enc.pendingEmberglassSlashes = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingCinderheartBlasts && enc.pendingCinderheartBlasts.length > 0) {
+    const kept: PendingCinderheartBlast[] = [];
+    for (const c of enc.pendingCinderheartBlasts) {
+      if (enc.timeMs < c.dueMs) { kept.push(c); continue; }
+      const caster = enc.actors.find((a) => a.id === c.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'cinderheart-cataclysm', source: c.source, at: { ...c.center }, radius: CINDERHEART_CATACLYSM.radius });
+      for (const e of enemiesOf(enc, caster)) {
+        if (dist(e.pos, c.center) <= CINDERHEART_CATACLYSM.radius + bodyRadius(e) + 1e-6) {
+          applyHit(
+            enc, c.source, enc.nextAttackId++, e,
+            { ...caster.stats, damage: c.damage, forcedElement: 'fire' },
+            undefined, 'wizard-cinderheart-cataclysm', true, false, false,
+          );
+        }
+      }
+    }
+    enc.pendingCinderheartBlasts = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingAstralDetonations && enc.pendingAstralDetonations.length > 0) {
+    const kept: PendingAstralDetonation[] = [];
+    for (const d of enc.pendingAstralDetonations) {
+      if (enc.timeMs < d.dueMs) { kept.push(d); continue; }
+      const caster = enc.actors.find((a) => a.id === d.source);
+      if (!caster) continue;
+      enc.events.push({ t: enc.timeMs, type: 'astral-convergence', source: d.source, at: { ...d.center }, radius: d.radius, element: d.element });
+      for (const e of enemiesOf(enc, caster)) {
+        if (dist(e.pos, d.center) <= d.radius + bodyRadius(e) + 1e-6) {
+          applyHit(
+            enc, d.source, enc.nextAttackId++, e,
+            { ...caster.stats, damage: d.damage, forcedElement: d.element },
+            undefined, 'wizard-astral-convergence', true, false, false,
+          );
+        }
+      }
+    }
+    enc.pendingAstralDetonations = kept.length > 0 ? kept : undefined;
+  }
+  if (enc.pendingRelentlessPunches && enc.pendingRelentlessPunches.length > 0) {
+    const kept: PendingRelentlessPunch[] = [];
+    for (const rp of enc.pendingRelentlessPunches) {
+      if (enc.timeMs < rp.dueMs) { kept.push(rp); continue; }
+      const caster = enc.actors.find((a) => a.id === rp.source);
+      const target = enc.actors.find((a) => a.id === rp.targetId);
+      if (!caster || !target || !living(target)) continue;
+      enc.events.push({ t: enc.timeMs, type: 'relentless-combination', source: rp.source, target: rp.targetId, at: { ...target.pos } });
+      applyHit(
+        enc, rp.source, rp.attackId, target,
+        { ...caster.stats, damage: rp.damage, critChancePct: 0, guaranteedHit: true },
+        undefined, 'brawler-relentless-combination', true, false, false,
+      );
+    }
+    enc.pendingRelentlessPunches = kept.length > 0 ? kept : undefined;
+  }
   // Priest Sanctuary 5s 3x3 healing field (auto-triggers when someone in 3x3 range is < 80% HP and off 20s CD).
   const priests = enc.arenaDuel
     ? enc.actors.filter((a) => a.caster === 'priest' && living(a))
@@ -6927,7 +8620,8 @@ function releaseProjectile(
     kind,
     visual: shot.visual,
     ...(atk.fieldAim && (shot.visual === 'miasma-flask' || shot.visual === 'catalytic-flask')
-      ? { groundAim: { ...atk.fieldAim } } : {}),
+      ? { groundAim: { ...atk.fieldAim } } : enc.duelControls && atk.fieldAim && canAttack(caster, target)
+        ? { duelAim: duelShotEnd(caster, atk.fieldAim, shot.skillId) } : {}),
     origin: { ...caster.pos },
     ...(caster.gunner || shot.skillId ? { weaponId: caster.equippedWeaponId } : {}),
     skillId: shot.skillId,
@@ -6993,12 +8687,46 @@ function stepPiercingArrow(enc: Encounter, p: Projectile, pierce: NonNullable<Pr
     );
     if (p.skillId === HORIZON_PIERCER) {
       enc.events.push({ t: enc.timeMs, type: 'horizon-piercer-hit', source: p.source, target: enemy.id, at: { ...enemy.pos }, longshot });
+      if (isPrimary) {
+        const caster = enc.actors.find((a) => a.id === p.source);
+        if (caster && caster.equippedWeaponId === FROSTVEIL_RICOCHET.weaponId) {
+          const next = enemiesOf(enc, caster)
+            .filter((e) => e.id !== enemy.id && dist(enemy.pos, e.pos) <= FROSTVEIL_RICOCHET.radius + bodyRadius(e) + 1e-6)
+            .sort((a, b) => dist(enemy.pos, a.pos) - dist(enemy.pos, b.pos))[0];
+          if (next) {
+            const ricoDmg = Math.max(1, Math.round(hitDamage * FROSTVEIL_RICOCHET.damagePct));
+            const res = applyHit(
+              enc, p.source, p.attackId, next,
+              { ...caster.stats, damage: ricoDmg, critChancePct: 0, guaranteedHit: true, forcedElement: 'water' },
+              undefined, 'archer-frostveil-ricochet', true, false, false,
+            );
+            if (res && !res.immune && living(next)) {
+              const slowPct = next.boss ? Math.min(FROSTVEIL_RICOCHET.slowPct, SKILL_TUNING.frostNova.bossSlowPct) : FROSTVEIL_RICOCHET.slowPct;
+              if (!(next.enchantFrost && next.enchantFrost.untilMs > enc.timeMs && next.enchantFrost.slowPct > slowPct)) {
+                next.enchantFrost = { slowPct, untilMs: enc.timeMs + FROSTVEIL_RICOCHET.slowMs };
+              }
+            }
+            enc.events.push({
+              t: enc.timeMs, type: 'frostveil-ricochet', source: p.source, target: next.id,
+              from: { ...enemy.pos }, to: { ...next.pos },
+            });
+          }
+        }
+      }
     }
   }
   p.pos = next;
   p.travelled += step;
   p.lifetimeMs -= dt;
   return step < d && p.lifetimeMs > 0 && pierce.hitIds.length < maxHits;
+}
+
+function duelShotEnd(caster: Combatant, aim: GridPoint, skillId: string | null): GridPoint {
+  const dx = aim.gx - caster.pos.gx;
+  const dy = aim.gy - caster.pos.gy;
+  const range = (skillId ? SKILL_COMBAT_BY_ID[skillId]?.range : 0) || caster.stats.range;
+  const scale = Math.min(1, range / Math.max(1e-6, Math.hypot(dx, dy)));
+  return { gx: caster.pos.gx + dx * scale, gy: caster.pos.gy + dy * scale };
 }
 
 /** Advance projectiles; a hit lands when this step's travel reaches the target's radius. */
@@ -7015,7 +8743,7 @@ function stepProjectiles(enc: Encounter, dt: number): void {
       enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'target-lost' });
       continue;
     }
-    const destination = p.groundAim ?? target.pos;
+    const destination = p.duelAim ?? p.groundAim ?? target.pos;
     if ((p.skillId === 'samurai-scarlet-crescent' || p.visual === 'catalytic-flask')
       && !lineClear(enc.room, p.pos, destination)) {
       enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'lifetime' });
@@ -7023,8 +8751,16 @@ function stepProjectiles(enc: Encounter, dt: number): void {
     }
     const d = dist(p.pos, destination);
     const step = (p.speed * dt) / 1000;
-    if (d - PROJECTILE.hitRadius <= step) {
-      p.travelled += Math.max(0, d - PROJECTILE.hitRadius);
+    const progress = d > 0 ? Math.min(1, step / d) : 0;
+    const next = { gx: p.pos.gx + (destination.gx - p.pos.gx) * progress, gy: p.pos.gy + (destination.gy - p.pos.gy) * progress };
+    if (p.duelAim && !lineClear(enc.room, p.pos, next)) {
+      enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'contact' });
+      continue;
+    }
+    const contact = p.duelAim ? segmentDistance(target.pos, p.pos, next) <= PROJECTILE.hitRadius + bodyRadius(target)
+      : d - PROJECTILE.hitRadius <= step;
+    if (contact) {
+      p.travelled += p.duelAim ? dist(p.pos, next) : Math.max(0, d - PROJECTILE.hitRadius);
       const undead = target.monster !== null && UNDEAD.has(target.monster);
       const damage = undead && p.undeadMul !== 1 ? Math.round(p.damage * p.undeadMul) : p.damage;
       if (p.aoeStun) {
@@ -7039,7 +8775,28 @@ function stepProjectiles(enc: Encounter, dt: number): void {
         continue;
       }
       if (p.visual === 'ward-ring') {
-        grantShield(enc, p.source, target, SAGE.ward, p.damage, SKILL_COMBAT_BY_ID[SAGE.ward].durationMs);
+        const durationMs = SKILL_COMBAT_BY_ID[SAGE.ward].durationMs;
+        grantShield(enc, p.source, target, SAGE.ward, p.damage, durationMs);
+        const caster = enc.actors.find((a) => a.id === p.source && a.team === target.team);
+        if (caster && caster.equippedWeaponId === 'sanctum-grimoire') {
+          const center = cellOf(target.pos);
+          const lowest = enc.actors
+            .filter((a) => a.team === target.team && living(a))
+            .filter((a) => {
+              const c = cellOf(a.pos);
+              return Math.abs(c.gx - center.gx) <= 1 && Math.abs(c.gy - center.gy) <= 1;
+            })
+            .sort((a, b) => (a.hp / a.stats.maxHp) - (b.hp / b.stats.maxHp))[0];
+          if (lowest) {
+            const bonusAmt = Math.round(p.damage * 0.25);
+            const shieldAmt = lowest.id === target.id ? p.damage + bonusAmt : bonusAmt;
+            grantShield(enc, p.source, lowest, 'aegis-sage-sanctuary-aegis', shieldAmt, durationMs);
+            enc.events.push({
+              t: enc.timeMs, type: 'sanctuary-aegis', source: p.source, target: lowest.id,
+              at: { ...lowest.pos }, durationMs,
+            });
+          }
+        }
         enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'contact' });
         continue;
       }
@@ -7081,6 +8838,15 @@ function stepProjectiles(enc: Encounter, dt: number): void {
           }
         }
         enc.events.push({ t: enc.timeMs, type: 'catalytic-impact', at, poisoned });
+        if (source && source.equippedWeaponId === ALCHEMICAL_OVERREACTION.weaponId) {
+          (enc.pendingOverreactions ??= []).push({
+            source: p.source,
+            attackId: p.attackId,
+            center: { ...at },
+            atMs: enc.timeMs + ALCHEMICAL_OVERREACTION.delayMs,
+            damage: Math.max(1, Math.round(damage * ALCHEMICAL_OVERREACTION.damagePct)),
+          });
+        }
         enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'contact' });
         continue;
       }
@@ -7207,10 +8973,10 @@ function stepProjectiles(enc: Encounter, dt: number): void {
       }
       continue;
     }
-    p.pos = { gx: p.pos.gx + ((destination.gx - p.pos.gx) / d) * step, gy: p.pos.gy + ((destination.gy - p.pos.gy) / d) * step };
+    p.pos = next;
     p.travelled += step;
     p.lifetimeMs -= dt;
-    if (p.lifetimeMs <= 0) {
+    if (p.lifetimeMs <= 0 || (p.duelAim && d <= step)) {
       enc.events.push({ t: enc.timeMs, type: 'projectile-expire', projectileId: p.id, reason: 'lifetime' });
       continue;
     }
@@ -7672,7 +9438,7 @@ function pickFieldEngagement(enc: Encounter, actor: Combatant, taunter: Combatan
   const following = detour && dist(detour.targetPos, detour.target.pos) < 1.25 ? detour.target : null;
   const candidates: { target: Combatant; gap: number }[] = [];
   for (const target of enc.actors) {
-    if (target.hp <= 0 || !living(target) || !canAttack(actor, target)) continue;
+    if (target.hp <= 0 || !living(target) || !canAutoEngage(actor, target)) continue;
     const gap = dist(actor.pos, target.pos);
     if (target === taunter || target === following
         || gap <= Math.max(actor.stats.aggroRange, effectiveAttackRange(actor, target))) {
@@ -7802,8 +9568,8 @@ function fieldAimShape(id: string) {
   }
 }
 
-export function cancelFieldCast(enc: Encounter): void {
-  const control = enc.fieldControl;
+export function cancelFieldCast(enc: Encounter, actorId = enc.fieldControl?.leaderId): void {
+  const control = fieldControlFor(enc, actorId);
   if (!control) return;
   enc.queuedSkills = enc.queuedSkills.filter(q => q.actorId !== control.leaderId);
   control.feedback = '';
@@ -7912,9 +9678,17 @@ function tryAimedFieldSkill(enc: Encounter, actor: Combatant, dt: number): boole
   const recipient = pursuit ? enc.actors.find(a => a.id === pursuit && a.hp > 0 && living(a)
     && (request?.aim?.allyId ? a.team === actor.team : canAttack(actor, a))) : undefined;
   if (pursuit && !recipient) {
-    cancelFieldCast(enc);
-    enc.fieldControl!.feedback = 'Target lost';
+    cancelFieldCast(enc, actor.id);
+    fieldControlFor(enc, actor.id)!.feedback = 'Target lost';
     setState(actor, 'idle');
+    return true;
+  }
+  const manualShot = enc.duelControls && recipient && request?.aim?.point;
+  if (manualShot) {
+    if (actor.cooldownMs <= 0 && consumeQueuedSkill(enc, actor, request.skillId, undefined, true, true)) {
+      faceToward(enc, actor, manualShot);
+      startAttack(enc, actor, recipient, request.skillId, undefined, undefined, manualShot);
+    }
     return true;
   }
   const point = recipient?.pos ?? request?.aim?.point;
@@ -7927,14 +9701,14 @@ function tryAimedFieldSkill(enc: Encounter, actor: Combatant, dt: number): boole
   }
   if (!request || !point || RETREAT_BY_ID[request.skillId]) return false;
   const preview = fieldAimPreview(enc, actor, request.skillId, point);
-  const control = enc.fieldControl!;
+  const control = fieldControlFor(enc, actor.id)!;
   if (!skillReady(actor, request.skillId, enc.timeMs)
     || (request.skillId === METEOR_KNUCKLE && brawlerMomentumCount(actor, enc.timeMs) < BRAWLER_REWORK.meteorMinStacks)) {
-    cancelFieldCast(enc);
+    cancelFieldCast(enc, actor.id);
     control.feedback = 'Skill unavailable';
     return true;
   }
-  if (preview?.walk && preview.center && preview.range && request.route) {
+  if (!enc.duelControls && preview?.walk && preview.center && preview.range && request.route) {
     const { center, range } = preview;
     const floor = (cell: Cell) => isFloor(enc.room, cell);
     const footprint = actor.anim.footprintTiles;
@@ -7967,7 +9741,7 @@ function tryAimedFieldSkill(enc: Encounter, actor: Combatant, dt: number): boole
     }
     const goal = path[0];
     if (!goal || !walkSegmentClear(actor.pos, goal, floor, footprint)) {
-      cancelFieldCast(enc);
+      cancelFieldCast(enc, actor.id);
       control.feedback = 'Cannot reach cast range';
       setState(actor, 'idle');
       return true;
@@ -8753,7 +10527,7 @@ function tryNewActive(enc: Encounter, actor: Combatant, target: Combatant | null
         .sort(byHealth)[0] ?? null;
     }
     if (!manual && id === 'brawler-grand-slam') {
-      const enemies = enemiesOf(enc, actor);
+      const enemies = enemiesOf(enc, actor).filter((foe) => canAutoEngage(actor, foe));
       const centers = enemies.filter((foe) => canReach(id, foe)).sort((a, b) =>
         Number(b === target) - Number(a === target));
       return centers.find((center) => enemies.some((foe) => foe !== center
@@ -8806,8 +10580,8 @@ function movementStep(enc: Encounter, actor: Combatant, combatDt: number): numbe
     phantomAmbushSlowFactor(actor.phantomAmbushSlowUntilMs, enc.timeMs), trinitySlowFactor(actor.trinitySlowUntilMs, enc.timeMs)) * combatDt / 1000;
 }
 
-export function requestFieldMove(enc: Encounter, point: GridPoint): boolean {
-  const control = enc.fieldControl;
+export function requestFieldMove(enc: Encounter, point: GridPoint, actorId = enc.fieldControl?.leaderId): boolean {
+  const control = fieldControlFor(enc, actorId);
   const actor = enc.actors.find(a => a.id === control?.leaderId && a.hp > 0 && living(a));
   if (!control || !actor || enc.winner !== null) return false;
   const floor = (cell: Cell) => isFloor(enc.room, cell);
@@ -8832,7 +10606,7 @@ export function requestFieldMove(enc: Encounter, point: GridPoint): boolean {
     control.feedback = 'Cannot walk there';
     return false;
   }
-  cancelFieldCast(enc);
+  cancelFieldCast(enc, actorId);
   control.reservedSkill = null;
   control.attackUntil = 0;
   control.attackTargetId = undefined;
@@ -8986,6 +10760,11 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   if (actor.tempoBreak && enc.timeMs >= actor.tempoBreak.untilMs) actor.tempoBreak = null;
   if (actor.appraiseMark && enc.timeMs > actor.appraiseMark.untilMs) actor.appraiseMark = null;
   if (actor.heavyOverheadDefUntilMs !== undefined && enc.timeMs > actor.heavyOverheadDefUntilMs) actor.heavyOverheadDefUntilMs = undefined;
+  if (actor.goldenCrushingDefUntilMs !== undefined && enc.timeMs > actor.goldenCrushingDefUntilMs) actor.goldenCrushingDefUntilMs = undefined;
+  if (actor.bullionCritDmgUntilMs !== undefined && enc.timeMs > actor.bullionCritDmgUntilMs) actor.bullionCritDmgUntilMs = undefined;
+  if (actor.covenantWeakenUntilMs !== undefined && enc.timeMs > actor.covenantWeakenUntilMs) actor.covenantWeakenUntilMs = undefined;
+  if (actor.seraphicDrUntilMs !== undefined && enc.timeMs > actor.seraphicDrUntilMs) actor.seraphicDrUntilMs = undefined;
+  if (actor.emberglassDrUntilMs !== undefined && enc.timeMs > actor.emberglassDrUntilMs) actor.emberglassDrUntilMs = undefined;
   if (actor.dragonrendWeakenUntilMs !== undefined && enc.timeMs > actor.dragonrendWeakenUntilMs) actor.dragonrendWeakenUntilMs = undefined;
   if (actor.evasion && enc.timeMs > actor.evasion.untilMs) actor.evasion = null;
   if (actor.taunt && enc.timeMs > actor.taunt.untilMs) actor.taunt = null;
@@ -9139,7 +10918,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     //NO IDLE PAUSE ANIMATION DURING BASIC ATTACK
     if (cueTime >= atk.lengthMs) {
       actor.attack = null;
-      actor.cooldownMs = actor.team === 'hero' && !actor.summon && !atk.skillId ? 0 : actor.stats.recoveryMs / atk.timeScale;
+      actor.cooldownMs = (actor.team === 'hero' || enc.duelControls?.has(actor.id)) && !actor.summon && !atk.skillId ? 0 : actor.stats.recoveryMs / atk.timeScale;
       if (atk.skillId) actor.cooldownMs *= postSkillRecoveryMultiplier(actor.stats);
       if (actor.cardCombat?.quickRecovery) {
         actor.cooldownMs *= 0.75;
@@ -9165,7 +10944,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     if (!moved) setState(actor, 'idle');
   };
   if (control && enc.winner === null) {
-    if (steering && queuedSkill(enc, actor)?.route) cancelFieldCast(enc);
+    if (steering && queuedSkill(enc, actor)?.route) cancelFieldCast(enc, actor.id);
     if (control.reservedSkill) { stand(); return; }
     if (tryAimedFieldSkill(enc, actor, combatDt)) return;
   } else if (enc.skillMode === 'manual' && actor.team === 'hero' && actor.cooldownMs <= 0
@@ -9211,24 +10990,33 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     if (control.feedback === 'Moving into range') control.feedback = 'Attack request ended';
   }
   const canPursue = !control || ((control.automation.movement || Boolean((control.attackPersist || control.attackPursue) && requestedTarget)) && !steering);
-  const focus = requestedTarget ?? locked;
+  // An inspection or target lock alone must not turn into an automatic attack.
+  const skillTarget = enc.duelControls && queuedSkill(enc, actor)
+    ? candidates.find((enemy) => !enemy.summon && canAttack(actor, enemy))
+    : undefined;
+  const focus = requestedTarget ?? skillTarget ?? (locked && canAutoEngage(actor, locked) ? locked : undefined);
+  const autoTaunter = taunter && canAutoEngage(actor, taunter) ? taunter : null;
   const fieldEngagement = (enc.fieldTargets || control) && canPursue
-    ? focus && !taunter ? fieldChaseGoal(enc, actor, focus, dist(actor.pos, focus.pos)) : pickFieldEngagement(enc, actor, taunter)
+    ? focus && !autoTaunter
+      ? fieldChaseGoal(enc, actor, focus, dist(actor.pos, focus.pos))
+      : pickFieldEngagement(enc, actor, autoTaunter)
     : null;
   let target = (enc.fieldTargets || control)
-    ? fieldEngagement?.target ?? (control ? taunter ?? focus ?? candidates[0] ?? null : null)
+    ? fieldEngagement?.target ?? (control ? autoTaunter ?? focus ?? candidates.find((foe) => canAutoEngage(actor, foe)) ?? null : null)
     : taunter ?? nearestEnemy(enc, actor);
   if (fieldEngagement) enc.fieldTargets?.set(actor, fieldEngagement.target);
-  if (control && target && (target === requestedTarget || Boolean(taunter && requestedTarget)) && actor.cooldownMs <= 0
-    && dist(actor.pos, target.pos) <= effectiveAttackRange(actor, target) && lineClear(enc.room, actor.pos, target.pos)) {
+  if (control && target && (target === requestedTarget || Boolean(autoTaunter && requestedTarget)) && actor.cooldownMs <= 0
+    && (control.duelAttackAim || canBasicHitTarget(enc, actor, target))) {
+    const aim = control.duelAttackAim;
     if (!control.attackPersist) {
       control.attackUntil = 0;
       control.attackTargetId = undefined;
       control.attackPursue = false;
     }
+    control.duelAttackAim = undefined;
     control.feedback = '';
-    faceToward(enc, actor, target.pos);
-    startAttack(enc, actor, target, null);
+    faceToward(enc, actor, aim ?? target.pos);
+    startAttack(enc, actor, target, null, undefined, undefined, aim);
     return;
   }
   if (!enc.fieldTargets && !control && target && !taunter && actor.stats.range <= 2.2 && (actor.blockedMs ?? 0) >= CROWD_BLOCKED_MS) {
@@ -9286,7 +11074,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
   if (actor.crusader && actor.cooldownMs <= 0 && enc.winner === null && enc.waveClearedAt === null
     && skillReady(actor, DIVINE_RETRIBUTION, enc.timeMs)) {
     const ready = (control || enc.skillMode === 'manual') && consumeQueuedSkill(enc, actor, DIVINE_RETRIBUTION)
-      || automaticSkill(enc, actor, DIVINE_RETRIBUTION) && enemiesOf(enc, actor).some((foe) => foe.stats.range >= 2
+      || automaticSkill(enc, actor, DIVINE_RETRIBUTION) && enemiesOf(enc, actor).some((foe) => canAutoEngage(actor, foe) && foe.stats.range >= 2
         && dist(foe.pos, actor.pos) <= Math.max(actor.stats.aggroRange, foe.stats.range));
     if (ready) {
       startAttack(enc, actor, actor, DIVINE_RETRIBUTION);
@@ -9600,26 +11388,29 @@ export function aspdReleaseFactor(effectiveAttackSpeedPct: number): number {
   return Math.max(0, 1 - Math.max(0, effectiveAttackSpeedPct) / INSTANT_RELEASE_ASPD_PCT);
 }
 
-function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride = 0, now = 0, minionHaste = 0, skillId?: string | null) {
+function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride?: number, now = 0, minionHaste = 0, skillId?: string | null) {
   const clip = clipOverride ?? actor.anim.clips.attack;
   const song = actor.songBuff;
+  const harmonicAspd = (actor.harmonicResonanceUntilMs ?? 0) > now ? HARMONIC_RESONANCE.aspdPct : 0;
+  const harmonicCspd = (actor.harmonicResonanceUntilMs ?? 0) > now ? HARMONIC_RESONANCE.cspdPct : 0;
+  const symphonyAspd = actor.eternalSymphonyActive ? ETERNAL_SYMPHONY.aspdPct : 0;
+  const symphonyCspd = actor.eternalSymphonyActive ? ETERNAL_SYMPHONY.cspdPct : 0;
   const intentSpeed = actor.killingIntentUntilMs !== undefined ? skillStatusEffect('rogue-killing-intent').value : 0;
   const triggerRushSpeed = actor.triggerRush && actor.triggerRush.untilMs > now ? GUNNER_REWORK.triggerRushAspdPct : 0;
   const swordSlashSpeed = (actor.swordSlashUntilMs ?? 0) > now ? WARDEN_REWORK.swordSlashAspdPct : 0;
-  const bonusSpeed = Math.min(SKILL_CAPS.skillHastePct, intentSpeed + triggerRushSpeed + swordSlashSpeed + (actor.soulBurstHaste ?? 0) + (song?.attackSpeedPct ?? 0) + (actor.archerPoisePct ?? 0) + (actor.bladeRhythm?.speedPct ?? 0) + (actor.alchemistHaste?.speedPct ?? 0) + (actor.enGarde?.speedPct ?? 0));
+  const bonusSpeed = Math.min(SKILL_CAPS.skillHastePct, intentSpeed + triggerRushSpeed + swordSlashSpeed + (actor.soulBurstHaste ?? 0) + (song?.attackSpeedPct ?? 0) + harmonicAspd + symphonyAspd + (actor.archerPoisePct ?? 0) + (actor.bladeRhythm?.speedPct ?? 0) + (actor.alchemistHaste?.speedPct ?? 0) + (actor.enGarde?.speedPct ?? 0));
   const timeScale = attackTimeScale(actor.stats, actor.summon ? minionHaste : bonusSpeed - (lanternPrisonSlow(actor, now) ? 15 : 0))
     * petalWoundFactor(actor, now);
   // Cast Speed scales windup to release for casters. Attack speed scales the rest of the cycle.
   const isCasterWindup = Boolean(actor.caster || actor.bard || actor.anim === AEGIS_SAGE_ANIM || (isLanternClass(actor.anim.id) && clipOverride));
   const tempoCastMul = actor.tempoBreak && actor.tempoBreak.untilMs > now ? 1 - actor.tempoBreak.castCutPct / 100 : 1;
   const windupScale = isCasterWindup
-    ? Math.max(.05, 1 + (Math.max(0, actor.stats.castSpeedPct + (song?.castSpeedPct ?? 0)) + lanternCastSpeedBonusPct(actor, now) - (lanternPrisonSlow(actor, now) ? 15 : 0)) / 100) * tempoCastMul
+    ? Math.max(.05, 1 + (Math.max(0, actor.stats.castSpeedPct + (song?.castSpeedPct ?? 0) + harmonicCspd + symphonyCspd) + lanternCastSpeedBonusPct(actor, now) - (lanternPrisonSlow(actor, now) ? 15 : 0)) / 100) * tempoCastMul
     : timeScale;
   const impactClipMs = impactTimeMs(clip);
-  const castMs = castMsOverride > 0 ? castMsOverride : 0;
   let impactMs: number;
-  if (castMs > 0) {
-    impactMs = castMs;
+  if (castMsOverride !== undefined) {
+    impactMs = castMsOverride;
   } else if (isAspdInstantReleaseSkill(skillId) && timeScale > 1) {
     const baseWindupMs = isCasterWindup ? impactClipMs / windupScale : impactClipMs;
     impactMs = baseWindupMs * aspdReleaseFactor((timeScale - 1) * 100);
@@ -9627,7 +11418,7 @@ function attackTiming(actor: Combatant, clipOverride?: ClipDef, castMsOverride =
     impactMs = impactClipMs / windupScale;
   }
   const lengthMs = impactMs + (clipLengthMs(clip) - impactClipMs) / timeScale;
-  return { impactMs, lengthMs, timeScale, windupScale, impactClipMs, castMs };
+  return { impactMs, lengthMs, timeScale, windupScale, impactClipMs, castMs: castMsOverride ?? 0 };
 }
 
 /** Attack clip plus recovery: the time between attacks in range. */
@@ -9641,11 +11432,11 @@ export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidS
   // Allow for sub-millisecond drift from adding 60 Hz steps to the encounter clock.
   const previousRegenTick = Math.floor((enc.timeMs + 0.001) / REGEN_INTERVAL_MS);
   enc.timeMs += dt;
-  if (enc.fieldControl && enc.queuedSkills.length) {
-    const control = enc.fieldControl;
+  if ((enc.fieldControl || enc.duelControls) && enc.queuedSkills.length) {
     enc.queuedSkills = enc.queuedSkills.filter((q) => {
       if (q.expiresAt === undefined || q.expiresAt >= enc.timeMs) return true;
-      if (q.actorId === control.leaderId) control.feedback = 'Could not cast here';
+      const control = fieldControlFor(enc, q.actorId);
+      if (control) control.feedback = 'Could not cast here';
       return false;
     });
   }
@@ -9726,6 +11517,32 @@ export function stepEncounter(enc: Encounter, dt: number = STEP_MS, raid?: RaidS
       enc.miasmaPools = [];
       enc.pendingVolatileHits = [];
       enc.pendingDominoes = [];
+      enc.pendingFrozenHarvests = undefined;
+      enc.bloodDominions = undefined;
+      enc.pendingOverreactions = undefined;
+      enc.pendingGrandReactions = undefined;
+      enc.celestialArrowfalls = undefined;
+  enc.eternalSymphonies = undefined;
+  enc.pendingRelentlessPunches = undefined;
+  enc.divineBastions = undefined;
+  enc.pendingPermafrostShatters = undefined;
+  enc.pendingBorealCollapses = undefined;
+  enc.pendingPiercingFangs = undefined;
+  enc.pendingDragonfalls = undefined;
+  enc.primordialForests = undefined;
+  enc.pendingGlacialRipostes = undefined;
+  enc.pendingStarpointThrusts = undefined;
+  enc.pendingOverclockedBullets = undefined;
+  enc.pendingSovereignArtillery = undefined;
+  enc.pendingGoldenCrushing = undefined;
+  enc.pendingBullionCataclysm = undefined;
+  enc.covenantZones = undefined;
+  enc.pendingEclipseShurikens = undefined;
+  enc.seraphicZones = undefined;
+  enc.pendingNightshadeSlashes = undefined;
+  enc.pendingEmberglassSlashes = undefined;
+  enc.pendingCinderheartBlasts = undefined;
+  enc.pendingAstralDetonations = undefined;
       enc.sageCasts = [];
       enc.voidSingularity = undefined;
       if (enc.winner === 'hero') {

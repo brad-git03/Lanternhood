@@ -26,7 +26,7 @@ import { facingFromGridDelta, type GridPoint } from './iso';
 import { equippedActiveSkillsMap, getTroopProgress, type Progression } from './progression';
 import { seedFromString } from './rng';
 import { cellCenter, cellOf, CRYPT_ROOM, isFloor, type RoomDef } from './room';
-import { deriveStats, ROSTER } from './troops';
+import { castSpeedWithHaste, deriveStats, ROSTER } from './troops';
 
 export const GUILD_WAR_CONSTANTS = {
   matchDurationMs: 180_000,
@@ -235,7 +235,7 @@ function scaleStats(base: CombatStats, scale: number, tier: number, isChampion?:
     damage: Math.max(2, Math.round(base.damage * scale * (isChampion ? 1.2 : 1))),
     magicAttack: Math.max(0, Math.round(base.magicAttack * scale * (isChampion ? 1.2 : 1))),
     attackSpeedPct: base.attackSpeedPct + speedBonus,
-    castSpeedPct: base.castSpeedPct + speedBonus,
+    castSpeedPct: castSpeedWithHaste(base.castSpeedPct, speedBonus),
     recoveryMs: Math.max(220, Math.round(base.recoveryMs * Math.max(0.65, 0.92 - tier * 0.05))),
     aggroRange: Math.max(base.aggroRange, 8.0),
     // Provisional: the rival's mana pool and regen grow with its stat scale.

@@ -255,8 +255,8 @@ describe('Wizard skill casting', () => {
     expect(skillBaseCastMs('wizard-storm-rain', 3)).toBe(1500);
     expect(skillBaseCastMs('wizard-firebolt', 1)).toBe(250);
     expect(skillBaseCastMs('wizard-firebolt', 4)).toBe(250);
-    expect(skillCastMs('wizard-storm-rain', 1, 25)).toBe(1200);
-    expect(skillCastMs('wizard-firebolt', 1, 25)).toBe(200);
+    expect(skillCastMs('wizard-storm-rain', 1, 20)).toBe(1200);
+    expect(skillCastMs('wizard-firebolt', 1, 20)).toBe(200);
     expect(skillCastMs('warden-tempered-strike', 5, 25)).toBe(0);
   });
 
@@ -279,9 +279,8 @@ describe('Wizard skill casting', () => {
     expect(rel.t - start.t).toBeGreaterThanOrEqual(250 - 1e-6);
     expect(rel.t - start.t).toBeLessThan(250 + 17);
 
-    // The 25 points contribute +25% cast speed and the five milestones add +50%.
     const fastStats = deriveStats(WIZARD_TROOP, { ...createProgression().attributes, dex: 25 });
-    expect(fastStats.castSpeedPct).toBe(75);
+    expect(fastStats.castSpeedPct).toBe(12.5);
     const fast = createEncounter(
       { ...party, waves: [[skel('a', 2, -1, { maxHp: 300 })]] },
       { seed: 4, skillLevels: { 'wizard-firebolt': 2 }, troopStats: { wizard: fastStats } },
@@ -291,9 +290,36 @@ describe('Wizard skill casting', () => {
     run(fast, (e) => ofType(e, 'cast-release').some((r) => r.attackId === fastId));
     const fastStart = casts(fast, 'wizard-firebolt')[0];
     const fastRel = ofType(fast, 'cast-release').find((r) => r.attackId === fastId)!;
-    const fastDuration = 250 / 1.75;
+    const fastDuration = Math.round(250 * 0.875);
     expect(fastRel.t - fastStart.t).toBeGreaterThanOrEqual(fastDuration - 1e-6);
     expect(fastRel.t - fastStart.t).toBeLessThan(fastDuration + 17);
+  });
+
+  it('requires DEX and equipment to reach instant casts while retaining the Jupitel release animation', () => {
+    const attributes = createProgression().attributes;
+    const equipped = { weapon: 'ashwood-wand' } as const;
+    const gear = { 'ashwood-wand': { castSpeedPct: 100 } };
+    const onlyDex = deriveStats(WIZARD_TROOP, { ...attributes, dex: 99 });
+    const onlyGear = deriveStats(WIZARD_TROOP, attributes, equipped, gear);
+    const both = deriveStats(WIZARD_TROOP, { ...attributes, dex: 80 }, equipped, gear);
+    expect([onlyDex.castSpeedPct, onlyGear.castSpeedPct, both.castSpeedPct]).toEqual([40, 60, 100]);
+    expect([onlyDex.castSpeedSources, onlyGear.castSpeedSources, both.castSpeedSources]).toEqual([
+      { dexPct: 40, gearPct: 0 }, { dexPct: 0, gearPct: 60 }, { dexPct: 40, gearPct: 60 },
+    ]);
+    expect([onlyDex, onlyGear, both].map((stats) => skillCastMs('wizard-firebolt', 1, stats.castSpeedPct))).toEqual([150, 100, 0]);
+    expect(deriveStats(WIZARD_TROOP, attributes, equipped, gear, undefined, undefined, 100).castSpeedPct).toBeLessThan(100);
+
+    for (const skillId of ['wizard-firebolt', 'wizard-jupitel-blast']) {
+      const enc = createEncounter({ ...party, waves: [[skel('a', 2, -1, { maxHp: 1000, damage: 0 })]] }, {
+        seed: 4, skillMode: 'manual', troopStats: { wizard: both }, equippedActiveSkills: { wizard: [skillId] },
+      });
+      const wizard = actor(enc, 'wizard');
+      expect(queueManualSkill(enc, wizard.id, skillId)).toBe(true);
+      run(enc, () => wizard.attack?.skillId === skillId, 3000);
+      expect(wizard.attack?.castMs).toBe(0);
+      if (skillId === 'wizard-firebolt') expect(wizard.attack?.impactMs).toBe(0);
+      else expect(wizard.attack?.impactMs).toBeGreaterThan(0);
+    }
   });
 
   it('Storm Rain channels 1.5s before placing the storm mark', () => {

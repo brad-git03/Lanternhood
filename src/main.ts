@@ -5,6 +5,7 @@ import { clearPwaCachesAndReload, mountPwaUpdateBanner } from './ui/pwaUpdate';
 import { initNativeAndroid } from './ui/nativeAndroid';
 import { showLoginScreen } from './ui/loginScreen';
 import { mountMapLoading } from './ui/mapLoading';
+import { DUEL_SESSION_KEY } from './server/duelProtocol';
 
 mountPwaUpdateBanner();
 initNativeAndroid();
@@ -29,9 +30,28 @@ async function recoverStaleAssets(): Promise<void> {
 async function start(): Promise<void> {
   const store = new ProgressionStore();
   await store.load();
-  // Begin preloading Phaser and the game bundle in the background while the player is on the login screen.
+  let titleDuel: Promise<ReturnType<typeof import('./titleDuel')['mountTitleDuel']>> | undefined;
+  let leavingTitle = false;
+  function openTitleDuel(resume = false) {
+    titleDuel ??= import('./titleDuel').then(({ mountTitleDuel }) => mountTitleDuel(mapLoading));
+    void titleDuel.then((duel) => {
+      if (leavingTitle) return;
+      if (resume) duel.resume();
+      else duel.open();
+    }).catch(() => {
+      titleDuel = undefined;
+      const status = document.getElementById('login-status');
+      if (status) status.textContent = 'Could not open the duel menu. Try again.';
+    });
+  }
+  const activeAccount = await showLoginScreen(store, () => openTitleDuel(), () => {
+    try {
+      if (sessionStorage.getItem(DUEL_SESSION_KEY)) openTitleDuel(true);
+    } catch { /* Session storage may be unavailable. */ }
+  });
+  leavingTitle = true;
+  if (titleDuel) await titleDuel.then((duel) => duel.destroy()).catch(() => {});
   const gameBootPromise = import('./gameBoot');
-  const activeAccount = await showLoginScreen(store);
 
   const onReady: { showTitle: (() => void) | null } = { showTitle: null };
   await mapLoading.show(

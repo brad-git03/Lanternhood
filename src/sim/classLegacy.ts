@@ -1251,7 +1251,7 @@ export const CLASS_LEGACIES: readonly LegacyDefinition[] = [
       },
     ],
     recipe: {
-      id: 'forge-eldergrove-spire', itemId: 'eldergrove-spire', marks: 120_000,
+      id: 'forge-eldergrove-spire', itemId: 'heart-of-yggdrasil', marks: 120_000,
       items: { 'charred-heartwood': 40, 'golden-sap': 30, 'woven-gloamroot-bark': 10, 'gloamroot-dusk-stone': 3 },
     },
     dialogue: {
@@ -1330,7 +1330,7 @@ export const CLASS_LEGACIES: readonly LegacyDefinition[] = [
       },
     ],
     recipe: {
-      id: 'forge-gravewarden-grimoire', itemId: 'gravewarden-grimoire', marks: 135_000,
+      id: 'forge-gravewarden-grimoire', itemId: 'codex-of-the-fallen', marks: 135_000,
       items: { 'chipped-bone': 40, 'fen-mycelium-dust': 30, 'ancient-mycelium-bark': 10, 'mirewood-bog-stone': 3 },
     },
     dialogue: {
@@ -1409,7 +1409,7 @@ export const CLASS_LEGACIES: readonly LegacyDefinition[] = [
       },
     ],
     recipe: {
-      id: 'forge-permafrost-scepter', itemId: 'permafrost-scepter', marks: 135_000,
+      id: 'forge-permafrost-scepter', itemId: 'shard-of-permafrost', marks: 135_000,
       items: { 'glacial-ice-shard': 40, 'permafrost-crystal': 30, 'runed-permafrost-plate': 10, 'frostveil-glacial-stone': 3 },
     },
     dialogue: {

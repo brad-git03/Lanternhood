@@ -236,7 +236,7 @@ describe('Wizard Class Legacy', () => {
       name: 'Cinderheart Rod',
       rarity: 'legendary',
       allowedTroops: ['wizard'],
-      description: 'Ember-cored rod that empowers Firebolt and Storm Rain with cinder splash.',
+      description: 'Volcanic ember rod. Cinderheart Cataclysm: Firebolt triggers a 1.5-tile Fire explosion 400 ms later for 40% of its total base damage.',
     });
   });
 
@@ -1480,7 +1480,7 @@ describe('Druid Class Legacy', () => {
     ].flatMap((monster) => monster.drops.map(({ itemId }) => itemId));
     expect(drops).toEqual(expect.arrayContaining([...Object.keys(druid.delivery), ...Object.keys(druid.recipe.items)]));
     expect(EQUIPMENT_BY_ID[druid.recipe.itemId]).toMatchObject({
-      name: 'Eldergrove Spire',
+      name: 'Heart of Yggdrasil',
       rarity: 'legendary',
       element: 'earth',
       allowedTroops: ['druid'],
@@ -1535,12 +1535,12 @@ describe('Druid Class Legacy', () => {
     const supplied = { ...completed, marks: druid.recipe.marks, items: { ...druid.recipe.items } };
     expect(attemptForge({ ...supplied, marks: druid.recipe.marks - 1 }, druid.recipe.id, 0.999, 42, 0).ok).toBe(false);
     const forged = attemptForge(supplied, druid.recipe.id, 0.999, 42, 0);
-    expect(forged).toMatchObject({ ok: true, succeeded: true, chancePct: 100, itemId: 'eldergrove-spire' });
+    expect(forged).toMatchObject({ ok: true, succeeded: true, chancePct: 100, itemId: 'heart-of-yggdrasil' });
     if (!forged.ok) throw new Error(forged.reason);
     expect(forged.state.marks).toBe(0);
     expect(forged.state.items).toEqual({});
     expect(forged.state.classLegacies[druid.id]?.crafts).toBe(1);
-    expect(Object.values(forged.state.equipInstances).filter((inst) => inst.itemId === 'eldergrove-spire')).toHaveLength(1);
+    expect(Object.values(forged.state.equipInstances).filter((inst) => inst.itemId === 'heart-of-yggdrasil')).toHaveLength(1);
   });
 });
 
@@ -1573,7 +1573,7 @@ describe('Necromancer Class Legacy', () => {
     ].flatMap((monster) => monster.drops.map(({ itemId }) => itemId));
     expect(drops).toEqual(expect.arrayContaining([...Object.keys(necromancer.delivery), ...Object.keys(necromancer.recipe.items)]));
     expect(EQUIPMENT_BY_ID[necromancer.recipe.itemId]).toMatchObject({
-      name: 'Gravewarden Grimoire',
+      name: 'Codex of the Fallen',
       rarity: 'legendary',
       element: 'shadow',
       allowedTroops: ['necromancer'],
@@ -1628,12 +1628,12 @@ describe('Necromancer Class Legacy', () => {
     const supplied = { ...completed, marks: necromancer.recipe.marks, items: { ...necromancer.recipe.items } };
     expect(attemptForge({ ...supplied, marks: necromancer.recipe.marks - 1 }, necromancer.recipe.id, 0.999, 42, 0).ok).toBe(false);
     const forged = attemptForge(supplied, necromancer.recipe.id, 0.999, 42, 0);
-    expect(forged).toMatchObject({ ok: true, succeeded: true, chancePct: 100, itemId: 'gravewarden-grimoire' });
+    expect(forged).toMatchObject({ ok: true, succeeded: true, chancePct: 100, itemId: 'codex-of-the-fallen' });
     if (!forged.ok) throw new Error(forged.reason);
     expect(forged.state.marks).toBe(0);
     expect(forged.state.items).toEqual({});
     expect(forged.state.classLegacies[necromancer.id]?.crafts).toBe(1);
-    expect(Object.values(forged.state.equipInstances).filter((inst) => inst.itemId === 'gravewarden-grimoire')).toHaveLength(1);
+    expect(Object.values(forged.state.equipInstances).filter((inst) => inst.itemId === 'codex-of-the-fallen')).toHaveLength(1);
   });
 });
 
@@ -1665,7 +1665,7 @@ describe('Cryomancer Class Legacy', () => {
     ].flatMap((monster) => monster.drops.map(({ itemId }) => itemId));
     expect(drops).toEqual(expect.arrayContaining([...Object.keys(cryomancer.delivery), ...Object.keys(cryomancer.recipe.items)]));
     expect(EQUIPMENT_BY_ID[cryomancer.recipe.itemId]).toMatchObject({
-      name: 'Permafrost Scepter',
+      name: 'Shard of Permafrost',
       rarity: 'legendary',
       allowedTroops: ['cryomancer'],
     });
@@ -1719,11 +1719,11 @@ describe('Cryomancer Class Legacy', () => {
     const supplied = { ...completed, marks: cryomancer.recipe.marks, items: { ...cryomancer.recipe.items } };
     expect(attemptForge({ ...supplied, marks: cryomancer.recipe.marks - 1 }, cryomancer.recipe.id, 0.999, 42, 0).ok).toBe(false);
     const forged = attemptForge(supplied, cryomancer.recipe.id, 0.999, 42, 0);
-    expect(forged).toMatchObject({ ok: true, succeeded: true, chancePct: 100, itemId: 'permafrost-scepter' });
+    expect(forged).toMatchObject({ ok: true, succeeded: true, chancePct: 100, itemId: 'shard-of-permafrost' });
     if (!forged.ok) throw new Error(forged.reason);
     expect(forged.state.marks).toBe(0);
     expect(forged.state.items).toEqual({});
     expect(forged.state.classLegacies[cryomancer.id]?.crafts).toBe(1);
-    expect(Object.values(forged.state.equipInstances).filter((inst) => inst.itemId === 'permafrost-scepter')).toHaveLength(1);
+    expect(Object.values(forged.state.equipInstances).filter((inst) => inst.itemId === 'shard-of-permafrost')).toHaveLength(1);
   });
 });

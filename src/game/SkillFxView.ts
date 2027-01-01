@@ -2350,6 +2350,392 @@ export class SkillFxView {
           }
           break;
         }
+        case 'frozen-harvest': {
+          const atPx = project(enc.room.projection, e.at);
+          const source = enc.actors.find((actor) => actor.id === e.source);
+          const slash = this.equippedEffect(source, 'blood-harvest');
+          const visual = this.play(slash ?? FX.reaperCrimsonEclipse, atPx.x, atPx.y, e.t, {},
+            (slash ? REAPER_FX['blood-harvest'].scale : REAPER_FX['crimson-eclipse'].scale) / this.fxScale);
+          visual.sprite.setFlipX(source?.facing === 'sw' || source?.facing === 'nw');
+          if (!slash) visual.sprite.setTint(0x7fd8ff);
+          break;
+        }
+        case 'blood-dominion': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const ring = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x991122, 0.22);
+          ring.setStrokeStyle(2, 0xff3b52, 0.72);
+          ring.setDepth(2);
+          this.scene.tweens.add({
+            targets: ring,
+            alpha: 0,
+            duration: e.durationMs,
+            ease: 'Quad.easeIn',
+            onComplete: () => ring.destroy(),
+          });
+          break;
+        }
+        case 'sanctuary-aegis': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = enc.room.projection.halfW * 0.85;
+          const ry = enc.room.projection.halfH * 0.85;
+          const rune = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x4fb8ff, 0.2);
+          rune.setStrokeStyle(2, 0xf4c95d, 0.9);
+          rune.setDepth(3);
+          this.scene.tweens.add({
+            targets: rune,
+            alpha: 0,
+            duration: Math.min(900, e.durationMs),
+            ease: 'Quad.easeOut',
+            onComplete: () => rune.destroy(),
+          });
+          break;
+        }
+        case 'eternal-sanctuary': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const circle = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x2f8cff, 0.18);
+          circle.setStrokeStyle(2, 0xf4c95d, 0.85);
+          circle.setDepth(2);
+          this.scene.tweens.add({
+            targets: circle,
+            alpha: 0,
+            duration: e.durationMs,
+            ease: 'Quad.easeIn',
+            onComplete: () => circle.destroy(),
+          });
+          break;
+        }
+        case 'alchemical-overreaction': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const blast = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x57d84b, 0.34);
+          blast.setStrokeStyle(2, 0xf4c95d, 0.92);
+          blast.setDepth(4);
+          this.scene.tweens.add({
+            targets: blast,
+            alpha: 0,
+            scaleX: 1.15,
+            scaleY: 1.15,
+            duration: 420,
+            ease: 'Quad.easeOut',
+            onComplete: () => blast.destroy(),
+          });
+          break;
+        }
+        case 'grand-reaction-mark': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = enc.room.projection.halfW * 0.7;
+          const ry = enc.room.projection.halfH * 0.7;
+          const mark = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0xf4c95d, 0.22);
+          mark.setStrokeStyle(2, 0x62e65a, 0.85);
+          mark.setDepth(3);
+          this.scene.tweens.add({
+            targets: mark,
+            alpha: 0.7,
+            scaleX: 1.25,
+            scaleY: 1.25,
+            duration: e.durationMs,
+            ease: 'Quad.easeIn',
+            onComplete: () => mark.destroy(),
+          });
+          break;
+        }
+        case 'grand-reaction-blast': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const blast = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0xf4c95d, 0.42);
+          blast.setStrokeStyle(2, 0x62e65a, 0.95);
+          blast.setDepth(4);
+          const smoke = this.scene.add.ellipse(atPx.x, atPx.y - 8, rx * 1.9, ry * 1.7, 0x2c382c, 0.36);
+          smoke.setDepth(3);
+          this.scene.tweens.add({
+            targets: blast,
+            alpha: 0,
+            scaleX: 1.2,
+            scaleY: 1.2,
+            duration: 380,
+            ease: 'Quad.easeOut',
+            onComplete: () => blast.destroy(),
+          });
+          this.scene.tweens.add({
+            targets: smoke,
+            alpha: 0,
+            y: atPx.y - 26,
+            scaleX: 1.35,
+            scaleY: 1.25,
+            duration: 850,
+            ease: 'Quad.easeOut',
+            onComplete: () => smoke.destroy(),
+          });
+          break;
+        }
+        case 'frostveil-ricochet': {
+          const fromPx = project(enc.room.projection, e.from);
+          const toPx = project(enc.room.projection, e.to);
+          const line = this.scene.add.line(0, 0, fromPx.x, fromPx.y - 12, toPx.x, toPx.y - 12, 0x9ce2ff, 0.9);
+          line.setOrigin(0, 0).setLineWidth(2).setDepth(4);
+          const burst = this.scene.add.ellipse(toPx.x, toPx.y - 8, 22, 12, 0x7fd8ff, 0.6);
+          burst.setStrokeStyle(1, 0xe8fbff, 0.9).setDepth(4);
+          this.scene.tweens.add({ targets: [line, burst], alpha: 0, duration: 280, ease: 'Quad.easeOut', onComplete: () => { line.destroy(); burst.destroy(); } });
+          break;
+        }
+        case 'celestial-arrowfall': {
+          const center = { gx: e.origin.gx + e.aim.gx * 4, gy: e.origin.gy + e.aim.gy * 4 };
+          const atPx = project(enc.room.projection, center);
+          const rx = enc.room.projection.halfW * 2.4;
+          const ry = enc.room.projection.halfH * 2.4;
+          const glow = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0xf6cf62, 0.16);
+          glow.setStrokeStyle(2, 0xfff0b3, 0.75).setDepth(2);
+          this.scene.tweens.add({ targets: glow, alpha: 0, duration: e.durationMs, ease: 'Quad.easeIn', onComplete: () => glow.destroy() });
+          break;
+        }
+        case 'harmonic-resonance': {
+          const source = enc.actors.find((a) => a.id === e.source);
+          if (source) {
+            const atPx = project(enc.room.projection, source.pos);
+            const rx = enc.room.projection.halfW * 1.4;
+            const ry = enc.room.projection.halfH * 1.4;
+            const wave = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0xf5d061, 0.14);
+            wave.setStrokeStyle(2, 0xffe484, 0.85).setDepth(3);
+            this.scene.tweens.add({ targets: wave, alpha: 0, scaleX: 2.2, scaleY: 2.2, duration: 700, ease: 'Quad.easeOut', onComplete: () => wave.destroy() });
+          }
+          break;
+        }
+        case 'eternal-symphony': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const ring = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x9b5de5, 0.18);
+          ring.setStrokeStyle(2, 0xf5d061, 0.9).setDepth(2);
+          this.scene.tweens.add({ targets: ring, alpha: 0, duration: e.durationMs, ease: 'Quad.easeIn', onComplete: () => ring.destroy() });
+          break;
+        }
+        case 'relentless-combination': {
+          const atPx = project(enc.room.projection, e.at);
+          const burst = this.scene.add.ellipse(atPx.x, atPx.y - 14, 30, 16, 0xd63649, 0.55);
+          burst.setStrokeStyle(2, 0xff9aa6, 0.9).setDepth(4);
+          this.scene.tweens.add({ targets: burst, alpha: 0, scaleX: 1.4, scaleY: 1.3, duration: 220, ease: 'Quad.easeOut', onComplete: () => burst.destroy() });
+          break;
+        }
+        case 'titans-final-impact': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const ring = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0xd99b26, 0.25);
+          ring.setStrokeStyle(3, 0xffd27a, 0.95).setDepth(3);
+          this.scene.tweens.add({ targets: ring, alpha: 0, scaleX: 1.12, scaleY: 1.12, duration: 520, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+          break;
+        }
+        case 'dawnbreakers-protection': {
+          const atPx = project(enc.room.projection, e.at);
+          const halo = this.scene.add.ellipse(atPx.x, atPx.y - 10, 42, 24, 0xf6cf62, 0.3);
+          halo.setStrokeStyle(2, 0xfff0b3, 0.95).setDepth(4);
+          this.scene.tweens.add({ targets: halo, alpha: 0, scaleX: 1.3, scaleY: 1.25, duration: 500, ease: 'Quad.easeOut', onComplete: () => halo.destroy() });
+          break;
+        }
+        case 'divine-bastion': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const sanctuary = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0xf6cf62, 0.16);
+          sanctuary.setStrokeStyle(2, 0xfff2c2, 0.9).setDepth(2);
+          this.scene.tweens.add({ targets: sanctuary, alpha: 0, duration: e.durationMs, ease: 'Quad.easeIn', onComplete: () => sanctuary.destroy() });
+          break;
+        }
+        case 'permafrost-shatter': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const burst = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x7fd8ff, 0.28);
+          burst.setStrokeStyle(2, 0xe8fbff, 0.95).setDepth(4);
+          this.scene.tweens.add({ targets: burst, alpha: 0, scaleX: 1.18, scaleY: 1.18, duration: 360, ease: 'Quad.easeOut', onComplete: () => burst.destroy() });
+          break;
+        }
+        case 'boreal-collapse': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = enc.room.projection.halfW * 2.6;
+          const ry = enc.room.projection.halfH * 2.6;
+          const wave = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x5cc4ff, 0.25);
+          wave.setStrokeStyle(3, 0xe8fbff, 0.95).setDepth(3);
+          this.scene.tweens.add({ targets: wave, alpha: 0, scaleX: 1.15, scaleY: 1.15, duration: 550, ease: 'Quad.easeOut', onComplete: () => wave.destroy() });
+          break;
+        }
+        case 'dragons-piercing-fang': {
+          const atPx = project(enc.room.projection, e.at);
+          const burst = this.scene.add.ellipse(atPx.x, atPx.y - 10, 56, 20, 0x7fd8ff, 0.45);
+          burst.setStrokeStyle(2, 0xe8fbff, 0.95).setDepth(4);
+          this.scene.tweens.add({ targets: burst, alpha: 0, scaleX: 1.35, scaleY: 1.2, duration: 300, ease: 'Quad.easeOut', onComplete: () => burst.destroy() });
+          break;
+        }
+        case 'sovereign-dragonfall': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const ring = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x3b82f6, 0.22);
+          ring.setStrokeStyle(3, 0xf6cf62, 0.95).setDepth(3);
+          this.scene.tweens.add({ targets: ring, alpha: 0, scaleX: 1.18, scaleY: 1.18, duration: 520, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+          break;
+        }
+        case 'primordial-forest': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * enc.room.projection.halfW;
+          const ry = e.radius * enc.room.projection.halfH;
+          const grove = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, ry * 2, 0x2e8b57, 0.22);
+          grove.setStrokeStyle(2, 0x7ef29d, 0.9).setDepth(2);
+          this.scene.tweens.add({ targets: grove, alpha: 0, duration: e.durationMs, ease: 'Quad.easeIn', onComplete: () => grove.destroy() });
+          break;
+        }
+        case 'glacial-riposte': {
+          const atPx = project(enc.room.projection, e.at);
+          const burst = this.scene.add.ellipse(atPx.x, atPx.y - 12, 46, 18, 0x7fd8ff, 0.55);
+          burst.setStrokeStyle(2, 0xe8fbff, 0.95).setDepth(4);
+          this.scene.tweens.add({ targets: burst, alpha: 0, scaleX: 1.35, scaleY: 1.2, duration: 280, ease: 'Quad.easeOut', onComplete: () => burst.destroy() });
+          break;
+        }
+        case 'thousandfold-execution': {
+          const atPx = project(enc.room.projection, e.at);
+          const flash = this.scene.add.ellipse(atPx.x, atPx.y - 14, 38, 22, 0xfff3c4, 0.6);
+          flash.setStrokeStyle(2, 0xf6cf62, 0.95).setDepth(4);
+          this.scene.tweens.add({ targets: flash, alpha: 0, scaleX: 1.4, scaleY: 1.35, duration: 240, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+          break;
+        }
+        case 'overclocked-barrage': {
+          const fromPx = project(enc.room.projection, e.from);
+          const toPx = project(enc.room.projection, e.to);
+          const flash = this.scene.add.circle(fromPx.x, fromPx.y - 18, 9, 0xffe49e, 0.9).setDepth(5);
+          this.scene.tweens.add({ targets: flash, alpha: 0, scale: 1.6, duration: 140, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+          const tracer = this.scene.add.line(0, 0, fromPx.x, fromPx.y - 18, toPx.x, toPx.y - 14, 0xffd27a, 0.95).setLineWidth(2).setDepth(5);
+          this.scene.tweens.add({ targets: tracer, alpha: 0, duration: 120, onComplete: () => tracer.destroy() });
+          const shell = this.scene.add.ellipse(toPx.x, toPx.y - 12, 18, 12, 0xffb347, 0.65).setDepth(4);
+          this.scene.tweens.add({ targets: shell, alpha: 0, scale: 1.5, duration: 180, ease: 'Quad.easeOut', onComplete: () => shell.destroy() });
+          break;
+        }
+        case 'sovereign-artillery': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * 46;
+          const scorch = this.scene.add.ellipse(atPx.x, atPx.y, rx * 1.9, rx * 0.95, 0x2b1d14, 0.45).setDepth(2);
+          this.scene.tweens.add({ targets: scorch, alpha: 0, duration: 900, onComplete: () => scorch.destroy() });
+          const blast = this.scene.add.ellipse(atPx.x, atPx.y - 8, rx * 1.8, rx * 1.1, 0xff8c3b, 0.6);
+          blast.setStrokeStyle(3, 0xffe49e, 0.95).setDepth(5);
+          this.scene.tweens.add({ targets: blast, alpha: 0, scaleX: 1.35, scaleY: 1.3, duration: 340, ease: 'Quad.easeOut', onComplete: () => blast.destroy() });
+          const smoke = this.scene.add.circle(atPx.x, atPx.y - 16, rx * 0.55, 0x5c534c, 0.5).setDepth(4);
+          this.scene.tweens.add({ targets: smoke, alpha: 0, y: atPx.y - 44, scale: 1.45, duration: 520, ease: 'Quad.easeOut', onComplete: () => smoke.destroy() });
+          break;
+        }
+        case 'golden-crushing-blow': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * 44;
+          const wave = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, rx, 0xf6cf62, 0.45);
+          wave.setStrokeStyle(3, 0xfff3c4, 0.95).setDepth(4);
+          this.scene.tweens.add({ targets: wave, alpha: 0, scaleX: 1.35, scaleY: 1.3, duration: 340, ease: 'Quad.easeOut', onComplete: () => wave.destroy() });
+          for (let i = 0; i < 6; i++) {
+            const ang = (i / 6) * Math.PI * 2;
+            const coin = this.scene.add.circle(atPx.x, atPx.y - 12, 4, 0xffd700, 0.95).setDepth(5);
+            this.scene.tweens.add({ targets: coin, x: atPx.x + Math.cos(ang) * 32, y: atPx.y + Math.sin(ang) * 18 - 10, alpha: 0, duration: 360, ease: 'Quad.easeOut', onComplete: () => coin.destroy() });
+          }
+          break;
+        }
+        case 'bullion-cataclysm': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * 46;
+          const ring = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, rx, 0xe8b923, 0.5);
+          ring.setStrokeStyle(4, 0xfff6cf, 0.95).setDepth(4);
+          this.scene.tweens.add({ targets: ring, alpha: 0, scaleX: 1.4, scaleY: 1.35, duration: 520, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+          for (let i = 0; i < 10; i++) {
+            const dx = (i - 4.5) * 16;
+            const coin = this.scene.add.circle(atPx.x + dx, atPx.y - 68, 4, 0xffd700, 0.95).setDepth(5);
+            this.scene.tweens.add({ targets: coin, y: atPx.y + 6, alpha: 0, duration: 480, delay: i * 25, ease: 'Quad.easeIn', onComplete: () => coin.destroy() });
+          }
+          break;
+        }
+        case 'contagion-of-the-fallen': {
+          const fromPx = project(enc.room.projection, e.from);
+          const toPx = project(enc.room.projection, e.to);
+          const tendril = this.scene.add.line(0, 0, fromPx.x, fromPx.y - 16, toPx.x, toPx.y - 16, 0x7b2cbf, 0.9).setLineWidth(2.5).setDepth(5);
+          this.scene.tweens.add({ targets: tendril, alpha: 0, duration: 360, onComplete: () => tendril.destroy() });
+          break;
+        }
+        case 'covenant-of-the-abyss': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * 44;
+          const zone = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, rx, 0x3b0f5c, 0.28);
+          zone.setStrokeStyle(2.5, 0x9d4edd, 0.85).setDepth(2);
+          this.scene.tweens.add({ targets: zone, alpha: 0.08, duration: 500, yoyo: true, repeat: Math.max(1, Math.floor(e.durationMs / 1000)), onComplete: () => zone.destroy() });
+          break;
+        }
+        case 'eclipse-shuriken-storm': {
+          const atPx = project(enc.room.projection, e.at);
+          const eclipse = this.scene.add.ellipse(atPx.x, atPx.y - 14, 52, 28, 0x1a0b2e, 0.7);
+          eclipse.setStrokeStyle(3, 0xff2a55, 0.95).setDepth(5);
+          this.scene.tweens.add({ targets: eclipse, alpha: 0, scaleX: 1.45, scaleY: 1.35, duration: 320, ease: 'Quad.easeOut', onComplete: () => eclipse.destroy() });
+          break;
+        }
+        case 'sunpetal-grace': {
+          const fromPx = project(enc.room.projection, e.from);
+          const toPx = project(enc.room.projection, e.to);
+          const beam = this.scene.add.line(0, 0, fromPx.x, fromPx.y - 16, toPx.x, toPx.y - 16, 0xffe484, 0.85).setLineWidth(2).setDepth(5);
+          this.scene.tweens.add({ targets: beam, alpha: 0, duration: 320, onComplete: () => beam.destroy() });
+          break;
+        }
+        case 'seraphic-sanctuary': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * 44;
+          const halo = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, rx, 0xfff3c4, 0.24);
+          halo.setStrokeStyle(2.5, 0xf6cf62, 0.9).setDepth(2);
+          this.scene.tweens.add({ targets: halo, alpha: 0.08, duration: 500, yoyo: true, repeat: Math.max(1, Math.floor(e.durationMs / 1000)), onComplete: () => halo.destroy() });
+          break;
+        }
+        case 'venomfang-rupture': {
+          const atPx = project(enc.room.projection, e.at);
+          const slash = this.scene.add.ellipse(atPx.x, atPx.y - 14, 44, 16, 0x2f9e44, 0.65);
+          slash.setStrokeStyle(2, 0x8ce99a, 0.95).setDepth(5);
+          this.scene.tweens.add({ targets: slash, alpha: 0, scaleX: 1.4, scaleY: 1.25, duration: 260, ease: 'Quad.easeOut', onComplete: () => slash.destroy() });
+          break;
+        }
+        case 'nightshade-massacre': {
+          const atPx = project(enc.room.projection, e.at);
+          const flash = this.scene.add.ellipse(atPx.x, atPx.y - 14, 48, 22, 0x8a1c3a, 0.65);
+          flash.setStrokeStyle(2, 0x5c1a7a, 0.95).setDepth(5);
+          this.scene.tweens.add({ targets: flash, alpha: 0, scaleX: 1.45, scaleY: 1.35, duration: 220, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+          break;
+        }
+        case 'emberglass-retaliation': {
+          const atPx = project(enc.room.projection, e.at);
+          const flame = this.scene.add.ellipse(atPx.x, atPx.y - 14, 48, 20, 0xff6b2b, 0.65);
+          flame.setStrokeStyle(2, 0xffd27a, 0.95).setDepth(5);
+          this.scene.tweens.add({ targets: flame, alpha: 0, scaleX: 1.4, scaleY: 1.3, duration: 280, ease: 'Quad.easeOut', onComplete: () => flame.destroy() });
+          break;
+        }
+        case 'sovereigns-judgment': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * 46;
+          const ring = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, rx, 0xfff3c4, 0.45);
+          ring.setStrokeStyle(3.5, 0xf6cf62, 0.95).setDepth(4);
+          this.scene.tweens.add({ targets: ring, alpha: 0, scaleX: 1.4, scaleY: 1.35, duration: 420, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+          break;
+        }
+        case 'cinderheart-cataclysm': {
+          const atPx = project(enc.room.projection, e.at);
+          const rx = e.radius * 44;
+          const burst = this.scene.add.ellipse(atPx.x, atPx.y - 8, rx * 1.9, rx * 1.1, 0xff4d1a, 0.65);
+          burst.setStrokeStyle(3, 0xffc078, 0.95).setDepth(5);
+          this.scene.tweens.add({ targets: burst, alpha: 0, scaleX: 1.4, scaleY: 1.35, duration: 340, ease: 'Quad.easeOut', onComplete: () => burst.destroy() });
+          break;
+        }
+        case 'astral-convergence': {
+          const atPx = project(enc.room.projection, e.at);
+          const color = e.element === 'fire' ? 0xff6b2b : e.element === 'water' ? 0x5cc8ff : 0xffe066;
+          const rx = e.radius * 44;
+          const ring = this.scene.add.ellipse(atPx.x, atPx.y, rx * 2, rx, color, 0.35);
+          ring.setStrokeStyle(3, 0xffffff, 0.9).setDepth(4);
+          this.scene.tweens.add({ targets: ring, alpha: 0, scaleX: 1.35, scaleY: 1.3, duration: 400, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+          break;
+        }
         case 'skyward-takeoff': {
           const src = enc.actors.find((a) => a.id === e.source);
           const fromPx = project(enc.room.projection, e.from);

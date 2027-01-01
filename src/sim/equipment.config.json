@@ -5,8 +5,14 @@
     "kind": "helm",
     "description": "Sturdy riveted cap that softens crypt blows.",
     "bonuses": [
-      ["maxHp", 8],
-      ["armorFlat", 1]
+      [
+        "maxHp",
+        8
+      ],
+      [
+        "armorFlat",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -16,8 +22,14 @@
     "kind": "helm",
     "description": "Oil-treated hood that sharpens focus in the dark.",
     "bonuses": [
-      ["maxHp", 6],
-      ["critChancePct", 5]
+      [
+        "maxHp",
+        6
+      ],
+      [
+        "critChancePct",
+        5
+      ]
     ],
     "rarity": "common"
   },
@@ -30,9 +42,18 @@
     ],
     "description": "Etched silver band that steadies spell weaving.",
     "bonuses": [
-      ["maxHp", 5],
-      ["magicAttack", 2],
-      ["castSpeedPct", 8]
+      [
+        "maxHp",
+        5
+      ],
+      [
+        "magicAttack",
+        2
+      ],
+      [
+        "castSpeedPct",
+        8
+      ]
     ],
     "rarity": "common"
   },
@@ -42,8 +63,14 @@
     "kind": "armor",
     "description": "Supple boiled leather worn by Emberstead scouts.",
     "bonuses": [
-      ["maxHp", 12],
-      ["armorFlat", 1]
+      [
+        "maxHp",
+        12
+      ],
+      [
+        "armorFlat",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -56,8 +83,14 @@
     ],
     "description": "Heavy grave-iron links forged for the front line.",
     "bonuses": [
-      ["maxHp", 20],
-      ["armorFlat", 3]
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "armorFlat",
+        3
+      ]
     ],
     "rarity": "common"
   },
@@ -70,9 +103,18 @@
     ],
     "description": "Woven with ember-thread to empower incantations.",
     "bonuses": [
-      ["maxHp", 10],
-      ["magicAttack", 3],
-      ["castSpeedPct", 5]
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "magicAttack",
+        3
+      ],
+      [
+        "castSpeedPct",
+        5
+      ]
     ],
     "rarity": "common"
   },
@@ -83,10 +125,20 @@
     "allowedTroops": [
       "archer"
     ],
-    "description": "Seasoned Lanternhold oak bow with crisp draw.",
+    "description": "Seasoned Lanternhold oak bow with crisp, steady draw.",
     "bonuses": [
-      ["damage", 5],
-      ["range", 0.4]
+      [
+        "damage",
+        15
+      ],
+      [
+        "range",
+        0.4
+      ],
+      [
+        "dex",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -97,10 +149,20 @@
     "allowedTroops": [
       "gunner"
     ],
-    "description": "Short-barreled crypt firearm with heavy stopping power.",
+    "description": "Short-barreled crypt firearm with heavy stopping power and sturdy bracing.",
     "bonuses": [
-      ["damage", 6],
-      ["critDamagePct", 20]
+      [
+        "damage",
+        15
+      ],
+      [
+        "critDamagePct",
+        12
+      ],
+      [
+        "str",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -113,8 +175,14 @@
     ],
     "description": "Bodkin-tipped arrows that punch through bone.",
     "bonuses": [
-      ["damage", 3],
-      ["critChancePct", 5]
+      [
+        "damage",
+        3
+      ],
+      [
+        "critChancePct",
+        5
+      ]
     ],
     "rarity": "common"
   },
@@ -127,8 +195,14 @@
     ],
     "description": "Hand-cast silver shot effective against crypt undead.",
     "bonuses": [
-      ["damage", 4],
-      ["critChancePct", 6]
+      [
+        "damage",
+        4
+      ],
+      [
+        "critChancePct",
+        6
+      ]
     ],
     "rarity": "common"
   },
@@ -143,9 +217,18 @@
     ],
     "description": "Incendiary ammunition that extends effective range.",
     "bonuses": [
-      ["damage", 3],
-      ["range", 0.3],
-      ["attackSpeedPct", 8]
+      [
+        "damage",
+        3
+      ],
+      [
+        "range",
+        0.3
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ]
     ],
     "rarity": "common"
   },
@@ -155,8 +238,14 @@
     "kind": "boots",
     "description": "Light strapped greaves for faster footwork.",
     "bonuses": [
-      ["moveSpeed", 0.25],
-      ["attackSpeedPct", 6]
+      [
+        "moveSpeed",
+        0.25
+      ],
+      [
+        "attackSpeedPct",
+        6
+      ]
     ],
     "rarity": "common"
   },
@@ -166,9 +255,18 @@
     "kind": "boots",
     "description": "Iron-shod boots that steady your stance.",
     "bonuses": [
-      ["maxHp", 8],
-      ["moveSpeed", 0.15],
-      ["armorFlat", 1]
+      [
+        "maxHp",
+        8
+      ],
+      [
+        "moveSpeed",
+        0.15
+      ],
+      [
+        "armorFlat",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -178,8 +276,14 @@
     "kind": "accessory",
     "description": "Warm-cut ruby that sharpens lethal strikes.",
     "bonuses": [
-      ["critChancePct", 6],
-      ["critDamagePct", 15]
+      [
+        "critChancePct",
+        6
+      ],
+      [
+        "critDamagePct",
+        15
+      ]
     ],
     "rarity": "common"
   },
@@ -189,8 +293,14 @@
     "kind": "accessory",
     "description": "A miniature wick pendant that hastens every action.",
     "bonuses": [
-      ["attackSpeedPct", 10],
-      ["castSpeedPct", 10]
+      [
+        "attackSpeedPct",
+        10
+      ],
+      [
+        "castSpeedPct",
+        10
+      ]
     ],
     "rarity": "common"
   },
@@ -200,9 +310,18 @@
     "kind": "accessory",
     "description": "Heavy ring engraved with the Emberstead crest.",
     "bonuses": [
-      ["maxHp", 10],
-      ["damage", 2],
-      ["magicAttack", 2]
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "damage",
+        2
+      ],
+      [
+        "magicAttack",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -215,8 +334,14 @@
     ],
     "description": "Simple oil-treated cloth hood with a small brass clasp.",
     "bonuses": [
-      ["maxHp", 6],
-      ["armorFlat", 1]
+      [
+        "maxHp",
+        6
+      ],
+      [
+        "armorFlat",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -229,8 +354,14 @@
     ],
     "description": "Dark leather chestplate reinforced with plain iron studs.",
     "bonuses": [
-      ["maxHp", 14],
-      ["armorFlat", 2]
+      [
+        "maxHp",
+        14
+      ],
+      [
+        "armorFlat",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -243,9 +374,18 @@
     ],
     "description": "Basic iron shin guards strapped over sturdy dark boots.",
     "bonuses": [
-      ["maxHp", 6],
-      ["moveSpeed", 0.12],
-      ["armorFlat", 1]
+      [
+        "maxHp",
+        6
+      ],
+      [
+        "moveSpeed",
+        0.12
+      ],
+      [
+        "armorFlat",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -258,8 +398,14 @@
     ],
     "description": "Small unlit lantern pendant hung on a braided cord.",
     "bonuses": [
-      ["maxHp", 8],
-      ["attackSpeedPct", 5]
+      [
+        "maxHp",
+        8
+      ],
+      [
+        "attackSpeedPct",
+        5
+      ]
     ],
     "rarity": "common"
   },
@@ -272,9 +418,18 @@
     ],
     "description": "Classic pointed cloth hat with a plain stitched band.",
     "bonuses": [
-      ["maxHp", 4],
-      ["magicAttack", 2],
-      ["castSpeedPct", 4]
+      [
+        "maxHp",
+        4
+      ],
+      [
+        "magicAttack",
+        2
+      ],
+      [
+        "castSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -287,9 +442,18 @@
     ],
     "description": "Simple dark-blue robe tied with a woven rope sash.",
     "bonuses": [
-      ["maxHp", 8],
-      ["magicAttack", 2],
-      ["castSpeedPct", 5]
+      [
+        "maxHp",
+        8
+      ],
+      [
+        "magicAttack",
+        2
+      ],
+      [
+        "castSpeedPct",
+        5
+      ]
     ],
     "rarity": "common"
   },
@@ -300,10 +464,20 @@
     "allowedTroops": [
       "wizard"
     ],
-    "description": "Plain carved wooden wand with a blunt focal tip.",
+    "description": "Lightweight ashwood wand attuned to swift spellcasting.",
     "bonuses": [
-      ["magicAttack", 4],
-      ["castSpeedPct", 6]
+      [
+        "magicAttack",
+        12
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -316,8 +490,14 @@
     ],
     "description": "Light curled-toe mage slippers for quiet footing.",
     "bonuses": [
-      ["moveSpeed", 0.15],
-      ["castSpeedPct", 5]
+      [
+        "moveSpeed",
+        0.15
+      ],
+      [
+        "castSpeedPct",
+        5
+      ]
     ],
     "rarity": "common"
   },
@@ -330,8 +510,14 @@
     ],
     "description": "Plain silver band holding a dull amber glass bead.",
     "bonuses": [
-      ["magicAttack", 2],
-      ["critChancePct", 4]
+      [
+        "magicAttack",
+        2
+      ],
+      [
+        "critChancePct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -344,9 +530,18 @@
     ],
     "description": "Clean off-white hood with simple hem stitching.",
     "bonuses": [
-      ["maxHp", 6],
-      ["magicAttack", 1],
-      ["castSpeedPct", 5]
+      [
+        "maxHp",
+        6
+      ],
+      [
+        "magicAttack",
+        1
+      ],
+      [
+        "castSpeedPct",
+        5
+      ]
     ],
     "rarity": "common"
   },
@@ -360,9 +555,18 @@
     ],
     "description": "Modest clerical tunic paired with a plain linen stole.",
     "bonuses": [
-      ["maxHp", 10],
-      ["armorFlat", 1],
-      ["magicAttack", 2]
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "armorFlat",
+        1
+      ],
+      [
+        "magicAttack",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -373,10 +577,20 @@
     "allowedTroops": [
       "priest"
     ],
-    "description": "Straight pale wood staff crowned with a simple ring.",
+    "description": "Carved birch staff consecrated for gentle healing prayers.",
     "bonuses": [
-      ["magicAttack", 4],
-      ["castSpeedPct", 8]
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "healingPowerPct",
+        3
+      ],
+      [
+        "int",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -389,9 +603,18 @@
     ],
     "description": "Simple strapped sandals suited for long vigils.",
     "bonuses": [
-      ["maxHp", 4],
-      ["moveSpeed", 0.15],
-      ["castSpeedPct", 4]
+      [
+        "maxHp",
+        4
+      ],
+      [
+        "moveSpeed",
+        0.15
+      ],
+      [
+        "castSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -404,8 +627,14 @@
     ],
     "description": "Single dull brass bead strung on a sturdy chain.",
     "bonuses": [
-      ["maxHp", 6],
-      ["magicAttack", 2]
+      [
+        "maxHp",
+        6
+      ],
+      [
+        "magicAttack",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -418,9 +647,18 @@
     ],
     "description": "Soft tilted cap adorned with a single plain feather.",
     "bonuses": [
-      ["maxHp", 5],
-      ["critChancePct", 4],
-      ["castSpeedPct", 4]
+      [
+        "maxHp",
+        5
+      ],
+      [
+        "critChancePct",
+        4
+      ],
+      [
+        "castSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -433,9 +671,18 @@
     ],
     "description": "Fitted cloth doublet with simple brass buttons.",
     "bonuses": [
-      ["maxHp", 10],
-      ["attackSpeedPct", 4],
-      ["castSpeedPct", 4]
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "attackSpeedPct",
+        4
+      ],
+      [
+        "castSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -446,11 +693,44 @@
     "allowedTroops": [
       "bard"
     ],
-    "description": "Classic pear-shaped wooden lute with plain gut strings.",
+    "description": "Classic pear-shaped wooden lute tuned for clear, brisk spellcasting.",
     "bonuses": [
-      ["magicAttack", 3],
-      ["attackSpeedPct", 5],
-      ["castSpeedPct", 6]
+      [
+        "magicAttack",
+        12
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
+    ],
+    "rarity": "common"
+  },
+  "silverstring-lyre": {
+    "id": "silverstring-lyre",
+    "name": "Silverstring Lyre",
+    "kind": "weapon",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Fine silver-strung lyre favoring sharp, fortuitous harmonies.",
+    "bonuses": [
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "luk",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -463,8 +743,14 @@
     ],
     "description": "Cuffed leather boots fastened with a single brass buckle.",
     "bonuses": [
-      ["moveSpeed", 0.2],
-      ["attackSpeedPct", 4]
+      [
+        "moveSpeed",
+        0.2
+      ],
+      [
+        "attackSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -477,8 +763,14 @@
     ],
     "description": "Small two-pronged metal fork that rings clear and true.",
     "bonuses": [
-      ["magicAttack", 1],
-      ["castSpeedPct", 8]
+      [
+        "magicAttack",
+        1
+      ],
+      [
+        "castSpeedPct",
+        8
+      ]
     ],
     "rarity": "common"
   },
@@ -491,8 +783,14 @@
     ],
     "description": "Round brimless merchant hat woven from thick wool.",
     "bonuses": [
-      ["maxHp", 8],
-      ["armorFlat", 1]
+      [
+        "maxHp",
+        8
+      ],
+      [
+        "armorFlat",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -505,9 +803,18 @@
     ],
     "description": "Thick canvas coat with a heavy utility belt.",
     "bonuses": [
-      ["maxHp", 14],
-      ["armorFlat", 1],
-      ["damage", 1]
+      [
+        "maxHp",
+        14
+      ],
+      [
+        "armorFlat",
+        1
+      ],
+      [
+        "damage",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -518,10 +825,16 @@
     "allowedTroops": [
       "merchant"
     ],
-    "description": "Short iron rod topped with a plain balance-weight head.",
+    "description": "Heavy iron-scaled mace balanced for dependable frontline swings.",
     "bonuses": [
-      ["damage", 5],
-      ["critDamagePct", 10]
+      [
+        "damage",
+        16
+      ],
+      [
+        "str",
+        3
+      ]
     ],
     "rarity": "common"
   },
@@ -534,8 +847,14 @@
     ],
     "description": "Heavy-soled brown leather walking boots.",
     "bonuses": [
-      ["maxHp", 6],
-      ["moveSpeed", 0.15]
+      [
+        "maxHp",
+        6
+      ],
+      [
+        "moveSpeed",
+        0.15
+      ]
     ],
     "rarity": "common"
   },
@@ -548,8 +867,14 @@
     ],
     "description": "Plain stamped copper coin hung on a leather string.",
     "bonuses": [
-      ["damage", 2],
-      ["critChancePct", 4]
+      [
+        "damage",
+        2
+      ],
+      [
+        "critChancePct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -562,8 +887,14 @@
     ],
     "description": "Tight-fitting charcoal hood that keeps to the shadows.",
     "bonuses": [
-      ["critChancePct", 5],
-      ["attackSpeedPct", 4]
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "attackSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -576,9 +907,18 @@
     ],
     "description": "Sleeveless dark leather vest with tight cross-lacing.",
     "bonuses": [
-      ["maxHp", 10],
-      ["attackSpeedPct", 5],
-      ["critChancePct", 3]
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "attackSpeedPct",
+        5
+      ],
+      [
+        "critChancePct",
+        3
+      ]
     ],
     "rarity": "common"
   },
@@ -589,11 +929,20 @@
     "allowedTroops": [
       "rogue"
     ],
-    "description": "Short straight iron blade with a curved crossguard.",
+    "description": "Balanced iron parrying dagger favored for quick twin-blade footwork.",
     "bonuses": [
-      ["damage", 4],
-      ["attackSpeedPct", 8],
-      ["critChancePct", 4]
+      [
+        "damage",
+        12
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "agi",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -606,8 +955,14 @@
     ],
     "description": "Thin, flexible dark boots built for silent dashes.",
     "bonuses": [
-      ["moveSpeed", 0.25],
-      ["critChancePct", 3]
+      [
+        "moveSpeed",
+        0.25
+      ],
+      [
+        "critChancePct",
+        3
+      ]
     ],
     "rarity": "common"
   },
@@ -620,8 +975,14 @@
     ],
     "description": "Simple six-sided metal cube that always favors its owner.",
     "bonuses": [
-      ["critChancePct", 5],
-      ["critDamagePct", 12]
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "critDamagePct",
+        12
+      ]
     ],
     "rarity": "common"
   },
@@ -634,8 +995,14 @@
     ],
     "description": "Simple lower-face cloth wrap tied behind the neck.",
     "bonuses": [
-      ["attackSpeedPct", 6],
-      ["critChancePct", 4]
+      [
+        "attackSpeedPct",
+        6
+      ],
+      [
+        "critChancePct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -649,9 +1016,18 @@
     ],
     "description": "Plain dark wrap tunic bound with a tight cloth belt.",
     "bonuses": [
-      ["maxHp", 9],
-      ["attackSpeedPct", 6],
-      ["moveSpeed", 0.1]
+      [
+        "maxHp",
+        9
+      ],
+      [
+        "attackSpeedPct",
+        6
+      ],
+      [
+        "moveSpeed",
+        0.1
+      ]
     ],
     "rarity": "common"
   },
@@ -662,10 +1038,20 @@
     "allowedTroops": [
       "ninja"
     ],
-    "description": "Leaf-bladed throwing knife with a balanced ring pommel.",
+    "description": "Balanced forged steel kunai suited for rapid close and mid-range strikes.",
     "bonuses": [
-      ["damage", 4],
-      ["attackSpeedPct", 10]
+      [
+        "damage",
+        15
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "agi",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -678,8 +1064,14 @@
     ],
     "description": "Traditional cloth-and-rubber split-toe boots for agility.",
     "bonuses": [
-      ["moveSpeed", 0.25],
-      ["attackSpeedPct", 5]
+      [
+        "moveSpeed",
+        0.25
+      ],
+      [
+        "attackSpeedPct",
+        5
+      ]
     ],
     "rarity": "common"
   },
@@ -692,8 +1084,14 @@
     ],
     "description": "Tied small cloth sack packed with flash powder.",
     "bonuses": [
-      ["attackSpeedPct", 6],
-      ["critDamagePct", 12]
+      [
+        "attackSpeedPct",
+        6
+      ],
+      [
+        "critDamagePct",
+        12
+      ]
     ],
     "rarity": "common"
   },
@@ -706,9 +1104,18 @@
     ],
     "description": "Plain tied forehead strip soaked with sweat and grit.",
     "bonuses": [
-      ["maxHp", 6],
-      ["damage", 1],
-      ["attackSpeedPct", 4]
+      [
+        "maxHp",
+        6
+      ],
+      [
+        "damage",
+        1
+      ],
+      [
+        "attackSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -721,9 +1128,18 @@
     ],
     "description": "Rough-cut brown leather vest leaving the arms free.",
     "bonuses": [
-      ["maxHp", 12],
-      ["armorFlat", 1],
-      ["damage", 1]
+      [
+        "maxHp",
+        12
+      ],
+      [
+        "armorFlat",
+        1
+      ],
+      [
+        "damage",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -734,10 +1150,44 @@
     "allowedTroops": [
       "brawler"
     ],
-    "description": "Simple tan cloth hand wraps bound tight for heavy blows.",
+    "description": "Simple tan cloth hand wraps bound tight for swift combinations.",
     "bonuses": [
-      ["damage", 4],
-      ["attackSpeedPct", 8]
+      [
+        "damage",
+        12
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "agi",
+        2
+      ]
+    ],
+    "rarity": "common"
+  },
+  "iron-impact-fists": {
+    "id": "iron-impact-fists",
+    "name": "Iron Impact Fists",
+    "kind": "weapon",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Weighted iron hand-guards forged for heavy critical impacts.",
+    "bonuses": [
+      [
+        "damage",
+        15
+      ],
+      [
+        "critDamagePct",
+        12
+      ],
+      [
+        "str",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -750,8 +1200,14 @@
     ],
     "description": "Padded leather wraps buckled firmly around the shins.",
     "bonuses": [
-      ["maxHp", 5],
-      ["moveSpeed", 0.18]
+      [
+        "maxHp",
+        5
+      ],
+      [
+        "moveSpeed",
+        0.18
+      ]
     ],
     "rarity": "common"
   },
@@ -764,8 +1220,14 @@
     ],
     "description": "Thick plain iron wrist ring that adds weight to every punch.",
     "bonuses": [
-      ["damage", 2],
-      ["critDamagePct", 10]
+      [
+        "damage",
+        2
+      ],
+      [
+        "critDamagePct",
+        10
+      ]
     ],
     "rarity": "common"
   },
@@ -778,8 +1240,14 @@
     ],
     "description": "Simple rounded iron helmet fitted with a nasal guard.",
     "bonuses": [
-      ["maxHp", 10],
-      ["armorFlat", 2]
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "armorFlat",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -792,8 +1260,14 @@
     ],
     "description": "Plain interlocking iron-ring shirt built for the front line.",
     "bonuses": [
-      ["maxHp", 18],
-      ["armorFlat", 2]
+      [
+        "maxHp",
+        18
+      ],
+      [
+        "armorFlat",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -805,10 +1279,44 @@
     "allowedTroops": [
       "crusader"
     ],
-    "description": "Wide, straight iron sword with a flat crossguard.",
+    "description": "Wide, straight iron sword blessed for steadfast frontline strikes.",
     "bonuses": [
-      ["damage", 6],
-      ["maxHp", 6]
+      [
+        "damage",
+        15
+      ],
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "str",
+        2
+      ]
+    ],
+    "rarity": "common"
+  },
+  "pilgrims-warhammer": {
+    "id": "pilgrims-warhammer",
+    "name": "Pilgrim's Warhammer",
+    "kind": "weapon",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Heavy iron warhammer carried by penitent defenders seeking unyielding endurance.",
+    "bonuses": [
+      [
+        "damage",
+        12
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "vit",
+        3
+      ]
     ],
     "rarity": "common"
   },
@@ -821,9 +1329,18 @@
     ],
     "description": "Basic segmented iron boots that anchor a heavy stance.",
     "bonuses": [
-      ["maxHp", 8],
-      ["armorFlat", 1],
-      ["moveSpeed", 0.1]
+      [
+        "maxHp",
+        8
+      ],
+      [
+        "armorFlat",
+        1
+      ],
+      [
+        "moveSpeed",
+        0.1
+      ]
     ],
     "rarity": "common"
   },
@@ -836,8 +1353,14 @@
     ],
     "description": "Plain cast bronze cross worn over the heart.",
     "bonuses": [
-      ["maxHp", 10],
-      ["armorFlat", 1]
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "armorFlat",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -850,8 +1373,14 @@
     ],
     "description": "Round leather-strapped goggles with clear glass lenses.",
     "bonuses": [
-      ["critChancePct", 5],
-      ["range", 0.2]
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "range",
+        0.2
+      ]
     ],
     "rarity": "common"
   },
@@ -864,8 +1393,14 @@
     ],
     "description": "Weatherproof dark brown longcoat with brass clasps.",
     "bonuses": [
-      ["maxHp", 12],
-      ["armorFlat", 1]
+      [
+        "maxHp",
+        12
+      ],
+      [
+        "armorFlat",
+        1
+      ]
     ],
     "rarity": "common"
   },
@@ -876,10 +1411,20 @@
     "allowedTroops": [
       "gunner"
     ],
-    "description": "Single-barrel wood-and-iron pistol with reliable spark.",
+    "description": "Single-barrel wood-and-iron pistol with reliable spark and crisp aiming.",
     "bonuses": [
-      ["damage", 5],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        13
+      ],
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "dex",
+        2
+      ]
     ],
     "rarity": "common"
   },
@@ -892,8 +1437,14 @@
     ],
     "description": "Simple leather pouch packed with round lead balls.",
     "bonuses": [
-      ["damage", 3],
-      ["critChancePct", 4]
+      [
+        "damage",
+        3
+      ],
+      [
+        "critChancePct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -906,8 +1457,14 @@
     ],
     "description": "Tall heavy leather boots with plain metal toe-caps.",
     "bonuses": [
-      ["maxHp", 6],
-      ["moveSpeed", 0.15]
+      [
+        "maxHp",
+        6
+      ],
+      [
+        "moveSpeed",
+        0.15
+      ]
     ],
     "rarity": "common"
   },
@@ -920,8 +1477,14 @@
     ],
     "description": "Curved hollow horn capped with a measured brass spout.",
     "bonuses": [
-      ["damage", 2],
-      ["attackSpeedPct", 6]
+      [
+        "damage",
+        2
+      ],
+      [
+        "attackSpeedPct",
+        6
+      ]
     ],
     "rarity": "common"
   },
@@ -934,8 +1497,14 @@
     ],
     "description": "Simple green-brown wool hood suited for woodland cover.",
     "bonuses": [
-      ["critChancePct", 5],
-      ["range", 0.2]
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "range",
+        0.2
+      ]
     ],
     "rarity": "common"
   },
@@ -948,9 +1517,18 @@
     ],
     "description": "Light asymmetrical leather chest piece with a shoulder strap.",
     "bonuses": [
-      ["maxHp", 10],
-      ["armorFlat", 1],
-      ["attackSpeedPct", 4]
+      [
+        "maxHp",
+        10
+      ],
+      [
+        "armorFlat",
+        1
+      ],
+      [
+        "attackSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -961,10 +1539,44 @@
     "allowedTroops": [
       "archer"
     ],
-    "description": "Simple curved wooden bow strung with waxed hemp.",
+    "description": "Light curved yew bow strung with waxed hemp for agile firing.",
     "bonuses": [
-      ["damage", 4],
-      ["range", 0.35]
+      [
+        "damage",
+        12
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "agi",
+        2
+      ]
+    ],
+    "rarity": "common"
+  },
+  "hunters-recurve": {
+    "id": "hunters-recurve",
+    "name": "Hunter's Recurve",
+    "kind": "weapon",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Balanced recurve bow crafted for keen, critical hunting shots.",
+    "bonuses": [
+      [
+        "damage",
+        13
+      ],
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "critDamagePct",
+        10
+      ]
     ],
     "rarity": "common"
   },
@@ -977,8 +1589,14 @@
     ],
     "description": "Bundle of wooden arrows fletched with plain white feathers.",
     "bonuses": [
-      ["damage", 3],
-      ["critChancePct", 4]
+      [
+        "damage",
+        3
+      ],
+      [
+        "critChancePct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -991,8 +1609,14 @@
     ],
     "description": "Soft knee-high suede boots for swift, silent movement.",
     "bonuses": [
-      ["moveSpeed", 0.22],
-      ["attackSpeedPct", 4]
+      [
+        "moveSpeed",
+        0.22
+      ],
+      [
+        "attackSpeedPct",
+        4
+      ]
     ],
     "rarity": "common"
   },
@@ -1005,8 +1629,14 @@
     ],
     "description": "Plain buckled forearm guard that steadies every draw.",
     "bonuses": [
-      ["attackSpeedPct", 7],
-      ["critChancePct", 3]
+      [
+        "attackSpeedPct",
+        7
+      ],
+      [
+        "critChancePct",
+        3
+      ]
     ],
     "rarity": "common"
   },
@@ -1017,11 +1647,62 @@
     "allowedTroops": [
       "archer"
     ],
-    "description": "Gnarled swamp-wood longbow strung with glowing fen moss.",
+    "description": "Gnarled swamp-wood longbow built for long-range precision. Increases Horizon Piercer damage by 25%.",
     "bonuses": [
-      ["damage", 6],
-      ["range", 0.5],
-      ["attackSpeedPct", 6]
+      [
+        "damage",
+        32
+      ],
+      [
+        "range",
+        0.5
+      ],
+      [
+        "rangedDamagePct",
+        8
+      ],
+      [
+        "dex",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "archer-horizon-piercer",
+        25
+      ]
+    ],
+    "rarity": "rare"
+  },
+  "windrunner-shortbow": {
+    "id": "windrunner-shortbow",
+    "name": "Windrunner Shortbow",
+    "kind": "weapon",
+    "allowedTroops": [
+      "archer"
+    ],
+    "description": "Featherlight shortbow strung for rapid volleys. Increases Double Strafing damage by 20%.",
+    "bonuses": [
+      [
+        "damage",
+        26
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        10
+      ],
+      [
+        "agi",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "archer-double-strafing",
+        20
+      ]
     ],
     "rarity": "rare"
   },
@@ -1032,11 +1713,29 @@
     "allowedTroops": [
       "archer"
     ],
-    "description": "Composite desert hornbow built for piercing steppe winds.",
+    "description": "Composite desert hornbow built for armor-piercing barrages. Increases Skyfall Arrowstorm damage by 20%.",
     "bonuses": [
-      ["damage", 7],
-      ["critChancePct", 6],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        30
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        20
+      ],
+      [
+        "defensePenetrationPct",
+        6
+      ],
+      [
+        "damageBySkillPct",
+        "archer-skyfall-arrowstorm",
+        20
+      ]
     ],
     "rarity": "rare"
   },
@@ -1047,11 +1746,48 @@
     "allowedTroops": [
       "bard"
     ],
-    "description": "Sun-gilded lute whose resonant notes extend party attack-speed buffs.",
+    "description": "Sun-gilded lute tuned for rapid encores. Reduces Battle Song cooldown by 12%.",
     "bonuses": [
-      ["magicAttack", 5],
-      ["castSpeedPct", 12],
-      ["attackSpeedPct", 6]
+      [
+        "magicAttack",
+        26
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ]
+    ],
+    "rarity": "rare"
+  },
+  "oakheart-mandolin": {
+    "id": "oakheart-mandolin",
+    "name": "Oakheart Mandolin",
+    "kind": "weapon",
+    "allowedTroops": [
+      "bard"
+    ],
+    "description": "Heartwood mandolin that steadies the party. Increases Hymn of Focus duration by 25%.",
+    "bonuses": [
+      [
+        "magicAttack",
+        25
+      ],
+      [
+        "maxHp",
+        40
+      ],
+      [
+        "maxHpPct",
+        4
+      ],
+      [
+        "critDefensePct",
+        5
+      ]
     ],
     "rarity": "rare"
   },
@@ -1062,11 +1798,28 @@
     "allowedTroops": [
       "bard"
     ],
-    "description": "Carved bone lute whose Discord weaves shadow waves that weaken foes.",
+    "description": "Carved bone lute with golden resonance. Harmonic Resonance: Battle Song grants affected allies +8% ASPD and +8% CSPD for 4s (non-stacking; refreshes duration).",
     "bonuses": [
-      ["magicAttack", 6],
-      ["critChancePct", 5],
-      ["damage", 2]
+      [
+        "magicAttack",
+        48
+      ],
+      [
+        "magicAttackPct",
+        5
+      ],
+      [
+        "castSpeedPct",
+        16
+      ],
+      [
+        "maxHp",
+        60
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1077,11 +1830,28 @@
     "allowedTroops": [
       "brawler"
     ],
-    "description": "Crimson-wrapped fighting bracers built for relentless flurries.",
+    "description": "Crimson fighting bracers. Relentless Combination: Casting Meteor Knuckle at max combo stacks triggers 2 rapid follow-up punches (150ms & 300ms) for 20% pre-mitigation damage each (no stacks or procs).",
     "bonuses": [
-      ["damage", 6],
-      ["attackSpeedPct", 10],
-      ["critChancePct", 5]
+      [
+        "damage",
+        50
+      ],
+      [
+        "attackSpeedPct",
+        16
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ],
+      [
+        "str",
+        6
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1092,11 +1862,56 @@
     "allowedTroops": [
       "brawler"
     ],
-    "description": "Frost-bitten hand wraps whose strikes shred enemy armor.",
+    "description": "Frost-bitten wraps for rapid rhythm. Flurry of Blows grants 1 additional combo stack per cast (respecting max).",
     "bonuses": [
-      ["damage", 6],
-      ["attackSpeedPct", 8],
-      ["armorFlat", 1]
+      [
+        "damage",
+        26
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        10
+      ],
+      [
+        "agi",
+        4
+      ]
+    ],
+    "rarity": "rare"
+  },
+  "stonehide-cestus": {
+    "id": "stonehide-cestus",
+    "name": "Stonehide Cestus",
+    "kind": "weapon",
+    "allowedTroops": [
+      "brawler"
+    ],
+    "description": "Granite-plated cestus reinforcing guard stances. Increases Iron Reversal duration by 25%.",
+    "bonuses": [
+      [
+        "damage",
+        25
+      ],
+      [
+        "maxHp",
+        45
+      ],
+      [
+        "maxHpPct",
+        4
+      ],
+      [
+        "armorFlat",
+        4
+      ],
+      [
+        "critDefensePct",
+        5
+      ]
     ],
     "rarity": "rare"
   },
@@ -1107,11 +1922,28 @@
     "allowedTroops": [
       "crusader"
     ],
-    "description": "Radiant mace and shield that release holy shockwaves and mend on guard.",
+    "description": "Radiant mace and shield. Dawnbreaker's Protection: Guardian's Covenant grants +30% shield absorption to allies below 40% HP at cast (non-stacking, original duration).",
     "bonuses": [
-      ["damage", 6],
-      ["maxHp", 14],
-      ["armorFlat", 2]
+      [
+        "damage",
+        48
+      ],
+      [
+        "maxHp",
+        70
+      ],
+      [
+        "maxHpPct",
+        7
+      ],
+      [
+        "armorFlat",
+        9
+      ],
+      [
+        "critDefensePct",
+        12
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1122,11 +1954,59 @@
     "allowedTroops": [
       "crusader"
     ],
-    "description": "Glacial flail-mace and bulwark that chill attackers on impact.",
+    "description": "Glacial flail-mace and bulwark built for heavy barriers. Increases Guardian's Covenant shield absorption by 20%.",
     "bonuses": [
-      ["damage", 6],
-      ["maxHp", 12],
-      ["armorFlat", 3]
+      [
+        "damage",
+        25
+      ],
+      [
+        "maxHp",
+        35
+      ],
+      [
+        "armorFlat",
+        6
+      ],
+      [
+        "critDefensePct",
+        8
+      ]
+    ],
+    "rarity": "rare"
+  },
+  "consecrated-greatblade": {
+    "id": "consecrated-greatblade",
+    "name": "Consecrated Greatblade",
+    "kind": "weapon",
+    "element": "holy",
+    "allowedTroops": [
+      "crusader"
+    ],
+    "description": "Sanctified two-handed blade etched in golden vows. Increases Aegis Reprisal damage by 25%.",
+    "bonuses": [
+      [
+        "damage",
+        32
+      ],
+      [
+        "maxHp",
+        25
+      ],
+      [
+        "damageOfElementPct",
+        "holy",
+        10
+      ],
+      [
+        "str",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "crusader-aegis-reprisal",
+        25
+      ]
     ],
     "rarity": "rare"
   },
@@ -1137,11 +2017,28 @@
     "allowedTroops": [
       "gunner"
     ],
-    "description": "Ornate brass-barreled carbine whose critical shots ignite targets.",
+    "description": "Ornate brass-barreled carbine. Overclocked Barrage: Trigger Rush fires 3 extra bullets toward the original target (120 ms interval, 12% base coeff, no ammo/MP cost or procs).",
     "bonuses": [
-      ["damage", 7],
-      ["critChancePct", 6],
-      ["critDamagePct", 20]
+      [
+        "damage",
+        50
+      ],
+      [
+        "attackSpeedPct",
+        16
+      ],
+      [
+        "critChancePct",
+        10
+      ],
+      [
+        "rangedDamagePct",
+        10
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1152,11 +2049,29 @@
     "allowedTroops": [
       "gunner"
     ],
-    "description": "Long-barreled frostlock rifle whose armor-piercing rounds chill foes.",
+    "description": "Long-barreled frostlock rifle built for heavy piercing shots. Deadeye Cannon deals +25% damage.",
     "bonuses": [
-      ["damage", 7],
-      ["range", 0.4],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        32
+      ],
+      [
+        "range",
+        0.4
+      ],
+      [
+        "rangedDamagePct",
+        8
+      ],
+      [
+        "defensePenetrationPct",
+        6
+      ],
+      [
+        "damageBySkillPct",
+        "gunner-deadeye-cannon",
+        25
+      ]
     ],
     "rarity": "rare"
   },
@@ -1168,11 +2083,28 @@
     "allowedTroops": [
       "warden"
     ],
-    "description": "Volcanic glass blade that sears targets with lingering embers.",
+    "description": "Volcanic glass blade. Emberglass Retaliation: Shielded Lunge queues a 30% Fire slash 350 ms later and grants +10% DR for 3 s.",
     "bonuses": [
-      ["damage", 7],
-      ["critChancePct", 5],
-      ["attackSpeedPct", 6]
+      [
+        "damage",
+        48
+      ],
+      [
+        "armorFlat",
+        10
+      ],
+      [
+        "maxHp",
+        60
+      ],
+      [
+        "critChancePct",
+        10
+      ],
+      [
+        "critDamagePct",
+        25
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1184,11 +2116,24 @@
     "allowedTroops": [
       "warden"
     ],
-    "description": "Rime-forged gladius whose cold impacts chill and slow enemies.",
+    "description": "Frost-quenched gladius reinforcing defensive stances. Lantern Bulwark DR duration +25%.",
     "bonuses": [
-      ["damage", 7],
-      ["armorFlat", 1],
-      ["attackSpeedPct", 8]
+      [
+        "damage",
+        25
+      ],
+      [
+        "maxHp",
+        40
+      ],
+      [
+        "armorFlat",
+        6
+      ],
+      [
+        "critDefensePct",
+        8
+      ]
     ],
     "rarity": "rare"
   },
@@ -1199,11 +2144,28 @@
     "allowedTroops": [
       "merchant"
     ],
-    "description": "Gold-inlaid cleaver that prizes bonus Grave Marks from fallen foes.",
+    "description": "Ornately gilded cleaver. Golden Crushing Blow: Heavy Overhead triggers a 1.5-tile shockwave 400 ms later for 40% pre-mitigation damage and -10% DEF for 3 s.",
     "bonuses": [
-      ["damage", 6],
-      ["critChancePct", 6],
-      ["moveSpeed", 0.15]
+      [
+        "damage",
+        55
+      ],
+      [
+        "critChancePct",
+        10
+      ],
+      [
+        "critDamagePct",
+        30
+      ],
+      [
+        "defensePenetrationPct",
+        12
+      ],
+      [
+        "str",
+        6
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1214,10 +2176,25 @@
     "allowedTroops": [
       "merchant"
     ],
-    "description": "Heavy ironwood-hafted axe that cleaves through armored brutes.",
+    "description": "Hardwood-hafted chopping axe reinforced with iron. Heavy Overhead deals +25% damage.",
     "bonuses": [
-      ["damage", 8],
-      ["armorFlat", 1]
+      [
+        "damage",
+        34
+      ],
+      [
+        "defensePenetrationPct",
+        8
+      ],
+      [
+        "str",
+        5
+      ],
+      [
+        "damageBySkillPct",
+        "merchant-heavy-overhead",
+        25
+      ]
     ],
     "rarity": "rare"
   },
@@ -1228,11 +2205,28 @@
     "allowedTroops": [
       "ninja"
     ],
-    "description": "Hooked crimson throwing star that inflicts deep bleeding wounds.",
+    "description": "Crimson-edged crescent star. Crimson Shadow Formation: summoned Shadow Clones deal +20% damage.",
     "bonuses": [
-      ["damage", 6],
-      ["critChancePct", 7],
-      ["attackSpeedPct", 8]
+      [
+        "damage",
+        26
+      ],
+      [
+        "magicAttack",
+        26
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1243,11 +2237,29 @@
     "allowedTroops": [
       "ninja"
     ],
-    "description": "Fungal-coated kunai star that clouds enemy vision with spores.",
+    "description": "Barbed throwing star steeped in lethal precision. Shadow Star deals +25% damage.",
     "bonuses": [
-      ["damage", 6],
-      ["attackSpeedPct", 10],
-      ["range", 0.25]
+      [
+        "damage",
+        32
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "defensePenetrationPct",
+        8
+      ],
+      [
+        "agi",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "ninja-shadow-star",
+        25
+      ]
     ],
     "rarity": "rare"
   },
@@ -1258,11 +2270,20 @@
     "allowedTroops": [
       "priest"
     ],
-    "description": "Fen-blossom wand that adds soothing spore pulses to Mend.",
+    "description": "Blooming mirewood wand steeped in restorative magic. Mend healing +20%.",
     "bonuses": [
-      ["magicAttack", 6],
-      ["castSpeedPct", 10],
-      ["maxHp", 8]
+      [
+        "magicAttack",
+        32
+      ],
+      [
+        "magicAttackPct",
+        4
+      ],
+      [
+        "healingPowerPct",
+        8
+      ]
     ],
     "rarity": "rare"
   },
@@ -1273,10 +2294,28 @@
     "allowedTroops": [
       "priest"
     ],
-    "description": "Golden lotus scepter that amplifies Mend healing and Sanctuary wards.",
+    "description": "Radiant golden scepter. Sunpetal Grace: Mend heals the lowest-HP% ally within 3 tiles of the target for 30% of its calculated amount.",
     "bonuses": [
-      ["magicAttack", 7],
-      ["castSpeedPct", 12]
+      [
+        "magicAttack",
+        50
+      ],
+      [
+        "magicAttackPct",
+        6
+      ],
+      [
+        "healingPowerPct",
+        12
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "maxHp",
+        60
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1287,11 +2326,29 @@
     "allowedTroops": [
       "rogue"
     ],
-    "description": "Crystalline twin shivs that shatter on critical hits to chill foes.",
+    "description": "Razor-thin frostglass shivs built for critical assassinations. Backstab deals +25% damage.",
     "bonuses": [
-      ["damage", 6],
-      ["critChancePct", 8],
-      ["critDamagePct", 20]
+      [
+        "damage",
+        30
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        22
+      ],
+      [
+        "luk",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "rogue-backstab",
+        25
+      ]
     ],
     "rarity": "rare"
   },
@@ -1303,11 +2360,29 @@
     "allowedTroops": [
       "rogue"
     ],
-    "description": "Serpent-fanged twin daggers that lace every strike with stacking poison.",
+    "description": "Venom-coated twin daggers. Venomfang Rupture: Venom Coating on an already-poisoned foe triggers a 35% Poison slash (2 s ICD).",
     "bonuses": [
-      ["damage", 6],
-      ["attackSpeedPct", 12],
-      ["critChancePct", 5]
+      [
+        "damage",
+        50
+      ],
+      [
+        "attackSpeedPct",
+        16
+      ],
+      [
+        "critChancePct",
+        10
+      ],
+      [
+        "damageOfElementPct",
+        "poison",
+        12
+      ],
+      [
+        "defensePenetrationPct",
+        10
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1318,11 +2393,29 @@
     "allowedTroops": [
       "wizard"
     ],
-    "description": "Ember-cored rod that empowers Firebolt and Storm Rain with cinder splash.",
+    "description": "Volcanic ember rod. Cinderheart Cataclysm: Firebolt triggers a 1.5-tile Fire explosion 400 ms later for 40% of its total base damage.",
     "bonuses": [
-      ["magicAttack", 7],
-      ["castSpeedPct", 10],
-      ["critDamagePct", 15]
+      [
+        "magicAttack",
+        56
+      ],
+      [
+        "magicAttackPct",
+        8
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "damageOfElementPct",
+        "fire",
+        12
+      ],
+      [
+        "critDamagePct",
+        25
+      ]
     ],
     "rarity": "legendary"
   },
@@ -1333,11 +2426,20 @@
     "allowedTroops": [
       "wizard"
     ],
-    "description": "Ice-spire wand whose spells conjure frost rings and chill targets.",
+    "description": "Frost-carved spire wand accelerating storm casts. Jupitel Blast cooldown -15%.",
     "bonuses": [
-      ["magicAttack", 6],
-      ["castSpeedPct", 14],
-      ["critChancePct", 5]
+      [
+        "magicAttack",
+        28
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ]
     ],
     "rarity": "rare"
   },
@@ -1349,11 +2451,24 @@
     "allowedTroops": [
       "warden"
     ],
-    "description": "Standard Emberstead watch blade with a brass lantern-ring pommel.",
+    "description": "Reliable steel watchman shortsword balancing offense and sturdy guard.",
     "bonuses": [
-      ["damage", 4],
-      ["maxHp", 6],
-      ["attackSpeedPct", 4]
+      [
+        "damage",
+        10
+      ],
+      [
+        "maxHp",
+        15
+      ],
+      [
+        "armorFlat",
+        3
+      ],
+      [
+        "vit",
+        2
+      ]
     ]
   },
   "wick-iron-bastard-sword": {
@@ -1364,11 +2479,20 @@
     "allowedTroops": [
       "warden"
     ],
-    "description": "Heavy dark-iron sword fitted with a caged oil wick at the guard.",
+    "description": "Heavy wick-iron bastard sword forged for steady frontline pressure.",
     "bonuses": [
-      ["damage", 6],
-      ["maxHp", 10],
-      ["armorFlat", 1]
+      [
+        "damage",
+        13
+      ],
+      [
+        "armorFlat",
+        2
+      ],
+      [
+        "critChancePct",
+        5
+      ]
     ]
   },
   "mire-tempered-broadblade": {
@@ -1379,11 +2503,29 @@
     "allowedTroops": [
       "warden"
     ],
-    "description": "Bog-iron broadsword quenched in mineral waters for keen edge retention.",
+    "description": "Dense mire-tempered broadblade tuned for crushing lunges. Shielded Lunge deals +20% damage.",
     "bonuses": [
-      ["damage", 8],
-      ["maxHp", 12],
-      ["critChancePct", 5]
+      [
+        "damage",
+        28
+      ],
+      [
+        "armorFlat",
+        5
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        18
+      ],
+      [
+        "damageBySkillPct",
+        "warden-shielded-lunge",
+        20
+      ]
     ]
   },
   "sovereigns-beacon-blade": {
@@ -1394,12 +2536,36 @@
     "allowedTroops": [
       "warden"
     ],
-    "description": "Ornate obsidian-and-gold greatsword housing a blazing lantern core.",
+    "description": "Mythic beacon blade. Sovereign's Judgment: Trinity Severance triggers a 2.5-tile shockwave for 45% total base coeff and grants an 8% Max HP shield for 5 s.",
     "bonuses": [
-      ["damage", 9],
-      ["maxHp", 16],
-      ["armorFlat", 2],
-      ["attackSpeedPct", 8]
+      [
+        "damage",
+        70
+      ],
+      [
+        "armorFlat",
+        15
+      ],
+      [
+        "maxHp",
+        90
+      ],
+      [
+        "maxHpPct",
+        8
+      ],
+      [
+        "critDefensePct",
+        15
+      ],
+      [
+        "attackSpeedPct",
+        12
+      ],
+      [
+        "vit",
+        8
+      ]
     ]
   },
   "quartz-tipped-focus": {
@@ -1410,11 +2576,20 @@
     "allowedTroops": [
       "wizard"
     ],
-    "description": "Slender oak wand capped with a raw pale-blue quartz crystal.",
+    "description": "Quartz-tipped arcane focus channeling sharp magical precision.",
     "bonuses": [
-      ["magicAttack", 5],
-      ["castSpeedPct", 8],
-      ["critChancePct", 4]
+      [
+        "magicAttack",
+        14
+      ],
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "luk",
+        2
+      ]
     ]
   },
   "mire-amber-spellstaff": {
@@ -1425,11 +2600,29 @@
     "allowedTroops": [
       "wizard"
     ],
-    "description": "Gnarled swamp-wood staff cradling a glowing amber resin orb.",
+    "description": "Amber-inlaid spellstaff amplifying long-range Firebolts. Firebolt deals +25% damage.",
     "bonuses": [
-      ["magicAttack", 7],
-      ["castSpeedPct", 12],
-      ["range", 0.3]
+      [
+        "magicAttack",
+        34
+      ],
+      [
+        "magicAttackPct",
+        5
+      ],
+      [
+        "range",
+        0.3
+      ],
+      [
+        "int",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "wizard-firebolt",
+        25
+      ]
     ]
   },
   "astral-sovereign-scepter": {
@@ -1440,12 +2633,32 @@
     "allowedTroops": [
       "wizard"
     ],
-    "description": "Celestial gold-and-indigo scepter crowned with a floating star crystal.",
+    "description": "Mythic star-forged scepter. Astral Convergence: Heaven's Wrath triggers 3 elemental detonations (Fire, Water, Wind; 500 ms interval, 15% total base coeff each).",
     "bonuses": [
-      ["magicAttack", 9],
-      ["castSpeedPct", 16],
-      ["critChancePct", 8],
-      ["critDamagePct", 20]
+      [
+        "magicAttack",
+        82
+      ],
+      [
+        "magicAttackPct",
+        12
+      ],
+      [
+        "castSpeedPct",
+        18
+      ],
+      [
+        "critChancePct",
+        12
+      ],
+      [
+        "critDamagePct",
+        35
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        18
+      ]
     ]
   },
   "silver-ringed-crosier": {
@@ -1456,11 +2669,20 @@
     "allowedTroops": [
       "priest"
     ],
-    "description": "Pale-wood clerical staff topped with a curved silver shepherd crook.",
+    "description": "Silver-ringed crosier supporting brisk chants and steady focus.",
     "bonuses": [
-      ["magicAttack", 5],
-      ["castSpeedPct", 8],
-      ["maxHp", 6]
+      [
+        "magicAttack",
+        12
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
     ]
   },
   "frost-glass-sanctuary-rod": {
@@ -1471,12 +2693,24 @@
     "allowedTroops": [
       "priest"
     ],
-    "description": "Frosted silver rod housing a clear ice-blue prism cross.",
+    "description": "Frost-glass sanctuary rod reinforcing protective blessings. Blessing duration +25%.",
     "bonuses": [
-      ["magicAttack", 7],
-      ["castSpeedPct", 10],
-      ["maxHp", 12],
-      ["armorFlat", 1]
+      [
+        "magicAttack",
+        25
+      ],
+      [
+        "maxHp",
+        45
+      ],
+      [
+        "maxHpPct",
+        4
+      ],
+      [
+        "critDefensePct",
+        6
+      ]
     ]
   },
   "seraphic-dawn-staff": {
@@ -1487,11 +2721,32 @@
     "allowedTroops": [
       "priest"
     ],
-    "description": "Radiant ivory-and-gold staff framed by sculpted angel wings.",
+    "description": "Mythic staff of dawn. Seraphic Sanctuary: after Seraphim Sanctuary, creates a 3-tile, 5 s zone healing 1.5% Max HP/s and granting 10% DR.",
     "bonuses": [
-      ["magicAttack", 9],
-      ["castSpeedPct", 15],
-      ["maxHp", 14]
+      [
+        "magicAttack",
+        72
+      ],
+      [
+        "magicAttackPct",
+        8
+      ],
+      [
+        "healingPowerPct",
+        15
+      ],
+      [
+        "castSpeedPct",
+        18
+      ],
+      [
+        "maxHp",
+        85
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        18
+      ]
     ]
   },
   "cedar-travel-mandolin": {
@@ -1502,11 +2757,24 @@
     "allowedTroops": [
       "bard"
     ],
-    "description": "Compact reddish-cedar mandolin built for brisk marches.",
+    "description": "Compact reddish-cedar mandolin built for sturdy, brisk marches.",
     "bonuses": [
-      ["magicAttack", 4],
-      ["castSpeedPct", 8],
-      ["moveSpeed", 0.15]
+      [
+        "magicAttack",
+        10
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "moveSpeed",
+        0.15
+      ],
+      [
+        "vit",
+        2
+      ]
     ]
   },
   "frost-stringed-harp": {
@@ -1518,11 +2786,29 @@
     "allowedTroops": [
       "bard"
     ],
-    "description": "Curved silver hand harp strung with luminous frost-white chords.",
+    "description": "Curved silver hand harp strung with frost-white chords. Increases Discord damage by 25%.",
     "bonuses": [
-      ["magicAttack", 6],
-      ["castSpeedPct", 14],
-      ["critChancePct", 6]
+      [
+        "magicAttack",
+        32
+      ],
+      [
+        "magicAttackPct",
+        4
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        18
+      ],
+      [
+        "damageBySkillPct",
+        "bard-discord",
+        25
+      ]
     ]
   },
   "resonant-sovereign-lyre": {
@@ -1533,12 +2819,32 @@
     "allowedTroops": [
       "bard"
     ],
-    "description": "Ornate golden concert lyre inlaid with cyan harmonic gemstones.",
+    "description": "Ornate golden concert lyre. Eternal Symphony: After Grand Symphony resolves, creates a 5s, 3-tile sanctuary granting living allies inside +12% ASPD, +12% CSPD, and 10% incoming damage reduction (non-stacking).",
     "bonuses": [
-      ["magicAttack", 8],
-      ["castSpeedPct", 16],
-      ["attackSpeedPct", 10],
-      ["critDamagePct", 10]
+      [
+        "magicAttack",
+        70
+      ],
+      [
+        "magicAttackPct",
+        8
+      ],
+      [
+        "castSpeedPct",
+        20
+      ],
+      [
+        "maxHp",
+        85
+      ],
+      [
+        "maxHpPct",
+        6
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        20
+      ]
     ]
   },
   "brass-bound-hammer": {
@@ -1549,11 +2855,20 @@
     "allowedTroops": [
       "merchant"
     ],
-    "description": "Heavy iron-headed mallet reinforced with riveted brass bands.",
+    "description": "Brass-reinforced merchant hammer offering reliable heft and durability.",
     "bonuses": [
-      ["damage", 6],
-      ["maxHp", 8],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        12
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "vit",
+        2
+      ]
     ]
   },
   "caravan-halberd-axe": {
@@ -1564,11 +2879,24 @@
     "allowedTroops": [
       "merchant"
     ],
-    "description": "Long-hafted guard poleaxe with a crescent steel blade.",
+    "description": "Long-shafted guard axe built for caravan defense. Greed is Good coat duration +25%.",
     "bonuses": [
-      ["damage", 7],
-      ["range", 0.2],
-      ["attackSpeedPct", 6]
+      [
+        "damage",
+        28
+      ],
+      [
+        "maxHp",
+        45
+      ],
+      [
+        "armorFlat",
+        4
+      ],
+      [
+        "maxHpPct",
+        4
+      ]
     ]
   },
   "bullion-war-greataxe": {
@@ -1579,11 +2907,32 @@
     "allowedTroops": [
       "merchant"
     ],
-    "description": "Massive double-bit greataxe forged from gold-inlaid steel.",
+    "description": "Massive gold-forged war greataxe. Bullion Cataclysm: Runaway Fortune triggers a 2.5-tile slam 600 ms after explosion for 50% total base coeff and grants +15% CDMG for 5 s.",
     "bonuses": [
-      ["damage", 10],
-      ["armorFlat", 2],
-      ["critDamagePct", 12]
+      [
+        "damage",
+        82
+      ],
+      [
+        "maxHp",
+        85
+      ],
+      [
+        "critDamagePct",
+        40
+      ],
+      [
+        "defensePenetrationPct",
+        18
+      ],
+      [
+        "damageVsBossPct",
+        12
+      ],
+      [
+        "str",
+        8
+      ]
     ]
   },
   "crypt-steel-stiletto": {
@@ -1594,11 +2943,20 @@
     "allowedTroops": [
       "rogue"
     ],
-    "description": "Needle-thin dark-steel stiletto built for finding armor gaps.",
+    "description": "Narrow crypt-steel stiletto tuned for lethal critical strikes.",
     "bonuses": [
-      ["damage", 5],
-      ["critChancePct", 7],
-      ["moveSpeed", 0.1]
+      [
+        "damage",
+        15
+      ],
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "luk",
+        2
+      ]
     ]
   },
   "sunscar-curved-kris": {
@@ -1609,11 +2967,24 @@
     "allowedTroops": [
       "rogue"
     ],
-    "description": "Wavy-bladed desert bronze-and-steel kris with a tight wrap.",
+    "description": "Curved desert kris built for rapid follow-ups. Fan of Knives cooldown -12%.",
     "bonuses": [
-      ["damage", 7],
-      ["attackSpeedPct", 10],
-      ["critDamagePct", 18]
+      [
+        "damage",
+        26
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ],
+      [
+        "agi",
+        4
+      ]
     ]
   },
   "nightshade-assassin-blades": {
@@ -1624,12 +2995,32 @@
     "allowedTroops": [
       "rogue"
     ],
-    "description": "Twin obsidian-purple curved daggers etched with crimson runes.",
+    "description": "Mythic assassin twin blades. Nightshade Massacre: Thousand Cuts unleashes 5 spectral slashes (180 ms interval, 10% total base coeff, max 3 per foe).",
     "bonuses": [
-      ["damage", 8],
-      ["critChancePct", 10],
-      ["critDamagePct", 25],
-      ["recoveryMs", -30]
+      [
+        "damage",
+        72
+      ],
+      [
+        "attackSpeedPct",
+        18
+      ],
+      [
+        "critChancePct",
+        12
+      ],
+      [
+        "critDamagePct",
+        35
+      ],
+      [
+        "defensePenetrationPct",
+        15
+      ],
+      [
+        "recoveryMs",
+        -30
+      ]
     ]
   },
   "iron-wind-shuriken": {
@@ -1641,11 +3032,20 @@
     "allowedTroops": [
       "ninja"
     ],
-    "description": "Four-pointed brushed-iron throwing star with a hollow ring.",
+    "description": "Four-point wind-forged shuriken pairing physical edge with Ninpou focus.",
     "bonuses": [
-      ["damage", 5],
-      ["attackSpeedPct", 8],
-      ["critChancePct", 5]
+      [
+        "damage",
+        7
+      ],
+      [
+        "magicAttack",
+        7
+      ],
+      [
+        "critChancePct",
+        5
+      ]
     ]
   },
   "frost-edge-throwing-glaive": {
@@ -1656,11 +3056,24 @@
     "allowedTroops": [
       "ninja"
     ],
-    "description": "Three-bladed ice-steel throwing glaive with beveled frost edges.",
+    "description": "Chilled balanced glaive tuned for clone coordination. Shadow Clone duration +25%.",
     "bonuses": [
-      ["damage", 7],
-      ["attackSpeedPct", 12],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        16
+      ],
+      [
+        "magicAttack",
+        16
+      ],
+      [
+        "attackSpeedPct",
+        10
+      ],
+      [
+        "critChancePct",
+        6
+      ]
     ]
   },
   "eclipse-shadow-kunai": {
@@ -1672,12 +3085,32 @@
     "allowedTroops": [
       "ninja"
     ],
-    "description": "Sleek obsidian kunai with a glowing violet-gold eclipse pommel.",
+    "description": "Shadow-forged mythic kunai. Eclipse Shuriken Storm: Phantom Clone Ambush summons 3 afterimages launching shadow shurikens (200 ms interval, 15% total base coeff).",
     "bonuses": [
-      ["damage", 8],
-      ["attackSpeedPct", 14],
-      ["critChancePct", 9],
-      ["range", 0.3]
+      [
+        "damage",
+        38
+      ],
+      [
+        "magicAttack",
+        38
+      ],
+      [
+        "attackSpeedPct",
+        18
+      ],
+      [
+        "castSpeedPct",
+        18
+      ],
+      [
+        "critChancePct",
+        10
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        20
+      ]
     ]
   },
   "studded-leather-cestus": {
@@ -1688,11 +3121,24 @@
     "allowedTroops": [
       "brawler"
     ],
-    "description": "Fingerless brown leather fighting glove studded with iron rivets.",
+    "description": "Fingerless leather fighting glove studded with iron rivets for durable brawling.",
     "bonuses": [
-      ["damage", 5],
-      ["maxHp", 8],
-      ["attackSpeedPct", 6]
+      [
+        "damage",
+        10
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "armorFlat",
+        2
+      ],
+      [
+        "vit",
+        2
+      ]
     ]
   },
   "ember-forged-gauntlets": {
@@ -1704,11 +3150,29 @@
     "allowedTroops": [
       "brawler"
     ],
-    "description": "Dark-iron armored gauntlets with glowing ember knuckle seams.",
+    "description": "Dark-iron armored gauntlets with glowing ember knuckles. Increases Meteor Knuckle damage by 25%.",
     "bonuses": [
-      ["damage", 7],
-      ["attackSpeedPct", 10],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        32
+      ],
+      [
+        "critDamagePct",
+        22
+      ],
+      [
+        "defensePenetrationPct",
+        8
+      ],
+      [
+        "str",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "brawler-meteor-knuckle",
+        25
+      ]
     ]
   },
   "titan-iron-knuckledusters": {
@@ -1719,12 +3183,32 @@
     "allowedTroops": [
       "brawler"
     ],
-    "description": "Massive gold-and-titanium spiked knuckledusters with wrist plates.",
+    "description": "Massive spiked knuckledusters. Titan's Final Impact: After Heaven-Shattering Fist's final wave, triggers a 2.5-tile shockwave for 45% of its total base damage coefficient, 30% slow for 2s (bosses resist to 10%), and restores 2 combo stacks (no procs).",
     "bonuses": [
-      ["damage", 9],
-      ["maxHp", 14],
-      ["armorFlat", 2],
-      ["critChancePct", 8]
+      [
+        "damage",
+        75
+      ],
+      [
+        "maxHp",
+        90
+      ],
+      [
+        "attackSpeedPct",
+        18
+      ],
+      [
+        "critDamagePct",
+        30
+      ],
+      [
+        "defensePenetrationPct",
+        12
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        20
+      ]
     ]
   },
   "iron-kite-flail": {
@@ -1737,9 +3221,18 @@
     ],
     "description": "Iron-rimmed kite shield paired with a chained spiked flail.",
     "bonuses": [
-      ["damage", 5],
-      ["maxHp", 10],
-      ["armorFlat", 1]
+      [
+        "damage",
+        10
+      ],
+      [
+        "maxHp",
+        15
+      ],
+      [
+        "armorFlat",
+        3
+      ]
     ]
   },
   "sunlit-bastion-warhammer": {
@@ -1751,11 +3244,24 @@
     "allowedTroops": [
       "crusader"
     ],
-    "description": "Brass-and-steel crusader warhammer embossed with a sun crest.",
+    "description": "Brass-and-steel crusader warhammer embossed with a sun crest. Increases Guardian's Covenant duration by 25%.",
     "bonuses": [
-      ["damage", 7],
-      ["maxHp", 18],
-      ["armorFlat", 2]
+      [
+        "damage",
+        28
+      ],
+      [
+        "maxHp",
+        45
+      ],
+      [
+        "maxHpPct",
+        5
+      ],
+      [
+        "vit",
+        4
+      ]
     ]
   },
   "sanctified-tower-shield-mace": {
@@ -1766,11 +3272,32 @@
     "allowedTroops": [
       "crusader"
     ],
-    "description": "Towering white-gold cathedral shield paired with a winged mace.",
+    "description": "Cathedral tower-shield and winged mace. Divine Bastion: Grand Cross Cathedral creates a 5s, 3-tile aura following Crusader granting living allies inside 15% incoming DR and +10% Crit Defense (non-stacking), plus an 8% Max HP shield on Crusader.",
     "bonuses": [
-      ["damage", 8],
-      ["maxHp", 24],
-      ["armorFlat", 4]
+      [
+        "damage",
+        70
+      ],
+      [
+        "maxHp",
+        100
+      ],
+      [
+        "maxHpPct",
+        10
+      ],
+      [
+        "armorFlat",
+        14
+      ],
+      [
+        "critDefensePct",
+        18
+      ],
+      [
+        "vit",
+        8
+      ]
     ]
   },
   "twin-barrel-steppe-repeater": {
@@ -1781,11 +3308,24 @@
     "allowedTroops": [
       "gunner"
     ],
-    "description": "Double-barreled bronze-and-walnut lever-action repeating rifle.",
+    "description": "Double-barreled bronze-and-walnut lever-action repeating rifle. Trigger Rush grants +1 cartridge on completion (up to max).",
     "bonuses": [
-      ["damage", 8],
-      ["attackSpeedPct", 10],
-      ["critDamagePct", 20]
+      [
+        "damage",
+        26
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ],
+      [
+        "agi",
+        4
+      ]
     ]
   },
   "sovereign-siege-musket": {
@@ -1796,12 +3336,32 @@
     "allowedTroops": [
       "gunner"
     ],
-    "description": "Long-barreled gilded siege musket with a glowing arcane chamber.",
+    "description": "Long-barreled gilded siege musket with a glowing arcane chamber. Sovereign Artillery: Death Carousel launches 3 explosive rounds (400 ms interval, 1.5-tile radius, 15% total base coeff) and restores 2 cartridges after completion.",
     "bonuses": [
-      ["damage", 10],
-      ["range", 0.5],
-      ["critChancePct", 8],
-      ["critDamagePct", 25]
+      [
+        "damage",
+        76
+      ],
+      [
+        "attackSpeedPct",
+        20
+      ],
+      [
+        "critChancePct",
+        12
+      ],
+      [
+        "critDamagePct",
+        30
+      ],
+      [
+        "rangedDamagePct",
+        12
+      ],
+      [
+        "defensePenetrationPct",
+        15
+      ]
     ]
   },
   "rusted-field-scythe": {
@@ -1812,11 +3372,20 @@
     "allowedTroops": [
       "reaper"
     ],
-    "description": "Weathered wooden-shafted scythe with a chipped iron crescent.",
+    "description": "Weathered wooden-shafted scythe favored by frontline bruisers, trading sharp weight for sturdy endurance.",
     "bonuses": [
-      ["damage", 4],
-      ["critChancePct", 5],
-      ["critDamagePct", 10]
+      [
+        "damage",
+        10
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "vit",
+        2
+      ]
     ]
   },
   "grave-iron-crescent-scythe": {
@@ -1827,11 +3396,44 @@
     "allowedTroops": [
       "reaper"
     ],
-    "description": "Dark crypt-iron war scythe with a sharp crescent blade.",
+    "description": "Dark crypt-iron war scythe forged with a razor crescent blade for decisive execution strikes.",
     "bonuses": [
-      ["damage", 6],
-      ["critChancePct", 6],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        14
+      ],
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "critDamagePct",
+        10
+      ]
+    ]
+  },
+  "bonehook-scythe": {
+    "id": "bonehook-scythe",
+    "name": "Bonehook Scythe",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "reaper"
+    ],
+    "description": "Light hooked-bone scythe balanced for swift, relentless reaping swings.",
+    "bonuses": [
+      [
+        "damage",
+        12
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "agi",
+        2
+      ]
     ]
   },
   "bog-moss-bone-harvester": {
@@ -1842,11 +3444,29 @@
     "allowedTroops": [
       "reaper"
     ],
-    "description": "Curved bone-and-driftwood scythe wrapped in glowing fen moss.",
+    "description": "Curved bone-and-driftwood scythe wrapped in glowing fen moss. Reinforces the wielder's vitality and empowers Blood Harvest (+18% damage).",
     "bonuses": [
-      ["damage", 7],
-      ["range", 0.25],
-      ["attackSpeedPct", 8]
+      [
+        "damage",
+        25
+      ],
+      [
+        "maxHp",
+        45
+      ],
+      [
+        "maxHpPct",
+        4
+      ],
+      [
+        "armorFlat",
+        3
+      ],
+      [
+        "damageBySkillPct",
+        "reaper-blood-harvest",
+        18
+      ]
     ]
   },
   "sunbleached-executioner-scythe": {
@@ -1857,11 +3477,62 @@
     "allowedTroops": [
       "reaper"
     ],
-    "description": "Heavy bleached-bone and bronze scythe with a jagged inner edge.",
+    "description": "Heavy bleached-bone and bronze scythe built to fell bosses, empowering Crimson Eclipse (+20% damage).",
     "bonuses": [
-      ["damage", 8],
-      ["critChancePct", 8],
-      ["critDamagePct", 20]
+      [
+        "damage",
+        32
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        20
+      ],
+      [
+        "damageVsBossPct",
+        8
+      ],
+      [
+        "damageBySkillPct",
+        "reaper-crimson-eclipse",
+        20
+      ]
+    ]
+  },
+  "soulrend-crescent": {
+    "id": "soulrend-crescent",
+    "name": "Soulrend Crescent",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "reaper"
+    ],
+    "description": "Slim crescent war-scythe tuned for rapid combo flow, reducing after-skill delay and empowering Scythe Sweep (+15% damage).",
+    "bonuses": [
+      [
+        "damage",
+        28
+      ],
+      [
+        "attackSpeedPct",
+        12
+      ],
+      [
+        "maxHp",
+        25
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        10
+      ],
+      [
+        "damageBySkillPct",
+        "reaper-scythe-sweep",
+        15
+      ]
     ]
   },
   "frostveil-pale-reaper": {
@@ -1873,11 +3544,28 @@
     "allowedTroops": [
       "reaper"
     ],
-    "description": "Translucent ice-crystal scythe blade mounted on a blackened pole.",
+    "description": "Translucent ice-crystal scythe blade mounted on a blackened pole. Frozen Harvest: Normal casts of Crimson Eclipse trigger a frost slash 400ms later dealing 35% of pre-mitigation damage as Water and slowing targets by 20% for 2s (bosses resist to 10%).",
     "bonuses": [
-      ["damage", 8],
-      ["attackSpeedPct", 10],
-      ["critDamagePct", 25]
+      [
+        "damage",
+        48
+      ],
+      [
+        "maxHp",
+        65
+      ],
+      [
+        "maxHpPct",
+        6
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "critDefensePct",
+        6
+      ]
     ]
   },
   "crimson-eclipse-greatscythe": {
@@ -1888,11 +3576,32 @@
     "allowedTroops": [
       "reaper"
     ],
-    "description": "Massive obsidian-and-crimson greatscythe with a blood-moon eye.",
+    "description": "Massive obsidian-and-crimson greatscythe with a blood-moon eye. Blood Dominion: After Final Judgment: The Last Reaping's final impact, opens a 4s crimson field across the impact area ticking every 1s for 10% of the Ultimate's total base damage coefficient (4 ticks; non-stacking per caster).",
     "bonuses": [
-      ["damage", 10],
-      ["critChancePct", 10],
-      ["critDamagePct", 30]
+      [
+        "damage",
+        70
+      ],
+      [
+        "maxHp",
+        90
+      ],
+      [
+        "maxHpPct",
+        8
+      ],
+      [
+        "critChancePct",
+        12
+      ],
+      [
+        "critDamagePct",
+        30
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ]
     ]
   },
   "ash-shafted-partisan": {
@@ -1903,11 +3612,20 @@
     "allowedTroops": [
       "dragoon"
     ],
-    "description": "Plain ash-wood spear with a broad leaf-shaped iron head.",
+    "description": "Sturdy ash-wood spear with a broad leaf-shaped head built for resilient frontline sweeps.",
     "bonuses": [
-      ["damage", 4],
-      ["range", 0.2],
-      ["maxHp", 6]
+      [
+        "damage",
+        10
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "vit",
+        3
+      ]
     ]
   },
   "iron-tipped-pike": {
@@ -1918,11 +3636,44 @@
     "allowedTroops": [
       "dragoon"
     ],
-    "description": "Long dark-wood pike with a reinforced steel-ringed collar.",
+    "description": "Long dark-wood pike with a reinforced steel-ringed collar for strong reach.",
     "bonuses": [
-      ["damage", 6],
-      ["range", 0.3],
-      ["maxHp", 8]
+      [
+        "damage",
+        15
+      ],
+      [
+        "range",
+        0.3
+      ],
+      [
+        "str",
+        2
+      ]
+    ]
+  },
+  "windpiercer-lance": {
+    "id": "windpiercer-lance",
+    "name": "Windpiercer Lance",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "dragoon"
+    ],
+    "description": "Balanced cavalry lance fluted to slice air for brisk thrusting chains.",
+    "bonuses": [
+      [
+        "damage",
+        12
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "agi",
+        2
+      ]
     ]
   },
   "steppe-wind-halberd": {
@@ -1934,11 +3685,29 @@
     "allowedTroops": [
       "dragoon"
     ],
-    "description": "Bronze-and-steel halberd adorned with a crimson cloth tassel.",
+    "description": "Bronze-and-steel halberd built for rapid thrusts. Increases Halberd Thrust damage by 20%.",
     "bonuses": [
-      ["damage", 7],
-      ["range", 0.35],
-      ["attackSpeedPct", 6]
+      [
+        "damage",
+        26
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "range",
+        0.3
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        10
+      ],
+      [
+        "damageBySkillPct",
+        "dragoon-halberd-thrust",
+        20
+      ]
     ]
   },
   "mire-scale-glaive": {
@@ -1949,12 +3718,57 @@
     "allowedTroops": [
       "dragoon"
     ],
-    "description": "Heavy curved glaive forged from dark-teal scale-patterned steel.",
+    "description": "Scale-patterned glaive. Increases Dragon Fang's Max HP bonus damage by 20% before its cap.",
     "bonuses": [
-      ["damage", 8],
-      ["range", 0.3],
-      ["maxHp", 12],
-      ["armorFlat", 1]
+      [
+        "damage",
+        25
+      ],
+      [
+        "maxHp",
+        45
+      ],
+      [
+        "maxHpPct",
+        5
+      ],
+      [
+        "armorFlat",
+        4
+      ]
+    ]
+  },
+  "dragonbone-pike": {
+    "id": "dragonbone-pike",
+    "name": "Dragonbone Pike",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "dragoon"
+    ],
+    "description": "Pale bone-shafted pike carved to impale colossal beasts. Increases Piercing Skewer damage by 25%.",
+    "bonuses": [
+      [
+        "damage",
+        32
+      ],
+      [
+        "range",
+        0.4
+      ],
+      [
+        "damageVsBossPct",
+        10
+      ],
+      [
+        "defensePenetrationPct",
+        8
+      ],
+      [
+        "damageBySkillPct",
+        "dragoon-piercing-skewer",
+        25
+      ]
     ]
   },
   "glacial-dragon-lance": {
@@ -1965,11 +3779,28 @@
     "allowedTroops": [
       "dragoon"
     ],
-    "description": "Spiraled ice-blue dragon-horn lance with sculpted silver wings.",
+    "description": "Ice-blue dragon-horn lance. Dragon's Piercing Fang: 350ms after Piercing Skewer, releases a 3-tile secondary thrust for 35% pre-mitigation damage with 15% additional DEF bypass (once per cast).",
     "bonuses": [
-      ["damage", 9],
-      ["range", 0.4],
-      ["critChancePct", 6]
+      [
+        "damage",
+        50
+      ],
+      [
+        "maxHp",
+        65
+      ],
+      [
+        "maxHpPct",
+        7
+      ],
+      [
+        "range",
+        0.4
+      ],
+      [
+        "defensePenetrationPct",
+        12
+      ]
     ]
   },
   "skyrend-sovereign-halberd": {
@@ -1980,12 +3811,36 @@
     "allowedTroops": [
       "dragoon"
     ],
-    "description": "Radiant gold-and-azure dragon halberd with a lightning-gem core.",
+    "description": "Gold-and-azure dragon halberd. Sovereign Dragonfall: 600ms after Twin-Breath Cataclysm's final pulse, summons a 2.5-tile spectral dragon strike for 45% of its total base damage coefficient and grants 15% DR for 3s (non-additive).",
     "bonuses": [
-      ["damage", 10],
-      ["range", 0.45],
-      ["maxHp", 14],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        75
+      ],
+      [
+        "maxHp",
+        95
+      ],
+      [
+        "maxHpPct",
+        9
+      ],
+      [
+        "range",
+        0.5
+      ],
+      [
+        "damageVsBossPct",
+        15
+      ],
+      [
+        "defensePenetrationPct",
+        15
+      ],
+      [
+        "critDamagePct",
+        25
+      ]
     ]
   },
   "lacquered-practice-katana": {
@@ -1998,9 +3853,18 @@
     ],
     "description": "Simple black-lacquered katana with a plain round iron guard.",
     "bonuses": [
-      ["damage", 4],
-      ["attackSpeedPct", 6],
-      ["critChancePct", 4]
+      [
+        "damage",
+        4
+      ],
+      [
+        "attackSpeedPct",
+        6
+      ],
+      [
+        "critChancePct",
+        4
+      ]
     ]
   },
   "folded-iron-uchigatana": {
@@ -2013,9 +3877,18 @@
     ],
     "description": "Clean folded-steel curved uchigatana with a blue silk hilt.",
     "bonuses": [
-      ["damage", 5],
-      ["attackSpeedPct", 8],
-      ["critChancePct", 6]
+      [
+        "damage",
+        5
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "critChancePct",
+        6
+      ]
     ]
   },
   "twin-edge-wakizashi-blade": {
@@ -2028,9 +3901,18 @@
     ],
     "description": "Matched katana and wakizashi pair with bronze wave guards.",
     "bonuses": [
-      ["damage", 6],
-      ["attackSpeedPct", 10],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        6
+      ],
+      [
+        "attackSpeedPct",
+        10
+      ],
+      [
+        "critDamagePct",
+        15
+      ]
     ]
   },
   "sunscar-tempered-tachi": {
@@ -2043,9 +3925,18 @@
     ],
     "description": "Long curved tachi with an amber temper line and crimson tassel.",
     "bonuses": [
-      ["damage", 7],
-      ["critChancePct", 8],
-      ["critDamagePct", 20]
+      [
+        "damage",
+        7
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        20
+      ]
     ]
   },
   "rime-edged-nodachi": {
@@ -2059,9 +3950,18 @@
     ],
     "description": "Extra-long frost-tempered nodachi with a silver snowflake guard.",
     "bonuses": [
-      ["damage", 8],
-      ["range", 0.2],
-      ["attackSpeedPct", 10]
+      [
+        "damage",
+        8
+      ],
+      [
+        "range",
+        0.2
+      ],
+      [
+        "attackSpeedPct",
+        10
+      ]
     ]
   },
   "crimson-iaido-muramasa": {
@@ -2074,10 +3974,22 @@
     ],
     "description": "Wicked dark-steel cursed katana with a glowing crimson edge.",
     "bonuses": [
-      ["damage", 9],
-      ["attackSpeedPct", 12],
-      ["critChancePct", 10],
-      ["critDamagePct", 25]
+      [
+        "damage",
+        9
+      ],
+      [
+        "attackSpeedPct",
+        12
+      ],
+      [
+        "critChancePct",
+        10
+      ],
+      [
+        "critDamagePct",
+        25
+      ]
     ]
   },
   "frostveil-sinew-recurve": {
@@ -2088,11 +4000,28 @@
     "allowedTroops": [
       "archer"
     ],
-    "description": "Sleek pale-ivory and frost-blue recurve bow with glowing string.",
+    "description": "Pale-ivory and frost-blue recurve bow. Frostveil Ricochet: Horizon Piercer's primary hit ricochets to the nearest other enemy within 2.5 tiles for 40% pre-mitigation Water damage and 20% slow for 2s (bosses resist to 10%; max 1 ricochet per cast).",
     "bonuses": [
-      ["damage", 8],
-      ["range", 0.45],
-      ["attackSpeedPct", 8]
+      [
+        "damage",
+        50
+      ],
+      [
+        "range",
+        0.5
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "rangedDamagePct",
+        10
+      ],
+      [
+        "dex",
+        6
+      ]
     ]
   },
   "eagle-eye-composite-greatbow": {
@@ -2103,12 +4032,32 @@
     "allowedTroops": [
       "archer"
     ],
-    "description": "Ornate gilded-emerald composite greatbow with sculpted wing limbs.",
+    "description": "Ornate gilded-emerald greatbow. Celestial Arrowfall: After Gale-Prism Barrage's final wave, rains 4 descending arrow strikes over 2s (every 500ms) across its area for 12% of the Ultimate's total base damage coefficient each (no procs).",
     "bonuses": [
-      ["damage", 9],
-      ["range", 0.6],
-      ["critChancePct", 8],
-      ["critDamagePct", 20]
+      [
+        "damage",
+        75
+      ],
+      [
+        "range",
+        0.6
+      ],
+      [
+        "critChancePct",
+        12
+      ],
+      [
+        "critDamagePct",
+        35
+      ],
+      [
+        "rangedDamagePct",
+        12
+      ],
+      [
+        "damageVsBossPct",
+        10
+      ]
     ]
   },
   "cork-and-twine-sling": {
@@ -2119,11 +4068,20 @@
     "allowedTroops": [
       "alchemist"
     ],
-    "description": "Leather sling cradle that lobs stoppered glass flasks.",
+    "description": "Leather sling cradle that lobs stoppered glass flasks with sharper precision.",
     "bonuses": [
-      ["damage", 3],
-      ["magicAttack", 2],
-      ["range", 0.2]
+      [
+        "damage",
+        14
+      ],
+      [
+        "range",
+        0.2
+      ],
+      [
+        "dex",
+        2
+      ]
     ]
   },
   "brass-sling-cradle": {
@@ -2134,26 +4092,44 @@
     "allowedTroops": [
       "alchemist"
     ],
-    "description": "Riveted brass cradle that keeps a flask steady through the throw.",
+    "description": "Riveted brass cradle balancing physical force and arcane potency through every throw.",
     "bonuses": [
-      ["damage", 4],
-      ["magicAttack", 3],
-      ["castSpeedPct", 3]
+      [
+        "damage",
+        7
+      ],
+      [
+        "magicAttack",
+        7
+      ],
+      [
+        "castSpeedPct",
+        6
+      ]
     ]
   },
-  "alembic-bandolier": {
-    "id": "alembic-bandolier",
-    "name": "Alembic Bandolier",
+  "glass-vial-projector": {
+    "id": "glass-vial-projector",
+    "name": "Glass-Vial Projector",
     "kind": "weapon",
-    "rarity": "rare",
+    "rarity": "common",
     "allowedTroops": [
       "alchemist"
     ],
-    "description": "Bandolier of padded loops holding six ready-mixed reagents.",
+    "description": "Blown-glass projector tuned for swift, potent chemical casting.",
     "bonuses": [
-      ["damage", 5],
-      ["magicAttack", 5],
-      ["castSpeedPct", 6]
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
     ]
   },
   "copper-coil-launcher": {
@@ -2164,12 +4140,86 @@
     "allowedTroops": [
       "alchemist"
     ],
-    "description": "Spring-loaded copper coil that hurls flasks farther and faster.",
+    "description": "Spring-loaded copper coil that hurls flasks farther and faster. Increases Flask Toss damage by 20%.",
     "bonuses": [
-      ["damage", 6],
-      ["magicAttack", 4],
-      ["range", 0.4],
-      ["attackSpeedPct", 5]
+      [
+        "damage",
+        32
+      ],
+      [
+        "attackSpeedPct",
+        10
+      ],
+      [
+        "range",
+        0.4
+      ],
+      [
+        "defensePenetrationPct",
+        8
+      ],
+      [
+        "damageBySkillPct",
+        "alchemist-flask-toss",
+        20
+      ]
+    ]
+  },
+  "alembic-bandolier": {
+    "id": "alembic-bandolier",
+    "name": "Alembic Bandolier",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "alchemist"
+    ],
+    "description": "Bandolier of ready-mixed reagents. Increases Tonic Toss outgoing healing by 15% (multiplicative).",
+    "bonuses": [
+      [
+        "damage",
+        15
+      ],
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "castSpeedPct",
+        12
+      ],
+      [
+        "healingPowerPct",
+        8
+      ]
+    ]
+  },
+  "volatile-flask-cannon": {
+    "id": "volatile-flask-cannon",
+    "name": "Volatile Flask Cannon",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "alchemist"
+    ],
+    "description": "Pressurized brass barrel built for lingering chemical plumes. Increases Miasma Pool damage by 20%.",
+    "bonuses": [
+      [
+        "magicAttack",
+        30
+      ],
+      [
+        "magicAttackPct",
+        4
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "damageBySkillPct",
+        "alchemist-miasma-pool",
+        20
+      ]
     ]
   },
   "philosophers-crucible": {
@@ -2180,12 +4230,28 @@
     "allowedTroops": [
       "alchemist"
     ],
-    "description": "A glowing crucible that brews volatile tinctures as it is thrown.",
+    "description": "Glowing crucible that brews volatile tinctures mid-flight. Alchemical Overreaction: Catalytic Reaction triggers a secondary explosion 400ms later for 35% of pre-mitigation damage (once per cast, no extra MP or procs).",
     "bonuses": [
-      ["damage", 8],
-      ["magicAttack", 9],
-      ["castSpeedPct", 10],
-      ["critChancePct", 3]
+      [
+        "damage",
+        25
+      ],
+      [
+        "magicAttack",
+        25
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        10
+      ]
     ]
   },
   "elixir-of-the-last-lantern": {
@@ -2196,12 +4262,32 @@
     "allowedTroops": [
       "alchemist"
     ],
-    "description": "An amber flask that never empties, lit by a captured lantern flame.",
+    "description": "An amber flask lit by a captured lantern flame. Grand Catalytic Reaction: After Catastrophic Reaction resolves, marks up to 3 surviving hit enemies; after 800ms they detonate (1.2-tile radius) for 25% of the Ultimate's total base damage coefficient (max 1 hit per enemy, no procs).",
     "bonuses": [
-      ["damage", 11],
-      ["magicAttack", 13],
-      ["castSpeedPct", 14],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        36
+      ],
+      [
+        "magicAttack",
+        36
+      ],
+      [
+        "castSpeedPct",
+        18
+      ],
+      [
+        "critChancePct",
+        12
+      ],
+      [
+        "healingPowerPct",
+        12
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ]
     ]
   },
   "vellum-grimoire": {
@@ -2212,10 +4298,20 @@
     "allowedTroops": [
       "aegis-sage"
     ],
-    "description": "Floating grimoire inscribed with protective runes.",
+    "description": "Floating grimoire inscribed with protective runes for swift spellcasting.",
     "bonuses": [
-      ["magicAttack", 2],
-      ["castSpeedPct", 0]
+      [
+        "magicAttack",
+        12
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
     ]
   },
   "copperbound-grimoire": {
@@ -2226,10 +4322,48 @@
     "allowedTroops": [
       "aegis-sage"
     ],
-    "description": "Floating grimoire inscribed with protective runes.",
+    "description": "Reinforced copper-bound grimoire built for frontline durability and wards.",
     "bonuses": [
-      ["magicAttack", 3],
-      ["castSpeedPct", 3]
+      [
+        "magicAttack",
+        10
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "armorFlat",
+        2
+      ],
+      [
+        "vit",
+        2
+      ]
+    ]
+  },
+  "arcane-script-tome": {
+    "id": "arcane-script-tome",
+    "name": "Arcane Script Tome",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "aegis-sage"
+    ],
+    "description": "Illuminated script tome favoring sharper, higher-impact offensive rune bolts.",
+    "bonuses": [
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "critChancePct",
+        4
+      ],
+      [
+        "int",
+        2
+      ]
     ]
   },
   "runeward-grimoire": {
@@ -2240,10 +4374,20 @@
     "allowedTroops": [
       "aegis-sage"
     ],
-    "description": "Floating grimoire inscribed with protective runes.",
+    "description": "Floating grimoire inscribed with protective runes. Reduces Aegis Ward cooldown by 12%.",
     "bonuses": [
-      ["magicAttack", 5],
-      ["castSpeedPct", 6]
+      [
+        "magicAttack",
+        26
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        10
+      ]
     ]
   },
   "aetherbound-grimoire": {
@@ -2254,10 +4398,57 @@
     "allowedTroops": [
       "aegis-sage"
     ],
-    "description": "Floating grimoire inscribed with protective runes.",
+    "description": "Floating grimoire bound in luminous aether. Increases Aegis Ward absorption by 20%.",
     "bonuses": [
-      ["magicAttack", 6],
-      ["castSpeedPct", 5]
+      [
+        "magicAttack",
+        25
+      ],
+      [
+        "maxHp",
+        40
+      ],
+      [
+        "armorFlat",
+        4
+      ],
+      [
+        "maxHpPct",
+        4
+      ],
+      [
+        "critDefensePct",
+        5
+      ]
+    ]
+  },
+  "astral-inscription-tome": {
+    "id": "astral-inscription-tome",
+    "name": "Astral Inscription Tome",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "aegis-sage"
+    ],
+    "description": "Star-etched tome focusing arcane downpours. Increases Arcane Downpour damage by 20%.",
+    "bonuses": [
+      [
+        "magicAttack",
+        32
+      ],
+      [
+        "magicAttackPct",
+        4
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "damageBySkillPct",
+        "aegis-sage-arcane-downpour",
+        20
+      ]
     ]
   },
   "sanctum-grimoire": {
@@ -2268,10 +4459,32 @@
     "allowedTroops": [
       "aegis-sage"
     ],
-    "description": "Floating grimoire inscribed with protective runes.",
+    "description": "Sacred floating grimoire. Sanctuary Aegis: Aegis Ward grants the lowest-HP% living ally in its area an additional 25% absorption (once per cast, original duration, non-stackable).",
     "bonuses": [
-      ["magicAttack", 9],
-      ["castSpeedPct", 10]
+      [
+        "magicAttack",
+        48
+      ],
+      [
+        "maxHp",
+        60
+      ],
+      [
+        "armorFlat",
+        6
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "magicAttackPct",
+        5
+      ],
+      [
+        "critDefensePct",
+        8
+      ]
     ]
   },
   "eternal-aegis-grimoire": {
@@ -2282,10 +4495,32 @@
     "allowedTroops": [
       "aegis-sage"
     ],
-    "description": "Floating grimoire inscribed with protective runes.",
+    "description": "Timeless sovereign grimoire. Eternal Sanctuary: After Runic Convergence resolves, grants living allies within 3 tiles a non-stacking 4s shield equal to 40% of normal Aegis Ward strength.",
     "bonuses": [
-      ["magicAttack", 13],
-      ["castSpeedPct", 14]
+      [
+        "magicAttack",
+        70
+      ],
+      [
+        "maxHp",
+        85
+      ],
+      [
+        "magicAttackPct",
+        8
+      ],
+      [
+        "maxHpPct",
+        6
+      ],
+      [
+        "castSpeedPct",
+        18
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ]
     ]
   },
   "practice-foil": {
@@ -2296,11 +4531,20 @@
     "allowedTroops": [
       "fencer"
     ],
-    "description": "Blunted training foil with a plain cup guard.",
+    "description": "Balanced training foil tuned for quick, agile footwork.",
     "bonuses": [
-      ["damage", 4],
-      ["attackSpeedPct", 6],
-      ["critChancePct", 4]
+      [
+        "damage",
+        12
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "agi",
+        2
+      ]
     ]
   },
   "silvered-smallsword": {
@@ -2311,11 +4555,44 @@
     "allowedTroops": [
       "fencer"
     ],
-    "description": "Slim smallsword with a polished silver knuckle bow.",
+    "description": "Slim smallsword with a polished knuckle bow for sharp critical thrusts.",
     "bonuses": [
-      ["damage", 5],
-      ["attackSpeedPct", 8],
-      ["critChancePct", 6]
+      [
+        "damage",
+        13
+      ],
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "critDamagePct",
+        10
+      ]
+    ]
+  },
+  "ironpiercer-estoc": {
+    "id": "ironpiercer-estoc",
+    "name": "Ironpiercer Estoc",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "fencer"
+    ],
+    "description": "Stiff diamond-section estoc built to find gaps in plate armor.",
+    "bonuses": [
+      [
+        "damage",
+        15
+      ],
+      [
+        "defensePenetrationPct",
+        4
+      ],
+      [
+        "dex",
+        2
+      ]
     ]
   },
   "duelists-swept-rapier": {
@@ -2326,11 +4603,57 @@
     "allowedTroops": [
       "fencer"
     ],
-    "description": "Swept-hilt rapier wound with crimson leather.",
+    "description": "Swept-hilt rapier favored by master counter-duelists. Increases Riposte damage by 25%.",
     "bonuses": [
-      ["damage", 6],
-      ["critChancePct", 8],
-      ["critDamagePct", 15]
+      [
+        "damage",
+        30
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        22
+      ],
+      [
+        "luk",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "fencer-riposte",
+        25
+      ]
+    ]
+  },
+  "windthread-foil": {
+    "id": "windthread-foil",
+    "name": "Windthread Foil",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "fencer"
+    ],
+    "description": "Feather-light foil spun for relentless lunges. Reduces Piercing Lunge cooldown by 12%.",
+    "bonuses": [
+      [
+        "damage",
+        26
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ],
+      [
+        "agi",
+        4
+      ]
     ]
   },
   "sunscar-estoc": {
@@ -2342,11 +4665,24 @@
     "allowedTroops": [
       "fencer"
     ],
-    "description": "Stiff thrusting estoc with an amber-etched blade.",
+    "description": "Amber-etched thrusting estoc built against armored bosses. Increases Exposed's Max HP bonus damage by 20% before its cap.",
     "bonuses": [
-      ["damage", 7],
-      ["range", 0.2],
-      ["critDamagePct", 20]
+      [
+        "damage",
+        32
+      ],
+      [
+        "range",
+        0.2
+      ],
+      [
+        "defensePenetrationPct",
+        12
+      ],
+      [
+        "damageVsBossPct",
+        8
+      ]
     ]
   },
   "rimefrost-epee": {
@@ -2358,11 +4694,24 @@
     "allowedTroops": [
       "fencer"
     ],
-    "description": "Frost-tempered épée with a snowflake bell guard.",
+    "description": "Frost-tempered épée. Glacial Riposte: 300ms after a Riposte counter, launches a Water thrust for 40% pre-mitigation damage (no double crit) and 25% slow for 2s (bosses 10%; 2s ICD).",
     "bonuses": [
-      ["damage", 8],
-      ["attackSpeedPct", 10],
-      ["critChancePct", 8]
+      [
+        "damage",
+        50
+      ],
+      [
+        "attackSpeedPct",
+        14
+      ],
+      [
+        "critDamagePct",
+        25
+      ],
+      [
+        "defensePenetrationPct",
+        15
+      ]
     ]
   },
   "thousandfold-starpoint": {
@@ -2373,282 +4722,32 @@
     "allowedTroops": [
       "fencer"
     ],
-    "description": "Gilded rapier whose point leaves trails of starlight.",
+    "description": "Gilded starlight rapier. Thousandfold Execution: After Starpoint Constellation's detonation, strikes the original target 3 times (200ms interval) for 15% of its total base damage coefficient each (+20% DEF bypass vs Exposed; no Exposed proc).",
     "bonuses": [
-      ["damage", 9],
-      ["attackSpeedPct", 12],
-      ["critChancePct", 10],
-      ["critDamagePct", 25]
-    ]
-  },
-  "livingwood-staff": {
-    "id": "livingwood-staff",
-    "name": "Livingwood Staff",
-    "kind": "weapon",
-    "rarity": "common",
-    "description": "Signature casting equipment for the Druid.",
-    "allowedTroops": [
-      "druid"
-    ],
-    "element": "earth",
-    "bonuses": [
-      ["magicAttack", 3],
-      ["castSpeedPct", 4]
-    ]
-  },
-  "mossbark-crook": {
-    "id": "mossbark-crook",
-    "name": "Mossbark Crook",
-    "kind": "weapon",
-    "rarity": "common",
-    "description": "Gnarled bough wrapped in damp fen moss for steady nature weaving.",
-    "allowedTroops": [
-      "druid"
-    ],
-    "element": "earth",
-    "bonuses": [
-      ["magicAttack", 2],
-      ["castSpeedPct", 2]
-    ]
-  },
-  "briarbloom-staff": {
-    "id": "briarbloom-staff",
-    "name": "Briarbloom Staff",
-    "kind": "weapon",
-    "rarity": "rare",
-    "description": "Thorned hardwood staff crowned with budding emerald leaves.",
-    "allowedTroops": [
-      "druid"
-    ],
-    "element": "earth",
-    "bonuses": [
-      ["magicAttack", 5],
-      ["castSpeedPct", 6]
-    ]
-  },
-  "verdant-heartwood-staff": {
-    "id": "verdant-heartwood-staff",
-    "name": "Verdant Heartwood Staff",
-    "kind": "weapon",
-    "rarity": "rare",
-    "description": "Living heartwood conduit that deepens restorative pulses.",
-    "allowedTroops": [
-      "druid"
-    ],
-    "element": "earth",
-    "bonuses": [
-      ["magicAttack", 6],
-      ["castSpeedPct", 5]
-    ]
-  },
-  "eldergrove-spire": {
-    "id": "eldergrove-spire",
-    "name": "Eldergrove Spire",
-    "kind": "weapon",
-    "rarity": "legendary",
-    "description": "Ancient sanctuary bough humming with unbroken forest vitality.",
-    "allowedTroops": [
-      "druid"
-    ],
-    "element": "earth",
-    "bonuses": [
-      ["magicAttack", 9],
-      ["castSpeedPct", 10]
-    ]
-  },
-  "worldseed-staff": {
-    "id": "worldseed-staff",
-    "name": "Worldseed Staff",
-    "kind": "weapon",
-    "rarity": "mythic",
-    "description": "Relic staff cradling a luminous seed from the first grove.",
-    "allowedTroops": [
-      "druid"
-    ],
-    "element": "earth",
-    "bonuses": [
-      ["magicAttack", 13],
-      ["castSpeedPct", 14]
-    ]
-  },
-  "soulbound-grimoire": {
-    "id": "soulbound-grimoire",
-    "name": "Soulbound Grimoire",
-    "kind": "weapon",
-    "rarity": "common",
-    "description": "Signature casting equipment for the Necromancer.",
-    "allowedTroops": [
-      "necromancer"
-    ],
-    "element": "shadow",
-    "bonuses": [
-      ["magicAttack", 3],
-      ["castSpeedPct", 4]
-    ]
-  },
-  "ash-parchment-codex": {
-    "id": "ash-parchment-codex",
-    "name": "Ash-Parchment Codex",
-    "kind": "weapon",
-    "rarity": "common",
-    "description": "Charred ledger of bone-binding rites and grave ink.",
-    "allowedTroops": [
-      "necromancer"
-    ],
-    "element": "shadow",
-    "bonuses": [
-      ["magicAttack", 2],
-      ["castSpeedPct", 2]
-    ]
-  },
-  "crypt-vesper-tome": {
-    "id": "crypt-vesper-tome",
-    "name": "Crypt Vesper Tome",
-    "kind": "weapon",
-    "rarity": "rare",
-    "description": "Iron-clasped grimoire etched with echoing necromantic seals.",
-    "allowedTroops": [
-      "necromancer"
-    ],
-    "element": "shadow",
-    "bonuses": [
-      ["magicAttack", 5],
-      ["castSpeedPct", 6]
-    ]
-  },
-  "ossuary-lexicon": {
-    "id": "ossuary-lexicon",
-    "name": "Ossuary Lexicon",
-    "kind": "weapon",
-    "rarity": "rare",
-    "description": "Bone-bound treatise that sharpens curses and skeletal muster.",
-    "allowedTroops": [
-      "necromancer"
-    ],
-    "element": "shadow",
-    "bonuses": [
-      ["magicAttack", 6],
-      ["castSpeedPct", 5]
-    ]
-  },
-  "gravewarden-grimoire": {
-    "id": "gravewarden-grimoire",
-    "name": "Gravewarden Grimoire",
-    "kind": "weapon",
-    "rarity": "legendary",
-    "description": "Floating obsidian codex resonating with restless soul fragments.",
-    "allowedTroops": [
-      "necromancer"
-    ],
-    "element": "shadow",
-    "bonuses": [
-      ["magicAttack", 9],
-      ["castSpeedPct", 10]
-    ]
-  },
-  "sovereign-necronomicon": {
-    "id": "sovereign-necronomicon",
-    "name": "Sovereign Necronomicon",
-    "kind": "weapon",
-    "rarity": "mythic",
-    "description": "Forbidden death-lord tome that commands legions from the crypt.",
-    "allowedTroops": [
-      "necromancer"
-    ],
-    "element": "shadow",
-    "bonuses": [
-      ["magicAttack", 13],
-      ["castSpeedPct", 14]
-    ]
-  },
-  "frostbound-staff": {
-    "id": "frostbound-staff",
-    "name": "Frostbound Staff",
-    "kind": "weapon",
-    "rarity": "common",
-    "description": "Signature casting equipment for the Cryomancer.",
-    "allowedTroops": [
-      "cryomancer"
-    ],
-    "element": "water",
-    "bonuses": [
-      ["magicAttack", 3],
-      ["castSpeedPct", 4]
-    ]
-  },
-  "rimewood-rod": {
-    "id": "rimewood-rod",
-    "name": "Rimewood Rod",
-    "kind": "weapon",
-    "rarity": "common",
-    "description": "Frost-kissed pine stave that channels crisp winter shards.",
-    "allowedTroops": [
-      "cryomancer"
-    ],
-    "element": "water",
-    "bonuses": [
-      ["magicAttack", 2],
-      ["castSpeedPct", 2]
-    ]
-  },
-  "hoarfrost-spire": {
-    "id": "hoarfrost-spire",
-    "name": "Hoarfrost Spire",
-    "kind": "weapon",
-    "rarity": "rare",
-    "description": "Crystalline conduit cut from Frostveil glacial shelves.",
-    "allowedTroops": [
-      "cryomancer"
-    ],
-    "element": "water",
-    "bonuses": [
-      ["magicAttack", 5],
-      ["castSpeedPct", 6]
-    ]
-  },
-  "glacier-lance-staff": {
-    "id": "glacier-lance-staff",
-    "name": "Glacier Lance Staff",
-    "kind": "weapon",
-    "rarity": "rare",
-    "description": "Faceted ice stave tuned for piercing frost lances.",
-    "allowedTroops": [
-      "cryomancer"
-    ],
-    "element": "water",
-    "bonuses": [
-      ["magicAttack", 6],
-      ["castSpeedPct", 5]
-    ]
-  },
-  "permafrost-scepter": {
-    "id": "permafrost-scepter",
-    "name": "Permafrost Scepter",
-    "kind": "weapon",
-    "rarity": "legendary",
-    "description": "Ever-frozen staff whose aura chills the air around every cast.",
-    "allowedTroops": [
-      "cryomancer"
-    ],
-    "element": "water",
-    "bonuses": [
-      ["magicAttack", 9],
-      ["castSpeedPct", 10]
-    ]
-  },
-  "absolute-zero-spire": {
-    "id": "absolute-zero-spire",
-    "name": "Absolute Zero Spire",
-    "kind": "weapon",
-    "rarity": "mythic",
-    "description": "Mythic glacial relic that stills heat and motion across the field.",
-    "allowedTroops": [
-      "cryomancer"
-    ],
-    "element": "water",
-    "bonuses": [
-      ["magicAttack", 13],
-      ["castSpeedPct", 14]
+      [
+        "damage",
+        72
+      ],
+      [
+        "attackSpeedPct",
+        18
+      ],
+      [
+        "critChancePct",
+        14
+      ],
+      [
+        "critDamagePct",
+        35
+      ],
+      [
+        "defensePenetrationPct",
+        20
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ]
     ]
   },
   "willow-staff": {
@@ -2656,13 +4755,20 @@
     "name": "Willow Staff",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Curved willow wood with a small green leaf. (+12 MATK, +2 INT)",
+    "description": "Curved willow staff attuned to living earth.",
     "allowedTroops": [
       "druid"
     ],
     "element": "earth",
     "bonuses": [
-      ["magicAttack", 12]
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "int",
+        3
+      ]
     ]
   },
   "vinewood-branch": {
@@ -2670,14 +4776,24 @@
     "name": "Vinewood Branch",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Natural branch wrapped in living vines. (+10 MATK, +2 INT, +2 VIT)",
+    "description": "Natural branch wrapped in living vines for resilient mending.",
     "allowedTroops": [
       "druid"
     ],
     "element": "earth",
     "bonuses": [
-      ["magicAttack", 10],
-      ["maxHp", 12]
+      [
+        "magicAttack",
+        10
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "vit",
+        3
+      ]
     ]
   },
   "herbalists-rod": {
@@ -2685,14 +4801,24 @@
     "name": "Herbalist's Rod",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Lightweight wood crowned with a polished nature gemstone. (+11 MATK, +2 INT, +2 DEX)",
+    "description": "Lightweight wood crowned with a nature gemstone for brisk casting.",
     "allowedTroops": [
       "druid"
     ],
     "element": "earth",
     "bonuses": [
-      ["magicAttack", 11],
-      ["castSpeedPct", 4]
+      [
+        "magicAttack",
+        12
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
     ]
   },
   "verdant-blossom": {
@@ -2700,14 +4826,30 @@
     "name": "Verdant Blossom",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Curved staff cradling a rose-pink blossom. (+25 MATK, +5 INT, +3 VIT, +5% outgoing healing)",
+    "description": "Curved staff cradling a rose-pink blossom. Increases Entangling Roots damage by 25%.",
     "allowedTroops": [
       "druid"
     ],
     "element": "earth",
     "bonuses": [
-      ["magicAttack", 25],
-      ["maxHp", 18]
+      [
+        "magicAttack",
+        32
+      ],
+      [
+        "magicAttackPct",
+        4
+      ],
+      [
+        "damageOfElementPct",
+        "earth",
+        8
+      ],
+      [
+        "damageBySkillPct",
+        "druid-entangling-roots",
+        25
+      ]
     ]
   },
   "ancient-oak": {
@@ -2715,14 +4857,28 @@
     "name": "Ancient Oak",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Reinforced oak bound with intertwined roots and moss. (+23 MATK, +4 INT, +6 VIT, +5% max HP)",
+    "description": "Reinforced oak bound with intertwined roots. Increases Barkskin duration by 25%.",
     "allowedTroops": [
       "druid"
     ],
     "element": "earth",
     "bonuses": [
-      ["magicAttack", 23],
-      ["maxHp", 42]
+      [
+        "magicAttack",
+        25
+      ],
+      [
+        "maxHp",
+        45
+      ],
+      [
+        "maxHpPct",
+        5
+      ],
+      [
+        "armorFlat",
+        4
+      ]
     ]
   },
   "sylvan-whisper": {
@@ -2730,14 +4886,24 @@
     "name": "Sylvan Whisper",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Slender wood framing a suspended green crystal and vines. (+28 MATK, +6 INT, +4 DEX, -5% MP cost)",
+    "description": "Slender wood framing a green crystal. Reduces Entangling Roots cooldown by 15%.",
     "allowedTroops": [
       "druid"
     ],
     "element": "earth",
     "bonuses": [
-      ["magicAttack", 28],
-      ["castSpeedPct", 8]
+      [
+        "magicAttack",
+        26
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ]
     ]
   },
   "heart-of-yggdrasil": {
@@ -2745,15 +4911,37 @@
     "name": "Heart of Yggdrasil",
     "kind": "weapon",
     "rarity": "legendary",
-    "description": "A branch containing the life force of an ancient forest. Modifies Bloom into Eternal Blossom.",
+    "description": "A branch from an ancient forest. Yggdrasil's Embrace: Entangling Roots spreads to up to 3 nearby enemies outside its area (+2t search) for 25% pre-mitigation damage and 1.5s root.",
     "allowedTroops": [
       "druid"
     ],
     "element": "earth",
     "bonuses": [
-      ["magicAttack", 42],
-      ["maxHp", 36],
-      ["castSpeedPct", 8]
+      [
+        "magicAttack",
+        50
+      ],
+      [
+        "magicAttackPct",
+        6
+      ],
+      [
+        "maxHp",
+        70
+      ],
+      [
+        "maxHpPct",
+        6
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "damageOfElementPct",
+        "earth",
+        10
+      ]
     ]
   },
   "everbloom-root-of-creation": {
@@ -2761,15 +4949,41 @@
     "name": "Everbloom, Root of Creation",
     "kind": "weapon",
     "rarity": "mythic",
-    "description": "A sacred staff containing a seed from the first forest. Modifies Garden of Eden into Sanctuary of Yggdrasil.",
+    "description": "A sacred staff from the first forest. Primordial Forest: After Briar-Thorn Maelstrom's final impact, creates a 5s zone ticking every 1s for 8% of its total base damage coefficient as Earth, slowing enemies by 25% (bosses 10%), and granting allies 10% DR (non-stacking).",
     "allowedTroops": [
       "druid"
     ],
     "element": "earth",
     "bonuses": [
-      ["magicAttack", 58],
-      ["maxHp", 54],
-      ["castSpeedPct", 12]
+      [
+        "magicAttack",
+        72
+      ],
+      [
+        "magicAttackPct",
+        8
+      ],
+      [
+        "maxHp",
+        100
+      ],
+      [
+        "maxHpPct",
+        8
+      ],
+      [
+        "castSpeedPct",
+        18
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        18
+      ],
+      [
+        "damageOfElementPct",
+        "earth",
+        12
+      ]
     ]
   },
   "forgotten-tome": {
@@ -2777,13 +4991,20 @@
     "name": "Forgotten Tome",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Old leather-bound book of forgotten rites. (+13 MATK, +2 INT)",
+    "description": "Dusty shadow-inked tome carrying forgotten incantations.",
     "allowedTroops": [
       "necromancer"
     ],
     "element": "shadow",
     "bonuses": [
-      ["magicAttack", 13]
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "int",
+        3
+      ]
     ]
   },
   "bonebound-codex": {
@@ -2791,14 +5012,24 @@
     "name": "Bonebound Codex",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Gray codex reinforced with bone fragments. (+11 MATK, +2 INT, +2 VIT)",
+    "description": "Stitched bone-spined codex built for durable necromancers.",
     "allowedTroops": [
       "necromancer"
     ],
     "element": "shadow",
     "bonuses": [
-      ["magicAttack", 11],
-      ["maxHp", 12]
+      [
+        "magicAttack",
+        10
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "vit",
+        3
+      ]
     ]
   },
   "whispering-grimoire": {
@@ -2806,14 +5037,24 @@
     "name": "Whispering Grimoire",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Dark grimoire etched with faded purple runes. (+12 MATK, +2 INT, +2 DEX)",
+    "description": "Murmuring shadow grimoire that quickens incantations.",
     "allowedTroops": [
       "necromancer"
     ],
     "element": "shadow",
     "bonuses": [
-      ["magicAttack", 12],
-      ["castSpeedPct", 4]
+      [
+        "magicAttack",
+        12
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
     ]
   },
   "soulkeepers-codex": {
@@ -2821,14 +5062,30 @@
     "name": "Soulkeeper's Codex",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Purple tome inset with a glowing soul crystal. (+28 MATK, +6 INT, +3 DEX, +5% summon damage)",
+    "description": "Funerary codex steeped in shadow energy. Soul Bolt deals +25% damage.",
     "allowedTroops": [
       "necromancer"
     ],
     "element": "shadow",
     "bonuses": [
-      ["magicAttack", 28],
-      ["castSpeedPct", 6]
+      [
+        "magicAttack",
+        32
+      ],
+      [
+        "magicAttackPct",
+        4
+      ],
+      [
+        "damageOfElementPct",
+        "shadow",
+        8
+      ],
+      [
+        "damageBySkillPct",
+        "necromancer-soul-bolt",
+        25
+      ]
     ]
   },
   "testament-of-bones": {
@@ -2836,14 +5093,28 @@
     "name": "Testament of Bones",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Heavy grimoire bound with skeletal ornaments and iron clasps. (+25 MATK, +5 INT, +5 VIT, +8% summon HP)",
+    "description": "Ossuary testament of resilience. Gravebind Field duration +25%.",
     "allowedTroops": [
       "necromancer"
     ],
     "element": "shadow",
     "bonuses": [
-      ["magicAttack", 25],
-      ["maxHp", 30]
+      [
+        "magicAttack",
+        25
+      ],
+      [
+        "maxHp",
+        45
+      ],
+      [
+        "maxHpPct",
+        4
+      ],
+      [
+        "critDefensePct",
+        6
+      ]
     ]
   },
   "phantom-scripture": {
@@ -2851,14 +5122,24 @@
     "name": "Phantom Scripture",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Violet scripture wreathed in faint spectral flames. (+30 MATK, +6 INT, +4 DEX, +5% Shadow damage)",
+    "description": "Spectral scripture etched with rapid curses. Withering Brand cooldown -15%.",
     "allowedTroops": [
       "necromancer"
     ],
     "element": "shadow",
     "bonuses": [
-      ["magicAttack", 30],
-      ["castSpeedPct", 8]
+      [
+        "magicAttack",
+        28
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ]
     ]
   },
   "codex-of-the-fallen": {
@@ -2866,15 +5147,33 @@
     "name": "Codex of the Fallen",
     "kind": "weapon",
     "rarity": "legendary",
-    "description": "A forbidden manuscript containing names of warriors who never found rest. Modifies Raise Skeleton into Raise Deathguard.",
+    "description": "Bound in ash and bone. Contagion of the Fallen: enemies slain under Withering Brand spread a weakened copy (60%, max 4 s) to 2 nearest foes within 2 tiles (2 s ICD).",
     "allowedTroops": [
       "necromancer"
     ],
     "element": "shadow",
     "bonuses": [
-      ["magicAttack", 45],
-      ["maxHp", 24],
-      ["castSpeedPct", 12]
+      [
+        "magicAttack",
+        52
+      ],
+      [
+        "magicAttackPct",
+        6
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "damageOfElementPct",
+        "shadow",
+        12
+      ],
+      [
+        "maxHp",
+        60
+      ]
     ]
   },
   "necronomicon-covenant-of-the-abyss": {
@@ -2882,15 +5181,37 @@
     "name": "Necronomicon, Covenant of the Abyss",
     "kind": "weapon",
     "rarity": "mythic",
-    "description": "A living grimoire bound to an ancient undead commander.",
+    "description": "Forbidden abyssal grimoire. Covenant of the Abyss: Abyssal Damnation leaves a 5 s zone dealing 8% total base coeff Shadow/s and cutting enemy outgoing damage by 10%.",
     "allowedTroops": [
       "necromancer"
     ],
     "element": "shadow",
     "bonuses": [
-      ["magicAttack", 60],
-      ["maxHp", 36],
-      ["castSpeedPct", 16]
+      [
+        "magicAttack",
+        78
+      ],
+      [
+        "magicAttackPct",
+        10
+      ],
+      [
+        "castSpeedPct",
+        18
+      ],
+      [
+        "damageOfElementPct",
+        "shadow",
+        15
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        18
+      ],
+      [
+        "maxHp",
+        80
+      ]
     ]
   },
   "frostwood-staff": {
@@ -2898,13 +5219,20 @@
     "name": "Frostwood Staff",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Cold-seasoned wood tipped with a small natural ice crystal. (+13 MATK, +2 INT)",
+    "description": "Cold-seasoned wood tipped with a natural ice crystal.",
     "allowedTroops": [
       "cryomancer"
     ],
     "element": "water",
     "bonuses": [
-      ["magicAttack", 13]
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "int",
+        3
+      ]
     ]
   },
   "winter-rod": {
@@ -2912,14 +5240,24 @@
     "name": "Winter Rod",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Lightweight silver rod attuned to frost channeling. (+11 MATK, +2 INT, +2 DEX)",
+    "description": "Lightweight silver rod attuned to swift frost channeling.",
     "allowedTroops": [
       "cryomancer"
     ],
     "element": "water",
     "bonuses": [
-      ["magicAttack", 11],
-      ["castSpeedPct", 4]
+      [
+        "magicAttack",
+        12
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
     ]
   },
   "icicle-scepter": {
@@ -2927,14 +5265,24 @@
     "name": "Icicle Scepter",
     "kind": "weapon",
     "rarity": "common",
-    "description": "Short scepter topped with a sharpened ice crystal. (+12 MATK, +2 INT, +2 LUK)",
+    "description": "Short scepter topped with a sharpened ice crystal for crisp critical strikes.",
     "allowedTroops": [
       "cryomancer"
     ],
     "element": "water",
     "bonuses": [
-      ["magicAttack", 12],
-      ["critChancePct", 2]
+      [
+        "magicAttack",
+        13
+      ],
+      [
+        "critChancePct",
+        5
+      ],
+      [
+        "luk",
+        2
+      ]
     ]
   },
   "glacial-scepter": {
@@ -2942,14 +5290,30 @@
     "name": "Glacial Scepter",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Silver staff bearing a faceted glacier crystal. (+30 MATK, +6 INT, +3 DEX, +5% Ice damage)",
+    "description": "Silver staff bearing a faceted glacier crystal. Increases Glacial Burst damage by 25%.",
     "allowedTroops": [
       "cryomancer"
     ],
     "element": "water",
     "bonuses": [
-      ["magicAttack", 30],
-      ["castSpeedPct", 6]
+      [
+        "magicAttack",
+        32
+      ],
+      [
+        "magicAttackPct",
+        4
+      ],
+      [
+        "damageOfElementPct",
+        "water",
+        8
+      ],
+      [
+        "damageBySkillPct",
+        "cryomancer-glacial-burst",
+        25
+      ]
     ]
   },
   "winters-fang": {
@@ -2957,14 +5321,33 @@
     "name": "Winter's Fang",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Pointed frost staff framed by a silver crescent. (+28 MATK, +5 INT, +5 LUK, +4% crit chance)",
+    "description": "Pointed frost staff framed by a silver crescent. Increases Frost Lance damage by 25%.",
     "allowedTroops": [
       "cryomancer"
     ],
     "element": "water",
     "bonuses": [
-      ["magicAttack", 28],
-      ["critChancePct", 7]
+      [
+        "magicAttack",
+        30
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        20
+      ],
+      [
+        "int",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "cryomancer-frost-lance",
+        25
+      ]
     ]
   },
   "snowveil": {
@@ -2972,14 +5355,24 @@
     "name": "Snowveil",
     "kind": "weapon",
     "rarity": "rare",
-    "description": "Slender staff crowned with a floating snowflake crystal. (+27 MATK, +5 INT, +6 DEX, +5% cast speed)",
+    "description": "Slender staff crowned with a snowflake crystal. Increases Ice Prison freeze duration by 20% (respecting resistance).",
     "allowedTroops": [
       "cryomancer"
     ],
     "element": "water",
     "bonuses": [
-      ["magicAttack", 27],
-      ["castSpeedPct", 14]
+      [
+        "magicAttack",
+        26
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ]
     ]
   },
   "shard-of-permafrost": {
@@ -2987,15 +5380,29 @@
     "name": "Shard of Permafrost",
     "kind": "weapon",
     "rarity": "legendary",
-    "description": "Ancient ice that has never melted. Modifies Glacial Burst into Glacial Rupture.",
+    "description": "Ancient ice that has never melted. Permafrost Shatter: Glacial Burst triggers a secondary Water shatter 400ms later for 20% pre-mitigation damage (35% vs frozen targets, once per cast, no procs).",
     "allowedTroops": [
       "cryomancer"
     ],
     "element": "water",
     "bonuses": [
-      ["magicAttack", 46],
-      ["castSpeedPct", 12],
-      ["critChancePct", 5]
+      [
+        "magicAttack",
+        52
+      ],
+      [
+        "magicAttackPct",
+        6
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "damageOfElementPct",
+        "water",
+        12
+      ]
     ]
   },
   "borealis-heart-of-eternal-winter": {
@@ -3003,15 +5410,433 @@
     "name": "Borealis, Heart of Eternal Winter",
     "kind": "weapon",
     "rarity": "mythic",
-    "description": "A crystal containing the essence of an eternal winter. Modifies Absolute Zero into Eternal Winter.",
+    "description": "A crystal containing eternal winter. Boreal Collapse: 800ms after Glacial Cataclysm's final impact, collapses ice across the original area for 45% of its total base damage coefficient and 25% slow for 2s (bosses resist to 10%).",
     "allowedTroops": [
       "cryomancer"
     ],
     "element": "water",
     "bonuses": [
-      ["magicAttack", 62],
-      ["castSpeedPct", 18],
-      ["critChancePct", 10]
+      [
+        "magicAttack",
+        78
+      ],
+      [
+        "magicAttackPct",
+        10
+      ],
+      [
+        "castSpeedPct",
+        18
+      ],
+      [
+        "critChancePct",
+        12
+      ],
+      [
+        "damageOfElementPct",
+        "water",
+        15
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        15
+      ]
+    ]
+  },
+  "sparkshot-repeater": {
+    "id": "sparkshot-repeater",
+    "name": "Sparkshot Repeater",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Compact brass-spark repeater tuned for quick, steady follow-up shots.",
+    "bonuses": [
+      [
+        "damage",
+        12
+      ],
+      [
+        "attackSpeedPct",
+        8
+      ],
+      [
+        "agi",
+        2
+      ]
+    ]
+  },
+  "longshot-marksmans-rifle": {
+    "id": "longshot-marksmans-rifle",
+    "name": "Longshot Marksman's Rifle",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "gunner"
+    ],
+    "description": "Rifled longarm balanced for crisp precision fire. Backstep Shot deals +25% damage.",
+    "bonuses": [
+      [
+        "damage",
+        30
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        22
+      ],
+      [
+        "dex",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "gunner-backstep-shot",
+        25
+      ]
+    ]
+  },
+  "traders-cleaver": {
+    "id": "traders-cleaver",
+    "name": "Trader's Cleaver",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Broad-bladed caravan cleaver favored by sharp-eyed traders chasing lucky crits.",
+    "bonuses": [
+      [
+        "damage",
+        14
+      ],
+      [
+        "critDamagePct",
+        15
+      ],
+      [
+        "luk",
+        2
+      ]
+    ]
+  },
+  "goldweight-warhammer": {
+    "id": "goldweight-warhammer",
+    "name": "Goldweight Warhammer",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "merchant"
+    ],
+    "description": "Gold-weighted warhammer built for punishing critical bursts. Coin Burst deals +25% damage.",
+    "bonuses": [
+      [
+        "damage",
+        30
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        25
+      ],
+      [
+        "luk",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "merchant-coin-burst",
+        25
+      ]
+    ]
+  },
+  "spiritbound-kunai": {
+    "id": "spiritbound-kunai",
+    "name": "Spiritbound Kunai",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Ritual-wrapped kunai channeling swift Ninpou arts.",
+    "bonuses": [
+      [
+        "magicAttack",
+        15
+      ],
+      [
+        "castSpeedPct",
+        8
+      ],
+      [
+        "int",
+        2
+      ]
+    ]
+  },
+  "elemental-seal-shuriken": {
+    "id": "elemental-seal-shuriken",
+    "name": "Elemental Seal Shuriken",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "ninja"
+    ],
+    "description": "Seal-etched throwing star amplifying elemental Ninjutsu. Ninpou Flame deals +25% damage.",
+    "bonuses": [
+      [
+        "magicAttack",
+        32
+      ],
+      [
+        "magicAttackPct",
+        5
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        10
+      ],
+      [
+        "damageBySkillPct",
+        "ninja-ninpou-flame",
+        25
+      ]
+    ]
+  },
+  "blessed-oak-rod": {
+    "id": "blessed-oak-rod",
+    "name": "Blessed Oak Rod",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Sturdy blessed oak rod protecting devout healers on the frontline.",
+    "bonuses": [
+      [
+        "magicAttack",
+        10
+      ],
+      [
+        "maxHp",
+        20
+      ],
+      [
+        "armorFlat",
+        2
+      ],
+      [
+        "vit",
+        2
+      ]
+    ]
+  },
+  "choirlight-crosier": {
+    "id": "choirlight-crosier",
+    "name": "Choirlight Crosier",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "priest"
+    ],
+    "description": "Luminous crosier attuned to swift mending prayers. Mend cooldown -12%.",
+    "bonuses": [
+      [
+        "magicAttack",
+        26
+      ],
+      [
+        "castSpeedPct",
+        14
+      ],
+      [
+        "afterSkillDelayReductionPct",
+        12
+      ],
+      [
+        "healingPowerPct",
+        5
+      ]
+    ]
+  },
+  "vipers-fang": {
+    "id": "vipers-fang",
+    "name": "Viper's Fang",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Swift curved fang dagger built for agile flanking and vicious crits.",
+    "bonuses": [
+      [
+        "damage",
+        13
+      ],
+      [
+        "moveSpeed",
+        0.15
+      ],
+      [
+        "critDamagePct",
+        10
+      ]
+    ]
+  },
+  "toxic-crescent-blades": {
+    "id": "toxic-crescent-blades",
+    "name": "Toxic Crescent Blades",
+    "kind": "weapon",
+    "element": "poison",
+    "rarity": "rare",
+    "allowedTroops": [
+      "rogue"
+    ],
+    "description": "Poison-etched crescent blades amplifying toxin ticks. Venom Coating deals +25% damage.",
+    "bonuses": [
+      [
+        "damage",
+        28
+      ],
+      [
+        "attackSpeedPct",
+        10
+      ],
+      [
+        "damageOfElementPct",
+        "poison",
+        10
+      ],
+      [
+        "defensePenetrationPct",
+        6
+      ],
+      [
+        "damageBySkillPct",
+        "rogue-venom-coating",
+        25
+      ]
+    ]
+  },
+  "sentinels-warblade": {
+    "id": "sentinels-warblade",
+    "name": "Sentinel's Warblade",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Crisply balanced warblade favored by vigilant sentinels.",
+    "bonuses": [
+      [
+        "damage",
+        15
+      ],
+      [
+        "attackSpeedPct",
+        6
+      ],
+      [
+        "str",
+        2
+      ]
+    ]
+  },
+  "vowkeeper-greatsword": {
+    "id": "vowkeeper-greatsword",
+    "name": "Vowkeeper Greatsword",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "warden"
+    ],
+    "description": "Oath-forged greatsword built for sweeping slashes. Moon Slice deals +25% damage.",
+    "bonuses": [
+      [
+        "damage",
+        32
+      ],
+      [
+        "armorFlat",
+        3
+      ],
+      [
+        "attackSpeedPct",
+        12
+      ],
+      [
+        "defensePenetrationPct",
+        8
+      ],
+      [
+        "damageBySkillPct",
+        "warden-moon-slice",
+        25
+      ]
+    ]
+  },
+  "embercore-staff": {
+    "id": "embercore-staff",
+    "name": "Embercore Staff",
+    "kind": "weapon",
+    "rarity": "common",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Stout staff housing a warm ember core for dependable spell power.",
+    "bonuses": [
+      [
+        "magicAttack",
+        16
+      ],
+      [
+        "int",
+        3
+      ]
+    ]
+  },
+  "astral-crystal-focus": {
+    "id": "astral-crystal-focus",
+    "name": "Astral Crystal Focus",
+    "kind": "weapon",
+    "rarity": "rare",
+    "allowedTroops": [
+      "wizard"
+    ],
+    "description": "Starlit crystal focus amplifying critical magic bursts. Meteor Storm deals +25% damage.",
+    "bonuses": [
+      [
+        "magicAttack",
+        30
+      ],
+      [
+        "critChancePct",
+        8
+      ],
+      [
+        "critDamagePct",
+        25
+      ],
+      [
+        "luk",
+        4
+      ],
+      [
+        "damageBySkillPct",
+        "wizard-meteor-storm",
+        25
+      ]
     ]
   }
 }

@@ -245,6 +245,7 @@ function makeFieldMonster(
     name: def.name,
     team: 'crypt',
     monster: kind,
+    awaitingProvocation: getMapConfig(mapId).monsters.some((spawn) => spawn.kind === kind && spawn.retaliateOnly),
     monsterLevel,
     anim: def.anim,
     stats,
@@ -474,7 +475,7 @@ function planMarchRoute(fe: FieldsEncounter, center: GridPoint): { route: GridPo
   // Whole-map nearest reachable living enemy (regular or field boss, equal priority).
   const enemyCells = new Set<string>();
   for (const actor of fe.encounter.actors) {
-    if (actor.team === 'crypt' && actor.hp > 0 && actor.state !== 'dead') {
+    if (actor.team === 'crypt' && actor.hp > 0 && actor.state !== 'dead' && !actor.awaitingProvocation) {
       enemyCells.add(cellKey(cellOf(actor.pos)));
     }
   }

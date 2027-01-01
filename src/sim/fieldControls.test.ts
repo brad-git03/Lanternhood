@@ -39,6 +39,44 @@ function field(party = ['warden'], preset = fieldPreferences('manual')) {
 }
 
 describe('Wild map player controls', () => {
+  it.each(['tutorial-earthlime', 'tutorial-earthliar'] as const)('leaves %s alone until a player attack reaches it', (kind) => {
+    const p = createProgression();
+    p.activeParty = ['warden', 'wizard'];
+    const map = generateMap('tutorial', 42) as FieldsMap;
+    const fe = createFieldsEncounter(p, map, 1);
+    configureFieldControls(fe, fieldPreferences('idle'));
+    const enc = fe.encounter;
+    const [leader, follower] = enc.actors.filter((actor) => actor.team === 'hero');
+    const foe = enc.actors.find((actor) => actor.monster === kind)!;
+    enc.actors = [leader, follower, foe];
+    leader.pos = { gx: 6.5, gy: 12.5 };
+    follower.pos = { gx: 6, gy: 12.5 };
+    foe.pos = { gx: 7.5, gy: 13.5 };
+    foe.stats.moveSpeed = 0;
+    // Keep the monster alive long enough to see it and the party respond.
+    foe.hp = foe.stats.maxHp = 1_000;
+
+    expect(requestFieldMove(enc, { gx: 9.5, gy: 12.5 })).toBe(true);
+    for (let i = 0; i < 100; i++) stepFieldsEncounter(fe);
+    expect(leader.pos.gx).toBeGreaterThan(8);
+    expect(enc.events.some((event) => event.type === 'attack-start' || event.type === 'hit')).toBe(false);
+    expect(foe.awaitingProvocation).toBe(true);
+
+    enc.fieldControl!.targetId = foe.id;
+    for (let i = 0; i < 30; i++) stepFieldsEncounter(fe);
+    expect(enc.events.some((event) => event.type === 'attack-start')).toBe(false);
+    expect(requestFieldBasic(enc, foe.id)).toBe(true);
+    for (let i = 0; i < 240; i++) stepFieldsEncounter(fe);
+    const firstContact = enc.events.find((event) => (
+      (event.type === 'hit' || event.type === 'dodge') && event.target === foe.id
+    ));
+    expect(firstContact).toMatchObject({ attacker: leader.id });
+    expect(enc.events.find((event) => event.type === 'attack-start' && event.attacker === foe.id)?.t)
+      .toBeGreaterThanOrEqual(firstContact!.t);
+    expect(enc.events.some((event) => event.type === 'attack-start' && event.attacker === follower.id && event.target === foe.id))
+      .toBe(true);
+  });
+
   it.each(['controller', 'desktop'] as const)('inspects live monsters only after player selection in %s mode', (inputMode) => {
     const preferences = { ...fieldPreferences('idle'), inputMode };
     const { fe, enc, hero, foe, control } = field(['warden', 'wizard'], preferences);

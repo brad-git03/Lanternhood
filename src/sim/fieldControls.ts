@@ -34,6 +34,7 @@ export interface FieldControl {
   targetId: string | null;
   attackUntil: number;
   attackTargetId?: string;
+  duelAttackAim?: GridPoint;
   attackPersist?: boolean;
   attackPursue?: boolean;
   reservedSkill: string | null;
@@ -114,6 +115,7 @@ export function clearFieldInput(control: FieldControl): void {
   control.movement = { x: 0, y: 0 };
   control.attackUntil = 0;
   control.attackTargetId = undefined;
+  control.duelAttackAim = undefined;
   control.attackPersist = false;
   control.attackPursue = false;
   control.reservedSkill = null;

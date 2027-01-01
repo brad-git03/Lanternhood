@@ -591,7 +591,8 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
     for (const e of area(enc, h, actor, center, NECROMANCER_REWORK.gravebindRadius)) {
       hit(e, dmg);
     }
-    const untilMs = now + NECROMANCER_REWORK.gravebindDurationMs;
+    const durMul = actor.equippedWeaponId === 'testament-of-bones' ? 1.25 : 1;
+    const untilMs = now + Math.round(NECROMANCER_REWORK.gravebindDurationMs * durMul);
     world(enc).fields.push({
       actor, id, at: center, attackId, next: now + 999999, last: untilMs,
       damage: 0, inside: new Map(), frozen: new Set(), decayApplied: new Map(),
@@ -645,11 +646,23 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
     case 'entangling-roots': case 'bone-prison': {
       const r = action === 'bone-prison' ? NECROMANCER_REWORK.bonePrisonRadius : 1;
       const rootMs = action === 'bone-prison' ? NECROMANCER_REWORK.bonePrisonRootMs : 1500;
+      const primaryIds = new Set<string>();
       for (const e of area(enc,h,actor,at,r)) {
+        primaryIds.add(e.id);
         const landed = hit(e);
         root(enc,actor,e,rootMs,action);
         if (action === 'bone-prison' && landed && live(e)) {
           applyDecay(enc, actor, e, NECROMANCER_REWORK.bonePrisonDecayStacks);
+        }
+      }
+      if (action === 'entangling-roots' && hasWeapon(actor, 'heart-of-yggdrasil')) {
+        const extra = area(enc, h, actor, at, r + 2)
+          .filter((e) => !primaryIds.has(e.id))
+          .slice(0, 3);
+        for (const e of extra) {
+          hit(e, Math.max(1, Math.round(damage * 0.25)));
+          root(enc, actor, e, 1500, action);
+          enc.events.push({ type: 'lantern-fx', t: now, classId: 'druid', effect: 'entangling-roots', at: { ...e.pos }, actor: e.id });
         }
       }
       break;
@@ -671,12 +684,13 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
     }
     case 'barkskin': {
       const p = actor.skillPower[id];
+      const dur = hasWeapon(actor, 'ancient-oak') ? Math.round(5000 * 1.25) : 5000;
       state(target).bark = {
-        until: now + 5000,
+        until: now + dur,
         drPct: scaledPct(18, p, LANTERN_CAPS.barkskinDrPct),
         healRecvPct: scaledPct(10, p, LANTERN_CAPS.barkskinHealRecvPct),
       };
-      fx(action,target.pos,{actor:target.id,replace:id,duration:5000});
+      fx(action,target.pos,{actor:target.id,replace:id,duration:dur});
       break;
     }
     case 'natures-blessing': {
@@ -778,7 +792,8 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
       const wasFrostbitten = getChillStacks(target, actor.id, now) >= 5;
       if (hit(target) && live(target)) {
         addChill(enc,actor,target,2);
-        const freezeMs = wasFrostbitten ? 2000 : 1500;
+        const baseFreezeMs = wasFrostbitten ? 2000 : 1500;
+        const freezeMs = hasWeapon(actor, 'snowveil') ? Math.round(baseFreezeMs * 1.2) : baseFreezeMs;
         const length = target.boss !== null ? 3000 : freezeMs;
         if (target.boss !== null) applyBossPrisonSlow(target, now + 3000);
         else if (!h.freeze(enc, actor.id, target, freezeMs, id)) break;
@@ -794,12 +809,18 @@ function resolve(enc:Encounter,h:Hooks,actor:Combatant,target:Combatant,at:GridP
       if(target.lantern?.chill) delete target.lantern.chill[actor.id];
       const rupture = hasWeapon(actor, 'shard-of-permafrost');
       fx(action,at, rupture ? { weaponId: actor.equippedWeaponId } : {});
-      const primaryLanded = live(target) && hit(target, damage + actor.stats.magicAttack * 0.25 * count);
+      const primaryDmg = damage + actor.stats.magicAttack * 0.25 * count;
+      const primaryLanded = live(target) && hit(target, primaryDmg);
       if (primaryLanded && count >= 3) triggerColdEfficiency(enc, actor, target.pos);
       for (const e of area(enc,h,actor,at,1.5)) if(e!==target && hit(e,matk*.80)) addChill(enc,actor,e,1);
-      if (rupture && count >= 5) {
-        (world(enc).aftershocks ??= []).push({
-          actor, id, at: { ...at }, attackId, atMs: now + 500, damage: matk * .45, weaponId: actor.equippedWeaponId!,
+      if (rupture) {
+        (enc.pendingPermafrostShatters ??= []).push({
+          source: actor.id,
+          attackId,
+          center: { ...at },
+          radius: 1.5,
+          dueMs: now + 400,
+          baseDamage: primaryDmg,
         });
       }
       break;

@@ -61,6 +61,8 @@ export interface CombatStats {
   critDamagePct: number;
   magicAttack: number;
   castSpeedPct: number;
+  /** Capped contributions that count toward removing variable cast time. */
+  castSpeedSources?: { dexPct: number; gearPct: number };
   /** Flat damage reduction against a physical or magical hit. */
   def?: number;
   mdef?: number;

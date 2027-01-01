@@ -4,7 +4,6 @@ export const LEGACY_ARMY_OF_THE_DEAD = 'necromancer-army-of-the-dead';
 export const LEGACY_SOVEREIGN_OSSUARY = 'necromancer-sovereign-ossuary';
 
 export const NECROMANCER_MYTHIC_WEAPONS = [
-  'sovereign-necronomicon',
   'necronomicon-covenant-of-the-abyss',
 ] as const;
 

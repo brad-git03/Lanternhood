@@ -52,7 +52,7 @@ export const PER_POINT = {
   aspdPerAgi: 0.5, // % Attack Speed per AGI
   vit: 2, // flat max HP (+1% base table HP)
   hpPctPerVit: 1, // % of base table HP per VIT
-  dex: 1, // ranged damage, % cast speed, and +1 Hit
+  dex: 1, // ranged damage and +1 Hit
   int: 1, // MATK (+1% base table MP, +2 flat MP, +0.5 MP/s regen)
   defPerVit: 0.5,
   mdefPerInt: 0.5,
@@ -61,11 +61,16 @@ export const PER_POINT = {
   mpRegenPerInt: 0.5,
 } as const;
 
+export const CAST_SPEED_CAP_PCT = 100;
+export const DEX_CAST_SPEED_CAP_PCT = 40;
+export const EQUIPMENT_CAST_SPEED_CAP_PCT = 60;
+export const CAST_SPEED_PER_DEX = 0.5;
+
 export const ATTRIBUTE_INFO: Record<Attribute, { short: string; name: string; effect: string }> = {
   str: { short: 'STR', name: 'Strength', effect: 'Physical damage (+1 melee, +0.5 other)' },
   agi: { short: 'AGI', name: 'Agility', effect: '+1 Flee · +0.5% ASPD per point' },
   vit: { short: 'VIT', name: 'Vitality', effect: '+1% & +2 Max HP · DEF' },
-  dex: { short: 'DEX', name: 'Dexterity', effect: 'Hit (accuracy) · Cast speed · Ranged dmg' },
+  dex: { short: 'DEX', name: 'Dexterity', effect: '+1 Hit · +0.5% Cast Speed per DEX (40% cap) · Ranged dmg' },
   int: { short: 'INT', name: 'Intelligence', effect: 'Magic attack · MDEF · +1% & +2 Max MP · MP regen' },
   luk: { short: 'LUK', name: 'Luck', effect: 'Critical chance at milestones' },
 };
@@ -76,7 +81,6 @@ const ATTRIBUTE_MILESTONES = {
   vit: { every: 10, gain: 2, unit: '% Max HP' },
   int: { every: 5, gain: 10, unit: 'MATK' },
   dexRanged: { every: 5, gain: 10, unit: 'ATK' },
-  dexMage: { every: 5, gain: 10, unit: '% Cast Speed' },
   agi: { every: 10, gain: 1.5, unit: '% ASPD' },
   luk: { every: 10, gain: 3, unit: '% Crit Chance' },
 } as const;
@@ -85,7 +89,6 @@ export function attributeMilestone(attribute: Attribute, role: Role) {
   if (attribute === 'str') return role === 'melee' ? ATTRIBUTE_MILESTONES.str : ATTRIBUTE_MILESTONES.strOther;
   if (attribute === 'dex') {
     if (role === 'ranged') return ATTRIBUTE_MILESTONES.dexRanged;
-    if (role === 'mage') return ATTRIBUTE_MILESTONES.dexMage;
     return undefined;
   }
   return ATTRIBUTE_MILESTONES[attribute];
@@ -380,8 +383,7 @@ export function deriveStats(
     critDamagePct: b.critDamagePct,
     attributes: { ...totalAttrs },
     magicAttack: b.magicAttack + offenseLevels * growth.magicAttack + totalAttrs.int * PER_POINT.int + milestone('int'),
-    castSpeedPct: b.castSpeedPct + lvls * growth.castSpeedPct + totalAttrs.dex * PER_POINT.dex
-      + (role === 'mage' ? milestone('dex') : 0),
+    castSpeedPct: b.castSpeedPct + lvls * growth.castSpeedPct,
     def: (b.def ?? 0) + lvls * growth.def + totalAttrs.vit * PER_POINT.defPerVit,
     mdef: (b.mdef ?? 0) + totalAttrs.int * PER_POINT.mdefPerInt,
     maxMp: tableMp * (1 + intMpPct / 100) + totalAttrs.int * PER_POINT.mpPerInt,
@@ -392,6 +394,7 @@ export function deriveStats(
 
   let gearMaxHpPct = 0;
   let gearMatkPct = 0;
+  let gearCastSpeedPct = 0;
   if (equipped) {
     for (const slot of EQUIP_SLOTS) {
       const equipRef = equipped[slot];
@@ -406,7 +409,7 @@ export function deriveStats(
       if (es.magicAttack) stats.magicAttack += es.magicAttack * temperMult;
       if (es.armorFlat) stats.def = (stats.def ?? 0) + es.armorFlat * temperMult;
       if (es.attackSpeedPct) stats.attackSpeedPct += es.attackSpeedPct * temperMult;
-      if (es.castSpeedPct) stats.castSpeedPct += es.castSpeedPct * temperMult;
+      if (es.castSpeedPct) gearCastSpeedPct += es.castSpeedPct * temperMult;
       if (es.critChancePct) stats.critChancePct += es.critChancePct * temperMult;
       if (es.critDamagePct) stats.critDamagePct += es.critDamagePct * temperMult;
       if (es.moveSpeed) stats.moveSpeed += es.moveSpeed;
@@ -465,7 +468,7 @@ export function deriveStats(
           case 'critChancePct': stats.critChancePct += opt.value; break;
           case 'critDamagePct': stats.critDamagePct += opt.value; break;
           case 'attackSpeedPct': stats.attackSpeedPct += opt.value; break;
-          case 'castSpeedPct': stats.castSpeedPct += opt.value; break;
+          case 'castSpeedPct': gearCastSpeedPct += opt.value; break;
           case 'moveSpeed': stats.moveSpeed += opt.value; break;
           case 'flee': stats.flee = (stats.flee ?? 0) + opt.value; break;
           case 'hit': stats.hit = (stats.hit ?? 0) + opt.value; break;
@@ -512,9 +515,21 @@ export function deriveStats(
     }
   }
 
-  if (bonuses?.monsterAlbum) applyMonsterAlbumStats(stats, bonuses.monsterAlbum, troop.id, equipped);
+  if (bonuses?.monsterAlbum) {
+    const socketCastSpeedPct = applyMonsterAlbumStats(stats, bonuses.monsterAlbum, troop.id, equipped);
+    gearCastSpeedPct += socketCastSpeedPct;
+    stats.castSpeedPct -= socketCastSpeedPct;
+  }
   if (bonuses?.monsterCodex) applyMonsterCodexStats(stats, bonuses.monsterCodex);
-  if (enchants) stats = applyEnchantStats(stats, enchants);
+  const passiveCastHastePct = stats.castSpeedPct;
+  if (enchants) {
+    stats = applyEnchantStats(stats, enchants);
+    gearCastSpeedPct += stats.castSpeedPct - passiveCastHastePct;
+  }
+  const dexCastSpeedPct = Math.min(DEX_CAST_SPEED_CAP_PCT, totalAttrs.dex * CAST_SPEED_PER_DEX);
+  const itemCastSpeedPct = Math.max(0, Math.min(EQUIPMENT_CAST_SPEED_CAP_PCT, gearCastSpeedPct));
+  stats.castSpeedSources = { dexPct: dexCastSpeedPct, gearPct: itemCastSpeedPct };
+  stats.castSpeedPct = castSpeedWithHaste(dexCastSpeedPct + itemCastSpeedPct, passiveCastHastePct);
 
   stats.maxHp = Math.max(1, Math.round(stats.maxHp));
   stats.damage = Math.max(0, Math.round(stats.damage));
@@ -562,6 +577,14 @@ export function spellDamage(spell: SpellDef, magicAttack: number): number {
   return Math.round(spell.baseDamage + magicAttack * spell.matkCoefficient);
 }
 
+/** Extra haste accelerates the remaining cast and cannot grant instant casts on its own. */
+export function castSpeedWithHaste(castSpeedPct: number, hastePct: number): number {
+  const reduction = Math.max(0, Math.min(CAST_SPEED_CAP_PCT, castSpeedPct));
+  const haste = Math.max(0, hastePct);
+  return reduction + (CAST_SPEED_CAP_PCT - reduction) * (haste / (CAST_SPEED_CAP_PCT + haste));
+}
+
 export function effectiveCastMs(baseCastMs: number, castSpeedPct: number): number {
-  return Math.round(baseCastMs / (1 + Math.max(0, castSpeedPct) / 100));
+  if (baseCastMs <= 0 || castSpeedPct >= CAST_SPEED_CAP_PCT) return 0;
+  return Math.max(1, Math.round(baseCastMs * (1 - Math.max(0, castSpeedPct) / CAST_SPEED_CAP_PCT)));
 }

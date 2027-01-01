@@ -206,7 +206,7 @@ const worldOne = {
       outline: 'M1050 715 L1115 685 L1180 715 L1165 785 L1095 805 L1045 770 Z',
       description: 'A cleared raid cavern where rented Miners extract respawning crystals into the central Storage Cart.',
     },
-  } satisfies Record<Exclude<Location, 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena'>, Destination>,
+  } satisfies Record<Exclude<Location, 'bossraid' | 'guildwar' | 'dummytest' | 'battlearena' | 'duel'>, Destination>,
 };
 type AtlasLocation = keyof typeof worldOne.destinations;
 const destinations = (Object.keys(worldOne.destinations) as AtlasLocation[]).map((id) => ({
@@ -349,7 +349,7 @@ export function mountWorldMap(
 
   const defaultSelection = (): AtlasLocation => {
     const current = getLocation();
-    return current === 'bossraid' || current === 'guildwar' || current === 'dummytest' || current === 'battlearena' ? 'home' : current;
+    return current === 'bossraid' || current === 'guildwar' || current === 'dummytest' || current === 'battlearena' || current === 'duel' ? 'home' : current;
   };
   let selected = defaultSelection();
   let selectedMonsterKey: string | undefined;

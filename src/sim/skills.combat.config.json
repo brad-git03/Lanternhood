@@ -3828,7 +3828,8 @@
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 600,
-      "castMsPerLevel": 0
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
@@ -3862,7 +3863,8 @@
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 800,
-      "castMsPerLevel": 0
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
@@ -3929,7 +3931,8 @@
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 700,
-      "castMsPerLevel": 0
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
@@ -3963,7 +3966,8 @@
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 800,
-      "castMsPerLevel": 0
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
@@ -4337,7 +4341,8 @@
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 800,
-      "castMsPerLevel": 0
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {
@@ -5305,7 +5310,8 @@
     "speed": {
       "projectileSpeed": 0,
       "baseCastMs": 700,
-      "castMsPerLevel": 0
+      "castMsPerLevel": 0,
+      "fixedCastTime": true
     },
     "trigger": {},
     "multiHit": {

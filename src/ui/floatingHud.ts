@@ -721,7 +721,7 @@ export function mountFloatingHud({
     if (cpModal?.open) renderCpBreakdown(p, cp);
 
     homeBtn.classList.toggle('active', loc === 'home');
-    mapBtn.classList.toggle('active', loc !== 'home' && loc !== 'bossraid' && loc !== 'guildwar' && loc !== 'dummytest' && loc !== 'battlearena');
+    mapBtn.classList.toggle('active', loc !== 'home' && loc !== 'bossraid' && loc !== 'guildwar' && loc !== 'dummytest' && loc !== 'battlearena' && loc !== 'duel');
     const bossRaidBtn = bar.querySelector<HTMLButtonElement>('#floating-boss-raid-btn');
     bossRaidBtn?.classList.toggle('active', loc === 'bossraid');
     const guildWarBtn = bar.querySelector<HTMLButtonElement>('#floating-guild-war-btn');

@@ -1,7 +1,7 @@
 import { mountFieldController } from './fieldController';
 import { isDevToolsEnabled, onAdminAccessChange } from './admin';
 import { getSkillCombatConfig } from '../sim/combatSkills';
-import { ultimateDetails } from '../sim/skillTree';
+import { formatSkillCastTime, ultimateDetails } from '../sim/skillTree';
 import { isUltimate, ultimateDurationMs } from '../sim/ultimateCombat';
 import { ELEMENT_LABELS } from '../sim/elements';
 import { elementLabelHtml, syncElementIcon } from './elementPill';
@@ -99,6 +99,43 @@ export function describeCombatEvent(e: EncounterEvent, nameOf: (id: string) => s
     case 'blood-pact': return '';
     case 'blood-harvest': return `${t}s  ${nameOf(e.source)} sweeps Blood Harvest`;
     case 'crimson-eclipse': return `${t}s  ${nameOf(e.source)} unleashes Crimson Eclipse`;
+    case 'frozen-harvest': return `${t}s  ${nameOf(e.source)} triggers Frozen Harvest`;
+    case 'blood-dominion': return `${t}s  ${nameOf(e.source)} opens Blood Dominion (${fmt(e.durationMs / 1000)}s)`;
+    case 'sanctuary-aegis': return `${t}s  ${nameOf(e.source)} reinforces ${nameOf(e.target)} with Sanctuary Aegis`;
+    case 'eternal-sanctuary': return `${t}s  ${nameOf(e.source)} raises Eternal Sanctuary (${fmt(e.durationMs / 1000)}s)`;
+    case 'alchemical-overreaction': return `${t}s  ${nameOf(e.source)} triggers Alchemical Overreaction`;
+    case 'grand-reaction-mark': return `${t}s  ${nameOf(e.source)} primes ${nameOf(e.target)} for Grand Catalytic Reaction`;
+    case 'grand-reaction-blast': return `${t}s  ${nameOf(e.source)} detonates Grand Catalytic Reaction`;
+    case 'frostveil-ricochet': return `${t}s  ${nameOf(e.source)} ricochets Frostveil arrow to ${nameOf(e.target)}`;
+    case 'celestial-arrowfall': return `${t}s  ${nameOf(e.source)} calls Celestial Arrowfall (${fmt(e.durationMs / 1000)}s)`;
+    case 'harmonic-resonance': return `${t}s  ${nameOf(e.source)} resonates with Harmonic Resonance`;
+    case 'eternal-symphony': return `${t}s  ${nameOf(e.source)} opens Eternal Symphony (${fmt(e.durationMs / 1000)}s)`;
+    case 'relentless-combination': return `${t}s  ${nameOf(e.source)} lands Relentless Combination on ${nameOf(e.target)}`;
+    case 'titans-final-impact': return `${t}s  ${nameOf(e.source)} unleashes Titan's Final Impact`;
+    case 'dawnbreakers-protection': return `${t}s  ${nameOf(e.source)} shields ${nameOf(e.target)} with Dawnbreaker's Protection`;
+    case 'divine-bastion': return `${t}s  ${nameOf(e.source)} raises Divine Bastion (${fmt(e.durationMs / 1000)}s)`;
+    case 'permafrost-shatter': return `${t}s  ${nameOf(e.source)} triggers Permafrost Shatter`;
+    case 'boreal-collapse': return `${t}s  ${nameOf(e.source)} triggers Boreal Collapse`;
+    case 'dragons-piercing-fang': return `${t}s  ${nameOf(e.source)} thrusts Dragon's Piercing Fang`;
+    case 'sovereign-dragonfall': return `${t}s  ${nameOf(e.source)} summons Sovereign Dragonfall`;
+    case 'primordial-forest': return `${t}s  ${nameOf(e.source)} grows Primordial Forest (${fmt(e.durationMs / 1000)}s)`;
+    case 'glacial-riposte': return `${t}s  ${nameOf(e.source)} strikes Glacial Riposte on ${nameOf(e.target)}`;
+    case 'thousandfold-execution': return `${t}s  ${nameOf(e.source)} lands Thousandfold Execution on ${nameOf(e.target)}`;
+    case 'overclocked-barrage': return `${t}s  ${nameOf(e.source)} fires Overclocked Barrage at ${nameOf(e.target)}`;
+    case 'sovereign-artillery': return `${t}s  ${nameOf(e.source)} drops Sovereign Artillery`;
+    case 'golden-crushing-blow': return `${t}s  ${nameOf(e.source)} triggers Golden Crushing Blow`;
+    case 'bullion-cataclysm': return `${t}s  ${nameOf(e.source)} unleashes Bullion Cataclysm`;
+    case 'contagion-of-the-fallen': return `${t}s  ${nameOf(e.source)} spreads Contagion of the Fallen`;
+    case 'covenant-of-the-abyss': return `${t}s  ${nameOf(e.source)} opens Covenant of the Abyss (${fmt(e.durationMs / 1000)}s)`;
+    case 'eclipse-shuriken-storm': return `${t}s  ${nameOf(e.source)} unleashes Eclipse Shuriken Storm`;
+    case 'sunpetal-grace': return `${t}s  ${nameOf(e.source)}'s Sunpetal Grace heals ${nameOf(e.target)}`;
+    case 'seraphic-sanctuary': return `${t}s  ${nameOf(e.source)} raises Seraphic Sanctuary (${fmt(e.durationMs / 1000)}s)`;
+    case 'venomfang-rupture': return `${t}s  ${nameOf(e.source)} triggers Venomfang Rupture on ${nameOf(e.target)}`;
+    case 'nightshade-massacre': return `${t}s  ${nameOf(e.source)} strikes Nightshade Massacre on ${nameOf(e.target)}`;
+    case 'emberglass-retaliation': return `${t}s  ${nameOf(e.source)} triggers Emberglass Retaliation on ${nameOf(e.target)}`;
+    case 'sovereigns-judgment': return `${t}s  ${nameOf(e.source)} unleashes Sovereign's Judgment`;
+    case 'cinderheart-cataclysm': return `${t}s  ${nameOf(e.source)} triggers Cinderheart Cataclysm`;
+    case 'astral-convergence': return `${t}s  ${nameOf(e.source)} triggers Astral Convergence (${e.element})`;
     case 'moon-slice': return `${t}s  ${nameOf(e.source)} unleashes Moon Slice`;
     case 'shuriken-sparks-burst': return `${t}s  ${nameOf(e.source)} detonates Shuriken Sparks`;
     case 'shadow-clone-summon': return `${t}s  ${nameOf(e.actor)} summons 2 Shadow Clones`;
@@ -548,6 +585,7 @@ export function mountHud(root: HTMLElement, { scene, expedition, store, onZoom }
             <span class="points skill-lv">${isLocked ? 'Locked' : `Lv ${lvl} / ${s.maxLevel}`}</span>
           </div>
           <p class="skill-desc">${s.description}</p>
+          ${s.kind === 'active' ? `<small class="skill-targeting">Cast Time ${formatSkillCastTime(s.id, Math.max(1, lvl), derived.castSpeedPct)}</small>` : ''}
           ${targeting ? `<small class="skill-targeting">${targeting}</small>` : ''}
           ${ultimate ? `<ul class="ultimate-details"><li><b>${s.hpCostPct ? 'Cost' : 'Mana'}</b> ${formatSkillCost(s)}${duration ? ` · ${fmt(duration/1000)} s` : ''}</li>
             ${ultimate.map(([label,value])=>`<li><b>${label}</b> ${value}</li>`).join('')}</ul>` : ''}

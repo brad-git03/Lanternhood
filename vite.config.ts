@@ -32,16 +32,20 @@ export default defineConfig(({ mode }) => {
     __APP_VERSION__: JSON.stringify(appVersion),
     __BUILD_DATE__: JSON.stringify(buildDate),
   },
-  build: {
-    assetsInlineLimit: 0,
-    rollupOptions: {
-      input: rollupInput,
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/phaser')) return 'phaser';
-          if (id.includes('node_modules/@supabase/')) return 'supabase';
-          if (id.includes('node_modules/chart.js')) return 'admin-charts';
-          if (id.includes('/src/sim/') || id.includes('\\src\\sim\\')) return 'game-sim';
+  environments: {
+    client: {
+      build: {
+        assetsInlineLimit: 0,
+        rollupOptions: {
+          input: rollupInput,
+          output: {
+            manualChunks(id) {
+              if (id.includes('node_modules/phaser')) return 'phaser';
+              if (id.includes('node_modules/@supabase/')) return 'supabase';
+              if (id.includes('node_modules/chart.js')) return 'admin-charts';
+              if (id.includes('/src/sim/') || id.includes('\\src\\sim\\')) return 'game-sim';
+            },
+          },
         },
       },
     },
@@ -158,7 +162,7 @@ export default defineConfig(({ mode }) => {
               ],
             },
           }),
-          cloudflare(),
+          ...(mode === 'test' ? [] : [cloudflare()]),
         ]),
   ],
   };

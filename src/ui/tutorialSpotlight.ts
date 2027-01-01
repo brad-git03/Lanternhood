@@ -153,7 +153,7 @@ export function mountTutorialSpotlight({
           mode: 'banner',
           stepLabel: 'STEP 1 OF 5 · FIRST HUNT',
           title: `Defeat Monsters in Tutorial Field (${t1.current} / ${t1.target})`,
-          body: 'Move close to a monster and use Attack. Choose Idle to let your party move and fight automatically.',
+          body: 'Move close to a monster and use Attack. In Tutorial Field, monsters fight back only after you attack.',
         };
       }
       if (mapOpen) {
@@ -451,7 +451,7 @@ export function mountTutorialSpotlight({
             mode: 'banner',
             stepLabel: 'STEP 5 OF 5 · LEVEL UP',
             title: 'Reach Hero Level 2',
-            body: 'Watch your hero cast their new skill in Tutorial Field until they reach Level 2!',
+          body: 'Use your new skill or Attack to start each fight in Tutorial Field. Keep hunting until your hero reaches Level 2.',
           };
         }
         if (mapOpen) {

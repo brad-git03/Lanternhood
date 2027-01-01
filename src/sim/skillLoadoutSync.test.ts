@@ -40,7 +40,7 @@ describe('live skill loadout sync', () => {
     const field = createFieldsEncounter(before, generateMap(42), 42);
     const enc = field.encounter;
     const wizard = enc.actors.find((actor) => actor.id === 'wizard')!;
-    const target = enc.actors.find((actor) => actor.team === 'crypt' && !actor.boss)!;
+    const target = enc.actors.find((actor) => actor.team === 'crypt' && !actor.boss && !actor.awaitingProvocation)!;
     enc.actors = [wizard, target];
     enc.room = { ...enc.room, walls: [] };
     wizard.pos = { gx: 20.5, gy: 20.5 };

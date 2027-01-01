@@ -26,6 +26,7 @@ import { DIRECTIONS } from './clips';
 import { CATASTROPHIC_REACTION, REACTION_BLASTS, REACTION_BURST_MATK_MUL, REACTION_BURN,
   REACTION_FINALE_MS, REACTION_MDEF, REACTION_RESIDUE_MS } from './catastrophicReaction';
 import { SKILL_COMBAT_BY_ID, UNDEAD, fencerExploitWeaknessScaling, skillCastMs } from './combatSkills';
+import { castSpeedWithHaste } from './troops';
 import { applyOutgoingHeal, radianceShieldAmount, scaleOutgoingHealing, tryRadiance, type Combatant, type Encounter } from './encounter';
 import type { Direction } from './clips';
 import { facingFromGridDelta, type GridPoint } from './iso';
@@ -129,6 +130,25 @@ export interface UltimateHooks {
   clearShot(from: GridPoint, to: GridPoint): boolean;
   blink(actor: Combatant, target: Combatant): void;
   endPose(actor: Combatant, id: number): void;
+  bloodDominion?(source: Combatant, center: GridPoint, tickDamage: number): void;
+  eternalSanctuary?(source: Combatant, center: GridPoint): void;
+  grandCatalyticReaction?(source: Combatant, touchedIds: string[], baseDamage: number): void;
+  celestialArrowfall?(source: Combatant, origin: GridPoint, aim: GridPoint, baseDamage: number): void;
+  eternalSymphony?(source: Combatant, center: GridPoint): void;
+  titansFinalImpact?(source: Combatant, center: GridPoint, baseDamage: number): void;
+  divineBastion?(source: Combatant): void;
+  borealCollapse?(source: Combatant, center: GridPoint, baseDamage: number): void;
+  sovereignDragonfall?(source: Combatant, origin: GridPoint, aim: GridPoint, baseDamage: number): void;
+  primordialForest?(source: Combatant, center: GridPoint, baseDamage: number): void;
+  thousandfoldExecution?(source: Combatant, targetId: string, baseDamage: number): void;
+  sovereignArtillery?(source: Combatant, center: GridPoint, baseDamage: number): void;
+  bullionCataclysm?(source: Combatant, center: GridPoint, baseDamage: number): void;
+  covenantOfTheAbyss?(source: Combatant, center: GridPoint, baseDamage: number): void;
+  eclipseShurikenStorm?(source: Combatant, center: GridPoint, baseDamage: number): void;
+  seraphicSanctuary?(source: Combatant, center: GridPoint): void;
+  nightshadeMassacre?(source: Combatant, targetIds: string[], baseDamage: number): void;
+  sovereignsJudgment?(source: Combatant, baseDamage: number): void;
+  astralConvergence?(source: Combatant, center: GridPoint, baseDamage: number): void;
 }
 
 const dist = (a: GridPoint, b: GridPoint) => Math.hypot(a.gx - b.gx, a.gy - b.gy);
@@ -259,7 +279,7 @@ export function makeUltimate(enc: Encounter, actor: Combatant, target: Combatant
   const angleTarget = id === HEAVENS_WRATH || actor === target ? center : target.pos;
   const length = dist(from,angleTarget);
   const aim = length > EPS ? { gx:(angleTarget.gx-from.gx)/length,gy:(angleTarget.gy-from.gy)/length } : { gx:1,gy:0 };
-  const castMs = skillCastMs(id,level,actor.stats.castSpeedPct + (actor.songBuff?.castSpeedPct ?? 0));
+  const castMs = skillCastMs(id,level,castSpeedWithHaste(actor.stats.castSpeedPct, actor.songBuff?.castSpeedPct ?? 0));
   const release = id === 'bard-grand-symphony' ? impactTimeMs(SYMPHONY_CLIP) : castMs;
   const duration = ultimateDurationMs(id,level);
   const flight = 0;
@@ -505,7 +525,12 @@ function stepCatastrophicReaction(enc: Encounter, cast: UltimateCast, actor: Com
         nextTickMs: now + REACTION_BURN.tickMs, untilMs });
       fx(enc, cast, 'reaction-burn', foe.pos, { follow: foe.id, untilMs });
     }
-    if (blast === REACTION_BLASTS[2]) fx(enc, cast, 'reaction-residue', cast.center, { t: now + REACTION_FINALE_MS });
+    if (blast === REACTION_BLASTS[2]) {
+      fx(enc, cast, 'reaction-residue', cast.center, { t: now + REACTION_FINALE_MS });
+      if (actor.equippedWeaponId === 'elixir-of-the-last-lantern') {
+        hooks.grandCatalyticReaction?.(actor, [...cast.touched], cast.damage);
+      }
+    }
   }
   if (now + EPS >= cast.lockUntil) hooks.endPose(actor, cast.id);
   if (now + EPS < cast.ends) return true;
@@ -594,7 +619,10 @@ function stepDeathCarousel(enc: Encounter, cast: UltimateCast, actor: Combatant,
     const facing = carouselFacingAt(cast.carouselFacing ?? actor.facing, cast.count * CAROUSEL.intervalMs);
     fx(enc, cast, final ? 'carousel-shockwave' : 'carousel-burst', center,
       final ? {} : { facing, follow: actor.id });
-    if (final) fx(enc, cast, 'carousel-casings', center, { t: now + 400 });
+    if (final) {
+      fx(enc, cast, 'carousel-casings', center, { t: now + 400 });
+      hooks.sovereignArtillery?.(actor, center, cast.damage);
+    }
     const damage = cast.damage * (final ? CAROUSEL.finaleAtk : CAROUSEL.burstAtk) / CAROUSEL.totalAtk;
     for (const foe of enc.actors.filter(a => enemy(actor,a) && inRadius(a, center, CAROUSEL.radius))) {
       const result = hooks.hit(cast, actor, foe, damage, !final);
@@ -668,6 +696,9 @@ function stepLastReaping(enc: Encounter, cast: UltimateCast, actor: Combatant, h
         foe.deathsCurseUntilMs = Math.max(foe.deathsCurseUntilMs ?? 0, now + REAPING.curseMs);
       }
     }
+    if (actor.equippedWeaponId === 'crimson-eclipse-greatscythe') {
+      hooks.bloodDominion?.(actor, cast.center, Math.max(1, Math.round(cast.damage * 0.1)));
+    }
     cast.count = 2;
   }
   if (cast.count === 2 && elapsed + EPS >= REAPING.shockwaveMs) {
@@ -728,6 +759,9 @@ function stepHeavenShatteringFist(enc: Encounter, cast: UltimateCast, actor: Com
       foe.fracturedArmorUntilMs = Math.max(foe.fracturedArmorUntilMs ?? 0, now + HEAVEN_FIST.defMs);
       if (cast.count === 0) hooks.stun(foe, HEAVEN_FIST.stunMs, HEAVEN_SHATTERING_FIST);
       if (cast.count === 2) foe.heavenFistSlowUntilMs = Math.max(foe.heavenFistSlowUntilMs ?? 0, now + HEAVEN_FIST.slowMs);
+    }
+    if (cast.count === 2 && actor.equippedWeaponId === 'titan-iron-knuckledusters') {
+      hooks.titansFinalImpact?.(actor, cast.center, cast.damage);
     }
     cast.count++;
   }
@@ -819,9 +853,11 @@ function stepThousandCuts(enc: Encounter, cast: UltimateCast, actor: Combatant, 
     fx(enc, cast, 'cuts-finisher', cast.center);
     const dmg = cast.damage * CUTS.finisherAtk / CUTS.totalAtk;
     for (const foe of enc.actors.filter(a => enemy(actor, a) && inRadius(a, cast.center, CUTS.radius))) {
+      cast.touched.add(foe.id);
       const res = hooks.hit(cast, actor, foe, dmg);
       if (res && !res.immune && living(foe)) applyDeepWound(actor, cast, foe, now);
     }
+    hooks.nightshadeMassacre?.(actor, [...cast.touched], cast.damage);
     cast.count++;
   }
   if (cast.count === CUTS.slashCount + 1 && elapsed + EPS >= CUTS.returnMs) {
@@ -901,6 +937,7 @@ function stepRunawayFortune(enc: Encounter, cast: UltimateCast, actor: Combatant
         foe.brokenEquipmentUntilMs = Math.max(foe.brokenEquipmentUntilMs ?? 0, now + FORTUNE.defMs);
         hooks.stun(foe, FORTUNE.stunMs, RUNAWAY_FORTUNE);
       }
+      hooks.bullionCataclysm?.(actor, cast.center, cast.damage);
       cast.count = 1;
     }
   }
@@ -947,6 +984,9 @@ function stepGalePrismBarrage(enc: Encounter, cast: UltimateCast, actor: Combata
         fx(enc, cast, 'gale-burst', foe.pos, { offsetY: -18 });
         if (isFinal && living(foe)) knock(enc, hooks, foe, cast.aim, GALE_PRISM.knockbackTiles);
       }
+    }
+    if (isFinal && actor.equippedWeaponId === 'eagle-eye-composite-greatbow') {
+      hooks.celestialArrowfall?.(actor, cast.origin, cast.aim, cast.damage);
     }
     cast.count++;
   }
@@ -1007,6 +1047,9 @@ function stepStarpointConstellation(enc: Encounter, cast: UltimateCast, actor: C
         foe.exposed = { sourceId: actor.id, untilMs: Math.max(foe.exposed?.untilMs ?? 0, now + STARPOINT.exposedMs), ...exp };
       }
     }
+    if (actor.equippedWeaponId === 'thousandfold-starpoint') {
+      hooks.thousandfoldExecution?.(actor, cast.target, cast.damage);
+    }
     cast.count++;
   }
   if (cast.count === STARPOINT.lungeCount + 1 && elapsed + EPS >= STARPOINT.returnMs) {
@@ -1066,6 +1109,7 @@ function stepPhantomCloneAmbush(enc: Encounter, cast: UltimateCast, actor: Comba
         foe.phantomAmbushSlowUntilMs = Math.max(foe.phantomAmbushSlowUntilMs ?? 0, now + PHANTOM_AMBUSH.slowMs);
       }
     }
+    hooks.eclipseShurikenStorm?.(actor, cast.center, cast.damage);
     cast.count++;
   }
   if (elapsed + EPS < PHANTOM_AMBUSH.totalMs) return true;
@@ -1118,6 +1162,9 @@ function stepTwinBreathCataclysm(enc: Encounter, cast: UltimateCast, actor: Comb
           if (!foe.boss) knock(enc, hooks, foe, cast.aim, TWIN_BREATH.pushbackPerPulse);
         }
       }
+    }
+    if (isFinalPulse && actor.equippedWeaponId === 'skyrend-sovereign-halberd') {
+      hooks.sovereignDragonfall?.(actor, cast.origin, cast.aim, cast.damage);
     }
     cast.count++;
   }
@@ -1205,6 +1252,7 @@ function stepSeraphimSanctuary(enc: Encounter, cast: UltimateCast, actor: Combat
     cast.count++;
   }
   if (elapsed + EPS < SERAPHIM.totalMs) return true;
+  hooks.seraphicSanctuary?.(actor, actor.pos);
   finish(enc, cast, actor, hooks);
   return false;
 }
@@ -1257,6 +1305,9 @@ function stepBriarThornMaelstrom(enc: Encounter, cast: UltimateCast, actor: Comb
         applyVenomousThorns(actor, cast, foe, now);
       }
     }
+    if (actor.equippedWeaponId === 'everbloom-root-of-creation') {
+      hooks.primordialForest?.(actor, cast.center, cast.damage);
+    }
     cast.count++;
   }
   if (elapsed + EPS < BRIAR_MAELSTROM.totalMs) return true;
@@ -1291,6 +1342,9 @@ function stepGrandCrossCathedral(enc: Encounter, cast: UltimateCast, actor: Comb
       enc.events.push({ t: now, type: 'shield', source: actor.id, target: actor.id, skillId: GRAND_CROSS_CATHEDRAL, amount: shieldAmt, untilMs });
     }
     actor.grandCrossDrUntilMs = Math.max(actor.grandCrossDrUntilMs ?? 0, untilMs);
+    if (actor.equippedWeaponId === 'sanctified-tower-shield-mace') {
+      hooks.divineBastion?.(actor);
+    }
     fx(enc, cast, 'grand-cross-shield', actor.pos, { follow: actor.id, untilMs });
     for (const ally of enc.actors) {
       if (!living(ally) || ally.team !== actor.team || ally.id === actor.id || ally.summon) continue;
@@ -1375,6 +1429,9 @@ function stepRunicConvergence(enc: Encounter, cast: UltimateCast, actor: Combata
       if (res && !res.immune && living(foe)) {
         foe.runicMdefShredUntilMs = Math.max(foe.runicMdefShredUntilMs ?? 0, now + CONVERGENCE.mdefShredMs);
       }
+    }
+    if (actor.equippedWeaponId === 'eternal-aegis-grimoire') {
+      hooks.eternalSanctuary?.(actor, cast.center);
     }
     cast.count++;
   }
@@ -1493,6 +1550,7 @@ function stepAbyssalDamnation(enc: Encounter, cast: UltimateCast, actor: Combata
   if (cast.count === ABYSSAL.extractTicks.length + 1 && elapsed + EPS >= ABYSSAL.tormentImpactMs) {
     if (mythic && caster) {
       const tormentDmg = cast.damage * ABYSSAL.tormentMatkMul / ABYSSAL.baseTotalMatkMul;
+      if (caster) hooks.covenantOfTheAbyss?.(caster, cast.center, cast.damage);
       for (const foe of enc.actors.filter(a => enemy(caster, a) && inRadius(a, cast.center, ABYSSAL.radius))) {
         const res = hooks.hit(cast, caster, foe, tormentDmg);
         if (res && !res.immune && living(foe)) {
@@ -1555,6 +1613,9 @@ function stepGlacialCataclysm(enc: Encounter, cast: UltimateCast, actor: Combata
       if (res && !res.immune && living(foe)) {
         foe.runicMdefShredUntilMs = Math.max(foe.runicMdefShredUntilMs ?? 0, now + GLACIAL.fractureMs);
       }
+    }
+    if (actor.equippedWeaponId === 'borealis-heart-of-eternal-winter') {
+      hooks.borealCollapse?.(actor, cast.center, cast.damage);
     }
     cast.count = 1;
   }
@@ -1672,6 +1733,7 @@ function stepTrinitySeverance(enc: Encounter, cast: UltimateCast, actor: Combata
   }
 
   if (elapsed + EPS < TRINITY.totalMs) return true;
+  hooks.sovereignsJudgment?.(actor, cast.damage);
   finish(enc, cast, actor, hooks);
   return false;
 }
@@ -1748,6 +1810,7 @@ function stepHeavensWrath(enc: Encounter, cast: UltimateCast, actor: Combatant |
         cast.touched.add('ret:' + foe.id);
         hooks.hit(cast, caster, foe, boltDmg);
       }
+      hooks.astralConvergence?.(caster, cast.center, cast.damage);
     }
     cast.count++;
   }
@@ -1786,7 +1849,13 @@ export function stepUltimates(enc: Encounter, hooks: UltimateHooks) {
       return false;
     }
     const id = cast.skillId, c = config(id);
-    if (!cast.released && enc.timeMs+EPS >= cast.releaseAt) { cast.released = true; release(enc,cast,actor); }
+    if (!cast.released && enc.timeMs+EPS >= cast.releaseAt) {
+      cast.released = true;
+      release(enc,cast,actor);
+      if (id === 'bard-grand-symphony' && actor.equippedWeaponId === 'resonant-sovereign-lyre') {
+        hooks.eternalSymphony?.(actor, actor.pos);
+      }
+    }
     const usesHit = PULSE_ULTIMATES.has(id) || IMPACT_ULTIMATES.has(id);
     const hitCount = skillHitCount(id, cast.level);
     if (usesHit && cast.released) preImpactFx(enc,cast);

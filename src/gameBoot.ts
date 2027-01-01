@@ -44,6 +44,7 @@ import { mountOverworld, type Location } from './ui/overworld';
 import type { MapLoadingHandle } from './ui/mapLoading';
 import { mountRaidUi, type RaidController } from './ui/raidUi';
 import type { ArenaBattle } from './sim/battleArena';
+import { mountDuel } from './ui/duel';
 import type { BossRaidUiHandle } from './ui/bossRaidUi';
 import type { GuildWarUiHandle } from './ui/guildWarUi';
 import { mountAlbumNotifications } from './ui/monsterCards';
@@ -91,7 +92,7 @@ export function bootGame(
   let activeFieldStage: FieldStage = 1;
   const LOCATION_NAMES: Record<Location, string> = {
     ...MAP_NAMES, home: 'Home', crypt: DUNGEON_NAME, bossraid: 'Boss Raid', guildwar: 'Guild War', dummytest: 'Dummy Test',
-    battlearena: 'Battle Arena',
+    battlearena: 'Battle Arena', duel: 'Free for All Duel',
   };
 
   if (initialAccount) {
@@ -247,6 +248,14 @@ export function bootGame(
       titleText.className = 'map-title-text';
       titleBanner.append(titleText);
       stage.append(titleBanner);
+      const duelOpener = document.createElement('button');
+      duelOpener.type = 'button';
+      duelOpener.className = 'duel-home-button';
+      duelOpener.textContent = 'Free for All Duel';
+      duelOpener.setAttribute('aria-haspopup', 'dialog');
+      duelOpener.setAttribute('aria-controls', 'duel-dialog');
+      duelOpener.hidden = true;
+      stage.append(duelOpener);
       let bannerTimer: number | undefined;
       const showMapTitle = (where: Location, displayName?: string) => {
         titleText.textContent = displayName ?? (where === 'home'
@@ -267,6 +276,8 @@ export function bootGame(
         else if (where === 'crypt') game.scene.sleep('overworld');
         if (isWildMap(location) && where === 'crypt') world.clearFieldsParty();
         location = where;
+        document.getElementById('app')!.classList.toggle('duel-playing', where === 'duel');
+        duelOpener.hidden = where !== 'home';
         if (where !== 'dummytest') dummyTestUi?.setActive(false);
         if (where !== 'battlearena') battleArenaUi?.hideBattle();
         bossRaidUi?.setActive(false);
@@ -334,7 +345,7 @@ export function bootGame(
       };
 
       const travel = async (where: Location, stage?: FieldStage, openCryptSelector = true) => {
-        if (!ready || mapLoading.active) return;
+        if (!ready || mapLoading.active || where === 'duel' || (location === 'duel' && where !== 'home')) return;
         if (where === 'crypt' && !canAccessCrypt()) return;
         if (where === 'bossraid') {
           const ui = await ensureBossRaidUi();
@@ -361,7 +372,7 @@ export function bootGame(
           return;
         }
         if (isWildMap(where)) activeFieldStage = nextStage;
-        const fromTemporaryMap = location === 'dummytest' || location === 'battlearena';
+        const fromTemporaryMap = location === 'dummytest' || location === 'battlearena' || location === 'duel';
         const firstCryptVisit = where === 'crypt' && !enteredCrypt;
         const label = where === 'crypt' ? 'Crypt encounter' : 'Map. Use arrow keys to pan.';
         if (where === 'dummytest') await ensureDummyTestUi();
@@ -439,7 +450,7 @@ export function bootGame(
         world.setWalkerEquipment(p.equipped);
         world.setActiveParty(p.activeParty, p.formationPattern);
         world.setHome(p.home);
-        if (location !== 'bossraid' && location !== 'guildwar' && location !== 'dummytest' && location !== 'battlearena') {
+        if (location !== 'bossraid' && location !== 'guildwar' && location !== 'dummytest' && location !== 'battlearena' && location !== 'duel') {
           world.setMap(world.mapId, p.worldSeed ?? 0, p.townDistricts);
         }
       });
@@ -699,6 +710,22 @@ export function bootGame(
       }
 
       const showLocation = mountOverworld(document.getElementById('world-hud')!, world, store, travel, () => mapLoading.active);
+      let duelTransition: Promise<void> | undefined;
+      const duel = mountDuel({
+        opener: duelOpener, stage, world,
+        enter: (settings, seed, entrants, side) => {
+          const transition = switchLocation('duel', 'Free for All Duel arena', () => {
+            game.scene.wake('overworld');
+            world.enterDuelArena(settings.theme, seed, entrants, side);
+          });
+          duelTransition = transition;
+          return transition.finally(() => { if (duelTransition === transition) duelTransition = undefined; });
+        },
+        exit: () => {
+          // A room may close while its arena is still loading.
+          void (duelTransition ?? Promise.resolve()).catch(() => {}).then(() => travel('home'));
+        },
+      });
       const isPartyLocked = () => isPartyEditLocked(location);
       const refreshBagAndLogs = mountBagAndLogs(store, game.textures, isPartyLocked);
       const manualClock = createManualClock(store, () => isWildMap(location)
@@ -768,7 +795,7 @@ export function bootGame(
       stage.classList.add('overworld-stage');
       stage.tabIndex = 0;
       stage.setAttribute('aria-label', 'Map. Use arrow keys to pan.');
-      stage.addEventListener('keydown', (event) => { if (location !== 'crypt') world.handleKey(event); });
+      stage.addEventListener('keydown', (event) => { if (location !== 'crypt' && location !== 'duel') world.handleKey(event); });
       world.onRenderScaleChange(() => resize());
       resize();
       new ResizeObserver(resize).observe(stage);
@@ -792,13 +819,14 @@ export function bootGame(
       world.events.once(Phaser.Scenes.Events.CREATE, () => {
         world.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onBootLoadError);
         ready = true;
+        duelOpener.hidden = false;
         mapLoading.setProgress(96, 'Preparing world…');
         floatingHud.refresh();
         questTracker?.refresh();
         tutorialSpotlight?.refresh();
         void afterRender().then(() => {
           mapLoading.setProgress(99, 'Preparing world…');
-          resolveBoot(() => showMapTitle('home'));
+          resolveBoot(() => { showMapTitle('home'); duel.resume(); });
         });
       });
       game.scene.run('overworld');

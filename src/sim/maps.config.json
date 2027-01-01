@@ -10,10 +10,12 @@
     "monsters": [
       {
         "kind": "tutorial-earthlime",
+        "retaliateOnly": true,
         "weight": 2
       },
       {
         "kind": "tutorial-earthliar",
+        "retaliateOnly": true,
         "weight": 1
       }
     ],
@@ -34,6 +36,7 @@
       },
       {
         "kind": "earthlime",
+        "retaliateOnly": true,
         "weight": 1
       },
       {
@@ -51,11 +54,13 @@
       },
       {
         "kind": "bramble-hare",
+        "retaliateOnly": true,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "moss-beetle",
+        "retaliateOnly": true,
         "weight": 1,
         "minStage": 4
       },
@@ -93,6 +98,7 @@
       },
       {
         "kind": "dustwisp",
+        "retaliateOnly": true,
         "weight": 2
       },
       {
@@ -107,11 +113,13 @@
       },
       {
         "kind": "cactus-golem",
+        "retaliateOnly": true,
         "weight": 1,
         "minStage": 4
       },
       {
         "kind": "sun-scarab",
+        "retaliateOnly": true,
         "weight": 1,
         "minStage": 5
       }
@@ -154,10 +162,12 @@
       },
       {
         "kind": "gloomspore-puffball",
+        "retaliateOnly": true,
         "weight": 2
       },
       {
         "kind": "bog-toad",
+        "retaliateOnly": true,
         "weight": 2,
         "minStage": 3
       },
@@ -205,6 +215,7 @@
       },
       {
         "kind": "cryowisp",
+        "retaliateOnly": true,
         "weight": 2
       },
       {
@@ -214,11 +225,13 @@
       },
       {
         "kind": "frost-fox",
+        "retaliateOnly": true,
         "weight": 2,
         "minStage": 3
       },
       {
         "kind": "glacier-beetle",
+        "retaliateOnly": true,
         "weight": 1,
         "minStage": 4
       },
@@ -266,10 +279,12 @@
       },
       {
         "kind": "lanternshade",
+        "retaliateOnly": true,
         "weight": 2
       },
       {
         "kind": "spore-moth",
+        "retaliateOnly": true,
         "weight": 2,
         "minStage": 3
       },
@@ -285,6 +300,7 @@
       },
       {
         "kind": "wisp-owl",
+        "retaliateOnly": true,
         "weight": 1,
         "minStage": 5
       }

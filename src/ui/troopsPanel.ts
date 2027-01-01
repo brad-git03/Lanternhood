@@ -25,7 +25,7 @@ import {
   type SkillTreeNode,
 } from '../sim/skillTree';
 import { formatSkillCooldown, formatSkillCost, isEmergencyRetreatSkill, isInnateSkill, SKILL_BY_ID, skillsForTroop } from '../sim/skills';
-import { deriveStats, RECRUIT_KIT, recruitStats, ROSTER, troopCycleMs } from '../sim/troops';
+import { deriveStats, DEX_CAST_SPEED_CAP_PCT, EQUIPMENT_CAST_SPEED_CAP_PCT, RECRUIT_KIT, recruitStats, ROSTER, troopCycleMs } from '../sim/troops';
 import { EQUIP_SLOTS, isAmmoSlotSupported } from '../sim/equipment';
 import { mountEquipmentPane } from './equipmentModal';
 import { summarizeUnseenEquipUpgrades } from '../sim/equipUpgrade';
@@ -819,6 +819,8 @@ export function mountTroopsPanel(
         rows: [
           ['Attack Speed', `${stats.attackSpeedPct >= 0 ? '+' : ''}${number(stats.attackSpeedPct)}%${fmtDelta(stats.attackSpeedPct, savedStats.attackSpeedPct, '%')}`],
           ['Cast Speed', `+${number(stats.castSpeedPct)}%${fmtDelta(stats.castSpeedPct, savedStats.castSpeedPct, '%')}`],
+          ['DEX Cast Speed', `${number(stats.castSpeedSources?.dexPct ?? 0)}% / ${DEX_CAST_SPEED_CAP_PCT}%`],
+          ['Gear Cast Speed', `${number(stats.castSpeedSources?.gearPct ?? 0)}% / ${EQUIPMENT_CAST_SPEED_CAP_PCT}%`],
           ['Move Speed', `${number(stats.moveSpeed)} tiles/s${fmtDelta(stats.moveSpeed, savedStats.moveSpeed)}`],
           ['Attack Cycle', `${(troopCycleMs(troop, stats) / 1000).toFixed(2)} s${fmtDelta(troopCycleMs(troop, stats) / 1000, troopCycleMs(troop, savedStats) / 1000, 's', true)}`],
         ],
@@ -911,6 +913,7 @@ export function mountTroopsPanel(
             <div><dt>Range</dt><dd>${preview.range}</dd></div>
             <div><dt>Spread</dt><dd>${preview.aoe}</dd></div>
             <div><dt>Critical</dt><dd>${preview.critical}</dd></div>
+            ${preview.castTime ? `<div><dt>Cast Time</dt><dd>${preview.castTime}</dd></div>` : ''}
             <div><dt>Cooldown</dt><dd>${preview.cooldown}</dd></div>
             <div><dt>${preview.costLabel}</dt><dd>${preview.mpCost}</dd></div>
             ${preview.duration ? `<div><dt>Duration</dt><dd>${preview.duration}</dd></div>` : ''}

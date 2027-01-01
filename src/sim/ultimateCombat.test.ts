@@ -220,8 +220,8 @@ describe('live Ultimates', () => {
     const [, target] = d.e.actors;
     d.play();
     const cast = d.e.ultimates![0];
-    expect(cast.releaseAt).toBe(400);
-    run(d.e, 500);
+    expect(cast.releaseAt).toBe(0);
+    run(d.e, 100);
     const locked = { ...target.pos };
     target.pos = { gx: locked.gx + 5, gy: locked.gy };
     run(d.e, 2100);
@@ -432,7 +432,7 @@ describe('live Ultimates', () => {
     }
     d.play();
     const cast = d.e.ultimates![0];
-    expect(cast.releaseAt - cast.started).toBe(200);
+    expect(cast.releaseAt - cast.started).toBe(0);
     run(d.e, cast.releaseAt + 1000);
     expect(gunner.pos.gx).toBeCloseTo(.8, 1);
     expect(gunner.deathCarouselUntilMs).toBeCloseTo(cast.releaseAt + 3000);
@@ -595,7 +595,7 @@ describe('live Ultimates', () => {
     // Mythic enhancement (Sovereign Necronomicon): +200% MATK & -25% healing at +800ms
     const dm = demo('necromancer', id);
     const foeM = dm.e.actors.find((a) => a.team !== dm.hero.team)!;
-    dm.hero.equippedWeaponId = 'sovereign-necronomicon';
+    dm.hero.equippedWeaponId = 'necronomicon-covenant-of-the-abyss';
     dm.hero.stats.magicAttack = 100;
     dm.hero.stats.critChancePct = 0;
     dm.hero.skillPower = {};
@@ -931,7 +931,7 @@ it('keeps Thousand Petal Tempest planted through eight slashes and one radial fi
   }
   d.play();
   const cast = d.e.ultimates![0];
-  expect(cast.releaseAt - cast.started).toBe(250);
+  expect(cast.releaseAt - cast.started).toBe(0);
   run(d.e, cast.releaseAt + 2900);
   expect(caster.pos).toEqual(cast.origin);
   expect(caster.petalTempestUntilMs).toBeCloseTo(cast.releaseAt + 3000);
