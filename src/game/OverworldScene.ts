@@ -1214,6 +1214,11 @@ export class OverworldScene extends Phaser.Scene {
     this.centerCamera(focus.x, focus.y - 16);
   }
 
+  duelFps(): number | null {
+    const fps = this.game.loop.actualFps;
+    return Number.isFinite(fps) && fps > 0 ? Math.round(fps) : null;
+  }
+
   duelPoint(clientX: number, clientY: number) {
     const rect = this.game.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;

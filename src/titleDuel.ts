@@ -92,6 +92,7 @@ export function mountTitleDuel(mapLoading: MapLoadingHandle) {
   const duel = mountDuel({
     stage,
     world: {
+      duelFps: () => renderer?.world.duelFps() ?? null,
       duelPoint: (x, y) => renderer?.world.duelPoint(x, y),
       duelAimOffset: (x, y) => renderer?.world.duelAimOffset(x, y),
       syncDuelArena: (frame) => renderer?.world.syncDuelArena(frame),

@@ -1,32 +1,7 @@
-import { lanternSheet } from '../game/assets';
-import { isLanternClass } from '../sim/class/lanternhood';
-import {
-  ARCHER_BOW_IDLE_URL, aegisSageSheet,
-  BARD_HAND_GEAR_SHEETS,
-  BRAWLER_BRACER_SHEETS,
-  COPPER_SWORD,
-  CRUSADER_MACE_SHEETS,
-  CRUSADER_SHIELD_SHEETS,
-  GUNNER_CARBINE_SHEETS,
-  MERCHANT_HAND_GEAR_SHEETS,
-  NINJA_HAND_GEAR_SHEETS,
-  REAPER_SCYTHE_SHEETS,
-  DRAGOON_HALBERD_SHEETS, FENCER_HAND_GEAR_SHEETS, ALCHEMIST_FLASK_SHEETS, SAMURAI_MAIN_KATANA_SHEETS, SAMURAI_OFF_KATANA_SHEETS,
-  ROGUE_HAND_GEAR_SHEETS,
-  SWORD_URL,
-  TROOP_IDLE_SPRITES,
-  troopIdleSprite,
-  wandSheet,
-  WARDEN_GRIPS,
-  getItemIconUrl,
-  type WeaponDef,
-} from '../game/assets';
-import { getWeaponVisual } from '../game/weaponAssets';
+import { TROOP_IDLE_SPRITES, getItemIconUrl } from '../game/assets';
+import { drawEquipmentPreview, EQUIPMENT_PREVIEW } from './equipmentPreview';
 import { drawAltarPortrait } from '../game/summonRite';
 import { GACHA_BANNERS, GACHA_CLASS_BY_ID, skinsForClass } from '../sim/gacha';
-import { SAMURAI_CLIP_META } from '../sim/class';
-import { frameAt } from '../sim/clips';
-import type { Grip } from '../sim/animation';
 import type { ProgressionStore } from '../game/save';
 import {
   EQUIP_RARITY_LABELS,
@@ -43,7 +18,6 @@ import {
   getEquipmentDef,
   isAmmoSlotSupported,
   slotToEquipKind,
-  type EquipKind,
   type EquipSlot,
   type EquipStatKey,
   type EquipStats,
@@ -74,82 +48,15 @@ import {
 import { deriveStats, ROSTER, type TroopDef } from '../sim/troops';
 import { isAdminMode, isDevToolsEnabled, onAdminModeChange, setAdminMode } from './admin';
 import { elementPillHtml } from './elementPill';
-import { UI_ICONS } from './icons';
+import { KIND_ICONS, ITEM_COLORS, compareStats, compareVerdict, fmtSigned } from './equipmentPresentation';
 
-const EQUIPMENT_PREVIEW = { size: 288, maxScale: 4, groundY: 240 };
 const BAG_DISPLAY_CELLS = 42;
 const LEFT_LOADOUT_SLOTS = ['helm', 'armor', 'boots'] as const;
 const RIGHT_LOADOUT_SLOTS = ['weapon', 'accessory1', 'accessory2'] as const;
 const TILE_SIZE = 64;
 
-const KIND_ICONS: Record<EquipKind, string> = {
-  helm: UI_ICONS.equipHelm,
-  armor: UI_ICONS.equipArmor,
-  weapon: UI_ICONS.equipWeapon,
-  ammo: UI_ICONS.equipAmmo,
-  boots: UI_ICONS.equipBoots,
-  accessory: UI_ICONS.equipAccessory,
-};
-
-const ITEM_COLORS: Record<EquipKind, string> = {
-  helm: '#9fb4d8',
-  armor: '#c69a6b',
-  weapon: '#efc883',
-  ammo: '#8fd4a4',
-  boots: '#b7afac',
-  accessory: '#e88b9c',
-};
-
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-const LOWER_IS_BETTER: ReadonlySet<EquipStatKey> = new Set(['recoveryMs']);
-
-interface StatCompareRow {
-  key: EquipStatKey;
-  label: string;
-  suffix: string;
-  value: number;
-  diff: number;
-  better: number;
-}
-
-function fmtNum(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
-}
-
-function fmtSigned(n: number): string {
-  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmtNum(Math.abs(n))}`;
-}
-
-function compareStats(stats: EquipStats, other: EquipStats): StatCompareRow[] {
-  const rows: StatCompareRow[] = [];
-  for (const key of EQUIP_STAT_KEYS) {
-    const value = stats[key] ?? 0;
-    const otherVal = other[key] ?? 0;
-    if (value === 0 && otherVal === 0) continue;
-    const diff = Number((value - otherVal).toFixed(2));
-    const sign = Math.sign(diff);
-    rows.push({
-      key,
-      label: EQUIP_STAT_LABELS[key].name,
-      suffix: EQUIP_STAT_LABELS[key].suffix ?? '',
-      value,
-      diff,
-      better: LOWER_IS_BETTER.has(key) ? -sign : sign,
-    });
-  }
-  return rows;
-}
-
-function compareVerdict(rows: readonly StatCompareRow[]): { cls: 'up' | 'down' | 'mixed' | 'same'; label: string; icon: string } {
-  const ups = rows.some((r) => r.better > 0);
-  const downs = rows.some((r) => r.better < 0);
-  if (ups && !downs) return { cls: 'up', label: 'Upgrade', icon: '▲' };
-  if (downs && !ups) return { cls: 'down', label: 'Downgrade', icon: '▼' };
-  if (ups && downs) return { cls: 'mixed', label: 'Trade-off', icon: '◆' };
-  return { cls: 'same', label: 'Same stats', icon: '' };
 }
 
 export interface EquipmentPaneOptions {
@@ -276,15 +183,8 @@ export function mountEquipmentPane(
   let inspectedItemId: string | null = null;
   let lastTroopId = '';
   let previewKey = '';
-  let spriteAnimRaf = 0;
+  let stopPreview: (() => void) | undefined;
   let active = false;
-
-  function stopSpriteAnim(): void {
-    if (spriteAnimRaf) {
-      cancelAnimationFrame(spriteAnimRaf);
-      spriteAnimRaf = 0;
-    }
-  }
 
   function selectedTroop(): TroopDef {
     const id = options.getSelectedTroopId();
@@ -363,122 +263,6 @@ export function mountEquipmentPane(
     </button><span class="equip-slot-label">${esc(label)}</span></div>`;
   }
 
-  function drawTroopSprite(canvas: HTMLCanvasElement, troopId: string, equippedWeaponId?: string, skinId?: string): void {
-    stopSpriteAnim();
-    const spec = troopIdleSprite(troopId, skinId ?? null);
-    const ctx = canvas.getContext('2d');
-    if (!spec || !ctx) return;
-
-    const customVisual = getWeaponVisual(equippedWeaponId);
-    let mainOvUrl: string | undefined;
-    let offOvUrl: string | undefined;
-    let gripWeapon: { url: string; def: WeaponDef; grips: readonly Grip[] } | null = null;
-
-    if (customVisual && customVisual.troopId === troopId && customVisual.overlays.idle) {
-      mainOvUrl = customVisual.overlays.idle.mainUrl;
-      offOvUrl = customVisual.overlays.idle.offhandUrl;
-    } else if (troopId === 'bard') mainOvUrl = BARD_HAND_GEAR_SHEETS.idle;
-    else if (troopId === 'merchant') mainOvUrl = MERCHANT_HAND_GEAR_SHEETS.idle;
-    else if (troopId === 'rogue') mainOvUrl = ROGUE_HAND_GEAR_SHEETS.idle;
-    else if (troopId === 'ninja') mainOvUrl = NINJA_HAND_GEAR_SHEETS.idle;
-    else if (troopId === 'brawler') mainOvUrl = BRAWLER_BRACER_SHEETS.idle;
-    else if (troopId === 'crusader') {
-      mainOvUrl = CRUSADER_MACE_SHEETS.idle;
-      offOvUrl = CRUSADER_SHIELD_SHEETS.idle;
-    } else if (troopId === 'gunner') mainOvUrl = GUNNER_CARBINE_SHEETS.idle;
-    else if (troopId === 'reaper') mainOvUrl = REAPER_SCYTHE_SHEETS.idle;
-    else if (troopId === 'dragoon') mainOvUrl = DRAGOON_HALBERD_SHEETS.idle;
-    else if (isLanternClass(troopId)) mainOvUrl = lanternSheet(troopId, 'equipment', 'idle');
-    else if (troopId === 'fencer') mainOvUrl = FENCER_HAND_GEAR_SHEETS.idle;
-    else if (troopId === 'aegis-sage') mainOvUrl = aegisSageSheet('grimoire', 'idle');
-    else if (troopId === 'alchemist') mainOvUrl = ALCHEMIST_FLASK_SHEETS.idle;
-    else if (troopId === 'samurai') {
-      mainOvUrl = SAMURAI_MAIN_KATANA_SHEETS.idle;
-      offOvUrl = SAMURAI_OFF_KATANA_SHEETS.idle;
-    }
-    else if (troopId === 'archer') mainOvUrl = ARCHER_BOW_IDLE_URL;
-    else if (troopId === 'warden') {
-      gripWeapon = { url: SWORD_URL, def: COPPER_SWORD, grips: WARDEN_GRIPS.se.idle };
-    } else if (troopId === 'wizard' || troopId === 'priest') {
-      mainOvUrl = wandSheet(troopId, 'idle');
-    }
-
-    const loadImg = (url?: string): Promise<HTMLImageElement | null> =>
-      url
-        ? new Promise((resolve) => {
-            const im = new Image();
-            im.onload = () => resolve(im);
-            im.onerror = () => resolve(null);
-            im.src = url;
-          })
-        : Promise.resolve(null);
-
-    void Promise.all([
-      loadImg(spec.url),
-      loadImg(spec.cuffUrl),
-      loadImg(mainOvUrl),
-      loadImg(offOvUrl),
-      loadImg(gripWeapon?.url),
-    ]).then(([bodyImg, cuffImg, mainOvImg, offOvImg, gripImg]) => {
-      if (!bodyImg || !active || !canvas.isConnected) return;
-      const idleBody = (mainOvImg || offOvImg || gripImg) && cuffImg ? cuffImg : bodyImg;
-      const { maxScale, groundY } = EQUIPMENT_PREVIEW;
-      const frameWidth = troopId === 'reaper' ? 88 : Math.floor(idleBody.width / spec.cols);
-      const halfFrame = Math.max(spec.groundAnchor.x, frameWidth - spec.groundAnchor.x);
-      const scale = Math.min(maxScale, (canvas.width / 2 - 4) / halfFrame, (groundY - 8) / spec.groundAnchor.y);
-      const dx = canvas.width / 2 - spec.groundAnchor.x * scale;
-      const dy = groundY - spec.groundAnchor.y * scale;
-      const startTime = performance.now();
-
-      const drawSheetFrame = (img: HTMLImageElement, frameIdx: number, bobY: number) => {
-        const imgFw = troopId === 'reaper' ? 88 : Math.floor(img.width / spec.cols);
-        if (troopId === 'reaper') frameIdx = Math.floor(frameIdx * (img.width / imgFw) / spec.cols);
-        const imgFh = Math.floor(img.height / 4);
-        ctx.drawImage(img, frameIdx * imgFw, 0, imgFw, imgFh, dx, dy + bobY, imgFw * scale, imgFh * scale);
-      };
-
-      const tick = (now: number) => {
-        if (!canvas.isConnected) {
-          spriteAnimRaf = 0;
-          return;
-        }
-        const elapsed = now - startTime;
-        const frameIdx = frameAt(spec.clip, elapsed);
-        const bobY = spec.cols === 1 ? Math.round(Math.sin(elapsed / 380)) : 0;
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.imageSmoothingEnabled = false;
-        drawSheetFrame(idleBody, frameIdx, bobY);
-        const overlays = troopId === 'samurai' && SAMURAI_CLIP_META.idle.sockets.se[frameIdx].drawOrder[0] === 'off'
-          ? [offOvImg, mainOvImg] : [mainOvImg, offOvImg];
-        for (const overlay of overlays) {
-          if (overlay) drawSheetFrame(overlay, frameIdx, bobY);
-        }
-        const grip = gripWeapon?.grips[frameIdx];
-        if (gripImg && gripWeapon && grip && grip.visible !== false) {
-          const { def } = gripWeapon;
-          const flip = grip.flipX === true;
-          const px = flip ? def.width - def.pivot.x : def.pivot.x;
-          ctx.save();
-          ctx.translate(dx + grip.x * scale, dy + bobY + grip.y * scale);
-          ctx.rotate((grip.angleDegrees * Math.PI) / 180);
-          if (flip) ctx.scale(-1, 1);
-          ctx.drawImage(
-            gripImg,
-            -px * scale,
-            -def.pivot.y * scale,
-            def.width * scale,
-            def.height * scale,
-          );
-          ctx.restore();
-        }
-        spriteAnimRaf = requestAnimationFrame(tick);
-      };
-
-      spriteAnimRaf = requestAnimationFrame(tick);
-    });
-  }
-
   function renderPaperdoll(p: Progression, troop: TroopDef, unseen: UnseenUpgradeSummary): void {
     const focusedSlot = (document.activeElement as HTMLElement | null)?.dataset.equipSlot;
     leftSlotsEl.innerHTML = LEFT_LOADOUT_SLOTS.map((slot) => renderSlotButton(p, troop, slot, unseen)).join('');
@@ -496,7 +280,8 @@ export function mountEquipmentPane(
       ? `<canvas class="equip-sprite-canvas" width="${EQUIPMENT_PREVIEW.size}" height="${EQUIPMENT_PREVIEW.size}" role="img" aria-label="${esc(troop.name)} idle preview"></canvas>`
       : `<span class="equip-avatar-fallback">${esc(troop.name.slice(0, 2))}</span>`;
     const canvas = previewArtEl.querySelector('canvas');
-    if (canvas) drawTroopSprite(canvas, troop.id, equippedWeaponBase, skinId);
+    stopPreview?.();
+    stopPreview = canvas ? drawEquipmentPreview(canvas, troop.id, equippedWeaponBase, skinId) : undefined;
   }
 
   interface BagEntry {
@@ -1153,7 +938,8 @@ export function mountEquipmentPane(
       flushViewedUpgrades();
       active = false;
       closeItemDetails();
-      stopSpriteAnim();
+      stopPreview?.();
+      stopPreview = undefined;
       previewKey = '';
     },
   };

@@ -1,9 +1,10 @@
 import {
   defaultDuelBuild, DUEL_ATTRIBUTE_CAP, DUEL_CLASSES, DUEL_KILLS, DUEL_LEVEL, DUEL_POINTS, DUEL_RECONNECT_MS,
-  DUEL_THEMES, DUEL_TIMERS, duelGear, duelSkills, validateDuelBuild,
+  DUEL_THEMES, DUEL_TIMERS, duelSkills, validateDuelBuild,
   type DuelBuild, type DuelEntrant, type DuelFrame, type DuelSettings, type DuelSide,
 } from '../sim/duel';
-import { EQUIP_SLOT_LABELS, EQUIP_SLOTS, formatEquipStats } from '../sim/equipment';
+import { TROOP_IDLE_SPRITES } from '../game/assets';
+import { mountDuelEquipment } from './duelEquipment';
 import { ATTRIBUTES } from '../sim/progression';
 import { DUEL_API, DUEL_CODE, DUEL_SESSION_KEY, type DuelClientMessage, type DuelListing, type DuelLobby, type DuelServerMessage } from '../server/duelProtocol';
 import { duelClock, mountDuelControls, type DuelView } from './duelControls';
@@ -18,6 +19,12 @@ interface DuelUiOptions {
   enter: (settings: DuelSettings, seed: number, entrants: [DuelEntrant, DuelEntrant], side: DuelSide) => Promise<void>;
   exit: () => void;
 }
+
+const ARENA_ART = import.meta.glob<string>('../../assets/ui/loading/maps/{fields,steppe,mirewood,frostveil,forest}.webp', {
+  eager: true, import: 'default',
+});
+const BUILD_CARDS = ['class', 'gear', 'stats', 'skills'] as const;
+type BuildCard = typeof BUILD_CARDS[number];
 
 type View = 'entry' | 'join' | 'create' | 'lobby';
 type Handshake = Extract<DuelClientMessage, { type: 'create' | 'join' | 'resume' }>;
@@ -66,32 +73,65 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
         </form>
         <button type="button" data-go="entry">Back</button>
       </section>
-      <section data-view="create" hidden>
+      <section data-view="create" aria-labelledby="duel-room-settings" hidden>
+        <h3 id="duel-room-settings">Room Settings</h3>
         <form data-create class="duel-section">
-          <div class="duel-grid">
-            <label><span>Room visibility</span><select name="visibility"><option value="public">Public</option><option value="private">Private</option></select></label>
-            <label data-password hidden><span>Room password</span><input name="password" type="password" autocomplete="new-password" maxlength="64"></label>
-            <label><span>Arena theme</span><select name="theme"></select></label>
-            <label><span>Kills to win</span><select name="target"></select></label>
-            <label><span>Time limit</span><select name="seconds"></select></label>
+          <div class="duel-room-settings">
+            <figure class="duel-arena-preview">
+              <img data-arena-art alt="">
+              <figcaption><strong data-arena-name></strong><small data-arena-rules></small></figcaption>
+            </figure>
+            <div class="duel-grid duel-room-fields">
+              <label><span>Room visibility</span><select name="visibility"><option value="public">Public</option><option value="private">Private</option></select></label>
+              <label data-password hidden><span>Room password</span><input name="password" type="password" autocomplete="new-password" maxlength="64"></label>
+              <label><span>Arena theme</span><select name="theme"></select></label>
+              <label><span>Kills to win</span><select name="target"></select></label>
+              <label><span>Time limit</span><select name="seconds"></select></label>
+            </div>
           </div>
           <div class="duel-menu-actions"><button type="submit">Create Room</button><button type="button" data-go="entry">Back</button></div>
         </form>
       </section>
       <section data-view="lobby" hidden>
-        <div class="duel-inline"><h3 data-room-title></h3><button type="button" data-copy>Copy room code</button></div>
-        <p data-room-settings class="duel-muted"></p>
-        <ul data-seats class="duel-seats"></ul>
-        <form data-build class="duel-section">
+        <div class="duel-lobby-header">
+          <div class="duel-inline"><h3 data-room-title></h3><button type="button" data-copy>Copy room code</button></div>
+          <p data-room-settings class="duel-muted"></p>
+          <ul data-seats class="duel-seats"></ul>
+        </div>
+        <form data-build class="duel-section" novalidate>
+          <div class="duel-build-steps" aria-label="Build sections">
+            <button type="button" data-build-step="class">Class</button>
+            <button type="button" data-build-step="gear">Equipment</button>
+            <button type="button" data-build-step="stats">Stats</button>
+            <button type="button" data-build-step="skills">Skills</button>
+          </div>
           <fieldset data-edit>
             <legend>Level ${DUEL_LEVEL} fighter</legend>
-            <label><span>Class</span><select name="class"></select></label>
-            <details open><summary>PvP gear</summary><div class="duel-grid" data-gear></div></details>
-            <details open><summary>Stats <output data-points></output></summary><div class="duel-attributes" data-stats></div></details>
-            <details open><summary>Skill hotkeys</summary><p class="duel-muted">Class skills are available at max rank.</p><div class="duel-grid" data-skills></div></details>
+            <section class="duel-build-card" data-build-card="class" aria-label="Class">
+              <label class="duel-class-select"><span>Class</span><select name="class"></select></label>
+              <div class="duel-class-carousel">
+                <button type="button" data-class-prev aria-label="Previous class">‹</button>
+                <div class="duel-class-profile" aria-live="polite">
+                  <span class="duel-class-sprite" data-class-sprite aria-hidden="true"></span>
+                  <strong data-class-name></strong><small data-class-role></small>
+                </div>
+                <button type="button" data-class-next aria-label="Next class">›</button>
+              </div>
+            </section>
+            <section class="duel-build-card" data-build-card="gear" aria-label="Equipment">
+              <h3>PvP Equipment</h3><div class="duel-equipment" data-gear></div>
+            </section>
+            <section class="duel-build-card" data-build-card="stats" aria-label="Stats">
+              <h3>Stats <output data-points></output></h3><div class="duel-attributes" data-stats></div>
+            </section>
+            <section class="duel-build-card" data-build-card="skills" aria-label="Skills">
+              <h3>Skill Hotkeys</h3><p class="duel-muted">Class skills are available at max rank.</p><div class="duel-grid" data-skills></div>
+            </section>
           </fieldset>
-          <div class="duel-menu-actions"><button type="submit" data-ready>Ready</button><button type="button" data-start hidden>Start duel</button><button type="button" data-leave>Leave room</button></div>
-          <p class="duel-muted" data-start-hint></p>
+          <div class="duel-build-footer">
+            <div class="duel-menu-actions"><button type="submit" data-ready>Ready</button><button type="button" data-start hidden>Start duel</button><button type="button" data-leave>Leave room</button></div>
+            <p class="duel-muted" data-start-hint></p>
+          </div>
         </form>
       </section>
       <p class="duel-message" data-message role="status" hidden></p>
@@ -138,10 +178,12 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
 
   function changeView(next: View) {
     view = next;
+    dialog.dataset.duelView = next;
     for (const panel of dialog.querySelectorAll<HTMLElement>('[data-view]')) panel.hidden = panel.dataset.view !== next;
     el('[data-name]').hidden = next === 'lobby';
     message();
     if (next === 'join') void listRooms();
+    if (next === 'create') renderRoomSettings();
   }
 
   function show() {
@@ -217,31 +259,43 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
     setPending(false);
   }
 
+  function renderRoomSettings() {
+    const data = new FormData(createForm);
+    const theme = data.get('theme') as DuelSettings['theme'];
+    const art = el<HTMLImageElement>('[data-arena-art]');
+    const source = ARENA_ART[`../../assets/ui/loading/maps/${theme}.webp`];
+    if (source && art.getAttribute('src') !== source) art.src = source;
+    el('[data-arena-name]').textContent = DUEL_THEMES[theme];
+    el('[data-arena-rules]').textContent = `First to ${data.get('target')} · ${duelClock(Number(data.get('seconds')) * 1000)}`;
+  }
+
+  function showBuildCard(card: BuildCard) {
+    buildForm.dataset.step = card;
+    for (const button of buildForm.querySelectorAll<HTMLButtonElement>('[data-build-step]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.buildStep === card));
+    }
+    buildEditor.scrollTop = 0;
+  }
+
+  function cycleClass(direction: number) {
+    const index = (classSelect.selectedIndex + direction + DUEL_CLASSES.length) % DUEL_CLASSES.length;
+    build = defaultDuelBuild(DUEL_CLASSES[index].id);
+    renderBuild();
+  }
+
   function renderBuild() {
     classSelect.value = build.classId;
-    el('[data-gear]').replaceChildren(...EQUIP_SLOTS.map((slot) => {
-      const select = node('select');
-      const gear = duelGear(build.classId, slot);
-      select.name = slot;
-      select.append(option('', slot === 'weapon' ? 'Choose weapon' : 'Empty'));
-      select.append(...gear.map((item) => option(item.id, item.name)));
-      select.disabled = gear.length === 0;
-      select.value = build.gear[slot] ?? '';
-      const stats = node('small', '', 'duel-muted duel-gear-stats');
-      const describe = () => {
-        const item = gear.find(({ id }) => id === select.value);
-        stats.textContent = item ? formatEquipStats(item.stats, item) : '';
-      };
-      select.addEventListener('change', () => {
-        if (select.value) build.gear[slot] = select.value;
-        else delete build.gear[slot];
-        describe();
-      });
-      describe();
-      const field = label(EQUIP_SLOT_LABELS[slot], select);
-      field.append(stats);
-      return field;
-    }));
+    const troop = DUEL_CLASSES.find(({ id }) => id === build.classId)!;
+    el('[data-class-name]').textContent = troop.name;
+    el('[data-class-role]').textContent = { melee: 'Melee', ranged: 'Ranged', mage: 'Mage' }[troop.role];
+    const sprite = el('[data-class-sprite]');
+    const art = TROOP_IDLE_SPRITES[troop.id];
+    if (art) {
+      sprite.style.backgroundImage = [art.cuffUrl, art.url].filter(Boolean).map((url) => `url("${url}")`).join(', ');
+      sprite.style.backgroundSize = `${art.cols * 100}% 400%`;
+    } else sprite.style.backgroundImage = '';
+
+    equipment.render();
     function renderPoints() {
       const spent = Object.values(build.attributes).reduce((sum, points) => sum + points, 0);
       el('[data-points]').textContent = `· ${DUEL_POINTS - spent} left`;
@@ -260,6 +314,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
       input.addEventListener('input', () => {
         build.attributes[key] = Number(input.value);
         renderPoints();
+        equipment.renderTotals();
       });
       return label(key.toUpperCase(), input);
     }));
@@ -357,6 +412,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
           saveSession({ code: lobby.code, token });
           controls.reconnecting(false);
           if (!duelOpen && !openingDuel) {
+            if (view !== 'lobby') showBuildCard('class');
             changeView('lobby');
             renderBuild();
             show();
@@ -434,6 +490,14 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-go]')) {
     button.addEventListener('click', () => changeView(button.dataset.go as View));
   }
+  const equipment = mountDuelEquipment(el('[data-gear]'), () => build);
+  showBuildCard('class');
+  for (const card of BUILD_CARDS) {
+    el(`[data-build-step="${card}"]`).addEventListener('click', () => showBuildCard(card));
+  }
+  el('[data-class-prev]').addEventListener('click', () => cycleClass(-1));
+  el('[data-class-next]').addEventListener('click', () => cycleClass(1));
+  createForm.addEventListener('change', renderRoomSettings);
   visibility.addEventListener('change', () => {
     roomPassword.required = visibility.value === 'private';
     el('[data-password]').hidden = !roomPassword.required;

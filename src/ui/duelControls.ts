@@ -3,6 +3,7 @@ import type { OverworldScene } from '../game/OverworldScene';
 import { DUEL_CLASSES, type DuelBuild, type DuelEntrant, type DuelFrame, type DuelInput, type DuelSide } from '../sim/duel';
 import type { GridPoint, ScreenPoint } from '../sim/iso';
 import { SKILL_BY_ID } from '../sim/skills';
+import { formatPingShort, fpsTier, measurePing, PING_POLL_MS, pingTier, resolvePingTarget, worstTier, type PingSample } from './pingMeter';
 import './duel.css';
 
 const KEYS: Readonly<Record<string, ScreenPoint>> = {
@@ -22,7 +23,7 @@ function bounded(point?: GridPoint): GridPoint | undefined {
   return { gx: Math.max(0, Math.min(29.999, point.gx)), gy: Math.max(0, Math.min(29.999, point.gy)) };
 }
 
-export type DuelView = Pick<OverworldScene, 'duelPoint' | 'duelAimOffset' | 'syncDuelArena'>;
+export type DuelView = Pick<OverworldScene, 'duelPoint' | 'duelAimOffset' | 'duelFps' | 'syncDuelArena'>;
 
 export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (input: DuelInput) => void, exit: () => void, returnLabel: string) {
   const listeners = new AbortController();
@@ -37,6 +38,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       <div class="duel-score"><strong data-score></strong><span data-time></span><small data-goal></small></div>
       <div data-card="1" class="duel-card"><strong></strong><small></small><div class="duel-meter hp"><i></i><span></span></div><div class="duel-meter mp"><i></i><span></span></div></div>
     </div>
+    <div class="duel-perf" data-perf aria-label="Performance"><span data-fps>-- FPS</span><span data-ping>Ping -- ms</span></div>
     <div class="duel-match-message" data-notice role="status" hidden></div>
     <div class="duel-match-footer">
       <div class="duel-stick" data-stick aria-label="Movement joystick"><i></i></div>
@@ -65,6 +67,14 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
   const time = el('[data-time]');
   const notice = el('[data-notice]');
   const feedback = el('[data-feedback]');
+  const perf = el('[data-perf]');
+  const fpsText = el('[data-fps]');
+  const pingText = el('[data-ping]');
+  const pingTarget = resolvePingTarget();
+  let ping: PingSample = { status: 'pending', ms: null, target: pingTarget };
+  let pingProbe: AbortController | undefined;
+  let perfTimer: number | undefined;
+  let nextPingAt = 0;
   let frame: DuelFrame | undefined;
   let localSide: DuelSide = 0;
   let reconnecting = false;
@@ -73,6 +83,30 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
   let stickPointer: number | undefined;
   const keys = new Set<string>();
   let exitConfirm = 0;
+
+  function updatePerformance() {
+    if (document.hidden) return;
+    const fps = world.duelFps();
+    fpsText.textContent = fps === null ? '-- FPS' : `${fps} FPS`;
+    pingText.textContent = `Ping ${formatPingShort(ping)}`;
+    perf.dataset.tier = worstTier(fps === null ? null : fpsTier(fps), pingTier(ping));
+    if (pingProbe || performance.now() < nextPingAt) return;
+    nextPingAt = performance.now() + PING_POLL_MS;
+    const probe = new AbortController();
+    pingProbe = probe;
+    void measurePing(pingTarget, { signal: probe.signal }).then((sample) => {
+      if (pingProbe !== probe) return;
+      pingProbe = undefined;
+      if (sample) ping = sample;
+    });
+  }
+
+  function stopPerformance() {
+    window.clearInterval(perfTimer);
+    perfTimer = undefined;
+    pingProbe?.abort();
+    pingProbe = undefined;
+  }
 
   function renderNotice() {
     let text = '';
@@ -234,6 +268,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
   return {
     destroy() {
       listeners.abort();
+      stopPerformance();
       window.clearInterval(updateTimer);
       hud.remove();
     },
@@ -248,9 +283,15 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       renderHotkeys(entrants[side].build);
       el('[data-goal]').textContent = `First to ${target}`;
       hud.hidden = false;
+      stopPerformance();
+      ping = { status: 'pending', ms: null, target: pingTarget };
+      nextPingAt = 0;
+      updatePerformance();
+      perfTimer = window.setInterval(updatePerformance, 500);
       stage.focus();
     },
     close() {
+      stopPerformance();
       stopMovement();
       hud.hidden = true;
       frame = undefined;
