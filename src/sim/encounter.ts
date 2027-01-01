@@ -2138,13 +2138,16 @@ function applyHit(
     if (isRangedHit && (attacker.stats.rangedDamagePct ?? 0) > 0) {
       baseDmg *= 1 + attacker.stats.rangedDamagePct! / 100;
     }
-    const isSkillHit = Boolean(skillId) && skillId !== attacker.basicSkillId;
-    if (isSkillHit && (attacker.stats.skillDamagePct ?? 0) > 0) {
-      baseDmg *= 1 + attacker.stats.skillDamagePct! / 100;
-    }
-    if (!magic && (attacker.aegisPhysWeakenUntilMs ?? 0) > enc.timeMs) {
-      baseDmg *= 1 - CRUSADER_REWORK.reprisalPhysWeakenPct / 100;
-    }
+  }
+  if (attacker && attacker.team !== target.team) {
+    const generalPct = opposingHit && skillId && skillId !== attacker.basicSkillId ? attacker.stats.skillDamagePct ?? 0 : 0;
+    const damageSkillId = skillId ?? (!secondary && !offense.soul ? attacker.basicSkillId : undefined);
+    const specificPct = damageSkillId ? attacker.stats.damageBySkillPct?.[damageSkillId] ?? 0 : 0;
+    const totalPct = Math.max(0, generalPct) + specificPct;
+    if (totalPct > 0) baseDmg *= 1 + totalPct / 100;
+  }
+  if (opposingHit && !magic && (attacker.aegisPhysWeakenUntilMs ?? 0) > enc.timeMs) {
+    baseDmg *= 1 - CRUSADER_REWORK.reprisalPhysWeakenPct / 100;
   }
   const spirit = attacker && (attacker.dragonsSpiritUntilMs ?? 0) > enc.timeMs
     ? skillStatusEffect('dragoon-dragons-spirit') : undefined;
@@ -2317,6 +2320,7 @@ function applyHit(
   if (!offense.ignoreDefense) {
     if (opposingHit) taken = Math.round(taken * cardDefenseMultiplier(enc, target, { ...cardHit, critical, element: hitElement }));
     let remaining = (1 - resistance / 100) * lanternDr(enc, target);
+    if (hitElement) remaining *= 1 - (target.stats.elementResistancePct?.[hitElement] ?? 0) / 100;
     remaining *= 1 - activeEnchantPower(target.enchantRadiance, enc.timeMs) / 100;
     if ((target.deathCarouselUntilMs ?? 0) > enc.timeMs) remaining *= 1 - CAROUSEL.reduction;
     const cutsDr = (target.thousandCutsUntilMs ?? 0) > enc.timeMs ? CUTS.dr : 0;
@@ -4565,6 +4569,10 @@ function applyGrimBonus(_enc: Encounter, _actor: Combatant, _attackId: number, _
   return 0;
 }
 
+function postSkillRecoveryMultiplier(stats: CombatStats): number {
+  return 1 - (stats.afterSkillDelayReductionPct ?? 0) / 100;
+}
+
 function ultimateHooks(enc: Encounter): UltimateHooks {
   return {
     hit: (cast, source, target, damage, projectile, extra) => {
@@ -4586,6 +4594,7 @@ function ultimateHooks(enc: Encounter): UltimateHooks {
       if (actor.attack?.id === id) {
         actor.attack = null;
         actor.cooldownMs = actor.stats.recoveryMs / attackTimeScale(actor.stats) / petalWoundFactor(actor, enc.timeMs);
+        actor.cooldownMs *= postSkillRecoveryMultiplier(actor.stats);
         if (living(actor)) setState(actor, 'idle');
       }
     },
@@ -9114,6 +9123,7 @@ function stepActor(enc: Encounter, actor: Combatant, dt: number, regenTicks: num
     if (cueTime >= atk.lengthMs) {
       actor.attack = null;
       actor.cooldownMs = actor.team === 'hero' && !actor.summon && !atk.skillId ? 0 : actor.stats.recoveryMs / atk.timeScale;
+      if (atk.skillId) actor.cooldownMs *= postSkillRecoveryMultiplier(actor.stats);
       if (actor.cardCombat?.quickRecovery) {
         actor.cooldownMs *= 0.75;
         actor.cardCombat.quickRecovery = false;

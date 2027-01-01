@@ -582,6 +582,40 @@ describe('Manual / Automode skills', () => {
     expect(ofType(enc, 'skill-cast').some((c) => c.skillId === 'wizard-firebolt')).toBe(true);
   });
 
+  it.each([[50, 50], [120, 100]])('chains ready skills with %i%% equipped delay reduction capped at %i%%', (equippedPct, effectivePct) => {
+    const stats = deriveStats(WIZARD_TROOP, createProgression().attributes, {
+      weapon: 'ashwood-wand', accessory1: 'lantern-charm',
+    }, {
+      'ashwood-wand': { afterSkillDelayReductionPct: equippedPct / 2 },
+      'lantern-charm': { afterSkillDelayReductionPct: equippedPct / 2 },
+    });
+    expect(stats.afterSkillDelayReductionPct).toBe(effectivePct);
+    const first = 'wizard-firebolt';
+    const next = 'wizard-ignite';
+    const enc = createEncounter({ ...party, waves: [[skel('a', 2, -1, { maxHp: 1000, damage: 0 })]] }, {
+      seed: 3, skillMode: 'manual', troopStats: { wizard: stats },
+    });
+    const wizard = actor(enc, 'wizard');
+    wizard.mp = 100;
+    expect(queueManualSkill(enc, wizard.id, first)).toBe(true);
+    run(enc, () => wizard.attack?.skillId === first, 3000);
+    const firstAttack = wizard.attack!;
+    expect(firstAttack?.skillId).toBe(first);
+    expect(queueManualSkill(enc, wizard.id, next)).toBe(true);
+
+    run(enc, () => wizard.attack !== firstAttack, 5000);
+    expect(wizard.attack).not.toBe(firstAttack);
+    expect(queueManualSkill(enc, wizard.id, first)).toBe(false);
+    if (effectivePct === 100) {
+      expect(wizard.attack?.skillId).toBe(next);
+    } else {
+      expect(wizard.attack).toBeNull();
+      expect(wizard.cooldownMs).toBeCloseTo(stats.recoveryMs / firstAttack.timeScale / 2);
+      run(enc, () => wizard.attack?.skillId === next, 6000);
+      expect(wizard.attack?.skillId).toBe(next);
+    }
+  });
+
   it('setSkillMode switches between manual and auto and clears queued skills when returning to auto', () => {
     const enc = createEncounter({ ...party, waves: [[skel('a', 2, -1, { maxHp: 400 })]] }, { seed: 3, skillMode: 'manual' });
     expect(queueManualSkill(enc, 'priest', 'priest-mend')).toBe(true);

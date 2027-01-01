@@ -11,6 +11,7 @@ import { CRYPT_MARKS_PER_CLEAR, type DungeonLoot } from './dungeonRewards';
 import { canExpand, DISTRICTS, isOpen } from './overworld';
 import { fitFormationPattern, type FormationCell } from './formationPattern';
 import { createHome, normalizeHome, type Home } from './home';
+import { normalizeClassLegacies, recordLegacyKills, type ClassLegacyLog } from './classLegacy';
 import { WORK_LOTS } from './town';
 import { WORK_RULES, type GoodsId, type WorkerRest } from './townWork';
 import { assignWorker, normalizeMiningSite, normalizeWorker, starterCrew, WORK_MATERIALS, type MiningSiteState, type RentedWorker, type WorkMaterial } from './workers';
@@ -155,6 +156,7 @@ export interface Progression {
   /** Mail IDs credited to this save. */
   claimedMail: string[];
   classBoxOpenings: Record<string, number>;
+  treasureChestOpenings: Record<string, number>;
   /** Material inventory. */
   materials: Materials;
   /** Gameplay run IDs whose mining reward has already been credited. */
@@ -272,6 +274,7 @@ export interface Progression {
   /** Daily Bounty Board progress & claims for the current local calendar day. */
   dailyBounties?: DailyBountyState;
   lanternQuests: LanternQuestLog;
+  classLegacies: ClassLegacyLog;
 }
 
 export interface JournalFlags {
@@ -798,6 +801,7 @@ export function createProgression(): Progression {
     claimedRuns: [],
     claimedMail: [],
     classBoxOpenings: {},
+    treasureChestOpenings: {},
     materials: { cyanCrystal: 0, purpleCrystal: 0 },
     claimedMiningRuns: [],
     worldSeed: null,
@@ -863,6 +867,7 @@ export function createProgression(): Progression {
     rosterOwnershipV2: false,
     dailyBounties: { dateKey: '', progress: {}, claimedIds: [] },
     lanternQuests: {},
+    classLegacies: {},
   };
 }
 
@@ -1940,6 +1945,9 @@ export function normalizeProgression(raw: unknown): Progression {
     classBoxOpenings: Object.fromEntries(Object.entries(r.classBoxOpenings ?? {}).filter(
       ([id, value]) => isRandomClassBox(id) && Number.isInteger(value) && value > 0 && value <= 2_147_483_647,
     )),
+    treasureChestOpenings: Object.fromEntries(Object.entries(r.treasureChestOpenings ?? {}).filter(
+      ([, value]) => Number.isSafeInteger(value) && value > 0,
+    )),
     // Older saves have no materials or mining claims yet.
     materials,
     claimedMiningRuns: strings(r.claimedMiningRuns),
@@ -2181,6 +2189,7 @@ export function normalizeProgression(raw: unknown): Progression {
     visitedLocations: [...new Set(strings(r.visitedLocations))],
     dailyBounties: normalizeDailyBounties(r.dailyBounties),
     lanternQuests: normalizeLanternQuests(r.lanternQuests),
+    classLegacies: normalizeClassLegacies(r.classLegacies),
   };
 }
 
@@ -2332,12 +2341,14 @@ export function cryptKillGoldReward(level: number, boss = false): number {
 export function recordWildFieldCombat(
   p: Progression, map: WildMapId, stage: FieldStage, kills: number,
   monsterKills: Partial<Record<MonsterKind, number>>, bossDefeated: boolean,
+  eligibleLegacies: readonly string[] = [],
 ): Applied | Rejection {
   const field = recordFieldKill(p, map, stage, kills, bossDefeated);
   if (!field.ok) return field;
   const goldEarned = fieldKillGoldReward(map, stage, kills, bossDefeated);
   let next = addGold(field.state, goldEarned);
   next = recordLanternQuestHunt(next, map, stage, monsterKills);
+  next = recordLegacyKills(next, map, monsterKills, eligibleLegacies);
   next = recordCodexWildKills(next, map, monsterKills).state;
   if (map === 'forest' && (monsterKills.briarstalker ?? 0) > 0 && next.journalChapter === 2) {
     next = { ...next, journalFlags: { ...next.journalFlags, worldOneBriarClue: true } };

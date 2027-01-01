@@ -324,7 +324,7 @@ export async function runBotCampaign(opts: BotPlayOptions): Promise<{
       }
     }
 
-    // 5. Buy Shop equipment upgrades if Shop is unlocked and we have Marks above hero reserve
+    // 5. Buy affordable Shop upgrades and keep the Marks reserved for recruitment.
     if (isFeatureUnlocked('shop', next)) {
       const reserve = marksReserveForNextHero(next, archetype);
       const equipOffers = SHOP_CATALOG.filter((o) => o.category === 'Equipments');
@@ -336,7 +336,8 @@ export async function runBotCampaign(opts: BotPlayOptions): Promise<{
           let bestOffer: (typeof equipOffers)[number] | null = null;
           let bestScore = curScore * 1.1 + 2; // Must be a meaningful upgrade
           for (const offer of equipOffers) {
-            if (next.marks - offer.price < reserve) continue;
+            const available = offer.currency === 'gold' ? next.gold : next.marks - reserve;
+            if (available < offer.price) continue;
             const def = EQUIPMENT_BY_ID[offer.id];
             const charDef = CHARACTERS[heroId as CharacterId];
             if (!def || !charDef || def.kind !== expectedKind || !canTroopEquip(heroId, charDef.role, slot, def)) continue;

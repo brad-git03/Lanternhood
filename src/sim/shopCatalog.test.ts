@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { resetDevConfig, updateDevConfig } from './devConfig';
+import { canTroopEquip, EQUIPMENT } from './equipment';
+import { CHARACTERS } from './characters';
 import { boostedCombatXp, elapseManuals } from './manuals';
 import { rollDropsFromTable } from './monsters';
 import { createProgression, normalizeProgression } from './progression';
@@ -28,11 +30,39 @@ describe('shop catalog', () => {
     expect(buyShopOffer(legacy, 'archer', 1)).toEqual({ ok: false, reason: 'out-of-stock' });
   });
 
-  it('buys equipment and brewing goods in stacks with one wallet deduction', () => {
+  it('stocks every Common and Rare weapon once and covers each class at both rarities', () => {
+    const weapons = SHOP_CATALOG.filter((offer) => offer.category === 'Equipments')
+      .filter((offer) => offer.filter === 'weapon');
+    expect(new Set(weapons.map((offer) => offer.id)).size).toBe(weapons.length);
+    for (const [rarity, currency] of [['common', 'gold'], ['rare', 'marks']] as const) {
+      const expected = EQUIPMENT.filter((item) => item.kind === 'weapon' && item.rarity === rarity);
+      expect(weapons.filter((offer) => offer.currency === currency).map((offer) => offer.id).sort())
+        .toEqual(expected.map((item) => item.id).sort());
+      for (const { id, role } of Object.values(CHARACTERS)) {
+        expect(expected.some((item) => canTroopEquip(id, role, 'weapon', item)), `${id} has a ${rarity} weapon`).toBe(true);
+      }
+    }
+  });
+
+  it('charges the right wallet for stacked weapon purchases', () => {
+    for (const [id, currency, other] of [
+      ['watchmans-shortsword', 'gold', 'marks'],
+      ['frostbite-gladius', 'marks', 'gold'],
+    ] as const) {
+      const cost = SHOP_CATALOG.find((offer) => offer.id === id)!.price * 3;
+      const p = { ...createProgression(), [currency]: cost, [other]: 1000 };
+      const gear = buyShopOffer(p, id, 3);
+      if (!gear.ok) throw Error(gear.reason);
+      expect(gear.state[currency]).toBe(0);
+      expect(gear.state[other]).toBe(1000);
+      expect(gear.state.items[id]).toBe((p.items[id] ?? 0) + 3);
+      expect(buyShopOffer({ ...p, [currency]: cost - 1 }, id, 3))
+        .toEqual({ ok: false, reason: currency === 'gold' ? 'insufficient-gold' : 'insufficient-marks' });
+    }
+  });
+
+  it('buys brewing goods in stacks with one wallet deduction', () => {
     const p = rich();
-    const gear = buyShopOffer(p, 'watchmans-shortsword', 3);
-    expect(gear.ok && gear.state.marks).toBe(158);
-    expect(gear.ok && gear.state.items['watchmans-shortsword']).toBe(p.items['watchmans-shortsword'] + 3);
     const herbs = buyShopOffer(p, 'red-herb', 4);
     expect(herbs.ok && herbs.state.town.goods.redHerb).toBe(4);
     expect(herbs.ok && herbs.state.marks).toBe(192);

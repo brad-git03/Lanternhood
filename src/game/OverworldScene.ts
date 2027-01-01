@@ -44,6 +44,8 @@ import {
 } from '../sim/fieldsEncounter';
 import type { FieldStage } from '../sim/fieldStages';
 import type { LanternQuestNpc } from '../sim/lanternQuests';
+import { CLASS_LEGACIES, legacyNpcMarker, type ClassLegacyDefinition } from '../sim/classLegacy';
+import { fieldParty } from '../sim/partySession';
 import { LANTERN_NPC_ART, preloadLanternNpcArt, type LanternNpcArt } from './lanternNpcArt';
 import {
   buildBossSpoilsReveal,
@@ -129,7 +131,7 @@ import { LevelUpEffect, preloadLevelUpFx } from './levelUpFx';
 import {
   ATTACK_ICONS, BARD_HAND_GEAR_SHEETS, BARD_SKILL_CUFF_SHEETS, bardHandGearKey, bardSkillCuffKey,
   BURST_URL, casterSheetId, COPPER_SWORD, CRIMSON_SWORD, CRIMSON_SWORD_URL, FIREBALL_URLS, fireballKey,
-  GRAVE_MARK_URL, HERO_SKINS, ITEM_ICON_URLS, TROOP_IDLE_SPRITES, MERCHANT_APPRAISAL_TAG_KEY, MERCHANT_APPRAISAL_TAG_URL, MERCHANT_AXE_GOLD_GLOW_KEY,
+  GRAVE_MARK_URL, HERO_SKINS, ITEM_ICON_URLS, TROOP_IDLE_SPRITES, overworldWalkerSheetId, MERCHANT_APPRAISAL_TAG_KEY, MERCHANT_APPRAISAL_TAG_URL, MERCHANT_AXE_GOLD_GLOW_KEY,
   MERCHANT_AXE_GOLD_GLOW_URL, MERCHANT_CUFF_SHEETS, MERCHANT_HAND_GEAR_SHEETS, merchantCuffKey,
   merchantHandGearKey, MVP_URL, ROGUE_HAND_GEAR_SHEETS, ROGUE_SKILL_CUFF_SHEETS, rogueHandGearKey,
   rogueSkillCuffKey, preloadActorSheets, preloadLootBeacons, LOOT_BEACONS, lootBeaconKey, beaconRarityForDrop, sheetKey, SKILL_ICONS, skillIconKey, SWORD_URL, WAND_URLS, WANDS,
@@ -139,7 +141,7 @@ import {
   GUNNER_BODY_SHEETS, GUNNER_CARBINE_SHEETS, gunnerBodyKey, gunnerCarbineKey,
   REAPER_CUFF_SHEETS, REAPER_SCYTHE_SHEETS, reaperCuffKey, reaperCuffBaseKey, reaperScytheKey, preloadClassSkins,
   DRAGOON_BODY_SHEETS, DRAGOON_HALBERD_SHEETS, dragoonBodyKey, dragoonHalberdKey,
-  preloadSamurai, preloadAlchemist, preloadAegisSage, preloadFencer, fencerBodyKey, aegisSageBodyKey, aegisSageGrimoireKey, alchemistBodyKey, samuraiBodyKey, samuraiMainKatanaKey, samuraiOffKatanaKey,
+  preloadSamurai, preloadAlchemist, preloadAegisSage, preloadFencer, fencerBodyKey, aegisSageBodyKey, aegisSageGrimoireKey, alchemistBodyKey, alchemistFlaskKey, samuraiBodyKey, samuraiBodyBaseKey, samuraiMainKatanaKey, samuraiOffKatanaKey,
 } from './assets';
 import { HOME_PROJECTION, HomeView, homeWalkMap } from './HomeView';
 import { CombatSfx } from './combatSfx';
@@ -234,8 +236,17 @@ const QUEST_NPC_PLACEMENT = {
 } as const;
 
 type TownAction = 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house' | LanternQuestNpc;
+type FieldKillBatch = {
+  mapId: import('../sim/overworld').WildMapId;
+  stage: FieldStage | null;
+  kills: number;
+  monsterKills: Partial<Record<import('../sim/monsters').MonsterKind, number>>;
+  bossDefeated: boolean;
+  deployed: string[];
+};
 
 interface WalkerView {
+  useClassAppearance?: boolean;
   gear?: Phaser.GameObjects.Sprite;
   shield?: Phaser.GameObjects.Sprite;
   troopId?: string;
@@ -249,6 +260,7 @@ interface WalkerView {
   home?: Cell;
   levelUp?: LevelUpEffect;
   questNpc?: { id: LanternQuestNpc; label: Phaser.GameObjects.Text };
+  legacyNpc?: { def: ClassLegacyDefinition; label: Phaser.GameObjects.Text };
   npcArt?: LanternNpcArt;
   castShadow?: ActorCastShadow;
 }
@@ -352,11 +364,13 @@ export class OverworldScene extends Phaser.Scene {
   private townWorkListener?: () => void;
   private lotListener?: (lot: WorkLot | undefined) => void;
   private toolShopListener?: () => void;
-  private blacksmithListener?: () => void;
+  private blacksmithListener?: (forge?: boolean) => void;
   private alchemyListener?: () => void;
   private pendingBuildingAction: { cell: Cell; kind: TownAction } | null = null;
   private questNpcListener?: (npc: LanternQuestNpc) => void;
   private questNpcMarkers: Partial<Record<LanternQuestNpc, string>> = {};
+  private legacyNpcListener?: (def: ClassLegacyDefinition) => void;
+  private legacyNpcMarkers: Record<string, string> = {};
   private interactiveStructures: { kind: 'tool-shop' | 'blacksmith-forgery' | 'alchemy-house'; at: Cell; w: number; h: number; sprite: Phaser.GameObjects.Sprite }[] = [];
   private selectedLot?: WorkLot;
   // ---- Active party & Emberstead Fields deployment ----
@@ -396,13 +410,7 @@ export class OverworldScene extends Phaser.Scene {
   private partyTickListener?: () => void;
   private fieldsDropListeners: Array<(drops: FieldDropEvent[]) => void> = [];
   private fieldsXpListeners: Array<(xpByTroop: Record<string, number>) => void> = [];
-  private fieldsKillListeners: Array<(info: {
-    mapId: import('../sim/overworld').WildMapId;
-    stage: FieldStage | null;
-    kills: number;
-    monsterKills: Partial<Record<import('../sim/monsters').MonsterKind, number>>;
-    bossDefeated: boolean;
-  }) => void> = [];
+  private fieldsKillListeners: Array<(info: FieldKillBatch) => void> = [];
 
   private dummyArena?: ReturnType<typeof createDummyArena>;
   private dummyTargetView?: ActorView;
@@ -465,15 +473,7 @@ export class OverworldScene extends Phaser.Scene {
     this.fieldsXpListeners.push(fn);
   }
 
-  onFieldsKills(
-    fn: (info: {
-      mapId: import('../sim/overworld').WildMapId;
-      stage: FieldStage | null;
-      kills: number;
-      monsterKills: Partial<Record<import('../sim/monsters').MonsterKind, number>>;
-      bossDefeated: boolean;
-    }) => void,
-  ): void {
+  onFieldsKills(fn: (info: FieldKillBatch) => void): void {
     this.fieldsKillListeners.push(fn);
   }
 
@@ -874,12 +874,12 @@ export class OverworldScene extends Phaser.Scene {
     this.toolShopListener = fn;
   }
 
-  onBlacksmith(fn: () => void): void {
+  onBlacksmith(fn: (forge?: boolean) => void): void {
     this.blacksmithListener = fn;
   }
 
-  openTownBlacksmith(): void {
-    this.blacksmithListener?.();
+  openTownBlacksmith(forge?: boolean): void {
+    this.blacksmithListener?.(forge);
   }
 
   onAlchemy(fn: () => void): void {
@@ -888,6 +888,26 @@ export class OverworldScene extends Phaser.Scene {
 
   onLanternQuestNpc(fn: (npc: LanternQuestNpc) => void): void {
     this.questNpcListener = fn;
+  }
+
+  onClassLegacyNpc(fn: (def: ClassLegacyDefinition) => void): void {
+    this.legacyNpcListener = fn;
+  }
+
+  refreshClassLegacyMarkers(p: Progression): void {
+    this.legacyNpcMarkers = Object.fromEntries(CLASS_LEGACIES.map((def) => [def.id, legacyNpcMarker(p, def)]));
+    for (const { legacyNpc } of this.townsfolk) {
+      if (legacyNpc) legacyNpc.label.setText(this.classLegacyNpcLabel(legacyNpc.def));
+    }
+  }
+
+  findClassLegacyNpc(def: ClassLegacyDefinition): void {
+    if (!this.townsfolk.some(({ legacyNpc }) => legacyNpc?.def === def)) return;
+    const at = def.npc.at;
+    const pos = cellCenter(at.gx, at.gy);
+    const p = project(this.projection, this.mapId === 'town' ? townWalkerGround(pos) : pos);
+    this.setFollowTarget(null);
+    this.centerCamera(p.x, p.y - 32);
   }
 
   setLanternQuestMarkers(markers: Partial<Record<LanternQuestNpc, string>>): void {
@@ -1936,6 +1956,7 @@ export class OverworldScene extends Phaser.Scene {
       }
       this.drainFieldsEvents();
       this.syncFieldsViews();
+      for (const person of this.townsfolk) this.drawPerson(person);
       this.syncFieldControlCamera();
       this.partyInput.draw();
       this.partyTickListener?.();
@@ -2129,7 +2150,7 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.initialized) return 'default';
 
     const p = this.cameras.main.getWorldPoint(x, y);
-    if (this.pickLanternQuestNpc(p.x, p.y)) return 'hover';
+    if (this.pickLanternQuestNpc(p.x, p.y) || this.pickClassLegacyNpc(p.x, p.y)) return 'hover';
     const enemySets: Array<[readonly { id: string; team: string; hp: number }[], Map<string, ActorView>]> = [];
     if (this.fieldsEnc) enemySets.push([this.fieldsEnc.encounter.actors, this.fieldsViews]);
     if (this.raid) enemySets.push([this.raid.encounter.actors, this.raidViews]);
@@ -2174,6 +2195,11 @@ export class OverworldScene extends Phaser.Scene {
     const rawGrid = screenDeltaToGrid(this.projection, p.x - this.projection.originX, p.y - this.projection.originY);
     const c = cellOf(rawGrid);
     if (this.mapId === 'home' && this.raid) return;
+    const legacyNpc = this.pickClassLegacyNpc(p.x, p.y);
+    if (legacyNpc) {
+      this.legacyNpcListener?.(legacyNpc);
+      return;
+    }
     if (this.partyInput.session) {
       this.partyInput.pick(p);
       return;
@@ -2270,20 +2296,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private sheetForTroopId(id: string): string {
-    const base = id.replace(/-\d+$/, '');
-    if (hasBlenderKit(base)) return base;
-    if (base === 'warden') return 'lantern-warden';
-    if (base === 'wizard' || base === 'pyromancer') return 'wizard';
-    if (base === 'priest' || base === 'cleric') return 'priest';
-    if (base === 'bard') return 'bard';
-    if (base === 'rogue') return 'rogue';
-    if (base === 'merchant') return 'merchant';
-    if (base === 'ninja') return 'ninja';
-    if (base === 'brawler') return 'brawler';
-    if (base === 'crusader') return 'crusader';
-    if (base === 'gunner') return 'gunner';
-    if (base === 'archer') return 'archer';
-    return 'crimson-knight';
+    return overworldWalkerSheetId(id) ?? 'crimson-knight';
   }
 
   /** Where the party appears on maps they walk around (not the wilds). */
@@ -2324,6 +2337,7 @@ export class OverworldScene extends Phaser.Scene {
       person.castShadow?.destroy();
       person.levelUp?.destroy();
       person.questNpc?.label.destroy();
+      person.legacyNpc?.label.destroy();
       person.view.destroy();
     }
     this.townsfolk = [];
@@ -2349,7 +2363,7 @@ export class OverworldScene extends Phaser.Scene {
       views.set(id, person);
     });
     this.townsfolk.forEach((person, i) => {
-      if (person.questNpc) return;
+      if (person.questNpc || person.legacyNpc) return;
       const id = `folk-${i}`;
       participants.push({ id, classId: this.chatClass(person.sheet), walker: person.walker, home: person.home });
       views.set(id, person);
@@ -2377,6 +2391,7 @@ export class OverworldScene extends Phaser.Scene {
     if (this.mapId !== 'town' && this.mapId !== 'steppetown' && this.mapId !== 'frostveiltown') return;
 
     if (this.mapId === 'town') this.spawnLanternQuestNpcs();
+    this.spawnClassLegacyNpcs();
 
     const activeSheets = new Set(this.activeParty.map((id) => this.sheetForTroopId(id)));
     const benchSheets = Object.keys(TROOP_IDLE_SPRITES)
@@ -2388,6 +2403,7 @@ export class OverworldScene extends Phaser.Scene {
       .filter((t) => (t.ground === 'road' || t.ground === 'plaza') && !this.map.props.has(cellKey(t)))
       .filter((t) => this.mapId !== 'town' || !Object.values(QUEST_NPC_PLACEMENT).some(({ at, approach }) =>
         cellKey(t) === cellKey(at) || cellKey(t) === cellKey(approach)))
+      .filter((t) => !this.townsfolk.some(({ legacyNpc }) => legacyNpc && cellKey(t) === cellKey(legacyNpc.def.npc.at)))
       .map((t) => ({ cell: t, dist: Math.abs(t.gx - center.gx) + Math.abs(t.gy - center.gy) }))
       .filter((x) => x.dist >= 2 && x.dist <= 12)
       .sort((a, b) => a.dist - b.dist || a.cell.gy - b.cell.gy || a.cell.gx - b.cell.gx);
@@ -2428,13 +2444,43 @@ export class OverworldScene extends Phaser.Scene {
       const walker = createWalker(at, 0);
       const person = id === 'lantern-scout' ? this.makePerson(QUEST_NPC_PLACEMENT[id].sheet, walker, false)
         : this.makeAuthoredTownNpc(LANTERN_NPC_ART[id], walker);
-      const label = this.add.text(person.view.x, person.view.y - 37, this.questNpcLabel(id), {
-        fontFamily: 'system-ui, sans-serif', fontSize: '10px', fontStyle: 'bold', color: '#ffe0a1',
-        backgroundColor: '#17151d', padding: { x: 4, y: 2 },
-      }).setOrigin(0.5, 1).setDepth(10_000);
+      const label = this.makeQuestNpcLabel(person, 37, this.questNpcLabel(id));
       person.questNpc = { id, label };
       this.townsfolk.push(person);
     }
+  }
+
+  private makeQuestNpcLabel(person: WalkerView, height: number, text: string): Phaser.GameObjects.Text {
+    return this.add.text(person.view.x, person.view.y - height, text, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', fontStyle: 'bold', color: '#ffe0a1',
+      backgroundColor: '#17151d', padding: { x: 4, y: 2 },
+    }).setOrigin(0.5, 1).setDepth(10_000);
+  }
+
+  private classLegacyNpcLabel(def: ClassLegacyDefinition): string {
+    const marker = this.legacyNpcMarkers[def.id];
+    return marker ? `${marker}  ${def.npc.name}` : def.npc.name;
+  }
+
+  private spawnClassLegacyNpcs(): void {
+    for (const def of CLASS_LEGACIES) {
+      if (def.npc.map !== this.mapId) continue;
+      const sheet = overworldWalkerSheetId(def.classId);
+      if (!sheet) {
+        console.error(`Missing overworld sprite for ${def.npc.name} (${def.classId})`);
+        continue;
+      }
+      const walker = createWalker(def.npc.at, 0);
+      const person = this.makePerson(sheet, walker, false, def.npc.id, true);
+      const label = this.makeQuestNpcLabel(person, person.sprite.displayHeight * person.sprite.originY, this.classLegacyNpcLabel(def));
+      person.legacyNpc = { def, label };
+      this.townsfolk.push(person);
+    }
+  }
+
+  private pickClassLegacyNpc(x: number, y: number): ClassLegacyDefinition | undefined {
+    return this.townsfolk.find(({ legacyNpc, sprite }) => legacyNpc
+      && (legacyNpc.label.getBounds().contains(x, y) || sprite.getBounds().contains(x, y)))?.legacyNpc?.def;
   }
 
   private makeAuthoredTownNpc(art: LanternNpcArt, walker: Walker): WalkerView {
@@ -2523,6 +2569,8 @@ export class OverworldScene extends Phaser.Scene {
     this.goal = this.add.ellipse(0, 0, 19, 9, 0xffd78f, 0.2).setStrokeStyle(1, 0xffd78f).setDepth(-72).setVisible(false);
     if (!isWildMap(this.mapId)) {
       this.spawnOverworldParty(this.partyStart());
+    } else {
+      this.spawnClassLegacyNpcs();
     }
     this.recenter();
     this.sortSceneDepths();
@@ -2873,6 +2921,7 @@ export class OverworldScene extends Phaser.Scene {
           kills,
           monsterKills,
           bossDefeated: hadBossDefeat,
+          deployed: fieldParty(this.fieldsEnc).map((actor) => actor.id),
         });
       }
     }
@@ -3245,15 +3294,15 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
-  private overworldSpriteKey(sheet: string, action: 'idle' | 'walk'): string {
+  private overworldSpriteKey(sheet: string, action: 'idle' | 'walk', useClassAppearance = false): string {
     if (sheet === 'archer') return sheetKey('archer-cuff', action);
     if (sheet === 'ninja') return ninjaCuffKey(action);
     if (sheet === 'brawler') return brawlerBodyKey(action);
     if (sheet === 'crusader') return crusaderBodyKey(action);
     if (sheet === 'gunner') return gunnerBodyKey(action);
-    if (sheet === 'reaper') return reaperCuffKey(action);
+    if (sheet === 'reaper') return useClassAppearance ? reaperCuffBaseKey(action) : reaperCuffKey(action);
     if (sheet === 'dragoon') return dragoonBodyKey(action);
-    if (sheet === 'samurai') return samuraiBodyKey(action);
+    if (sheet === 'samurai') return useClassAppearance ? samuraiBodyBaseKey(action) : samuraiBodyKey(action);
     if (sheet === 'aegis-sage') return aegisSageBodyKey(action);
     if (sheet === 'alchemist') return alchemistBodyKey(action);
     if (sheet === 'fencer') return fencerBodyKey(action);
@@ -3263,6 +3312,8 @@ export class OverworldScene extends Phaser.Scene {
 
   private walkerGearKey(sheet: string, action: 'idle' | 'walk'): string {
     if (isLanternClass(sheet)) return lanternKey(sheet, 'equipment', action);
+    if (sheet === 'dragoon') return dragoonHalberdKey(action);
+    if (sheet === 'alchemist') return alchemistFlaskKey(action);
     if (sheet === 'aegis-sage') return aegisSageGrimoireKey(action);
     if (sheet === 'crusader') return crusaderMaceKey(action);
     if (sheet === 'reaper') return reaperScytheKey(action);
@@ -3271,10 +3322,10 @@ export class OverworldScene extends Phaser.Scene {
     return sheetKey(sheet + '-wand', action);
   }
 
-  private makePerson(sheet: string, walker: Walker, player: boolean, troopId = sheet): WalkerView {
+  private makePerson(sheet: string, walker: Walker, player: boolean, troopId = sheet, useClassAppearance = false): WalkerView {
     const shadow = this.add.ellipse(0, -1, 17, 7, 0x090912, 0.24);
     if (player) shadow.setStrokeStyle(1, 0xe4ba71, 0.9);
-    const key = this.overworldSpriteKey(sheet, 'idle');
+    const key = this.overworldSpriteKey(sheet, 'idle', useClassAppearance);
     const originY = sheet === 'merchant' ? 54 / 64 : (sheet === 'crusader' || sheet === 'gunner') ? 49 / 56 : sheet === 'reaper' ? 66 / 88 : sheet === 'dragoon' ? 72 / 96 : sheet === 'samurai' ? SAMURAI_ANIM.groundAnchor.y / SAMURAI_ANIM.frameSize.height
       : sheet === 'rogue' ? ROGUE_ANIM.groundAnchor.y / ROGUE_ANIM.frameSize.height
       : sheet === 'aegis-sage' ? AEGIS_SAGE_ANIM.groundAnchor.y / AEGIS_SAGE_ANIM.frameSize.height
@@ -3289,9 +3340,10 @@ export class OverworldScene extends Phaser.Scene {
       sprite,
       sheet,
       troopId,
+      useClassAppearance,
       castShadow: new ActorCastShadow(this, this.activeShadowStyle),
     };
-    if (hasBlenderKit(sheet)) {
+    if (hasBlenderKit(sheet) || (useClassAppearance && (sheet === 'dragoon' || sheet === 'alchemist'))) {
       person.gear = this.add.sprite(0, 0, this.walkerGearKey(sheet, 'idle'), 0).setOrigin(0.5, originY);
       view.add(person.gear);
       if (sheet === 'crusader') {
@@ -3309,7 +3361,7 @@ export class OverworldScene extends Phaser.Scene {
     return person;
   }
 
-  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, gear, shield, troopId, npcArt, castShadow }: WalkerView): void {
+  private drawPerson({ walker, view, sprite, sheet, idleOffsetMs, katanas, gear, shield, troopId, npcArt, useClassAppearance, castShadow }: WalkerView): void {
     const p = project(this.projection, this.mapId === 'town' ? townWalkerGround(walker.pos) : walker.pos);
     if (npcArt) {
       const row = npcArt.rows.indexOf(walker.facing);
@@ -3326,12 +3378,12 @@ export class OverworldScene extends Phaser.Scene {
       ? row * walkFrames + Math.floor(walker.walkMs / 100) % walkFrames
       : idle ? row * idle.framesPerDirection + frameAt(idle, this.time.now + (idleOffsetMs ?? 0)) : row;
     const action = walking ? 'walk' : 'idle';
+    const bodyKey = this.overworldSpriteKey(sheet, action, useClassAppearance);
     if (gear) {
-      const clip = blenderLoop(sheet, action);
-      const frameId = row * clip.framesPerDirection
-        + frameAt(clip, walking ? walker.walkMs : this.time.now + (idleOffsetMs ?? 0));
-      const weapon = this.walkerEquipment[troopId ?? sheet]?.weapon ?? this.walkerEquipment[sheet]?.weapon;
-      const bodyKey = this.overworldSpriteKey(sheet, action);
+      const clip = hasBlenderKit(sheet) ? blenderLoop(sheet, action) : undefined;
+      const frameId = clip ? row * clip.framesPerDirection
+        + frameAt(clip, walking ? walker.walkMs : this.time.now + (idleOffsetMs ?? 0)) : frame;
+      const weapon = useClassAppearance ? undefined : this.walkerEquipment[troopId ?? sheet]?.weapon ?? this.walkerEquipment[sheet]?.weapon;
       sprite.setTexture(bodyKey, sheet === 'reaper' ? reaperBodyFrame(bodyKey, action, frameId) : frameId);
       gear.setTexture(resolveWeaponOverlayKey(weapon, sheet, action) ?? this.walkerGearKey(sheet, action), frameId);
       shield?.setTexture(resolveWeaponOverlayKey(weapon, sheet, action, true) ?? crusaderShieldKey(action), frameId);
@@ -3339,13 +3391,13 @@ export class OverworldScene extends Phaser.Scene {
       const clip = SAMURAI_ANIM.clips[action];
       const index = frameAt(clip, walking ? walker.walkMs : this.time.now + (idleOffsetMs ?? 0));
       const samuraiFrame = SAMURAI_ANIM.rowOrder.indexOf(walker.facing) * clip.framesPerDirection + index;
-      sprite.setTexture(samuraiBodyKey(action), samuraiFrame);
+      sprite.setTexture(bodyKey, samuraiFrame);
       katanas.main.setTexture(samuraiMainKatanaKey(action), samuraiFrame);
       katanas.off.setTexture(samuraiOffKatanaKey(action), samuraiFrame);
       const topHand = SAMURAI_CLIP_META[action].sockets[walker.facing][index].drawOrder[1];
       view.bringToTop(topHand === 'main' ? katanas.main : katanas.off);
     } else {
-      sprite.setTexture(this.overworldSpriteKey(sheet, action), frame);
+      sprite.setTexture(bodyKey, frame);
     }
     view.setPosition(Math.round(p.x), Math.round(p.y));
     castShadow?.sync({

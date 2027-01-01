@@ -32,3 +32,12 @@
 .lq-objectives strong { white-space: nowrap; }
 .lq-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .lq-feedback { margin: 0; color: var(--scroll-ink); }
+
+.lq-legacy-body { padding-block: 8px; }
+.lq-legacy-body p { margin-block: 0 10px; }
+.lq-quiz { display: grid; gap: 12px; }
+.lq-quiz fieldset { min-width: 0; border: 1px solid var(--scroll-border); }
+.lq-quiz legend { font-weight: 700; }
+.lq-quiz label { display: block; padding-block: 4px; cursor: pointer; }
+.lq-legendary { display: inline-flex; align-items: center; gap: 6px; color: #784512; }
+.lq-legendary img { object-fit: contain; image-rendering: pixelated; }

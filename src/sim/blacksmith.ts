@@ -2,6 +2,7 @@
 // +1..+5 equipment tempering with safe failure, and spare gear salvaging.
 
 import { normalizeEnchantDraft, normalizeWeaponEnchants } from './enchanting';
+import { CLASS_LEGACIES } from './classLegacy';
 import { EQUIPMENT_BY_ID, formatEquipStats } from './equipment';
 import { availableEquipCount, type Applied, type Progression, type Rejection } from './progression';
 import {
@@ -27,6 +28,8 @@ export interface ForgeRecipe {
   tier: 1 | 2 | 3;
   baseSuccessPct: number;
   gold: number;
+  marks?: number;
+  legacyId?: string;
   goods: Partial<Record<GoodsId, number>>;
   items: Record<string, number>;
 }
@@ -197,6 +200,15 @@ export const FORGE_RECIPES: readonly ForgeRecipe[] = [
     goods: {},
     items: { 'crown-of-mirewood': 1, 'skyless-crest': 1 },
   },
+  ...CLASS_LEGACIES.map(({ id, recipe }): ForgeRecipe => ({
+    ...recipe,
+    name: EQUIPMENT_BY_ID[recipe.itemId].name,
+    tier: 3,
+    baseSuccessPct: 100,
+    gold: 0,
+    goods: {},
+    legacyId: id,
+  })),
 ];
 
 export const FORGE_RECIPE_BY_ID: Readonly<Record<string, ForgeRecipe>> = Object.fromEntries(
@@ -214,7 +226,8 @@ export function forgeSuccessPct(p: Progression, recipe: ForgeRecipe): number {
 }
 
 export function canAffordForge(p: Progression, recipe: ForgeRecipe): boolean {
-  if (p.gold < recipe.gold) return false;
+  if (p.gold < recipe.gold || p.marks < (recipe.marks ?? 0)) return false;
+  if (recipe.legacyId && p.classLegacies[recipe.legacyId]?.stage !== 'completed') return false;
   for (const [g, need] of Object.entries(recipe.goods)) {
     if ((p.town.goods[g as GoodsId] ?? 0) < (need ?? 0)) return false;
   }
@@ -230,13 +243,18 @@ export function attemptForge(
   recipeId: string,
   roll: number,
   optionSeed?: number,
+  expectedLegacyCrafts?: number,
 ): Applied<{ succeeded: boolean; chancePct: number; itemId: string; instanceId?: string; rolledOptions?: readonly RandomOption[] }> | Rejection {
   const recipe = FORGE_RECIPE_BY_ID[recipeId];
   if (!recipe) return { ok: false, reason: 'unknown-recipe' };
+  const legacy = recipe.legacyId ? p.classLegacies[recipe.legacyId] : undefined;
+  if (recipe.legacyId && legacy?.stage !== 'completed') return { ok: false, reason: 'recipe-locked' };
+  // The button's saved revision identifies its offer across queued requests and tabs.
+  if (legacy && legacy.crafts !== expectedLegacyCrafts) return { ok: false, reason: 'stale-forge-offer' };
   if (!canAffordForge(p, recipe)) return { ok: false, reason: 'insufficient-materials' };
 
   const chancePct = forgeSuccessPct(p, recipe);
-  const succeeded = roll < chancePct / 100;
+  const succeeded = Boolean(legacy) || roll < chancePct / 100;
 
   const nextGoods = { ...p.town.goods };
   for (const [g, need] of Object.entries(recipe.goods)) {
@@ -285,6 +303,10 @@ export function attemptForge(
     state: {
       ...p,
       gold: p.gold - recipe.gold,
+      marks: p.marks - (recipe.marks ?? 0),
+      classLegacies: legacy && recipe.legacyId
+        ? { ...p.classLegacies, [recipe.legacyId]: { ...legacy, crafts: legacy.crafts + 1 } }
+        : p.classLegacies,
       items: nextItems,
       equipInstances: instanceId ? nextInstances : (p.equipInstances ?? {}),
       forgePity: nextPity,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, type CharacterId } from './characters';
-import { EQUIP_RARITIES, EQUIPMENT, EQUIPMENT_BY_ID } from './equipment';
+import { EQUIP_RARITIES, EQUIPMENT, EQUIPMENT_BY_ID, formatEquipStats, parseEquipmentBonuses } from './equipment';
 import { EQUIPMENT_BY_RARITY } from './equipmentDrops';
 import {
   availableEquipCount,
@@ -14,6 +14,35 @@ import {
 import { deriveStats, GUNNER_TROOP, WARDEN_TROOP } from './troops';
 
 describe('troop equipment system', () => {
+  it('parses flat and conditional bonuses together, preserving zero, negative and fractional stats', () => {
+    const item = parseEquipmentBonuses('test-armor', [
+      ['castSpeedPct', 0], ['recoveryMs', -30], ['moveSpeed', 0.25],
+      ['damageTakenFromElementPct', 'fire', 8], ['damageTakenFromElementPct', 'water', 5],
+      ['damageBySkillPct', 'wizard-firebolt', 10], ['damageBySkillPct', 'wizard-jupitel-blast', 5],
+    ]);
+    expect(item).toEqual({
+      stats: { castSpeedPct: 0, recoveryMs: -30, moveSpeed: 0.25 },
+      elementResistancePct: { fire: 8, water: 5 },
+      damageBySkillPct: { 'wizard-firebolt': 10, 'wizard-jupitel-blast': 5 },
+    });
+    const tooltip = formatEquipStats({}, item);
+    expect(tooltip).toContain('−8% Fire damage taken');
+    expect(tooltip).toContain('+10% Firebolt Damage');
+  });
+
+  it.each([
+    { name: 'an unknown stat', bonuses: [['invalidStat', 5]] },
+    { name: 'a duplicate flat stat', bonuses: [['armorFlat', 3], ['armorFlat', 2]] },
+    { name: 'an invalid element', bonuses: [['damageTakenFromElementPct', 'Fire', 8]] },
+    { name: 'a resistance above the cap', bonuses: [['damageTakenFromElementPct', 'fire', 21]] },
+    { name: 'a duplicate resistance', bonuses: [['damageTakenFromElementPct', 'fire', 8], ['damageTakenFromElementPct', 'fire', 5]] },
+    { name: 'an unknown skill ID', bonuses: [['damageBySkillPct', 'wizard-missing-skill', 10]] },
+    { name: 'a negative skill damage bonus', bonuses: [['damageBySkillPct', 'wizard-firebolt', -10]] },
+    { name: 'a duplicate skill ID', bonuses: [['damageBySkillPct', 'wizard-firebolt', 10], ['damageBySkillPct', 'wizard-firebolt', 0]] },
+  ])('rejects $name and identifies the item', ({ bonuses }) => {
+    expect(() => parseEquipmentBonuses('test-armor', bonuses)).toThrow('Equipment test-armor bonus');
+  });
+
   it('equips compatible items, tracks spare inventory, and rejects ammo on melee troops', () => {
     const p = createProgression();
     // Watchman's Shortsword starts with 1 in starter bag

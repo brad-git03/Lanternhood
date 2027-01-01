@@ -23,6 +23,8 @@ import { isFeatureUnlocked } from './sim/featureGates';
 import { isVerifiedAdmin, onAdminAccessChange, refreshVerifiedAdmin, setVerifiedAdmin } from './ui/admin';
 import { mountQuestTracker } from './ui/questTracker';
 import { mountLanternQuestNpc } from './ui/lanternQuests';
+import { mountClassLegacyNpc } from './ui/classLegacy';
+import { CLASS_LEGACIES, classLegacyHuntsAtKill } from './sim/classLegacy';
 import { evaluateLanternQuest, LANTERN_QUEST_NPCS, LANTERN_QUESTS, type LanternQuestNpc } from './sim/lanternQuests';
 import { mountTutorialSpotlight } from './ui/tutorialSpotlight';
 import { collectMonsterCards, diffBestiaryProgress } from './sim/monsterAlbum';
@@ -500,15 +502,30 @@ export function bootGame(
         pendingDrops.push(...events);
         void bankFieldDrops();
       });
-      world.onFieldsKills(({ mapId, stage, kills, monsterKills, bossDefeated }) => {
+      world.onFieldsKills(({ mapId, stage, kills, monsterKills, bossDefeated, deployed }) => {
+        const eligible = classLegacyHuntsAtKill(store.state, mapId, deployed);
         const beforeAlbum = store.state.monsterAlbum;
-        void store.commit((p) => recordWildFieldCombat(p, mapId, stage ?? 1, kills, monsterKills, bossDefeated)).then((res) => {
-          if (!res.ok) return;
-          const diff = diffBestiaryProgress(beforeAlbum, res.state.monsterAlbum);
-          if (diff.newlyDiscovered.length || diff.newlyReachedMilestones.length) {
-            notifyAlbum({ ...diff, cards: [] });
+        async function saveKills(): Promise<void> {
+          let writtenStageKills: Progression['fieldStageKills'] | undefined;
+          try {
+            const res = await store.commit((p) => {
+              const result = recordWildFieldCombat(p, mapId, stage ?? 1, kills, monsterKills, bossDefeated, eligible);
+              if (result.ok) writtenStageKills = result.state.fieldStageKills;
+              return result;
+            });
+            if (!res.ok) return;
+            const diff = diffBestiaryProgress(beforeAlbum, res.state.monsterAlbum);
+            if (diff.newlyDiscovered.length || diff.newlyReachedMilestones.length) notifyAlbum({ ...diff, cards: [] });
+          } catch (error) {
+            // A listener can throw after the store publishes a successful commit.
+            if (eligible.length && writtenStageKills !== store.state.fieldStageKills) {
+              window.setTimeout(() => void saveKills(), 2000);
+            } else {
+              console.error('Could not record field kill batch', error);
+            }
           }
-        });
+        }
+        void saveKills();
       });
       const handleElementalAdvantageHit = () => {
         if (store.state.journalFlags?.elementalAdvantageHit) return;
@@ -608,11 +625,26 @@ export function bootGame(
             if (location === 'town' && !mapLoading.active) world.visitLanternQuestNpc(npc);
           });
         },
+        onFindClassLegacyNpc: (id) => {
+          const def = CLASS_LEGACIES.find((quest) => quest.id === id);
+          if (!def) return;
+          const map = def.npc.map;
+          if (location === map) world.findClassLegacyNpc(def);
+          else if (isFeatureUnlocked(map, store.state, undefined, isVerifiedAdmin())) {
+            void travel(map).then(() => {
+              if (location === map && !mapLoading.active) world.findClassLegacyNpc(def);
+            });
+          }
+        },
         onReplayTutorial: () => tutorialSpotlight?.resetWelcome(),
       });
       const questNpc = mountLanternQuestNpc(
         document.getElementById('app')!, store, () => questTracker?.openJournal('quests'), () => world.openTownBlacksmith(),
       );
+      const legacyNpc = mountClassLegacyNpc(document.getElementById('app')!, store, () => world.openTownBlacksmith(true));
+      world.onClassLegacyNpc((def) => {
+        if (location === def.npc.map && !mapLoading.active) legacyNpc.open(def);
+      });
       world.onLanternQuestNpc((npc) => {
         const p = store.state;
         if (npc === 'lantern-scout' && p.journalChapter === 1 && !p.journalFlags.worldOneScoutMet
@@ -646,6 +678,7 @@ export function bootGame(
           markers['lantern-scout'] = '!';
         }
         world.setLanternQuestMarkers(markers);
+        world.refreshClassLegacyMarkers(p);
       }
       store.onChange(refreshQuestMarkers);
       refreshQuestMarkers(store.state);

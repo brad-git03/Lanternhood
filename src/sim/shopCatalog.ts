@@ -1,7 +1,11 @@
-import { formatEquipClassRestriction, formatEquipStats, getEquipmentDef, type EquipKind } from './equipment';
+import {
+  EQUIPMENT, EQUIP_RARITY_LABELS, formatEquipClassRestriction, formatEquipStats, getEquipmentDef,
+  type EquipKind, type EquipRarity, type EquipmentDef,
+} from './equipment';
 import { MANUAL_KINDS, MANUAL_PERCENTAGES, MANUAL_TIERS, type ManualKind, type ManualTier } from './manuals';
 import { addLootItems, type Applied, type Progression, type Rejection } from './progression';
 import { buyShopTroop, SHOP_TROOPS } from './shop';
+import { itemBuyPrice } from './toolShop';
 import type { GoodsId } from './townWork';
 import {
   CONTRACT_TIER_LABELS, CONTRACT_TIERS, estimateContractOutput, rentWorker, SITE_WORKER,
@@ -11,13 +15,15 @@ import {
 
 export const SHOP_CATEGORIES = ['Class', 'Workers', 'Equipments', 'Materials', 'Bonus'] as const;
 export type ShopCategory = typeof SHOP_CATEGORIES[number];
+export const SHOP_CURRENCY_LABELS = { gold: 'Gold', marks: 'Grave Marks' } as const;
+type ShopCurrency = keyof typeof SHOP_CURRENCY_LABELS;
 
 export const SHOP_FILTERS = {
   Class: [],
   Workers: [['all', 'All'], ['short', '2h Shift'], ['standard', '8h Shift'], ['fullday', '24h Shift']],
-  Equipments: [['all', 'All'], ['weapon', 'Weapons'], ['armor', 'Armor'], ['helm', 'Helms'],
+  Equipments: [['all', 'All'], ['weapon', 'Weapons'], ['common-weapon', 'Common Weapons'], ['rare-weapon', 'Rare Weapons'], ['armor', 'Armor'], ['helm', 'Helms'],
     ['boots', 'Boots'], ['ammo', 'Ammo'], ['accessory', 'Accessories']],
-  Materials: [['all', 'All'], ['ore', 'Ores'], ['herb', 'Herbs'], ['part', 'Monster Parts']],
+  Materials: [['all', 'All'], ['ore', 'Ores'], ['herb', 'Herbs'], ['part', 'Monster Parts'], ['chest', 'Chests']],
   Bonus: [],
 } as const;
 
@@ -31,8 +37,8 @@ interface OfferDetails {
 export type ShopOffer = OfferDetails & (
   { category: 'Class'; icon: string; unlockRank: number } |
   { category: 'Workers'; kind: WorkerKind; tier: ContractTier; filter: ContractTier } |
-  { category: 'Equipments'; filter: EquipKind } |
-  { category: 'Materials'; filter: 'ore' | 'herb' | 'part'; goods?: GoodsId } |
+  { category: 'Equipments'; filter: EquipKind; rarity: EquipRarity; currency: ShopCurrency } |
+  { category: 'Materials'; filter: 'ore' | 'herb' | 'part' | 'chest'; goods?: GoodsId } |
   { category: 'Bonus'; kind: ManualKind; tier: ManualTier }
 );
 
@@ -46,11 +52,7 @@ const CLASSES: ShopOffer[] = SHOP_TROOPS.map((troop) => ({
   chips: [`Rank ${troop.unlockRank}+`, ...troop.statsSummary.split(' · ')],
 }));
 
-const GEAR: readonly [string, number, string?][] = [
-  ['watchmans-shortsword', 14, "Watchman's Sword"], ['templar-broadsword', 44, 'Templar Sword'],
-  ['livingwood-staff', 26], ['soulbound-grimoire', 26], ['frostbound-staff', 26],
-  ['birch-prayer-staff', 26, 'Prayer Staff'], ['iron-parrying-dagger', 24, 'Iron Dagger'],
-  ['yew-shortbow', 24, 'Yew Bow'], ['flintlock-pistol', 32, 'Flintlock'],
+const OTHER_GEAR: readonly [string, number, string?][] = [
   ['riveted-leather-brigandine', 30, 'Brigandine'], ['chainmail-hauberk', 36, 'Chainmail'],
   ['white-linen-vestment', 24, 'Linen Vestment'], ['open-face-iron-helm', 18, 'Iron Helm'],
   ['apprentice-lantern-hood', 16, 'Lantern Hood'], ['linen-scholar-robe', 22, 'Scholar Robe'],
@@ -59,6 +61,26 @@ const GEAR: readonly [string, number, string?][] = [
   ['lead-shot-pouch', 10, 'Lead Shot'], ['tin-wick-charm', 18, 'Wick Charm'],
   ['bronze-cross-medallion', 22, 'Bronze Cross'], ['glass-ember-ring', 24, 'Ember Ring'],
 ];
+
+function equipmentOffer(gear: EquipmentDef, price: number, currency: ShopCurrency, name = gear.name): ShopOffer {
+  const classReq = formatEquipClassRestriction(gear);
+  const chips = [
+    EQUIP_RARITY_LABELS[gear.rarity],
+    ...(classReq ? [classReq] : []),
+    ...formatEquipStats(gear.stats, gear).split(' · '),
+  ];
+  return { id: gear.id, price, name, filter: gear.kind, rarity: gear.rarity, currency, category: 'Equipments', chips };
+}
+
+const WEAPONS = (['common', 'rare'] as const).flatMap((rarity) =>
+  EQUIPMENT.filter((gear) => gear.kind === 'weapon' && gear.rarity === rarity).map((gear) => {
+    const goldPrice = itemBuyPrice(gear.id);
+    // Express Rare prices on the Marks scale and round up to a multiple of five.
+    return rarity === 'common'
+      ? equipmentOffer(gear, goldPrice, 'gold')
+      : equipmentOffer(gear, Math.ceil(goldPrice / 50) * 5, 'marks');
+  }),
+);
 
 const MATERIALS: ShopOffer[] = [
   { id: 'rusted-scrap', name: 'Iron Scrap', category: 'Materials', filter: 'ore', price: 3, chips: ['Ore', 'Smithing'] },
@@ -70,6 +92,8 @@ const MATERIALS: ShopOffer[] = [
   { id: 'bat-wing', name: 'Bat Wing', category: 'Materials', filter: 'part', price: 3, chips: ['Monster Part', 'Smithing'] },
   { id: 'slime-gel', name: 'Slime Gel', category: 'Materials', filter: 'part', price: 2, chips: ['Monster Part', 'Brewing'] },
   { id: 'cracked-chitin-plate', name: 'Chitin Plate', category: 'Materials', filter: 'part', price: 6, chips: ['Monster Part', 'Smithing'] },
+  { id: 'treasure-chest', name: 'Treasure Chest', category: 'Materials', filter: 'chest', price: 100,
+    chips: ['Consumable', 'One random equipment reward'] },
 ];
 
 const baseSiteFor = (kind: WorkerKind) => WORK_SITES.find((s) => SITE_WORKER[s.kind] === kind)!;
@@ -100,15 +124,8 @@ export const MANUAL_LABELS: Record<ManualKind, string> = { exp: 'EXP Manual', dr
 export const SHOP_CATALOG: readonly ShopOffer[] = [
   ...CLASSES,
   ...WORKERS,
-  ...GEAR.map(([id, price, name]): ShopOffer => {
-    const gear = getEquipmentDef(id)!;
-    const classReq = formatEquipClassRestriction(gear);
-    const chips = [
-      ...(classReq ? [classReq] : []),
-      ...formatEquipStats(gear.stats).split(' · '),
-    ];
-    return { id, price, name: name ?? gear.name, filter: gear.kind, category: 'Equipments', chips };
-  }),
+  ...WEAPONS,
+  ...OTHER_GEAR.map(([id, price, name]) => equipmentOffer(getEquipmentDef(id)!, price, 'marks', name)),
   ...MATERIALS,
   ...MANUAL_KINDS.flatMap((kind) => MANUAL_PERCENTAGES.map((tier): ShopOffer => ({
     id: `${kind}-${tier}`, category: 'Bonus', kind, tier,
@@ -134,6 +151,10 @@ export function isStackable(offer: ShopOffer): boolean {
   return offer.category === 'Equipments' || offer.category === 'Materials';
 }
 
+export function shopCurrency(offer: ShopOffer): ShopCurrency {
+  return offer.category === 'Equipments' ? offer.currency : 'marks';
+}
+
 export function buyShopOffer(
   p: Progression, id: string, quantity: number, replaceTier?: ManualTier,
   { nowMs = Date.now(), rolls = [Math.random(), Math.random()] as [number, number], autoAddToParty = true } = {},
@@ -149,9 +170,10 @@ export function buyShopOffer(
     const rented = rentWorker(p, offer.kind, nowMs, rolls, offer.tier);
     return rented.ok ? { ok: true, state: rented.state } : { ok: false, reason: rented.reason };
   }
-  if (p.marks < cost) return { ok: false, reason: 'insufficient-marks' };
+  const currency = shopCurrency(offer);
+  if (p[currency] < cost) return { ok: false, reason: currency === 'gold' ? 'insufficient-gold' : 'insufficient-marks' };
 
-  const state = { ...p, marks: p.marks - cost };
+  const state = { ...p, [currency]: p[currency] - cost };
   if (offer.category === 'Bonus') {
     const active = p.manuals[offer.kind];
     if (active && active.tier !== offer.tier && active.tier !== replaceTier) {

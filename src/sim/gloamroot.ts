@@ -87,6 +87,13 @@ export function generateGloamroot(worldSeed: number, size = GLOAMROOT_SIZE): Fie
   for (let gy = gladeTop; gy <= gladeBottom; gy++) {
     for (let gx = gladeLeft; gx <= gladeRight; gx++) reserved.add(cellKey({ gx, gy }));
   }
+  // Reserve a secluded tree-ringed grove east of the entrance for Kage, the Crimson Phantom.
+  const kageGrove = size >= 30;
+  if (kageGrove) {
+    for (let gy = 0; gy <= 5; gy++) {
+      for (let gx = entrance.gx + 3; gx <= entrance.gx + 8; gx++) reserved.add(cellKey({ gx, gy }));
+    }
+  }
 
   const nearTrail = (gx: number, gy: number, pad = 1) => {
     for (let dy = -pad; dy <= pad; dy++) {
@@ -111,7 +118,7 @@ export function generateGloamroot(worldSeed: number, size = GLOAMROOT_SIZE): Fie
     return true;
   };
 
-  const placeFlora = (art: GloamrootFloraArt, gx: number, gy: number, blocking = true) => {
+  const placeFlora = (art: GloamrootFloraArt, gx: number, gy: number, blocking = true, flipped = random() < 0.5) => {
     const [w, h] = floraManifest[art].footprint;
     structures.push({
       kind: 'scenery',
@@ -119,7 +126,7 @@ export function generateGloamroot(worldSeed: number, size = GLOAMROOT_SIZE): Fie
       at: { gx, gy },
       w,
       h,
-      flipped: random() < 0.5,
+      flipped,
     });
     for (let dy = 0; dy < h; dy++) {
       for (let dx = 0; dx < w; dx++) {
@@ -264,6 +271,17 @@ export function generateGloamroot(worldSeed: number, size = GLOAMROOT_SIZE): Fie
         placeFlora('briar-scrub', gx, gy, false);
       }
     }
+  }
+
+  // Nyx stands behind this pine in the entrance clearing, west of the main trail.
+  placeFlora('dusk-pine', entrance.gx - 3, entrance.gy, true, false);
+  // Kage stands in an isolated tree-ringed grove east of the entrance trail (at entrance.gx + 6, entrance.gy + 1).
+  if (kageGrove) {
+    placeFlora('dusk-pine', entrance.gx + 5, 0, true, false);
+    placeFlora('twisted-deadwood-tree', entrance.gx + 7, 0, true, false);
+    placeFlora('dusk-pine', entrance.gx + 7, 2, true, false);
+    placeFlora('dusk-pine', entrance.gx + 5, 4, true, false);
+    placeFlora('twisted-deadwood-tree', entrance.gx + 7, 4, true, false);
   }
 
   // 6. Build tile grid & walls.

@@ -4,10 +4,10 @@
     "name": "Iron Cap",
     "kind": "helm",
     "description": "Sturdy riveted cap that softens crypt blows.",
-    "stats": {
-      "maxHp": 8,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["maxHp", 8],
+      ["armorFlat", 1]
+    ],
     "rarity": "common"
   },
   "lantern-hood": {
@@ -15,10 +15,10 @@
     "name": "Lantern Hood",
     "kind": "helm",
     "description": "Oil-treated hood that sharpens focus in the dark.",
-    "stats": {
-      "maxHp": 6,
-      "critChancePct": 5
-    },
+    "bonuses": [
+      ["maxHp", 6],
+      ["critChancePct", 5]
+    ],
     "rarity": "common"
   },
   "scholar-circlet": {
@@ -29,11 +29,11 @@
       "mage"
     ],
     "description": "Etched silver band that steadies spell weaving.",
-    "stats": {
-      "maxHp": 5,
-      "magicAttack": 2,
-      "castSpeedPct": 8
-    },
+    "bonuses": [
+      ["maxHp", 5],
+      ["magicAttack", 2],
+      ["castSpeedPct", 8]
+    ],
     "rarity": "common"
   },
   "leather-coat": {
@@ -41,10 +41,10 @@
     "name": "Leather Coat",
     "kind": "armor",
     "description": "Supple boiled leather worn by Emberstead scouts.",
-    "stats": {
-      "maxHp": 12,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["maxHp", 12],
+      ["armorFlat", 1]
+    ],
     "rarity": "common"
   },
   "crypt-mail": {
@@ -55,10 +55,10 @@
       "melee"
     ],
     "description": "Heavy grave-iron links forged for the front line.",
-    "stats": {
-      "maxHp": 20,
-      "armorFlat": 3
-    },
+    "bonuses": [
+      ["maxHp", 20],
+      ["armorFlat", 3]
+    ],
     "rarity": "common"
   },
   "arcane-robe": {
@@ -69,11 +69,11 @@
       "mage"
     ],
     "description": "Woven with ember-thread to empower incantations.",
-    "stats": {
-      "maxHp": 10,
-      "magicAttack": 3,
-      "castSpeedPct": 5
-    },
+    "bonuses": [
+      ["maxHp", 10],
+      ["magicAttack", 3],
+      ["castSpeedPct", 5]
+    ],
     "rarity": "common"
   },
   "oak-longbow": {
@@ -84,10 +84,10 @@
       "archer"
     ],
     "description": "Seasoned Lanternhold oak bow with crisp draw.",
-    "stats": {
-      "damage": 5,
-      "range": 0.4
-    },
+    "bonuses": [
+      ["damage", 5],
+      ["range", 0.4]
+    ],
     "rarity": "common"
   },
   "brass-carbine": {
@@ -98,10 +98,10 @@
       "gunner"
     ],
     "description": "Short-barreled crypt firearm with heavy stopping power.",
-    "stats": {
-      "damage": 6,
-      "critDamagePct": 20
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["critDamagePct", 20]
+    ],
     "rarity": "common"
   },
   "iron-arrows": {
@@ -112,10 +112,10 @@
       "archer"
     ],
     "description": "Bodkin-tipped arrows that punch through bone.",
-    "stats": {
-      "damage": 3,
-      "critChancePct": 5
-    },
+    "bonuses": [
+      ["damage", 3],
+      ["critChancePct", 5]
+    ],
     "rarity": "common"
   },
   "silver-bolts": {
@@ -126,10 +126,10 @@
       "gunner"
     ],
     "description": "Hand-cast silver shot effective against crypt undead.",
-    "stats": {
-      "damage": 4,
-      "critChancePct": 6
-    },
+    "bonuses": [
+      ["damage", 4],
+      ["critChancePct", 6]
+    ],
     "rarity": "common"
   },
   "ember-shells": {
@@ -142,11 +142,11 @@
       "gunner"
     ],
     "description": "Incendiary ammunition that extends effective range.",
-    "stats": {
-      "damage": 3,
-      "range": 0.3,
-      "attackSpeedPct": 8
-    },
+    "bonuses": [
+      ["damage", 3],
+      ["range", 0.3],
+      ["attackSpeedPct", 8]
+    ],
     "rarity": "common"
   },
   "swift-greaves": {
@@ -154,10 +154,10 @@
     "name": "Swift Greaves",
     "kind": "boots",
     "description": "Light strapped greaves for faster footwork.",
-    "stats": {
-      "moveSpeed": 0.25,
-      "attackSpeedPct": 6
-    },
+    "bonuses": [
+      ["moveSpeed", 0.25],
+      ["attackSpeedPct", 6]
+    ],
     "rarity": "common"
   },
   "crypt-treads": {
@@ -165,11 +165,11 @@
     "name": "Crypt Treads",
     "kind": "boots",
     "description": "Iron-shod boots that steady your stance.",
-    "stats": {
-      "maxHp": 8,
-      "moveSpeed": 0.15,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["maxHp", 8],
+      ["moveSpeed", 0.15],
+      ["armorFlat", 1]
+    ],
     "rarity": "common"
   },
   "ruby-ring": {
@@ -177,10 +177,10 @@
     "name": "Ruby Ring",
     "kind": "accessory",
     "description": "Warm-cut ruby that sharpens lethal strikes.",
-    "stats": {
-      "critChancePct": 6,
-      "critDamagePct": 15
-    },
+    "bonuses": [
+      ["critChancePct", 6],
+      ["critDamagePct", 15]
+    ],
     "rarity": "common"
   },
   "lantern-charm": {
@@ -188,10 +188,10 @@
     "name": "Lantern Charm",
     "kind": "accessory",
     "description": "A miniature wick pendant that hastens every action.",
-    "stats": {
-      "attackSpeedPct": 10,
-      "castSpeedPct": 10
-    },
+    "bonuses": [
+      ["attackSpeedPct", 10],
+      ["castSpeedPct", 10]
+    ],
     "rarity": "common"
   },
   "iron-signet": {
@@ -199,11 +199,11 @@
     "name": "Iron Signet",
     "kind": "accessory",
     "description": "Heavy ring engraved with the Emberstead crest.",
-    "stats": {
-      "maxHp": 10,
-      "damage": 2,
-      "magicAttack": 2
-    },
+    "bonuses": [
+      ["maxHp", 10],
+      ["damage", 2],
+      ["magicAttack", 2]
+    ],
     "rarity": "common"
   },
   "apprentice-lantern-hood": {
@@ -214,10 +214,10 @@
       "warden"
     ],
     "description": "Simple oil-treated cloth hood with a small brass clasp.",
-    "stats": {
-      "maxHp": 6,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["maxHp", 6],
+      ["armorFlat", 1]
+    ],
     "rarity": "common"
   },
   "riveted-leather-brigandine": {
@@ -228,10 +228,10 @@
       "warden"
     ],
     "description": "Dark leather chestplate reinforced with plain iron studs.",
-    "stats": {
-      "maxHp": 14,
-      "armorFlat": 2
-    },
+    "bonuses": [
+      ["maxHp", 14],
+      ["armorFlat", 2]
+    ],
     "rarity": "common"
   },
   "scuffed-iron-greaves": {
@@ -242,11 +242,11 @@
       "warden"
     ],
     "description": "Basic iron shin guards strapped over sturdy dark boots.",
-    "stats": {
-      "maxHp": 6,
-      "moveSpeed": 0.12,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["maxHp", 6],
+      ["moveSpeed", 0.12],
+      ["armorFlat", 1]
+    ],
     "rarity": "common"
   },
   "tin-wick-charm": {
@@ -257,10 +257,10 @@
       "warden"
     ],
     "description": "Small unlit lantern pendant hung on a braided cord.",
-    "stats": {
-      "maxHp": 8,
-      "attackSpeedPct": 5
-    },
+    "bonuses": [
+      ["maxHp", 8],
+      ["attackSpeedPct", 5]
+    ],
     "rarity": "common"
   },
   "cloth-apprentice-hat": {
@@ -271,11 +271,11 @@
       "wizard"
     ],
     "description": "Classic pointed cloth hat with a plain stitched band.",
-    "stats": {
-      "maxHp": 4,
-      "magicAttack": 2,
-      "castSpeedPct": 4
-    },
+    "bonuses": [
+      ["maxHp", 4],
+      ["magicAttack", 2],
+      ["castSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "linen-scholar-robe": {
@@ -286,11 +286,11 @@
       "wizard"
     ],
     "description": "Simple dark-blue robe tied with a woven rope sash.",
-    "stats": {
-      "maxHp": 8,
-      "magicAttack": 2,
-      "castSpeedPct": 5
-    },
+    "bonuses": [
+      ["maxHp", 8],
+      ["magicAttack", 2],
+      ["castSpeedPct", 5]
+    ],
     "rarity": "common"
   },
   "ashwood-wand": {
@@ -301,10 +301,10 @@
       "wizard"
     ],
     "description": "Plain carved wooden wand with a blunt focal tip.",
-    "stats": {
-      "magicAttack": 4,
-      "castSpeedPct": 6
-    },
+    "bonuses": [
+      ["magicAttack", 4],
+      ["castSpeedPct", 6]
+    ],
     "rarity": "common"
   },
   "soft-felt-slippers": {
@@ -315,10 +315,10 @@
       "wizard"
     ],
     "description": "Light curled-toe mage slippers for quiet footing.",
-    "stats": {
-      "moveSpeed": 0.15,
-      "castSpeedPct": 5
-    },
+    "bonuses": [
+      ["moveSpeed", 0.15],
+      ["castSpeedPct", 5]
+    ],
     "rarity": "common"
   },
   "glass-ember-ring": {
@@ -329,10 +329,10 @@
       "wizard"
     ],
     "description": "Plain silver band holding a dull amber glass bead.",
-    "stats": {
-      "magicAttack": 2,
-      "critChancePct": 4
-    },
+    "bonuses": [
+      ["magicAttack", 2],
+      ["critChancePct", 4]
+    ],
     "rarity": "common"
   },
   "hemp-acolyte-cowl": {
@@ -343,11 +343,11 @@
       "priest"
     ],
     "description": "Clean off-white hood with simple hem stitching.",
-    "stats": {
-      "maxHp": 6,
-      "magicAttack": 1,
-      "castSpeedPct": 5
-    },
+    "bonuses": [
+      ["maxHp", 6],
+      ["magicAttack", 1],
+      ["castSpeedPct", 5]
+    ],
     "rarity": "common"
   },
   "white-linen-vestment": {
@@ -359,11 +359,11 @@
       "priest"
     ],
     "description": "Modest clerical tunic paired with a plain linen stole.",
-    "stats": {
-      "maxHp": 10,
-      "armorFlat": 1,
-      "magicAttack": 2
-    },
+    "bonuses": [
+      ["maxHp", 10],
+      ["armorFlat", 1],
+      ["magicAttack", 2]
+    ],
     "rarity": "common"
   },
   "birch-prayer-staff": {
@@ -374,10 +374,10 @@
       "priest"
     ],
     "description": "Straight pale wood staff crowned with a simple ring.",
-    "stats": {
-      "magicAttack": 4,
-      "castSpeedPct": 8
-    },
+    "bonuses": [
+      ["magicAttack", 4],
+      ["castSpeedPct", 8]
+    ],
     "rarity": "common"
   },
   "woven-cloth-sandals": {
@@ -388,11 +388,11 @@
       "priest"
     ],
     "description": "Simple strapped sandals suited for long vigils.",
-    "stats": {
-      "maxHp": 4,
-      "moveSpeed": 0.15,
-      "castSpeedPct": 4
-    },
+    "bonuses": [
+      ["maxHp", 4],
+      ["moveSpeed", 0.15],
+      ["castSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "brass-rosary-bead": {
@@ -403,10 +403,10 @@
       "priest"
     ],
     "description": "Single dull brass bead strung on a sturdy chain.",
-    "stats": {
-      "maxHp": 6,
-      "magicAttack": 2
-    },
+    "bonuses": [
+      ["maxHp", 6],
+      ["magicAttack", 2]
+    ],
     "rarity": "common"
   },
   "feathered-felt-cap": {
@@ -417,11 +417,11 @@
       "bard"
     ],
     "description": "Soft tilted cap adorned with a single plain feather.",
-    "stats": {
-      "maxHp": 5,
-      "critChancePct": 4,
-      "castSpeedPct": 4
-    },
+    "bonuses": [
+      ["maxHp", 5],
+      ["critChancePct", 4],
+      ["castSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "dyed-traveler-tunic": {
@@ -432,11 +432,11 @@
       "bard"
     ],
     "description": "Fitted cloth doublet with simple brass buttons.",
-    "stats": {
-      "maxHp": 10,
-      "attackSpeedPct": 4,
-      "castSpeedPct": 4
-    },
+    "bonuses": [
+      ["maxHp", 10],
+      ["attackSpeedPct", 4],
+      ["castSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "pinewood-lute": {
@@ -447,11 +447,11 @@
       "bard"
     ],
     "description": "Classic pear-shaped wooden lute with plain gut strings.",
-    "stats": {
-      "magicAttack": 3,
-      "attackSpeedPct": 5,
-      "castSpeedPct": 6
-    },
+    "bonuses": [
+      ["magicAttack", 3],
+      ["attackSpeedPct", 5],
+      ["castSpeedPct", 6]
+    ],
     "rarity": "common"
   },
   "buckled-stage-boots": {
@@ -462,10 +462,10 @@
       "bard"
     ],
     "description": "Cuffed leather boots fastened with a single brass buckle.",
-    "stats": {
-      "moveSpeed": 0.2,
-      "attackSpeedPct": 4
-    },
+    "bonuses": [
+      ["moveSpeed", 0.2],
+      ["attackSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "copper-tuning-fork": {
@@ -476,10 +476,10 @@
       "bard"
     ],
     "description": "Small two-pronged metal fork that rings clear and true.",
-    "stats": {
-      "magicAttack": 1,
-      "castSpeedPct": 8
-    },
+    "bonuses": [
+      ["magicAttack", 1],
+      ["castSpeedPct", 8]
+    ],
     "rarity": "common"
   },
   "wool-peddler-cap": {
@@ -490,10 +490,10 @@
       "merchant"
     ],
     "description": "Round brimless merchant hat woven from thick wool.",
-    "stats": {
-      "maxHp": 8,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["maxHp", 8],
+      ["armorFlat", 1]
+    ],
     "rarity": "common"
   },
   "padded-apron-coat": {
@@ -504,11 +504,11 @@
       "merchant"
     ],
     "description": "Thick canvas coat with a heavy utility belt.",
-    "stats": {
-      "maxHp": 14,
-      "armorFlat": 1,
-      "damage": 1
-    },
+    "bonuses": [
+      ["maxHp", 14],
+      ["armorFlat", 1],
+      ["damage", 1]
+    ],
     "rarity": "common"
   },
   "iron-scale-mace": {
@@ -519,10 +519,10 @@
       "merchant"
     ],
     "description": "Short iron rod topped with a plain balance-weight head.",
-    "stats": {
-      "damage": 5,
-      "critDamagePct": 10
-    },
+    "bonuses": [
+      ["damage", 5],
+      ["critDamagePct", 10]
+    ],
     "rarity": "common"
   },
   "sturdy-cobbler-boots": {
@@ -533,10 +533,10 @@
       "merchant"
     ],
     "description": "Heavy-soled brown leather walking boots.",
-    "stats": {
-      "maxHp": 6,
-      "moveSpeed": 0.15
-    },
+    "bonuses": [
+      ["maxHp", 6],
+      ["moveSpeed", 0.15]
+    ],
     "rarity": "common"
   },
   "tarnished-coin-pendant": {
@@ -547,10 +547,10 @@
       "merchant"
     ],
     "description": "Plain stamped copper coin hung on a leather string.",
-    "stats": {
-      "damage": 2,
-      "critChancePct": 4
-    },
+    "bonuses": [
+      ["damage", 2],
+      ["critChancePct", 4]
+    ],
     "rarity": "common"
   },
   "darkened-cloth-hood": {
@@ -561,10 +561,10 @@
       "rogue"
     ],
     "description": "Tight-fitting charcoal hood that keeps to the shadows.",
-    "stats": {
-      "critChancePct": 5,
-      "attackSpeedPct": 4
-    },
+    "bonuses": [
+      ["critChancePct", 5],
+      ["attackSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "stitched-leather-jerkin": {
@@ -575,11 +575,11 @@
       "rogue"
     ],
     "description": "Sleeveless dark leather vest with tight cross-lacing.",
-    "stats": {
-      "maxHp": 10,
-      "attackSpeedPct": 5,
-      "critChancePct": 3
-    },
+    "bonuses": [
+      ["maxHp", 10],
+      ["attackSpeedPct", 5],
+      ["critChancePct", 3]
+    ],
     "rarity": "common"
   },
   "iron-parrying-dagger": {
@@ -590,11 +590,11 @@
       "rogue"
     ],
     "description": "Short straight iron blade with a curved crossguard.",
-    "stats": {
-      "damage": 4,
-      "attackSpeedPct": 8,
-      "critChancePct": 4
-    },
+    "bonuses": [
+      ["damage", 4],
+      ["attackSpeedPct", 8],
+      ["critChancePct", 4]
+    ],
     "rarity": "common"
   },
   "soft-sole-boots": {
@@ -605,10 +605,10 @@
       "rogue"
     ],
     "description": "Thin, flexible dark boots built for silent dashes.",
-    "stats": {
-      "moveSpeed": 0.25,
-      "critChancePct": 3
-    },
+    "bonuses": [
+      ["moveSpeed", 0.25],
+      ["critChancePct", 3]
+    ],
     "rarity": "common"
   },
   "lead-weighted-die": {
@@ -619,10 +619,10 @@
       "rogue"
     ],
     "description": "Simple six-sided metal cube that always favors its owner.",
-    "stats": {
-      "critChancePct": 5,
-      "critDamagePct": 12
-    },
+    "bonuses": [
+      ["critChancePct", 5],
+      ["critDamagePct", 12]
+    ],
     "rarity": "common"
   },
   "linen-shinobi-mask": {
@@ -633,10 +633,10 @@
       "ninja"
     ],
     "description": "Simple lower-face cloth wrap tied behind the neck.",
-    "stats": {
-      "attackSpeedPct": 6,
-      "critChancePct": 4
-    },
+    "bonuses": [
+      ["attackSpeedPct", 6],
+      ["critChancePct", 4]
+    ],
     "rarity": "common"
   },
   "charcoal-wrap-gi": {
@@ -648,11 +648,11 @@
       "ninja"
     ],
     "description": "Plain dark wrap tunic bound with a tight cloth belt.",
-    "stats": {
-      "maxHp": 9,
-      "attackSpeedPct": 6,
-      "moveSpeed": 0.1
-    },
+    "bonuses": [
+      ["maxHp", 9],
+      ["attackSpeedPct", 6],
+      ["moveSpeed", 0.1]
+    ],
     "rarity": "common"
   },
   "steel-kunai": {
@@ -663,10 +663,10 @@
       "ninja"
     ],
     "description": "Leaf-bladed throwing knife with a balanced ring pommel.",
-    "stats": {
-      "damage": 4,
-      "attackSpeedPct": 10
-    },
+    "bonuses": [
+      ["damage", 4],
+      ["attackSpeedPct", 10]
+    ],
     "rarity": "common"
   },
   "split-toe-tabi": {
@@ -677,10 +677,10 @@
       "ninja"
     ],
     "description": "Traditional cloth-and-rubber split-toe boots for agility.",
-    "stats": {
-      "moveSpeed": 0.25,
-      "attackSpeedPct": 5
-    },
+    "bonuses": [
+      ["moveSpeed", 0.25],
+      ["attackSpeedPct", 5]
+    ],
     "rarity": "common"
   },
   "hemp-smoke-pouch": {
@@ -691,10 +691,10 @@
       "ninja"
     ],
     "description": "Tied small cloth sack packed with flash powder.",
-    "stats": {
-      "attackSpeedPct": 6,
-      "critDamagePct": 12
-    },
+    "bonuses": [
+      ["attackSpeedPct", 6],
+      ["critDamagePct", 12]
+    ],
     "rarity": "common"
   },
   "cloth-headband": {
@@ -705,11 +705,11 @@
       "brawler"
     ],
     "description": "Plain tied forehead strip soaked with sweat and grit.",
-    "stats": {
-      "maxHp": 6,
-      "damage": 1,
-      "attackSpeedPct": 4
-    },
+    "bonuses": [
+      ["maxHp", 6],
+      ["damage", 1],
+      ["attackSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "sleeveless-hide-vest": {
@@ -720,11 +720,11 @@
       "brawler"
     ],
     "description": "Rough-cut brown leather vest leaving the arms free.",
-    "stats": {
-      "maxHp": 12,
-      "armorFlat": 1,
-      "damage": 1
-    },
+    "bonuses": [
+      ["maxHp", 12],
+      ["armorFlat", 1],
+      ["damage", 1]
+    ],
     "rarity": "common"
   },
   "wrapped-knuckle-wraps": {
@@ -735,10 +735,10 @@
       "brawler"
     ],
     "description": "Simple tan cloth hand wraps bound tight for heavy blows.",
-    "stats": {
-      "damage": 4,
-      "attackSpeedPct": 8
-    },
+    "bonuses": [
+      ["damage", 4],
+      ["attackSpeedPct", 8]
+    ],
     "rarity": "common"
   },
   "strapped-shin-guards": {
@@ -749,10 +749,10 @@
       "brawler"
     ],
     "description": "Padded leather wraps buckled firmly around the shins.",
-    "stats": {
-      "maxHp": 5,
-      "moveSpeed": 0.18
-    },
+    "bonuses": [
+      ["maxHp", 5],
+      ["moveSpeed", 0.18]
+    ],
     "rarity": "common"
   },
   "iron-grip-band": {
@@ -763,10 +763,10 @@
       "brawler"
     ],
     "description": "Thick plain iron wrist ring that adds weight to every punch.",
-    "stats": {
-      "damage": 2,
-      "critDamagePct": 10
-    },
+    "bonuses": [
+      ["damage", 2],
+      ["critDamagePct", 10]
+    ],
     "rarity": "common"
   },
   "open-face-iron-helm": {
@@ -777,10 +777,10 @@
       "crusader"
     ],
     "description": "Simple rounded iron helmet fitted with a nasal guard.",
-    "stats": {
-      "maxHp": 10,
-      "armorFlat": 2
-    },
+    "bonuses": [
+      ["maxHp", 10],
+      ["armorFlat", 2]
+    ],
     "rarity": "common"
   },
   "chainmail-hauberk": {
@@ -791,10 +791,10 @@
       "crusader"
     ],
     "description": "Plain interlocking iron-ring shirt built for the front line.",
-    "stats": {
-      "maxHp": 18,
-      "armorFlat": 2
-    },
+    "bonuses": [
+      ["maxHp", 18],
+      ["armorFlat", 2]
+    ],
     "rarity": "common"
   },
   "templar-broadsword": {
@@ -806,10 +806,10 @@
       "crusader"
     ],
     "description": "Wide, straight iron sword with a flat crossguard.",
-    "stats": {
-      "damage": 6,
-      "maxHp": 6
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["maxHp", 6]
+    ],
     "rarity": "common"
   },
   "steel-sabatons": {
@@ -820,11 +820,11 @@
       "crusader"
     ],
     "description": "Basic segmented iron boots that anchor a heavy stance.",
-    "stats": {
-      "maxHp": 8,
-      "armorFlat": 1,
-      "moveSpeed": 0.1
-    },
+    "bonuses": [
+      ["maxHp", 8],
+      ["armorFlat", 1],
+      ["moveSpeed", 0.1]
+    ],
     "rarity": "common"
   },
   "bronze-cross-medallion": {
@@ -835,10 +835,10 @@
       "crusader"
     ],
     "description": "Plain cast bronze cross worn over the heart.",
-    "stats": {
-      "maxHp": 10,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["maxHp", 10],
+      ["armorFlat", 1]
+    ],
     "rarity": "common"
   },
   "brass-rimmed-goggles": {
@@ -849,10 +849,10 @@
       "gunner"
     ],
     "description": "Round leather-strapped goggles with clear glass lenses.",
-    "stats": {
-      "critChancePct": 5,
-      "range": 0.2
-    },
+    "bonuses": [
+      ["critChancePct", 5],
+      ["range", 0.2]
+    ],
     "rarity": "common"
   },
   "oiled-trench-coat": {
@@ -863,10 +863,10 @@
       "gunner"
     ],
     "description": "Weatherproof dark brown longcoat with brass clasps.",
-    "stats": {
-      "maxHp": 12,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["maxHp", 12],
+      ["armorFlat", 1]
+    ],
     "rarity": "common"
   },
   "flintlock-pistol": {
@@ -877,10 +877,10 @@
       "gunner"
     ],
     "description": "Single-barrel wood-and-iron pistol with reliable spark.",
-    "stats": {
-      "damage": 5,
-      "critDamagePct": 15
-    },
+    "bonuses": [
+      ["damage", 5],
+      ["critDamagePct", 15]
+    ],
     "rarity": "common"
   },
   "lead-shot-pouch": {
@@ -891,10 +891,10 @@
       "gunner"
     ],
     "description": "Simple leather pouch packed with round lead balls.",
-    "stats": {
-      "damage": 3,
-      "critChancePct": 4
-    },
+    "bonuses": [
+      ["damage", 3],
+      ["critChancePct", 4]
+    ],
     "rarity": "common"
   },
   "iron-toed-jackboots": {
@@ -905,10 +905,10 @@
       "gunner"
     ],
     "description": "Tall heavy leather boots with plain metal toe-caps.",
-    "stats": {
-      "maxHp": 6,
-      "moveSpeed": 0.15
-    },
+    "bonuses": [
+      ["maxHp", 6],
+      ["moveSpeed", 0.15]
+    ],
     "rarity": "common"
   },
   "brass-powder-horn": {
@@ -919,10 +919,10 @@
       "gunner"
     ],
     "description": "Curved hollow horn capped with a measured brass spout.",
-    "stats": {
-      "damage": 2,
-      "attackSpeedPct": 6
-    },
+    "bonuses": [
+      ["damage", 2],
+      ["attackSpeedPct", 6]
+    ],
     "rarity": "common"
   },
   "forest-hood": {
@@ -933,10 +933,10 @@
       "archer"
     ],
     "description": "Simple green-brown wool hood suited for woodland cover.",
-    "stats": {
-      "critChancePct": 5,
-      "range": 0.2
-    },
+    "bonuses": [
+      ["critChancePct", 5],
+      ["range", 0.2]
+    ],
     "rarity": "common"
   },
   "boiled-leather-vest": {
@@ -947,11 +947,11 @@
       "archer"
     ],
     "description": "Light asymmetrical leather chest piece with a shoulder strap.",
-    "stats": {
-      "maxHp": 10,
-      "armorFlat": 1,
-      "attackSpeedPct": 4
-    },
+    "bonuses": [
+      ["maxHp", 10],
+      ["armorFlat", 1],
+      ["attackSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "yew-shortbow": {
@@ -962,10 +962,10 @@
       "archer"
     ],
     "description": "Simple curved wooden bow strung with waxed hemp.",
-    "stats": {
-      "damage": 4,
-      "range": 0.35
-    },
+    "bonuses": [
+      ["damage", 4],
+      ["range", 0.35]
+    ],
     "rarity": "common"
   },
   "fletched-wood-arrows": {
@@ -976,10 +976,10 @@
       "archer"
     ],
     "description": "Bundle of wooden arrows fletched with plain white feathers.",
-    "stats": {
-      "damage": 3,
-      "critChancePct": 4
-    },
+    "bonuses": [
+      ["damage", 3],
+      ["critChancePct", 4]
+    ],
     "rarity": "common"
   },
   "quiet-stalker-boots": {
@@ -990,10 +990,10 @@
       "archer"
     ],
     "description": "Soft knee-high suede boots for swift, silent movement.",
-    "stats": {
-      "moveSpeed": 0.22,
-      "attackSpeedPct": 4
-    },
+    "bonuses": [
+      ["moveSpeed", 0.22],
+      ["attackSpeedPct", 4]
+    ],
     "rarity": "common"
   },
   "leather-archer-bracer": {
@@ -1004,10 +1004,10 @@
       "archer"
     ],
     "description": "Plain buckled forearm guard that steadies every draw.",
-    "stats": {
-      "attackSpeedPct": 7,
-      "critChancePct": 3
-    },
+    "bonuses": [
+      ["attackSpeedPct", 7],
+      ["critChancePct", 3]
+    ],
     "rarity": "common"
   },
   "fenwood-longbow": {
@@ -1018,11 +1018,11 @@
       "archer"
     ],
     "description": "Gnarled swamp-wood longbow strung with glowing fen moss.",
-    "stats": {
-      "damage": 6,
-      "range": 0.5,
-      "attackSpeedPct": 6
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["range", 0.5],
+      ["attackSpeedPct", 6]
+    ],
     "rarity": "rare"
   },
   "sunscar-hornbow": {
@@ -1033,11 +1033,11 @@
       "archer"
     ],
     "description": "Composite desert hornbow built for piercing steppe winds.",
-    "stats": {
-      "damage": 7,
-      "critChancePct": 6,
-      "critDamagePct": 15
-    },
+    "bonuses": [
+      ["damage", 7],
+      ["critChancePct", 6],
+      ["critDamagePct", 15]
+    ],
     "rarity": "rare"
   },
   "gilded-oasis-lute": {
@@ -1048,11 +1048,11 @@
       "bard"
     ],
     "description": "Sun-gilded lute whose resonant notes extend party attack-speed buffs.",
-    "stats": {
-      "magicAttack": 5,
-      "castSpeedPct": 12,
-      "attackSpeedPct": 6
-    },
+    "bonuses": [
+      ["magicAttack", 5],
+      ["castSpeedPct", 12],
+      ["attackSpeedPct", 6]
+    ],
     "rarity": "rare"
   },
   "hollowbone-lute": {
@@ -1063,11 +1063,11 @@
       "bard"
     ],
     "description": "Carved bone lute whose Discord weaves shadow waves that weaken foes.",
-    "stats": {
-      "magicAttack": 6,
-      "critChancePct": 5,
-      "damage": 2
-    },
+    "bonuses": [
+      ["magicAttack", 6],
+      ["critChancePct", 5],
+      ["damage", 2]
+    ],
     "rarity": "legendary"
   },
   "blood-bracers": {
@@ -1078,11 +1078,11 @@
       "brawler"
     ],
     "description": "Crimson-wrapped fighting bracers built for relentless flurries.",
-    "stats": {
-      "damage": 6,
-      "attackSpeedPct": 10,
-      "critChancePct": 5
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["attackSpeedPct", 10],
+      ["critChancePct", 5]
+    ],
     "rarity": "legendary"
   },
   "rimeclaw-wraps": {
@@ -1093,11 +1093,11 @@
       "brawler"
     ],
     "description": "Frost-bitten hand wraps whose strikes shred enemy armor.",
-    "stats": {
-      "damage": 6,
-      "attackSpeedPct": 8,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["attackSpeedPct", 8],
+      ["armorFlat", 1]
+    ],
     "rarity": "rare"
   },
   "dawnbreaker-mace-aegis": {
@@ -1108,11 +1108,11 @@
       "crusader"
     ],
     "description": "Radiant mace and shield that release holy shockwaves and mend on guard.",
-    "stats": {
-      "damage": 6,
-      "maxHp": 14,
-      "armorFlat": 2
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["maxHp", 14],
+      ["armorFlat", 2]
+    ],
     "rarity": "legendary"
   },
   "permafrost-morning-star-bulwark": {
@@ -1123,11 +1123,11 @@
       "crusader"
     ],
     "description": "Glacial flail-mace and bulwark that chill attackers on impact.",
-    "stats": {
-      "damage": 6,
-      "maxHp": 12,
-      "armorFlat": 3
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["maxHp", 12],
+      ["armorFlat", 3]
+    ],
     "rarity": "rare"
   },
   "brassfire-carbine": {
@@ -1138,11 +1138,11 @@
       "gunner"
     ],
     "description": "Ornate brass-barreled carbine whose critical shots ignite targets.",
-    "stats": {
-      "damage": 7,
-      "critChancePct": 6,
-      "critDamagePct": 20
-    },
+    "bonuses": [
+      ["damage", 7],
+      ["critChancePct", 6],
+      ["critDamagePct", 20]
+    ],
     "rarity": "legendary"
   },
   "cryo-lock-rifle": {
@@ -1153,11 +1153,11 @@
       "gunner"
     ],
     "description": "Long-barreled frostlock rifle whose armor-piercing rounds chill foes.",
-    "stats": {
-      "damage": 7,
-      "range": 0.4,
-      "critDamagePct": 15
-    },
+    "bonuses": [
+      ["damage", 7],
+      ["range", 0.4],
+      ["critDamagePct", 15]
+    ],
     "rarity": "rare"
   },
   "emberglass-blade": {
@@ -1169,11 +1169,11 @@
       "warden"
     ],
     "description": "Volcanic glass blade that sears targets with lingering embers.",
-    "stats": {
-      "damage": 7,
-      "critChancePct": 5,
-      "attackSpeedPct": 6
-    },
+    "bonuses": [
+      ["damage", 7],
+      ["critChancePct", 5],
+      ["attackSpeedPct", 6]
+    ],
     "rarity": "legendary"
   },
   "frostbite-gladius": {
@@ -1185,11 +1185,11 @@
       "warden"
     ],
     "description": "Rime-forged gladius whose cold impacts chill and slow enemies.",
-    "stats": {
-      "damage": 7,
-      "armorFlat": 1,
-      "attackSpeedPct": 8
-    },
+    "bonuses": [
+      ["damage", 7],
+      ["armorFlat", 1],
+      ["attackSpeedPct", 8]
+    ],
     "rarity": "rare"
   },
   "gilded-ledger-cleaver": {
@@ -1200,11 +1200,11 @@
       "merchant"
     ],
     "description": "Gold-inlaid cleaver that prizes bonus Grave Marks from fallen foes.",
-    "stats": {
-      "damage": 6,
-      "critChancePct": 6,
-      "moveSpeed": 0.15
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["critChancePct", 6],
+      ["moveSpeed", 0.15]
+    ],
     "rarity": "legendary"
   },
   "ironwood-woodsman-axe": {
@@ -1215,10 +1215,10 @@
       "merchant"
     ],
     "description": "Heavy ironwood-hafted axe that cleaves through armored brutes.",
-    "stats": {
-      "damage": 8,
-      "armorFlat": 1
-    },
+    "bonuses": [
+      ["damage", 8],
+      ["armorFlat", 1]
+    ],
     "rarity": "rare"
   },
   "crimson-crescent-star": {
@@ -1229,11 +1229,11 @@
       "ninja"
     ],
     "description": "Hooked crimson throwing star that inflicts deep bleeding wounds.",
-    "stats": {
-      "damage": 6,
-      "critChancePct": 7,
-      "attackSpeedPct": 8
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["critChancePct", 7],
+      ["attackSpeedPct", 8]
+    ],
     "rarity": "legendary"
   },
   "gloomspore-kunai-star": {
@@ -1244,11 +1244,11 @@
       "ninja"
     ],
     "description": "Fungal-coated kunai star that clouds enemy vision with spores.",
-    "stats": {
-      "damage": 6,
-      "attackSpeedPct": 10,
-      "range": 0.25
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["attackSpeedPct", 10],
+      ["range", 0.25]
+    ],
     "rarity": "rare"
   },
   "mirebloom-staff-wand": {
@@ -1259,11 +1259,11 @@
       "priest"
     ],
     "description": "Fen-blossom wand that adds soothing spore pulses to Mend.",
-    "stats": {
-      "magicAttack": 6,
-      "castSpeedPct": 10,
-      "maxHp": 8
-    },
+    "bonuses": [
+      ["magicAttack", 6],
+      ["castSpeedPct", 10],
+      ["maxHp", 8]
+    ],
     "rarity": "rare"
   },
   "sunpetal-scepter": {
@@ -1274,10 +1274,10 @@
       "priest"
     ],
     "description": "Golden lotus scepter that amplifies Mend healing and Sanctuary wards.",
-    "stats": {
-      "magicAttack": 7,
-      "castSpeedPct": 12
-    },
+    "bonuses": [
+      ["magicAttack", 7],
+      ["castSpeedPct", 12]
+    ],
     "rarity": "legendary"
   },
   "frostglass-shivs": {
@@ -1288,11 +1288,11 @@
       "rogue"
     ],
     "description": "Crystalline twin shivs that shatter on critical hits to chill foes.",
-    "stats": {
-      "damage": 6,
-      "critChancePct": 8,
-      "critDamagePct": 20
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["critChancePct", 8],
+      ["critDamagePct", 20]
+    ],
     "rarity": "rare"
   },
   "venomfang-twin-daggers": {
@@ -1304,11 +1304,11 @@
       "rogue"
     ],
     "description": "Serpent-fanged twin daggers that lace every strike with stacking poison.",
-    "stats": {
-      "damage": 6,
-      "attackSpeedPct": 12,
-      "critChancePct": 5
-    },
+    "bonuses": [
+      ["damage", 6],
+      ["attackSpeedPct", 12],
+      ["critChancePct", 5]
+    ],
     "rarity": "legendary"
   },
   "cinderheart-rod": {
@@ -1319,11 +1319,11 @@
       "wizard"
     ],
     "description": "Ember-cored rod that empowers Firebolt and Storm Rain with cinder splash.",
-    "stats": {
-      "magicAttack": 7,
-      "castSpeedPct": 10,
-      "critDamagePct": 15
-    },
+    "bonuses": [
+      ["magicAttack", 7],
+      ["castSpeedPct", 10],
+      ["critDamagePct", 15]
+    ],
     "rarity": "legendary"
   },
   "glacial-spire-wand": {
@@ -1334,11 +1334,11 @@
       "wizard"
     ],
     "description": "Ice-spire wand whose spells conjure frost rings and chill targets.",
-    "stats": {
-      "magicAttack": 6,
-      "castSpeedPct": 14,
-      "critChancePct": 5
-    },
+    "bonuses": [
+      ["magicAttack", 6],
+      ["castSpeedPct", 14],
+      ["critChancePct", 5]
+    ],
     "rarity": "rare"
   },
   "watchmans-shortsword": {
@@ -1350,11 +1350,11 @@
       "warden"
     ],
     "description": "Standard Emberstead watch blade with a brass lantern-ring pommel.",
-    "stats": {
-      "damage": 4,
-      "maxHp": 6,
-      "attackSpeedPct": 4
-    }
+    "bonuses": [
+      ["damage", 4],
+      ["maxHp", 6],
+      ["attackSpeedPct", 4]
+    ]
   },
   "wick-iron-bastard-sword": {
     "id": "wick-iron-bastard-sword",
@@ -1365,11 +1365,11 @@
       "warden"
     ],
     "description": "Heavy dark-iron sword fitted with a caged oil wick at the guard.",
-    "stats": {
-      "damage": 6,
-      "maxHp": 10,
-      "armorFlat": 1
-    }
+    "bonuses": [
+      ["damage", 6],
+      ["maxHp", 10],
+      ["armorFlat", 1]
+    ]
   },
   "mire-tempered-broadblade": {
     "id": "mire-tempered-broadblade",
@@ -1380,11 +1380,11 @@
       "warden"
     ],
     "description": "Bog-iron broadsword quenched in mineral waters for keen edge retention.",
-    "stats": {
-      "damage": 8,
-      "maxHp": 12,
-      "critChancePct": 5
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["maxHp", 12],
+      ["critChancePct", 5]
+    ]
   },
   "sovereigns-beacon-blade": {
     "id": "sovereigns-beacon-blade",
@@ -1395,12 +1395,12 @@
       "warden"
     ],
     "description": "Ornate obsidian-and-gold greatsword housing a blazing lantern core.",
-    "stats": {
-      "damage": 9,
-      "maxHp": 16,
-      "armorFlat": 2,
-      "attackSpeedPct": 8
-    }
+    "bonuses": [
+      ["damage", 9],
+      ["maxHp", 16],
+      ["armorFlat", 2],
+      ["attackSpeedPct", 8]
+    ]
   },
   "quartz-tipped-focus": {
     "id": "quartz-tipped-focus",
@@ -1411,11 +1411,11 @@
       "wizard"
     ],
     "description": "Slender oak wand capped with a raw pale-blue quartz crystal.",
-    "stats": {
-      "magicAttack": 5,
-      "castSpeedPct": 8,
-      "critChancePct": 4
-    }
+    "bonuses": [
+      ["magicAttack", 5],
+      ["castSpeedPct", 8],
+      ["critChancePct", 4]
+    ]
   },
   "mire-amber-spellstaff": {
     "id": "mire-amber-spellstaff",
@@ -1426,11 +1426,11 @@
       "wizard"
     ],
     "description": "Gnarled swamp-wood staff cradling a glowing amber resin orb.",
-    "stats": {
-      "magicAttack": 7,
-      "castSpeedPct": 12,
-      "range": 0.3
-    }
+    "bonuses": [
+      ["magicAttack", 7],
+      ["castSpeedPct", 12],
+      ["range", 0.3]
+    ]
   },
   "astral-sovereign-scepter": {
     "id": "astral-sovereign-scepter",
@@ -1441,12 +1441,12 @@
       "wizard"
     ],
     "description": "Celestial gold-and-indigo scepter crowned with a floating star crystal.",
-    "stats": {
-      "magicAttack": 9,
-      "castSpeedPct": 16,
-      "critChancePct": 8,
-      "critDamagePct": 20
-    }
+    "bonuses": [
+      ["magicAttack", 9],
+      ["castSpeedPct", 16],
+      ["critChancePct", 8],
+      ["critDamagePct", 20]
+    ]
   },
   "silver-ringed-crosier": {
     "id": "silver-ringed-crosier",
@@ -1457,11 +1457,11 @@
       "priest"
     ],
     "description": "Pale-wood clerical staff topped with a curved silver shepherd crook.",
-    "stats": {
-      "magicAttack": 5,
-      "castSpeedPct": 8,
-      "maxHp": 6
-    }
+    "bonuses": [
+      ["magicAttack", 5],
+      ["castSpeedPct", 8],
+      ["maxHp", 6]
+    ]
   },
   "frost-glass-sanctuary-rod": {
     "id": "frost-glass-sanctuary-rod",
@@ -1472,12 +1472,12 @@
       "priest"
     ],
     "description": "Frosted silver rod housing a clear ice-blue prism cross.",
-    "stats": {
-      "magicAttack": 7,
-      "castSpeedPct": 10,
-      "maxHp": 12,
-      "armorFlat": 1
-    }
+    "bonuses": [
+      ["magicAttack", 7],
+      ["castSpeedPct", 10],
+      ["maxHp", 12],
+      ["armorFlat", 1]
+    ]
   },
   "seraphic-dawn-staff": {
     "id": "seraphic-dawn-staff",
@@ -1488,11 +1488,11 @@
       "priest"
     ],
     "description": "Radiant ivory-and-gold staff framed by sculpted angel wings.",
-    "stats": {
-      "magicAttack": 9,
-      "castSpeedPct": 15,
-      "maxHp": 14
-    }
+    "bonuses": [
+      ["magicAttack", 9],
+      ["castSpeedPct", 15],
+      ["maxHp", 14]
+    ]
   },
   "cedar-travel-mandolin": {
     "id": "cedar-travel-mandolin",
@@ -1503,11 +1503,11 @@
       "bard"
     ],
     "description": "Compact reddish-cedar mandolin built for brisk marches.",
-    "stats": {
-      "magicAttack": 4,
-      "castSpeedPct": 8,
-      "moveSpeed": 0.15
-    }
+    "bonuses": [
+      ["magicAttack", 4],
+      ["castSpeedPct", 8],
+      ["moveSpeed", 0.15]
+    ]
   },
   "frost-stringed-harp": {
     "id": "frost-stringed-harp",
@@ -1519,11 +1519,11 @@
       "bard"
     ],
     "description": "Curved silver hand harp strung with luminous frost-white chords.",
-    "stats": {
-      "magicAttack": 6,
-      "castSpeedPct": 14,
-      "critChancePct": 6
-    }
+    "bonuses": [
+      ["magicAttack", 6],
+      ["castSpeedPct", 14],
+      ["critChancePct", 6]
+    ]
   },
   "resonant-sovereign-lyre": {
     "id": "resonant-sovereign-lyre",
@@ -1534,12 +1534,12 @@
       "bard"
     ],
     "description": "Ornate golden concert lyre inlaid with cyan harmonic gemstones.",
-    "stats": {
-      "magicAttack": 8,
-      "castSpeedPct": 16,
-      "attackSpeedPct": 10,
-      "critDamagePct": 10
-    }
+    "bonuses": [
+      ["magicAttack", 8],
+      ["castSpeedPct", 16],
+      ["attackSpeedPct", 10],
+      ["critDamagePct", 10]
+    ]
   },
   "brass-bound-hammer": {
     "id": "brass-bound-hammer",
@@ -1550,11 +1550,11 @@
       "merchant"
     ],
     "description": "Heavy iron-headed mallet reinforced with riveted brass bands.",
-    "stats": {
-      "damage": 6,
-      "maxHp": 8,
-      "critDamagePct": 15
-    }
+    "bonuses": [
+      ["damage", 6],
+      ["maxHp", 8],
+      ["critDamagePct", 15]
+    ]
   },
   "caravan-halberd-axe": {
     "id": "caravan-halberd-axe",
@@ -1565,11 +1565,11 @@
       "merchant"
     ],
     "description": "Long-hafted guard poleaxe with a crescent steel blade.",
-    "stats": {
-      "damage": 7,
-      "range": 0.2,
-      "attackSpeedPct": 6
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["range", 0.2],
+      ["attackSpeedPct", 6]
+    ]
   },
   "bullion-war-greataxe": {
     "id": "bullion-war-greataxe",
@@ -1580,11 +1580,11 @@
       "merchant"
     ],
     "description": "Massive double-bit greataxe forged from gold-inlaid steel.",
-    "stats": {
-      "damage": 10,
-      "armorFlat": 2,
-      "critDamagePct": 12
-    }
+    "bonuses": [
+      ["damage", 10],
+      ["armorFlat", 2],
+      ["critDamagePct", 12]
+    ]
   },
   "crypt-steel-stiletto": {
     "id": "crypt-steel-stiletto",
@@ -1595,11 +1595,11 @@
       "rogue"
     ],
     "description": "Needle-thin dark-steel stiletto built for finding armor gaps.",
-    "stats": {
-      "damage": 5,
-      "critChancePct": 7,
-      "moveSpeed": 0.1
-    }
+    "bonuses": [
+      ["damage", 5],
+      ["critChancePct", 7],
+      ["moveSpeed", 0.1]
+    ]
   },
   "sunscar-curved-kris": {
     "id": "sunscar-curved-kris",
@@ -1610,11 +1610,11 @@
       "rogue"
     ],
     "description": "Wavy-bladed desert bronze-and-steel kris with a tight wrap.",
-    "stats": {
-      "damage": 7,
-      "attackSpeedPct": 10,
-      "critDamagePct": 18
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["attackSpeedPct", 10],
+      ["critDamagePct", 18]
+    ]
   },
   "nightshade-assassin-blades": {
     "id": "nightshade-assassin-blades",
@@ -1625,12 +1625,12 @@
       "rogue"
     ],
     "description": "Twin obsidian-purple curved daggers etched with crimson runes.",
-    "stats": {
-      "damage": 8,
-      "critChancePct": 10,
-      "critDamagePct": 25,
-      "recoveryMs": -30
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["critChancePct", 10],
+      ["critDamagePct", 25],
+      ["recoveryMs", -30]
+    ]
   },
   "iron-wind-shuriken": {
     "id": "iron-wind-shuriken",
@@ -1642,11 +1642,11 @@
       "ninja"
     ],
     "description": "Four-pointed brushed-iron throwing star with a hollow ring.",
-    "stats": {
-      "damage": 5,
-      "attackSpeedPct": 8,
-      "critChancePct": 5
-    }
+    "bonuses": [
+      ["damage", 5],
+      ["attackSpeedPct", 8],
+      ["critChancePct", 5]
+    ]
   },
   "frost-edge-throwing-glaive": {
     "id": "frost-edge-throwing-glaive",
@@ -1657,11 +1657,11 @@
       "ninja"
     ],
     "description": "Three-bladed ice-steel throwing glaive with beveled frost edges.",
-    "stats": {
-      "damage": 7,
-      "attackSpeedPct": 12,
-      "critDamagePct": 15
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["attackSpeedPct", 12],
+      ["critDamagePct", 15]
+    ]
   },
   "eclipse-shadow-kunai": {
     "id": "eclipse-shadow-kunai",
@@ -1673,12 +1673,12 @@
       "ninja"
     ],
     "description": "Sleek obsidian kunai with a glowing violet-gold eclipse pommel.",
-    "stats": {
-      "damage": 8,
-      "attackSpeedPct": 14,
-      "critChancePct": 9,
-      "range": 0.3
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["attackSpeedPct", 14],
+      ["critChancePct", 9],
+      ["range", 0.3]
+    ]
   },
   "studded-leather-cestus": {
     "id": "studded-leather-cestus",
@@ -1689,11 +1689,11 @@
       "brawler"
     ],
     "description": "Fingerless brown leather fighting glove studded with iron rivets.",
-    "stats": {
-      "damage": 5,
-      "maxHp": 8,
-      "attackSpeedPct": 6
-    }
+    "bonuses": [
+      ["damage", 5],
+      ["maxHp", 8],
+      ["attackSpeedPct", 6]
+    ]
   },
   "ember-forged-gauntlets": {
     "id": "ember-forged-gauntlets",
@@ -1705,11 +1705,11 @@
       "brawler"
     ],
     "description": "Dark-iron armored gauntlets with glowing ember knuckle seams.",
-    "stats": {
-      "damage": 7,
-      "attackSpeedPct": 10,
-      "critDamagePct": 15
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["attackSpeedPct", 10],
+      ["critDamagePct", 15]
+    ]
   },
   "titan-iron-knuckledusters": {
     "id": "titan-iron-knuckledusters",
@@ -1720,12 +1720,12 @@
       "brawler"
     ],
     "description": "Massive gold-and-titanium spiked knuckledusters with wrist plates.",
-    "stats": {
-      "damage": 9,
-      "maxHp": 14,
-      "armorFlat": 2,
-      "critChancePct": 8
-    }
+    "bonuses": [
+      ["damage", 9],
+      ["maxHp", 14],
+      ["armorFlat", 2],
+      ["critChancePct", 8]
+    ]
   },
   "iron-kite-flail": {
     "id": "iron-kite-flail",
@@ -1736,11 +1736,11 @@
       "crusader"
     ],
     "description": "Iron-rimmed kite shield paired with a chained spiked flail.",
-    "stats": {
-      "damage": 5,
-      "maxHp": 10,
-      "armorFlat": 1
-    }
+    "bonuses": [
+      ["damage", 5],
+      ["maxHp", 10],
+      ["armorFlat", 1]
+    ]
   },
   "sunlit-bastion-warhammer": {
     "id": "sunlit-bastion-warhammer",
@@ -1752,11 +1752,11 @@
       "crusader"
     ],
     "description": "Brass-and-steel crusader warhammer embossed with a sun crest.",
-    "stats": {
-      "damage": 7,
-      "maxHp": 18,
-      "armorFlat": 2
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["maxHp", 18],
+      ["armorFlat", 2]
+    ]
   },
   "sanctified-tower-shield-mace": {
     "id": "sanctified-tower-shield-mace",
@@ -1767,11 +1767,11 @@
       "crusader"
     ],
     "description": "Towering white-gold cathedral shield paired with a winged mace.",
-    "stats": {
-      "damage": 8,
-      "maxHp": 24,
-      "armorFlat": 4
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["maxHp", 24],
+      ["armorFlat", 4]
+    ]
   },
   "twin-barrel-steppe-repeater": {
     "id": "twin-barrel-steppe-repeater",
@@ -1782,11 +1782,11 @@
       "gunner"
     ],
     "description": "Double-barreled bronze-and-walnut lever-action repeating rifle.",
-    "stats": {
-      "damage": 8,
-      "attackSpeedPct": 10,
-      "critDamagePct": 20
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["attackSpeedPct", 10],
+      ["critDamagePct", 20]
+    ]
   },
   "sovereign-siege-musket": {
     "id": "sovereign-siege-musket",
@@ -1797,12 +1797,12 @@
       "gunner"
     ],
     "description": "Long-barreled gilded siege musket with a glowing arcane chamber.",
-    "stats": {
-      "damage": 10,
-      "range": 0.5,
-      "critChancePct": 8,
-      "critDamagePct": 25
-    }
+    "bonuses": [
+      ["damage", 10],
+      ["range", 0.5],
+      ["critChancePct", 8],
+      ["critDamagePct", 25]
+    ]
   },
   "rusted-field-scythe": {
     "id": "rusted-field-scythe",
@@ -1813,11 +1813,11 @@
       "reaper"
     ],
     "description": "Weathered wooden-shafted scythe with a chipped iron crescent.",
-    "stats": {
-      "damage": 4,
-      "critChancePct": 5,
-      "critDamagePct": 10
-    }
+    "bonuses": [
+      ["damage", 4],
+      ["critChancePct", 5],
+      ["critDamagePct", 10]
+    ]
   },
   "grave-iron-crescent-scythe": {
     "id": "grave-iron-crescent-scythe",
@@ -1828,11 +1828,11 @@
       "reaper"
     ],
     "description": "Dark crypt-iron war scythe with a sharp crescent blade.",
-    "stats": {
-      "damage": 6,
-      "critChancePct": 6,
-      "critDamagePct": 15
-    }
+    "bonuses": [
+      ["damage", 6],
+      ["critChancePct", 6],
+      ["critDamagePct", 15]
+    ]
   },
   "bog-moss-bone-harvester": {
     "id": "bog-moss-bone-harvester",
@@ -1843,11 +1843,11 @@
       "reaper"
     ],
     "description": "Curved bone-and-driftwood scythe wrapped in glowing fen moss.",
-    "stats": {
-      "damage": 7,
-      "range": 0.25,
-      "attackSpeedPct": 8
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["range", 0.25],
+      ["attackSpeedPct", 8]
+    ]
   },
   "sunbleached-executioner-scythe": {
     "id": "sunbleached-executioner-scythe",
@@ -1858,11 +1858,11 @@
       "reaper"
     ],
     "description": "Heavy bleached-bone and bronze scythe with a jagged inner edge.",
-    "stats": {
-      "damage": 8,
-      "critChancePct": 8,
-      "critDamagePct": 20
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["critChancePct", 8],
+      ["critDamagePct", 20]
+    ]
   },
   "frostveil-pale-reaper": {
     "id": "frostveil-pale-reaper",
@@ -1874,11 +1874,11 @@
       "reaper"
     ],
     "description": "Translucent ice-crystal scythe blade mounted on a blackened pole.",
-    "stats": {
-      "damage": 8,
-      "attackSpeedPct": 10,
-      "critDamagePct": 25
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["attackSpeedPct", 10],
+      ["critDamagePct", 25]
+    ]
   },
   "crimson-eclipse-greatscythe": {
     "id": "crimson-eclipse-greatscythe",
@@ -1889,11 +1889,11 @@
       "reaper"
     ],
     "description": "Massive obsidian-and-crimson greatscythe with a blood-moon eye.",
-    "stats": {
-      "damage": 10,
-      "critChancePct": 10,
-      "critDamagePct": 30
-    }
+    "bonuses": [
+      ["damage", 10],
+      ["critChancePct", 10],
+      ["critDamagePct", 30]
+    ]
   },
   "ash-shafted-partisan": {
     "id": "ash-shafted-partisan",
@@ -1904,11 +1904,11 @@
       "dragoon"
     ],
     "description": "Plain ash-wood spear with a broad leaf-shaped iron head.",
-    "stats": {
-      "damage": 4,
-      "range": 0.2,
-      "maxHp": 6
-    }
+    "bonuses": [
+      ["damage", 4],
+      ["range", 0.2],
+      ["maxHp", 6]
+    ]
   },
   "iron-tipped-pike": {
     "id": "iron-tipped-pike",
@@ -1919,11 +1919,11 @@
       "dragoon"
     ],
     "description": "Long dark-wood pike with a reinforced steel-ringed collar.",
-    "stats": {
-      "damage": 6,
-      "range": 0.3,
-      "maxHp": 8
-    }
+    "bonuses": [
+      ["damage", 6],
+      ["range", 0.3],
+      ["maxHp", 8]
+    ]
   },
   "steppe-wind-halberd": {
     "id": "steppe-wind-halberd",
@@ -1935,11 +1935,11 @@
       "dragoon"
     ],
     "description": "Bronze-and-steel halberd adorned with a crimson cloth tassel.",
-    "stats": {
-      "damage": 7,
-      "range": 0.35,
-      "attackSpeedPct": 6
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["range", 0.35],
+      ["attackSpeedPct", 6]
+    ]
   },
   "mire-scale-glaive": {
     "id": "mire-scale-glaive",
@@ -1950,12 +1950,12 @@
       "dragoon"
     ],
     "description": "Heavy curved glaive forged from dark-teal scale-patterned steel.",
-    "stats": {
-      "damage": 8,
-      "range": 0.3,
-      "maxHp": 12,
-      "armorFlat": 1
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["range", 0.3],
+      ["maxHp", 12],
+      ["armorFlat", 1]
+    ]
   },
   "glacial-dragon-lance": {
     "id": "glacial-dragon-lance",
@@ -1966,11 +1966,11 @@
       "dragoon"
     ],
     "description": "Spiraled ice-blue dragon-horn lance with sculpted silver wings.",
-    "stats": {
-      "damage": 9,
-      "range": 0.4,
-      "critChancePct": 6
-    }
+    "bonuses": [
+      ["damage", 9],
+      ["range", 0.4],
+      ["critChancePct", 6]
+    ]
   },
   "skyrend-sovereign-halberd": {
     "id": "skyrend-sovereign-halberd",
@@ -1981,12 +1981,12 @@
       "dragoon"
     ],
     "description": "Radiant gold-and-azure dragon halberd with a lightning-gem core.",
-    "stats": {
-      "damage": 10,
-      "range": 0.45,
-      "maxHp": 14,
-      "critDamagePct": 15
-    }
+    "bonuses": [
+      ["damage", 10],
+      ["range", 0.45],
+      ["maxHp", 14],
+      ["critDamagePct", 15]
+    ]
   },
   "lacquered-practice-katana": {
     "id": "lacquered-practice-katana",
@@ -1997,11 +1997,11 @@
       "samurai"
     ],
     "description": "Simple black-lacquered katana with a plain round iron guard.",
-    "stats": {
-      "damage": 4,
-      "attackSpeedPct": 6,
-      "critChancePct": 4
-    }
+    "bonuses": [
+      ["damage", 4],
+      ["attackSpeedPct", 6],
+      ["critChancePct", 4]
+    ]
   },
   "folded-iron-uchigatana": {
     "id": "folded-iron-uchigatana",
@@ -2012,11 +2012,11 @@
       "samurai"
     ],
     "description": "Clean folded-steel curved uchigatana with a blue silk hilt.",
-    "stats": {
-      "damage": 5,
-      "attackSpeedPct": 8,
-      "critChancePct": 6
-    }
+    "bonuses": [
+      ["damage", 5],
+      ["attackSpeedPct", 8],
+      ["critChancePct", 6]
+    ]
   },
   "twin-edge-wakizashi-blade": {
     "id": "twin-edge-wakizashi-blade",
@@ -2027,11 +2027,11 @@
       "samurai"
     ],
     "description": "Matched katana and wakizashi pair with bronze wave guards.",
-    "stats": {
-      "damage": 6,
-      "attackSpeedPct": 10,
-      "critDamagePct": 15
-    }
+    "bonuses": [
+      ["damage", 6],
+      ["attackSpeedPct", 10],
+      ["critDamagePct", 15]
+    ]
   },
   "sunscar-tempered-tachi": {
     "id": "sunscar-tempered-tachi",
@@ -2042,11 +2042,11 @@
       "samurai"
     ],
     "description": "Long curved tachi with an amber temper line and crimson tassel.",
-    "stats": {
-      "damage": 7,
-      "critChancePct": 8,
-      "critDamagePct": 20
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["critChancePct", 8],
+      ["critDamagePct", 20]
+    ]
   },
   "rime-edged-nodachi": {
     "id": "rime-edged-nodachi",
@@ -2058,11 +2058,11 @@
       "samurai"
     ],
     "description": "Extra-long frost-tempered nodachi with a silver snowflake guard.",
-    "stats": {
-      "damage": 8,
-      "range": 0.2,
-      "attackSpeedPct": 10
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["range", 0.2],
+      ["attackSpeedPct", 10]
+    ]
   },
   "crimson-iaido-muramasa": {
     "id": "crimson-iaido-muramasa",
@@ -2073,12 +2073,12 @@
       "samurai"
     ],
     "description": "Wicked dark-steel cursed katana with a glowing crimson edge.",
-    "stats": {
-      "damage": 9,
-      "attackSpeedPct": 12,
-      "critChancePct": 10,
-      "critDamagePct": 25
-    }
+    "bonuses": [
+      ["damage", 9],
+      ["attackSpeedPct", 12],
+      ["critChancePct", 10],
+      ["critDamagePct", 25]
+    ]
   },
   "frostveil-sinew-recurve": {
     "id": "frostveil-sinew-recurve",
@@ -2089,11 +2089,11 @@
       "archer"
     ],
     "description": "Sleek pale-ivory and frost-blue recurve bow with glowing string.",
-    "stats": {
-      "damage": 8,
-      "range": 0.45,
-      "attackSpeedPct": 8
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["range", 0.45],
+      ["attackSpeedPct", 8]
+    ]
   },
   "eagle-eye-composite-greatbow": {
     "id": "eagle-eye-composite-greatbow",
@@ -2104,12 +2104,12 @@
       "archer"
     ],
     "description": "Ornate gilded-emerald composite greatbow with sculpted wing limbs.",
-    "stats": {
-      "damage": 9,
-      "range": 0.6,
-      "critChancePct": 8,
-      "critDamagePct": 20
-    }
+    "bonuses": [
+      ["damage", 9],
+      ["range", 0.6],
+      ["critChancePct", 8],
+      ["critDamagePct", 20]
+    ]
   },
   "cork-and-twine-sling": {
     "id": "cork-and-twine-sling",
@@ -2120,11 +2120,11 @@
       "alchemist"
     ],
     "description": "Leather sling cradle that lobs stoppered glass flasks.",
-    "stats": {
-      "damage": 3,
-      "magicAttack": 2,
-      "range": 0.2
-    }
+    "bonuses": [
+      ["damage", 3],
+      ["magicAttack", 2],
+      ["range", 0.2]
+    ]
   },
   "brass-sling-cradle": {
     "id": "brass-sling-cradle",
@@ -2135,11 +2135,11 @@
       "alchemist"
     ],
     "description": "Riveted brass cradle that keeps a flask steady through the throw.",
-    "stats": {
-      "damage": 4,
-      "magicAttack": 3,
-      "castSpeedPct": 3
-    }
+    "bonuses": [
+      ["damage", 4],
+      ["magicAttack", 3],
+      ["castSpeedPct", 3]
+    ]
   },
   "alembic-bandolier": {
     "id": "alembic-bandolier",
@@ -2150,11 +2150,11 @@
       "alchemist"
     ],
     "description": "Bandolier of padded loops holding six ready-mixed reagents.",
-    "stats": {
-      "damage": 5,
-      "magicAttack": 5,
-      "castSpeedPct": 6
-    }
+    "bonuses": [
+      ["damage", 5],
+      ["magicAttack", 5],
+      ["castSpeedPct", 6]
+    ]
   },
   "copper-coil-launcher": {
     "id": "copper-coil-launcher",
@@ -2165,12 +2165,12 @@
       "alchemist"
     ],
     "description": "Spring-loaded copper coil that hurls flasks farther and faster.",
-    "stats": {
-      "damage": 6,
-      "magicAttack": 4,
-      "range": 0.4,
-      "attackSpeedPct": 5
-    }
+    "bonuses": [
+      ["damage", 6],
+      ["magicAttack", 4],
+      ["range", 0.4],
+      ["attackSpeedPct", 5]
+    ]
   },
   "philosophers-crucible": {
     "id": "philosophers-crucible",
@@ -2181,12 +2181,12 @@
       "alchemist"
     ],
     "description": "A glowing crucible that brews volatile tinctures as it is thrown.",
-    "stats": {
-      "damage": 8,
-      "magicAttack": 9,
-      "castSpeedPct": 10,
-      "critChancePct": 3
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["magicAttack", 9],
+      ["castSpeedPct", 10],
+      ["critChancePct", 3]
+    ]
   },
   "elixir-of-the-last-lantern": {
     "id": "elixir-of-the-last-lantern",
@@ -2197,12 +2197,12 @@
       "alchemist"
     ],
     "description": "An amber flask that never empties, lit by a captured lantern flame.",
-    "stats": {
-      "damage": 11,
-      "magicAttack": 13,
-      "castSpeedPct": 14,
-      "critDamagePct": 15
-    }
+    "bonuses": [
+      ["damage", 11],
+      ["magicAttack", 13],
+      ["castSpeedPct", 14],
+      ["critDamagePct", 15]
+    ]
   },
   "vellum-grimoire": {
     "id": "vellum-grimoire",
@@ -2213,10 +2213,10 @@
       "aegis-sage"
     ],
     "description": "Floating grimoire inscribed with protective runes.",
-    "stats": {
-      "magicAttack": 2,
-      "castSpeedPct": 0
-    }
+    "bonuses": [
+      ["magicAttack", 2],
+      ["castSpeedPct", 0]
+    ]
   },
   "copperbound-grimoire": {
     "id": "copperbound-grimoire",
@@ -2227,10 +2227,10 @@
       "aegis-sage"
     ],
     "description": "Floating grimoire inscribed with protective runes.",
-    "stats": {
-      "magicAttack": 3,
-      "castSpeedPct": 3
-    }
+    "bonuses": [
+      ["magicAttack", 3],
+      ["castSpeedPct", 3]
+    ]
   },
   "runeward-grimoire": {
     "id": "runeward-grimoire",
@@ -2241,10 +2241,10 @@
       "aegis-sage"
     ],
     "description": "Floating grimoire inscribed with protective runes.",
-    "stats": {
-      "magicAttack": 5,
-      "castSpeedPct": 6
-    }
+    "bonuses": [
+      ["magicAttack", 5],
+      ["castSpeedPct", 6]
+    ]
   },
   "aetherbound-grimoire": {
     "id": "aetherbound-grimoire",
@@ -2255,10 +2255,10 @@
       "aegis-sage"
     ],
     "description": "Floating grimoire inscribed with protective runes.",
-    "stats": {
-      "magicAttack": 6,
-      "castSpeedPct": 5
-    }
+    "bonuses": [
+      ["magicAttack", 6],
+      ["castSpeedPct", 5]
+    ]
   },
   "sanctum-grimoire": {
     "id": "sanctum-grimoire",
@@ -2269,10 +2269,10 @@
       "aegis-sage"
     ],
     "description": "Floating grimoire inscribed with protective runes.",
-    "stats": {
-      "magicAttack": 9,
-      "castSpeedPct": 10
-    }
+    "bonuses": [
+      ["magicAttack", 9],
+      ["castSpeedPct", 10]
+    ]
   },
   "eternal-aegis-grimoire": {
     "id": "eternal-aegis-grimoire",
@@ -2283,10 +2283,10 @@
       "aegis-sage"
     ],
     "description": "Floating grimoire inscribed with protective runes.",
-    "stats": {
-      "magicAttack": 13,
-      "castSpeedPct": 14
-    }
+    "bonuses": [
+      ["magicAttack", 13],
+      ["castSpeedPct", 14]
+    ]
   },
   "practice-foil": {
     "id": "practice-foil",
@@ -2297,11 +2297,11 @@
       "fencer"
     ],
     "description": "Blunted training foil with a plain cup guard.",
-    "stats": {
-      "damage": 4,
-      "attackSpeedPct": 6,
-      "critChancePct": 4
-    }
+    "bonuses": [
+      ["damage", 4],
+      ["attackSpeedPct", 6],
+      ["critChancePct", 4]
+    ]
   },
   "silvered-smallsword": {
     "id": "silvered-smallsword",
@@ -2312,11 +2312,11 @@
       "fencer"
     ],
     "description": "Slim smallsword with a polished silver knuckle bow.",
-    "stats": {
-      "damage": 5,
-      "attackSpeedPct": 8,
-      "critChancePct": 6
-    }
+    "bonuses": [
+      ["damage", 5],
+      ["attackSpeedPct", 8],
+      ["critChancePct", 6]
+    ]
   },
   "duelists-swept-rapier": {
     "id": "duelists-swept-rapier",
@@ -2327,11 +2327,11 @@
       "fencer"
     ],
     "description": "Swept-hilt rapier wound with crimson leather.",
-    "stats": {
-      "damage": 6,
-      "critChancePct": 8,
-      "critDamagePct": 15
-    }
+    "bonuses": [
+      ["damage", 6],
+      ["critChancePct", 8],
+      ["critDamagePct", 15]
+    ]
   },
   "sunscar-estoc": {
     "id": "sunscar-estoc",
@@ -2343,11 +2343,11 @@
       "fencer"
     ],
     "description": "Stiff thrusting estoc with an amber-etched blade.",
-    "stats": {
-      "damage": 7,
-      "range": 0.2,
-      "critDamagePct": 20
-    }
+    "bonuses": [
+      ["damage", 7],
+      ["range", 0.2],
+      ["critDamagePct", 20]
+    ]
   },
   "rimefrost-epee": {
     "id": "rimefrost-epee",
@@ -2359,11 +2359,11 @@
       "fencer"
     ],
     "description": "Frost-tempered épée with a snowflake bell guard.",
-    "stats": {
-      "damage": 8,
-      "attackSpeedPct": 10,
-      "critChancePct": 8
-    }
+    "bonuses": [
+      ["damage", 8],
+      ["attackSpeedPct", 10],
+      ["critChancePct", 8]
+    ]
   },
   "thousandfold-starpoint": {
     "id": "thousandfold-starpoint",
@@ -2374,12 +2374,12 @@
       "fencer"
     ],
     "description": "Gilded rapier whose point leaves trails of starlight.",
-    "stats": {
-      "damage": 9,
-      "attackSpeedPct": 12,
-      "critChancePct": 10,
-      "critDamagePct": 25
-    }
+    "bonuses": [
+      ["damage", 9],
+      ["attackSpeedPct", 12],
+      ["critChancePct", 10],
+      ["critDamagePct", 25]
+    ]
   },
   "livingwood-staff": {
     "id": "livingwood-staff",
@@ -2391,10 +2391,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 3,
-      "castSpeedPct": 4
-    }
+    "bonuses": [
+      ["magicAttack", 3],
+      ["castSpeedPct", 4]
+    ]
   },
   "mossbark-crook": {
     "id": "mossbark-crook",
@@ -2406,10 +2406,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 2,
-      "castSpeedPct": 2
-    }
+    "bonuses": [
+      ["magicAttack", 2],
+      ["castSpeedPct", 2]
+    ]
   },
   "briarbloom-staff": {
     "id": "briarbloom-staff",
@@ -2421,10 +2421,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 5,
-      "castSpeedPct": 6
-    }
+    "bonuses": [
+      ["magicAttack", 5],
+      ["castSpeedPct", 6]
+    ]
   },
   "verdant-heartwood-staff": {
     "id": "verdant-heartwood-staff",
@@ -2436,10 +2436,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 6,
-      "castSpeedPct": 5
-    }
+    "bonuses": [
+      ["magicAttack", 6],
+      ["castSpeedPct", 5]
+    ]
   },
   "eldergrove-spire": {
     "id": "eldergrove-spire",
@@ -2451,10 +2451,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 9,
-      "castSpeedPct": 10
-    }
+    "bonuses": [
+      ["magicAttack", 9],
+      ["castSpeedPct", 10]
+    ]
   },
   "worldseed-staff": {
     "id": "worldseed-staff",
@@ -2466,10 +2466,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 13,
-      "castSpeedPct": 14
-    }
+    "bonuses": [
+      ["magicAttack", 13],
+      ["castSpeedPct", 14]
+    ]
   },
   "soulbound-grimoire": {
     "id": "soulbound-grimoire",
@@ -2481,10 +2481,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 3,
-      "castSpeedPct": 4
-    }
+    "bonuses": [
+      ["magicAttack", 3],
+      ["castSpeedPct", 4]
+    ]
   },
   "ash-parchment-codex": {
     "id": "ash-parchment-codex",
@@ -2496,10 +2496,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 2,
-      "castSpeedPct": 2
-    }
+    "bonuses": [
+      ["magicAttack", 2],
+      ["castSpeedPct", 2]
+    ]
   },
   "crypt-vesper-tome": {
     "id": "crypt-vesper-tome",
@@ -2511,10 +2511,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 5,
-      "castSpeedPct": 6
-    }
+    "bonuses": [
+      ["magicAttack", 5],
+      ["castSpeedPct", 6]
+    ]
   },
   "ossuary-lexicon": {
     "id": "ossuary-lexicon",
@@ -2526,10 +2526,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 6,
-      "castSpeedPct": 5
-    }
+    "bonuses": [
+      ["magicAttack", 6],
+      ["castSpeedPct", 5]
+    ]
   },
   "gravewarden-grimoire": {
     "id": "gravewarden-grimoire",
@@ -2541,10 +2541,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 9,
-      "castSpeedPct": 10
-    }
+    "bonuses": [
+      ["magicAttack", 9],
+      ["castSpeedPct", 10]
+    ]
   },
   "sovereign-necronomicon": {
     "id": "sovereign-necronomicon",
@@ -2556,10 +2556,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 13,
-      "castSpeedPct": 14
-    }
+    "bonuses": [
+      ["magicAttack", 13],
+      ["castSpeedPct", 14]
+    ]
   },
   "frostbound-staff": {
     "id": "frostbound-staff",
@@ -2571,10 +2571,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 3,
-      "castSpeedPct": 4
-    }
+    "bonuses": [
+      ["magicAttack", 3],
+      ["castSpeedPct", 4]
+    ]
   },
   "rimewood-rod": {
     "id": "rimewood-rod",
@@ -2586,10 +2586,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 2,
-      "castSpeedPct": 2
-    }
+    "bonuses": [
+      ["magicAttack", 2],
+      ["castSpeedPct", 2]
+    ]
   },
   "hoarfrost-spire": {
     "id": "hoarfrost-spire",
@@ -2601,10 +2601,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 5,
-      "castSpeedPct": 6
-    }
+    "bonuses": [
+      ["magicAttack", 5],
+      ["castSpeedPct", 6]
+    ]
   },
   "glacier-lance-staff": {
     "id": "glacier-lance-staff",
@@ -2616,10 +2616,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 6,
-      "castSpeedPct": 5
-    }
+    "bonuses": [
+      ["magicAttack", 6],
+      ["castSpeedPct", 5]
+    ]
   },
   "permafrost-scepter": {
     "id": "permafrost-scepter",
@@ -2631,10 +2631,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 9,
-      "castSpeedPct": 10
-    }
+    "bonuses": [
+      ["magicAttack", 9],
+      ["castSpeedPct", 10]
+    ]
   },
   "absolute-zero-spire": {
     "id": "absolute-zero-spire",
@@ -2646,10 +2646,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 13,
-      "castSpeedPct": 14
-    }
+    "bonuses": [
+      ["magicAttack", 13],
+      ["castSpeedPct", 14]
+    ]
   },
   "willow-staff": {
     "id": "willow-staff",
@@ -2661,9 +2661,9 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 12
-    }
+    "bonuses": [
+      ["magicAttack", 12]
+    ]
   },
   "vinewood-branch": {
     "id": "vinewood-branch",
@@ -2675,10 +2675,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 10,
-      "maxHp": 12
-    }
+    "bonuses": [
+      ["magicAttack", 10],
+      ["maxHp", 12]
+    ]
   },
   "herbalists-rod": {
     "id": "herbalists-rod",
@@ -2690,10 +2690,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 11,
-      "castSpeedPct": 4
-    }
+    "bonuses": [
+      ["magicAttack", 11],
+      ["castSpeedPct", 4]
+    ]
   },
   "verdant-blossom": {
     "id": "verdant-blossom",
@@ -2705,10 +2705,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 25,
-      "maxHp": 18
-    }
+    "bonuses": [
+      ["magicAttack", 25],
+      ["maxHp", 18]
+    ]
   },
   "ancient-oak": {
     "id": "ancient-oak",
@@ -2720,10 +2720,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 23,
-      "maxHp": 42
-    }
+    "bonuses": [
+      ["magicAttack", 23],
+      ["maxHp", 42]
+    ]
   },
   "sylvan-whisper": {
     "id": "sylvan-whisper",
@@ -2735,10 +2735,10 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 28,
-      "castSpeedPct": 8
-    }
+    "bonuses": [
+      ["magicAttack", 28],
+      ["castSpeedPct", 8]
+    ]
   },
   "heart-of-yggdrasil": {
     "id": "heart-of-yggdrasil",
@@ -2750,11 +2750,11 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 42,
-      "maxHp": 36,
-      "castSpeedPct": 8
-    }
+    "bonuses": [
+      ["magicAttack", 42],
+      ["maxHp", 36],
+      ["castSpeedPct", 8]
+    ]
   },
   "everbloom-root-of-creation": {
     "id": "everbloom-root-of-creation",
@@ -2766,11 +2766,11 @@
       "druid"
     ],
     "element": "earth",
-    "stats": {
-      "magicAttack": 58,
-      "maxHp": 54,
-      "castSpeedPct": 12
-    }
+    "bonuses": [
+      ["magicAttack", 58],
+      ["maxHp", 54],
+      ["castSpeedPct", 12]
+    ]
   },
   "forgotten-tome": {
     "id": "forgotten-tome",
@@ -2782,9 +2782,9 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 13
-    }
+    "bonuses": [
+      ["magicAttack", 13]
+    ]
   },
   "bonebound-codex": {
     "id": "bonebound-codex",
@@ -2796,10 +2796,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 11,
-      "maxHp": 12
-    }
+    "bonuses": [
+      ["magicAttack", 11],
+      ["maxHp", 12]
+    ]
   },
   "whispering-grimoire": {
     "id": "whispering-grimoire",
@@ -2811,10 +2811,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 12,
-      "castSpeedPct": 4
-    }
+    "bonuses": [
+      ["magicAttack", 12],
+      ["castSpeedPct", 4]
+    ]
   },
   "soulkeepers-codex": {
     "id": "soulkeepers-codex",
@@ -2826,10 +2826,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 28,
-      "castSpeedPct": 6
-    }
+    "bonuses": [
+      ["magicAttack", 28],
+      ["castSpeedPct", 6]
+    ]
   },
   "testament-of-bones": {
     "id": "testament-of-bones",
@@ -2841,10 +2841,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 25,
-      "maxHp": 30
-    }
+    "bonuses": [
+      ["magicAttack", 25],
+      ["maxHp", 30]
+    ]
   },
   "phantom-scripture": {
     "id": "phantom-scripture",
@@ -2856,10 +2856,10 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 30,
-      "castSpeedPct": 8
-    }
+    "bonuses": [
+      ["magicAttack", 30],
+      ["castSpeedPct", 8]
+    ]
   },
   "codex-of-the-fallen": {
     "id": "codex-of-the-fallen",
@@ -2871,11 +2871,11 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 45,
-      "maxHp": 24,
-      "castSpeedPct": 12
-    }
+    "bonuses": [
+      ["magicAttack", 45],
+      ["maxHp", 24],
+      ["castSpeedPct", 12]
+    ]
   },
   "necronomicon-covenant-of-the-abyss": {
     "id": "necronomicon-covenant-of-the-abyss",
@@ -2887,11 +2887,11 @@
       "necromancer"
     ],
     "element": "shadow",
-    "stats": {
-      "magicAttack": 60,
-      "maxHp": 36,
-      "castSpeedPct": 16
-    }
+    "bonuses": [
+      ["magicAttack", 60],
+      ["maxHp", 36],
+      ["castSpeedPct", 16]
+    ]
   },
   "frostwood-staff": {
     "id": "frostwood-staff",
@@ -2903,9 +2903,9 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 13
-    }
+    "bonuses": [
+      ["magicAttack", 13]
+    ]
   },
   "winter-rod": {
     "id": "winter-rod",
@@ -2917,10 +2917,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 11,
-      "castSpeedPct": 4
-    }
+    "bonuses": [
+      ["magicAttack", 11],
+      ["castSpeedPct", 4]
+    ]
   },
   "icicle-scepter": {
     "id": "icicle-scepter",
@@ -2932,10 +2932,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 12,
-      "critChancePct": 2
-    }
+    "bonuses": [
+      ["magicAttack", 12],
+      ["critChancePct", 2]
+    ]
   },
   "glacial-scepter": {
     "id": "glacial-scepter",
@@ -2947,10 +2947,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 30,
-      "castSpeedPct": 6
-    }
+    "bonuses": [
+      ["magicAttack", 30],
+      ["castSpeedPct", 6]
+    ]
   },
   "winters-fang": {
     "id": "winters-fang",
@@ -2962,10 +2962,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 28,
-      "critChancePct": 7
-    }
+    "bonuses": [
+      ["magicAttack", 28],
+      ["critChancePct", 7]
+    ]
   },
   "snowveil": {
     "id": "snowveil",
@@ -2977,10 +2977,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 27,
-      "castSpeedPct": 14
-    }
+    "bonuses": [
+      ["magicAttack", 27],
+      ["castSpeedPct", 14]
+    ]
   },
   "shard-of-permafrost": {
     "id": "shard-of-permafrost",
@@ -2992,11 +2992,11 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 46,
-      "castSpeedPct": 12,
-      "critChancePct": 5
-    }
+    "bonuses": [
+      ["magicAttack", 46],
+      ["castSpeedPct", 12],
+      ["critChancePct", 5]
+    ]
   },
   "borealis-heart-of-eternal-winter": {
     "id": "borealis-heart-of-eternal-winter",
@@ -3008,10 +3008,10 @@
       "cryomancer"
     ],
     "element": "water",
-    "stats": {
-      "magicAttack": 62,
-      "castSpeedPct": 18,
-      "critChancePct": 10
-    }
+    "bonuses": [
+      ["magicAttack", 62],
+      ["castSpeedPct", 18],
+      ["critChancePct", 10]
+    ]
   }
 }

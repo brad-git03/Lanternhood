@@ -3,7 +3,7 @@
 import charStatusJson from './char_status.config.json';
 import type { AffixPair } from './enchanting';
 import type { MonsterCardId } from './monsterCards';
-import type { Element } from './elements';
+import type { Element, ElementResistancePct } from './elements';
 
 export const BASE_CRIT_DAMAGE_PCT = 175;
 export const REGEN_INTERVAL_MS = 10_000;
@@ -53,6 +53,8 @@ export interface CombatStats {
   aggroRange: number;
   /** Milliseconds after the attack clip, before attack speed scaling. */
   recoveryMs: number;
+  /** Percentage of the shared recovery after a skill's animation to remove, capped at 100. */
+  afterSkillDelayReductionPct?: number;
   attackSpeedPct: number;
   critChancePct: number;
   /** Total damage multiplier on a critical hit, in percent. */
@@ -77,6 +79,8 @@ export interface CombatStats {
   flee?: number;
   /** Defensive element (monster property, or a troop's armor element). Neutral when absent. */
   element?: Element;
+  /** Incoming damage reduction from gear, keyed by the resolved attack element. */
+  elementResistancePct?: ElementResistancePct;
   /** Endow element from the equipped weapon or ammo; applies to Neutral attacks. */
   weaponElement?: Element;
   /** Monster basic-attack element when it differs from its defensive element. */
@@ -85,6 +89,8 @@ export interface CombatStats {
   rangedDamagePct?: number;
   /** Bonus % damage for active/triggered skills (from equipment random options). */
   skillDamagePct?: number;
+  /** Extra damage percentage for individual skill IDs from equipped gear. */
+  damageBySkillPct?: Partial<Record<string, number>>;
   /** % of incoming melee hit damage reflected back to attacker (capped at 50%). */
   reflectDamagePct?: number;
 }

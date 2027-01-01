@@ -1,13 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getSkillCombatConfig } from './combatSkills';
 import {
-  createEncounter, SETUPS, stepEncounter, type Encounter, type EncounterEvent, type EncounterSetup,
+  createEncounter, resolveEnemyAreaHit, SETUPS, stepEncounter, type Encounter, type EncounterEvent, type EncounterSetup,
 } from './encounter';
 import { ELEMENTS, ELEMENT_TABLE, elementPct, isElement, isSkillElement, resolveAttackElement } from './elements';
 import { EQUIPMENT, getEquipmentDef } from './equipment';
+import * as equipment from './equipment';
 import { MONSTERS } from './monsters';
+import { createProgression } from './progression';
 import { cellCenter } from './room';
 import { SKILLS } from './skills';
+import { deriveStats, WARDEN_TROOP } from './troops';
 
 type Hit = Extract<EncounterEvent, { type: 'hit' }>;
 const hits = (enc: Encounter) => enc.events.filter((e): e is Hit => e.type === 'hit');
@@ -89,6 +92,33 @@ describe('config elements', () => {
 });
 
 describe('element damage in combat', () => {
+  it('stacks gear resistance per incoming element, caps it at 20%, and applies it after the elemental matchup', () => {
+    const armor = getEquipmentDef('crypt-mail')!;
+    const accessory = getEquipmentDef('iron-signet')!;
+    const catalog = vi.spyOn(equipment, 'getEquipmentDef').mockImplementation((id) => {
+      if (id !== armor.id && id !== accessory.id) return equipment.EQUIPMENT_BY_ID[id];
+      const item = id === armor.id ? armor : accessory;
+      const amount = id === armor.id ? 8 : 15;
+      return { ...item, ...equipment.parseEquipmentBonuses(id, [['damageTakenFromElementPct', 'fire', amount]]) };
+    });
+    try {
+      const stats = deriveStats(WARDEN_TROOP, createProgression().attributes, { armor: armor.id, accessory1: accessory.id });
+      expect(stats.elementResistancePct).toEqual({ fire: 20 });
+      const enc = partyVs('skeleton');
+      const warden = enc.actors.find((actor) => actor.id === 'warden')!;
+      const foe = enc.actors.find((actor) => actor.id === 'foe')!;
+      warden.stats = { ...stats, element: 'water', maxHp: 500, def: 0, mdef: 0 };
+      warden.hp = 500;
+
+      resolveEnemyAreaHit(enc, foe, warden, 'serpent-fire', 100, 100);
+      expect(hits(enc).at(-1)).toMatchObject({ element: 'fire', elementPct: 90, damage: 90, hpLost: 72 });
+      resolveEnemyAreaHit(enc, foe, warden, 'serpent-ice', 101, 100);
+      expect(hits(enc).at(-1)).toMatchObject({ element: 'water', elementPct: 25, damage: 25, hpLost: 25 });
+    } finally {
+      catalog.mockRestore();
+    }
+  });
+
   it('Holy Sacred Spark deals 150% to an undead skeleton; neutral swings stay at 100%', () => {
     const fight = partyVs('skeleton');
     const priest = fight.actors.find((actor) => actor.id === 'priest')!;

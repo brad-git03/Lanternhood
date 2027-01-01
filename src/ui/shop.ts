@@ -1,6 +1,6 @@
 import expManual from '../../assets/ui/items/exp-manual.png';
 import dropManual from '../../assets/ui/items/drop-manual.png';
-import { getItemIconUrl, GRAVE_MARK_URL, MENU_ICON_URLS, SKILL_ICONS } from '../game/assets';
+import { getItemIconUrl, GOLD_COIN_URL, GRAVE_MARK_URL, MENU_ICON_URLS, SKILL_ICONS } from '../game/assets';
 import type { createManualClock } from '../game/manualClock';
 import type { ProgressionStore } from '../game/save';
 import { MANUAL_KINDS, type ManualKind, type ManualTier } from '../sim/manuals';
@@ -9,7 +9,8 @@ import { activeWorkers, SITE_BY_ID, TRAIT_BY_ID, WORK_MAPS, workerCapacity, WORK
 import { getDevConfig, onDevConfigChange } from '../sim/devConfig';
 import { currentTroopCount, isShopClassListed, isShopHeroUnlocked, offerStock, troopLimit } from '../sim/shop';
 import {
-  buyShopOffer, isStackable, MANUAL_LABELS, SHOP_CATALOG, SHOP_CATEGORIES, SHOP_FILTERS, shopOwned,
+  buyShopOffer, isStackable, MANUAL_LABELS, SHOP_CATALOG, SHOP_CATEGORIES, SHOP_CURRENCY_LABELS, SHOP_FILTERS,
+  shopCurrency, shopOwned,
   type ShopCategory, type ShopOffer,
 } from '../sim/shopCatalog';
 import './shop.css';
@@ -25,6 +26,7 @@ const CATEGORY_ART: Record<ShopCategory, string> = {
 
 const ERROR_MESSAGES: Record<string, string> = {
   'insufficient-marks': 'Not enough Grave Marks.',
+  'insufficient-gold': 'Not enough Gold.',
   'troop-limit-reached': 'Party capacity is full.',
   'worker-limit-reached': 'Worker capacity is full. Fire a worker or wait for a contract to end.',
   'out-of-stock': 'This recruit is already owned or sold out.',
@@ -36,7 +38,11 @@ const ERROR_MESSAGES: Record<string, string> = {
 const number = (value: number) => value.toLocaleString();
 const img = (src: string) => `<img src="${src}" alt="" draggable="false">`;
 const coin = img(GRAVE_MARK_URL);
-const priceChip = (price: number) => `${coin}<span>${number(price)}</span>`;
+const goldCoin = img(GOLD_COIN_URL);
+const priceChip = (price: number, currency: ReturnType<typeof shopCurrency>, showLabel = false) =>
+  `${currency === 'gold' ? goldCoin : coin}<span>${number(price)}${showLabel ? ` ${SHOP_CURRENCY_LABELS[currency]}` : ''}</span>`;
+const priceLabel = (price: number, currency: ReturnType<typeof shopCurrency>) =>
+  `${number(price)} ${SHOP_CURRENCY_LABELS[currency]}`;
 const offerArt = (offer: ShopOffer, size = 48) => offer.category === 'Workers' ? workerPortrait(offer.kind, size, 'll-worker-art') : img(
   offer.category === 'Bonus' ? MANUAL_ART[offer.kind]
     : offer.category === 'Class' ? SKILL_ICONS[offer.icon]
@@ -52,7 +58,8 @@ const stepper = `
 const buy = `<button class="ll-shop-buy" data-action="buy" type="button"></button>`;
 const balance = `
   <div class="ll-shop-balance">
-    <div class="ll-shop-pill" aria-label="Grave Marks">${coin}<span>Grave Marks</span><strong data-marks></strong></div>
+    <div class="ll-shop-pill" title="Gold" aria-label="Gold">${goldCoin}<span>Gold</span><strong data-gold></strong></div>
+    <div class="ll-shop-pill" title="Grave Marks" aria-label="Grave Marks">${coin}<span>Grave Marks</span><strong data-marks></strong></div>
     <div class="ll-shop-pill" aria-label="Party capacity">${img(MENU_ICON_URLS.troops)}<span>Party Capacity</span><strong data-capacity></strong></div>
     <div class="ll-shop-pill" aria-label="Worker capacity">${img(MENU_ICON_URLS.worker)}<span>Worker Capacity</span><strong data-worker-capacity></strong></div>
   </div>`;
@@ -214,6 +221,7 @@ export function mountShop(
       el.disabled = el.dataset.qty === '-1' ? quantity <= 1 : quantity >= 999;
     }
     const cost = selected.price * quantity;
+    const currency = shopCurrency(selected);
     const rankLocked = selected.category === 'Class' && !isShopHeroUnlocked(store.state, selected.id);
     const soldOut = selected.category === 'Class' && !rankLocked && offerStock(store.state, selected.id) < 1;
     for (const action of all<HTMLButtonElement>('[data-action="buy"]')) {
@@ -228,8 +236,8 @@ export function mountShop(
       } else {
         action.disabled = false;
         const verb = selected.category === 'Workers' ? 'Rent' : 'Buy';
-        action.innerHTML = `${verb} ${priceChip(cost)}`;
-        action.setAttribute('aria-label', `${verb} ${selected.name} for ${number(cost)} Grave Marks`);
+        action.innerHTML = `${verb} ${priceChip(cost, currency)}`;
+        action.setAttribute('aria-label', `${verb} ${selected.name} for ${priceLabel(cost, currency)}`);
       }
     }
   }
@@ -250,6 +258,7 @@ export function mountShop(
     const offers = SHOP_CATALOG.filter((offer) => offer.category === category
       && (offer.category !== 'Class' || isShopClassListed(offer.id, config)) && (
       filter === 'all' || ('filter' in offer && offer.filter === filter)
+      || (offer.category === 'Equipments' && `${offer.rarity}-${offer.filter}` === filter)
     ));
     if (!offers.includes(selected)) {
       selected = offers[0];
@@ -258,13 +267,14 @@ export function mountShop(
     get('[data-section]').textContent = SHOP_FILTERS[category].find(([id]) => id === filter && id !== 'all')?.[1] ?? category;
     get('[data-offer-count]').textContent = `${offers.length} offers`;
     const focused = (document.activeElement as HTMLElement | null)?.dataset.item;
-    grid.toggleAttribute('data-dense', offers.length >= 9);
     grid.innerHTML = offers.map((offer) => {
       const rankLocked = offer.category === 'Class' && !isShopHeroUnlocked(store.state, offer.id);
+      const currency = shopCurrency(offer);
+      const price = priceLabel(offer.price, currency);
       return `<li><button type="button" class="ll-shop-card${rankLocked ? ' is-rank-locked' : ''}" data-item="${offer.id}">
       <span class="ll-shop-card-art">${offerArt(offer)}</span>
       <strong>${offer.name}</strong>
-      <span class="ll-shop-card-meta"><span class="ll-shop-price" aria-label="${offer.price} Grave Marks">${priceChip(offer.price)}</span>
+      <span class="ll-shop-card-meta"><span class="ll-shop-price" title="${price}" aria-label="${price}">${priceChip(offer.price, currency)}</span>
         <span class="ll-shop-owned">${badge(offer)}</span></span>
     </button></li>`;
     }).join('');
@@ -286,6 +296,7 @@ export function mountShop(
     const p = store.state;
     const count = currentTroopCount(p);
     const limit = troopLimit(p);
+    for (const el of all('[data-gold]')) el.textContent = number(p.gold);
     for (const el of all('[data-marks]')) el.textContent = number(p.marks);
     for (const el of all('[data-capacity]')) {
       el.textContent = `${count} / ${limit}`;
@@ -346,12 +357,13 @@ export function mountShop(
       return;
     }
     const cost = offer.price * qty;
+    const currency = shopCurrency(offer);
     get('#ll-shop-confirm-title').textContent = replaceTier ? 'Replace Active Manual?'
       : offer.category === 'Workers' ? 'Confirm Rental' : 'Confirm Purchase';
     order.innerHTML = `
       <div class="ll-shop-order-item">${offerArt(offer)}<strong>${offer.name} ×${qty}</strong></div>
-      <div><span>Cost</span><span class="ll-shop-price">${priceChip(cost)}</span></div>
-      <div><span>Balance after</span><span class="ll-shop-price">${priceChip(quote.state.marks)}</span></div>
+      <div><span>Cost</span><span class="ll-shop-price">${priceChip(cost, currency, true)}</span></div>
+      <div><span>Balance after</span><span class="ll-shop-price">${priceChip(quote.state[currency], currency, true)}</span></div>
       ${replaceTier ? `<p class="ll-shop-replace">Replaces the active +${replaceTier}% tier.</p>` : ''}`;
     confirmButton.onclick = () => void commitPurchase(offer, qty, replaceTier);
     confirm.showModal();

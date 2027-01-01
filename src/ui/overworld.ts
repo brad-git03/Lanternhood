@@ -81,7 +81,7 @@ export function mountOverworld(
   scene.setMiningSiteCartClickHandler(() => miningSiteModal.open());
   scene.onToolShop(() => toolShopModal.open());
   window.addEventListener('lantern:open-tool-shop', () => toolShopModal.open());
-  scene.onBlacksmith(() => blacksmithModal.open());
+  scene.onBlacksmith((forge) => forge ? blacksmithModal.openForge() : blacksmithModal.open());
   scene.onAlchemy(() => {
     if (!isFeatureUnlocked('alchemy', store.state)) return;
     alchemyModal.open();

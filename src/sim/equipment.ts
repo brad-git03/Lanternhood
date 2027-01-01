@@ -2,7 +2,8 @@
 // Pure simulation module (no Phaser).
 import equipmentConfigJson from './equipment.config.json';
 import { CHARACTERS, type CharacterId, type Role } from './characters';
-import { isElement, type Element } from './elements';
+import { ELEMENT_LABELS, ELEMENTS, EQUIPMENT_ELEMENT_RESISTANCE_CAP_PCT, isElement, type Element, type ElementResistancePct } from './elements';
+import { SKILL_BY_ID } from './skills';
 
 export const EQUIP_SLOTS = [
   'helm',
@@ -49,6 +50,7 @@ export const EQUIP_STAT_KEYS = [
   'moveSpeed',
   'range',
   'recoveryMs',
+  'afterSkillDelayReductionPct',
   'str',
   'agi',
   'vit',
@@ -71,6 +73,7 @@ export const EQUIP_STAT_LABELS: Record<EquipStatKey, { short: string; name: stri
   moveSpeed: { short: 'SPD', name: 'Move Speed' },
   range: { short: 'RNG', name: 'Range' },
   recoveryMs: { short: 'REC', name: 'Recovery (ms)', suffix: 'ms' },
+  afterSkillDelayReductionPct: { short: 'Skill Delay Reduction', name: 'After-Skill Delay Reduction', suffix: '%' },
   str: { short: 'STR', name: 'Strength' },
   agi: { short: 'AGI', name: 'Agility' },
   vit: { short: 'VIT', name: 'Vitality' },
@@ -92,16 +95,62 @@ export interface EquipmentDef {
   /** Weapon/ammo: endows Neutral attacks. Armor: the wearer's defensive element. */
   element?: Element;
   stats: EquipStats;
+  elementResistancePct?: ElementResistancePct;
+  damageBySkillPct?: Partial<Record<string, number>>;
 }
 
-const RAW_EQUIPMENT = equipmentConfigJson as Record<string, Omit<EquipmentDef, 'rarity'> & { rarity?: EquipRarity }>;
+type ConditionalEquipBonuses = Pick<EquipmentDef, 'elementResistancePct' | 'damageBySkillPct'>;
+type ParsedEquipBonuses = Pick<EquipmentDef, 'stats'> & ConditionalEquipBonuses;
 
-export const EQUIPMENT: readonly EquipmentDef[] = Object.values(RAW_EQUIPMENT).map((item) => ({
+export function parseEquipmentBonuses(itemId: string, bonuses: unknown): ParsedEquipBonuses {
+  if (!Array.isArray(bonuses)) throw new Error(`Equipment ${itemId} must define a bonuses array`);
+  const stats: EquipStats = {};
+  const parsed: ParsedEquipBonuses = { stats };
+
+  for (const [index, entry] of bonuses.entries()) {
+    const label = `Equipment ${itemId} bonus ${index + 1}`;
+    if (!Array.isArray(entry)) throw new Error(`${label} must be an array`);
+    const [key, valueOrSelector, amount] = entry;
+    if (key === 'damageTakenFromElementPct') {
+      if (entry.length !== 3 || !isElement(valueOrSelector) || typeof amount !== 'number' || !Number.isFinite(amount)
+        || amount < 0 || amount > EQUIPMENT_ELEMENT_RESISTANCE_CAP_PCT) {
+        throw new Error(`${label} must use [damageTakenFromElementPct, element, 0–${EQUIPMENT_ELEMENT_RESISTANCE_CAP_PCT}]`);
+      }
+      const resistance = (parsed.elementResistancePct ??= {});
+      if (resistance[valueOrSelector] !== undefined) throw new Error(`${label} repeats ${valueOrSelector} resistance`);
+      resistance[valueOrSelector] = amount;
+    } else if (key === 'damageBySkillPct') {
+      if (entry.length !== 3 || typeof valueOrSelector !== 'string' || !Object.hasOwn(SKILL_BY_ID, valueOrSelector)
+        || typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) {
+        throw new Error(`${label} must use [damageBySkillPct, knownSkillId, nonnegative percentage], received ${JSON.stringify(entry)}`);
+      }
+      const damageBySkill = (parsed.damageBySkillPct ??= {});
+      if (damageBySkill[valueOrSelector] !== undefined) throw new Error(`${label} repeats ${valueOrSelector} damage`);
+      damageBySkill[valueOrSelector] = amount;
+    } else {
+      if (entry.length !== 2 || typeof key !== 'string' || !Object.hasOwn(EQUIP_STAT_LABELS, key)
+        || typeof valueOrSelector !== 'number' || !Number.isFinite(valueOrSelector)) {
+        throw new Error(`${label} must use [statKey, number], received ${JSON.stringify(entry)}`);
+      }
+      const stat = key as EquipStatKey;
+      if (stats[stat] !== undefined) throw new Error(`${label} repeats ${stat}`);
+      stats[stat] = valueOrSelector;
+    }
+  }
+
+  return parsed;
+}
+
+const RAW_EQUIPMENT = equipmentConfigJson as Record<string,
+  Omit<EquipmentDef, 'rarity' | keyof ParsedEquipBonuses> & { rarity?: EquipRarity; bonuses: unknown }
+>;
+
+export const EQUIPMENT: readonly EquipmentDef[] = Object.values(RAW_EQUIPMENT).map(({ bonuses, ...item }) => ({
   ...item,
   rarity: item.rarity ?? 'common',
   allowedRoles: item.allowedRoles ? [...item.allowedRoles] : undefined,
   allowedTroops: item.allowedTroops ? [...item.allowedTroops] : undefined,
-  stats: { ...item.stats },
+  ...parseEquipmentBonuses(item.id, bonuses),
   element: (item.kind === 'weapon' || item.kind === 'ammo' || item.kind === 'armor') && isElement(item.element)
     ? item.element
     : undefined,
@@ -156,8 +205,18 @@ export function effectiveItemStats(
   return merged;
 }
 
+export function formatConditionalEquipBonuses(bonuses?: ConditionalEquipBonuses): string[] {
+  const resistance = ELEMENTS.flatMap((element) => {
+    const amount = bonuses?.elementResistancePct?.[element];
+    return amount ? [`−${amount}% ${ELEMENT_LABELS[element]} damage taken`] : [];
+  });
+  const skillDamage = Object.entries(bonuses?.damageBySkillPct ?? {}).flatMap(([skillId, amount]) =>
+    amount ? [`+${amount}% ${SKILL_BY_ID[skillId]?.name ?? skillId} Damage`] : []);
+  return [...resistance, ...skillDamage];
+}
+
 /** Format equipment stats as a concise summary string (e.g. "+4 DMG · +5% ASPD"). */
-export function formatEquipStats(stats: EquipStats): string {
+export function formatEquipStats(stats: EquipStats, bonuses?: ConditionalEquipBonuses): string {
   const parts: string[] = [];
   for (const key of EQUIP_STAT_KEYS) {
     const val = stats[key];
@@ -167,6 +226,7 @@ export function formatEquipStats(stats: EquipStats): string {
     const num = Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.?0+$/, '');
     parts.push(`${sign}${num}${meta.suffix ?? ''} ${meta.short}`);
   }
+  parts.push(...formatConditionalEquipBonuses(bonuses));
   return parts.length > 0 ? parts.join(' · ') : 'No stat bonuses';
 }
 

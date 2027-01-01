@@ -36,8 +36,12 @@ import { getEquipmentDef } from '../sim/equipment';
 import { featureLockTooltip, isFeatureUnlocked, type FeatureId } from '../sim/featureGates';
 import { DROP_NAME } from '../sim/gacha';
 import { claimDailyBounty, claimRankTask, continueToChapterTwo, resetTutorialForReplay, setActiveTitle } from '../sim/progression';
+import { CLASS_LEGACIES, legacyHasMaterials, legacyHuntComplete } from '../sim/classLegacy';
 import { evaluateLanternQuest, LANTERN_QUEST_NPCS, LANTERN_QUESTS, type LanternQuestNpc } from '../sim/lanternQuests';
+import { getItemMeta, MONSTERS } from '../sim/monsters';
 import { lanternQuestCards } from './lanternQuests';
+import { classLegacyCards } from './classLegacy';
+import { createQuestPinStore, hudToggleSwitchHtml } from './questTrackerPins';
 import './journal.css';
 
 export interface QuestTrackerOptions {
@@ -46,6 +50,7 @@ export interface QuestTrackerOptions {
   store: ProgressionStore;
   onGoTarget: (target: TaskGoTarget) => void;
   onVisitQuestNpc: (npc: LanternQuestNpc) => void;
+  onFindClassLegacyNpc: (id: string) => void;
   onReplayTutorial?: () => void;
 }
 
@@ -81,7 +86,7 @@ const JOURNAL_SECTION_TARGETS = {
 } as const;
 
 const OBJECTIVE_TABS = { chapter: 'chapters', tutorial: 'chapters', milestone: 'milestones', achievement: 'achievements' } as const;
-const TRACKED_LANTERN_QUEST_LIMIT = 3;
+const CHAPTER_CHECKPOINT_PIN_ID = 'chapter-1-checkpoint';
 
 const ACHIEVEMENT_FEATURES: Partial<Record<TaskGoTarget, FeatureId>> = {
   'fields-01': 'fields',
@@ -98,6 +103,7 @@ export function mountQuestTracker({
   store,
   onGoTarget,
   onVisitQuestNpc,
+  onFindClassLegacyNpc,
   onReplayTutorial,
 }: QuestTrackerOptions): QuestTrackerHandle {
   const tracker = document.createElement('aside');
@@ -119,6 +125,7 @@ export function mountQuestTracker({
         <div class="qt-title-row">
           <button type="button" class="qt-task-title" id="qt-task-title" aria-haspopup="dialog"></button>
           <span class="qt-progress-text" id="qt-progress-text"></span>
+          <button type="button" class="qt-remove-btn" id="qt-main-remove" aria-label="Remove quest from mini card" title="Remove from mini card" hidden>×</button>
         </div>
         <ul class="qt-objectives" id="qt-main-objectives" hidden></ul>
         <div class="qt-claim-state is-complete" id="qt-main-ready" hidden>READY TO CLAIM</div>
@@ -128,6 +135,14 @@ export function mountQuestTracker({
         <h2 class="qt-section-title" id="qt-lantern-heading">Lanternhold Quests</h2>
         <ul class="qt-quest-list" id="qt-lantern-list"></ul>
         <button type="button" class="qt-view-all" id="qt-view-all" aria-haspopup="dialog" hidden>View all in Journal</button>
+      </section>
+      <section class="qt-section" id="qt-legacy" aria-labelledby="qt-legacy-heading" hidden>
+        <h2 class="qt-section-title" id="qt-legacy-heading">Class Legacy</h2>
+        <ul class="qt-quest-list" id="qt-legacy-list"></ul>
+      </section>
+      <section class="qt-section qt-empty" id="qt-empty" hidden>
+        <p class="qt-empty-text">No quests pinned</p>
+        <button type="button" class="qt-action-btn" id="qt-open-journal-btn">Open Journal</button>
       </section>
       <div class="qt-retry-row" id="qt-retry-row" role="status" hidden>
         <span>Save failed.</span>
@@ -215,6 +230,10 @@ export function mountQuestTracker({
           <p class="rj-summary">Talk to people in Lanternhold to take quests and collect their rewards.</p>
           <div class="rj-tasks" id="rj-lantern-quests"></div>
         </section>
+        <section class="rj-subsection" aria-labelledby="rj-legacy-heading">
+          <h3 id="rj-legacy-heading">Class Legacy</h3>
+          <div class="rj-tasks" id="rj-class-legacies"></div>
+        </section>
       </div>
 
       <div class="rj-pane" id="rj-pane-bounties" data-rj-pane="bounties" role="tabpanel" aria-labelledby="rj-tab-bounties" tabindex="0" hidden>
@@ -252,8 +271,13 @@ export function mountQuestTracker({
   const taskTitleEl = tracker.querySelector<HTMLButtonElement>('#qt-task-title')!;
   const progressTextEl = tracker.querySelector<HTMLElement>('#qt-progress-text')!;
   const mainObjectivesEl = tracker.querySelector<HTMLElement>('#qt-main-objectives')!;
+  const mainRemoveBtn = tracker.querySelector<HTMLButtonElement>('#qt-main-remove')!;
   const lanternSection = tracker.querySelector<HTMLElement>('#qt-lantern')!;
   const lanternList = tracker.querySelector<HTMLElement>('#qt-lantern-list')!;
+  const legacySection = tracker.querySelector<HTMLElement>('#qt-legacy')!;
+  const legacyList = tracker.querySelector<HTMLElement>('#qt-legacy-list')!;
+  const emptySection = tracker.querySelector<HTMLElement>('#qt-empty')!;
+  const openJournalBtn = tracker.querySelector<HTMLButtonElement>('#qt-open-journal-btn')!;
   const viewAll = tracker.querySelector<HTMLButtonElement>('#qt-view-all')!;
   const actionBtn = tracker.querySelector<HTMLButtonElement>('#quest-tracker-action')!;
   const headBtn = tracker.querySelector<HTMLButtonElement>('#quest-tracker-head')!;
@@ -281,6 +305,7 @@ export function mountQuestTracker({
   const rjUnlocksList = journal.querySelector<HTMLElement>('#rj-unlocks-list')!;
   const rjBountiesList = journal.querySelector<HTMLElement>('#rj-bounties-list')!;
   const rjLanternQuests = journal.querySelector<HTMLElement>('#rj-lantern-quests')!;
+  const rjClassLegacies = journal.querySelector<HTMLElement>('#rj-class-legacies')!;
   const rjMilestonesList = journal.querySelector<HTMLElement>('#rj-milestones-list')!;
   const rjAchievementsList = journal.querySelector<HTMLElement>('#rj-achievements-list')!;
   const rjCompleted = journal.querySelector<HTMLDetailsElement>('#rj-completed')!;
@@ -294,13 +319,16 @@ export function mountQuestTracker({
   const tabs = Array.from(journal.querySelectorAll<HTMLButtonElement>('.rj-tab'));
   const panes = Array.from(journal.querySelectorAll<HTMLElement>('[data-rj-pane]'));
 
+  const pins = createQuestPinStore();
   let toastTimer: number | undefined;
   let claiming = false;
   let failedClaimTaskId: string | null = null;
   let overviewHtml = '';
   let achievementsHtml = '';
   let lanternQuestsHtml = '';
+  let classLegaciesHtml = '';
   let trackedQuestsHtml = '';
+  let trackedLegaciesHtml = '';
   let activePane: JournalPane = 'overview';
 
   function setTab(tab: JournalPane): void {
@@ -626,12 +654,15 @@ export function mountQuestTracker({
     rjCompletedList.innerHTML = claimed.map((t) => `<li>${t.def.title}</li>`).join('');
   }
 
-  function renderTaskCards(tasks: EvaluatedTask[], emptyText: string): string {
+  function renderTaskCards(tasks: EvaluatedTask[], emptyText: string, showPinToggle = false): string {
     if (tasks.length === 0) {
       return `<div class="rj-complete-note">${emptyText}</div>`;
     }
     return tasks.map((t) => {
       const pct = Math.round((t.current / Math.max(1, t.target)) * 100);
+      const hudToggle = showPinToggle && t.available && !t.claimed
+        ? hudToggleSwitchHtml(t.def.id, t.def.title, pins.isPinned(t.def.id))
+        : '';
       return `
         <div class="rj-task-card ${t.claimed ? 'is-claimed' : t.canClaim ? 'is-claimable' : ''}" data-journal-task="${t.def.id}" tabindex="-1">
           <div class="rj-task-main">
@@ -647,7 +678,7 @@ export function mountQuestTracker({
             <div class="qt-bar"><i style="width:${pct}%"></i></div>
             <div class="rj-task-rewards">${formatRewardHtml(t.def)}</div>
           </div>
-          <div class="rj-task-cta">${taskAction(t)}</div>
+          <div class="rj-task-cta">${hudToggle}${taskAction(t)}</div>
         </div>
       `;
     }).join('');
@@ -726,11 +757,15 @@ export function mountQuestTracker({
 
     renderOverview(getActiveObjective(p), chDef.chapter);
     const checkpoint = p.journalChapter === 1 && canPromoteAdventurerRank(p);
-    rjTasks.innerHTML = (checkpoint ? `<article class="rj-task-card"><div class="rj-task-main">${chapterCheckpointHtml()}</div></article>` : '') + renderTaskCards(
+    const checkpointToggle = checkpoint
+      ? `<div class="rj-task-cta">${hudToggleSwitchHtml(CHAPTER_CHECKPOINT_PIN_ID, 'Chapter I Checkpoint', pins.isPinned(CHAPTER_CHECKPOINT_PIN_ID))}</div>`
+      : '';
+    rjTasks.innerHTML = (checkpoint ? `<article class="rj-task-card"><div class="rj-task-main">${chapterCheckpointHtml()}</div>${checkpointToggle}</article>` : '') + renderTaskCards(
       chapterTasks,
       `Continue claiming Daily Bounties and Achievements to reach Rank ${MAX_ADVENTURER_RANK}.`,
+      true,
     ) + `<details class="rj-task-card" data-story-panel="guide"><summary>Tutorial · The First Spark</summary>
-      ${renderTaskCards(evaluateTutorialTasks(p), 'Replay Guide to revisit the lessons.')}</details>`
+      ${renderTaskCards(evaluateTutorialTasks(p), 'Replay Guide to revisit the lessons.', !p.tutorialCompleted)}</details>`
       + `<details class="rj-task-card" data-story-panel="codex"><summary>Story Codex</summary>
       ${WORLD_ONE_RECORDS.slice(0, allChaptersDone ? 6 : p.journalChapter - 1).map(([title, text]) =>
         '<p><strong>' + title + '</strong> · ' + text + '</p>').join('') || '<p>Chapter records appear here as you recover them.</p>'}
@@ -755,11 +790,17 @@ export function mountQuestTracker({
     const bounties = evaluateDailyBounties(p, localDateKey());
     rjBountiesList.innerHTML = renderBountyCards(bounties);
 
-    const sideQuestCards = lanternQuestCards(p);
+    const sideQuestCards = lanternQuestCards(p, undefined, false, pins.isPinned);
     if (sideQuestCards !== lanternQuestsHtml) {
       lanternQuestsHtml = sideQuestCards;
       rjLanternQuests.innerHTML = sideQuestCards;
     }
+    const legacyCards = classLegacyCards(p, pins.isPinned);
+    if (legacyCards !== classLegaciesHtml) {
+      classLegaciesHtml = legacyCards;
+      rjClassLegacies.innerHTML = legacyCards;
+    }
+    rjClassLegacies.parentElement!.hidden = !legacyCards;
 
     // Crypt Milestones tab
     const milestones = evaluateCryptMilestones(p);
@@ -807,8 +848,22 @@ export function mountQuestTracker({
     const guide = !p.tutorialCompleted && evaluateTutorialTasks(p).find((task) => !task.claimed);
     const active = guide || getActiveObjective(p);
     const checkpoint = !guide && p.journalChapter === 1 && canPromoteAdventurerRank(p);
-    mainSection.hidden = !active && !checkpoint;
+    const mainPinId = checkpoint
+      ? CHAPTER_CHECKPOINT_PIN_ID
+      : active && (guide || active.def.kind === 'chapter')
+        ? active.def.id
+        : undefined;
+    const mainPinned = !mainPinId || pins.isPinned(mainPinId);
+    mainSection.hidden = (!active && !checkpoint) || !mainPinned;
     actionBtn.hidden = checkpoint || !active;
+    mainRemoveBtn.hidden = !mainPinId;
+    if (mainPinId) {
+      mainRemoveBtn.dataset.qtUnpin = mainPinId;
+      const removeTitle = checkpoint ? 'Chapter I Checkpoint' : active!.def.title;
+      mainRemoveBtn.setAttribute('aria-label', `Remove ${removeTitle} from mini card`);
+    } else {
+      delete mainRemoveBtn.dataset.qtUnpin;
+    }
     delete actionBtn.dataset.npc;
     if (checkpoint) {
       const deployed = Math.min(p.activeParty.length, 2);
@@ -862,10 +917,15 @@ export function mountQuestTracker({
       actionBtn.dataset.goTarget = resolvedGo.target;
     }
 
-    const trackedHtml = trackedQuests.slice(0, TRACKED_LANTERN_QUEST_LIMIT).map(({ quest, counts, status }) => `
+    const pinnedLantern = trackedQuests.filter(({ quest }) => pins.isPinned(quest.id));
+    const trackedHtml = pinnedLantern.map(({ quest, counts, status }) => `
       <li>
-        <button type="button" class="qt-task-title${status === 'ready' ? ' is-complete' : ''}"
-          data-qt-task="${quest.id}" aria-haspopup="dialog">${quest.title}</button>
+        <div class="qt-title-row">
+          <button type="button" class="qt-task-title${status === 'ready' ? ' is-complete' : ''}"
+            data-qt-task="${quest.id}" aria-haspopup="dialog">${quest.title}</button>
+          <button type="button" class="qt-remove-btn" data-qt-unpin="${quest.id}"
+            aria-label="Remove ${quest.title.replace(/"/g, '&quot;')} from mini card" title="Remove from mini card">×</button>
+        </div>
         <ul class="qt-objectives">${counts.map(({ label, current, target }) => `
           <li${current >= target ? ' class="is-complete"' : ''}>
             <span>${label}</span><strong class="qt-progress-text">${Math.min(current, target)}/${target}</strong>
@@ -878,8 +938,8 @@ export function mountQuestTracker({
       </li>`).join('');
     const focusedQuest = lanternList.contains(document.activeElement)
       ? (document.activeElement as HTMLButtonElement).dataset.qtTask : undefined;
-    lanternSection.hidden = trackedQuests.length === 0;
-    viewAll.hidden = trackedQuests.length <= TRACKED_LANTERN_QUEST_LIMIT;
+    lanternSection.hidden = pinnedLantern.length === 0;
+    viewAll.hidden = true;
     if (trackedQuestsHtml !== trackedHtml) {
       trackedQuestsHtml = trackedHtml;
       lanternList.innerHTML = trackedHtml;
@@ -888,19 +948,91 @@ export function mountQuestTracker({
         (button ?? headBtn).focus({ preventScroll: true });
       }
     }
+
+    const pinnedLegacies = CLASS_LEGACIES.flatMap((def) => {
+      const entry = p.classLegacies[def.id];
+      return entry && entry.stage !== 'completed' && pins.isPinned(def.id) ? [{ def, entry }] : [];
+    });
+    const legacyHtml = pinnedLegacies.map(({ def, entry }) => {
+      const { stage } = entry;
+      const huntDone = stage === 'hunting' && legacyHuntComplete(def, entry);
+      const gatherDone = stage === 'gathering' && legacyHasMaterials(p, def);
+      const isReady = huntDone || gatherDone || stage === 'quiz';
+      const rows = stage === 'hunting'
+        ? def.hunt.map(({ monster, count }) => ({
+            label: MONSTERS[monster].name,
+            current: entry.kills[monster] ?? 0,
+            target: count,
+          }))
+        : stage === 'gathering'
+          ? Object.entries(def.delivery).map(([id, need]) => ({
+              label: getItemMeta(id).name,
+              current: p.items[id] ?? 0,
+              target: need,
+            }))
+          : [];
+      const paused = !p.activeParty.includes(def.classId);
+      return `
+        <li>
+          <div class="qt-title-row">
+            <button type="button" class="qt-task-title${isReady ? ' is-complete' : ''}"
+              data-qt-legacy="${def.id}" aria-haspopup="dialog">${def.title}</button>
+            <button type="button" class="qt-remove-btn" data-qt-unpin="${def.id}"
+              aria-label="Remove ${def.title.replace(/"/g, '&quot;')} from mini card" title="Remove from mini card">×</button>
+          </div>
+          ${rows.length ? `<ul class="qt-objectives">${rows.map(({ label, current, target }) => `
+            <li${current >= target ? ' class="is-complete"' : ''}>
+              <span>${label}</span><strong class="qt-progress-text">${Math.min(current, target)}/${target}</strong>
+            </li>`).join('')}</ul>` : ''}
+          ${paused ? `<div class="qt-turn-in">Deploy ${def.className} to progress</div>` : ''}
+          ${isReady ? `<div class="qt-turn-in is-complete">
+            <strong class="qt-claim-state">${stage === 'quiz' ? 'TRIAL READY' : 'READY TO REPORT'}</strong>
+            <div>Return to ${def.npc.name}</div>
+          </div>` : ''}
+        </li>`;
+    }).join('');
+    const focusedLegacy = legacyList.contains(document.activeElement)
+      ? (document.activeElement as HTMLButtonElement).dataset.qtLegacy : undefined;
+    legacySection.hidden = pinnedLegacies.length === 0;
+    if (trackedLegaciesHtml !== legacyHtml) {
+      trackedLegaciesHtml = legacyHtml;
+      legacyList.innerHTML = legacyHtml;
+      if (focusedLegacy) {
+        const button = legacyList.querySelector<HTMLButtonElement>(`[data-qt-legacy="${CSS.escape(focusedLegacy)}"]`);
+        (button ?? headBtn).focus({ preventScroll: true });
+      }
+    }
+
+    emptySection.hidden = !(mainSection.hidden && lanternSection.hidden && legacySection.hidden);
     retryRow.hidden = !failedClaimTaskId;
 
     if (journal.open) renderJournal();
   }
 
   headBtn.addEventListener('click', () => openJournal());
+  openJournalBtn.addEventListener('click', () => openJournal('quests'));
   taskTitleEl.addEventListener('click', () => {
     openJournal(taskTitleEl.dataset.qtTab as JournalTab, taskTitleEl.dataset.qtTask);
+  });
+  tracker.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const unpinBtn = event.target.closest<HTMLButtonElement>('[data-qt-unpin]');
+    if (!unpinBtn?.dataset.qtUnpin) return;
+    pins.setPinned(unpinBtn.dataset.qtUnpin, false);
+    refresh();
+    if (!document.activeElement || !tracker.contains(document.activeElement)) {
+      (emptySection.hidden ? headBtn : openJournalBtn).focus({ preventScroll: true });
+    }
   });
   lanternList.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const questId = event.target.closest<HTMLButtonElement>('[data-qt-task]')?.dataset.qtTask;
     if (questId) openJournal('quests', questId);
+  });
+  legacyList.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const legacyId = event.target.closest<HTMLButtonElement>('[data-qt-legacy]')?.dataset.qtLegacy;
+    if (legacyId) openJournal('quests', legacyId);
   });
   viewAll.addEventListener('click', () => openJournal('quests'));
   rjClose.addEventListener('click', () => journal.close());
@@ -964,6 +1096,14 @@ export function mountQuestTracker({
       focusSection(section, sectionButton.dataset.rjTask);
       return;
     }
+    const toggleBtn = event.target.closest<HTMLButtonElement>('[data-toggle-hud]');
+    if (toggleBtn?.dataset.toggleHud) {
+      const questId = toggleBtn.dataset.toggleHud;
+      pins.toggle(questId);
+      refresh();
+      journal.querySelector<HTMLButtonElement>(`[data-toggle-hud="${CSS.escape(questId)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     const claimBtn = event.target.closest<HTMLButtonElement>('[data-claim-task]');
     if (claimBtn?.dataset.claimTask) {
       void handleClaim(claimBtn.dataset.claimTask);
@@ -988,6 +1128,12 @@ export function mountQuestTracker({
     if (npcBtn?.dataset.lqNpc) {
       journal.close();
       onVisitQuestNpc(npcBtn.dataset.lqNpc as LanternQuestNpc);
+      return;
+    }
+    const legacyBtn = event.target.closest<HTMLButtonElement>('[data-legacy-npc]');
+    if (legacyBtn?.dataset.legacyNpc) {
+      journal.close();
+      onFindClassLegacyNpc(legacyBtn.dataset.legacyNpc);
       return;
     }
     const titleBtn = event.target.closest<HTMLButtonElement>('[data-select-title]');

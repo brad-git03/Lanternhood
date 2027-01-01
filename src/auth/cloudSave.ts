@@ -147,7 +147,10 @@ function reachedMilestone(saved: Progression, previous: Progression): boolean {
     || saved.journalChapter > previous.journalChapter
     || saved.adventurerRank > previous.adventurerRank
     || saved.gacha.summons > previous.gacha.summons
+    || Object.entries(saved.treasureChestOpenings).some(([id, count]) => count > (previous.treasureChestOpenings[id] ?? 0))
     || Object.entries(saved.lanternQuests).some(([id, quest]) => quest.claimed && !previous.lanternQuests[id]?.claimed)
+    || Object.entries(saved.classLegacies).some(([id, entry]) => entry
+      && (entry.stage !== previous.classLegacies[id]?.stage || entry.crafts > (previous.classLegacies[id]?.crafts ?? 0)))
     || Object.entries(saved.fieldStagesCleared).some(([map, stage]) => stage > (previous.fieldStagesCleared[map] ?? 0))
     || Object.entries(saved.troopProgress).some(([id, troop]) => troop.level > (previous.troopProgress[id]?.level ?? 1));
 }

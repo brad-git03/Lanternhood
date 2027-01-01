@@ -33,7 +33,7 @@ import { MAPS } from './maps';
 import { MONSTERS, type MonsterDef, type MonsterKind } from './monsters';
 import { isWildMap, MAP_NAMES, type MapId } from './overworld';
 import { ATTRIBUTES, type Attribute } from './progression';
-import { SHOP_CATALOG } from './shopCatalog';
+import { SHOP_CATALOG, SHOP_CURRENCY_LABELS } from './shopCatalog';
 import { formatSkillCooldown, skillsForTroop, type SkillDef } from './skills';
 import { ATTRIBUTE_INFO, attributeMilestone } from './troops';
 
@@ -618,8 +618,8 @@ export interface GuideEquipmentEntry {
   def: EquipmentDef;
 }
 
-const SHOP_EQUIP_PRICE = new Map<string, number>(
-  SHOP_CATALOG.filter((o) => o.category === 'Equipments').map((o) => [o.id, o.price]),
+const SHOP_EQUIP_OFFERS = new Map(
+  SHOP_CATALOG.filter((o) => o.category === 'Equipments').map((o) => [o.id, o]),
 );
 
 const FORGE_BY_ITEM = new Map(FORGE_RECIPES.map((r) => [r.itemId, r]));
@@ -666,12 +666,12 @@ export function getGuideEquipment(): readonly GuideEquipmentEntry[] {
     const usableByClasses = ALL_CHARACTER_IDS.filter((cid) => canClassUseEquipment(cid, item));
     const sources: GuideEquipSource[] = [];
 
-    const shopPrice = SHOP_EQUIP_PRICE.get(item.id);
-    if (shopPrice !== undefined) {
+    const shopOffer = SHOP_EQUIP_OFFERS.get(item.id);
+    if (shopOffer) {
       sources.push({
         kind: 'shop',
         label: 'Lanternhold Shop',
-        detail: `${shopPrice} Gold`,
+        detail: `${shopOffer.price} ${SHOP_CURRENCY_LABELS[shopOffer.currency]}`,
         targetTab: 'npcs',
         targetId: 'service-shop',
       });

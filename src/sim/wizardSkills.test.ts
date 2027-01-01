@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createEncounter, queueManualSkill, stepEncounter, type Encounter } from './encounter';
 import { SKILL_COMBAT_BY_ID, skillCastMs, wizardArcaneConduitMp } from './combatSkills';
+import * as equipment from './equipment';
+import { createProgression } from './progression';
 import { SKILL_BY_ID, skillHitCount } from './skills';
+import { deriveStats, WIZARD_TROOP } from './troops';
 
 const cellCenter = (gx: number, gy: number) => ({ gx: gx + 0.5, gy: gy + 0.5 });
 
@@ -11,6 +14,55 @@ function advance(enc: Encounter, ms: number): void {
 }
 
 describe('Wizard Rebalance', () => {
+  it('adds equipment Firebolt damage to general rolled skill damage on both hits', () => {
+    const firebolt = 'wizard-firebolt';
+    const otherSkill = 'wizard-jupitel-blast';
+    const catalog = vi.spyOn(equipment, 'getEquipmentDef').mockImplementation((id) => {
+      const item = equipment.EQUIPMENT_BY_ID[id];
+      if (id !== 'ashwood-wand' && id !== 'lantern-charm') return item;
+      const amount = id === 'ashwood-wand' ? 6 : 4;
+      const bonus = equipment.parseEquipmentBonuses(id, [['damageBySkillPct', firebolt, amount]]);
+      return { ...item, damageBySkillPct: bonus.damageBySkillPct };
+    });
+    try {
+      const stats = deriveStats(WIZARD_TROOP, createProgression().attributes, {
+        weapon: 'ashwood-wand', accessory1: 'inst:1',
+      }, undefined, undefined, {
+        equipInstances: {
+          'inst:1': { id: 'inst:1', itemId: 'lantern-charm', options: [{ stat: 'skillDamagePct', value: 5, tier: 'green' }] },
+        },
+      });
+      expect(stats.skillDamagePct).toBe(5);
+      expect(stats.damageBySkillPct).toEqual({ [firebolt]: 10 });
+      const enc = createEncounter({
+        id: 'skill-bonus-test', label: 'Skill bonus test',
+        warden: { pos: cellCenter(-8, 0), facing: 'se' },
+        troops: [{ id: 'wizard', pos: cellCenter(0, 2), facing: 'se' }],
+        waves: [[{ id: 'foe', kind: 'skeleton', pos: cellCenter(1, 2), facing: 'nw',
+          stats: { element: 'neutral', maxHp: 5000, mdef: 0, damage: 0, moveSpeed: 0 } }]],
+      }, {
+        seed: 17, skillMode: 'manual', equippedActiveSkills: { wizard: [firebolt, otherSkill] },
+        troopStats: { wizard: { ...stats, magicAttack: 100, critChancePct: 0, maxMp: 200 } },
+      });
+      enc.actors = enc.actors.filter((actor) => actor.id !== 'warden');
+      const wizard = enc.actors.find((actor) => actor.id === 'wizard')!;
+      wizard.skillPower[firebolt] = 1;
+      wizard.skillPower[otherSkill] = 1;
+      const damage = (id: string) => enc.events.flatMap((event) =>
+        event.type === 'hit' && event.skillId === id ? [event.damage] : []);
+
+      expect(queueManualSkill(enc, wizard.id, firebolt)).toBe(true);
+      advance(enc, 1200);
+      expect(damage(firebolt)).toEqual([102, 102]); // round(89 × 1.15), once per hit
+
+      expect(queueManualSkill(enc, wizard.id, otherSkill)).toBe(true);
+      advance(enc, 2400);
+      expect(damage(otherSkill)).toEqual([105, 105, 105]);
+    } finally {
+      catalog.mockRestore();
+    }
+  });
+
   it('validates fixed hit counts (Firebolt 2, Jupitel Blast 3), Meteor Storm 0.9s min cast, Arcane Conduit 6-12 MP, and config values', () => {
     // Hit-count progression removed on Firebolt (fixed 2) and Jupitel Blast (fixed 3)
     expect(skillHitCount('wizard-firebolt', 1)).toBe(2);

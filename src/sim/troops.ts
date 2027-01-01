@@ -19,6 +19,7 @@ import {
   type EquipSlot,
   type EquipStats,
 } from './equipment';
+import { ELEMENTS, EQUIPMENT_ELEMENT_RESISTANCE_CAP_PCT } from './elements';
 import { applyEnchantStats } from './enchanting';
 import { applyMonsterAlbumStats } from './monsterAlbum';
 import { applyMonsterCodexStats } from './monsterCodex';
@@ -407,6 +408,27 @@ export function deriveStats(
       if (es.moveSpeed) stats.moveSpeed += es.moveSpeed;
       if (es.range) stats.range += es.range;
       if (es.recoveryMs) stats.recoveryMs += es.recoveryMs;
+      if (es.afterSkillDelayReductionPct) {
+        stats.afterSkillDelayReductionPct = (stats.afterSkillDelayReductionPct ?? 0) + es.afterSkillDelayReductionPct;
+      }
+      if (item.elementResistancePct) {
+        const resistance = stats.elementResistancePct;
+        stats.elementResistancePct = { ...resistance };
+        for (const element of ELEMENTS) {
+          const amount = item.elementResistancePct[element];
+          if (amount) {
+            stats.elementResistancePct[element] = Math.min(EQUIPMENT_ELEMENT_RESISTANCE_CAP_PCT,
+              (resistance?.[element] ?? 0) + amount);
+          }
+        }
+      }
+      if (item.damageBySkillPct) {
+        const damageBySkill = { ...stats.damageBySkillPct };
+        for (const [skillId, amount] of Object.entries(item.damageBySkillPct)) {
+          if (amount) damageBySkill[skillId] = (damageBySkill[skillId] ?? 0) + amount;
+        }
+        stats.damageBySkillPct = damageBySkill;
+      }
 
       // Rolled random options add cleanly on top of base + tempered stats.
       for (const opt of resolveEquipOptions(equipRef, bonuses?.equipInstances)) {
@@ -479,6 +501,9 @@ export function deriveStats(
   stats.range = Math.max(0.5, Number(stats.range.toFixed(2)));
   stats.moveSpeed = Math.max(0.2, Number(stats.moveSpeed.toFixed(2)));
   stats.recoveryMs = Math.max(100, Math.round(stats.recoveryMs));
+  if (stats.afterSkillDelayReductionPct !== undefined) {
+    stats.afterSkillDelayReductionPct = Math.max(0, Math.min(100, stats.afterSkillDelayReductionPct));
+  }
   stats.critChancePct = Math.max(0, Math.min(100, stats.critChancePct));
   stats.critDamagePct = Math.max(100, stats.critDamagePct);
   return stats;

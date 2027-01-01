@@ -71,6 +71,20 @@ export function generateSteppe(worldSeed: number, size = STEPPE_SIZE): FieldsMap
 
   // Ruin sites: a weathered archway ringed by broken sandstone and a cairn or two.
   const placed = new Map<string, NonNullable<MapTile['prop']>>();
+  // Isolated weathered sandstone ruin & boulders near the entrance clearing for Draven, the Dragonbound.
+  if (size >= 30) {
+    placed.set(cellKey({ gx: STEPPE_ENTRANCE.gx, gy: STEPPE_ENTRANCE.gy - 4 }), 'sandstone-boulders-a');
+    placed.set(cellKey({ gx: STEPPE_ENTRANCE.gx + 1, gy: STEPPE_ENTRANCE.gy - 4 }), 'weathered-sandstone-ruin');
+    for (let x = STEPPE_ENTRANCE.gx; x <= STEPPE_ENTRANCE.gx + 2; x++) {
+      for (let y = STEPPE_ENTRANCE.gy - 4; y <= STEPPE_ENTRANCE.gy - 3; y++) reserved.add(cellKey({ gx: x, gy: y }));
+    }
+    // Isolated sandstone rock formation south of the entrance clearing for Takeshi, the Wandering Blade.
+    placed.set(cellKey({ gx: STEPPE_ENTRANCE.gx, gy: STEPPE_ENTRANCE.gy + 4 }), 'sandstone-boulders-b');
+    placed.set(cellKey({ gx: STEPPE_ENTRANCE.gx + 1, gy: STEPPE_ENTRANCE.gy + 4 }), 'stone-cairn');
+    for (let x = STEPPE_ENTRANCE.gx; x <= STEPPE_ENTRANCE.gx + 2; x++) {
+      for (let y = STEPPE_ENTRANCE.gy + 3; y <= STEPPE_ENTRANCE.gy + 4; y++) reserved.add(cellKey({ gx: x, gy: y }));
+    }
+  }
   for (let tries = 0, sites = 0; tries < 200 && sites < 2; tries++) {
     const gx = 4 + Math.floor(random() * (size - 12));
     const gy = 4 + Math.floor(random() * (size - 12));

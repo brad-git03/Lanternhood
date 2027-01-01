@@ -15,7 +15,9 @@ import { getItemMeta } from '../sim/monsters';
 import { clearNewItems, setRaidsDisabled, sortNewestFirst, toggleFavoriteItem } from '../sim/progression';
 import { raidSafeRemainingMs } from '../sim/raids';
 import { activePartyLimit } from '../sim/shop';
+import { getTreasureChest } from '../sim/treasureChestCatalog';
 import { UI_ICONS } from './icons';
+import { mountTreasureChests, treasureChestControls } from './treasureChestModal';
 import { mountTroopsPanel, troopsPanelMarkup } from './troopsPanel';
 import './inventory.css';
 import './troopsPanel.css';
@@ -128,6 +130,7 @@ export function mountBagAndLogs(
               <button id="bag-open-class-box-btn" type="button" class="equip-mini-btn" hidden>Use</button>
               <p id="bag-box-status" role="status" hidden></p>
               <button id="bag-use-potion-btn" type="button" class="equip-mini-btn" hidden>Drink Potion</button>
+              ${treasureChestControls}
             </div>
           </section>
         </div>
@@ -176,6 +179,7 @@ export function mountBagAndLogs(
   let classBoxRitual: ReturnType<typeof import('./classBoxRitual')['mountClassBoxRitual']> | undefined;
   const bagUsePotionBtn = $<HTMLButtonElement>('bag-use-potion-btn');
   const bagFilterBtns = [...bagModal.querySelectorAll<HTMLButtonElement>('[data-bag-filter]')];
+  const selectTreasureChest = mountTreasureChests(bagModal, store);
 
 
   let raidFilter: RaidFilter = 'all';
@@ -189,6 +193,7 @@ export function mountBagAndLogs(
     const rawBoxId = item?.id.startsWith('loot:') ? item.id.slice(5) : '';
     openBoxButton.hidden = !classBoxItemName(rawBoxId);
     openBoxButton.disabled = openingBox;
+    selectTreasureChest(rawBoxId);
     for (const button of bagGrid.querySelectorAll<HTMLButtonElement>('[data-bag-index]')) {
       button.setAttribute('aria-pressed', String(visibleBagItems[Number(button.dataset.bagIndex)] === item));
     }
@@ -322,6 +327,15 @@ export function mountBagAndLogs(
 
     for (const [itemId, quantity] of Object.entries(p.items)) {
       if (quantity < 1) continue;
+      const chest = getTreasureChest(itemId);
+      if (chest) {
+        items.push({
+          id: `loot:${itemId}`, category: 'materials', name: chest.name, quantity,
+          label: 'Consumable', description: chest.description, tone: 'uncommon',
+          art: `<img src="${getItemIconUrl(chest.icon) ?? MENU_ICON_URLS.bag}" alt="">`,
+        });
+        continue;
+      }
       const boxName = classBoxItemName(itemId);
       if (boxName) {
         const isExclusiveBox =

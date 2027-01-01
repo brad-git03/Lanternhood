@@ -1,4 +1,5 @@
 import { CRYSTAL_FRAGMENT_URLS, getItemIconUrl, GOLD_COIN_URL, MENU_ICON_URLS } from '../game/assets';
+import paleReaperIcon from '../../assets/characters/reaper/weapons/frostveil-pale-reaper/frostveil-pale-reaper.png';
 import { RefineFxCanvas } from '../game/refineFx';
 import { ITEM_NAMES } from '../game/TownView';
 import type { ProgressionStore } from '../game/save';
@@ -98,6 +99,7 @@ function prefersReducedMotion(): boolean {
 export function resolveGearIcon(itemId: string): string {
   const direct = getItemIconUrl(itemId);
   if (direct) return direct;
+  if (itemId === 'frostveil-pale-reaper') return paleReaperIcon;
   const equip = EQUIPMENT_BY_ID[itemId];
   if (equip) {
     const mapped = EQUIPMENT_ART[itemId] ?? EQUIPMENT_KIND_ART[equip.kind];
@@ -199,7 +201,7 @@ export function mountBlacksmithModal(
   appRoot: HTMLElement,
   store: ProgressionStore,
   onChanged: () => void,
-): ModalHandle {
+): ModalHandle & { openForge(): void } {
   const host = document.createElement('div');
   host.innerHTML = `
     <dialog id="blacksmith-modal" class="inventory-dialog bs-dialog" aria-labelledby="bs-title">
@@ -312,6 +314,8 @@ export function mountBlacksmithModal(
   const pickerBodyEl = host.querySelector<HTMLElement>('#bs-picker-body')!;
 
   let activeTab: BlacksmithTab = 'refine';
+  let forgingLegacy = false;
+  let lastLegacyForgeClick = -Infinity;
   let activeCategory: EquipKind = 'weapon';
   let selectedTarget: { troopId: string; slot: EquipSlot } | null = null;
   let useBoost = false;
@@ -729,9 +733,12 @@ export function mountBlacksmithModal(
     forgeGrid.innerHTML = FORGE_RECIPES.map((r) => {
       const pct = forgeSuccessPct(p, r);
       const pity = p.forgePity[r.id] ?? 0;
-      const can = canAffordForge(p, r);
+      const legacy = r.legacyId ? p.classLegacies[r.legacyId] : undefined;
+      const locked = Boolean(r.legacyId && legacy?.stage !== 'completed');
+      const can = canAffordForge(p, r) && !(r.legacyId && forgingLegacy);
       const chips: string[] = [
-        `<span class="craft-ing-chip${p.gold < r.gold ? ' is-short' : ''}">${r.gold} Gold</span>`,
+        r.marks ? `<span class="craft-ing-chip${p.marks < r.marks ? ' is-short' : ''}">${p.marks.toLocaleString()}/${r.marks.toLocaleString()} Grave Marks</span>`
+          : `<span class="craft-ing-chip${p.gold < r.gold ? ' is-short' : ''}">${r.gold} Gold</span>`,
         ...Object.entries(r.goods).map(([g, need]) => {
           const have = p.town.goods[g as GoodsId] ?? 0;
           return `<span class="craft-ing-chip${have < (need ?? 0) ? ' is-short' : ''}">${ITEM_NAMES[g as GoodsId]} ${have}/${need}</span>`;
@@ -749,14 +756,14 @@ export function mountBlacksmithModal(
             <div class="ts-icon-box"><img src="${resolveGearIcon(r.itemId)}" alt=""></div>
             <div class="ts-offer-meta">
               <h3 class="ts-offer-name">${esc(r.name)}</h3>
-              <span class="ts-offer-cat">Tier ${r.tier}${classReq ? ` · ${esc(classReq)}` : ''}</span>
+              <span class="ts-offer-cat">${r.legacyId ? 'Legendary' : `Tier ${r.tier}`}${classReq ? ` · ${esc(classReq)}` : ''}</span>
               <p class="ts-offer-summary">${esc(forgeRecipeSummary(r))}</p>
             </div>
           </div>
           <div class="craft-ing-list">${chips.join('')}</div>
           <div class="ts-offer-foot">
-            <span class="craft-rate-pill">${pct}%${pity > 0 ? ` (+${pity}% pity)` : ''}</span>
-            <button type="button" class="ts-buy-btn" data-forge-id="${r.id}" ${can ? '' : 'disabled'}>Forge</button>
+            <span class="craft-rate-pill">${locked ? 'Complete the Class Legacy quest' : `${pct}%${pity > 0 ? ` (+${pity}% pity)` : ''}`}</span>
+            <button type="button" class="ts-buy-btn" data-forge-id="${r.id}" ${legacy ? `data-legacy-crafts="${legacy.crafts}"` : ''} ${can ? '' : 'disabled'}>${locked ? 'Locked' : 'Forge'}</button>
           </div>
         </article>
       `;
@@ -1062,11 +1069,33 @@ export function mountBlacksmithModal(
 
   forgeGrid.addEventListener('click', async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-forge-id]');
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     const recipeId = btn.dataset.forgeId!;
-    const res = await store.commit((cur) => attemptForge(cur, recipeId, Math.random()));
+    const revision = btn.dataset.legacyCrafts === undefined ? undefined : Number(btn.dataset.legacyCrafts);
+    if (revision !== undefined) {
+      const now = performance.now();
+      // Re-rendering can replace the button between the two clicks of a double-click.
+      if (forgingLegacy || e.detail > 1 || now - lastLegacyForgeClick < 500) return;
+      lastLegacyForgeClick = now;
+      forgingLegacy = true;
+      btn.disabled = true;
+    }
+    let res: Awaited<ReturnType<typeof attemptForge>>;
+    try {
+      res = await store.commit((cur) => attemptForge(cur, recipeId, Math.random(), undefined, revision));
+    } catch {
+      setNotice('Could not save. Try forging again.', true);
+      return;
+    } finally {
+      if (revision !== undefined) {
+        forgingLegacy = false;
+        if (activeTab === 'forge') renderForge();
+      }
+    }
     if (!res.ok) {
-      setNotice('Missing required materials or Gold.', true);
+      setNotice(res.reason === 'stale-forge-offer' ? 'Forge offer updated. Check your inventory before trying again.'
+        : res.reason === 'recipe-locked' ? 'Complete the Class Legacy quest to unlock this recipe.'
+          : revision !== undefined ? 'Missing required materials or Grave Marks.' : 'Missing required materials or Gold.', true);
       return;
     }
     const name = EQUIPMENT_BY_ID[res.itemId]?.name ?? res.itemId;
@@ -1098,6 +1127,10 @@ export function mountBlacksmithModal(
   });
 
   return {
+    openForge() {
+      switchTab('forge');
+      if (!modal.open) modal.showModal();
+    },
     open() {
       switchTab(activeTab);
       if (!modal.open) modal.showModal();

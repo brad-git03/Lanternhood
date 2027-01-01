@@ -38,6 +38,7 @@ import {
   canTroopEquip,
   effectiveItemStats,
   formatEquipClassRestriction,
+  formatConditionalEquipBonuses,
   formatEquipStats,
   getEquipmentDef,
   isAmmoSlotSupported,
@@ -347,7 +348,9 @@ export function mountEquipmentPane(
     const iconHtml = iconUrl && !ammoLocked
       ? `<img class="equip-item-icon" src="${iconUrl}" alt="" width="${TILE_SIZE}" height="${TILE_SIZE}">`
       : KIND_ICONS[kind];
-    const stats = item && itemRef ? formatEquipStats(statsWithOptions(item, resolveEquipOptions(itemRef, p.equipInstances), p.customEquipStats)) : '';
+    const stats = item && itemRef
+      ? formatEquipStats(statsWithOptions(item, resolveEquipOptions(itemRef, p.equipInstances), p.customEquipStats), item)
+      : '';
     const title = ammoLocked ? 'Ammo is available to Archer and Gunner' : item ? [item.name, stats].filter(Boolean).join('\n') : `${label} (Empty)`;
 
     return `<div class="equip-slot-with-label" ${ammoLocked ? `title="${title}"` : ''}><button type="button"
@@ -553,7 +556,7 @@ export function mountEquipmentPane(
       const rows = compareStats(stats, stats);
       verdictHtml = `<span class="equip-verdict-pill is-equipped">Currently Equipped</span>`;
       statsHtml = rows.length === 0
-        ? '<div class="equip-insp-row"><span>No stat bonuses</span></div>'
+        ? ''
         : rows.map((r) => `<div class="equip-insp-row"><span>${esc(r.label)}</span><b>${fmtSigned(r.value)}${r.suffix}</b></div>`).join('');
     } else {
       const nextCombined = statsWithOptions(item, itemOptions, p.customEquipStats);
@@ -564,7 +567,7 @@ export function mountEquipmentPane(
       verdictHtml = `<span class="equip-verdict-pill ${verdict.cls}">${verdict.icon ? `${verdict.icon} ` : ''}${verdict.label} vs ${esc(vsName)}</span>`;
       const baseRows = compareStats(stats, currentEquipped ? effectiveItemStats(currentEquipped, p.customEquipStats) : {});
       statsHtml = baseRows.length === 0
-        ? '<div class="equip-insp-row"><span>No stat bonuses</span></div>'
+        ? ''
         : baseRows.map((r) => {
             const cls = r.better === 0 ? 'same' : r.better > 0 ? 'up' : 'down';
             const diffHtml = r.better === 0
@@ -573,6 +576,9 @@ export function mountEquipmentPane(
             return `<div class="equip-insp-row ${cls}"><span>${esc(r.label)}: <b>${fmtSigned(r.value)}${r.suffix}</b></span>${diffHtml}</div>`;
           }).join('');
     }
+    statsHtml += formatConditionalEquipBonuses(item)
+      .map((line) => `<div class="equip-insp-row"><span>${esc(line)}</span></div>`).join('');
+    if (!statsHtml) statsHtml = '<div class="equip-insp-row"><span>No stat bonuses</span></div>';
 
     const canEquip = !isEquippedHere && (adminUnlocked || spare > 0);
     const actionBtnHtml = isEquippedHere
@@ -822,7 +828,7 @@ export function mountEquipmentPane(
         : KIND_ICONS[item.kind];
       const badge = isEquippedHere ? 'EQ' : (adminUnlocked && entryOptions.length === 0) ? '∞' : (entryOptions.length > 0 ? '' : `x${spare}`);
       const badgeHtml = badge ? `<span class="equip-qty-badge${isEquippedHere ? ' eq' : ''}">${badge}</span>` : '';
-      const tooltip = [item.name, formatEquipStats(itemStats), verdict?.label].filter(Boolean).join('\n');
+      const tooltip = [item.name, formatEquipStats(itemStats, item), verdict?.label].filter(Boolean).join('\n');
       return `<button type="button" aria-haspopup="dialog" aria-controls="equip-item-details" aria-expanded="${isInspected}"
         class="equip-bag-tile rarity-${item.rarity}${isEquippedHere ? ' equipped' : ''}${isInspected ? ' inspected' : ''}${entryOptions.length > 0 ? ' is-rolled' : ''}${isNew ? ' is-new' : ''}"
         data-bag-item="${ref}"

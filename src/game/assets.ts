@@ -351,6 +351,14 @@ export const TROOP_IDLE_SPRITES: Readonly<Record<string, ReturnType<typeof idleS
   fencer: idleSprite(FENCER_BODY_SHEETS.idle, FENCER_ANIM, FENCER_CUFF_SHEETS.idle),
 };
 
+export function overworldWalkerSheetId(troopId: string): string | undefined {
+  const id = troopId.replace(/-\d+$/, '');
+  if (id === 'warden') return 'lantern-warden';
+  if (id === 'pyromancer') return 'wizard';
+  if (id === 'cleric') return 'priest';
+  return Object.hasOwn(TROOP_IDLE_SPRITES, id) ? id : undefined;
+}
+
 const ultimateIconModules = import.meta.glob<string>('../../assets/ui/skills/ultimates/*.png', {
   eager: true, import: 'default', query: '?url',
 });

@@ -24,6 +24,18 @@ function demo(troop: LiveClassId,id: UltimateId) {
 }
 
 describe('live Ultimates', () => {
+  it('removes shared recovery at the end of an ultimate pose without clearing its cooldown', () => {
+    const id = 'wizard-heavens-wrath';
+    const d = demo('wizard', id);
+    d.hero.stats.afterSkillDelayReductionPct = 100;
+    d.play();
+    expect(d.hero.ultimatePoseId).toBeDefined();
+    run(d.e, 1300);
+    expect(d.hero.ultimatePoseId).toBeUndefined();
+    expect(d.hero.cooldownMs).toBe(0);
+    expect(d.hero.skillStates?.find((state) => state.skillId === id)?.remainingMs).toBeGreaterThan(0);
+  });
+
   it('plays every Ultimate using the fixed-step runtime and resolves its effects from shipped sheets', () => {
     const shipped = ULTIMATE_FX_SKILLS as Record<string,{effects:Record<string,unknown>}>;
     for (const skill of SKILLS.filter((s)=>s.ultimate && s.id !== 'aegis-sage-arcane-barrier')) {

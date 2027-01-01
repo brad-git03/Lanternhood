@@ -119,8 +119,10 @@ export function generateFields(worldSeed: number, size = FIELDS_SIZE): FieldsMap
       const flipped = random() < 0.5;
       const roll = random();
       const onTrail = trails.has(key);
+      // Ragnor's packed-earth training clearing sits within the entrance buffer.
+      const trainingGround = gx >= 3 && gx <= 5 && gy >= 17 && gy <= 18;
       // Meadow grass, bare earth patches, and darker forest floor under the woods.
-      const ground: MapTile['ground'] = onTrail ? 'earth' : f >= FOREST_AT - 0.03 ? 'moss' : soil(gx, gy) > 0.84 ? 'earth' : 'grass';
+      const ground: MapTile['ground'] = onTrail || trainingGround ? 'earth' : f >= FOREST_AT - 0.03 ? 'moss' : soil(gx, gy) > 0.84 ? 'earth' : 'grass';
       let prop: MapTile['prop'];
       const free = !onTrail && !pondArea.has(key) && !nearEntrance(gx, gy) && (gx + gy) % 2 === 0;
       if (free) {

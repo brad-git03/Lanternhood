@@ -6,13 +6,16 @@ import {
   type LanternQuestNpc, type LanternQuestRewardChoice,
 } from '../sim/lanternQuests';
 import { acceptLanternQuest, claimLanternQuest, type Progression } from '../sim/progression';
+import { hudToggleSwitchHtml } from './questTrackerPins';
 import './lanternQuests.css';
 
 const STATUS_TEXT = {
   locked: 'Locked', available: 'Available', active: 'In progress', ready: 'Return to NPC', claimed: 'Completed',
 };
 
-export function lanternQuestCards(p: Progression, npc?: LanternQuestNpc, busy = false): string {
+export function lanternQuestCards(
+  p: Progression, npc?: LanternQuestNpc, busy = false, isPinned?: (id: string) => boolean,
+): string {
   return LANTERN_QUESTS.filter((quest) => !npc || quest.npc === npc).map((quest) => {
     const { counts, status, marks, lockReason } = evaluateLanternQuest(p, quest);
     const { objective, reward } = quest;
@@ -57,6 +60,10 @@ export function lanternQuestCards(p: Progression, npc?: LanternQuestNpc, busy = 
         return amount ? [`${amount} ${label}`] : [];
       }) : [];
     const statusText = npc && status === 'ready' ? 'Ready to claim' : STATUS_TEXT[status];
+    const hudToggle = !npc && isPinned && (status === 'active' || status === 'ready')
+      ? hudToggleSwitchHtml(quest.id, quest.title, isPinned(quest.id))
+      : '';
+    const cta = `${hudToggle}${action}`;
     return `<article class="rj-task-card lq-card ${status === 'ready' ? 'is-claimable' : ''}"
       ${npc ? '' : `data-journal-task="${quest.id}" tabindex="-1"`} aria-label="${quest.title}">
       <div class="rj-task-main">
@@ -69,7 +76,7 @@ export function lanternQuestCards(p: Progression, npc?: LanternQuestNpc, busy = 
           </li>`).join('')}</ul>
         ${pending.length ? `<p>Ready to collect from Workers · ${pending.join(', ')}</p>` : ''}
         <div class="rj-task-rewards">${rewards.map((reward) => `<span class="qt-reward-chip">${reward}</span>`).join('')}</div>
-      </div>${action ? `<div class="rj-task-cta">${action}</div>` : ''}
+      </div>${cta ? `<div class="rj-task-cta">${cta}</div>` : ''}
     </article>`;
   }).join('');
 }

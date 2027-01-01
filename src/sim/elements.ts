@@ -6,6 +6,8 @@ export const ELEMENTS = [
 ] as const;
 
 export type Element = (typeof ELEMENTS)[number];
+export type ElementResistancePct = Partial<Record<Element, number>>;
+export const EQUIPMENT_ELEMENT_RESISTANCE_CAP_PCT = 20;
 
 /** Skills may also be Forced Neutral: never endowed by a weapon element. */
 export type SkillElement = Element | 'forcedNeutral';

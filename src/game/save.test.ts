@@ -3,8 +3,26 @@ import { ProgressionStore } from './save';
 import { starterWeaponForHero } from '../sim/adventurerRank';
 import { offerStock } from '../sim/shop';
 import { completeGuestOnboarding, normalizeProgression, setPlayerName } from '../sim/progression';
+import { buyShopOffer } from '../sim/shopCatalog';
+import { openTreasureChest } from '../sim/treasureChests';
 
 describe('ProgressionStore save export/import', () => {
+  it('commits chest consumption and gear together and rejects queued duplicates', async () => {
+    const store = new ProgressionStore();
+    await store.load();
+    const id = 'treasure-chest';
+    await store.commit((p) => buyShopOffer({ ...p, marks: 400 }, id, 4));
+    const before = store.exportJson();
+    const open = () => store.commit((p) => openTreasureChest(p, id, 2, 1, () => .5));
+    store.failNextWrites = 1;
+    await expect(open()).rejects.toThrow('Simulated save failure');
+    expect(JSON.parse(store.exportJson()).data).toEqual(JSON.parse(before).data);
+    const [opened, duplicate] = await Promise.all([open(), open()]);
+    expect(opened.ok && opened.rewards).toHaveLength(2);
+    expect(duplicate).toEqual({ ok: false, reason: 'chest-already-opened' });
+    expect(store.state.items[id]).toBe(2);
+  });
+
   it('round-trips a save through exportJson and importJson', async () => {
     const src = new ProgressionStore();
     await src.load();

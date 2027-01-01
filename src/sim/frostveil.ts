@@ -75,6 +75,12 @@ export function generateFrostveil(worldSeed: number, size = FROSTVEIL_SIZE): Fie
     structures.push({ kind: 'scenery', art: frostveilArt(art), at: { gx, gy }, w, h, ...extra });
   };
 
+  // ---- Abandoned frozen sanctuary beside the entrance clearing for Cedric, the Dawn Sentinel.
+  if (size >= 30) {
+    place('frozen-stone-ruin', FROSTVEIL_ENTRANCE.gx, FROSTVEIL_ENTRANCE.gy - 5);
+    reserved.add(cellKey({ gx: FROSTVEIL_ENTRANCE.gx + 2, gy: FROSTVEIL_ENTRANCE.gy - 3 }));
+  }
+
   // ---- Frozen lake: one in open snowfield, clear of trails and the entrance.
   for (let tries = 0; tries < 300 && features.length < 1; tries++) {
     const gx = 2 + Math.floor(random() * (size - LAKE - 4));
