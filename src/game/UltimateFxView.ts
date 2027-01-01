@@ -40,8 +40,10 @@ function stripUrl(file: string): string | undefined {
   return urls[`../../${parts.join('/')}`];
 }
 
-export function preloadUltimateFx(scene: Phaser.Scene, skillIds?: readonly string[]): void {
-  const kits = skillIds ? skillIds.map(id => skills[id]).filter(Boolean)
+export function preloadUltimateFx(scene: Phaser.Scene, skillIds?: readonly string[], weaponIds: readonly string[] = []): void {
+  const kits = skillIds ? [...new Set([
+    ...skillIds.map((id) => skills[id]), ...weaponIds.map((id) => WEAPON_ULTIMATE_STRIPS[id]),
+  ].filter(Boolean))]
     : [...Object.values(skills), ...Object.values(WEAPON_ULTIMATE_STRIPS)];
   for (const { effects } of kits) {
     for (const strip of Object.values(effects)) {

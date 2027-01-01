@@ -239,8 +239,10 @@ export function getWeaponEffect(
   return getWeaponVisual(weaponId)?.effects[effectName];
 }
 
-export function preloadWeaponAssets(scene: Phaser.Scene): void {
+export function preloadWeaponAssets(scene: Phaser.Scene, weaponIds?: readonly string[]): void {
+  const ids = weaponIds && new Set(weaponIds.map(normalizeWeaponId));
   for (const visual of Object.values(WEAPON_VISUALS)) {
+    if (ids && !ids.has(visual.id)) continue;
     const { width, height } = visual.frameSize;
     for (const [action, ov] of Object.entries(visual.overlays)) {
       if (ov.mainUrl) {

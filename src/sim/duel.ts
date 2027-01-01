@@ -290,6 +290,7 @@ export interface DuelFrame {
   countdownMs: number;
   suddenDeath: boolean;
   pauseUntil: number | null;
+  waitingForArena?: boolean;
   result: DuelResult | null;
   actors: (Omit<Combatant, 'anim'> & { anim?: Combatant['anim'] })[];
   projectiles: Encounter['projectiles'];

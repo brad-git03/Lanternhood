@@ -20,6 +20,7 @@ interface Env {
 const DIRECTORY_URL = 'https://duel.internal/rooms';
 const ROOM_TTL_MS = 90_000;
 const HEARTBEAT_LIMIT_MS = 9000;
+const LOADING_HEARTBEAT_MS = 45_000;
 const MATCH_FRAME_MS = 50;
 const LOBBY_SEAT_GRACE_MS = 20_000;
 const FINISHED_ROOM_MS = 90_000;
@@ -68,6 +69,8 @@ interface Seat {
   peer?: Peer;
   disconnectedAt?: number;
   build?: DuelBuild;
+  loading?: boolean;
+  waitsForArena?: boolean;
 }
 
 function object(value: unknown): Record<string, unknown> {
@@ -139,6 +142,8 @@ export class DuelRoom {
   private match?: DuelMatch;
   private closed = false;
   private pauseUntil: number | null = null;
+  private arenaWaitUntil = 0;
+  private readonly waitingForArena = new Set<DuelSide>();
   private timer?: ReturnType<typeof setInterval>;
   private stepAt = 0;
   private nextFrame = 0;
@@ -181,7 +186,7 @@ export class DuelRoom {
   private lobby(): DuelLobby {
     const seat = (index: DuelSide) => {
       const entry = this.seats[index];
-      return entry && { name: entry.name, ready: Boolean(entry.build), online: Boolean(entry.peer) };
+      return entry && { name: entry.name, ready: Boolean(entry.build), loading: entry.loading, online: Boolean(entry.peer) };
     };
     return { code: this.code, settings: this.settings!, seats: [seat(0), seat(1)] };
   }
@@ -228,7 +233,7 @@ export class DuelRoom {
         this.stepAt = performance.now();
       }
       this.send(peer, { type: 'match', seed: this.match.mapSeed, entrants: [...this.match.entrants] });
-      this.send(peer, { type: 'frame', frame: duelFrame(this.match, this.pauseUntil, []) });
+      this.send(peer, { type: 'frame', frame: { ...duelFrame(this.match, this.pauseUntil, []), waitingForArena: this.waitingForArena.size > 0 } });
     } else {
       this.presence();
     }
@@ -322,10 +327,24 @@ export class DuelRoom {
           duelInput(this.match, side, input);
           return;
         }
+        case 'loaded':
+          if (this.waitingForArena.delete(side) && !this.waitingForArena.size) {
+            this.stepAt = performance.now();
+            this.publishFrame();
+          }
+          return;
+        case 'loading':
+          if (!this.match && !seat.build && typeof message.active === 'boolean' && Boolean(seat.loading) !== message.active) {
+            seat.loading = message.active;
+            if (message.active) seat.waitsForArena = true;
+            this.broadcast({ type: 'lobby', lobby: this.lobby() });
+          }
+          return;
         case 'ready':
         case 'unready':
           if (this.match) return;
           seat.build = message.type === 'ready' ? validateDuelBuild(message.build) : undefined;
+          seat.loading = false;
           this.broadcast({ type: 'lobby', lobby: this.lobby() });
           return;
         case 'start': {
@@ -335,6 +354,8 @@ export class DuelRoom {
           const seed = crypto.getRandomValues(new Uint32Array(1))[0];
           const entrants: [DuelEntrant, DuelEntrant] = [{ name: host.name, build: host.build }, { name: guest.name, build: guest.build }];
           this.match = createDuelMatch(this.settings!, entrants, seed);
+          for (const index of DUEL_SIDES) if (this.seats[index]?.waitsForArena) this.waitingForArena.add(index);
+          this.arenaWaitUntil = Date.now() + 55_000;
           this.stepAt = performance.now();
           this.presence();
           this.broadcast({ type: 'match', entrants, seed });
@@ -362,6 +383,7 @@ export class DuelRoom {
       this.publishFrame();
     } else if (!this.match) {
       seat.build = undefined;
+      seat.loading = false;
       if (left && side === 0) {
         this.closeRoom('The host closed the room.');
         return;
@@ -384,7 +406,7 @@ export class DuelRoom {
   private publishFrame(): void {
     if (!this.match) return;
     this.nextFrame = Date.now() + MATCH_FRAME_MS;
-    this.broadcast({ type: 'frame', frame: duelFrame(this.match, this.pauseUntil, this.frameEvents.splice(0)) });
+    this.broadcast({ type: 'frame', frame: { ...duelFrame(this.match, this.pauseUntil, this.frameEvents.splice(0)), waitingForArena: this.waitingForArena.size > 0 } });
   }
 
   private expireReconnect(now: number): void {
@@ -398,7 +420,9 @@ export class DuelRoom {
   private tick(): void {
     const now = Date.now();
     for (const peer of this.peers) {
-      if (now - peer.lastSeen >= HEARTBEAT_LIMIT_MS || (peer.side === undefined && now - peer.opened >= HANDSHAKE_MS)) {
+      const loading = peer.side !== undefined && (this.seats[peer.side]?.loading || this.waitingForArena.has(peer.side));
+      if (now - peer.lastSeen >= (loading ? LOADING_HEARTBEAT_MS : HEARTBEAT_LIMIT_MS)
+          || (peer.side === undefined && now - peer.opened >= HANDSHAKE_MS)) {
         this.detach(peer);
         peer.socket.close(4000, 'Connection timed out');
       }
@@ -424,7 +448,10 @@ export class DuelRoom {
       if (now - this.finishedAt >= FINISHED_ROOM_MS) this.closeRoom('The duel has ended.');
       return;
     }
-    if (this.pauseUntil === null) {
+    if (this.waitingForArena.size && now >= this.arenaWaitUntil && this.pauseUntil === null) {
+      return this.closeRoom('The arena could not finish loading. Create or join a room to retry.');
+    }
+    if (!this.waitingForArena.size && this.pauseUntil === null) {
       const stepNow = performance.now();
       this.stepAt = Math.max(this.stepAt, stepNow - 250);
       for (const side of DUEL_SIDES) {

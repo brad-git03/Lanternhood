@@ -1446,8 +1446,8 @@ function lanternFxFrame(art: LanternFxArt, elapsed: number, lifetime: number): n
   return range[1];
 }
 
-export function preloadSkillFx(scene: Phaser.Scene, campSkills?: readonly string[]): void {
-  preloadUltimateFx(scene, campSkills);
+export function preloadSkillFx(scene: Phaser.Scene, campSkills?: readonly string[], deferUltimates = false): void {
+  if (!deferUltimates) preloadUltimateFx(scene, campSkills);
   const sheets = campSkills ? [
     // Lantern Flare and Frost Nova reuse these two combat events.
     FX.shieldSlam, FX.resonantChord,

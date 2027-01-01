@@ -13,7 +13,7 @@ interface DuelUiOptions {
   opener?: HTMLButtonElement;
   stage: HTMLElement;
   world: DuelView;
-  prepare?: () => Promise<void>;
+  prepare?: (onProgress: (progress: number) => void) => Promise<void>;
   returnLabel?: string;
   enter: (settings: DuelSettings, seed: number, entrants: [DuelEntrant, DuelEntrant], side: DuelSide) => Promise<void>;
   exit: () => void;
@@ -91,6 +91,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
             <details open><summary>Skill hotkeys</summary><p class="duel-muted">Class skills are available at max rank.</p><div class="duel-grid" data-skills></div></details>
           </fieldset>
           <div class="duel-menu-actions"><button type="submit" data-ready>Ready</button><button type="button" data-start hidden>Start duel</button><button type="button" data-leave>Leave room</button></div>
+          <p class="duel-muted" data-start-hint></p>
         </form>
       </section>
       <p class="duel-message" data-message role="status" hidden></p>
@@ -106,6 +107,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
   el<HTMLSelectElement>('select[name=target]').append(...DUEL_KILLS.map((limit) => option(limit, String(limit))));
   el<HTMLSelectElement>('select[name=seconds]').append(...DUEL_TIMERS.map((limit) => option(limit, duelClock(limit * 1000))));
   const buildForm = el<HTMLFormElement>('[data-build]');
+  const buildEditor = el<HTMLFieldSetElement>('[data-edit]');
   const classSelect = el<HTMLSelectElement>('select[name=class]');
   classSelect.append(...DUEL_CLASSES.map((troop) => option(troop.id, troop.name)));
   const readyButton = el<HTMLButtonElement>('[data-ready]');
@@ -130,7 +132,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
 
   function message(text = '') {
     const status = el('[data-message]');
-    status.textContent = text;
+    if (status.textContent !== text) status.textContent = text;
     status.hidden = !text;
   }
 
@@ -198,13 +200,20 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
       const row = node('li');
       row.append(node('strong', seat?.name ?? 'Waiting for opponent…'),
         node('span', seat ? [index === 0 ? 'Host' : '', index === side ? 'You' : '',
-          !seat.online ? 'Reconnecting' : seat.ready ? 'Ready' : 'Building'].filter(Boolean).join(' · ') : ''));
+          !seat.online ? 'Reconnecting' : seat.ready ? 'Ready' : seat.loading ? 'Loading arena' : 'Building'].filter(Boolean).join(' · ') : ''));
       return row;
     }));
     const locked = Boolean(lobby.seats[side]?.ready);
-    el<HTMLFieldSetElement>('[data-edit]').disabled = locked;
-    readyButton.textContent = locked ? 'Edit build' : 'Ready';
+    buildEditor.disabled = locked || preparing;
+    readyButton.textContent = locked ? 'Edit build' : preparing ? 'Loading arena…' : 'Ready';
     startButton.hidden = side !== 0;
+    const opponent = lobby.seats[side === 0 ? 1 : 0];
+    el('[data-start-hint]').textContent = !opponent ? 'Waiting for an opponent to join.'
+      : !opponent.online ? 'Waiting for your opponent to reconnect.'
+      : opponent.loading && !opponent.ready ? 'Your opponent is loading the arena.'
+      : !locked ? 'Select Ready when your build is complete.'
+      : !opponent.ready ? 'Waiting for your opponent to select Ready.'
+      : side === 1 ? 'Waiting for the host to start the duel.' : '';
     setPending(false);
   }
 
@@ -359,7 +368,11 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
           renderLobby();
           return;
         case 'match': {
-          if (duelOpen || openingDuel || !lobby || side === undefined) return;
+          if (duelOpen) {
+            if (prepare) send({ type: 'loaded' });
+            return;
+          }
+          if (openingDuel || !lobby || side === undefined) return;
           openingDuel = true;
           dialog.close();
           const { settings } = lobby;
@@ -368,6 +381,7 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
             if (!openingDuel) return;
             openingDuel = false;
             duelOpen = true;
+            if (prepare) send({ type: 'loaded' });
             controls.open(packet.entrants, ownSide, settings.target);
             if (lastFrame) controls.update(lastFrame);
           }).catch(() => endMatch('Could not open the duel arena.'));
@@ -455,10 +469,23 @@ export function mountDuel({ opener, stage, world, prepare, enter, exit, returnLa
         validateDuelBuild(build);
         const currentRoom = socket;
         preparing = true;
+        buildEditor.disabled = true;
         readyButton.disabled = true;
-        message('Loading arena assets...');
-        try { await prepare(); }
-        finally { preparing = false; readyButton.disabled = pending; }
+        readyButton.textContent = 'Loading arena…';
+        send({ type: 'loading', active: true });
+        message('Loading arena assets…');
+        try {
+          await prepare((progress) => {
+            if (socket === currentRoom) message(`Loading arena assets… ${Math.floor(progress * 100)}%`);
+          });
+        } catch (error) {
+          if (socket !== currentRoom) return;
+          send({ type: 'loading', active: false });
+          throw error;
+        } finally {
+          preparing = false;
+          renderLobby();
+        }
         if (socket !== currentRoom) return;
       }
       const packet: DuelClientMessage = edit ? { type: 'unready' } : { type: 'ready', build: validateDuelBuild(build) };

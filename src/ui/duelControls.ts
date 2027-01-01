@@ -81,6 +81,7 @@ export function mountDuelControls(stage: HTMLElement, world: DuelView, send: (in
       text = winner === null ? 'Match ended' : winner === localSide ? 'Victory' : 'Defeat';
       if (reason === 'forfeit') text += ' by forfeit';
     } else if (reconnecting) text = 'Reconnecting…';
+    else if (frame?.waitingForArena) text = 'Waiting for both arenas to load…';
     else if (frame?.pauseUntil) text = `Opponent reconnecting · ${Math.ceil(Math.max(0, frame.pauseUntil - Date.now()) / 1000)}s`;
     else if (frame && frame.countdownMs > 0) text = `Get ready · ${Math.ceil(frame.countdownMs / 1000)}`;
     if (notice.textContent !== text) notice.textContent = text;

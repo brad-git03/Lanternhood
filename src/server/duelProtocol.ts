@@ -16,6 +16,7 @@ export interface DuelLobby {
 export interface DuelLobbySeat {
   name: string;
   ready: boolean;
+  loading?: boolean;
   online: boolean;
 }
 export type DuelClientMessage =
@@ -23,7 +24,8 @@ export type DuelClientMessage =
   | { type: 'join'; name: string; password: string }
   | { type: 'resume'; token: string }
   | { type: 'ready'; build: DuelBuild }
-  | { type: 'unready' | 'start' | 'ping' | 'leave' }
+  | { type: 'loading'; active: boolean }
+  | { type: 'unready' | 'start' | 'loaded' | 'ping' | 'leave' }
   | { type: 'input'; input: DuelInput };
 
 export type DuelServerMessage =

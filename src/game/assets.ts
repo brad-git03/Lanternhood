@@ -1497,11 +1497,12 @@ import { preloadWeaponAssets } from './weaponAssets';
 import { preloadElementIcons } from './elementIcons';
 
 /** Both scenes share Phaser's texture cache, so slice their actor sheets identically. */
-export function preloadActorSheets(scene: Phaser.Scene, sheetIds?: ReadonlySet<string>): void {
+export function preloadActorSheets(scene: Phaser.Scene, sheetIds?: ReadonlySet<string>, duelWeapons?: readonly string[]): void {
   preloadElementIcons(scene);
-  if (!sheetIds) preloadWeaponAssets(scene);
+  if (!sheetIds) preloadWeaponAssets(scene, duelWeapons);
   for (const [id, sheets] of Object.entries(SHEETS)) {
     if (sheetIds && !sheetIds.has(id)) continue;
+    if (duelWeapons && MONSTER_FRAME_SIZES.has(id)) continue;
     const size = id === 'rogue-cuff' ? ROGUE_ANIM.frameSize : (MONSTER_FRAME_SIZES.get(id) ?? { width: 48, height: 48 });
     for (const [action, url] of Object.entries(sheets)) {
       const key = sheetKey(id, action as Action | 'cast');

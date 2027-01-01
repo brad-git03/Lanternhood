@@ -7,7 +7,7 @@ import dummyIdle from '../../assets/monsters/training-dummy/training-dummy-idle.
 import { stepArenaBattle, type ArenaBattle } from '../sim/battleArena';
 import { BATTLE_ARENA_CENTER } from '../sim/battleArenaMap';
 import { generateBossArena, type BossArenaMap, type RaidBiome } from '../sim/bossRaidArena';
-import { createDuelRound, type DuelEntrant, type DuelFrame, type DuelSide } from '../sim/duel';
+import { createDuelRound, DUEL_CLASSES, duelGear, type DuelEntrant, type DuelFrame, type DuelSide } from '../sim/duel';
 import {
   createDummyArena, createDummyTarget, createDummyTest, stepDummyTest,
   TRAINING_DUMMY_ANIM, type DummyDuration, type DummyTest,
@@ -490,13 +490,13 @@ export class OverworldScene extends Phaser.Scene {
     this.fieldsKillListeners.push(fn);
   }
 
-  constructor(private readonly onDuelRendererReady?: () => void) {
+  constructor(private readonly duelLoader?: { ready: () => void; progress: (value: number) => void }) {
     super('overworld');
   }
 
   preload(): void {
     this.sharedTextureKeys ??= new Set(this.textures.getTextureKeys());
-    if (!this.onDuelRendererReady) {
+    if (!this.duelLoader) {
       HomeView.preload(this.load);
       TownView.preload(this.load);
       preloadLanternNpcArt(this.load);
@@ -505,6 +505,7 @@ export class OverworldScene extends Phaser.Scene {
       preloadBuildingArt(this.load);
     }
     preloadLevelUpFx(this);
+    if (this.duelLoader) this.load.on(Phaser.Loader.Events.PROGRESS, this.duelLoader.progress);
     this.load.spritesheet('town-tiles', townTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet('forest-tiles', forestTiles, { frameWidth: 64, frameHeight: 32 });
     this.load.spritesheet(sheetKey(TRAINING_DUMMY_ANIM.id, 'idle'), dummyIdle, {
@@ -548,20 +549,20 @@ export class OverworldScene extends Phaser.Scene {
     }
     if (!this.textures.exists('crit-burst')) this.load.image('crit-burst', BURST_URL);
     if (!this.textures.exists('mvp-burst')) this.load.image('mvp-burst', MVP_URL);
-    for (const [id, url] of Object.entries(ITEM_ICON_URLS)) {
+    if (!this.duelLoader) for (const [id, url] of Object.entries(ITEM_ICON_URLS)) {
       const k = `item-${id}`;
       if (!this.textures.exists(k)) this.load.image(k, url);
     }
     if (!this.textures.exists('item-grave-mark')) this.load.image('item-grave-mark', GRAVE_MARK_URL);
     if (!this.textures.exists(COPPER_SWORD.textureKey)) this.load.image(COPPER_SWORD.textureKey, SWORD_URL);
     if (!this.textures.exists(CRIMSON_SWORD.textureKey)) this.load.image(CRIMSON_SWORD.textureKey, CRIMSON_SWORD_URL);
-    preloadSkillFx(this);
+    preloadSkillFx(this, undefined, Boolean(this.duelLoader));
     preloadSamurai(this);
     preloadAlchemist(this);
     preloadFencer(this);
     preloadLanternClasses(this);
     preloadAegisSage(this);
-    preloadLootBeacons(this);
+    if (!this.duelLoader) preloadLootBeacons(this);
     for (const icon of Object.values(ATTACK_ICONS)) {
       if (icon && !this.textures.exists(icon.key)) this.load.image(icon.key, icon.url);
     }
@@ -575,7 +576,8 @@ export class OverworldScene extends Phaser.Scene {
       const fk = fireballKey(id);
       if (!this.textures.exists(fk)) this.load.spritesheet(fk, FIREBALL_URLS[id], { frameWidth: p.frameWidth, frameHeight: p.frameHeight });
     }
-    preloadActorSheets(this);
+    const duelWeapons = this.duelLoader && DUEL_CLASSES.flatMap(({ id }) => duelGear(id, 'weapon').map((item) => item.id));
+    preloadActorSheets(this, undefined, duelWeapons);
     for (const [clip, url] of Object.entries(BARD_SKILL_CUFF_SHEETS) as [BardSkillClip, string][]) {
       const k = bardSkillCuffKey(clip);
       if (!this.textures.exists(k)) this.load.spritesheet(k, url, { frameWidth: 48, frameHeight: 48 });
@@ -707,7 +709,7 @@ export class OverworldScene extends Phaser.Scene {
       this.comboPopups.clear();
       this.comboTracker.clear();
     });
-    if (!this.onDuelRendererReady) registerBuildingAnimations(this);
+    if (!this.duelLoader) registerBuildingAnimations(this);
     this.homeView = new HomeView(this);
     this.townView = new TownView(this);
     this.siteWorkView = new SiteWorkView(this);
@@ -833,7 +835,7 @@ export class OverworldScene extends Phaser.Scene {
       this.mouseClient = null;
       setCanvasCursor(this.game.canvas, 'default');
     });
-    if (this.onDuelRendererReady) this.onDuelRendererReady();
+    if (this.duelLoader) this.duelLoader.ready();
     else this.buildMap();
   }
 
@@ -1931,7 +1933,7 @@ export class OverworldScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     const dt = Math.min(delta, 70);
     this.stepLevelUpFx(dt);
-    if (this.onDuelRendererReady || this.duelArena) return;
+    if (this.duelLoader || this.duelArena) return;
     if (this.battleArena) {
       if (!this.battleArenaPaused && !this.battleArena.result) {
         this.battleArenaAccumulator += dt * this.battleArenaSpeed;
